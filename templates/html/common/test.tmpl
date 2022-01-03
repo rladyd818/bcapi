@@ -1,0 +1,40 @@
+{{ define "common/test.tmpl" }}
+<html>
+
+<head>
+</head>
+
+<body>
+	<script type="text/javascript">
+		// 전송할 json 데이터
+		var data = { "lgn_if": "test4@email.com", "lgn_paswd": "123123" };
+		// 서버와 상호작용하기 위해 XMLHttpRequest 객체를 사용합니다.
+		var xhr = new XMLHttpRequest();
+		if (!xhr) {
+			console.log("XMLHTTP 인스턴스 생성 불가");
+		}
+		// XMLHttpRequest.onreadystatechange : readyState 어트리뷰트가 변경될 때마다
+		// 호출되는 EventHandler 입니다.
+		xhr.onreadystatechange = function () {
+			// XHLHttpRequest.readyState : 요청의 상태를 반환합니다.
+			if (xhr.readyState === XMLHttpRequest.DONE) {
+				// XHLHttpRequest.readyState : 요청의 응답 상태를 반환합니다.
+				if (xhr.status === 200 || xhr.status === 201) {
+					console.log(JSON.parse(xhr.responseText));
+				} else {
+					console.error(xhr.responseText);
+				}
+			}
+		};
+		xhr.open('POST', 'https://wapi.bcapi.ly/wapi/lg/');
+		// XMLHttpRequest.setRequestHeader() : HTTP 요청 헤더의 값을 설정합니다.
+		// open() 후, send() 전에 setRequestHeader() 를 호출해야 합니다.
+		xhr.setRequestHeader('Access-Origin', 'https://mng.bcapi.ly/');
+		xhr.setRequestHeader('Content-Type', 'application/json');
+		xhr.setRequestHeader('v', '1.0.0');
+		xhr.send(JSON.stringify(data));
+	</script>
+</body>
+
+</html>
+{{ end }}

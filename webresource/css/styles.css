@@ -1,0 +1,522 @@
+/* PC, 모바일 화면 코드 나누지 않고 반응형으로 제작시 사용
+.iframe-container{
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; 
+  height: 0;
+}
+.iframe-container iframe{
+  position: absolute;
+  top:0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+} */
+
+@font-face {
+  font-family: 'Gmarket Sans';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Gmarket Sans Bold'), local('GmarketSans-Bold'),
+    url('/webresource/font/GmarketSansBold.otf') format('woff2'),
+    /* Chrome 26+, Opera 23+, Firefox 39+ */
+    url('/webresource/font/GmarketSansBold.otf') format('woff');
+  /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+}
+
+@font-face {
+  font-family: 'Gmarket Sans';
+  font-style: normal;
+  font-weight: 500;
+  src: local('Gmarket Sans Medium'), local('GmarketSans-Medium'),
+    url('/webresource/font/GmarketSansMedium.otf') format('woff2'),
+    /* Chrome 26+, Opera 23+, Firefox 39+ */
+    url('/webresource/font/GmarketSansMedium.otf') format('woff');
+  /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+}
+
+@font-face {
+  font-family: 'Gmarket Sans';
+  font-style: normal;
+  font-weight: 300;
+  src: local('Gmarket Sans Light'), local('GmarketSans-Light'),
+    url('/webresource/font/GmarketSansLight.otf') format('woff2'),
+    /* Chrome 26+, Opera 23+, Firefox 39+ */
+    url('/webresource/font/GmarketSansLight.otf') format('woff');
+  /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ff635c;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+a {
+  display: inline-block;
+  background-color: transparent;
+  text-decoration: none;
+  color: inherit;
+}
+
+ul,
+ol,
+li {
+  margin: 0;
+  list-style-type: none;
+  padding: 0;
+}
+
+/* 오른쪽 네비게이션 점 색상 변경 
+li span {
+  background: white;
+} */
+
+.p-content {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+}
+
+.p-content1 {
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  background-attachment: fixed;
+  position: relative;
+  top: 0;
+  display: table;
+}
+
+.p-content1_inner {
+  max-width: 450px;
+  min-width: 320px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.p-content1_inner h1 {
+  font-family: "Century Gothic", sans-serif;
+  color: #f9f8f7;
+  font-size: 40px;
+  text-shadow: 0 0 300px #ff0;
+}
+
+.p-content1_inner a:hover {
+  color: #bd7286;
+  border: 2px solid #bd7286;
+  transition: all 0.2s ease-in;
+}
+
+.p-content2 {
+  height: 336px;
+  width: 100%;
+  background-color: #323436;
+  margin: auto;
+}
+
+.p-content3 {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  position: relative;
+  top: 0;
+  display: table;
+}
+
+.p-content3_inner {
+  max-width: 450px;
+  min-width: 320px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.p-content4 {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  background: url(/webresource/images/New2.png) no-repeat 50% 50%;
+  background-size: contain;
+  position: relative;
+  top: 0;
+  display: table;
+}
+
+.p-content4_inner {
+  max-width: 450px;
+  min-width: 320px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.p-content5 {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  background: url(/webresource/images/New3.png) no-repeat 50% 50%;
+  background-size: contain;
+  position: relative;
+  top: 0;
+  display: table;
+}
+
+.p-content5_inner {
+  max-width: 450px;
+  min-width: 320px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.p-content6 {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  background: url(/webresource/images/New4.png) no-repeat 50% 50%;
+  background-size: contain;
+  position: relative;
+  top: 0;
+  display: table;
+}
+
+.p-content6_inner {
+  max-width: 450px;
+  min-width: 320px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.p-content7 {
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  background: url(/webresource/images/New5.png) no-repeat 50% 50%;
+  background-size: contain;
+  position: relative;
+  top: 0;
+  display: table;
+}
+
+.p-content7_inner {
+  max-width: 450px;
+  min-width: 320px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.p-content3_inner h2 {
+  font-family: "Century Gothic", sans-serif;
+  color: #f9f8f7;
+  font-size: 40px;
+  text-shadow: 0 0 300px #ff3c41;
+}
+
+.p-content3_inner a {
+  color: #f9f8f7;
+  font-family: "Century Gothic", sans-serif;
+  text-decoration: none;
+  border: 1px solid #fff;
+  border-radius: 5px;
+  padding: 10px 20px;
+  font-weight: bold;
+  transition: all 0.2s ease-out;
+}
+
+.p-content3_inner a:hover {
+  color: #3e7757;
+  border: 1px solid #3e7757;
+  transition: all 0.2s ease-in;
+}
+
+.gCZJLq .inner {
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+.gCZJLq .inner {
+  margin: 0px auto;
+  padding-top: 35px;
+  max-width: 1200px;
+}
+
+.gCZJLq .footer-content {
+  display: flex;
+  -webkit-box-pack: justify;
+  justify-content: space-between;
+}
+
+.gCZJLq .company-info {
+  display: flex;
+}
+
+.gCZJLq .contact-info {
+  margin-left: 93px;
+}
+
+.gCZJLq .footer-prizes .prize {
+  display: inline-block;
+  margin-right: 30px;
+}
+
+.gCZJLq .footer-links>li {
+  margin-left: 30px;
+  float: left;
+}
+
+.font1 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.33;
+  color: #fff;
+}
+
+.font2 {
+  font-family: AppleSDGothicNeo;
+  font-size: 13px;
+  font-weight: normal;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.38;
+  letter-spacing: -0.08px;
+  color: #ffffff;
+}
+
+.Copyright-2020-openp {
+  font-family: sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.38;
+  letter-spacing: -0.08px;
+  color: rgba(235, 235, 245, 0.6);
+}
+
+.SNS {
+  font-family: sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.38;
+  letter-spacing: -0.08px;
+  color: #ffffff;
+}
+
+.font-sub-1 {
+  font-family: Gmarket Sans;
+  font-size: 48px;
+  font-weight: 500;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: -0.77px;
+  color: #ffffff;
+}
+
+.font-main-1 {
+  font-family: Gmarket Sans;
+  font-size: 112px;
+  font-weight: bold;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 1.23px;
+  color: #ffffff;
+}
+
+.font-app-dwon {
+  font-family: sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  letter-spacing: -0.13px;
+  color: #ffffff;
+}
+
+.download {
+  color: #3e7757;
+  transition: all 0.2s ease-in;
+}
+
+/* 반응형css */
+.mobile-footer {
+  display: none;
+}
+.m-content1{
+  display: none;
+}
+.m-content3{
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .pc-footer {
+    display: none;
+  }
+  .p-content{
+    display: none;
+  }
+  .p-content1 {
+    display: none;
+  }
+  .p-content2 {
+    display: none;
+  }
+  .p-content3 {
+    display: none;
+  }
+  .m-content1{
+    display: block;
+    margin: auto;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    top: 0;
+    display: table;
+  }
+  .m-content3{
+    background-color: #fff;
+    display: block;
+    margin: auto;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    top: 0;
+    display: table;
+  }
+  .p-content-div-3 {
+    display: none;
+  }
+ 
+
+  .p-content4 {
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    background: url(/webresource/images/m-3.png) no-repeat 50% 50%;
+    background-size: cover;
+    top: 0;
+    display: table;
+  }
+
+  .p-content5 {
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    background: url(/webresource/images/m-4.png) no-repeat 50% 50%;
+    background-size: cover;
+    top: 0;
+    display: table;
+  }
+
+  .p-content6 {
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    background: url(/webresource/images/m-5.png) no-repeat 50% 50%;
+    background-size: cover;
+    top: 0;
+    display: table;
+  }
+
+  .p-content7 {
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    background: url(/webresource/images/m-6.png) no-repeat 50% 50%;
+    background-size: cover;
+    top: 0;
+    display: table;
+  }
+
+  .f-m-font1 {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: #fff;
+  }
+
+  .fo-header li {
+    float: left;
+    margin: 4px;
+  }
+
+  .mobile-footer {
+    height: 549px;
+    background-color:#323436;
+    margin: 0px auto;
+    display: block;
+    padding-left: 16px;
+    padding-right: 15px;
+  }
+  .m-font-sub-1 {
+    font-family: Gmarket Sans;
+    font-size: 21px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: -0.34px;
+    color: #ffffff;
+}
+
+.m-font-main-1 {
+  font-family: Gmarket Sans;
+  font-size: 48px;
+  font-weight: bold;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 0.53px;
+  color: #ffffff;
+}
+
+.m-font-app-dwon {
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: normal;
+  font-style: normal;
+  line-height: 1.38;
+  letter-spacing: -0.08px;
+  color: #ffffff;
+  }
+  .scrollbtn {
+    display: none;
+  }
+  .fp-right {
+    display: none;
+  }
+}
+
+.scrollbtn {
+position: absolute;
+left: 50%;
+bottom: 0;
+}

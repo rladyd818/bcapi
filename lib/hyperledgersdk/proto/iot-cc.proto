@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package iot;
+
+option go_package = "./iot";
+
+import "google/protobuf/timestamp.proto";
+
+enum ResultCode {
+  SYSTEM_UNKNOWN = 0;
+  SYSTEM_SUCCESS = 1;
+  SYSTEM_MESSAGE_ERROR = 2;
+  SYSTEM_STREAM_ERROR = 3;
+  SYSTEM_NIL_ITEM = 4;
+}
+
+// IoT 센서 등록 요청 정보
+message IoTDeviceRegRequest {
+	string sensor_fmt   = 1; //센서형식
+	string sensor_uuid  = 2; //센서고유ID
+	string sensor_time  = 3; //센서시간
+	string sensor_seq   = 4; //센서순차번호
+	string sensor_type  = 5; //센서타입
+	string sensor_value = 6; //센서값
+	string sensor_unit  = 7; //센서단위
+	string sensor_hash  = 8; //센서해시값
+}
+
+// IoT 센서 등록 회신 정보
+message IoTDeviceRegResponse {
+  ResultCode resultCode = 1;
+  string message = 2;
+  google.protobuf.Timestamp last_updated = 3;
+}
+
+message DeviceRequest {
+	string   ID = 1;
+	string   Hashs = 2;
+	string   Owner = 3;
+}
+
+// IoT 서비스 기능 정의
+service IoTService {
+    rpc RegDevice(IoTDeviceRegRequest) returns (IoTDeviceRegResponse) {}
+}
+

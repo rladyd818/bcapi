@@ -1,0 +1,18 @@
+version: "3.5"
+services:
+  web:
+    container_name: bcapi
+    build: ./
+    working_dir: /app
+    command: ./main
+    ports:
+      - "8080:8080"
+      - "5433:5433"
+      - "7050:7050"
+      - "7051:7051"
+      - "7052:7052"
+      - "7054:7054"
+      - "5984:5984"
+    volumes:
+      - /var/run:/host/var/run
+      # - ../system-genesis-block/genesis.block:/opt/hlf/orderer/orderer.genesis.block

@@ -1,0 +1,357 @@
+package utility
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+
+	//"image"
+	//"image/jpeg"
+	"io"
+	"io/ioutil"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	//"github.com/nfnt/resize"
+
+	"cloud.google.com/go/storage"
+	//"golang.org/x/oauth2/google"
+	//cloudkms "google.golang.org/api/cloudkms/v1"
+	"google.golang.org/api/option"
+	"google.golang.org/appengine"
+)
+
+// CreateFile : CreateFile
+func CreateFile(pFilePathAndName string) {
+	file, err := os.Create(pFilePathAndName)
+
+	if err != nil {
+		//log.Fatalf("failed creating file: %s", err)
+	}
+
+	// Defer is used for purposes of cleanup like
+	// closing a running file after the file has
+	// been written and main //function has
+	// completed execution
+	defer file.Close()
+
+	// len variable captures the length
+	// of the string written to the file.
+	len, err := file.WriteString("Welcome to GeeksforGeeks." +
+		" This program demonstrates reading and writing" +
+		" operations to a file in Go lang.")
+
+	if err != nil {
+		//log.Fatalf("failed writing to file: %s", err)
+	}
+
+	// Name() method returns the name of the
+	// file as presented to Create() method.
+	fmt.Printf("\nFile Name: %s", file.Name())
+	fmt.Printf("\nLength: %d bytes", len)
+}
+
+// ReadFile :
+func ReadFile() {
+
+	fmt.Printf("\n\nReading a file in Go lang\n")
+	fileName := "test.txt"
+
+	// The ioutil package contains inbuilt
+	// methods like ReadFile that reads the
+	// filename and returns the contents.
+	data, err := ioutil.ReadFile("test.txt")
+	if err != nil {
+		//log.Panicf("failed reading data from file: %s", err)
+	}
+	fmt.Printf("\nFile Name: %s", fileName)
+	fmt.Printf("\nSize: %d bytes", len(data))
+	fmt.Printf("\nData: %s", data)
+
+}
+
+// FileCheck : FileCheck
+func FileCheck(pFilePathAndName string) bool {
+	if _, err := os.Stat(pFilePathAndName); err == nil {
+		return false
+	}
+	return true
+}
+
+// UploadGcloudImg : 이미지 정보 구글 클라우드 저장
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhFileNameUseFlag bool, pUploadPath string, pUploadFileName string, pExtension string) (result bool, filecnt int, errCd string) {
+
+	var imageFound bool = false
+	var iCNt int = 0
+
+	//explicit("./keys/relserviceauthkey.json", "wish-quiz-project")
+
+	if pFilesFlag {
+		err := c.Request.ParseMultipartForm(32 << 20) //32GB
+		if err != nil {
+			log.Println("out of memeory Error", err)
+			return false, iCNt, ""
+		}
+
+		form := c.Request.MultipartForm
+		files := form.File[pHTMLFormName]
+		for i := range files {
+			file, err := files[i].Open()
+			if err != nil {
+				c.String(http.StatusBadRequest, "file open err: %s", err.Error())
+				return
+			} else {
+				imageFound = true
+				iCNt++
+			}
+			defer file.Close()
+
+			ctx := context.Background()
+			client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))
+			if err != nil {
+				log.Println(useConfig.KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
+				return false, iCNt, ""
+			}
+
+			sw := client.Bucket(useConfig.GcloudInfoStorageImgBucketNm).Object(pUploadPath + "/" + files[i].Filename).NewWriter(ctx)
+			if _, err := io.Copy(sw, file); err != nil {
+				log.Println("Could not write file", err)
+				return false, iCNt, ""
+			}
+
+			if err := sw.Close(); err != nil {
+				log.Println("Could not put file", err)
+				return false, iCNt, ""
+			}
+		}
+	} else {
+		var fileName string = pUploadFileName
+
+		if c.Request.Method != "POST" {
+			log.Println("http.Error", http.StatusMethodNotAllowed)
+			return false, iCNt, ""
+		}
+
+		ctx := appengine.NewContext(c.Request)
+		client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))
+		if err != nil {
+			log.Println(useConfig.KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
+			return false, iCNt, ""
+		}
+
+		//CacheControl = "public, max-age=86400"
+
+		f, fh, err := c.Request.FormFile(pHTMLFormName)
+		if err != nil {
+			log.Println("Could not get file", err)
+			return false, iCNt, ""
+		} else {
+			imageFound = true
+			iCNt++
+		}
+		defer f.Close()
+
+		if pPhFileNameUseFlag {
+			fileName = fh.Filename
+		} else {
+			fileName = pUploadFileName
+		}
+
+		ctx, cancel := context.WithTimeout(ctx, time.Second*50)
+		defer cancel()
+
+		sw := client.Bucket(useConfig.GcloudInfoStorageImgBucketNm).Object(pUploadPath + "/" + fileName).NewWriter(ctx)
+		if _, err := io.Copy(sw, f); err != nil {
+			log.Println("Could not write file", err)
+			return false, iCNt, ""
+		}
+
+		//max-age = 0, no-transform"
+		//max-age=0, s-maxage=86400
+		//sw.CacheControl = "public, max-age=0,  no-transform"
+		//sw.CacheControl = "no-cache, max-age=0"
+		//sw.Attrs().CacheControl = "public, max-age=0,  no-transform"
+		//w.Header().Set("Cache-Control", "public, max-age=86400")
+
+		sw.CacheControl = "private, max-age=0, no-transform"
+
+		if err := sw.Close(); err != nil {
+			log.Println("Could not put file", err)
+			return false, iCNt, ""
+		}
+
+		u, _ := url.Parse("/" + useConfig.GcloudInfoStorageImgBucketNm + "/" + sw.Attrs().Name)
+		log.Println("upload path", u.EscapedPath())
+	}
+
+	if !imageFound {
+		log.Println("not found image file")
+		return false, iCNt, ""
+	}
+
+	return true, iCNt, ""
+}
+
+// UploadMultipartGcloud : 구글 클라우드 저장
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath string) (result bool, fileDownloadURL string, fileName string, errCd string, errMsg string) {
+
+	err := c.Request.ParseMultipartForm(32 << 20) //32GB
+	if err != nil {
+		log.Println("out of memeory Error", err)
+		return false, "", "", "", ""
+	}
+
+	if c.Request.Method != "POST" {
+		log.Println("http.Error", http.StatusMethodNotAllowed)
+		return false, "", "", "", ""
+	}
+
+	log.Println("KeyFileGcloudServiceAuthKey path", useConfig.KeyFileGcloudServiceAuthKey)
+
+	ctx := appengine.NewContext(c.Request)
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))
+	if err != nil {
+		log.Println(useConfig.KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
+		return false, "", "", "", ""
+	}
+
+	f, fh, err := c.Request.FormFile(pHTMLFormName)
+	if err != nil {
+		log.Println("Could not get file", err)
+		return false, "", "", "", ""
+	}
+	defer f.Close()
+
+	localfileName := fh.Filename
+
+	ctx, cancel := context.WithTimeout(ctx, time.Second*6000)
+	defer cancel()
+
+	sw := client.Bucket(useConfig.GcloudInfoStorageFileBucketNm).Object(pUploadPath + localfileName).NewWriter(ctx)
+	if _, err := io.Copy(sw, f); err != nil {
+		log.Println("Could not write file", err)
+		return false, "", "", "", ""
+	}
+
+	if err := sw.Close(); err != nil {
+		log.Println("Could not put file", err)
+		return false, "", "", "", ""
+	}
+
+	u, _ := url.Parse("/" + useConfig.GcloudInfoStorageFileBucketNm + "/" + sw.Attrs().Name)
+	log.Println("upload path", u.EscapedPath())
+
+	return true, pUploadPath + localfileName, localfileName, "", ""
+}
+
+// UploadGcloudFile : 구글 클라우드 파일 저장
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func UploadGcloudFile(pLocalFilePath string, pUploadPath string, pUploadFileName string) (result bool, fileurl string, errCd string, errMsg string) {
+	ctx := context.Background()
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))
+	if err != nil {
+		return false, "", "", ""
+	}
+	defer client.Close()
+
+	// Open local file.
+	f, err := os.Open(pLocalFilePath)
+	if err != nil {
+		return true, "", "", ""
+	}
+	defer f.Close()
+
+	ctx, cancel := context.WithTimeout(ctx, time.Second*50)
+	defer cancel()
+
+	// Upload an object with storage.Writer.
+	wc := client.Bucket(useConfig.GcloudInfoStorageFileBucketNm).Object(pUploadPath + pUploadFileName).NewWriter(ctx)
+	if _, err = io.Copy(wc, f); err != nil {
+		return false, "", "", ""
+	}
+	if err := wc.Close(); err != nil {
+		return false, "", "", ""
+	}
+
+	return true, "", "", ""
+}
+
+// DownloadFile downloads an object.
+func DownloadFile(pURL string, pKey string, pBucketNm string) ([]byte, error) {
+	ctx := context.Background()
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(pKey))
+	if err != nil {
+		return nil, fmt.Errorf("storage.NewClient: %v", err)
+	}
+	defer client.Close()
+
+	ctx, cancel := context.WithTimeout(ctx, time.Second*50)
+	defer cancel()
+
+	rc, err := client.Bucket(pBucketNm).Object(pURL).NewReader(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("client.Bucket: %v", err)
+	}
+	defer rc.Close()
+
+	data, err := ioutil.ReadAll(rc)
+	if err != nil {
+		return nil, fmt.Errorf("ioutil.ReadAll: %v", err)
+	}
+	fmt.Fprintf(ioutil.Discard, "Blob %v downloaded.\n", data)
+	return data, nil
+}
+
+// DownloadWriteFile :
+func DownloadWriteFile(c *gin.Context, pLocalFilePath string) {
+
+	if !checkFileIsExist(pLocalFilePath) {
+		File, err := os.Create(pLocalFilePath) //Create a file
+		if err != nil {
+			c.String(400, err.Error())
+			return
+		}
+		buf := bufio.NewWriter(File) //Create a new Writer object
+		buf.WriteString("test")
+		buf.Flush()
+		defer File.Close()
+	}
+	// Return to the file stream
+	c.File(pLocalFilePath)
+}
+
+// Determine whether the file exists. Presents true. Does not exist, returns false.
+func checkFileIsExist(filename string) bool {
+	var exist = true
+	if _, err := os.Stat(filename); os.IsNotExist(err) {
+		exist = false
+	}
+	return exist
+}

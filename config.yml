@@ -1,0 +1,141 @@
+# system_run_mode : WEB, IOTAPI
+system_run_mode: "IOTAPI"
+system_version: 1.0.0
+# system_mode : REL, DEV, LOC
+system_mode: "REL"
+# system_log_flag : Y,N
+system_log_flag: "Y"
+system_log_mode: "I,D,T,W,E"
+# system_log_print_mode : F(file),P(print)
+system_log_print_mode: "P"
+real_service:
+  service_name: real
+  service_network:
+    domain: ""
+    tls_server_crt: ""
+    tls_server_key: ""
+    port: "8080"
+  data_base:
+    target: ""
+  redis:
+    server_ip: "34.80.85.63"
+    server_port: "6379"
+    server_password: "rdstio#ngsgl9e"
+  system_log:
+    local_directory: ""
+  image_file:
+    local_directory: ""
+    image_url: ""
+  upload_file:
+    local_directory: "/tgleupload"
+  stpl_file:
+    stpl_url: ""
+  gcloud_info:
+    project_nm: "bcapi"
+    project_id: "bcapi-290406"
+    storage_file_bucket_nm: "bcapi-real-files"
+    storage_file_bucket_url: "https://storage.googleapis.com/bcapi-real-files/"
+    storage_img_bucket_nm: "bcapi-real-images"
+    storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
+  firebase_info:
+    project_id: "85738903897"
+  key_file:
+    gcloud_service_auth_key: ""
+    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+  sms_info:
+    sms_lib_directory: "./extlib/CPClient"
+    sms_svc_site_code: "BS891"
+    sms_svc_site_pwd: "zDjFu2OVZNAE"
+  hlf:
+    hlf_config_file_path: "./lib/hyperledgersdk/config/hlfconfig-real.yaml"
+    channel_name: ""
+    msp_user: ""
+    connect_peer: ""
+dev_service:
+  service_name: dev
+  service_network:
+    domain: ""
+    tls_server_crt: ""
+    tls_server_key: ""
+    port: "8080"
+  data_base:
+    target: ""
+  redis:
+    server_ip: "34.80.85.63"
+    server_port: "6379"
+    server_password: "rdstio#ngsgl9e"
+  system_log:
+    local_directory: ""
+  image_file:
+    local_directory: ""
+    image_url: ""
+  upload_file:
+    local_directory: "/tgleupload"
+  stpl_file:
+    stpl_url: ""
+  gcloud_info:
+    project_nm: "bcapi"
+    project_id: "bcapi-290406"
+    storage_file_bucket_nm: "bcapi-dev-files"
+    storage_file_bucket_url: "https://storage.googleapis.com/bcapi-dev-files/"
+    storage_img_bucket_nm: "bcapi-dev-images"
+    storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
+  firebase_info:
+    project_id: "85738903897"
+  key_file:
+    gcloud_service_auth_key: "./keys/bcapi-develop-bucket-user-290406-2f0231a9ec94.json"
+    firebase_service_auth_key: "./keys/bcapi-290406-firebase-adminsdk-qzjxw-ed4328e24c.json"
+  sms_info:
+    sms_lib_directory: ""
+    sms_svc_site_code: ""
+    sms_svc_site_pwd: ""
+  hlf:
+    hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local.yaml"
+    channel_name: ""
+    msp_user: ""
+    connect_peer: ""
+local_service:
+  service_name: local
+  service_network:
+    domain: ""
+    tls_server_crt: ""
+    tls_server_key: ""
+    port: "8080"
+  data_base:
+    target: ""
+#    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
+#    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
+  redis:
+    server_ip: "34.80.85.63"
+    server_port: "6379"
+    server_password: "rdstio#ngsgl9e"
+  system_log:
+    local_directory: "D:/DevelopmentSource/Golang/application/go/src/log"
+  image_file:
+    local_directory: ""
+    image_url: ""
+  upload_file:
+    local_directory: "D:/DevelopmentSource/Golang/application/go/src/file"
+  stpl_file:
+    stpl_url: ""
+  gcloud_info:
+    project_nm: "bcapi"
+    project_id: "bcapi-290406"
+    storage_file_bucket_nm: "bcapi-dev-files"
+    storage_file_bucket_url: "https://storage.googleapis.com/bcapi-dev-files/"
+    storage_img_bucket_nm: "bcapi-dev-images"
+    storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
+  firebase_info:
+    project_id: "797368244723"
+  key_file:
+    gcloud_service_auth_key: ""
+    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+  sms_info:
+    sms_lib_directory: ""
+    sms_svc_site_code: ""
+    sms_svc_site_pwd: ""
+  hlf:
+    hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local.yaml"
+    channel_name: ""
+    msp_user: ""
+    connect_peer: ""

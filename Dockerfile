@@ -1,0 +1,16 @@
+FROM golang:1.15.7
+
+RUN mkdir /app
+RUN mkdir -p /upload
+
+WORKDIR /app
+
+COPY go.* ./
+RUN go mod download
+
+COPY . ./
+
+RUN CGO_ENABLED=0 GOOS=linux go build -o main main.go
+
+EXPOSE 8080 3306 5433 7050 7051 7054 5984
+CMD ["/app/main"]

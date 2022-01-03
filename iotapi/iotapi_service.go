@@ -1,0 +1,232 @@
+package iotapi
+
+import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmliot "bcapi/com/bizmodels/iot"
+	"bcapi/com/bizservice/biziotservice"
+	bmlhyperledgerproto "bcapi/lib/hyperledgersdk/proto/iot"
+	"bcapi/lib/utility"
+	"github.com/gin-gonic/gin"
+	"net/http"
+)
+
+// 패키지 로드시 초기화
+func init() {
+
+}
+
+// SenrListInq : IoT 센서 목록 조회 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func SenrListInq(c *gin.Context) {
+
+	// 요청 정보
+	var tmpReq bmliot.DeviceSearch
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&tmpReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->tmpReq", tmpReq)
+
+	// 서비스 호출
+	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrListInq("", "")
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->resultVal", resultVal)
+
+	//sort.Slice(resultVal, func(i, j int) bool {
+	//	return resultVal[i].Axis < resultVal[j].Axis
+	//})
+
+	// 정상 처리 및 오류 정보 회신
+	if resultFlag {
+		// 정상 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			bcncommon.CommonResultD:   resultVal,
+		})
+		return
+	} else {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+}
+
+// SenrInfoInq : IoT 센서 정보 조회 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func SenrInfoInq(c *gin.Context) {
+
+	// 요청 정보
+	var tmpReq bmliot.DeviceSearch
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&tmpReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->tmpReq", tmpReq)
+
+	// 서비스 호출
+	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrInfoInq(tmpReq.ID)
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->resultVal", resultVal)
+
+	// 정상 처리 및 오류 정보 회신
+	if resultFlag {
+		// 정상 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			bcncommon.CommonResultD:   resultVal,
+		})
+		return
+	} else {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+}
+
+// SenrInfoSaveReq : IoT 센서 정보 저장 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func SenrInfoSaveReq(c *gin.Context) {
+
+	// 요청 정보
+	var tmpReq bmlhyperledgerproto.DeviceRequest
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&tmpReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->tmpReq", tmpReq)
+
+	// 서비스 호출
+	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrInfoSave(tmpReq)
+
+	// 정상 처리 및 오류 정보 회신
+	if resultFlag {
+		// 정상 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			bcncommon.CommonResultD:   resultVal,
+		})
+		return
+	} else {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+}
+
+// SenrInfChgReq : IoT 센서 정보 수정 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func SenrInfChgReq(c *gin.Context) {
+
+	// 요청 정보
+	var tmpReq bmlhyperledgerproto.DeviceRequest
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&tmpReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->tmpReq", tmpReq)
+
+	// 서비스 호출
+	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrInfoChg(tmpReq)
+
+	// 정상 처리 및 오류 정보 회신
+	if resultFlag {
+		// 정상 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			bcncommon.CommonResultD:   resultVal,
+		})
+		return
+	} else {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+}
+
+// SenrInfDelReq : IoT 센서 정보 삭제 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func SenrInfDelReq(c *gin.Context) {
+
+	// 요청 정보
+	var tmpReq bmliot.DeviceSearch
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&tmpReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->tmpReq", tmpReq)
+
+	// 서비스 호출
+	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrInfoDel(tmpReq.ID)
+
+	// 정상 처리 및 오류 정보 회신
+	if resultFlag {
+		// 정상 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			bcncommon.CommonResultD:   resultVal,
+		})
+		return
+	} else {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+}

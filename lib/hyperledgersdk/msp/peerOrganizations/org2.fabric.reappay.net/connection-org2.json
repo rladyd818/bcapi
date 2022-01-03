@@ -1,0 +1,49 @@
+{
+    "name": "fabric.production-network-org2",
+    "version": "1.0.0",
+    "client": {
+        "organization": "Org2",
+        "connection": {
+            "timeout": {
+                "peer": {
+                    "endorser": "300"
+                }
+            }
+        }
+    },
+    "organizations": {
+        "Org2": {
+            "mspid": "Org2MSP",
+            "peers": [
+                "peer0.org2.fabric.reappay.net"
+            ],
+            "certificateAuthorities": [
+                "ca.org2.fabric.reappay.net"
+            ]
+        }
+    },
+    "peers": {
+        "peer0.org2.fabric.reappay.net": {
+            "url": "grpcs://peer0.org2.fabric.reappay.net:7051",
+            "tlsCACerts": {
+                "pem": "-----BEGIN CERTIFICATE-----\nMIICdTCCAhygAwIBAgIRAKGXy3G6VaMCiLY5HBiI+2AwCgYIKoZIzj0EAwIwgYQx\nCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQHEw1TYW4g\nRnJhbmNpc2NvMSAwHgYDVQQKExdvcmcyLmZhYnJpYy5yZWFwcGF5Lm5ldDEmMCQG\nA1UEAxMddGxzY2Eub3JnMi5mYWJyaWMucmVhcHBheS5uZXQwHhcNMjExMjMwMDYy\nMjAwWhcNMzExMjI4MDYyMjAwWjCBhDELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNh\nbGlmb3JuaWExFjAUBgNVBAcTDVNhbiBGcmFuY2lzY28xIDAeBgNVBAoTF29yZzIu\nZmFicmljLnJlYXBwYXkubmV0MSYwJAYDVQQDEx10bHNjYS5vcmcyLmZhYnJpYy5y\nZWFwcGF5Lm5ldDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABHHmNyN4O41iKTDE\nmm0t/WXRMy2y/n25Kgqob+KeUFvP8K4IQ9DDqZOpyq5oh7W6xwDYvDAmKQbaNSZ5\nL88uwrmjbTBrMA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEFBQcDAgYI\nKwYBBQUHAwEwDwYDVR0TAQH/BAUwAwEB/zApBgNVHQ4EIgQgQov7dhzU1EX7IAtz\nmXTnj1FsTl+jgc3q30LWviveNA0wCgYIKoZIzj0EAwIDRwAwRAIgGb0q70JILIor\nLU2BvBe/Z7YQsVyBHRDrNr5Kba0fgdkCICLCpBAVd+PmJaXv3phSN/B/UYtk8qL9\nIS2aEZwhYXHI\n-----END CERTIFICATE-----\n"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "peer0.org2.fabric.reappay.net",
+                "hostnameOverride": "peer0.org2.fabric.reappay.net"
+            }
+        }
+    },
+    "certificateAuthorities": {
+        "ca.org2.fabric.reappay.net": {
+            "url": "https://ca.org2.fabric.reappay.net:7054",
+            "caName": "ca-org2",
+            "tlsCACerts": {
+                "pem": ["-----BEGIN CERTIFICATE-----\nMIICbzCCAhagAwIBAgIRAI2pWqVAPRWrkmmO11eXa2YwCgYIKoZIzj0EAwIwgYEx\nCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQHEw1TYW4g\nRnJhbmNpc2NvMSAwHgYDVQQKExdvcmcyLmZhYnJpYy5yZWFwcGF5Lm5ldDEjMCEG\nA1UEAxMaY2Eub3JnMi5mYWJyaWMucmVhcHBheS5uZXQwHhcNMjExMjMwMDYyMjAw\nWhcNMzExMjI4MDYyMjAwWjCBgTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlm\nb3JuaWExFjAUBgNVBAcTDVNhbiBGcmFuY2lzY28xIDAeBgNVBAoTF29yZzIuZmFi\ncmljLnJlYXBwYXkubmV0MSMwIQYDVQQDExpjYS5vcmcyLmZhYnJpYy5yZWFwcGF5\nLm5ldDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABI+qrWVak2cTQp5Pa5iqTqAq\nxnPyrYxRzBeg8mCxHT27yBG11wHPp1mUmQkYfp83Vh9RoFwzLt4p4QMe7tbA94Oj\nbTBrMA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEFBQcDAgYIKwYBBQUH\nAwEwDwYDVR0TAQH/BAUwAwEB/zApBgNVHQ4EIgQgSdX40r5XjK7fOgDo5DIWtEon\nu8f3jhDdD9EMmYV99G8wCgYIKoZIzj0EAwIDRwAwRAIgUO8Sgw7GY5Sokpjmxt5V\ncCU4wFfbcv4G+wm8mli0piICIAbqzT+gRAHIELy9PlKCsv6ZYAzabdqQR4ftb2Js\nTkH8\n-----END CERTIFICATE-----\n"]
+            },
+            "httpOptions": {
+                "verify": false
+            }
+        }
+    }
+}

@@ -1,0 +1,512 @@
+package utility
+
+import (
+	"bytes"
+	"fmt"
+	"io/ioutil"
+	"log"
+	"math/rand"
+	"path/filepath"
+	"reflect"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+	"unsafe"
+
+	"github.com/jinzhu/gorm"
+	logrus "github.com/sirupsen/logrus"
+	"gopkg.in/yaml.v2"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+)
+
+// 환경설정
+const charset = "abcdefghijklmnopqrstuvwxyz" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+const numberset = "0123456789"
+
+var useConfig bmlcommon.SysUseConfig
+var seededRand *rand.Rand = rand.New(rand.NewSource(time.Now().UnixNano()))
+
+// 패키지 로드시 초기화
+func init() {
+	// 개발/운영모드 환경설정 가져오기
+	useConfig = GetConfig()
+}
+
+// MakeFileLogName :
+func MakeFileLogName(pLogType string) string {
+	var byteBuff bytes.Buffer
+	var retVal string = ""
+	curTime := GetCurTime("20060102") //2006_01_21_15_04_05
+
+	switch pLogType {
+	case "SYS_LOG":
+		byteBuff.WriteString("log")
+		byteBuff.WriteString(curTime)
+		retVal = byteBuff.String()
+		byteBuff.Reset()
+	case "ERR_LOG":
+		byteBuff.WriteString("err")
+		byteBuff.WriteString(curTime)
+		retVal = byteBuff.String()
+		byteBuff.Reset()
+	case "API_LOG":
+		byteBuff.WriteString("api")
+		byteBuff.WriteString(curTime)
+		retVal = byteBuff.String()
+		byteBuff.Reset()
+	default:
+	}
+	return retVal
+}
+
+// MakeFileLogPathName :
+func MakeFileLogPathName(pLogType string, pLogPath string, pLogFileName string) string {
+	var byteBuff bytes.Buffer
+	var retVal string = ""
+	switch pLogType {
+	case "SYS_LOG":
+		byteBuff.WriteString(pLogPath)
+		byteBuff.WriteString("/")
+		byteBuff.WriteString(pLogFileName)
+		retVal = byteBuff.String()
+		byteBuff.Reset()
+	case "ERR_LOG":
+		byteBuff.WriteString(pLogPath)
+		byteBuff.WriteString("/")
+		byteBuff.WriteString(pLogFileName)
+		retVal = byteBuff.String()
+		byteBuff.Reset()
+	case "API_LOG":
+		byteBuff.WriteString(pLogPath)
+		byteBuff.WriteString("/")
+		byteBuff.WriteString(pLogFileName)
+		retVal = byteBuff.String()
+		byteBuff.Reset()
+	default:
+	}
+	return retVal
+}
+
+// GetConfig :
+func GetConfig() bmlcommon.SysUseConfig {
+	var config bmlcommon.APIConfig
+	var useConfig bmlcommon.SysUseConfig
+	yamlFilePath, _ := filepath.Abs("./config.yml")
+	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+	if err != nil {
+		panic(err)
+	}
+
+	err = yaml.Unmarshal(yamlFile, &config)
+	if err != nil {
+		panic(err)
+	}
+
+	useConfig.SystemRunMode = config.SystemRunMode
+	useConfig.SystemMode = config.SystemMode
+	useConfig.SystemLogFlag = config.SystemLogFlag
+	useConfig.SystemLogMode = config.SystemLogMode
+	useConfig.SystemLogPrintMode = config.SystemLogPrintMode
+
+	// 시스템 모드 별 설정
+	switch config.SystemMode {
+	case bcncommon.SystemModeReal:
+		useConfig.DataBaseTarget = config.RealService.DataBase.Target
+		useConfig.RedisServerIP = config.RealService.Redis.ServerIP
+		useConfig.RedisServerPort = config.RealService.Redis.ServerPort
+		useConfig.RedisServerPassword = config.RealService.Redis.ServerPassword
+
+		useConfig.LocalImageFilePath = config.RealService.ImageFile.LocalDirectory
+		useConfig.LocalUploadFilePath = config.RealService.UploadFile.LocalDirectory
+		useConfig.HTTPImageURL = config.RealService.ImageFile.ImageURL
+
+		useConfig.GcloudInfoProjectNm = config.RealService.GcloudInfo.ProjectNm
+		useConfig.GcloudInfoProjectID = config.RealService.GcloudInfo.ProjectID
+		useConfig.GcloudInfoStorageFileBucketNm = config.RealService.GcloudInfo.StorageFileBucketNm
+		useConfig.GcloudInfoStorageFileBucketURL = config.RealService.GcloudInfo.StorageFileBucketURL
+		useConfig.GcloudInfoStorageImgBucketNm = config.RealService.GcloudInfo.StorageImgBucketNm
+		useConfig.GcloudInfoStorageImgBucketURL = config.RealService.GcloudInfo.StorageImgBucketURL
+
+		useConfig.FirebaseInfoProjectID = config.RealService.FirebaseInfo.ProjectID
+
+		useConfig.KeyFileGcloudServiceAuthKey = config.RealService.KeyFile.GcloudServiceAuthKey
+		useConfig.KeyFileFirebaseServiceAuthKey = config.RealService.KeyFile.FirebaseServiceAuthKey
+		useConfig.SmsLibDirectory = config.RealService.SmsInfo.SmsLibDirectory
+		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
+		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
+
+		useConfig.HlfEnvrFilePath = config.RealService.Hlf.HlfEnvrFilePath
+	case bcncommon.SystemModeDev:
+		useConfig.DataBaseTarget = config.DevService.DataBase.Target
+		useConfig.RedisServerIP = config.DevService.Redis.ServerIP
+		useConfig.RedisServerPort = config.DevService.Redis.ServerPort
+		useConfig.RedisServerPassword = config.DevService.Redis.ServerPassword
+
+		useConfig.LocalImageFilePath = config.DevService.ImageFile.LocalDirectory
+		useConfig.LocalUploadFilePath = config.DevService.UploadFile.LocalDirectory
+		useConfig.HTTPImageURL = config.DevService.ImageFile.ImageURL
+
+		useConfig.GcloudInfoProjectNm = config.DevService.GcloudInfo.ProjectNm
+		useConfig.GcloudInfoProjectID = config.DevService.GcloudInfo.ProjectID
+		useConfig.GcloudInfoStorageFileBucketNm = config.DevService.GcloudInfo.StorageFileBucketNm
+		useConfig.GcloudInfoStorageFileBucketURL = config.DevService.GcloudInfo.StorageFileBucketURL
+		useConfig.GcloudInfoStorageImgBucketNm = config.DevService.GcloudInfo.StorageImgBucketNm
+		useConfig.GcloudInfoStorageImgBucketURL = config.DevService.GcloudInfo.StorageImgBucketURL
+
+		useConfig.FirebaseInfoProjectID = config.DevService.FirebaseInfo.ProjectID
+
+		useConfig.KeyFileGcloudServiceAuthKey = config.DevService.KeyFile.GcloudServiceAuthKey
+		useConfig.KeyFileFirebaseServiceAuthKey = config.DevService.KeyFile.FirebaseServiceAuthKey
+		useConfig.SmsLibDirectory = config.DevService.SmsInfo.SmsLibDirectory
+		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
+		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
+
+		useConfig.HlfEnvrFilePath = config.DevService.Hlf.HlfEnvrFilePath
+	case bcncommon.SystemModeLocal:
+		useConfig.DataBaseTarget = config.LocalService.DataBase.Target
+		useConfig.RedisServerIP = config.LocalService.Redis.ServerIP
+		useConfig.RedisServerPort = config.LocalService.Redis.ServerPort
+		useConfig.RedisServerPassword = config.LocalService.Redis.ServerPassword
+
+		useConfig.LocalImageFilePath = config.LocalService.ImageFile.LocalDirectory
+		useConfig.LocalUploadFilePath = config.LocalService.UploadFile.LocalDirectory
+		useConfig.HTTPImageURL = config.LocalService.ImageFile.ImageURL
+
+		useConfig.GcloudInfoProjectNm = config.LocalService.GcloudInfo.ProjectNm
+		useConfig.GcloudInfoProjectID = config.LocalService.GcloudInfo.ProjectID
+		useConfig.GcloudInfoStorageFileBucketNm = config.LocalService.GcloudInfo.StorageFileBucketNm
+		useConfig.GcloudInfoStorageFileBucketURL = config.LocalService.GcloudInfo.StorageFileBucketURL
+		useConfig.GcloudInfoStorageImgBucketNm = config.LocalService.GcloudInfo.StorageImgBucketNm
+		useConfig.GcloudInfoStorageImgBucketURL = config.LocalService.GcloudInfo.StorageImgBucketURL
+
+		useConfig.FirebaseInfoProjectID = config.LocalService.FirebaseInfo.ProjectID
+
+		useConfig.KeyFileGcloudServiceAuthKey = config.LocalService.KeyFile.GcloudServiceAuthKey
+		useConfig.KeyFileFirebaseServiceAuthKey = config.LocalService.KeyFile.FirebaseServiceAuthKey
+		useConfig.SmsLibDirectory = config.LocalService.SmsInfo.SmsLibDirectory
+		useConfig.SmsSvcSiteCode = config.LocalService.SmsInfo.SmsSvcSiteCode
+		useConfig.SmsSvcSitePwd = config.LocalService.SmsInfo.SmsSvcSitePwd
+
+		useConfig.HlfEnvrFilePath = config.LocalService.Hlf.HlfEnvrFilePath
+
+	default:
+	}
+	return useConfig
+}
+
+// PrintLog :
+func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
+			switch useConfig.SystemLogPrintMode {
+			case "F":
+				logrus.Println("")
+				fmt.Println("")
+			case "P":
+				log.Println(pLogKey, args)
+			default:
+			}
+		}
+	}
+}
+
+// InfoLog :
+func InfoLog(args ...interface{}) {
+	logrus.Info(args...)
+}
+
+// DebugLog :
+func DebugLog(args ...interface{}) {
+	logrus.Debug(args...)
+}
+
+// TraceLog :
+func TraceLog(args ...interface{}) {
+	logrus.Trace(args...)
+}
+
+// WarnLog :
+func WarnLog(args ...interface{}) {
+	logrus.Warn(args...)
+}
+
+// ErrorLog :
+func ErrorLog(args ...interface{}) {
+	logrus.Error(args...)
+}
+
+// BytesToString :
+func BytesToString(b []byte) string {
+	bh := (*reflect.SliceHeader)(unsafe.Pointer(&b))
+	sh := reflect.StringHeader{bh.Data, bh.Len}
+	return *(*string)(unsafe.Pointer(&sh))
+}
+
+// MakeResultDetailInfo : API 회신
+func MakeResultDetailInfo(pResultDivCd string, pResultCd string, pResultMessage string) bmlcommon.ComResultDetailInfo {
+	var resultDeatilinfo bmlcommon.ComResultDetailInfo
+	resultDeatilinfo = bmlcommon.ComResultDetailInfo{
+		ResultDivCD:   pResultDivCd,
+		ResultCD:      pResultCd,
+		ResultMessage: pResultMessage,
+	}
+	return resultDeatilinfo
+}
+
+// GetSrvrTime: 서버시각 가져오기
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func GetSrvrTime(db *gorm.DB) (time.Time, string) {
+	type ReDb struct {
+		SrvrTime time.Time
+	}
+	var reDb ReDb
+	var errMessage string
+
+	row := db.Select("NOW() srvr_time").Table("dummy")
+
+	if err := row.First(&reDb).Error; err != nil {
+		PrintLog(bcncommon.SystemLogInfo, "Error", err.Error())
+		errMessage = ""
+	}
+
+	return reDb.SrvrTime, errMessage
+}
+
+// GetDbTimeTerm : 날짜와 날짜사이 차이 계산
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func GetDbTimeTerm(db *gorm.DB, pStrDateTime string, pEndDateTime string) (bmlcommon.DbTimeTerm, bool) {
+
+	var (
+		dbTimeTerm bmlcommon.DbTimeTerm
+	)
+
+	d := db.Select(`
+	TIMESTAMPDIFF(SECOND, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_second,
+	TIMESTAMPDIFF(MINUTE, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_minute,
+	TIMESTAMPDIFF(HOUR, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_hour,
+	TIMESTAMPDIFF(DAY, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_day,
+	TIMESTAMPDIFF(WEEK, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_week,
+	TIMESTAMPDIFF(MONTH, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_month,
+	TIMESTAMPDIFF(QUARTER, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_quarter,
+	TIMESTAMPDIFF(YEAR, '` + pStrDateTime + `', '` + pEndDateTime + `') AS term_year
+	`)
+	d = d.Table("dummy")
+	if err := d.First(&dbTimeTerm).Error; err != nil {
+		return dbTimeTerm, false
+	}
+
+	return dbTimeTerm, true
+}
+
+// MakeID :
+func MakeID(pDivCd string) string {
+	var byteBuff bytes.Buffer
+	byteBuff.WriteString(pDivCd)
+	byteBuff.WriteString(GetCurTime("20060102150405"))
+	byteBuff.WriteString(RandomString(2, 5))
+	retVal := byteBuff.String()
+	return retVal
+}
+
+// CurDBtimeNumber :
+func CurDBtimeNumber() string {
+	var byteBuff bytes.Buffer
+	byteBuff.WriteString(GetCurTime("20060102150405"))
+	retVal := byteBuff.String()
+	return retVal
+}
+
+// RandomString :
+func RandomString(pDiv int, pLength int) string {
+	var refChar string = ""
+
+	switch pDiv {
+	case 1:
+		refChar = "0123456789"
+	case 2:
+		refChar = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	default:
+		refChar = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	}
+
+	var letters = []rune(refChar)
+
+	retVal := make([]rune, pLength)
+	for i := range retVal {
+		retVal[i] = letters[rand.Intn(len(letters))]
+	}
+
+	PrintLog(bcncommon.SystemLogInfo, "retVal", string(retVal))
+
+	return string(retVal)
+}
+
+// CustumRandomString :
+func CustumRandomString(pRendomChar string, pLength int) string {
+
+	var letters = []rune(pRendomChar)
+
+	retVal := make([]rune, pLength)
+	for i := range retVal {
+		retVal[i] = letters[rand.Intn(len(letters))]
+	}
+
+	return string(retVal)
+}
+
+// StringWithCharset :
+func StringWithCharset(length int, charset string) string {
+	b := make([]byte, length)
+	for i := range b {
+		b[i] = charset[seededRand.Intn(len(charset))]
+	}
+	return string(b)
+}
+
+// MakeStrRandom :
+func MakeStrRandom(length int) string {
+	return StringWithCharset(length, charset)
+}
+
+// NumberSet :
+func NumberSet(length int, numberset string) string {
+	b := make([]byte, length)
+	for i := range b {
+		b[i] = numberset[seededRand.Intn(len(numberset))]
+	}
+	return string(b)
+}
+
+// MakeNumRandom :
+func MakeNumRandom(length int) string {
+	return NumberSet(length, numberset)
+}
+
+func stripSpaces(str string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) {
+			// if the character is a space, drop it
+			return -1
+		}
+		// else keep it in the string
+		return r
+	}, str)
+}
+
+func stripChars(str, chr string) string {
+	return strings.Map(func(r rune) rune {
+		if strings.IndexRune(chr, r) < 0 {
+			return r
+		}
+		return -1
+	}, str)
+}
+
+func SpaceMap(str string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) {
+			return -1
+		}
+		return r
+	}, str)
+}
+
+func SpaceFieldsJoin(str string) string {
+	return strings.Join(strings.Fields(str), "")
+}
+
+func SpaceStringsBuilder(str string) string {
+	var b strings.Builder
+	b.Grow(len(str))
+	for _, ch := range str {
+		if !unicode.IsSpace(ch) {
+			b.WriteRune(ch)
+		}
+	}
+	return b.String()
+}
+
+// KornAmtTrnf : 금액을 한글금액 단위로 변환
+func KornAmtTrnf(pAmt string) (string, string) {
+	var (
+		shortAmt  string
+		kornAmtNm string
+	)
+
+	switch len(pAmt) {
+	case 1:
+		shortAmt = pAmt //1
+		kornAmtNm = "원"
+	case 2:
+		shortAmt = pAmt //10
+		kornAmtNm = "원"
+	case 3:
+		shortAmt = pAmt[:1] //100
+		kornAmtNm = "원"
+	case 4:
+		shortAmt = pAmt[:1] //1,000
+		kornAmtNm = "원"
+	case 5:
+		shortAmt = pAmt[:1] //10,000
+		kornAmtNm = "만원"
+	case 6:
+		shortAmt = pAmt[:2] //100,000
+		kornAmtNm = "만원"
+	case 7:
+		shortAmt = pAmt[:3] //1,000,000
+		kornAmtNm = "만원"
+	case 8:
+		shortAmt = pAmt[:4] //10,000,000
+		kornAmtNm = "만원"
+	case 9:
+		amt, _ := strconv.Atoi(pAmt[1:2])
+		if amt > 0 {
+			shortAmt = pAmt[:1] + "억" + pAmt[1:2] //10,000,000
+			kornAmtNm = "천만원"
+		} else {
+			shortAmt = pAmt[:1] //10,000,000
+			kornAmtNm = "억원"
+		}
+	case 10:
+		shortAmt = pAmt[:2] //1,000,000,000
+		kornAmtNm = "억원"
+	default:
+	}
+
+	runStr := []rune(kornAmtNm)
+
+	return shortAmt, string(runStr)
+}
+
+func PackArgs(paras []string) [][]byte {
+	var args [][]byte
+	for _, k := range paras {
+		args = append(args, []byte(k))
+	}
+	return args
+}
+
+func PackByteArgs(paras [][]byte) [][]byte {
+	var args [][]byte
+	for _, k := range paras {
+		args = append(args, k)
+	}
+	return args
+}
