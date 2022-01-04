@@ -2,7 +2,7 @@
 system_run_mode: "IOTAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
-system_mode: "REL"
+system_mode: "LOC"
 # system_log_flag : Y,N
 system_log_flag: "Y"
 system_log_mode: "I,D,T,W,E"

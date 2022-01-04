@@ -16,8 +16,6 @@ services:
     volumes:
       - /var/run:/host/var/run
       - /home/reappay/bcapi:/home/reappay/bcapi
-    networks:
-      - fabric
     extra_hosts:
       # - "host.docker.internal:host-gateway"
       - "peer0.org1.fabric.reappay.net:116.126.85.11"
