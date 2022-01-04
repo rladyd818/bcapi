@@ -15,4 +15,4 @@ services:
       # - "5984:5984"
     volumes:
       - /var/run:/host/var/run
-      # - ../system-genesis-block/genesis.block:/opt/hlf/orderer/orderer.genesis.block
+      - /home/reappay/bcapi:/home/reappay/bcapi
