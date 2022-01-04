@@ -6,7 +6,7 @@ services:
     working_dir: /app
     command: ./main
     ports:
-      - "8080:8080"
+      - "8081:8081"
       - "5433:5433"
       - "7050:7050"
       - "7051:7051"

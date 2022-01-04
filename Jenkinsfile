@@ -52,7 +52,7 @@ pipeline {
     stage("docker run bcapi"){
       environment {
         HOSTNAME = "bcapi"
-        PORT = 8080
+        PORT = 8081
       }
       steps {
         withCredentials([aws(credentialsId: 'rs-ops-aws-seoul-devops', accessKeyVariable: 'AWS_ACCESS_KEY_ID', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]) {

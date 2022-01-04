@@ -14,7 +14,7 @@ real_service:
     domain: ""
     tls_server_crt: ""
     tls_server_key: ""
-    port: "8080"
+    port: "8081"
   data_base:
     target: ""
   redis:
@@ -57,7 +57,7 @@ dev_service:
     domain: ""
     tls_server_crt: ""
     tls_server_key: ""
-    port: "8080"
+    port: "8081"
   data_base:
     target: ""
   redis:
@@ -100,7 +100,7 @@ local_service:
     domain: ""
     tls_server_crt: ""
     tls_server_key: ""
-    port: "8080"
+    port: "8081"
   data_base:
     target: ""
 #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
