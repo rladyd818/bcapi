@@ -7,12 +7,22 @@ services:
     command: ./main
     ports:
       - "8081:8081"
-      # - "5433:5433"
-      # - "7050:7050"
-      # - "7051:7051"
-      # - "7052:7052"
-      # - "7054:7054"
-      # - "5984:5984"
+      - "5433:5433"
+      - "9010:7050"
+      - "9011:7051"
+      - "7052:7052"
+      - "9012:7054"
+      - "5984:5984"
     volumes:
       - /var/run:/host/var/run
       - /home/reappay/bcapi:/home/reappay/bcapi
+    networks:
+      - fabric
+    extra_hosts:
+      # - "host.docker.internal:host-gateway"
+      - "peer0.org1.fabric.reappay.net:116.126.85.11"
+      - "peer0.org2.fabric.reappay.net:116.126.85.12"
+      - "peer0.org3.fabric.reappay.net:116.126.85.13"
+      - "orderer.fabric.reappay.net:116.126.85.14"
+      - "orderer1.fabric.reappay.net:116.126.85.14"
+      - "orderer2.fabric.reappay.net:116.126.85.14"
