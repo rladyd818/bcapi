@@ -28,6 +28,8 @@ func init() {
 
 	hlfConfigPath := useConfig.HlfEnvrFilePath
 
+	utility.PrintLog(bcncommon.SystemLogInfo, "nit() > hlfConfigPath", hlfConfigPath)
+
 	sdk, err := fabsdk.New(config.FromFile(filepath.Clean(hlfConfigPath)))
 	//defer sdk.Close()
 

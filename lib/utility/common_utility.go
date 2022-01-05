@@ -94,26 +94,12 @@ func MakeFileLogPathName(pLogType string, pLogPath string, pLogFileName string) 
 // GetConfig :
 func GetConfig() bmlcommon.SysUseConfig {
 
-	//PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0:1])
-	//PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1:2])
-	//PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2:3])
-
 	var config bmlcommon.APIConfig
 	var useConfig bmlcommon.SysUseConfig
 	yamlFilePath, _ := filepath.Abs("./config.yml")
 	yamlFile, err := ioutil.ReadFile(yamlFilePath)
 	if err != nil {
 		panic(err)
-	}
-
-	if len(os.Args[1:2]) > 0 {
-		args1 := os.Args[1:2]
-		config.SystemRunMode = fmt.Sprintln(args1)
-	}
-
-	if len(os.Args[2:3]) > 0 {
-		args2 := os.Args[2:3]
-		config.SystemMode = fmt.Sprintln(args2)
 	}
 
 	err = yaml.Unmarshal(yamlFile, &config)
@@ -126,6 +112,20 @@ func GetConfig() bmlcommon.SysUseConfig {
 	useConfig.SystemLogFlag = config.SystemLogFlag
 	useConfig.SystemLogMode = config.SystemLogMode
 	useConfig.SystemLogPrintMode = config.SystemLogPrintMode
+
+	if len(GetOSArgInfo(1)) > 0 {
+		config.SystemRunMode = GetOSArgInfo(1)
+	}
+
+	if len(GetOSArgInfo(2)) > 0 {
+		config.SystemMode = GetOSArgInfo(2)
+	}
+
+	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0:1])
+	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1:2])
+	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2:3])
+	PrintLog(bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
+	PrintLog(bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
 
 	// 시스템 모드 별 설정
 	switch config.SystemMode {
@@ -182,6 +182,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.HlfEnvrFilePath = config.DevService.Hlf.HlfEnvrFilePath
 	case bcncommon.SystemModeLocal:
+
 		useConfig.DataBaseTarget = config.LocalService.DataBase.Target
 		useConfig.RedisServerIP = config.LocalService.Redis.ServerIP
 		useConfig.RedisServerPort = config.LocalService.Redis.ServerPort
@@ -226,6 +227,35 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 			default:
 			}
 		}
+	}
+}
+
+// ReSetConfigInfo :
+func ReSetConfigInfo(pConfig *bmlcommon.APIConfig) *bmlcommon.APIConfig {
+	if len(GetOSArgInfo(1)) > 0 {
+		pConfig.SystemRunMode = GetOSArgInfo(1)
+	}
+
+	if len(GetOSArgInfo(2)) > 0 {
+		pConfig.SystemMode = GetOSArgInfo(2)
+	}
+
+	return pConfig
+}
+
+// GetOSArgInfo :
+func GetOSArgInfo(pArgNum int) string {
+	switch pArgNum {
+	case 1:
+		argsInfo := os.Args[1:2]
+		ReturnArg := strings.Join(argsInfo, " ")
+		return ReturnArg
+	case 2:
+		argsInfo := os.Args[2:3]
+		ReturnArg := strings.Join(argsInfo, " ")
+		return ReturnArg
+	default:
+		return ""
 	}
 }
 
