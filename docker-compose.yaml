@@ -4,7 +4,7 @@ services:
     container_name: bcapi
     build: ./
     working_dir: /app
-    command: ./main
+    command: ./main REL IOTAPI
     ports:
       - "8081:8081"
       - "5433:5433"
