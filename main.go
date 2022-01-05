@@ -54,6 +54,22 @@ func main() {
 	var port string = ""           // 서버 포트
 	var logPath string = ""        // 로그 경로
 
+	if len(os.Args[1:2]) > 0 {
+		args1 := os.Args[1:2]
+		config.SystemRunMode = fmt.Sprintln(args1)
+	}
+
+	if len(os.Args[2:3]) > 0 {
+		args2 := os.Args[2:3]
+		config.SystemMode = fmt.Sprintln(args2)
+	}
+
+	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[0:1]", os.Args[0:1])
+	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[1:2]", os.Args[1:2])
+	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2:3])
+	utility.PrintLog(bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
+	utility.PrintLog(bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
+
 	// 환경설정 로드 : 미사용
 	err := godotenv.Load()
 	if err != nil {
