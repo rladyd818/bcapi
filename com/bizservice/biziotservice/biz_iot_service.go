@@ -92,9 +92,9 @@ func SenrInfoSave(pDevice bmlhyperledgerproto.DeviceRequest) (bmliot.TxResult, b
 
 	// HLF Chaincode 전송 정보 설정
 	hlfSendInfo := hlfbmlcommon.HLFSendInfo{
-		ChannelNm:  "fabiot",    // Chaincode invoke 함수 지정
-		CallFnctNm: "SetDevice", // Chaincode 실행 함수 지정
-		TrmsInfo:   sendArgTmp,  // Chaincode 실행 함수 전달 파라미터
+		ChannelNm:  "fabiot",     // Chaincode invoke 함수 지정
+		CallFnctNm: "SaveDevice", // Chaincode 실행 함수 지정
+		TrmsInfo:   sendArgTmp,   // Chaincode 실행 함수 전달 파라미터
 	}
 
 	// HLF Chaincode 정보 저장 호출

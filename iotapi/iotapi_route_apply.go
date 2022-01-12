@@ -15,11 +15,11 @@ func INAPIApplyRoutes(r *gin.RouterGroup) {
 	//hyperledger fabric package test
 	rgHlfIot := r.Group("v1")
 	{
-		rgHlfIot.POST("/push", FCMTest)                  //
-		rgHlfIot.POST("/getsensrlist", SenrListInq)      //IoT 센서 목록 조회 요청
-		rgHlfIot.POST("/getsensrinfo", SenrInfoInq)      //IoT 센서 정보 조회 요청
-		rgHlfIot.POST("/setsensrinfo", SenrInfoSaveReq)  //IoT 센서 정보 저장 요청
-		rgHlfIot.POST("/setsensrinfochg", SenrInfChgReq) //IoT 센서 정보 수정 요청
-		rgHlfIot.POST("/delsensrinfo", SenrInfDelReq)    //IoT 센서 정보 삭제 요청
+		//rgHlfIot.POST("/push", FCMTest)             //Push Test
+		rgHlfIot.POST("/loglist", LogListInq)     //IoT 로그 목록 조회 요청
+		rgHlfIot.POST("/loginfo", LogInfoInq)     //IoT 로그 정보 조회 요청
+		rgHlfIot.POST("/logsave", LogInfoSaveReq) //IoT 로그 정보 저장 요청
+		//rgHlfIot.POST("/setsensrinfochg", SenrInfChgReq) //IoT 센서 정보 수정 요청
+		//rgHlfIot.POST("/delsensrinfo", SenrInfDelReq)    //IoT 센서 정보 삭제 요청
 	}
 }

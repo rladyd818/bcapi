@@ -15,7 +15,7 @@ func init() {
 
 }
 
-// SenrListInq : IoT 센서 목록 조회 요청
+// LogListInq : IoT 로그 목록 조회 요청
 // @Summary
 // @Description
 // @Accept  json
@@ -24,10 +24,10 @@ func init() {
 // @Success 200 {object}
 // @Failure 400 {string}
 // @Router
-func SenrListInq(c *gin.Context) {
+func LogListInq(c *gin.Context) {
 
 	// 요청 정보
-	var tmpReq bmliot.DeviceSearch
+	var tmpReq bmliot.SensorLogListSearch
 
 	// json 요청정보 바인딩
 	if err := c.BindJSON(&tmpReq); err != nil {
@@ -38,7 +38,7 @@ func SenrListInq(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->tmpReq", tmpReq)
 
 	// 서비스 호출
-	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrListInq("", "")
+	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrListInq(tmpReq.StartID, tmpReq.EndID)
 	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->resultVal", resultVal)
 
 	//sort.Slice(resultVal, func(i, j int) bool {
@@ -62,7 +62,7 @@ func SenrListInq(c *gin.Context) {
 	}
 }
 
-// SenrInfoInq : IoT 센서 정보 조회 요청
+// LogInfoInq : IoT 로그 정보 조회 요청
 // @Summary
 // @Description
 // @Accept  json
@@ -71,10 +71,10 @@ func SenrListInq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 // @Router
-func SenrInfoInq(c *gin.Context) {
+func LogInfoInq(c *gin.Context) {
 
 	// 요청 정보
-	var tmpReq bmliot.DeviceSearch
+	var tmpReq bmliot.SensorLogInfoSearch
 
 	// json 요청정보 바인딩
 	if err := c.BindJSON(&tmpReq); err != nil {
@@ -105,7 +105,7 @@ func SenrInfoInq(c *gin.Context) {
 	}
 }
 
-// SenrInfoSaveReq : IoT 센서 정보 저장 요청
+// LogInfoSaveReq : IoT 로그 정보 저장 요청
 // @Summary
 // @Description
 // @Accept  json
@@ -114,10 +114,10 @@ func SenrInfoInq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 // @Router
-func SenrInfoSaveReq(c *gin.Context) {
+func LogInfoSaveReq(c *gin.Context) {
 
 	// 요청 정보
-	var tmpReq bmlhyperledgerproto.DeviceRequest
+	var tmpReq bmlhyperledgerproto.SensorLogInfo
 
 	// json 요청정보 바인딩
 	if err := c.BindJSON(&tmpReq); err != nil {
@@ -159,7 +159,7 @@ func SenrInfoSaveReq(c *gin.Context) {
 func SenrInfChgReq(c *gin.Context) {
 
 	// 요청 정보
-	var tmpReq bmlhyperledgerproto.DeviceRequest
+	var tmpReq bmlhyperledgerproto.SensorLogInfo
 
 	// json 요청정보 바인딩
 	if err := c.BindJSON(&tmpReq); err != nil {
@@ -201,7 +201,7 @@ func SenrInfChgReq(c *gin.Context) {
 func SenrInfDelReq(c *gin.Context) {
 
 	// 요청 정보
-	var tmpReq bmliot.DeviceSearch
+	var tmpReq bmliot.SensorLogInfo
 
 	// json 요청정보 바인딩
 	if err := c.BindJSON(&tmpReq); err != nil {

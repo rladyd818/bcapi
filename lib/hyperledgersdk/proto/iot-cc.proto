@@ -33,10 +33,11 @@ message IoTDeviceRegResponse {
   google.protobuf.Timestamp last_updated = 3;
 }
 
-message DeviceRequest {
-	string   ID = 1;
-	string   Hashs = 2;
-	string   Owner = 3;
+// 센서 로그 정보
+message SensorLogInfo {
+	string   ID = 1;    //센서고유ID
+	string   LogHash = 2;   //센서로그해시값
+	string   LogVal = 3; //센서로그값
 }
 
 // IoT 서비스 기능 정의
@@ -44,3 +45,4 @@ service IoTService {
     rpc RegDevice(IoTDeviceRegRequest) returns (IoTDeviceRegResponse) {}
 }
 
+// protoc --go_out=./iot --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative iot-cc.proto
