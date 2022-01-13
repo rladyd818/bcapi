@@ -35,7 +35,7 @@ message IoTDeviceRegResponse {
 
 // 센서 로그 정보
 message SensorLogInfo {
-	string   ID = 1;    //센서고유ID
+	string   ID = 1;    //센서로그고유ID
 	string   LogHash = 2;   //센서로그해시값
 	string   LogVal = 3; //센서로그값
 }

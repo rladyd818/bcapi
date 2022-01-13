@@ -26,6 +26,6 @@ type QueryResult struct {
 
 // TxResult : HLF Insert/Change/Delete Result structure
 type TxResult struct {
-	ResultCD  string `json:"result-cd"`
-	ResultMsg string `json:"result-msg"`
+	ResultCD  string `json:"result_cd"`
+	ResultMsg string `json:"result_msg"`
 }

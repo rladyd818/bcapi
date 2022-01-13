@@ -83,12 +83,12 @@ func SenrInfoInq(pDeviceId string) (string, bool, string, string) {
 // @Param pDevice bmlhyperledgerproto.DeviceRequest
 // @Success bmliot.TxResult, true, "", ""
 // @Failure bmliot.TxResult, false, error code, error message
-func SenrInfoSave(pDevice bmlhyperledgerproto.DeviceRequest) (bmliot.TxResult, bool, string, string) {
+func SenrInfoSave(pDevice bmlhyperledgerproto.SensorLogInfo) (bmliot.TxResult, bool, string, string) {
 
 	var txResult bmliot.TxResult
 
 	// Request 정보
-	sendArgTmp := [][]byte{[]byte(pDevice.ID), []byte(pDevice.Hashs), []byte(pDevice.Owner)}
+	sendArgTmp := [][]byte{[]byte(pDevice.ID), []byte(pDevice.LogHash), []byte(pDevice.LogVal)}
 
 	// HLF Chaincode 전송 정보 설정
 	hlfSendInfo := hlfbmlcommon.HLFSendInfo{
@@ -118,12 +118,12 @@ func SenrInfoSave(pDevice bmlhyperledgerproto.DeviceRequest) (bmliot.TxResult, b
 // @Param pDeviceID string
 // @Success bmliot.TxResult, true, "", ""
 // @Failure bmliot.TxResult, false, error code, error message
-func SenrInfoChg(pDevice bmlhyperledgerproto.DeviceRequest) (bmliot.TxResult, bool, string, string) {
+func SenrInfoChg(pDevice bmlhyperledgerproto.SensorLogInfo) (bmliot.TxResult, bool, string, string) {
 
 	var txResult bmliot.TxResult
 
 	// Request 정보
-	sendArgTmp := [][]byte{[]byte(pDevice.ID), []byte(pDevice.Hashs), []byte(pDevice.Owner)}
+	sendArgTmp := [][]byte{[]byte(pDevice.ID), []byte(pDevice.LogHash), []byte(pDevice.LogVal)}
 
 	// HLF Chaincode 전송 정보 설정
 	hlfSendInfo := hlfbmlcommon.HLFSendInfo{

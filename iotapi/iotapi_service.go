@@ -6,6 +6,7 @@ import (
 	"bcapi/com/bizservice/biziotservice"
 	bmlhyperledgerproto "bcapi/lib/hyperledgersdk/proto/iot"
 	"bcapi/lib/utility"
+	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -45,12 +46,34 @@ func LogListInq(c *gin.Context) {
 	//	return resultVal[i].Axis < resultVal[j].Axis
 	//})
 
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->resultVal", resultVal)
+
+	var queryResult []bmliot.QueryResult
+	var sensorLogList []bmliot.SensorLogInfo
+
+	err := json.Unmarshal([]byte(resultVal), &queryResult)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->err", err)
+	}
+
+	for _, queryResultArray := range queryResult {
+		var sensorLogInfo bmliot.SensorLogInfo
+		tmpR, _ := json.Marshal(queryResultArray.Record)
+		err := json.Unmarshal([]byte(tmpR), &sensorLogInfo)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->err", err)
+		}
+		sensorLogList = append(sensorLogList, sensorLogInfo)
+	}
+
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->queryResult", queryResult)
+
 	// 정상 처리 및 오류 정보 회신
 	if resultFlag {
 		// 정상 회신
 		c.JSON(http.StatusOK, gin.H{
 			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			bcncommon.CommonResultD:   resultVal,
+			bcncommon.CommonResultD:   sensorLogList,
 		})
 		return
 	} else {
@@ -88,12 +111,21 @@ func LogInfoInq(c *gin.Context) {
 	resultVal, resultFlag, errCd, errMsg := biziotservice.SenrInfoInq(tmpReq.ID)
 	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->resultVal", resultVal)
 
+	var returnSensorLogInfo bmliot.SensorLogInfo
+
+	err := json.Unmarshal([]byte(resultVal), &returnSensorLogInfo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->err", err)
+	}
+
+	utility.PrintLog(bcncommon.SystemLogInfo, "HlfDiscoveryTxTest-->test", returnSensorLogInfo)
+
 	// 정상 처리 및 오류 정보 회신
 	if resultFlag {
 		// 정상 회신
 		c.JSON(http.StatusOK, gin.H{
 			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			bcncommon.CommonResultD:   resultVal,
+			bcncommon.CommonResultD:   returnSensorLogInfo,
 		})
 		return
 	} else {
