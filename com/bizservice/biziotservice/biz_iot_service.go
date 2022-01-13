@@ -9,6 +9,7 @@ import (
 	"bcapi/lib/utility"
 	"encoding/json"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
+	"strings"
 )
 
 var cc *channel.Client             // Hyperledger Chaincode 채널 클라이언트
@@ -107,6 +108,11 @@ func SenrInfoSave(pDevice bmlhyperledgerproto.SensorLogInfo) (bmliot.TxResult, b
 	if err := json.Unmarshal(resultVal.Payload, &txResult); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->json.Unmarshal(response.Payload, txResult)-->err : ", err)
 		return txResult, false, bcncommon.E000100001, err.Error()
+	}
+
+	if strings.Compare("00", txResult.ResultCD) != 0 {
+		errCd = txResult.ResultCD
+		errMsg = txResult.ResultMsg
 	}
 
 	return txResult, true, errCd, errMsg

@@ -166,14 +166,13 @@ func LogInfoSaveReq(c *gin.Context) {
 	if resultFlag {
 		// 정상 회신
 		c.JSON(http.StatusOK, gin.H{
-			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			bcncommon.CommonResultD:   resultVal,
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
 		})
 		return
 	} else {
 		// 오류 회신
 		c.JSON(http.StatusOK, gin.H{
-			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, resultVal.ResultCD, resultVal.ResultMsg),
 		})
 		return
 	}

@@ -2,12 +2,11 @@ package hlfsdkservice
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
-	"path/filepath"
-
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
 	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
 	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
+	"path/filepath"
 
 	bcncommon "bcapi/com/bizconst/common"
 	hlfbmlcommon "bcapi/lib/hyperledgersdk/bizmodels/common"
