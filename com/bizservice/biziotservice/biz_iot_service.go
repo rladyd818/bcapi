@@ -113,6 +113,7 @@ func SenrInfoSave(pDevice bmlhyperledgerproto.SensorLogInfo) (bmliot.TxResult, b
 	if strings.Compare("00", txResult.ResultCD) != 0 {
 		errCd = txResult.ResultCD
 		errMsg = txResult.ResultMsg
+		return txResult, false, errCd, errMsg
 	}
 
 	return txResult, true, errCd, errMsg
