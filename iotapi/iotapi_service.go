@@ -4,6 +4,8 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmliot "bcapi/com/bizmodels/iot"
 	"bcapi/com/bizservice/biziotservice"
+	"bcapi/database"
+	"bcapi/database/dbmodels/common"
 	bmlhyperledgerproto "bcapi/lib/hyperledgersdk/proto/iot"
 	"bcapi/lib/utility"
 	"encoding/json"
@@ -260,4 +262,41 @@ func SenrInfDelReq(c *gin.Context) {
 		})
 		return
 	}
+}
+
+// SenrInfChgReq : Gorm 쿼리 로그 테스트
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func DbLogTest(c *gin.Context) {
+
+	var testReq common.TestReq
+
+	if err := c.BindJSON(&testReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	target := "root:1122qqee@tcp(172.23.102.163:3306)/test?charset=utf8mb4&parseTime=True&loc=Local"
+	db, err := database.Initialize(target)
+	if err != nil {
+		panic(err)
+	}
+
+	test := &common.Test{}
+	result := db.Select("id", "test_data").Find(&test, "id = ?", testReq.ID)
+
+	if result.Error != nil {
+		panic(result.Error)
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"ret": test,
+	})
 }

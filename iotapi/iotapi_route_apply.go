@@ -22,4 +22,9 @@ func INAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgHlfIot.POST("/setsensrinfochg", SenrInfChgReq) //IoT 센서 정보 수정 요청
 		//rgHlfIot.POST("/delsensrinfo", SenrInfDelReq)    //IoT 센서 정보 삭제 요청
 	}
+
+	dbTest := r.Group("test")
+	{
+		dbTest.POST("/logtest", DbLogTest)
+	}
 }

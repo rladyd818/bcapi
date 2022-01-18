@@ -51,3 +51,14 @@ type ComCdInfo struct {
 func (ComCdInfo) TableName() string {
 	return "com_cd_info"
 }
+
+// TableName : Tests
+type Test struct {
+	ID int `gorm:"primaryKey"`
+	TestData string
+}
+
+// TestReq : DB LOG Test용
+type TestReq struct {
+	ID int `json:"id"`
+}

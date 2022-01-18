@@ -22,19 +22,18 @@ require (
 	github.com/gin-contrib/cors v1.3.1 // indirect
 	github.com/gin-gonic/gin v1.6.3
 	github.com/go-redis/redis v6.15.9+incompatible
-	github.com/go-sql-driver/mysql v1.5.0 // indirect
 	github.com/gogo/googleapis v1.4.0 // indirect
-	github.com/golang/protobuf v1.5.1
+	github.com/golang/protobuf v1.5.1 // indirect
 	github.com/google/gopacket v1.1.19 // indirect
 	github.com/gorilla/websocket v1.4.2
-	github.com/hyperledger/fabric-gateway v0.0.0-20210604091705-53e785d105f7
+	github.com/hyperledger/fabric-gateway v0.0.0-20210604091705-53e785d105f7 // indirect
 	github.com/hyperledger/fabric-sdk-go v1.0.0
 	github.com/iamport/go-iamport v0.3.3
 	github.com/iamport/interface v0.0.13
 	github.com/ikeikeikeike/go-sitemap-generator v1.0.2 // indirect
 	github.com/imdario/mergo v0.3.7 // indirect
 	github.com/itsjamie/gin-cors v0.0.0-20160420130702-97b4a9da7933 // indirect
-	github.com/jinzhu/gorm v1.9.16
+	github.com/jinzhu/gorm v1.9.16 // indirect
 	github.com/joho/godotenv v1.3.0
 	github.com/leekchan/accounting v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.0.1 // indirect
@@ -43,17 +42,20 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/shopspring/decimal v1.2.0 // indirect
 	github.com/sirupsen/logrus v1.7.0
-	github.com/spf13/viper v1.7.1
+	github.com/spf13/viper v1.7.1 // indirect
 	github.com/swaggo/swag v1.6.7
 	github.com/syndtr/gocapability v0.0.0-20200815063812-42c35b437635 // indirect
 	github.com/vasiliyaltunin/gorobots v0.0.0-20190109064117-26fdf0017bd8
-	golang.org/x/net v0.0.0-20201202161906-c7110b5ffcbb
+	golang.org/x/net v0.0.0-20201202161906-c7110b5ffcbb // indirect
 	golang.org/x/text v0.3.4 // indirect
 	google.golang.org/api v0.36.0
 	google.golang.org/appengine v1.6.7
-	google.golang.org/genproto v0.0.0-20201201144952-b05cb90ed32e
-	google.golang.org/grpc v1.38.0
+	google.golang.org/genproto v0.0.0-20201201144952-b05cb90ed32e // indirect
+	google.golang.org/grpc v1.38.0 // indirect
 	google.golang.org/protobuf v1.26.0
 	gopkg.in/ikeikeikeike/go-sitemap-generator.v1 v1.0.1 // indirect
 	gopkg.in/yaml.v2 v2.4.0
+	gorm.io/driver/mysql v1.2.3
+	gorm.io/gorm v1.22.5
+	gotest.tools/v3 v3.1.0 // indirect
 )

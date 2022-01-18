@@ -15,9 +15,9 @@ import (
 	"unicode"
 	"unsafe"
 
-	"github.com/jinzhu/gorm"
 	logrus "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
+	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"

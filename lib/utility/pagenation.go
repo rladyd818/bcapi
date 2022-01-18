@@ -3,7 +3,7 @@ package utility
 import (
 	"math"
 
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 // Param :
@@ -17,7 +17,7 @@ type Param struct {
 
 // Paginator :
 type Paginator struct {
-	TotalRecord int `json:"totalrecord"`
+	TotalRecord int64 `json:"totalrecord"`
 	TotalPage   int `json:"totalpage"`
 	Offset      int `json:"offset"`
 	Limit       int `json:"limit"`
@@ -25,6 +25,30 @@ type Paginator struct {
 	PrevPage    int `json:"prevpage"`
 	NextPage    int `json:"nextpage"`
 }
+
+// paging: 
+// func Paginate(r *http.Request) func(db *gorm.DB) *gorm.DB {
+// 	return func (db *gorm.DB) *gorm.DB {
+// 	  page, _ := strconv.Atoi(r.Query("page"))
+// 	  if page == 0 {
+// 		page = 1
+// 	  }
+  
+// 	  pageSize, _ := strconv.Atoi(r.Query("page_size"))
+// 	  switch {
+// 	  case pageSize > 100:
+// 		pageSize = 100
+// 	  case pageSize <= 0:
+// 		pageSize = 10
+// 	  }
+  
+// 	  offset := (page - 1) * pageSize
+// 	  return db.Offset(offset).Limit(pageSize)
+// 	}
+//   }
+  
+//   db.Scopes(Paginate(r)).Find(&users)
+//   db.Scopes(Paginate(r)).Find(&articles)
 
 // Paging :
 func Paging(p *Param, result interface{}) *Paginator {
@@ -47,7 +71,7 @@ func Paging(p *Param, result interface{}) *Paginator {
 
 	done := make(chan bool, 1)
 	var paginator Paginator
-	var count int
+	var count int64
 	var offset int
 
 	go countRecords(db, result, done, &count)
@@ -83,7 +107,7 @@ func Paging(p *Param, result interface{}) *Paginator {
 }
 
 // countRecords :
-func countRecords(db *gorm.DB, anyType interface{}, done chan bool, count *int) {
+func countRecords(db *gorm.DB, anyType interface{}, done chan bool, count *int64) {
 	db.Model(anyType).Count(count)
 	done <- true
 }

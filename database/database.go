@@ -6,11 +6,11 @@ import (
 
 	// user:password@cloudsql(project:zone:instanceId)/database
 	//_ "github.com/GoogleCloudPlatform/cloudsql-proxy/proxy/dialers/mysql"
-	"github.com/jinzhu/gorm"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 
-	_ "github.com/jinzhu/gorm/dialects/mysql" // configures mysql driver
-	"github.com/sirupsen/logrus"
-
+	// configures mysql driver
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/utility"
 )
@@ -30,13 +30,13 @@ func Initialize(target string) (*gorm.DB, error) {
 	// log.Println("Database Initialize Start")
 
 	dbConfig := target
-	db, err := gorm.Open("mysql", dbConfig)
+	gormConfig := &gorm.Config{}
 
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		//db.SetLogger(log.New(os.Stdout, "\r\n", 0)) : 미사용
-		db.SetLogger(&GormLogger{})
-		db.LogMode(true) // logs SQL
+		gormConfig = &gorm.Config{Logger: logger.Default.LogMode(logger.Info)}
 	}
+
+	db, err := gorm.Open(mysql.Open(dbConfig), gormConfig)
 
 	db.Set("gorm:table_options", "charset=utf8mb4")
 
@@ -49,23 +49,4 @@ func Initialize(target string) (*gorm.DB, error) {
 	// log.Println("DBL LOG E----------------------------------------------------------------------")
 
 	return db, err
-}
-
-// GormLogger :
-type GormLogger struct{}
-
-// Print handles log events from Gorm for the custom logger.
-func (*GormLogger) Print(v ...interface{}) {
-	switch v[0] {
-	case "sql":
-		logrus.Println("SQL LOG S----------------------------------------------------------------------")
-		logrus.Println(v[3])
-		logrus.Println(v[4])
-		logrus.Println("SQL LOG E----------------------------------------------------------------------")
-	case "log":
-		logrus.Println("DB LOG S----------------------------------------------------------------------")
-		logrus.Println(v[3])
-		logrus.Println(v[4])
-		logrus.Println("DBL LOG E----------------------------------------------------------------------")
-	}
 }
