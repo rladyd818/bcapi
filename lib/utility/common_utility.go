@@ -107,23 +107,23 @@ func GetConfig() bmlcommon.SysUseConfig {
 		panic(err)
 	}
 
+	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0])
+	if len(os.Args) > 1 {
+		config.SystemRunMode = GetOSArgInfo(1)
+		PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1])
+	}
+
+	if len(os.Args) > 2 {
+		config.SystemMode = GetOSArgInfo(2)
+		PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
+	}
+
 	useConfig.SystemRunMode = config.SystemRunMode
 	useConfig.SystemMode = config.SystemMode
 	useConfig.SystemLogFlag = config.SystemLogFlag
 	useConfig.SystemLogMode = config.SystemLogMode
 	useConfig.SystemLogPrintMode = config.SystemLogPrintMode
 
-	if len(GetOSArgInfo(1)) > 0 {
-		config.SystemRunMode = GetOSArgInfo(1)
-	}
-
-	if len(GetOSArgInfo(2)) > 0 {
-		config.SystemMode = GetOSArgInfo(2)
-	}
-
-	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0:1])
-	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1:2])
-	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2:3])
 	PrintLog(bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
 	PrintLog(bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
 
@@ -247,13 +247,11 @@ func ReSetConfigInfo(pConfig *bmlcommon.APIConfig) *bmlcommon.APIConfig {
 func GetOSArgInfo(pArgNum int) string {
 	switch pArgNum {
 	case 1:
-		argsInfo := os.Args[1:2]
-		ReturnArg := strings.Join(argsInfo, " ")
-		return ReturnArg
+		argsInfo := os.Args[1]
+		return argsInfo
 	case 2:
-		argsInfo := os.Args[2:3]
-		ReturnArg := strings.Join(argsInfo, " ")
-		return ReturnArg
+		argsInfo := os.Args[2]
+		return argsInfo
 	default:
 		return ""
 	}

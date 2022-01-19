@@ -73,22 +73,22 @@ func main() {
 		panic(err)
 	}
 
+	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[0:1]", os.Args[0])
+	if len(os.Args) > 1 {
+		config.SystemRunMode = utility.GetOSArgInfo(1)
+		utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[1:2]", os.Args[1])
+	}
+
+	if len(os.Args) > 2 {
+		config.SystemMode = utility.GetOSArgInfo(2)
+		utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2])
+	}
+
 	SystemRunMode = config.SystemRunMode           // 시스템 실행 모드
 	SystemMode = config.SystemMode                 //시스템 모드
 	SystemLogFlag = config.SystemLogFlag           // 시스템 로그 출력 여부
 	SystemLogPrintMode = config.SystemLogPrintMode // 시스템 로그 출력 모드
 
-	if len(utility.GetOSArgInfo(1)) > 0 {
-		config.SystemRunMode = utility.GetOSArgInfo(1)
-	}
-
-	if len(utility.GetOSArgInfo(2)) > 0 {
-		config.SystemMode = utility.GetOSArgInfo(2)
-	}
-
-	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[0:1]", os.Args[0:1])
-	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[1:2]", os.Args[1:2])
-	utility.PrintLog(bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2:3])
 	utility.PrintLog(bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
 	utility.PrintLog(bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
 
