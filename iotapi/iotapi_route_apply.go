@@ -26,5 +26,6 @@ func INAPIApplyRoutes(r *gin.RouterGroup) {
 	dbTest := r.Group("test")
 	{
 		dbTest.POST("/logtest", DbLogTest)
+		dbTest.GET("/pagination", PaginationTest)
 	}
 }

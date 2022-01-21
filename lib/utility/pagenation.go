@@ -1,7 +1,9 @@
 package utility
 
 import (
-	"math"
+	"errors"
+	"github.com/gin-gonic/gin"
+	"strconv"
 
 	"gorm.io/gorm"
 )
@@ -15,99 +17,68 @@ type Param struct {
 	ShowSQL bool
 }
 
-// Paginator :
-type Paginator struct {
-	TotalRecord int64 `json:"totalrecord"`
-	TotalPage   int `json:"totalpage"`
-	Offset      int `json:"offset"`
-	Limit       int `json:"limit"`
-	Page        int `json:"page"`
-	PrevPage    int `json:"prevpage"`
-	NextPage    int `json:"nextpage"`
+type Pagination struct {
+	Offset		int 	`json:"offset"`
+	PageSize	int		`json:"pageSize"`
+	Page		int		`json:"page"`
+	Sort		string	`json:"sort"`
+	TotalRows	int64	`json:"totalRows"`
+	TotalPages	int		`json:"totalPages"`
+	PrevPage	int 	`json:"prevPage"`
+	NextPage	int 	`json:"nextPage"`
 }
 
-// paging: 
-// func Paginate(r *http.Request) func(db *gorm.DB) *gorm.DB {
-// 	return func (db *gorm.DB) *gorm.DB {
-// 	  page, _ := strconv.Atoi(r.Query("page"))
-// 	  if page == 0 {
-// 		page = 1
-// 	  }
-  
-// 	  pageSize, _ := strconv.Atoi(r.Query("page_size"))
-// 	  switch {
-// 	  case pageSize > 100:
-// 		pageSize = 100
-// 	  case pageSize <= 0:
-// 		pageSize = 10
-// 	  }
-  
-// 	  offset := (page - 1) * pageSize
-// 	  return db.Offset(offset).Limit(pageSize)
-// 	}
-//   }
-  
-//   db.Scopes(Paginate(r)).Find(&users)
-//   db.Scopes(Paginate(r)).Find(&articles)
-
-// Paging :
-func Paging(p *Param, result interface{}) *Paginator {
-	db := p.DB
-
-	if p.ShowSQL {
-		db = db.Debug()
+// ReadyForPaging: DB로 페이지관련 데이터들을 가져올 때 사용할 데이터들을 설정한다
+func (p *Pagination) ReadyForPaging(c *gin.Context) error {
+	page, err := strconv.Atoi(c.Query("page"))
+	if err != nil {
+		return err
 	}
-	if p.Page < 1 {
-		p.Page = 1
+	p.Page = page
+
+	pageSize, err := strconv.Atoi(c.Query("pageSize"))
+	if err != nil {
+		return err
 	}
-	if p.Limit == 0 {
-		p.Limit = 10
-	}
-	if len(p.OrderBy) > 0 {
-		for _, o := range p.OrderBy {
-			db = db.Order(o)
-		}
-	}
+	p.PageSize = pageSize
 
-	done := make(chan bool, 1)
-	var paginator Paginator
-	var count int64
-	var offset int
+	p.Sort = c.Query("sort")
+	p.Offset = (page - 1) * pageSize
 
-	go countRecords(db, result, done, &count)
-
-	if p.Page == 1 {
-		offset = 0
-	} else {
-		offset = (p.Page - 1) * p.Limit
-	}
-
-	db.Limit(p.Limit).Offset(offset).Find(result)
-	<-done
-
-	paginator.TotalRecord = count
-	paginator.Page = p.Page
-
-	paginator.Offset = offset
-	paginator.Limit = p.Limit
-	paginator.TotalPage = int(math.Ceil(float64(count) / float64(p.Limit)))
-
-	if p.Page > 1 {
-		paginator.PrevPage = p.Page - 1
-	} else {
-		paginator.PrevPage = p.Page
-	}
-
-	if p.Page == paginator.TotalPage {
-		paginator.NextPage = p.Page
-	} else {
-		paginator.NextPage = p.Page + 1
-	}
-	return &paginator
+	return nil
 }
 
-// countRecords :
-func countRecords(db *gorm.DB, anyType interface{}, done chan bool, count *int64) {
-	db.Model(anyType).Count(count)
-	done <- true
+// ReadyForReturn: 클라이언트에서 요청한 페이징에 필요한 데이터들을 설정한다
+func (p *Pagination) ReadyForReturn() error {
+	p.TotalPages = int(p.TotalRows) / p.PageSize
+	if remain := int(p.TotalRows) % p.PageSize; remain != 0 {
+		p.TotalPages += 1
+	}
+
+	if p.TotalPages < p.Page {
+		return errors.New("요청한 페이지가 전체 페이지수 보다 큽니다")
+	}
+
+	if p.TotalPages > p.Page && p.Page > 1 {
+		p.PrevPage = p.Page - 1
+	} else if p.TotalPages == p.Page {
+		p.PrevPage = p.Page - 1
+	} else {
+		p.PrevPage = -1
+	}
+
+	if p.TotalPages > p.Page {
+		p.NextPage = p.Page + 1
+	} else {
+		p.NextPage = -1
+	}
+
+	return nil
+}
+
+// Paginate: DB에서 클라이언트의 테이블에 보여줄 데이터를 가져온다
+func Paginate(p *Pagination) func(db *gorm.DB) *gorm.DB {
+	return func (db *gorm.DB) *gorm.DB {
+		return db.Offset(p.Offset).Limit(p.PageSize).Order(p.Sort)
+	}
 }

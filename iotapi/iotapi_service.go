@@ -9,8 +9,9 @@ import (
 	bmlhyperledgerproto "bcapi/lib/hyperledgersdk/proto/iot"
 	"bcapi/lib/utility"
 	"encoding/json"
-	"github.com/gin-gonic/gin"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 // 패키지 로드시 초기화
@@ -298,5 +299,47 @@ func DbLogTest(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"ret": test,
+	})
+}
+
+type Users struct {
+	ID int `gorm:"primaryKey"`
+	Name string
+	Email string
+	Phone string
+}
+
+func PaginationTest(c *gin.Context) {
+	target := "root:1122qqee@tcp(172.23.102.163:3306)/test?charset=utf8mb4&parseTime=True&loc=Local"
+	db, err := database.Initialize(target)
+	if err != nil {
+		panic(err)
+	}
+
+	var pageInfo utility.Pagination
+	// 테이블의 전체 데이터 갯수 계산
+	db.Table("users").Count(&pageInfo.TotalRows)
+
+	if pagingError := pageInfo.ReadyForPaging(c); pagingError != nil {
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "1", pagingError.Error()),
+		})
+		return
+	}
+
+	var users []Users
+	db.Scopes(utility.Paginate(&pageInfo)).Find(&users)
+
+	if retError := pageInfo.ReadyForReturn(); retError != nil {
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "2", retError.Error()),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+		bcncommon.CommonResultD: users,
+		"pageInfo": pageInfo,
 	})
 }
