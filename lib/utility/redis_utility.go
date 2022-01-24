@@ -15,22 +15,32 @@ func init() {
 
 // RedisClient : struct
 type RedisClient struct {
-	c *redis.Client
+	//c *redis.Client
+	c *redis.ClusterClient
 }
 
 // RedisInit : get the redis client
 func RedisInit() *RedisClient {
 	var RClient = &RedisClient{}
-	c := redis.NewClient(&redis.Options{
-		Addr:     useConfig.RedisServerIP + ":" + useConfig.RedisServerPort,
-		Password: useConfig.RedisServerPassword,
-		DB:       0,
-		// DialTimeout:  time.Second,
-		// ReadTimeout:  time.Second,
-		// WriteTimeout: time.Second,
-		PoolSize: 80,
-	})
+	//c := redis.NewClient(&redis.Options{
+	//	Addr:     useConfig.RedisServerIP[0] + ":" + useConfig.RedisServerPort[0],
+	//	Password: useConfig.RedisServerPassword,
+	//	DB:       0,
+	//	// DialTimeout:  time.Second,
+	//	// ReadTimeout:  time.Second,
+	//	// WriteTimeout: time.Second,
+	//	PoolSize: 80,
+	//})
+	//
+	//if err := c.Ping().Err(); err != nil {
+	//	panic("Unable to connect to redis " + err.Error())
+	//}
+	//RClient.c = c
 
+	c := redis.NewClusterClient(&redis.ClusterOptions{
+		Addrs:    useConfig.RedisServerIP,
+		Password: useConfig.RedisServerPassword,
+	})
 	if err := c.Ping().Err(); err != nil {
 		panic("Unable to connect to redis " + err.Error())
 	}

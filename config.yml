@@ -18,8 +18,20 @@ real_service:
   data_base:
     target: ""
   redis:
-    server_ip: "34.80.85.63"
-    server_port: "6379"
+    server_ip:
+      - 116.126.85.25:7001
+      - 116.126.85.25:7002
+      - 116.126.85.25:7003
+      - 116.126.85.25:7004
+      - 116.126.85.25:7005
+      - 116.126.85.25:7006
+    server_port:
+      - 7001
+      - 7002
+      - 7003
+      - 7004
+      - 7005
+      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -61,8 +73,20 @@ dev_service:
   data_base:
     target: ""
   redis:
-    server_ip: "34.80.85.63"
-    server_port: "6379"
+    server_ip:
+      - 116.126.85.25:7001
+      - 116.126.85.25:7002
+      - 116.126.85.25:7003
+      - 116.126.85.25:7004
+      - 116.126.85.25:7005
+      - 116.126.85.25:7006
+    server_port:
+      - 7001
+      - 7002
+      - 7003
+      - 7004
+      - 7005
+      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -106,8 +130,20 @@ local_service:
 #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
 #    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
-    server_ip: "34.80.85.63"
-    server_port: "6379"
+    server_ip:
+      - 116.126.85.25:7001
+      - 116.126.85.25:7002
+      - 116.126.85.25:7003
+      - 116.126.85.25:7004
+      - 116.126.85.25:7005
+      - 116.126.85.25:7006
+    server_port:
+      - 7001
+      - 7002
+      - 7003
+      - 7004
+      - 7005
+      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: "D:/DevelopmentSource/Golang/application/go/src/log"

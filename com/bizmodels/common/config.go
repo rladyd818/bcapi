@@ -20,9 +20,9 @@ type APIConfig struct {
 			Target string `yaml:"target"`
 		} `yaml:"data_base"`
 		Redis struct {
-			ServerIP       string `yaml:"server_ip"`
-			ServerPort     string `yaml:"server_port"`
-			ServerPassword string `yaml:"server_password"`
+			ServerIP       []string `yaml:"server_ip"`
+			ServerPort     []string `yaml:"server_port"`
+			ServerPassword string   `yaml:"server_password"`
 		} `yaml:"redis"`
 		SystemLog struct {
 			LocalDirectory string `yaml:"local_directory"`
@@ -73,9 +73,9 @@ type APIConfig struct {
 			Target string `yaml:"target"`
 		} `yaml:"data_base"`
 		Redis struct {
-			ServerIP       string `yaml:"server_ip"`
-			ServerPort     string `yaml:"server_port"`
-			ServerPassword string `yaml:"server_password"`
+			ServerIP       []string `yaml:"server_ip"`
+			ServerPort     []string `yaml:"server_port"`
+			ServerPassword string   `yaml:"server_password"`
 		} `yaml:"redis"`
 		SystemLog struct {
 			LocalDirectory string `yaml:"local_directory"`
@@ -126,9 +126,9 @@ type APIConfig struct {
 			Target string `yaml:"target"`
 		} `yaml:"data_base"`
 		Redis struct {
-			ServerIP       string `yaml:"server_ip"`
-			ServerPort     string `yaml:"server_port"`
-			ServerPassword string `yaml:"server_password"`
+			ServerIP       []string `yaml:"server_ip"`
+			ServerPort     []string `yaml:"server_port"`
+			ServerPassword string   `yaml:"server_password"`
 		} `yaml:"redis"`
 		SystemLog struct {
 			LocalDirectory string `yaml:"local_directory"`
@@ -182,8 +182,8 @@ type SysUseConfig struct {
 	ServiceNetworkTLSServerKey     string
 	ServiceNetworkPort             string
 	DataBaseTarget                 string
-	RedisServerIP                  string
-	RedisServerPort                string
+	RedisServerIP                  []string
+	RedisServerPort                []string
 	RedisServerPassword            string
 	SystemLogLocalDirectory        string
 	LocalImageFilePath             string

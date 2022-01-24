@@ -25,8 +25,59 @@ func init() {
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
 
-	hlfConfigPath := useConfig.HlfEnvrFilePath
+	// Redis를 통해 문제 가져오기
+	rClient := utility.RedisInit()
+	defer rClient.Close()
 
+	// HLF 노드 정보 생성
+	var comHlfNdInfo bmlcommon.ComHlfNdInfo
+	var comHlfNdList []bmlcommon.ComHlfNdInfo
+
+	comHlfNdInfo.OrgID = "Org1"
+	comHlfNdInfo.OrgUsrID = "User1"
+	comHlfNdInfo.GoalNdDmn = "peer0.org1.fabric.reappay.net"
+	comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+
+	comHlfNdInfo.OrgID = "Org2"
+	comHlfNdInfo.OrgUsrID = "User1"
+	comHlfNdInfo.GoalNdDmn = "peer0.org2.fabric.reappay.net"
+	comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+
+	comHlfNdInfo.OrgID = "Org3"
+	comHlfNdInfo.OrgUsrID = "User1"
+	comHlfNdInfo.GoalNdDmn = "peer0.org3.fabric.reappay.net"
+	comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+
+	//comHlfNdInfo := bmlcommon.ComHlfNdInfo{
+	//	OrgID:        "Org1",
+	//	OrgUsrID:     "User1",
+	//	GoalNdDmn:    "peer0.org1.fabric.reappay.net",
+	//}
+	//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+	//
+	//comHlfNdInfo = bmlcommon.ComHlfNdInfo{
+	//	OrgID:        "Org2",
+	//	OrgUsrID:     "User1",
+	//	GoalNdDmn:    "peer0.org2.fabric.reappay.net",
+	//}
+	//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+	//
+	//comHlfNdInfo = bmlcommon.ComHlfNdInfo{
+	//	OrgID:        "Org3",
+	//	OrgUsrID:     "User1",
+	//	GoalNdDmn:    "peer0.org3.fabric.reappay.net",
+	//}
+	//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+	//
+	//err := rClient.SetKey("HNF", &comHlfNdInfo, 0)
+	//if err != nil {
+	//}
+
+	err := rClient.SetKey("HNF", &comHlfNdList, 0)
+	if err != nil {
+	}
+
+	hlfConfigPath := useConfig.HlfEnvrFilePath // HLF 환경 설정 yaml 파일 경로
 	utility.PrintLog(bcncommon.SystemLogInfo, "nit() > hlfConfigPath", hlfConfigPath)
 
 	sdk, err := fabsdk.New(config.FromFile(filepath.Clean(hlfConfigPath)))
@@ -49,8 +100,6 @@ func init() {
 	utility.PrintLog(bcncommon.SystemLogInfo, "hlfsdkservice->init-->ce : ", ce)
 	utility.PrintLog(bcncommon.SystemLogInfo, "hlfsdkservice->init-->err : ", err)
 
-	reqPeers = channel.WithTargetEndpoints("peer0.org1.fabric.reappay.net")
-	utility.PrintLog(bcncommon.SystemLogInfo, "hlfsdkservice->init-->reqPeers : ", reqPeers)
 }
 
 // ChainCdExec : 체인코드 정보 저장
@@ -64,6 +113,9 @@ func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, strin
 	// 요청 임시 정보 생성
 	transientDataMap := make(map[string][]byte)
 	transientDataMap["result"] = []byte("Transient data in function invoke")
+
+	reqPeers = channel.WithTargetEndpoints("peer0.org1.fabric.reappay.net")
+	utility.PrintLog(bcncommon.SystemLogInfo, "hlfsdkservice->init-->reqPeers : ", reqPeers)
 
 	// Hyperledger Chaincode 함수 실행
 	response, err := cc.Execute(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo, TransientMap: transientDataMap}, reqPeers)
@@ -84,8 +136,8 @@ func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, strin
 func ChainCdInq(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, bool, string, string) {
 
 	// 연결 PEER 설정
-	reqPeers := channel.WithTargetEndpoints("peer0.org1.fabric.reappay.net")
-	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->ChainCdInq-->reqPeers : ", reqPeers)
+	reqPeers = channel.WithTargetEndpoints("peer0.org1.fabric.reappay.net")
+	utility.PrintLog(bcncommon.SystemLogInfo, "hlfsdkservice->init-->reqPeers : ", reqPeers)
 
 	// 체인코드 쿼리
 	returnVal, err := cc.Query(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo}, reqPeers)
