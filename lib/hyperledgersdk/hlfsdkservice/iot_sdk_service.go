@@ -18,7 +18,9 @@ import (
 var useConfig bmlcommon.SysUseConfig
 
 // HLF SDK List
-var ComHlfNdSDKList []hlfbmlcommon.ComHlfNdSDKInfo
+var comHlfNdSDKList []hlfbmlcommon.ComHlfNdSDKInfo
+
+var comHlfNdLodbalInfo hlfbmlcommon.ComHlfNdLodbalInfo
 
 // 패키지 로드시 초기화
 func init() {
@@ -65,6 +67,25 @@ func init() {
 		}
 	}
 
+	err = rClient.GetKey("LB", &comHlfNdLodbalInfo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->comHlfNdList : ", comHlfNdList)
+		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->err : ", err)
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "comHlfNdList", comHlfNdList)
+
+	//if comHlfNdLodbalInfo.LodbalSeq == 0 {
+	//	comHlfNdLodbalInfo.LodbalSeq = 1
+	//	comHlfNdLodbalInfo.CurNo = 0
+	//
+	//	err = rClient.SetKey("LB", &comHlfNdLodbalInfo, 0)
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->comHlfNdLodbalInfo : ", comHlfNdLodbalInfo)
+	//		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->err : ", err)
+	//	}
+	//}
+
 	// hlf sdk list 생성
 	for key, val := range comHlfNdList {
 		utility.PrintLog(bcncommon.SystemLogDebug, "key=", key)
@@ -92,7 +113,7 @@ func init() {
 		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->ce : ", ce)
 		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->err : ", err)
 
-		reqPeers := channel.WithTargetEndpoints("peer0.org1.fabric.reappay.net")
+		reqPeers := channel.WithTargetEndpoints(val.GoalNdDmn)
 
 		var comHlfNdSDKInfo hlfbmlcommon.ComHlfNdSDKInfo
 		comHlfNdSDKInfo.HlfSDK = sdk
@@ -102,8 +123,51 @@ func init() {
 		comHlfNdSDKInfo.HlfCe = ce
 		comHlfNdSDKInfo.HlfReqOpt = reqPeers
 
-		ComHlfNdSDKList = append(ComHlfNdSDKList, comHlfNdSDKInfo)
+		comHlfNdSDKList = append(comHlfNdSDKList, comHlfNdSDKInfo)
 	}
+}
+
+// lbGetSet : load balance 정보 조회/다음 설정
+// @Summary
+// @Description load balance 정보 조회/다음 설정
+// @Param
+// @Success hlfbmlcommon.ComHlfNdLodbalInfo
+// @Failure hlfbmlcommon.ComHlfNdLodbalInfo
+func lbGetSet() int {
+	var tmpData hlfbmlcommon.ComHlfNdLodbalInfo
+	var retNum int
+
+	// Redis Client 생성
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	err := rClient.GetKey("LB", &tmpData)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->lbGetSet()-->tmpData : ", tmpData)
+		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->lbGetSet()-->err : ", err)
+	}
+
+	if tmpData.LodbalSeq == 3 {
+		tmpData.LodbalSeq = 1
+	} else {
+		tmpData.LodbalSeq = tmpData.LodbalSeq + 1
+	}
+
+	retNum = tmpData.LodbalSeq - 1
+
+	if tmpData.CurNo > 9999999 {
+		tmpData.CurNo = 0
+	} else {
+		tmpData.CurNo = tmpData.CurNo + 1
+	}
+
+	err = rClient.SetKey("LB", &tmpData, 0)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->lbGetSet()-->tmpData : ", tmpData)
+		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->lbGetSet()-->err : ", err)
+	}
+
+	return retNum
 }
 
 // ChainCdExec : 체인코드 정보 저장
@@ -118,10 +182,10 @@ func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, strin
 	transientDataMap := make(map[string][]byte)
 	transientDataMap["result"] = []byte("Transient data in function invoke")
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->reqPeers : ", ComHlfNdSDKList[0].HlfReqOpt)
+	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->reqPeers : ", comHlfNdSDKList[0].HlfReqOpt)
 
 	// Hyperledger Chaincode 함수 실행
-	response, err := ComHlfNdSDKList[0].HlfCc.Execute(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo, TransientMap: transientDataMap}, ComHlfNdSDKList[0].HlfReqOpt)
+	response, err := comHlfNdSDKList[0].HlfCc.Execute(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo, TransientMap: transientDataMap}, comHlfNdSDKList[0].HlfReqOpt)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->ChainCdExec-->response : ", response)
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->ChainCdExec-->err : ", err)
@@ -138,11 +202,14 @@ func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, strin
 // @Failure []byte, false, error code, error message
 func ChainCdInq(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, bool, string, string) {
 
+	lbCurNo := lbGetSet()
+	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->ChainCdInq-->lbCurNo : ", lbCurNo)
+
 	// 연결 PEER 설정
-	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->reqPeers : ", ComHlfNdSDKList[0].HlfReqOpt)
+	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->ChainCdInq-->reqPeers : ", comHlfNdSDKList[lbCurNo].HlfReqOpt)
 
 	// 체인코드 쿼리
-	returnVal, err := ComHlfNdSDKList[0].HlfCc.Query(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo}, ComHlfNdSDKList[0].HlfReqOpt)
+	returnVal, err := comHlfNdSDKList[lbCurNo].HlfCc.Query(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo}, comHlfNdSDKList[lbCurNo].HlfReqOpt)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->ChainCdInq-->Query-->returnVal : ", returnVal)
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->ChainCdInq-->Query-->err : ", err)

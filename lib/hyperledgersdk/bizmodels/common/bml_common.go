@@ -27,6 +27,12 @@ type ComHlfNdLodbalInfo struct {
 	CurNo     int `yaml:"current_number"` // 현재번호
 }
 
+//// ComHlfNdLodbalCurInfo : HLF 노드 로드밸런싱 정보
+//type ComHlfNdLodbalCurInfo struct {
+//	LodbalSeq int `yaml:"loadbalc_seqen"` // 로드밸런싱순서
+//	CurNo     int `yaml:"current_number"` // 현재번호
+//}
+
 // ComHlfNdSDKInfo : HLF SDK 정보
 type ComHlfNdSDKInfo struct {
 	HlfSDK    *fabsdk.FabricSDK       `yaml:"hlf_sdk"`     // SDK
