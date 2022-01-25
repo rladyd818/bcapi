@@ -36,16 +36,3 @@ type ComResultDetailInfo struct {
 	ResultMessage string `json:"result_msg"`
 	ResultCD      string `json:"result_cd"`
 }
-
-// ComHlfNdInfo : HLF 노드 정보
-type ComHlfNdInfo struct {
-	OrgID     string `yaml:"organization_id"`      // 조직id
-	OrgUsrID  string `yaml:"organization_user_id"` // 조직사용자id
-	GoalNdDmn string `yaml:"goal_node_domain"`     // 목표노드도메인
-}
-
-// ComHlfNdLodbalInfo : HLF 노드 로드밸런싱 정보
-type ComHlfNdLodbalInfo struct {
-	LodbalSeq int `yaml:"loadbalc_seqen"` // 로드밸런싱순서
-	CurNo     int `yaml:"current_number"` // 현재번호
-}
