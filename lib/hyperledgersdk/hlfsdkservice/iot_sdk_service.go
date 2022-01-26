@@ -4,6 +4,8 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
 	"path/filepath"
+	"strings"
+	"time"
 
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
@@ -28,6 +30,9 @@ func init() {
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
 
+	qs := newHlfNodeInfoSync()
+	go qs.run()
+
 	// Redis Client 생성
 	rClient := utility.RedisInit()
 	defer rClient.Close()
@@ -51,12 +56,12 @@ func init() {
 		comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 
 		comHlfNdInfo.OrgID = "Org2"
-		comHlfNdInfo.OrgUsrID = "User1"
+		comHlfNdInfo.OrgUsrID = "Admin"
 		comHlfNdInfo.GoalNdDmn = "peer0.org2.fabric.reappay.net"
 		comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 
 		comHlfNdInfo.OrgID = "Org3"
-		comHlfNdInfo.OrgUsrID = "User1"
+		comHlfNdInfo.OrgUsrID = "Admin"
 		comHlfNdInfo.GoalNdDmn = "peer0.org3.fabric.reappay.net"
 		comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 
@@ -75,25 +80,46 @@ func init() {
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "comHlfNdList", comHlfNdList)
 
-	//if comHlfNdLodbalInfo.LodbalSeq == 0 {
-	//	comHlfNdLodbalInfo.LodbalSeq = 1
-	//	comHlfNdLodbalInfo.CurNo = 0
-	//
-	//	err = rClient.SetKey("LB", &comHlfNdLodbalInfo, 0)
-	//	if err != nil {
-	//		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->comHlfNdLodbalInfo : ", comHlfNdLodbalInfo)
-	//		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->err : ", err)
-	//	}
-	//}
+	if comHlfNdLodbalInfo.CurNo == 0 {
+
+		var ndCntnStatInfo hlfbmlcommon.NdCntnStatInfo
+		var ndCntnStatList []hlfbmlcommon.NdCntnStatInfo
+
+		ndCntnStatInfo.LodbalSeq = 0
+		ndCntnStatInfo.CurCntnCnt = 0
+		ndCntnStatList = append(ndCntnStatList, ndCntnStatInfo)
+
+		ndCntnStatInfo.LodbalSeq = 1
+		ndCntnStatInfo.CurCntnCnt = 0
+		ndCntnStatList = append(ndCntnStatList, ndCntnStatInfo)
+
+		ndCntnStatInfo.LodbalSeq = 2
+		ndCntnStatInfo.CurCntnCnt = 0
+		ndCntnStatList = append(ndCntnStatList, ndCntnStatInfo)
+
+		comHlfNdLodbalInfo.LodbalSeq = 0
+		comHlfNdLodbalInfo.CurNo = 1
+		comHlfNdLodbalInfo.TotNdCnt = 3
+		comHlfNdLodbalInfo.NdCntnStat = ndCntnStatList
+
+		err = rClient.SetKey("LB", &comHlfNdLodbalInfo, 0)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->comHlfNdLodbalInfo : ", comHlfNdLodbalInfo)
+			utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->err : ", err)
+		}
+	}
 
 	// hlf sdk list 생성
 	for key, val := range comHlfNdList {
 		utility.PrintLog(bcncommon.SystemLogDebug, "key=", key)
 		utility.PrintLog(bcncommon.SystemLogDebug, "val=", val)
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init--> useConfig.HlfEnvrFilePath", useConfig.HlfEnvrFilePath)
+		tmpHlfEnvrFilePath := useConfig.HlfEnvrFilePath + "-" + strings.ToLower(val.OrgID) + ".yaml"
 
-		sdk, err := fabsdk.New(config.FromFile(filepath.Clean(useConfig.HlfEnvrFilePath))) // HLF 환경 설정 yaml 파일 경로
+		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init--> useConfig.HlfEnvrFilePath", useConfig.HlfEnvrFilePath)
+		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init--> tmpHlfEnvrFilePath", tmpHlfEnvrFilePath)
+
+		sdk, err := fabsdk.New(config.FromFile(filepath.Clean(tmpHlfEnvrFilePath))) // HLF 환경 설정 yaml 파일 경로
 		//defer sdk.Close()
 
 		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->sdk", sdk)
@@ -115,6 +141,10 @@ func init() {
 
 		reqPeers := channel.WithTargetEndpoints(val.GoalNdDmn)
 
+		utility.PrintLog(bcncommon.SystemLogDebug, "val.OrgID=", val.OrgID)
+		utility.PrintLog(bcncommon.SystemLogDebug, "val.OrgUsrID=", val.OrgUsrID)
+		utility.PrintLog(bcncommon.SystemLogDebug, "val.GoalNdDmn=", val.GoalNdDmn)
+
 		var comHlfNdSDKInfo hlfbmlcommon.ComHlfNdSDKInfo
 		comHlfNdSDKInfo.HlfSDK = sdk
 		comHlfNdSDKInfo.HlfCtx = ctx
@@ -124,6 +154,31 @@ func init() {
 		comHlfNdSDKInfo.HlfReqOpt = reqPeers
 
 		comHlfNdSDKList = append(comHlfNdSDKList, comHlfNdSDKInfo)
+
+		//time.Sleep(time.Second * 10)
+	}
+}
+
+// HlfNodeInfoSync :
+type HlfNodeInfoSync struct {
+	syncToHlf chan hlfbmlcommon.ComHlfNdInfo
+}
+
+// newHlfNodeInfoSync  :
+func newHlfNodeInfoSync() *HlfNodeInfoSync {
+	return &HlfNodeInfoSync{
+		syncToHlf: make(chan hlfbmlcommon.ComHlfNdInfo),
+	}
+}
+
+// (hlfsyn *HlfNodeInfoSync) Run() :
+func (hlfsyn *HlfNodeInfoSync) run() {
+	ticker := time.NewTicker(3 * time.Second)
+	for {
+		select {
+		case <-ticker.C:
+
+		}
 	}
 }
 
@@ -147,16 +202,16 @@ func lbGetSet() int {
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->lbGetSet()-->err : ", err)
 	}
 
-	if tmpData.LodbalSeq == 3 {
-		tmpData.LodbalSeq = 1
-	} else {
-		tmpData.LodbalSeq = tmpData.LodbalSeq + 1
+	tmpData.LodbalSeq = tmpData.LodbalSeq + 1
+
+	if tmpData.LodbalSeq >= tmpData.TotNdCnt {
+		tmpData.LodbalSeq = 0
 	}
 
-	retNum = tmpData.LodbalSeq - 1
+	retNum = tmpData.LodbalSeq
 
 	if tmpData.CurNo > 9999999 {
-		tmpData.CurNo = 0
+		tmpData.CurNo = 1
 	} else {
 		tmpData.CurNo = tmpData.CurNo + 1
 	}

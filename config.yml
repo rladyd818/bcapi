@@ -59,8 +59,8 @@ real_service:
     sms_svc_site_code: "BS891"
     sms_svc_site_pwd: "zDjFu2OVZNAE"
   hlf:
-    hlf_config_file_path: "./lib/hyperledgersdk/config/hlfconfig-real.yaml"
-    channel_name: ""
+    hlf_config_file_path: "./lib/hyperledgersdk/config/hlfconfig-real"
+    channel_name: "fabiotchannel"
     msp_user: ""
     connect_peer: ""
 dev_service:
@@ -114,8 +114,8 @@ dev_service:
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
   hlf:
-    hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local.yaml"
-    channel_name: ""
+    hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
+    channel_name: "fabiotchannel"
     msp_user: ""
     connect_peer: ""
 local_service:
@@ -171,7 +171,7 @@ local_service:
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
   hlf:
-    hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local.yaml"
-    channel_name: ""
+    hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
+    channel_name: "fabiotchannel"
     msp_user: ""
     connect_peer: ""

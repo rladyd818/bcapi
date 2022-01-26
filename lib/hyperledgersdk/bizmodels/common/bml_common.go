@@ -23,8 +23,16 @@ type ComHlfNdInfo struct {
 
 // ComHlfNdLodbalInfo : HLF 노드 로드밸런싱 정보
 type ComHlfNdLodbalInfo struct {
-	LodbalSeq int `yaml:"loadbalc_seqen"` // 로드밸런싱순서
-	CurNo     int `yaml:"current_number"` // 현재번호
+	LodbalSeq  int              `yaml:"loadbalc_seqen"`        // 로드밸런싱순서
+	CurNo      int              `yaml:"current_number"`        // 현재번호
+	TotNdCnt   int              `yaml:"tot_node_count"`        // 총노드수
+	NdCntnStat []NdCntnStatInfo `yaml:"node_conn_status_info"` // 노드접속현황정보
+}
+
+// NdCntnStatInfo : HLF 노드접속현황 정보
+type NdCntnStatInfo struct {
+	LodbalSeq  int `yaml:"loadbalc_seqen"`     // 로드밸런싱순서
+	CurCntnCnt int `yaml:"current_conn_count"` // 현재접속수
 }
 
 //// ComHlfNdLodbalCurInfo : HLF 노드 로드밸런싱 정보
