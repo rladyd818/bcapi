@@ -195,10 +195,21 @@ func newHlfNodeInfoSync() *HlfNodeInfoSync {
 // (hlfsyn *HlfNodeInfoSync) Run() :
 func (hlfsyn *HlfNodeInfoSync) run() {
 	ticker := time.NewTicker(3 * time.Second)
+
+	// Redis Client 생성
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
 	for {
 		select {
 		case <-ticker.C:
 			utility.PrintLog(bcncommon.SystemLogDebug, "(hlfsyn *HlfNodeInfoSync) run() : ", "")
+
+			err := rClient.GetKey("LB", &comHlfNdLodbalInfo)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->comHlfNdList : ", comHlfNdLodbalInfo)
+				utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->init()-->err : ", err)
+			}
 		}
 	}
 }
@@ -254,14 +265,17 @@ func lbGetSet() int {
 // @Failure false, error code, error message
 func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, string, string) {
 
+	lbCurNo := lbGetSet()
+	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->ChainCdInq-->lbCurNo : ", lbCurNo)
+
 	// 요청 임시 정보 생성
 	transientDataMap := make(map[string][]byte)
 	transientDataMap["result"] = []byte("Transient data in function invoke")
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->reqPeers : ", comHlfNdSDKList[0].HlfReqOpt)
+	utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init-->reqPeers : ", comHlfNdSDKList[lbCurNo].HlfReqOpt)
 
 	// Hyperledger Chaincode 함수 실행
-	response, err := comHlfNdSDKList[0].HlfCc.Execute(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo, TransientMap: transientDataMap}, comHlfNdSDKList[0].HlfReqOpt)
+	response, err := comHlfNdSDKList[lbCurNo].HlfCc.Execute(channel.Request{ChaincodeID: pHLFSendInfo.ChannelNm, Fcn: pHLFSendInfo.CallFnctNm, Args: pHLFSendInfo.TrmsInfo, TransientMap: transientDataMap}, comHlfNdSDKList[lbCurNo].HlfReqOpt)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->ChainCdExec-->response : ", response)
 		utility.PrintLog(bcncommon.SystemLogError, "hlfsdkservice->ChainCdExec-->err : ", err)
