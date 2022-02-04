@@ -21,10 +21,10 @@ real_service:
     server_ip:
       - 116.126.85.25:7001
       - 116.126.85.25:7002
-      - 116.126.85.25:7003
-      - 116.126.85.25:7004
-      - 116.126.85.25:7005
-      - 116.126.85.25:7006
+      - 116.126.85.12:7003
+      - 116.126.85.12:7004
+      - 116.126.85.13:7005
+      - 116.126.85.13:7006
     server_port:
       - 7001
       - 7002
@@ -59,10 +59,24 @@ real_service:
     sms_svc_site_code: "BS891"
     sms_svc_site_pwd: "zDjFu2OVZNAE"
   hlf:
+    hlf_use_yn: "Y"
     hlf_config_file_path: "./lib/hyperledgersdk/config/hlfconfig-real"
-    channel_name: "fabiotchannel"
-    msp_user: ""
-    connect_peer: ""
+    channel_name:
+      - "fabiotchannel"
+      - "fabiotchannel"
+      - "fabiotchannel"
+    msp_org:
+      - "Org1"
+      - "Org2"
+      - "Org3"
+    msp_user:
+      - "User1"
+      - "Admin"
+      - "Admin"
+    connect_peer:
+      - "peer0.org1.fabric.reappay.net"
+      - "peer0.org2.fabric.reappay.net"
+      - "peer0.org3.fabric.reappay.net"
 dev_service:
   service_name: dev
   service_network:
@@ -76,10 +90,10 @@ dev_service:
     server_ip:
       - 116.126.85.25:7001
       - 116.126.85.25:7002
-      - 116.126.85.25:7003
-      - 116.126.85.25:7004
-      - 116.126.85.25:7005
-      - 116.126.85.25:7006
+      - 116.126.85.12:7003
+      - 116.126.85.12:7004
+      - 116.126.85.13:7005
+      - 116.126.85.13:7006
     server_port:
       - 7001
       - 7002
@@ -114,10 +128,24 @@ dev_service:
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
   hlf:
+    hlf_use_yn: "Y"
     hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
-    channel_name: "fabiotchannel"
-    msp_user: ""
-    connect_peer: ""
+    channel_name:
+      - "fabiotchannel"
+      - "fabiotchannel"
+      - "fabiotchannel"
+    msp_org:
+      - "Org1"
+      - "Org2"
+      - "Org3"
+    msp_user:
+      - "User1"
+      - "Admin"
+      - "Admin"
+    connect_peer:
+      - "peer0.org1.fabric.reappay.net"
+      - "peer0.org2.fabric.reappay.net"
+      - "peer0.org3.fabric.reappay.net"
 local_service:
   service_name: local
   service_network:
@@ -133,10 +161,10 @@ local_service:
     server_ip:
       - 116.126.85.25:7001
       - 116.126.85.25:7002
-      - 116.126.85.25:7003
-      - 116.126.85.25:7004
-      - 116.126.85.25:7005
-      - 116.126.85.25:7006
+      - 116.126.85.12:7003
+      - 116.126.85.12:7004
+      - 116.126.85.13:7005
+      - 116.126.85.13:7006
     server_port:
       - 7001
       - 7002
@@ -171,7 +199,21 @@ local_service:
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
   hlf:
+    hlf_use_yn: "Y"
     hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
-    channel_name: "fabiotchannel"
-    msp_user: ""
-    connect_peer: ""
+    channel_name:
+      - "fabiotchannel"
+      - "fabiotchannel"
+      - "fabiotchannel"
+    msp_org:
+      - "Org1"
+      - "Org2"
+      - "Org3"
+    msp_user:
+      - "User1"
+      - "Admin"
+      - "Admin"
+    connect_peer:
+      - "peer0.org1.fabric.reappay.net"
+      - "peer0.org2.fabric.reappay.net"
+      - "peer0.org3.fabric.reappay.net"

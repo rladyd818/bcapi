@@ -55,10 +55,12 @@ type APIConfig struct {
 			SmsSvcSitePwd   string `yaml:"sms_svc_site_pwd"`
 		} `yaml:"sms_info"`
 		Hlf struct {
-			HlfEnvrFilePath string `yaml:"hlf_config_file_path"`
-			ChnlNm          string `yaml:"channel_name"`
-			MspUsr          string `yaml:"msp_user"`
-			CntnPeer        string `yaml:"connect_peer"`
+			HlfUseYn        string   `yaml:"hlf_use_yn"`
+			HlfEnvrFilePath string   `yaml:"hlf_config_file_path"`
+			ChnlNm          []string `yaml:"channel_name"`
+			MspOrg          []string `yaml:"msp_org"`
+			MspUsr          []string `yaml:"msp_user"`
+			CntnPeer        []string `yaml:"connect_peer"`
 		} `yaml:"hlf"`
 	} `yaml:"real_service"`
 	DevService struct {
@@ -108,10 +110,12 @@ type APIConfig struct {
 			SmsSvcSitePwd   string `yaml:"sms_svc_site_pwd"`
 		} `yaml:"sms_info"`
 		Hlf struct {
-			HlfEnvrFilePath string `yaml:"hlf_config_file_path"`
-			ChnlNm          string `yaml:"channel_name"`
-			MspUsr          string `yaml:"msp_user"`
-			CntnPeer        string `yaml:"connect_peer"`
+			HlfUseYn        string   `yaml:"hlf_use_yn"`
+			HlfEnvrFilePath string   `yaml:"hlf_config_file_path"`
+			ChnlNm          []string `yaml:"channel_name"`
+			MspOrg          []string `yaml:"msp_org"`
+			MspUsr          []string `yaml:"msp_user"`
+			CntnPeer        []string `yaml:"connect_peer"`
 		} `yaml:"hlf"`
 	} `yaml:"dev_service"`
 	LocalService struct {
@@ -161,10 +165,12 @@ type APIConfig struct {
 			SmsSvcSitePwd   string `yaml:"sms_svc_site_pwd"`
 		} `yaml:"sms_info"`
 		Hlf struct {
-			HlfEnvrFilePath string `yaml:"hlf_config_file_path"`
-			ChnlNm          string `yaml:"channel_name"`
-			MspUsr          string `yaml:"msp_user"`
-			CntnPeer        string `yaml:"connect_peer"`
+			HlfUseYn        string   `yaml:"hlf_use_yn"`
+			HlfEnvrFilePath string   `yaml:"hlf_config_file_path"`
+			ChnlNm          []string `yaml:"channel_name"`
+			MspOrg          []string `yaml:"msp_org"`
+			MspUsr          []string `yaml:"msp_user"`
+			CntnPeer        []string `yaml:"connect_peer"`
 		} `yaml:"hlf"`
 	} `yaml:"local_service"`
 }
@@ -201,8 +207,10 @@ type SysUseConfig struct {
 	SmsLibDirectory                string
 	SmsSvcSiteCode                 string
 	SmsSvcSitePwd                  string
+	HlfUseYn                       string
 	HlfEnvrFilePath                string
-	ChnlNm                         string
-	MspUsr                         string
-	CntnPeer                       string
+	HlfChnlNm                      []string
+	HlfMspOrg                      []string
+	HlfMspUsr                      []string
+	HlfCntnPeer                    []string
 }

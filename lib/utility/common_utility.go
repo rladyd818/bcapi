@@ -154,7 +154,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
 
+		useConfig.HlfUseYn = config.RealService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.RealService.Hlf.HlfEnvrFilePath
+		useConfig.HlfChnlNm = config.RealService.Hlf.ChnlNm
+		useConfig.HlfMspOrg = config.RealService.Hlf.MspOrg
+		useConfig.HlfMspUsr = config.RealService.Hlf.MspUsr
+		useConfig.HlfCntnPeer = config.RealService.Hlf.CntnPeer
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisServerIP = config.DevService.Redis.ServerIP
@@ -180,7 +185,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
 
+		useConfig.HlfUseYn = config.DevService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.DevService.Hlf.HlfEnvrFilePath
+		useConfig.HlfChnlNm = config.DevService.Hlf.ChnlNm
+		useConfig.HlfMspOrg = config.DevService.Hlf.MspOrg
+		useConfig.HlfMspUsr = config.DevService.Hlf.MspUsr
+		useConfig.HlfCntnPeer = config.DevService.Hlf.CntnPeer
 	case bcncommon.SystemModeLocal:
 
 		useConfig.DataBaseTarget = config.LocalService.DataBase.Target
@@ -207,7 +217,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsSvcSiteCode = config.LocalService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.LocalService.SmsInfo.SmsSvcSitePwd
 
+		useConfig.HlfUseYn = config.LocalService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.LocalService.Hlf.HlfEnvrFilePath
+		useConfig.HlfChnlNm = config.LocalService.Hlf.ChnlNm
+		useConfig.HlfMspOrg = config.LocalService.Hlf.MspOrg
+		useConfig.HlfMspUsr = config.LocalService.Hlf.MspUsr
+		useConfig.HlfCntnPeer = config.LocalService.Hlf.CntnPeer
 
 	default:
 	}

@@ -9,30 +9,31 @@ import (
 
 // HLFSendInfo : HLF 요청 정보
 type HLFSendInfo struct {
-	ChannelNm  string   `json:"channel name"`
+	ChannelNm  string   `json:"channel_name"`
 	CallFnctNm string   `json:"call_function_name"`
 	TrmsInfo   [][]byte `json:"transmission_info"`
 }
 
 // ComHlfNdInfo : HLF 노드 정보
 type ComHlfNdInfo struct {
-	OrgID     string `yaml:"organization_id"`      // 조직id
-	OrgUsrID  string `yaml:"organization_user_id"` // 조직사용자id
-	GoalNdDmn string `yaml:"goal_node_domain"`     // 목표노드도메인
+	ChannelNm string `yaml:"organization_id" json:"channel_name"`
+	OrgID     string `yaml:"organization_id" json:"organization_id"`           // 조직id
+	OrgUsrID  string `yaml:"organization_user_id" json:"organization_user_id"` // 조직사용자id
+	GoalNdDmn string `yaml:"goal_node_domain" json:"goal_node_domain"`         // 목표노드도메인
 }
 
 // ComHlfNdLodbalInfo : HLF 노드 로드밸런싱 정보
 type ComHlfNdLodbalInfo struct {
-	LodbalSeq  int              `yaml:"loadbalc_seqen"`        // 로드밸런싱순서
-	CurNo      int              `yaml:"current_number"`        // 현재번호
-	TotNdCnt   int              `yaml:"tot_node_count"`        // 총노드수
-	NdCntnStat []NdCntnStatInfo `yaml:"node_conn_status_info"` // 노드접속현황정보
+	LodbalSeq  int              `yaml:"loadbalc_seqen" json:"loadbalc_seqen"`               // 로드밸런싱순서
+	CurNo      int              `yaml:"current_number" json:"current_number"`               // 현재번호
+	TotNdCnt   int              `yaml:"tot_node_count" json:"tot_node_count"`               // 총노드수
+	NdCntnStat []NdCntnStatInfo `yaml:"node_conn_status_info" json:"node_conn_status_info"` // 노드접속현황정보
 }
 
 // NdCntnStatInfo : HLF 노드접속현황 정보
 type NdCntnStatInfo struct {
-	LodbalSeq  int `yaml:"loadbalc_seqen"`     // 로드밸런싱순서
-	CurCntnCnt int `yaml:"current_conn_count"` // 현재접속수
+	LodbalSeq  int `yaml:"loadbalc_seqen" json:"loadbalc_seqen"`         // 로드밸런싱순서
+	CurCntnCnt int `yaml:"current_conn_count" json:"current_conn_count"` // 현재접속수
 }
 
 //// ComHlfNdLodbalCurInfo : HLF 노드 로드밸런싱 정보
@@ -43,10 +44,10 @@ type NdCntnStatInfo struct {
 
 // ComHlfNdSDKInfo : HLF SDK 정보
 type ComHlfNdSDKInfo struct {
-	HlfSDK    *fabsdk.FabricSDK       `yaml:"hlf_sdk"`     // SDK
-	HlfCtx    context.ClientProvider  `yaml:"hlf_ctx"`     // ctx
-	HlfCcp    context.ChannelProvider `yaml:"hlf_ccp"`     // ccp
-	HlfCc     *channel.Client         `yaml:"hlf_cc"`      // Hyperledger Chaincode 채널 클라이언트
-	HlfCe     *event.Client           `yaml:"hlf_ce"`      // ce
-	HlfReqOpt channel.RequestOption   `yaml:"hlf_req_opt"` // Hyperledger Chaincode 채널 요청옵션
+	HlfSDK    *fabsdk.FabricSDK       // SDK
+	HlfCtx    context.ClientProvider  // ctx
+	HlfCcp    context.ChannelProvider // ccp
+	HlfCc     *channel.Client         // Hyperledger Chaincode 채널 클라이언트
+	HlfCe     *event.Client           // ce
+	HlfReqOpt channel.RequestOption   // Hyperledger Chaincode 채널 요청옵션
 }

@@ -3,17 +3,16 @@ package hlfsdkservice
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
+	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
+	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
-	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
-	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
-
 	bcncommon "bcapi/com/bizconst/common"
 	hlfbmlcommon "bcapi/lib/hyperledgersdk/bizmodels/common"
 	"bcapi/lib/utility"
+	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 )
 
 // 환경설정
@@ -30,8 +29,15 @@ func init() {
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
 
-	qs := newHlfNodeInfoSync()
-	go qs.run()
+	if strings.Compare(useConfig.HlfUseYn, "Y") == 0 {
+		createSDK()
+		qs := newHlfNodeInfoSync()
+		go qs.run()
+	}
+}
+
+// Blockchain SDK 생성
+func createSDK() {
 
 	// Redis Client 생성
 	rClient := utility.RedisInit()
@@ -50,20 +56,34 @@ func init() {
 	utility.PrintLog(bcncommon.SystemLogDebug, "comHlfNdList", comHlfNdList)
 
 	if len(comHlfNdList) == 0 {
-		comHlfNdInfo.OrgID = "Org1"
-		comHlfNdInfo.OrgUsrID = "User1"
-		comHlfNdInfo.GoalNdDmn = "peer0.org1.fabric.reappay.net"
-		comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 
-		comHlfNdInfo.OrgID = "Org2"
-		comHlfNdInfo.OrgUsrID = "Admin"
-		comHlfNdInfo.GoalNdDmn = "peer0.org2.fabric.reappay.net"
-		comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+		//comHlfNdInfo.OrgID = "Org1"
+		//comHlfNdInfo.OrgUsrID = "User1"
+		//comHlfNdInfo.GoalNdDmn = "peer0.org1.fabric.reappay.net"
+		//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+		//
+		//comHlfNdInfo.OrgID = "Org2"
+		//comHlfNdInfo.OrgUsrID = "Admin"
+		//comHlfNdInfo.GoalNdDmn = "peer0.org2.fabric.reappay.net"
+		//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+		//
+		//comHlfNdInfo.OrgID = "Org3"
+		//comHlfNdInfo.OrgUsrID = "Admin"
+		//comHlfNdInfo.GoalNdDmn = "peer0.org3.fabric.reappay.net"
+		//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 
-		comHlfNdInfo.OrgID = "Org3"
-		comHlfNdInfo.OrgUsrID = "Admin"
-		comHlfNdInfo.GoalNdDmn = "peer0.org3.fabric.reappay.net"
-		comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+		for index, elm := range useConfig.HlfChnlNm {
+			utility.PrintLog(bcncommon.SystemLogDebug, "index", index)
+			utility.PrintLog(bcncommon.SystemLogDebug, "uelm", elm)
+			utility.PrintLog(bcncommon.SystemLogDebug, "useConfig.HlfMspOrg", useConfig.HlfMspOrg[index])
+			utility.PrintLog(bcncommon.SystemLogDebug, "useConfig.HlfMspUsr", useConfig.HlfMspUsr[index])
+			utility.PrintLog(bcncommon.SystemLogDebug, "useConfig.HlfCntnPeer", useConfig.HlfCntnPeer[index])
+
+			comHlfNdInfo.OrgID = useConfig.HlfMspOrg[index]
+			comHlfNdInfo.OrgUsrID = useConfig.HlfMspUsr[index]
+			comHlfNdInfo.GoalNdDmn = useConfig.HlfCntnPeer[index]
+			comHlfNdList = append(comHlfNdList, comHlfNdInfo)
+		}
 
 		err = rClient.SetKey("HNF", &comHlfNdList, 0)
 		if err != nil {
@@ -80,6 +100,7 @@ func init() {
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "comHlfNdList", comHlfNdList)
 
+	// 로드 밸런스 정보 없으면 초기 정보 설정
 	if comHlfNdLodbalInfo.CurNo == 0 {
 
 		var ndCntnStatInfo hlfbmlcommon.NdCntnStatInfo
@@ -177,7 +198,7 @@ func (hlfsyn *HlfNodeInfoSync) run() {
 	for {
 		select {
 		case <-ticker.C:
-
+			utility.PrintLog(bcncommon.SystemLogDebug, "(hlfsyn *HlfNodeInfoSync) run() : ", "")
 		}
 	}
 }

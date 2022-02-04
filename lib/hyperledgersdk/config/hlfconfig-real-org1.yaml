@@ -93,50 +93,6 @@ channels:
 
         discover: true
 
-      peer0.org2.fabric.reappay.net:
-        # [Optional]. will this peer be sent transaction proposals for endorsement? The peer must
-        # have the chaincode installed. The app can also use this property to decide which peers
-        # to send the chaincode install request. Default: true
-        endorsingPeer: true
-
-        # [Optional]. will this peer be sent query proposals? The peer must have the chaincode
-        # installed. The app can also use this property to decide which peers to send the
-        # chaincode install request. Default: true
-        chaincodeQuery: true
-
-        # [Optional]. will this peer be sent query proposals that do not require chaincodes, like
-        # queryBlock(), queryTransaction(), etc. Default: true
-        ledgerQuery: true
-
-        # [Optional]. will this peer be the target of the SDK's listener registration? All peers can
-        # produce events but the app typically only needs to connect to one to listen to events.
-        # Default: true
-        eventSource: true
-
-        discover: true
-
-      peer0.org3.fabric.reappay.net:
-        # [Optional]. will this peer be sent transaction proposals for endorsement? The peer must
-        # have the chaincode installed. The app can also use this property to decide which peers
-        # to send the chaincode install request. Default: true
-        endorsingPeer: true
-
-        # [Optional]. will this peer be sent query proposals? The peer must have the chaincode
-        # installed. The app can also use this property to decide which peers to send the
-        # chaincode install request. Default: true
-        chaincodeQuery: true
-
-        # [Optional]. will this peer be sent query proposals that do not require chaincodes, like
-        # queryBlock(), queryTransaction(), etc. Default: true
-        ledgerQuery: true
-
-        # [Optional]. will this peer be the target of the SDK's listener registration? All peers can
-        # produce events but the app typically only needs to connect to one to listen to events.
-        # Default: true
-        eventSource: true
-
-        discover: true
-
     policies:
       #[Optional] options for retrieving channel configuration blocks
       queryChannelConfig:
@@ -219,50 +175,6 @@ channels:
     # anchor peers only for the bootstrap config is required, other org's peers will be discovered
     peers:
       peer0.org1.fabric.reappay.net:
-        # [Optional]. will this peer be sent transaction proposals for endorsement? The peer must
-        # have the chaincode installed. The app can also use this property to decide which peers
-        # to send the chaincode install request. Default: true
-        endorsingPeer: true
-
-        # [Optional]. will this peer be sent query proposals? The peer must have the chaincode
-        # installed. The app can also use this property to decide which peers to send the
-        # chaincode install request. Default: true
-        chaincodeQuery: true
-
-        # [Optional]. will this peer be sent query proposals that do not require chaincodes, like
-        # queryBlock(), queryTransaction(), etc. Default: true
-        ledgerQuery: true
-
-        # [Optional]. will this peer be the target of the SDK's listener registration? All peers can
-        # produce events but the app typically only needs to connect to one to listen to events.
-        # Default: true
-        eventSource: true
-
-        discover: true
-
-      peer0.org2.fabric.reappay.net:
-        # [Optional]. will this peer be sent transaction proposals for endorsement? The peer must
-        # have the chaincode installed. The app can also use this property to decide which peers
-        # to send the chaincode install request. Default: true
-        endorsingPeer: true
-
-        # [Optional]. will this peer be sent query proposals? The peer must have the chaincode
-        # installed. The app can also use this property to decide which peers to send the
-        # chaincode install request. Default: true
-        chaincodeQuery: true
-
-        # [Optional]. will this peer be sent query proposals that do not require chaincodes, like
-        # queryBlock(), queryTransaction(), etc. Default: true
-        ledgerQuery: true
-
-        # [Optional]. will this peer be the target of the SDK's listener registration? All peers can
-        # produce events but the app typically only needs to connect to one to listen to events.
-        # Default: true
-        eventSource: true
-
-        discover: true
-
-      peer0.org3.fabric.reappay.net:
         # [Optional]. will this peer be sent transaction proposals for endorsement? The peer must
         # have the chaincode installed. The app can also use this property to decide which peers
         # to send the chaincode install request. Default: true
@@ -378,8 +290,6 @@ organizations:
 
     peers:
       - peer0.org1.fabric.reappay.net
-      - peer0.org2.fabric.reappay.net
-      - peer0.org3.fabric.reappay.net
 
     # [Optional]. Certificate Authorities issue certificates for identification purposes in a Fabric based
     # network. Typically certificates provisioning is done in a separate process outside of the
@@ -388,46 +298,6 @@ organizations:
     # Fabric-CA servers.
     certificateAuthorities:
       - ca.org1.fabric.reappay.net
-
-
-  # the profile will contain public information about organizations other than the one it belongs to.
-  # These are necessary information to make transaction lifecycles work, including MSP IDs and
-  # peers with a public URL to send transaction proposals. The file will not contain private
-  # information reserved for members of the organization, such as admin key and certificate,
-  # fabric-ca registrar enroll ID and secret, etc
-  Org2:
-    mspid: Org2MSP
-
-    # This org's MSP store (absolute path or relative to client.cryptoconfig)
-    cryptoPath:  /home/reappay/bcapi/lib/hyperledgersdk/msp/peerOrganizations/org2.fabric.reappay.net/users/Admin@org2.fabric.reappay.net/msp
-
-    peers:
-      - peer0.org2.fabric.reappay.net
-
-    # [Optional]. Certificate Authorities issue certificates for identification purposes in a Fabric based
-    # network. Typically certificates provisioning is done in a separate process outside of the
-    # runtime network. Fabric-CA is a special certificate authority that provides a REST APIs for
-    # dynamic certificate management (enroll, revoke, re-enroll). The following section is only for
-    # Fabric-CA servers.
-    # certificateAuthorities:
-    # - ca.org2.fabric.reappay.net
-
-  Org3:
-    mspid: Org3MSP
-
-    # This org's MSP store (absolute path or relative to client.cryptoconfig)
-    cryptoPath:  /home/reappay/bcapi/lib/hyperledgersdk/msp/peerOrganizations/org3.fabric.reappay.net/users/Admin@org3.fabric.reappay.net/msp
-
-    peers:
-      - peer0.org3.fabric.reappay.net
-
-    # [Optional]. Certificate Authorities issue certificates for identification purposes in a Fabric based
-    # network. Typically certificates provisioning is done in a separate process outside of the
-    # runtime network. Fabric-CA is a special certificate authority that provides a REST APIs for
-    # dynamic certificate management (enroll, revoke, re-enroll). The following section is only for
-    # Fabric-CA servers.
-    # certificateAuthorities:
-    # - ca.org3.fabric.reappay.net
 
   # Orderer Org name
   ordererorg:
@@ -458,39 +328,6 @@ peers:
 
     tlsCACerts:
       path: /home/reappay/bcapi/lib/hyperledgersdk/msp/peerOrganizations/org1.fabric.reappay.net/users/User1@org1.fabric.reappay.net/msp/tlscacerts/tlsca.org1.fabric.reappay.net-cert.pem
-
-  peer0.org2.fabric.reappay.net:
-    # [Optional] Default: Infer from hostname
-    url: peer0.org2.fabric.reappay.net:7051
-    eventUrl: peer0.org2.fabric.reappay.net:7053
-
-    grpcOptions:
-      ssl-target-name-override: peer0.org2.fabric.reappay.net
-      keep-alive-time: 0s
-      keep-alive-timeout: 20s
-      keep-alive-permit: false
-      fail-fast: false
-      allow-insecure: false
-
-    tlsCACerts:
-      path: /home/reappay/bcapi/lib/hyperledgersdk/msp/peerOrganizations/org2.fabric.reappay.net/users/User1@org2.fabric.reappay.net/msp/tlscacerts/tlsca.org2.fabric.reappay.net-cert.pem
-
-  peer0.org3.fabric.reappay.net:
-    # [Optional] Default: Infer from hostname
-    url: peer0.org3.fabric.reappay.net:7051
-    eventUrl: peer0.org3.fabric.reappay.net:7053
-
-    grpcOptions:
-      ssl-target-name-override: peer0.org3.fabric.reappay.net
-      keep-alive-time: 0s
-      keep-alive-timeout: 20s
-      keep-alive-permit: false
-      fail-fast: false
-      allow-insecure: false
-
-    tlsCACerts:
-      path: /home/reappay/bcapi/lib/hyperledgersdk/msp/peerOrganizations/org3.fabric.reappay.net/users/User1@org3.fabric.reappay.net/msp/tlscacerts/tlsca.org3.fabric.reappay.net-cert.pem
-
 
 #
 # List of orderers to send transaction and channel create/update requests to. For the time
@@ -533,18 +370,6 @@ entityMatchers:
       eventUrlSubstitutionExp: org1.fabric.reappay.net:9053
       sslTargetOverrideUrlSubstitutionExp: peer0.org1.fabric.reappay.net
       mappedHost: peer0.org1.fabric.reappay.net
-
-    - pattern: (\w+)org2.fabric.reappay.net(\d+)
-      urlSubstitutionExp: peer0.org2.fabric.reappay.net:7051
-      eventUrlSubstitutionExp: org2.fabric.reappay.net:9053
-      sslTargetOverrideUrlSubstitutionExp: peer0.org2.fabric.reappay.net
-      mappedHost: peer0.org2.fabric.reappay.net
-
-    - pattern: (\w+)org3.fabric.reappay.net(\d+)
-      urlSubstitutionExp: peer0.org3.fabric.reappay.net:7051
-      eventUrlSubstitutionExp: org3.fabric.reappay.net:9053
-      sslTargetOverrideUrlSubstitutionExp: peer0.org3.fabric.reappay.net
-      mappedHost: peer0.org3.fabric.reappay.net
 
   orderer:
     - pattern: (\w+) #(\w+).fabric.reappay.(\w+)
