@@ -47,7 +47,7 @@ func EthBalanceTest(pClient *ethclient.Client) bool {
 }
 
 // EthTransferringTest :
-func EthTransferringTest() {
+func EthTransferringTest(pClient *ethclient.Client) {
 
 	//client, err := ethclient.Dial("http://3.37.125.54:8545")
 	//if err != nil {
@@ -78,7 +78,7 @@ func EthTransferringTest() {
 }
 
 // EthSmartcontractDeployTest :
-func EthSmartcontractDeployTest() {
+func EthSmartcontractDeployTest(pClient *ethclient.Client) {
 
 	//client, err := ethclient.Dial("http://3.37.125.54:8545")
 	//if err != nil {
@@ -126,7 +126,7 @@ func EthSmartcontractDeployTest() {
 }
 
 // EthSmartcontractLoadTest :
-func EthSmartcontractLoadTest() {
+func EthSmartcontractLoadTest(pClient *ethclient.Client) {
 
 	//client, err := ethclient.Dial("http://3.37.125.54:8545")
 	//if err != nil {
@@ -144,7 +144,7 @@ func EthSmartcontractLoadTest() {
 }
 
 // EthSmartcontractQueryTest :
-func EthSmartcontractQueryTest() {
+func EthSmartcontractQueryTest(pClient *ethclient.Client) {
 
 	//client, err := ethclient.Dial("http://3.37.125.54:8545")
 	//if err != nil {
@@ -166,7 +166,7 @@ func EthSmartcontractQueryTest() {
 }
 
 // EthSmartcontractWriteTest :
-func EthSmartcontractWriteTest() {
+func EthSmartcontractWriteTest(pClient *ethclient.Client) {
 
 	//client, err := ethclient.Dial("http://3.37.125.54:8545")
 	//if err != nil {
