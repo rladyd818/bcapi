@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bcapi/database"
 	"bcapi/iotapi"
+	"bcapi/nftwebapi"
 	"bytes"
-	"context"
 	"fmt"
+	"github.com/ethereum/go-ethereum/ethclient"
 	"io"
 	"io/ioutil"
 	"log"
@@ -26,14 +28,6 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
 	"gopkg.in/yaml.v2"
-
-	"syscall"
-
-	"github.com/containerd/containerd"
-	"github.com/containerd/containerd/cio"
-	"github.com/containerd/containerd/namespaces"
-	"github.com/containerd/containerd/oci"
-	//hyperledgersdkutility "bcapi/lib/hyperledgersdk/utility"
 )
 
 // SystemRunMode : 시스템 실행 모드 : WEB(관리자웹), WAPI(앱용), AAPI(앱용), MAPI(관리자시스템용)
@@ -50,9 +44,23 @@ var SystemLogPrintMode string = ""
 
 func main() {
 
+	client, err1 := ethclient.Dial("http://3.37.125.54:8545")
+	//client, err1 := ethclient.Dial("http://116.126.85.25:8545")
+	if err1 != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err1)
+	}
+	defer client.Close()
+
+	//client, err1 := ethclient.Dial("http://116.126.85.25:8545")
+	//if err1 != nil {
+	//	log.Fatal(err1)
+	//}
+	//defer client.Close()
+
 	var config bmlcommon.APIConfig // API 환경설정
 	var port string = ""           // 서버 포트
 	var logPath string = ""        // 로그 경로
+	var dbTarget string = ""       // db 접속 경로
 
 	// 환경설정 로드 : 미사용
 	err := godotenv.Load()
@@ -101,12 +109,15 @@ func main() {
 			gin.SetMode(gin.DebugMode)
 		}
 		port = config.RealService.ServiceNetwork.Port
+		dbTarget = config.RealService.DataBase.Target
 	case bcncommon.SystemModeDev:
 		gin.SetMode(gin.DebugMode)
 		port = config.DevService.ServiceNetwork.Port
+		dbTarget = config.DevService.DataBase.Target
 	case bcncommon.SystemModeLocal:
 		gin.SetMode(gin.DebugMode)
 		port = config.LocalService.ServiceNetwork.Port
+		dbTarget = config.DevService.DataBase.Target
 	default:
 	}
 
@@ -242,6 +253,48 @@ func main() {
 				log.Fatalf("listen: %s\n", err)
 			}
 		}()
+	case bcncommon.SystemRunModeNFTWebAPI:
+
+		// envConfig := hyperledgersdkutility.LoadConfigFile()
+		// utility.PrintLog(bcncommon.SystemLogInfo, "envConfig", envConfig)
+
+		log.Println("----------------------------------------------------------------------")
+		log.Println("bcapi NFT WEB API System [" + SystemMode + "]")
+		log.Println("----------------------------------------------------------------------")
+
+		db, _ := database.Initialize(dbTarget)
+
+		ginEngine.Use(corsHeader())
+		ginEngine.Use(gin.Recovery())
+		ginEngine.Use(database.Inject(db))
+		//ginEngine.Use(ethSdk(client))
+		nftwebapi.ApplyRoutes(ginEngine)
+		ginEngine.Run(":" + port)
+
+		srvAPI := &http.Server{
+			Addr:    ":" + port,
+			Handler: ginEngine,
+		}
+
+		go func() {
+			if err := srvAPI.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				log.Fatalf("listen: %s\n", err)
+			}
+
+			//client, err1 := ethclient.Dial("http://3.37.125.54:8545")
+			////client, err1 := ethclient.Dial("http://116.126.85.25:8545")
+			//if err1 != nil {
+			//	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err1)
+			//}
+			//defer client.Close()
+
+			//conn, err := grpc.Dial("http://3.37.125.54:8545", grpc.WithInsecure())
+			//if err != nil {
+			//	log.Fatalf("did not connect: %v", err)
+			//}
+			//defer conn.Close()
+
+		}()
 	default:
 	}
 }
@@ -279,6 +332,14 @@ func responseBodyLog(c *gin.Context) {
 	//log.Println("{\"responsebody\": " + w.body.String() + "}")
 	fmt.Println("{\"responsebody\": " + w.body.String() + "}")
 }
+
+//// ethSdk :
+//func ethSdk(ethsdk *ethclient.Client) gin.HandlerFunc {
+//	return func(c *gin.Context) {
+//		c.Set("ethsdk", ethsdk)
+//		c.Next()
+//	}
+//}
 
 // corsHeader :
 func corsHeader() gin.HandlerFunc {
@@ -371,70 +432,70 @@ func corsHeader() gin.HandlerFunc {
 // 	}
 // }
 
-func redisExample() error {
-	// create a new client connected to the default socket path for containerd
-	client, err := containerd.New("/run/containerd/containerd.sock")
-	if err != nil {
-		return err
-	}
-	defer client.Close()
-
-	// create a new context with an "example" namespace
-	ctx := namespaces.WithNamespace(context.Background(), "example")
-
-	// pull the redis image from DockerHub
-	image, err := client.Pull(ctx, "docker.io/library/redis:alpine", containerd.WithPullUnpack)
-	if err != nil {
-		return err
-	}
-
-	// create a container
-	container, err := client.NewContainer(
-		ctx,
-		"redis-server",
-		containerd.WithImage(image),
-		containerd.WithNewSnapshot("redis-server-snapshot", image),
-		containerd.WithNewSpec(oci.WithImageConfig(image)),
-	)
-	if err != nil {
-		return err
-	}
-	defer container.Delete(ctx, containerd.WithSnapshotCleanup)
-
-	// create a task from the container
-	task, err := container.NewTask(ctx, cio.NewCreator(cio.WithStdio))
-	if err != nil {
-		return err
-	}
-	defer task.Delete(ctx)
-
-	// make sure we wait before calling start
-	exitStatusC, err := task.Wait(ctx)
-	if err != nil {
-		fmt.Println(err)
-	}
-
-	// call start on the task to execute the redis server
-	if err := task.Start(ctx); err != nil {
-		return err
-	}
-
-	// sleep for a lil bit to see the logs
-	time.Sleep(3 * time.Second)
-
-	// kill the process and get the exit status
-	if err := task.Kill(ctx, syscall.SIGTERM); err != nil {
-		return err
-	}
-
-	// wait for the process to fully exit and print out the exit status
-
-	status := <-exitStatusC
-	code, _, err := status.Result()
-	if err != nil {
-		return err
-	}
-	fmt.Printf("redis-server exited with status: %d\n", code)
-
-	return nil
-}
+//func redisExample() error {
+//	// create a new client connected to the default socket path for containerd
+//	client, err := containerd.New("/run/containerd/containerd.sock")
+//	if err != nil {
+//		return err
+//	}
+//	defer client.Close()
+//
+//	// create a new context with an "example" namespace
+//	ctx := namespaces.WithNamespace(context.Background(), "example")
+//
+//	// pull the redis image from DockerHub
+//	image, err := client.Pull(ctx, "docker.io/library/redis:alpine", containerd.WithPullUnpack)
+//	if err != nil {
+//		return err
+//	}
+//
+//	// create a container
+//	container, err := client.NewContainer(
+//		ctx,
+//		"redis-server",
+//		containerd.WithImage(image),
+//		containerd.WithNewSnapshot("redis-server-snapshot", image),
+//		containerd.WithNewSpec(oci.WithImageConfig(image)),
+//	)
+//	if err != nil {
+//		return err
+//	}
+//	defer container.Delete(ctx, containerd.WithSnapshotCleanup)
+//
+//	// create a task from the container
+//	task, err := container.NewTask(ctx, cio.NewCreator(cio.WithStdio))
+//	if err != nil {
+//		return err
+//	}
+//	defer task.Delete(ctx)
+//
+//	// make sure we wait before calling start
+//	exitStatusC, err := task.Wait(ctx)
+//	if err != nil {
+//		fmt.Println(err)
+//	}
+//
+//	// call start on the task to execute the redis server
+//	if err := task.Start(ctx); err != nil {
+//		return err
+//	}
+//
+//	// sleep for a lil bit to see the logs
+//	time.Sleep(3 * time.Second)
+//
+//	// kill the process and get the exit status
+//	if err := task.Kill(ctx, syscall.SIGTERM); err != nil {
+//		return err
+//	}
+//
+//	// wait for the process to fully exit and print out the exit status
+//
+//	status := <-exitStatusC
+//	code, _, err := status.Result()
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Printf("redis-server exited with status: %d\n", code)
+//
+//	return nil
+//}

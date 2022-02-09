@@ -1,8 +1,8 @@
-# system_run_mode : WEB, IOTAPI
-system_run_mode: "IOTAPI"
+# system_run_mode : WEB, IOTAPI, NFTWEB
+system_run_mode: "NFTWEBAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
-system_mode: "REL"
+system_mode: "LOC"
 # system_log_flag : Y,N
 system_log_flag: "Y"
 system_log_mode: "I,D,T,W,E"
@@ -16,22 +16,16 @@ real_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: ""
+    target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
       - 116.126.85.25:7001
-      - 116.126.85.25:7002
       - 116.126.85.12:7003
-      - 116.126.85.12:7004
       - 116.126.85.13:7005
-      - 116.126.85.13:7006
     server_port:
       - 7001
-      - 7002
       - 7003
-      - 7004
       - 7005
-      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -59,7 +53,7 @@ real_service:
     sms_svc_site_code: "BS891"
     sms_svc_site_pwd: "zDjFu2OVZNAE"
   hlf:
-    hlf_use_yn: "Y"
+    hlf_use_yn: "N"
     hlf_config_file_path: "./lib/hyperledgersdk/config/hlfconfig-real"
     channel_name:
       - "fabiotchannel"
@@ -85,22 +79,30 @@ dev_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: ""
+    target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
       - 116.126.85.25:7001
-      - 116.126.85.25:7002
       - 116.126.85.12:7003
-      - 116.126.85.12:7004
       - 116.126.85.13:7005
-      - 116.126.85.13:7006
     server_port:
       - 7001
-      - 7002
       - 7003
-      - 7004
       - 7005
-      - 7006
+#    server_ip:
+#      - 116.126.85.25:7001
+#      - 116.126.85.25:7002
+#      - 116.126.85.12:7003
+#      - 116.126.85.12:7004
+#      - 116.126.85.13:7005
+#      - 116.126.85.13:7006
+#    server_port:
+#      - 7001
+#      - 7002
+#      - 7003
+#      - 7004
+#      - 7005
+#      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -128,7 +130,7 @@ dev_service:
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
   hlf:
-    hlf_use_yn: "Y"
+    hlf_use_yn: "N"
     hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
     channel_name:
       - "fabiotchannel"
@@ -154,24 +156,18 @@ local_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: ""
+    target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
 #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
 #    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
       - 116.126.85.25:7001
-      - 116.126.85.25:7002
       - 116.126.85.12:7003
-      - 116.126.85.12:7004
       - 116.126.85.13:7005
-      - 116.126.85.13:7006
     server_port:
       - 7001
-      - 7002
       - 7003
-      - 7004
       - 7005
-      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: "D:/DevelopmentSource/Golang/application/go/src/log"
@@ -199,7 +195,7 @@ local_service:
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
   hlf:
-    hlf_use_yn: "Y"
+    hlf_use_yn: "N"
     hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
     channel_name:
       - "fabiotchannel"

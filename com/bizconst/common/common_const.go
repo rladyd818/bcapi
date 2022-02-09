@@ -2,12 +2,13 @@ package common
 
 // 공통
 const (
-	SystemRunModeWeb    = "WEB"
-	SystemRunModeIOTAPI = "IOTAPI"
-	SystemModeReal      = "REL"
-	SystemModeDev       = "DEV"
-	SystemModeLocal     = "LOC"
-	SystemPageLimit     = 10
+	SystemRunModeWeb       = "WEB"
+	SystemRunModeIOTAPI    = "IOTAPI"
+	SystemRunModeNFTWebAPI = "NFTWEBAPI"
+	SystemModeReal         = "REL"
+	SystemModeDev          = "DEV"
+	SystemModeLocal        = "LOC"
+	SystemPageLimit        = 10
 
 	CommonResultR       = "r"
 	CommonResultD       = "d"
