@@ -1,12 +1,12 @@
 package ethservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/lib/utility"
 	"context"
-	"fmt"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"log"
 	"math"
 	"math/big"
 )
@@ -24,24 +24,24 @@ func EthBalanceTest(pClient *ethclient.Client) bool {
 	account := common.HexToAddress("0x71c7656ec7ab88b098defb751b7401b5f6d8976f")
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
-		log.Fatal(err)
+		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, nil)", err)
 	}
-	fmt.Println(balance) // 25893180161173005034
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->balance", balance) // 25893180161173005034
 
 	blockNumber := big.NewInt(5532993)
 	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
 	if err != nil {
-		log.Fatal(err)
+		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, blockNumber), account, nil)", err)
 	}
-	fmt.Println(balanceAt) // 25729324269165216042
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->balanceAt", balanceAt) // 25729324269165216042
 
 	fbalance := new(big.Float)
 	fbalance.SetString(balanceAt.String())
 	ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
-	fmt.Println(ethValue) // 25.729324269165216041
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->ethValue", ethValue) // 25.729324269165216041
 
 	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
-	fmt.Println(pendingBalance) // 25729324269165216042
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->pendingBalance", pendingBalance) // 25729324269165216042
 
 	return true
 }

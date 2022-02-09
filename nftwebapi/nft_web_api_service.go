@@ -25,9 +25,9 @@ func init() {
 // @Router
 func getBalance(c *gin.Context) {
 
-	ethclient := c.MustGet("ethsdk").(*ethclient.Client)
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	utility.PrintLog(bcncommon.SystemLogInfo, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthBalanceTest(ethclient))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthBalanceTest(ethClientList[0]))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),

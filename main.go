@@ -247,16 +247,23 @@ func main() {
 		log.Println("bcapi NFT WEB API System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
+		// db 생성
 		db, _ := database.Initialize(dbTarget)
 
+		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
-			ethSdkclient, err := ethclient.Dial(useConfig.EthServer[0])
-			//client, err1 := ethclient.Dial(useConfig.EthServer[1])
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err)
+			var ethclientList []*ethclient.Client
+
+			for _, elm := range useConfig.EthServer {
+				ethSdkclient, err := ethclient.Dial(elm)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
+				}
+
+				ethclientList = append(ethclientList, ethSdkclient)
 			}
-			defer ethSdkclient.Close()
-			ginEngine.Use(ethSdk(ethSdkclient))
+
+			ginEngine.Use(ethSdk(ethclientList))
 		}
 
 		ginEngine.Use(corsHeader())
@@ -314,9 +321,9 @@ func responseBodyLog(c *gin.Context) {
 }
 
 // ethSdk :
-func ethSdk(ethsdk *ethclient.Client) gin.HandlerFunc {
+func ethSdk(pEthsdkList []*ethclient.Client) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		c.Set("ethsdk", ethsdk)
+		c.Set("ethsdk", pEthsdkList)
 		c.Next()
 	}
 }
