@@ -44,23 +44,11 @@ var SystemLogPrintMode string = ""
 
 func main() {
 
-	client, err1 := ethclient.Dial("http://3.37.125.54:8545")
-	//client, err1 := ethclient.Dial("http://116.126.85.25:8545")
-	if err1 != nil {
-		utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err1)
-	}
-	defer client.Close()
-
-	//client, err1 := ethclient.Dial("http://116.126.85.25:8545")
-	//if err1 != nil {
-	//	log.Fatal(err1)
-	//}
-	//defer client.Close()
-
-	var config bmlcommon.APIConfig // API 환경설정
-	var port string = ""           // 서버 포트
-	var logPath string = ""        // 로그 경로
-	var dbTarget string = ""       // db 접속 경로
+	var config bmlcommon.APIConfig       // API 환경설정
+	var useConfig bmlcommon.SysUseConfig // 환경설정
+	var port string = ""                 // 서버 포트
+	var logPath string = ""              // 로그 경로
+	var dbTarget string = ""             // db 접속 경로
 
 	// 환경설정 로드 : 미사용
 	err := godotenv.Load()
@@ -99,6 +87,9 @@ func main() {
 
 	utility.PrintLog(bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
 	utility.PrintLog(bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
+
+	// 개발/운영모드 환경설정 가져오기
+	useConfig = utility.GetConfig()
 
 	// 시스템 모드 별 설정
 	switch SystemMode {
@@ -231,9 +222,6 @@ func main() {
 
 	case bcncommon.SystemRunModeIOTAPI:
 
-		// envConfig := hyperledgersdkutility.LoadConfigFile()
-		// utility.PrintLog(bcncommon.SystemLogInfo, "envConfig", envConfig)
-
 		log.Println("----------------------------------------------------------------------")
 		log.Println("bcapi Admin IOT API System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
@@ -255,19 +243,25 @@ func main() {
 		}()
 	case bcncommon.SystemRunModeNFTWebAPI:
 
-		// envConfig := hyperledgersdkutility.LoadConfigFile()
-		// utility.PrintLog(bcncommon.SystemLogInfo, "envConfig", envConfig)
-
 		log.Println("----------------------------------------------------------------------")
 		log.Println("bcapi NFT WEB API System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		db, _ := database.Initialize(dbTarget)
 
+		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
+			ethSdkclient, err := ethclient.Dial(useConfig.EthServer[0])
+			//client, err1 := ethclient.Dial(useConfig.EthServer[1])
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err)
+			}
+			defer ethSdkclient.Close()
+			ginEngine.Use(ethSdk(ethSdkclient))
+		}
+
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
-		//ginEngine.Use(ethSdk(client))
 		nftwebapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
 
@@ -280,20 +274,6 @@ func main() {
 			if err := srvAPI.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 				log.Fatalf("listen: %s\n", err)
 			}
-
-			//client, err1 := ethclient.Dial("http://3.37.125.54:8545")
-			////client, err1 := ethclient.Dial("http://116.126.85.25:8545")
-			//if err1 != nil {
-			//	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err1)
-			//}
-			//defer client.Close()
-
-			//conn, err := grpc.Dial("http://3.37.125.54:8545", grpc.WithInsecure())
-			//if err != nil {
-			//	log.Fatalf("did not connect: %v", err)
-			//}
-			//defer conn.Close()
-
 		}()
 	default:
 	}
@@ -333,13 +313,13 @@ func responseBodyLog(c *gin.Context) {
 	fmt.Println("{\"responsebody\": " + w.body.String() + "}")
 }
 
-//// ethSdk :
-//func ethSdk(ethsdk *ethclient.Client) gin.HandlerFunc {
-//	return func(c *gin.Context) {
-//		c.Set("ethsdk", ethsdk)
-//		c.Next()
-//	}
-//}
+// ethSdk :
+func ethSdk(ethsdk *ethclient.Client) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Set("ethsdk", ethsdk)
+		c.Next()
+	}
+}
 
 // corsHeader :
 func corsHeader() gin.HandlerFunc {

@@ -19,22 +19,17 @@ func init() {
 }
 
 // EthBalanceTest :
-func EthBalanceTest() bool {
-
-	client, err := ethclient.Dial("http://3.37.125.54:8545")
-	if err != nil {
-		log.Fatal(err)
-	}
+func EthBalanceTest(pClient *ethclient.Client) bool {
 
 	account := common.HexToAddress("0x71c7656ec7ab88b098defb751b7401b5f6d8976f")
-	balance, err := client.BalanceAt(context.Background(), account, nil)
+	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println(balance) // 25893180161173005034
 
 	blockNumber := big.NewInt(5532993)
-	balanceAt, err := client.BalanceAt(context.Background(), account, blockNumber)
+	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -45,7 +40,7 @@ func EthBalanceTest() bool {
 	ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
 	fmt.Println(ethValue) // 25.729324269165216041
 
-	pendingBalance, err := client.PendingBalanceAt(context.Background(), account)
+	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
 	fmt.Println(pendingBalance) // 25729324269165216042
 
 	return true
@@ -231,3 +226,40 @@ func EthSmartcontractWriteTest() {
 	//
 	//fmt.Println(string(result[:])) // "bar"
 }
+
+//client, err1 := ethclient.Dial("http://3.37.125.54:8545")
+////client, err1 := ethclient.Dial("http://116.126.85.25:8545")
+//if err1 != nil {
+//	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err1)
+//}
+//defer client.Close()
+
+//conn, err := grpc.Dial("http://3.37.125.54:8545", grpc.WithInsecure())
+//if err != nil {
+//	log.Fatalf("did not connect: %v", err)
+//}
+//defer conn.Close()
+
+//rpcClient, err := rpc.DialContext(c, "http://3.37.125.54:8545")
+//if err != nil {
+//	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err)
+//}
+//ethClient := ethclient.NewClient(rpcClient)
+//defer ethClient.Close()
+
+//client, err := ethclient.Dial("http://3.37.125.54:8545")
+////client, err := ethclient.Dial("http://116.126.85.25:8545")
+//if err != nil {
+//	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err)
+//}
+//defer client.Close()
+
+//utility.PrintLog(bcncommon.SystemLogInfo, "getBalance->client", err)
+//utility.PrintLog(bcncommon.SystemLogInfo, "getBalance->err", err)
+//
+//account := common.HexToAddress("0x71c7656ec7ab88b098defb751b7401b5f6d8976f")
+//balance, err := client.BalanceAt(context.Background(), account, nil)
+//if err != nil {
+//	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err)
+//}
+//fmt.Println(balance) // 25893180161173005034

@@ -71,6 +71,11 @@ real_service:
       - "peer0.org1.fabric.reappay.net"
       - "peer0.org2.fabric.reappay.net"
       - "peer0.org3.fabric.reappay.net"
+  eth:
+    eth_use_yn: "Y"
+    eth_server:
+      - "http://3.37.125.54:8545"
+      - "http://116.126.85.25:8545"
 dev_service:
   service_name: dev
   service_network:
@@ -148,6 +153,11 @@ dev_service:
       - "peer0.org1.fabric.reappay.net"
       - "peer0.org2.fabric.reappay.net"
       - "peer0.org3.fabric.reappay.net"
+  eth:
+    eth_use_yn: "Y"
+    eth_server:
+      - "http://3.37.125.54:8545"
+      - "http://116.126.85.25:8545"
 local_service:
   service_name: local
   service_network:
@@ -213,3 +223,8 @@ local_service:
       - "peer0.org1.fabric.reappay.net"
       - "peer0.org2.fabric.reappay.net"
       - "peer0.org3.fabric.reappay.net"
+  eth:
+    eth_use_yn: "Y"
+    eth_server:
+      - "http://3.37.125.54:8545"
+      - "http://116.126.85.25:8545"

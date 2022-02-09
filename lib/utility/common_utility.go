@@ -160,6 +160,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.HlfMspOrg = config.RealService.Hlf.MspOrg
 		useConfig.HlfMspUsr = config.RealService.Hlf.MspUsr
 		useConfig.HlfCntnPeer = config.RealService.Hlf.CntnPeer
+
+		useConfig.EthUseYn = config.RealService.Eth.EthUseYn
+		useConfig.EthServer = config.RealService.Eth.EthServer
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisServerIP = config.DevService.Redis.ServerIP
@@ -191,6 +194,10 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.HlfMspOrg = config.DevService.Hlf.MspOrg
 		useConfig.HlfMspUsr = config.DevService.Hlf.MspUsr
 		useConfig.HlfCntnPeer = config.DevService.Hlf.CntnPeer
+
+		useConfig.EthUseYn = config.DevService.Eth.EthUseYn
+		useConfig.EthServer = config.DevService.Eth.EthServer
+
 	case bcncommon.SystemModeLocal:
 
 		useConfig.DataBaseTarget = config.LocalService.DataBase.Target
@@ -224,6 +231,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.HlfMspUsr = config.LocalService.Hlf.MspUsr
 		useConfig.HlfCntnPeer = config.LocalService.Hlf.CntnPeer
 
+		useConfig.EthUseYn = config.LocalService.Eth.EthUseYn
+		useConfig.EthServer = config.LocalService.Eth.EthServer
 	default:
 	}
 	return useConfig

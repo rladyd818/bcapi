@@ -62,6 +62,10 @@ type APIConfig struct {
 			MspUsr          []string `yaml:"msp_user"`
 			CntnPeer        []string `yaml:"connect_peer"`
 		} `yaml:"hlf"`
+		Eth struct {
+			EthUseYn  string   `yaml:"eth_use_yn"`
+			EthServer []string `yaml:"eth_server"`
+		} `yaml:"eth"`
 	} `yaml:"real_service"`
 	DevService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -117,6 +121,10 @@ type APIConfig struct {
 			MspUsr          []string `yaml:"msp_user"`
 			CntnPeer        []string `yaml:"connect_peer"`
 		} `yaml:"hlf"`
+		Eth struct {
+			EthUseYn  string   `yaml:"eth_use_yn"`
+			EthServer []string `yaml:"eth_server"`
+		} `yaml:"eth"`
 	} `yaml:"dev_service"`
 	LocalService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -172,6 +180,10 @@ type APIConfig struct {
 			MspUsr          []string `yaml:"msp_user"`
 			CntnPeer        []string `yaml:"connect_peer"`
 		} `yaml:"hlf"`
+		Eth struct {
+			EthUseYn  string   `yaml:"eth_use_yn"`
+			EthServer []string `yaml:"eth_server"`
+		} `yaml:"eth"`
 	} `yaml:"local_service"`
 }
 
@@ -213,4 +225,6 @@ type SysUseConfig struct {
 	HlfMspOrg                      []string
 	HlfMspUsr                      []string
 	HlfCntnPeer                    []string
+	EthUseYn                       string
+	EthServer                      []string
 }
