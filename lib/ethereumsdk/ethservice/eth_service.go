@@ -21,7 +21,7 @@ func init() {
 // EthBalanceTest :
 func EthBalanceTest(pClient *ethclient.Client) bool {
 
-	account := common.HexToAddress("0x71c7656ec7ab88b098defb751b7401b5f6d8976f")
+	account := common.HexToAddress("0x57b6818e6a18c7a380b6bddc22d785ed34f27b67")
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, nil)", err)
