@@ -40,11 +40,11 @@ type ComCdInfo struct {
 	ComCdNm    string `json:"-" gorm:"column:com_cd_nm"`
 	UseYn      string `json:"-" gorm:"column:use_yn"`
 	SrtSeq     int    `json:"-" gorm:"column:srt_seq"`
-	RefnVlu1   string `json:"-" gorm:"column:refn_vlu_1"`
-	RefnVlu2   string `json:"-" gorm:"column:refn_vlu_2"`
-	RefnVlu3   string `json:"-" gorm:"column:refn_vlu_3"`
-	RefnVlu4   string `json:"-" gorm:"column:refn_vlu_4"`
-	RefnVlu5   string `json:"-" gorm:"column:refn_vlu_5"`
+	RefnValue1 string `json:"-" gorm:"column:refn_value_1"`
+	RefnValue2 string `json:"-" gorm:"column:refn_value_2"`
+	RefnValue3 string `json:"-" gorm:"column:refn_value_3"`
+	RefnValue4 string `json:"-" gorm:"column:refn_value_4"`
+	RefnValue5 string `json:"-" gorm:"column:refn_value_5"`
 }
 
 // TableName : ComCdInfo
@@ -54,7 +54,7 @@ func (ComCdInfo) TableName() string {
 
 // TableName : Tests
 type Test struct {
-	ID int `gorm:"primaryKey"`
+	ID       int `gorm:"primaryKey"`
 	TestData string
 }
 

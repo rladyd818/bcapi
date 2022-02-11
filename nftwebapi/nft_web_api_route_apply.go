@@ -15,6 +15,7 @@ func NwfAPIApplyRoutes(r *gin.RouterGroup) {
 	//hyperledger fabric package test
 	rgNFTWeb := r.Group("v1")
 	{
-		rgNFTWeb.POST("/getbalance", getBalance) //
+		rgNFTWeb.POST("/getbalance", getBalance)           //
+		rgNFTWeb.POST("/ethtransferring", ethTransferring) //
 	}
 }

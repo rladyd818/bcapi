@@ -14,7 +14,7 @@ func init() {
 
 }
 
-// LogListInq : IoT 로그 목록 조회 요청
+// LogListInq :
 // @Summary
 // @Description
 // @Accept  json
@@ -28,6 +28,26 @@ func getBalance(c *gin.Context) {
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthBalanceTest(ethClientList[1]))
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+	})
+}
+
+// ethTransferring :
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func ethTransferring(c *gin.Context) {
+
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthTransferringTest(ethClientList[1]))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),

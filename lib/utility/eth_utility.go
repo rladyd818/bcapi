@@ -9,10 +9,10 @@ import (
 	//"github.com/ethereum/go-ethereum/crypto"
 )
 
-// GetBalance : ruturn big.Float
-func GetBalance(pBalance string) big.Float {
-	var balance big.Float
-	balance.SetString(pBalance)
-	ethValue := new(big.Float).Quo(&balance, big.NewFloat(math.Pow10(18)))
+// ChgEthValue : wei(10^18)->eth
+func ChgEthValue(pBalance big.Int) big.Float {
+	fbalance := new(big.Float)
+	fbalance.SetString(pBalance.String())
+	ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
 	return *ethValue
 }
