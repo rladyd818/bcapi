@@ -9,13 +9,28 @@ func init() {
 
 }
 
-// NwfAPIApplyRoutes : applies router to the gin Engine
-func NwfAPIApplyRoutes(r *gin.RouterGroup) {
+// NftEthAPIApplyRoutes : ethereum applies router to the gin Engine
+func NftEthAPIApplyRoutes(r *gin.RouterGroup) {
 
-	//hyperledger fabric package test
+	// ethereum smart contract
 	rgNFTWeb := r.Group("v1")
 	{
-		rgNFTWeb.POST("/getbalance", getBalance)           //
-		rgNFTWeb.POST("/ethtransferring", ethTransferring) //
+		rgNFTWeb.POST("/getbalance", getBalance)            //
+		rgNFTWeb.POST("/ethtransferring", ethTransferring)  //
+		rgNFTWeb.POST("/smartcontractdistb", smctrtdistbtn) //
+	}
+}
+
+// NftWebAPIApplyRoutes : NFT Web API applies router to the gin Engine
+func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
+
+	// faq 등록/수정/삭제/조회
+	rgNFTWebAPIFaq := r.Group("faq")
+	{
+		rgNFTWebAPIFaq.POST("/faqregrequest", FaqRegReq)             // faq등록요청
+		rgNFTWebAPIFaq.POST("/faqchangerequest", FaqChgReq)          // faq수정요청
+		rgNFTWebAPIFaq.POST("/faqdeleterequest", FaqDelReq)          // faq삭제요청
+		rgNFTWebAPIFaq.POST("/faqinfoinquiryrequest", FaqInfoInqReq) // faq정보조회요청
+		rgNFTWebAPIFaq.POST("/faqlistinquiryrequest", FaqListInqReq) // faq조회요청
 	}
 }

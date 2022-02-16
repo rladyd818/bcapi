@@ -248,7 +248,10 @@ func main() {
 		log.Println("----------------------------------------------------------------------")
 
 		// db 생성
-		db, _ := database.Initialize(dbTarget)
+		db, err := database.Initialize(dbTarget)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+		}
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {

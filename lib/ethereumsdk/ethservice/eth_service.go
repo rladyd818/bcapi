@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"math"
@@ -26,14 +28,19 @@ func init() {
 // EthBalanceTest :
 func EthBalanceTest(pClient *ethclient.Client) bool {
 
-	account := common.HexToAddress("0x57b6818e6a18c7a380b6bddc22d785ed34f27b67")
+	account := common.HexToAddress(utility.ReSetAddress("0x4363b5ae5435d620032f7667630debfc2d295789"))
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, nil)", err)
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->balance", balance) // 25893180161173005034
 
-	blockNumber := big.NewInt(5532993)
+	header, err := pClient.HeaderByNumber(context.Background(), nil)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.HeaderByNumber(context.Background(), nil)", err)
+	}
+
+	blockNumber := big.NewInt(header.Number.Int64())
 	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, blockNumber), account, nil)", err)
@@ -54,7 +61,7 @@ func EthBalanceTest(pClient *ethclient.Client) bool {
 // EthTransferringTest :
 func EthTransferringTest(pClient *ethclient.Client) bool {
 
-	account := common.HexToAddress("0x57b6818e6a18c7a380b6bddc22d785ed34f27b67")
+	account := common.HexToAddress(utility.ReSetAddress("0x4363b5ae5435d620032f7667630debfc2d295789"))
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthTransferringTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, nil)", err)
@@ -79,65 +86,195 @@ func EthTransferringTest(pClient *ethclient.Client) bool {
 	return true
 }
 
-// EthSmartcontractDeployTest :
-func EthSmartcontractDeployTest(pClient *ethclient.Client) {
+// getAccountAuth : 권한 정보 생성
+func getAccountAuth(client *ethclient.Client, toAccountKey string, sendCoin int64) *bind.TransactOpts {
 
-	privateKey, err := crypto.HexToECDSA("b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5")
+	// 체인ID 조회
+	chainID, err := client.ChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->crypto.HexToECDSA", err)
+		panic(err)
 	}
 
+	// 개인키 추출
+	privateKey, err := crypto.HexToECDSA(toAccountKey)
+	if err != nil {
+		panic(err)
+	}
+
+	// 공개키 생성
 	publicKey := privateKey.Public()
 	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
 	if !ok {
-		utility.PrintLog(bcncommon.SystemLogError, "error casting public key to ECDSA", "")
+		panic("invalid key")
 	}
 
+	// 전송 주소 추출
 	fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
-	nonce, err := pClient.PendingNonceAt(context.Background(), fromAddress)
+	fmt.Println("fromAddress=", fromAddress)
+
+	// 잔액 조회
+	account := common.HexToAddress(utility.ReSetAddress(fromAddress.String()))
+	balance, err := client.BalanceAt(context.Background(), account, nil)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->pClient.PendingNonceAt(context.Background(), fromAddress)", err)
+		utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->pClient.BalanceAt(context.Background(), account, nil)", err)
+	}
+	fmt.Println("balance=", balance) // 25893180161173005034
+
+	// 코인 전송
+	zero := big.NewInt(0)
+	if balance.Cmp(zero) == 0 {
+		hashInfo, err := spcCoinSend(client, privateKey, utility.ReSetAddress("0x1b0b61512df8f226ba51fe2235503d60566660ba"), fromAddress.Hex(), "0x2386f26fc10000", "0x2bd0875aed", "0x5208")
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
+		}
+		fmt.Println("hashInfo=", hashInfo)
 	}
 
-	gasPrice, err := pClient.SuggestGasPrice(context.Background())
+	//fetch the last use nonce of account
+	nonce, err := client.PendingNonceAt(context.Background(), fromAddress)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->pClient.SuggestGasPrice(context.Background()))", err)
+		panic(err)
 	}
+	fmt.Println("nounce=", nonce)
 
-	chainID, err := pClient.NetworkID(context.Background())
+	// GAS 제안 값 생성
+	gasPrice, err := client.SuggestGasPrice(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->pClient.NetworkID(context.Background()))", err)
+		utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
 	}
+	fmt.Println("gasPrice=", gasPrice)
 
+	// 권한 생성
 	auth, err := bind.NewKeyedTransactorWithChainID(privateKey, chainID)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->bind.NewKeyedTransactorWithChainID(privateKey, chainID))", err)
+		panic(err)
 	}
 	auth.Nonce = big.NewInt(int64(nonce))
-	auth.Value = big.NewInt(0)     // in wei
-	auth.GasLimit = uint64(300000) // in units
-	auth.GasPrice = gasPrice
+	auth.Value = big.NewInt(sendCoin) // in wei
+	auth.GasLimit = uint64(3000000)   // in units
+	auth.GasPrice = big.NewInt(30000000000)
+	//auth.GasPrice = gasPrice
 
-	address, tx, instance, err := test.DeployTest(auth, pClient)
+	return auth
+}
+
+// spcCoinSend : 전용 코인전송
+func spcCoinSend(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pFromAddress string, pToAddress string, pSendCoin string, pGasPrice string, pGas string) (common.Hash, error) {
+
+	// 체인ID 조회
+	chainID, err := pClient.ChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->est.DeployTest(auth, pClient))", err)
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->chainID, err := pClient.ChainID(context.Background())", err)
 	}
 
-	fmt.Println(address.Hex())   // 0x147B8eb97fD247D06C4006D269c90C1908Fb5D54
-	fmt.Println(tx.Hash().Hex()) // 0xdae8ba5444eefdc99f4d45cd0c4f24056cba6a02cefbf78066ef9f4188ff7dc0
+	//fetch the last use nonce of account
+	fromAddress := common.HexToAddress(pFromAddress)
+	fmt.Println("fromAddress=", fromAddress.Hex())
 
-	_ = instance
+	toAddress := common.HexToAddress(pToAddress)
+	fmt.Println("fromAddress=", toAddress.Hex())
+
+	nonce, err := pClient.PendingNonceAt(context.Background(), fromAddress)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->nonce, err := pClient.PendingNonceAt", err)
+	}
+	fmt.Println("nounce=", nonce)
+
+	gasPrice, err := hexutil.DecodeBig(pGasPrice)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->gasPrice, err := hexutil.DecodeBig", err)
+	}
+
+	gas, err := hexutil.DecodeUint64(pGas)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->gas, err := hexutil.DecodeUint64", err)
+	}
+
+	//to := common.HexToAddress(pToAddress)
+
+	value, err := hexutil.DecodeBig(pSendCoin)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->value, err := hexutil.DecodeBig", err)
+	}
+
+	data := common.Hex2Bytes("0x")
+
+	v, err := hexutil.DecodeBig("0x1")
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->v, err := hexutil.DecodeBig", err)
+	}
+
+	r, err := hexutil.DecodeBig(pToAddress)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->r, err := hexutil.DecodeBig", err)
+	}
+
+	s, err := hexutil.DecodeBig(pFromAddress)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->s, err := hexutil.DecodeBig", err)
+	}
+
+	newLegacyTx := types.NewTx(&types.LegacyTx{
+		Nonce:    nonce,
+		GasPrice: gasPrice,
+		Gas:      gas,
+		To:       &toAddress,
+		Value:    value,
+		Data:     data,
+		V:        v,
+		R:        r,
+		S:        s,
+	})
+
+	signedTx, err := types.SignTx(newLegacyTx, types.NewEIP155Signer(chainID), pPrivateKey)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->types.SignTx(newLegacyTx, types.NewEIP155Signer(chainID), privateKey)", err)
+	}
+
+	err = pClient.SendTransaction(context.Background(), signedTx)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->pClient.SendTransaction(context.Background(), signedTx)", err)
+	}
+
+	fmt.Printf("tx sent: %s", signedTx.Hash().Hex())
+
+	//
+	receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
+	if err != nil {
+	}
+	if receipt == nil {
+	}
+
+	fmt.Printf("status: %v\n", receipt.Status) // status: 1
+
+	return signedTx.Hash(), err
+}
+
+// EthSmartcontractDeployTest :
+func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
+
+	// create auth and transaction package for deploying smart contract
+	auth := getAccountAuth(pClient, "b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5", 0)
+
+	//deploying smart contract
+	deployedContractAddress, tx, instance, err := test.DeployTest(auth, pClient) //api is redirected from api directory from our contract go file
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(deployedContractAddress.Hex()) // print deployed contract address
+
+	_, _ = instance, tx
+	fmt.Println("instance->", instance)
+	fmt.Println("tx->", tx.Hash().Hex())
+
+	return true
 }
 
 // EthSmartcontractLoadTest :
 func EthSmartcontractLoadTest(pClient *ethclient.Client) {
 
-	//client, err := ethclient.Dial("http://3.37.125.54:8545")
-	//if err != nil {
-	//	log.Fatal(err)
-	//}
-	//
-	//address := common.HexToAddress("0x147B8eb97fD247D06C4006D269c90C1908Fb5D54")
+	//address := common.HexToAddress("0x57b6818e6a18c7a380b6bddc22d785ed34f27b67")
 	//instance, err := store.NewStore(address, client)
 	//if err != nil {
 	//	log.Fatal(err)
@@ -150,12 +287,7 @@ func EthSmartcontractLoadTest(pClient *ethclient.Client) {
 // EthSmartcontractQueryTest :
 func EthSmartcontractQueryTest(pClient *ethclient.Client) {
 
-	//client, err := ethclient.Dial("http://3.37.125.54:8545")
-	//if err != nil {
-	//	log.Fatal(err)
-	//}
-	//
-	//address := common.HexToAddress("0x147B8eb97fD247D06C4006D269c90C1908Fb5D54")
+	//address := common.HexToAddress("0x57b6818e6a18c7a380b6bddc22d785ed34f27b67")
 	//instance, err := store.NewStore(address, client)
 	//if err != nil {
 	//	log.Fatal(err)
@@ -172,12 +304,7 @@ func EthSmartcontractQueryTest(pClient *ethclient.Client) {
 // EthSmartcontractWriteTest :
 func EthSmartcontractWriteTest(pClient *ethclient.Client) {
 
-	//client, err := ethclient.Dial("http://3.37.125.54:8545")
-	//if err != nil {
-	//	log.Fatal(err)
-	//}
-	//
-	//privateKey, err := crypto.HexToECDSA("fad9c8855b740a0b7ed4c221dbad0f33a83a49cad6b3fe8d5817ac83d38b6a19")
+	//privateKey, err := crypto.HexToECDSA("b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5")
 	//if err != nil {
 	//	log.Fatal(err)
 	//}
@@ -267,3 +394,66 @@ func EthSmartcontractWriteTest(pClient *ethclient.Client) {
 //	utility.PrintLog(bcncommon.SystemLogInfo, "getBalance", err)
 //}
 //fmt.Println(balance) // 25893180161173005034
+
+//// EthSmartcontractDeployTest :
+//func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
+//
+//	privateKey, err := crypto.HexToECDSA("b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5")
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->crypto.HexToECDSA", err)
+//	}
+//
+//	//data := []byte("hello")
+//	//hash := crypto.Keccak256Hash(data)
+//	//fmt.Println(hash.Hex()) // 0x1c8aff950685c2ed4bc3174f3472287b56d9517b9c948127319a09a7a36deac8
+//	//
+//	//signature, err := crypto.Sign(hash.Bytes(), privateKey)
+//	//if err != nil {
+//	//	utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->crypto.Sign", err)
+//	//}
+//	//
+//	//fmt.Println(hexutil.Encode(signature))
+//
+//	publicKey := privateKey.Public()
+//	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
+//	if !ok {
+//		utility.PrintLog(bcncommon.SystemLogError, "error casting public key to ECDSA", "")
+//	}
+//
+//	fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
+//	nonce, err := pClient.PendingNonceAt(context.Background(), fromAddress)
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->pClient.PendingNonceAt(context.Background(), fromAddress)", err)
+//	}
+//
+//	gasPrice, err := pClient.SuggestGasPrice(context.Background())
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->pClient.SuggestGasPrice(context.Background()))", err)
+//	}
+//
+//	chainID, err := pClient.NetworkID(context.Background())
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->pClient.NetworkID(context.Background()))", err)
+//	}
+//
+//	auth, err := bind.NewKeyedTransactorWithChainID(privateKey, chainID)
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->bind.NewKeyedTransactorWithChainID(privateKey, chainID))", err)
+//	}
+//	auth.Nonce = big.NewInt(int64(nonce))
+//	auth.Value = big.NewInt(0)     // in wei
+//	auth.GasLimit = uint64(300000) // in units
+//	auth.GasPrice = gasPrice
+//
+//	address, tx, instance, err := test.DeployTest(auth, pClient)
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->est.DeployTest(auth, pClient))", err)
+//	}
+//
+//	fmt.Println(address.Hex())   // 0x147B8eb97fD247D06C4006D269c90C1908Fb5D54
+//	fmt.Println(tx.Hash().Hex()) // 0xdae8ba5444eefdc99f4d45cd0c4f24056cba6a02cefbf78066ef9f4188ff7dc0
+//
+//	_ = instance
+//
+//	return true
+//}

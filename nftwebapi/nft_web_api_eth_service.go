@@ -14,7 +14,7 @@ func init() {
 
 }
 
-// LogListInq :
+// getBalance :
 // @Summary
 // @Description
 // @Accept  json
@@ -48,6 +48,26 @@ func ethTransferring(c *gin.Context) {
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthTransferringTest(ethClientList[1]))
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+	})
+}
+
+// smctrtdistbtn :
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func smctrtdistbtn(c *gin.Context) {
+
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthSmartcontractDeployTest(ethClientList[1]))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
