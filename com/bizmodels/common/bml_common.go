@@ -141,11 +141,6 @@ type CommMaxSrtSeqInfo struct {
 	MaxSrtSeq int
 }
 
-// CommMaxNoInfo : MAX No
-type CommMaxNoInfo struct {
-	MaxNo int `json:"faq_no" gorm:"column:faq_no"`
-}
-
 // SmsRequestInfo : SMS 요청 정보
 type SmsRequestInfo struct {
 	ReqSeq     string //CP요청 번호

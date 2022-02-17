@@ -22,6 +22,11 @@ func (FaqInfo) TableName() string {
 	return "faq_info"
 }
 
+// MaxFaqNoInfo : MAX FAQ NO
+type MaxFaqNoInfo struct {
+	MaxNo int `json:"faq_no" gorm:"column:faq_no"`
+}
+
 //// CtgrInfo : 카테고리 정보
 //type CtgrInfo struct {
 //	CtgrCd string // 카테고리코드

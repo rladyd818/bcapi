@@ -35,21 +35,21 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon
 	faqRegID := utility.MakeBizID("FQ", 4)
 
 	// Max FAQ 번호 조회
-	var commMaxNoInfo bmlcommon.CommMaxNoInfo
-	if err := db.Select("IFNULL(MAX(faq_no)+1,1) as faq_no").Table("faq_info").First(&commMaxNoInfo).Error; err != nil {
-		commMaxNoInfo.MaxNo = 1
+	var maxNoInfo dbmlnft.MaxFaqNoInfo
+	if err := db.Select("IFNULL(MAX(faq_no)+1,1) as faq_no").Table("faq_info").First(&maxNoInfo).Error; err != nil {
+		maxNoInfo.MaxNo = 1
 	}
 
 	// FAQ 등록
 	faqInfo := dbmlnft.FaqInfo{
-		FaqRegID: faqRegID,            // faq등록ID
-		FaqNo:    commMaxNoInfo.MaxNo, // faq번호
-		Title:    pFaqRegReq.Title,    // 제목
-		Ctt:      pFaqRegReq.Ctt,      // 내용
-		Regr:     "",                  // 등록자
+		FaqRegID: faqRegID,         // faq등록ID
+		FaqNo:    maxNoInfo.MaxNo,  // faq번호
+		Title:    pFaqRegReq.Title, // 제목
+		Ctt:      pFaqRegReq.Ctt,   // 내용
+		Regr:     "",               // 등록자
 	}
 
-	if err := db.Create(&faqInfo).Error; err != nil {
+	if err := tx.Create(&faqInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "", err.Error())
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
