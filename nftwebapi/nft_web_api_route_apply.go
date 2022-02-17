@@ -31,6 +31,6 @@ func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 		rgNFTWebAPIFaq.POST("/faqchangerequest", FaqChgReq)          // faq수정요청
 		rgNFTWebAPIFaq.POST("/faqdeleterequest", FaqDelReq)          // faq삭제요청
 		rgNFTWebAPIFaq.POST("/faqinfoinquiryrequest", FaqInfoInqReq) // faq정보조회요청
-		rgNFTWebAPIFaq.POST("/faqlistinquiryrequest", FaqListInqReq) // faq조회요청
+		rgNFTWebAPIFaq.POST("/faqlistinquiryrequest", FaqListInqReq) // faq목록조회요청
 	}
 }

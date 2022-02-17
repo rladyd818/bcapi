@@ -324,32 +324,6 @@ func MakeResultDetailInfo(pResultDivCd string, pResultCd string, pResultMessage 
 	return resultDeatilinfo
 }
 
-// GetSrvrTime: 서버시각 가져오기
-// @Summary
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
-func GetSrvrTime(db *gorm.DB) (time.Time, string) {
-	type ReDb struct {
-		SrvrTime time.Time
-	}
-	var reDb ReDb
-	var errMessage string
-
-	row := db.Select("NOW() srvr_time").Table("dummy")
-
-	if err := row.First(&reDb).Error; err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "Error", err.Error())
-		errMessage = ""
-	}
-
-	return reDb.SrvrTime, errMessage
-}
-
 // GetDbTimeTerm : 날짜와 날짜사이 차이 계산
 // @Summary
 // @Description

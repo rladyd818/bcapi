@@ -1,8 +1,11 @@
-package bizsampleservice
+package biznftservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlnft "bcapi/com/bizmodels/nft"
-
+	dbmlnft "bcapi/database/dbmodels/nft"
+	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
 
@@ -18,8 +21,47 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq) (string, bool, string, string) {
-	return "", true, "", ""
+func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 등록ID 생성
+	faqRegID := utility.MakeBizID("FQ", 4)
+
+	// Max FAQ 번호 조회
+
+	// FAQ 등록
+	// DB 시간 조회
+
+	faqInfo := dbmlnft.FaqInfo{
+		FaqRegID: faqRegID,         // faq번호
+		FaqNo:    1,                // faq번호
+		Title:    pFaqRegReq.Title, // 제목
+		Ctt:      pFaqRegReq.Ctt,   // 내용
+		//Regdt:    srvrTime,         // 등록일
+		Regr: "", // 등록자
+	}
+
+	if err := db.Create(&faqInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "", err.Error())
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	return true, "", ""
 }
 
 // FaqChg : FAQ 수정
@@ -30,7 +72,7 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq) (string, bool, string, str
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq) (string, bool, string, string) {
+func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (string, bool, string, string) {
 	return "", true, "", ""
 }
 
@@ -42,7 +84,7 @@ func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq) (string, bool, string, str
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq) (string, bool, string, string) {
+func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (string, bool, string, string) {
 	return "", true, "", ""
 }
 
@@ -54,7 +96,7 @@ func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq) (string, bool, string, str
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqInfoInq(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq) (string, bool, string, string) {
+func FaqInfoInq(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (string, bool, string, string) {
 	return "", true, "", ""
 }
 
@@ -66,6 +108,6 @@ func FaqInfoInq(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq) (string, bool, string,
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqListInq(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq) (string, bool, string, string) {
+func FaqListInq(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (string, bool, string, string) {
 	return "", true, "", ""
 }

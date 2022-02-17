@@ -1,5 +1,7 @@
 package common
 
+import "time"
+
 // SearchComCdGrp : 공통코드 그룹 정보
 type SearchComCdGrp struct {
 	ComCdGrpCd string `gorm:"column:com_cd_grp_id"`
@@ -50,6 +52,16 @@ type ComCdInfo struct {
 // TableName : ComCdInfo
 func (ComCdInfo) TableName() string {
 	return "com_cd_info"
+}
+
+// Dummy : Dummy 정보
+type Dummy struct {
+	SrvrTime time.Time `json:"srvr_time" gorm:"column:srvr_time"` // 서버시간
+}
+
+// TableName : faq_info
+func (Dummy) TableName() string {
+	return "dummy"
 }
 
 // TableName : Tests
