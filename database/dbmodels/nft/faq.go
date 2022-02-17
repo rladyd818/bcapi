@@ -8,7 +8,7 @@ import (
 // FaqInfo : FAQ 정보
 type FaqInfo struct {
 	FaqRegID string       `json:"-" gorm:"primary_key; column:faq_reg_id"`            // faq번호
-	FaqNo    int64        `json:"faq_number" gorm:"index; column:faq_no"`             // faq번호
+	FaqNo    int          `json:"faq_number" gorm:"index; column:faq_no"`             // faq번호
 	Title    string       `json:"title" gorm:"column:title"`                          // 제목
 	Ctt      string       `json:"contents" gorm:"column:ctt"`                         // 내용
 	Regdt    time.Time    `json:"registday" gorm:"autoCreateTime:nano; column:regdt"` // 등록일

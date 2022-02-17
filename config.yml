@@ -1,4 +1,4 @@
-# system_run_mode : WEB, IOTAPI, NFTWEB
+# system_run_mode : WEB, IOTAPI, NFTWEBAPI
 system_run_mode: "NFTWEBAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
