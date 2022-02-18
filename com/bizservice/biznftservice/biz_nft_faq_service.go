@@ -33,6 +33,7 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon
 
 	// 등록ID 생성
 	faqRegID := utility.MakeBizID("FQ", 4)
+	utility.PrintLog(bcncommon.SystemLogDebug, "faqRegID=", faqRegID)
 
 	// Max FAQ 번호 조회
 	var maxNoInfo dbmlnft.MaxFaqNoInfo
@@ -55,6 +56,18 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
+	//if err := tx.Where(dbmlnft.FaqInfo{FaqRegID: faqRegID}).Attrs(dbmlnft.FaqInfo{FaqNo: maxNoInfo.MaxNo, Title: pFaqRegReq.Title, Ctt: pFaqRegReq.Ctt, Regr: ""}).FirstOrCreate(&faqInfo).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+	//	tx.Rollback()
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
+
+	//if err := tx.Where(dbmlnft.FaqInfo{FaqRegID: faqRegID}).Assign(dbmlnft.FaqInfo{FaqNo: maxNoInfo.MaxNo, Title: pFaqRegReq.Title, Ctt: pFaqRegReq.Ctt, Regr: ""}).FirstOrCreate(&faqInfo).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+	//	tx.Rollback()
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
+
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
@@ -73,8 +86,36 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (string, bool, string, string) {
-	return "", true, "", ""
+func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	dtw := tx.Table("faq_info").Where("faq_no = ?", pFaqRegReq.FaqNo)
+	err := dtw.Updates(map[string]interface{}{
+		"title": pFaqRegReq.Title,
+		"ctt":   pFaqRegReq.Ctt,
+		//"moddt":  found.UpdatedAt,
+		"modifr": "",
+	}).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "FaqChg-->Updates", err.Error())
+		return false, "CM00000001", bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	return true, "", ""
 }
 
 // FaqDel : FAQ 삭제
