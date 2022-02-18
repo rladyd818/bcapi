@@ -19,14 +19,12 @@ type FaqRegReq struct {
 
 // FaqChgReq : FAQ 수정 요청
 type FaqChgReq struct {
-	FaqNo string `json:"faq_number"` // faq번호
+	FaqNo int    `json:"faq_number"` // faq번호
 	Title string `json:"title"`      // 제목
 	Ctt   string `json:"contents"`   // 내용
 }
 
 // FaqDelReq : FAQ 삭제 요청
 type FaqDelReq struct {
-	FaqNo string `json:"faq_number"` // faq번호
-	Title string `json:"title"`      // 제목
-	Ctt   string `json:"contents"`   // 내용
+	FaqNo int `json:"faq_number"` // faq번호
 }

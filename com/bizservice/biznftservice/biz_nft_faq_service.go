@@ -96,11 +96,13 @@ func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon
 		}
 	}()
 
+	srvrTime, _ := utility.GetSrvrTime(db)
+
 	dtw := tx.Table("faq_info").Where("faq_no = ?", pFaqRegReq.FaqNo)
 	err := dtw.Updates(map[string]interface{}{
-		"title": pFaqRegReq.Title,
-		"ctt":   pFaqRegReq.Ctt,
-		//"moddt":  found.UpdatedAt,
+		"title":  pFaqRegReq.Title,
+		"ctt":    pFaqRegReq.Ctt,
+		"moddt":  srvrTime,
 		"modifr": "",
 	}).Error
 	if err != nil {
@@ -126,8 +128,30 @@ func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (string, bool, string, string) {
-	return "", true, "", ""
+func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	err := db.Table("faq_info").Where("faq_no = ?", pFaqRegReq.FaqNo).Delete(&dbmlnft.FaqInfo{}).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "CoopcoCnntInfoDel-->coopco_cnnt_info", err)
+		return false, "CM00000001", bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	return true, "", ""
 }
 
 // FaqInfoInq : FAQ 정보 조회
