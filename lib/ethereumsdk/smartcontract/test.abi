@@ -1,2 +1,0 @@
-[{"inputs":[],"name":"echidna_test_pass","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"echidna_test_sender","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"setFail","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"_sender","type":"address"}],"name":"setSender","outputs":[],"stateMutability":"nonpayable","type":"function"}]
-

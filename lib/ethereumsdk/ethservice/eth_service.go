@@ -253,23 +253,135 @@ func spcCoinSend(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pFrom
 // EthSmartcontractDeployTest :
 func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 
-	// create auth and transaction package for deploying smart contract
-	auth := getAccountAuth(pClient, "b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5", 0)
+	nonce, err := pClient.PendingNonceAt(context.Background(), getAccountPublicKey())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
+	}
 
-	//deploying smart contract
-	deployedContractAddress, tx, instance, err := test.DeployTest(auth, pClient) //api is redirected from api directory from our contract go file
+	gasPrice, err := pClient.SuggestGasPrice(context.Background())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
+	}
+
+	chainID, err := pClient.ChainID(context.Background())
 	if err != nil {
 		panic(err)
 	}
+	auth, err := bind.NewKeyedTransactorWithChainID(getAccountPrivateKey(), chainID)
+	auth.Nonce = big.NewInt(int64(nonce))
+	auth.Value = big.NewInt(0)     // in wei
+	auth.GasLimit = uint64(300000) // in units
+	auth.GasPrice = gasPrice
 
-	fmt.Println(deployedContractAddress.Hex()) // print deployed contract address
+	address, transaction, instance, err := test.DeployTest(auth, pClient)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "DeployTest", err)
+	}
 
-	_, _ = instance, tx
-	fmt.Println("instance->", instance)
-	fmt.Println("tx->", tx.Hash().Hex())
+	utility.PrintLog(bcncommon.SystemLogDebug, "address", address)
+	utility.PrintLog(bcncommon.SystemLogDebug, "transaction", transaction)
+
+	//fmt.Println(address.Hex())
+	//fmt.Println(transaction.Hash().Hex())
+	//
+	_ = instance
 
 	return true
 }
+
+func getAccountPrivateKey() *ecdsa.PrivateKey {
+	// replace the private key here
+	accountPrivateKey := "b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5"
+	privateKey, err := crypto.HexToECDSA(accountPrivateKey)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getAccountPrivateKey", err)
+	}
+	return privateKey
+}
+
+func getAccountPublicKey() common.Address {
+	publicKey := getAccountPrivateKey().Public()
+	publicKeyECDSA, err := publicKey.(*ecdsa.PublicKey)
+	if !err {
+		utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+	}
+
+	address := crypto.PubkeyToAddress(*publicKeyECDSA)
+	return address
+}
+
+//func track(pClient *ethclient.Client, transaction *types.Transaction) {
+//	headers := make(chan *types.Header)
+//	var err error
+//	subscription, err := pClient.SubscribeNewHead(context.Background(), headers)
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+//	}
+//	defer subscription.Unsubscribe()
+//
+//	for {
+//		select {
+//		case err := <-subscription.Err():
+//			utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+//		case <-headers:
+//			// got block, checking transaction
+//			transactionLocated := checkTransactionOnce(transaction)
+//			if transactionLocated {
+//				return
+//			}
+//		case <-time.After(60 * time.Second):
+//			utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+//		}
+//	}
+//}
+//
+//func (wrapper *EthereumTransactionWrapper) checkTransactionOnce(transaction *types.Transaction) bool {
+//	_, pending, err := Client.TransactionByHash(context.Background(), transaction.Hash())
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+//	}
+//	if pending {
+//		return false
+//	}
+//
+//	receipt, err := client.TransactionReceipt(context.Background(), transaction.Hash())
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+//	}
+//	if receipt.Status == 1 {
+//		return true
+//	}
+//	utility.PrintLog(bcncommon.SystemLogError, "getAccountPublicKey", err)
+//	// dead code
+//	return true
+//}
+
+//func getTransactionOptions(client *ethclient.Client) *bind.TransactOpts {
+//	nonce, err := client.PendingNonceAt(context.Background(), getAccountPublicKey())
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "getTransactionOptions", err)
+//	}
+//
+//	gasPrice, err := client.SuggestGasPrice(context.Background())
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "getTransactionOptions", err)
+//	}
+//	}
+//
+//	chainID, err := pClient.ChainID(context.Background())
+//	if err != nil {
+//		panic(err)
+//	}
+//
+//	transactOpts := bind.NewKeyedTransactorWithChainID(getSystemAccountPrivateKey(), chainID)
+//	transactOpts.Nonce = big.NewInt(int64(nonce))
+//	transactOpts.Value = big.NewInt(0)
+//	// you might need to update gas price if you have extremly large contract
+//	transactOpts.GasLimit = uint64(3000000)
+//	transactOpts.GasPrice = gasPrice
+//
+//	return transactOpts
+//}
 
 // EthSmartcontractLoadTest :
 func EthSmartcontractLoadTest(pClient *ethclient.Client) {
