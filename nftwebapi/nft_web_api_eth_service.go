@@ -25,7 +25,7 @@ func init() {
 // @Router
 func keyMake(c *gin.Context) {
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.CreateKeyStore())
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.CreateKeyStore("D:\\work_script\\eth_install\\keystore", "5uper53cr3t"))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),

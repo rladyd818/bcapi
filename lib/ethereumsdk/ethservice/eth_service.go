@@ -318,16 +318,12 @@ func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 }
 
 // Keystore 생성
-func CreateKeyStore() string {
-	ks := keystore.NewKeyStore("D:\\work_script\\eth_install\\keystore", keystore.StandardScryptN, keystore.StandardScryptP)
-	password := "5uper53cr3t"
-	account, err := ks.NewAccount(password)
+func CreateKeyStore(pFilePath string, pPwd string) string {
+	ks := keystore.NewKeyStore(pFilePath, keystore.StandardScryptN, keystore.StandardScryptP)
+	account, err := ks.NewAccount(pPwd)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "createKs", err)
 	}
-
-	fmt.Println(account.Address.Hex()) // 0x20F8D42FB0F667F2E53930fed426f225752453b3
-
 	return account.Address.Hex()
 }
 
