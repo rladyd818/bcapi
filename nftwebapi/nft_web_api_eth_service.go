@@ -14,6 +14,24 @@ func init() {
 
 }
 
+// keyMake :
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func keyMake(c *gin.Context) {
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.CreateKeyStore())
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+	})
+}
+
 // getBalance :
 // @Summary
 // @Description

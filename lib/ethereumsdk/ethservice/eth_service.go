@@ -3,19 +3,22 @@ package ethservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	test "bcapi/lib/ethereumsdk/smartcontract"
+	Price "bcapi/lib/ethereumsdk/smartcontract"
 	"bcapi/lib/utility"
 	"context"
 	"crypto/ecdsa"
 	"fmt"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"io/ioutil"
 	"math"
 	"math/big"
+	"path/filepath"
 )
 
 // 환경설정
@@ -252,8 +255,23 @@ func spcCoinSend(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pFrom
 
 // EthSmartcontractDeployTest :
 func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
+	if !filepath.IsAbs("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json") {
+		utility.PrintLog(bcncommon.SystemLogError, "Not in File", "")
+	}
 
-	nonce, err := pClient.PendingNonceAt(context.Background(), getAccountPublicKey())
+	data, err := ioutil.ReadFile("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json")
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->ioutil.ReadFile", err)
+	}
+
+	key, err := keystore.DecryptKey(data, "5uper53cr3t")
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest-> keystore.DecryptKey", err)
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey", key.PrivateKey)
+	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
+
+	nonce, err := pClient.PendingNonceAt(context.Background(), key.Address)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
 	}
@@ -265,15 +283,16 @@ func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 
 	chainID, err := pClient.ChainID(context.Background())
 	if err != nil {
-		panic(err)
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
 	}
-	auth, err := bind.NewKeyedTransactorWithChainID(getAccountPrivateKey(), chainID)
+
+	auth, err := bind.NewKeyedTransactorWithChainID(key.PrivateKey, chainID)
 	auth.Nonce = big.NewInt(int64(nonce))
-	auth.Value = big.NewInt(0)     // in wei
-	auth.GasLimit = uint64(300000) // in units
+	auth.Value = big.NewInt(0)      // in wei
+	auth.GasLimit = uint64(3000000) // in units
 	auth.GasPrice = gasPrice
 
-	address, transaction, instance, err := test.DeployTest(auth, pClient)
+	address, transaction, instance, err := Price.DeployPrice(auth, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "DeployTest", err)
 	}
@@ -281,9 +300,9 @@ func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 	utility.PrintLog(bcncommon.SystemLogDebug, "address", address)
 	utility.PrintLog(bcncommon.SystemLogDebug, "transaction", transaction)
 
-	//fmt.Println(address.Hex())
-	//fmt.Println(transaction.Hash().Hex())
-	//
+	fmt.Println(address.Hex())
+	fmt.Println(transaction.Hash().Hex())
+
 	_ = instance
 
 	return true
@@ -291,7 +310,7 @@ func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 
 func getAccountPrivateKey() *ecdsa.PrivateKey {
 	// replace the private key here
-	accountPrivateKey := "b0ac22adcad37213c7c565810a50f1772291e7b0ce53fb73e7ec2a3c75bc13b5"
+	accountPrivateKey := "8d40c21d502a20bdcd20a1df0db339dece7ef4d42981b35f0f6bd9bf7cca167f"
 	privateKey, err := crypto.HexToECDSA(accountPrivateKey)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getAccountPrivateKey", err)
@@ -307,7 +326,22 @@ func getAccountPublicKey() common.Address {
 	}
 
 	address := crypto.PubkeyToAddress(*publicKeyECDSA)
+	utility.PrintLog(bcncommon.SystemLogDebug, "address.Hex()", address.Hex())
+
 	return address
+}
+
+func CreateKeyStore() string {
+	ks := keystore.NewKeyStore("D:\\work_script\\eth_install\\keystore", keystore.StandardScryptN, keystore.StandardScryptP)
+	password := "5uper53cr3t"
+	account, err := ks.NewAccount(password)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "createKs", err)
+	}
+
+	fmt.Println(account.Address.Hex()) // 0x20F8D42FB0F667F2E53930fed426f225752453b3
+
+	return account.Address.Hex()
 }
 
 //func track(pClient *ethclient.Client, transaction *types.Transaction) {

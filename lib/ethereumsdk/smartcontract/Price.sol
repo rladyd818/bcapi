@@ -1,18 +1,14 @@
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8;
+// SPDX-License-Identifier: GPL-3.0
+pragma solidity >=0.4.16 <0.9.0;
 
-/*
-docker run -it --rm -v $PWD:/code trailofbits/eth-security-toolbox
-echidna-test Price.sol --contract EchidnaTestTimeAndCaller
-*/
-contract Price {
-  uint price = 100;
+contract SimpleStorage {
+  uint storedData;
 
-  function setPrice(uint newPrice) external payable  {
-    price = newPrice;
+  function set(uint x) public {
+    storedData = x;
   }
 
-  function getPrice() external view returns (uint) {
-    return price;
+  function get() public view returns (uint) {
+    return storedData;
   }
 }
