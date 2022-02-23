@@ -65,7 +65,7 @@ func ethTransferring(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthTransferringTest(ethClientList[1]))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthTransferringTest()", ethsdkservice.EthTransferringTest(ethClientList[1]))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
@@ -85,7 +85,67 @@ func smctrtdistbtn(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.EthSmartcontractDeployTest(ethClientList[1]))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthSmartcontractDeployTest()", ethsdkservice.EthSmartcontractDeployTest(ethClientList[1]))
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+	})
+}
+
+// smctrtload :
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func smctrtload(c *gin.Context) {
+
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthSmartcontractLoadTest()", ethsdkservice.EthSmartcontractLoadTest(ethClientList[1]))
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+	})
+}
+
+// smctrtquery :
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func smctrtquery(c *gin.Context) {
+
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthSmartcontractLoadTest()", ethsdkservice.EthSmartcontractQueryTest(ethClientList[1]))
+
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+	})
+}
+
+// smctrttx :
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param
+// @Success 200 {object}
+// @Failure 400 {string}
+// @Router
+func smctrttx(c *gin.Context) {
+
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthSmartcontractLoadTest()", ethsdkservice.EthSmartcontractWriteTest(ethClientList[1]))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),

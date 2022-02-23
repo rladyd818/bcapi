@@ -15,10 +15,13 @@ func NftEthAPIApplyRoutes(r *gin.RouterGroup) {
 	// ethereum smart contract
 	rgNFTWeb := r.Group("v1")
 	{
-		rgNFTWeb.POST("/keymake", keyMake)                  //
-		rgNFTWeb.POST("/getbalance", getBalance)            //
-		rgNFTWeb.POST("/ethtransferring", ethTransferring)  //
-		rgNFTWeb.POST("/smartcontractdistb", smctrtdistbtn) //
+		rgNFTWeb.POST("/keymake", keyMake)                  // 키생성
+		rgNFTWeb.POST("/getbalance", getBalance)            // 잔액조회
+		rgNFTWeb.POST("/ethtransferring", ethTransferring)  // 전송
+		rgNFTWeb.POST("/smartcontractdistb", smctrtdistbtn) // smart contract deploy
+		rgNFTWeb.POST("/smartcontractload", smctrtload)     // smart contract load
+		rgNFTWeb.POST("/smartcontractquery", smctrtquery)   // smart contract query
+		rgNFTWeb.POST("/smartcontracttx", smctrttx)         // smart contract tx
 	}
 }
 
