@@ -33,6 +33,31 @@ func ChgHexOxAdd(pVal int64, pBase int) string {
 	return hex_value
 }
 
+// CalcTrsnExps :
+func CalcTrsnExps(pClient *ethclient.Client) bmlethcommon.TransactionFeeInfo {
+	var gasPrice *big.Int
+	var err error
+	var gasLimit *big.Int
+	var transactionFee *big.Int
+
+	gasPrice, err = pClient.SuggestGasPrice(context.Background())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CalcTrsnExps->SuggestGasPrice", err)
+	}
+
+	gasLimit = big.NewInt(21000)
+
+	transactionFee = transactionFee.Mul(gasPrice, gasLimit)
+
+	transactionFeeInfo := bmlethcommon.TransactionFeeInfo{
+		GasPrice:       gasPrice,
+		GasLimit:       gasLimit,
+		TransactionFee: transactionFee,
+	}
+
+	return transactionFeeInfo
+}
+
 // ChgEthValue : wei(10^18)->eth
 func ChgEthValue(pBalance big.Int) big.Float {
 	fbalance := new(big.Float)

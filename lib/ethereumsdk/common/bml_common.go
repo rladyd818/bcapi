@@ -1,5 +1,14 @@
 package common
 
+import "math/big"
+
+// 트랜젝션 비용 정보
+type TransactionFeeInfo struct {
+	GasPrice       *big.Int `json:"gasPrice"`
+	GasLimit       *big.Int `json:"gasLimit"`
+	TransactionFee *big.Int `json:"transactionFee"`
+}
+
 // Block data structure
 type Block struct {
 	BlockNumber       int64         `json:"blockNumber"`
