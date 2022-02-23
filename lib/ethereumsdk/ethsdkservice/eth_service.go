@@ -3,6 +3,7 @@ package ethsdkservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	ethsdkutility "bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
 	"bcapi/lib/utility"
 	"context"
@@ -15,10 +16,9 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"io/ioutil"
 	"math"
 	"math/big"
-	"path/filepath"
+	"strings"
 )
 
 // 환경설정
@@ -31,32 +31,8 @@ func init() {
 // EthBalanceTest :
 func EthBalanceTest(pClient *ethclient.Client) bool {
 
-	account := common.HexToAddress(utility.ReSetAddress("0x4363b5ae5435d620032f7667630debfc2d295789"))
-	balance, err := pClient.BalanceAt(context.Background(), account, nil)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, nil)", err)
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->balance", balance) // 25893180161173005034
-
-	header, err := pClient.HeaderByNumber(context.Background(), nil)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.HeaderByNumber(context.Background(), nil)", err)
-	}
-
-	blockNumber := big.NewInt(header.Number.Int64())
-	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthBalanceTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, blockNumber), account, nil)", err)
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->balanceAt", balanceAt) // 25729324269165216042
-
-	fbalance := new(big.Float)
-	fbalance.SetString(balanceAt.String())
-	ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
-	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->ethValue", ethValue) // 25.729324269165216041
-
-	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
-	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest(pClient *ethclient.Client)->pendingBalance", pendingBalance) // 25729324269165216042
+	account := ethsdkutility.GetBalance(pClient, ethsdkutility.ReSetAddr("0x4363b5ae5435d620032f7667630debfc2d295789"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalanceTest->ethValue", account)
 
 	return true
 }
@@ -64,7 +40,7 @@ func EthBalanceTest(pClient *ethclient.Client) bool {
 // EthTransferringTest :
 func EthTransferringTest(pClient *ethclient.Client) bool {
 
-	account := common.HexToAddress(utility.ReSetAddress("0x4363b5ae5435d620032f7667630debfc2d295789"))
+	account := common.HexToAddress(ethsdkutility.ReSetAddr("0x4363b5ae5435d620032f7667630debfc2d295789"))
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthTransferringTest(pClient *ethclient.Client)->pClient.BalanceAt(context.Background(), account, nil)", err)
@@ -89,79 +65,72 @@ func EthTransferringTest(pClient *ethclient.Client) bool {
 	return true
 }
 
-// getAccountAuth : 권한 정보 생성
-func getAccountAuth(client *ethclient.Client, toAccountKey string, sendCoin int64) *bind.TransactOpts {
+// EthCoinSend : 코인전송
+func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pFromAddr string, pToAddr string, sendCoin int64) (common.Hash, error) {
 
-	// 체인ID 조회
-	chainID, err := client.ChainID(context.Background())
-	if err != nil {
-		panic(err)
-	}
+	var retInfo common.Hash
+	var txErr error
+	var key *keystore.Key
 
-	// 개인키 추출
-	privateKey, err := crypto.HexToECDSA(toAccountKey)
-	if err != nil {
-		panic(err)
-	}
+	if strings.Compare("BC00200001", pKyDv) == 0 {
+		// keystore 키 복호화
+		key = ethsdkutility.KyStoreKeyDcrpt(pClient, "D:\\work_script\\eth_install\\geth-private-poa\\keystore\\"+pFromAddr+".json", "5uper53cr3t")
 
-	// 공개키 생성
-	publicKey := privateKey.Public()
-	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
-	if !ok {
-		panic("invalid key")
-	}
-
-	// 전송 주소 추출
-	fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
-	fmt.Println("fromAddress=", fromAddress)
-
-	// 잔액 조회
-	account := common.HexToAddress(utility.ReSetAddress(fromAddress.String()))
-	balance, err := client.BalanceAt(context.Background(), account, nil)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->pClient.BalanceAt(context.Background(), account, nil)", err)
-	}
-	fmt.Println("balance=", balance) // 25893180161173005034
-
-	// 코인 전송
-	zero := big.NewInt(0)
-	if balance.Cmp(zero) == 0 {
-		hashInfo, err := spcCoinSend(client, privateKey, utility.ReSetAddress("0x1b0b61512df8f226ba51fe2235503d60566660ba"), fromAddress.Hex(), "0x2386f26fc10000", "0x2bd0875aed", "0x5208")
+		// 잔액 조회
+		balance, err := pClient.BalanceAt(context.Background(), key.Address, nil)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
+			utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->pClient.BalanceAt(context.Background(), account, nil)", err)
 		}
-		fmt.Println("hashInfo=", hashInfo)
+		fmt.Println("balance=", balance) // 25893180161173005034
+
+		// 코인 전송
+		zero := big.NewInt(0)
+		if balance.Cmp(zero) == 0 {
+		} else {
+			retInfo, txErr = spcCoinSend(pClient, key.PrivateKey, key.Address.Hex(), pToAddr, ethsdkutility.ChgHexOxAdd(sendCoin, 16), ethsdkutility.ChgHexOxAdd(188182125293, 16), ethsdkutility.ChgHexOxAdd(21000, 16))
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
+			}
+			fmt.Println("retInfo=", retInfo)
+		}
+	} else {
+		// Assuming you've already connected a client, the next step is to load your private key.
+		privateKey, err := crypto.HexToECDSA(pPrvtKy)
+		if err != nil {
+			return retInfo, txErr
+		}
+
+		// Function requires the public address of the account we're sending from -- which we can derive from the private key.
+		publicKey := privateKey.Public()
+		publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
+		if !ok {
+			return retInfo, txErr
+		}
+
+		fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
+
+		// 잔액 조회
+		balance, err := pClient.BalanceAt(context.Background(), fromAddress, nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->pClient.BalanceAt(context.Background(), account, nil)", err)
+		}
+		fmt.Println("balance=", balance) // 25893180161173005034
+
+		// 코인 전송
+		zero := big.NewInt(0)
+		if balance.Cmp(zero) == 0 {
+			retInfo, txErr = spcCoinSend(pClient, privateKey, fromAddress.Hex(), pToAddr, ethsdkutility.ChgHexOxAdd(sendCoin, 16), ethsdkutility.ChgHexOxAdd(188182125293, 16), ethsdkutility.ChgHexOxAdd(21000, 16))
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
+			}
+			fmt.Println("retInfo=", retInfo)
+		}
 	}
 
-	//fetch the last use nonce of account
-	nonce, err := client.PendingNonceAt(context.Background(), fromAddress)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println("nounce=", nonce)
-
-	// GAS 제안 값 생성
-	gasPrice, err := client.SuggestGasPrice(context.Background())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
-	}
-	fmt.Println("gasPrice=", gasPrice)
-
-	// 권한 생성
-	auth, err := bind.NewKeyedTransactorWithChainID(privateKey, chainID)
-	if err != nil {
-		panic(err)
-	}
-	auth.Nonce = big.NewInt(int64(nonce))
-	auth.Value = big.NewInt(sendCoin) // in wei
-	auth.GasLimit = uint64(3000000)   // in units
-	auth.GasPrice = big.NewInt(30000000000)
-	//auth.GasPrice = gasPrice
-
-	return auth
+	return retInfo, txErr
 }
 
-// spcCoinSend : 전용 코인전송
+// spcCoinSend : 코인전송
 func spcCoinSend(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pFromAddress string, pToAddress string, pSendCoin string, pGasPrice string, pGas string) (common.Hash, error) {
 
 	// 체인ID 조회
@@ -244,11 +213,13 @@ func spcCoinSend(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pFrom
 	//
 	receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->TransactionReceipt", err)
 	}
 	if receipt == nil {
+		utility.PrintLog(bcncommon.SystemLogError, "coinSend->TransactionReceipt->receipt null", err)
 	}
 
-	fmt.Printf("status: %v\n", receipt.Status) // status: 1
+	utility.PrintLog(bcncommon.SystemLogDebug, "coinSend->receipt.Status", receipt.Status)
 
 	return signedTx.Hash(), err
 }
@@ -256,49 +227,8 @@ func spcCoinSend(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pFrom
 // EthSmartcontractDeployTest :
 func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 
-	// 배포 account keystore 체크
-	if !filepath.IsAbs("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json") {
-		utility.PrintLog(bcncommon.SystemLogError, "Not in File", "")
-	}
-
-	// 배포 account keystore 파일 읽기
-	data, err := ioutil.ReadFile("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json")
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->ioutil.ReadFile", err)
-	}
-
-	// key 복호화
-	key, err := keystore.DecryptKey(data, "5uper53cr3t")
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest-> keystore.DecryptKey", err)
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey", key.PrivateKey)
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
-
-	// nonce 생성
-	nonce, err := pClient.PendingNonceAt(context.Background(), key.Address)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
-	}
-
-	// gasprice 조회
-	gasPrice, err := pClient.SuggestGasPrice(context.Background())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
-	}
-
-	// chainid 조회
-	chainID, err := pClient.ChainID(context.Background())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest", err)
-	}
-
-	// TransactOpts 설정
-	transactOpts, err := bind.NewKeyedTransactorWithChainID(key.PrivateKey, chainID)
-	transactOpts.Nonce = big.NewInt(int64(nonce))
-	transactOpts.Value = big.NewInt(0)      // in wei
-	transactOpts.GasLimit = uint64(3000000) // in units
-	transactOpts.GasPrice = gasPrice
+	// transactOpts 생성
+	transactOpts := ethsdkutility.CreKeyStoreTransactOpts(pClient, "D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json", "5uper53cr3t")
 
 	// Smart contract 배포
 	address, transaction, instance, err := Price.DeployPrice(transactOpts, pClient)
@@ -317,26 +247,17 @@ func EthSmartcontractDeployTest(pClient *ethclient.Client) bool {
 	return true
 }
 
-// Keystore 생성
-func CreateKeyStore(pFilePath string, pPwd string) string {
-	ks := keystore.NewKeyStore(pFilePath, keystore.StandardScryptN, keystore.StandardScryptP)
-	account, err := ks.NewAccount(pPwd)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "createKs", err)
-	}
-	return account.Address.Hex()
-}
-
 // EthSmartcontractLoadTest :
 func EthSmartcontractLoadTest(pClient *ethclient.Client) bool {
 
 	address := common.HexToAddress("0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9")
 	instance, err := Price.NewPrice(address, pClient)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractLoadTest", err)
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractLoadTest->NewPrice", err)
+		return false
 	}
 
-	utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractLoadTest->instance", instance)
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmartcontractLoadTest->instance", instance)
 
 	_ = instance
 
@@ -346,30 +267,14 @@ func EthSmartcontractLoadTest(pClient *ethclient.Client) bool {
 // EthSmartcontractQueryTest :
 func EthSmartcontractQueryTest(pClient *ethclient.Client) string {
 
-	// 배포 account keystore 체크
-	if !filepath.IsAbs("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json") {
-		utility.PrintLog(bcncommon.SystemLogError, "Not in File", "")
-	}
-
-	// 배포 account keystore 파일 읽기
-	data, err := ioutil.ReadFile("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json")
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest->ioutil.ReadFile", err)
-	}
-
-	// key 복호화
-	key, err := keystore.DecryptKey(data, "5uper53cr3t")
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractDeployTest-> keystore.DecryptKey", err)
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey", key.PrivateKey)
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
-
 	address := common.HexToAddress("0xD96b2f7EBB92E94050E3301876763270a6992034")
 	instance, err := Price.NewPrice(address, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
 	}
+
+	// keystore 키 복호화
+	key := ethsdkutility.KyStoreKeyDcrpt(pClient, "D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json", "5uper53cr3t")
 
 	callOptions := bind.CallOpts{From: key.Address}
 	val, err := instance.GetPrice(&callOptions)
@@ -385,55 +290,14 @@ func EthSmartcontractQueryTest(pClient *ethclient.Client) string {
 // EthSmartcontractWriteTest :
 func EthSmartcontractWriteTest(pClient *ethclient.Client) string {
 
-	// 배포 account keystore 체크
-	if !filepath.IsAbs("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json") {
-		utility.PrintLog(bcncommon.SystemLogError, "Not in File", "")
-	}
-
-	// 배포 account keystore 파일 읽기
-	data, err := ioutil.ReadFile("D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json")
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractWriteTest->ioutil.ReadFile", err)
-	}
-
-	// key 복호화
-	key, err := keystore.DecryptKey(data, "5uper53cr3t")
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractWriteTest-> keystore.DecryptKey", err)
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey", key.PrivateKey)
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
-
-	// nonce 생성
-	nonce, err := pClient.PendingNonceAt(context.Background(), key.Address)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractWriteTest", err)
-	}
-
-	// gasprice 조회
-	gasPrice, err := pClient.SuggestGasPrice(context.Background())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractWriteTest", err)
-	}
-
-	// chainid 조회
-	chainID, err := pClient.ChainID(context.Background())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractWriteTest", err)
-	}
-
-	// TransactOpts 설정
-	transactOpts, err := bind.NewKeyedTransactorWithChainID(key.PrivateKey, chainID)
-	transactOpts.Nonce = big.NewInt(int64(nonce))
-	transactOpts.Value = big.NewInt(0)      // in wei
-	transactOpts.GasLimit = uint64(3000000) // in units
-	transactOpts.GasPrice = gasPrice
-
 	address := common.HexToAddress("0xD96b2f7EBB92E94050E3301876763270a6992034")
 	instance, err := Price.NewPrice(address, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractWriteTest", err)
 	}
+
+	// transactOpts 생성
+	transactOpts := ethsdkutility.CreKeyStoreTransactOpts(pClient, "D:\\work_script\\eth_install\\geth-private-poa\\keystore\\0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9.json", "5uper53cr3t")
 
 	tx, err := instance.SetPrice(transactOpts, big.NewInt(777))
 	if err != nil {

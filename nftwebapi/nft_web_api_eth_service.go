@@ -3,6 +3,7 @@ package nftwebapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	ethsdkservice "bcapi/lib/ethereumsdk/ethsdkservice"
+	ethsdkutility "bcapi/lib/ethereumsdk/ethsdkutility"
 	"bcapi/lib/utility"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gin-gonic/gin"
@@ -25,7 +26,7 @@ func init() {
 // @Router
 func keyMake(c *gin.Context) {
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkservice.CreateKeyStore("D:\\work_script\\eth_install\\keystore", "5uper53cr3t"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthBalanceTest()", ethsdkutility.CreKeyStore("D:\\work_script\\eth_install\\keystore", "5uper53cr3t"))
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
@@ -65,10 +66,14 @@ func ethTransferring(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "ethsdkservice.EthTransferringTest()", ethsdkservice.EthTransferringTest(ethClientList[1]))
+	txHash, err := ethsdkservice.EthCoinSend(ethClientList[1], "BC00200001", "", "0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9", "0x21f2da551d450d44e247885eb9fb81f63cb4e152", 10)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getAccountAuth->client.SuggestGasPrice(context.Background())", err)
+	}
 
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+		bcncommon.CommonResultD:   txHash,
 	})
 }
 
