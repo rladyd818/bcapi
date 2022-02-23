@@ -2,7 +2,7 @@ package nftwebapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	ethsdkservice "bcapi/lib/ethereumsdk/ethservice"
+	ethsdkservice "bcapi/lib/ethereumsdk/ethsdkservice"
 	"bcapi/lib/utility"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gin-gonic/gin"

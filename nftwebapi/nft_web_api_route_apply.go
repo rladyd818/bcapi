@@ -15,7 +15,7 @@ func NftEthAPIApplyRoutes(r *gin.RouterGroup) {
 	// ethereum smart contract
 	rgNFTWeb := r.Group("v1")
 	{
-		rgNFTWeb.POST("/keymake", keyMake)                  // 키생성
+		rgNFTWeb.POST("/keymake", keyMake)                  // node 설치용 키생성
 		rgNFTWeb.POST("/getbalance", getBalance)            // 잔액조회
 		rgNFTWeb.POST("/ethtransferring", ethTransferring)  // 전송
 		rgNFTWeb.POST("/smartcontractdistb", smctrtdistbtn) // smart contract deploy
