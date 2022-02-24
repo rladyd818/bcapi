@@ -38,7 +38,8 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon
 	// Max FAQ 번호 조회
 	var maxNoInfo dbmlnft.MaxFaqNoInfo
 	if err := db.Select("IFNULL(MAX(faq_no)+1,1) as faq_no").Table("faq_info").First(&maxNoInfo).Error; err != nil {
-		maxNoInfo.MaxNo = 1
+		utility.PrintLog(bcncommon.SystemLogInfo, "FaqReg->faq_info", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// FAQ 등록

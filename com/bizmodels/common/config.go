@@ -48,6 +48,7 @@ type APIConfig struct {
 		KeyFile struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
 			FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
+			EthKeyStore            string `yaml:"eth_keystore"`
 		} `yaml:"key_file"`
 		SmsInfo struct {
 			SmsLibDirectory string `yaml:"sms_lib_directory"`
@@ -104,6 +105,7 @@ type APIConfig struct {
 		KeyFile struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
 			FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
+			EthKeyStore            string `yaml:"eth_keystore"`
 		} `yaml:"key_file"`
 		FirebaseInfo struct {
 			ProjectID string `yaml:"project_id"`
@@ -163,6 +165,7 @@ type APIConfig struct {
 		KeyFile struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
 			FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
+			EthKeyStore            string `yaml:"eth_keystore"`
 		} `yaml:"key_file"`
 		FirebaseInfo struct {
 			ProjectID string `yaml:"project_id"`
@@ -216,6 +219,7 @@ type SysUseConfig struct {
 	FirebaseInfoProjectID          string
 	KeyFileGcloudServiceAuthKey    string
 	KeyFileFirebaseServiceAuthKey  string
+	KeyFileEthKeyStore             string
 	SmsLibDirectory                string
 	SmsSvcSiteCode                 string
 	SmsSvcSitePwd                  string

@@ -48,6 +48,7 @@ real_service:
   key_file:
     gcloud_service_auth_key: ""
     firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+    eth_keystore: "./keys/ethkeystore/"
   sms_info:
     sms_lib_directory: "./extlib/CPClient"
     sms_svc_site_code: "BS891"
@@ -94,20 +95,20 @@ dev_service:
       - 7001
       - 7003
       - 7005
-#    server_ip:
-#      - 116.126.85.25:7001
-#      - 116.126.85.25:7002
-#      - 116.126.85.12:7003
-#      - 116.126.85.12:7004
-#      - 116.126.85.13:7005
-#      - 116.126.85.13:7006
-#    server_port:
-#      - 7001
-#      - 7002
-#      - 7003
-#      - 7004
-#      - 7005
-#      - 7006
+    #    server_ip:
+    #      - 116.126.85.25:7001
+    #      - 116.126.85.25:7002
+    #      - 116.126.85.12:7003
+    #      - 116.126.85.12:7004
+    #      - 116.126.85.13:7005
+    #      - 116.126.85.13:7006
+    #    server_port:
+    #      - 7001
+    #      - 7002
+    #      - 7003
+    #      - 7004
+    #      - 7005
+    #      - 7006
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -130,6 +131,7 @@ dev_service:
   key_file:
     gcloud_service_auth_key: "./keys/bcapi-develop-bucket-user-290406-2f0231a9ec94.json"
     firebase_service_auth_key: "./keys/bcapi-290406-firebase-adminsdk-qzjxw-ed4328e24c.json"
+    eth_keystore: "./keys/ethkeystore/"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
@@ -167,8 +169,8 @@ local_service:
     port: "8081"
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
-#    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
-#    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
+  #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
+  #    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
       - 116.126.85.25:7001
@@ -200,6 +202,7 @@ local_service:
   key_file:
     gcloud_service_auth_key: ""
     firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+    eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""

@@ -150,6 +150,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.KeyFileGcloudServiceAuthKey = config.RealService.KeyFile.GcloudServiceAuthKey
 		useConfig.KeyFileFirebaseServiceAuthKey = config.RealService.KeyFile.FirebaseServiceAuthKey
+		useConfig.KeyFileEthKeyStore = config.RealService.KeyFile.EthKeyStore
 		useConfig.SmsLibDirectory = config.RealService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
@@ -184,6 +185,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.KeyFileGcloudServiceAuthKey = config.DevService.KeyFile.GcloudServiceAuthKey
 		useConfig.KeyFileFirebaseServiceAuthKey = config.DevService.KeyFile.FirebaseServiceAuthKey
+		useConfig.KeyFileEthKeyStore = config.DevService.KeyFile.EthKeyStore
 		useConfig.SmsLibDirectory = config.DevService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
@@ -220,6 +222,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.KeyFileGcloudServiceAuthKey = config.LocalService.KeyFile.GcloudServiceAuthKey
 		useConfig.KeyFileFirebaseServiceAuthKey = config.LocalService.KeyFile.FirebaseServiceAuthKey
+		useConfig.KeyFileEthKeyStore = config.LocalService.KeyFile.EthKeyStore
 		useConfig.SmsLibDirectory = config.LocalService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.LocalService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.LocalService.SmsInfo.SmsSvcSitePwd
