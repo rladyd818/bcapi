@@ -27,24 +27,6 @@ func ChgHex(pVal int64, pBase int) string {
 	return rtnValue
 }
 
-//var sugGasPrice *big.Int
-//tmpGasPrice, err := strconv.ParseInt(pGasPrice, 10, 64)
-//if err != nil {
-//utility.PrintLog(bcncommon.SystemLogError, "TransferEth->ParseInt", err)
-//return rtnVal, err
-//}
-//
-//if tmpGasPrice == 0 {
-//// GAS 제안 값 생성
-//sugGasPrice, err = pClient.SuggestGasPrice(context.Background())
-//if err != nil {
-//utility.PrintLog(bcncommon.SystemLogError, "TransferEth->SuggestGasPrice", err)
-//}
-//} else {
-//tmpSetGasPrice := big.NewInt(tmpGasPrice)
-//sugGasPrice.Set(tmpSetGasPrice)
-//}
-
 // ChgHexOxAdd : change hex, dec
 func ChgHexOxAdd(pVal int64, pBase int) string {
 	rtnValue := "0x" + ChgHex(pVal, pBase)
