@@ -189,8 +189,8 @@ func EthSmctrtPrcInq(pClient *ethclient.Client, pKyDv string, pAddr string, pPrv
 
 	var rtnVal *big.Int
 
-	addr := common.HexToAddress(pAddr)
-	instance, err := Price.NewPrice(addr, pClient)
+	smctrtPrcaddr := common.HexToAddress("0x806232a0F1E6c4D9CAFB1434AfDDE5609E6d8331")
+	instance, err := Price.NewPrice(smctrtPrcaddr, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
 		return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -209,15 +209,13 @@ func EthSmctrtPrcInq(pClient *ethclient.Client, pKyDv string, pAddr string, pPrv
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errMsg", errMsg)
 
 		callOptions := bind.CallOpts{From: key.Address}
-		CurValue, err := instance.GetPrice(&callOptions)
+		rtnVal, err = instance.GetPrice(&callOptions)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
 			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest->CurValue", CurValue)
-
-		rtnVal.Set(CurValue)
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest->rtnVal", rtnVal)
 
 	} else {
 
@@ -231,7 +229,7 @@ func EthSmctrtPrcSave(pClient *ethclient.Client, pKyDv string, pAddr string, pPr
 
 	var rtnVal string
 
-	smctrtPrcaddr := common.HexToAddress("0xD96b2f7EBB92E94050E3301876763270a6992034")
+	smctrtPrcaddr := common.HexToAddress("0x806232a0F1E6c4D9CAFB1434AfDDE5609E6d8331")
 
 	instance, err := Price.NewPrice(smctrtPrcaddr, pClient)
 	if err != nil {
