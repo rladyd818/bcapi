@@ -53,7 +53,7 @@ func EthBalance(pClient *ethclient.Client, pAddr string) (string, bool, string, 
 }
 
 // EthCoinSend : 코인전송
-func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsAddr string, pRecvAddr string, pSendCoin int64, pGasPrice int64, pGas int64) (common.Hash, bool, string, string) {
+func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsAddr string, pRecvAddr string, pTrmsCoin int64, pGasPrice int64, pGas int64) (common.Hash, bool, string, string) {
 
 	var rtnInfo common.Hash
 	var txErr error
@@ -83,9 +83,9 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->balance", balance)
 
 		// 코인 전송
-		sendCoin := big.NewInt(pSendCoin)
+		sendCoin := big.NewInt(pTrmsCoin)
 		if balance.Cmp(sendCoin) >= 0 {
-			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, key.PrivateKey, key.Address.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pSendCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
+			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, key.PrivateKey, key.Address.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pTrmsCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->TransferEth", txErr)
 				return rtnInfo, false, bcncommon.E000200001, bcncommon.E000200001Msg
@@ -122,9 +122,9 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->balance", balance)
 
 		// 코인 전송
-		sendCoin := big.NewInt(pSendCoin)
+		sendCoin := big.NewInt(pTrmsCoin)
 		if balance.Cmp(sendCoin) >= 0 {
-			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, privateKey, fromAddress.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pSendCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
+			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, privateKey, fromAddress.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pTrmsCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->TransferEth", err)
 				return rtnInfo, false, bcncommon.E000200001, bcncommon.E000200001Msg
@@ -136,8 +136,8 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 	return rtnInfo, true, "", ""
 }
 
-// EthSmctrtPrcDeploy : Price smart contract deploy
-func EthSmctrtPrcDeploy(pClient *ethclient.Client, pAddr string) (string, string, bool, string, string) {
+// EthSmctrtPriceDeploy : Price smart contract deploy
+func EthSmctrtPriceDeploy(pClient *ethclient.Client, pAddr string) (string, string, bool, string, string) {
 
 	// transactOpts 생성
 	transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, useConfig.KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
@@ -167,8 +167,8 @@ func EthSmctrtPrcDeploy(pClient *ethclient.Client, pAddr string) (string, string
 	return addr.Hex(), transaction.Hash().Hex(), true, "", ""
 }
 
-// EthSmctrtPrcLoad : Price smart contract load
-func EthSmctrtPrcLoad(pClient *ethclient.Client, pAddr string) (bool, string, string) {
+// EthSmctrtPriceLoad : Price smart contract load
+func EthSmctrtPriceLoad(pClient *ethclient.Client, pAddr string) (bool, string, string) {
 
 	addr := common.HexToAddress(pAddr)
 	instance, err := Price.NewPrice(addr, pClient)
@@ -184,8 +184,8 @@ func EthSmctrtPrcLoad(pClient *ethclient.Client, pAddr string) (bool, string, st
 	return true, "", ""
 }
 
-// EthSmctrtPrcInq : Price 값 조회
-func EthSmctrtPrcInq(pClient *ethclient.Client, pKyDv string, pAddr string, pPrvtKy string) (string, bool, string, string) {
+// EthSmctrtPriceInq : Price 값 조회
+func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pAddr string, pPrvtKy string) (string, bool, string, string) {
 
 	var rtnVal *big.Int
 
@@ -224,8 +224,8 @@ func EthSmctrtPrcInq(pClient *ethclient.Client, pKyDv string, pAddr string, pPrv
 	return rtnVal.String(), true, "", ""
 }
 
-// EthSmctrtPrcSave : Price 값 저장
-func EthSmctrtPrcSave(pClient *ethclient.Client, pKyDv string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
+// EthSmctrtPriceSave : Price 값 저장
+func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
 
 	var rtnVal string
 

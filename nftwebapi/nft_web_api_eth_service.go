@@ -2,6 +2,7 @@ package nftwebapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlethnft "bcapi/lib/ethereumsdk/bizmodels/nft"
 	ethsdkservice "bcapi/lib/ethereumsdk/ethsdkservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -25,7 +26,6 @@ func init() {
 // @Failure 400 {string}
 // @Router
 func keyMake(c *gin.Context) {
-
 	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthCreKeyStore()
 	utility.PrintLog(bcncommon.SystemLogDebug, "keyMake->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "keyMake->resultFlag", resultFlag)
@@ -61,7 +61,16 @@ func getBalance(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthBalance(ethClientList[1], "0xcfcfd738fee9fc42c4231d232bdf3ddf89b97bb9")
+	var balanceInqReq bmlethnft.BalanceInqReq // 요청정보
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&balanceInqReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthBalance(ethClientList[1], balanceInqReq.Addr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "getBalance->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "getBalance->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "getBalance->errCd", errCd)
@@ -106,7 +115,16 @@ func ethTransferring(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	txHash, resultFlag, errCd, errMsg := ethsdkservice.EthCoinSend(ethClientList[1], "BC00200001", "", "0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9", "0x19149895039895942657491bf6593400ee3e1e7c", 10, 0, 21000)
+	var coinTrmsReq bmlethnft.CoinTrmsReq // 요청정보
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&coinTrmsReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	txHash, resultFlag, errCd, errMsg := ethsdkservice.EthCoinSend(ethClientList[1], coinTrmsReq.KyDv, coinTrmsReq.Prvkey, coinTrmsReq.TrmsAddr, coinTrmsReq.RecvAddr, coinTrmsReq.TrmsCoin, coinTrmsReq.GasPrice, coinTrmsReq.Gas)
 	utility.PrintLog(bcncommon.SystemLogDebug, "ethTransferring->txHash", txHash)
 	utility.PrintLog(bcncommon.SystemLogDebug, "ethTransferring->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "ethTransferring->errCd", errCd)
@@ -152,7 +170,16 @@ func smctrtdistbtn(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	addrHex, trsnHash, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPrcDeploy(ethClientList[1], "0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9")
+	var smctrtDeployReq bmlethnft.SmctrtDeployReq // 요청정보
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&smctrtDeployReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	addrHex, trsnHash, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceDeploy(ethClientList[1], smctrtDeployReq.Addr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->addrHex", addrHex)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->trsnHash", trsnHash)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->resultFlag", resultFlag)
@@ -200,7 +227,16 @@ func smctrtload(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPrcLoad(ethClientList[1], "0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9")
+	var smctrtLoadReq bmlethnft.SmctrtLoadReq // 요청정보
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&smctrtLoadReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceLoad(ethClientList[1], smctrtLoadReq.Addr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtload->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtload->errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtload->errMsg", errMsg)
@@ -234,7 +270,16 @@ func smctrtquery(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPrcInq(ethClientList[1], "BC00200001", "0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9", "")
+	var smctrtPriceInqReq bmlethnft.SmctrtPriceInqReq // 요청정보
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&smctrtPriceInqReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceInq(ethClientList[1], smctrtPriceInqReq.KyDv, smctrtPriceInqReq.Addr, smctrtPriceInqReq.Prvkey)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->errCd", errCd)
@@ -279,7 +324,16 @@ func smctrttx(c *gin.Context) {
 
 	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
 
-	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPrcSave(ethClientList[1], "BC00200001", "0x964e3bafa74f1be98d4e3d5d7e6341a42503e9d9", "", 700)
+	var smctrtPriceSaveReq bmlethnft.SmctrtPriceSaveReq // 요청정보
+
+	// json 요청정보 바인딩
+	if err := c.BindJSON(&smctrtPriceSaveReq); err != nil {
+		// 회신
+		c.AbortWithStatus(400)
+		return
+	}
+
+	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceSave(ethClientList[1], smctrtPriceSaveReq.KyDv, smctrtPriceSaveReq.Addr, smctrtPriceSaveReq.Prvkey, smctrtPriceSaveReq.Price)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->errCd", errCd)

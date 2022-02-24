@@ -2,7 +2,7 @@ package ethsdkutility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bmlethcommon "bcapi/lib/ethereumsdk/common"
+	bmlethcommon "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"context"
 	"crypto/ecdsa"
@@ -33,7 +33,7 @@ func ChgHexOxAdd(pVal int64, pBase int) string {
 	return rtnValue
 }
 
-// CalcTrsnExps :
+// CalcTrsnExps : 전송비용 계산
 func CalcTrsnExps(pClient *ethclient.Client) bmlethcommon.TransactionFeeInfo {
 	var rtnInfo bmlethcommon.TransactionFeeInfo
 	var gasPrice *big.Int
@@ -155,7 +155,7 @@ func KyStoreKeyDcrpt(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd s
 	return key, "", ""
 }
 
-// CreKeyStoreTransactOpts :
+// CreKeyStoreTransactOpts : transactOpts 생성
 func CreKeyStoreTransactOpts(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd string) (*bind.TransactOpts, string, string) {
 
 	// 배포 account keystore 체크
