@@ -1,11 +1,11 @@
 package nft
 
-// balance 조회 요청
+// BalanceInqReq : balance 조회 요청
 type BalanceInqReq struct {
 	Addr string `json:"address"`
 }
 
-// 코인 전송 요청
+// CoinTrmsReq : 코인 전송 요청
 type CoinTrmsReq struct {
 	KyDv     string `json:"key_div"`
 	Prvkey   string `json:"private_key"`
@@ -16,24 +16,24 @@ type CoinTrmsReq struct {
 	Gas      int64  `json:"gas"`
 }
 
-// smart contract deploy 요청
+// SmctrtDeployReq : smart contract deploy 요청
 type SmctrtDeployReq struct {
 	Addr string `json:"address"`
 }
 
-// smart contract load 요청
+// SmctrtLoadReq : smart contract load 요청
 type SmctrtLoadReq struct {
 	Addr string `json:"address"`
 }
 
-// smart contract 가격 조회 요청
+// SmctrtPriceInqReq : smart contract 가격 조회 요청
 type SmctrtPriceInqReq struct {
 	KyDv   string `json:"key_div"`
 	Prvkey string `json:"private_key"`
 	Addr   string `json:"address"`
 }
 
-// smart contract 가격 저장 요청
+// SmctrtPriceSaveReq : smart contract 가격 저장 요청
 type SmctrtPriceSaveReq struct {
 	KyDv   string `json:"key_div"`
 	Prvkey string `json:"private_key"`

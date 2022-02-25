@@ -27,9 +27,9 @@ func init() {
 }
 
 // EthCreKeyStore :
-func EthCreKeyStore() (string, bool, string, string) {
+func EthCreKeyStore(pClient *ethclient.Client) (string, bool, string, string) {
 
-	rtnValue := ethsdkutility.CreKeyStore(useConfig.KeyFileEthKeyStore, bcncommon.SystemEthKeyStorePwd)
+	rtnValue := ethsdkutility.CreKeyStore(pClient, useConfig.KeyFileEthKeyStore, bcncommon.SystemEthKeyStorePwd)
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthBalance->rtnValue", rtnValue)
 
 	if len(rtnValue) <= 0 {
@@ -83,8 +83,8 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->balance", balance)
 
 		// 코인 전송
-		sendCoin := big.NewInt(pTrmsCoin)
-		if balance.Cmp(sendCoin) >= 0 {
+		trmsCoin := big.NewInt(pTrmsCoin)
+		if balance.Cmp(trmsCoin) >= 0 {
 			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, key.PrivateKey, key.Address.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pTrmsCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->TransferEth", txErr)
@@ -122,8 +122,8 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->balance", balance)
 
 		// 코인 전송
-		sendCoin := big.NewInt(pTrmsCoin)
-		if balance.Cmp(sendCoin) >= 0 {
+		trmsCoin := big.NewInt(pTrmsCoin)
+		if balance.Cmp(trmsCoin) >= 0 {
 			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, privateKey, fromAddress.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pTrmsCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->TransferEth", err)

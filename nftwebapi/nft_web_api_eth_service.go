@@ -26,7 +26,9 @@ func init() {
 // @Failure 400 {string}
 // @Router
 func keyMake(c *gin.Context) {
-	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthCreKeyStore()
+	ethClientList := c.MustGet("ethsdk").([]*ethclient.Client)
+
+	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthCreKeyStore(ethClientList[1])
 	utility.PrintLog(bcncommon.SystemLogDebug, "keyMake->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "keyMake->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "keyMake->errCd", errCd)

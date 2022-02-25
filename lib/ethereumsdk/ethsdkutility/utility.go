@@ -72,13 +72,16 @@ func ReSetAddr(pAddress string) string {
 }
 
 // CreKeyStore : Keystore 생성
-func CreKeyStore(pKeyStoreFilePath string, pPwd string) string {
+func CreKeyStore(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd string) string {
 	ks := keystore.NewKeyStore(pKeyStoreFilePath, keystore.StandardScryptN, keystore.StandardScryptP)
 	account, err := ks.NewAccount(pPwd)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreKeyStore->NewAccount", err)
 		return ""
 	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "CreKeyStore>account.Address.Hex()", account.Address.Hex())
+
 	return account.Address.Hex()
 }
 
@@ -395,22 +398,96 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		return rtnVal, err
 	}
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Hash().Hex()", signedTx.Hash().Hex())
-
-	//
-	receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
-		return rtnVal, err
-	}
-	if receipt == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->receipt null", receipt)
-		return rtnVal, err
-	}
-
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
+	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx", signedTx)
 
 	rtnVal = signedTx.Hash()
 
+	// 최종 블록 조회
+	header, err := pClient.HeaderByNumber(context.Background(), nil)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->HeaderByNumber", err)
+		return rtnVal, err
+	}
+
+	// 블록 정보 조회
+	block, err := pClient.BlockByNumber(context.Background(), header.Number)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->BlockByNumber", err)
+		return rtnVal, err
+	}
+
+	for _, tx := range block.Transactions() {
+		fmt.Println(signedTx.Hash().Hex())        // 0x5d49fcaa394c97ec8a9c3e7bd9e8388d420fb050a52083ca52ff24b3b65bc9c2
+		fmt.Println(signedTx.Value().String())    // 10000000000000000
+		fmt.Println(signedTx.Gas())               // 105000
+		fmt.Println(signedTx.GasPrice().Uint64()) // 102000000000
+		fmt.Println(signedTx.Nonce())             // 110644
+		fmt.Println(signedTx.Data())              // []
+		fmt.Println(signedTx.To().Hex())          // 0x55fE59D8Ad77035154dDd0AD0388D09Dd4047A8e
+
+		if msg, err := signedTx.AsMessage(types.NewEIP155Signer(chainID), big.NewInt(1)); err == nil {
+			fmt.Println(msg.From().Hex())
+		}
+
+		receipt, err := pClient.TransactionReceipt(context.Background(), tx.Hash())
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
+			return rtnVal, err
+		}
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
+	}
+
+	signer := types.NewEIP155Signer(signedTx.ChainId())
+	sender, err := signer.Sender(signedTx)
+	if err != nil {
+		fmt.Printf("sender: %v", sender.Hex())
+	}
+
+	////
+	//receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
+	//	return rtnVal, err
+	//}
+	//if receipt == nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "TransferEth->receipt null", receipt)
+	//	return rtnVal, err
+	//}
+	//
+	//utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
+
 	return rtnVal, nil
 }
+
+//
+//// Create an account
+//key, err := crypto.GenerateKey()
+//
+//// Get the address
+//address := crypto.PubkeyToAddress(key.PublicKey).Hex()
+//// 0x8ee3333cDE801ceE9471ADf23370c48b011f82a6
+//
+//// Get the private key
+//privateKey := hex.EncodeToString(key.D.Bytes())
+//// 05b14254a1d0c77a49eae3bdf080f926a2df17d8e2ebdf7af941ea001481e57f
+
+//
+//privateKey,_ := crypto.GenerateKey()
+//
+//privateKeyBytes := crypto.FromECDSA(privateKey)
+//fmt.Printf("Private key: %s\n",hexutil.Encode(privateKeyBytes)[2:])
+//
+//publicKey := privateKey.Public()
+//publicKeyECDSA, _ := publicKey.(*ecdsa.PublicKey)
+//
+//
+//publicKeyBytes := crypto.FromECDSAPub(publicKeyECDSA)
+//fmt.Printf("Public key:\t %s\n",hexutil.Encode(publicKeyBytes)[4:])
+//
+//address := crypto.PubkeyToAddress(*publicKeyECDSA).Hex()
+//fmt.Printf("Public address (from ECDSA): \t%s\n",address)
+//
+//hash := sha3.NewLegacyKeccak256()
+//hash.Write(publicKeyBytes[1:])
+//fmt.Printf("Public address (Hash of public key):\t%s\n",hexutil.Encode(hash.Sum(nil)[12:]))
