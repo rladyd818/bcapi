@@ -13,10 +13,13 @@ import (
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/shopspring/decimal"
 	"io/ioutil"
 	"math"
 	"math/big"
 	"path/filepath"
+	"reflect"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -59,7 +62,7 @@ func CalcTrsnExps(pClient *ethclient.Client) bmlethcommon.TransactionFeeInfo {
 }
 
 // ChgEthValue : wei(10^18)->eth
-func ChgEthValue(pBalance big.Int) big.Float {
+func ChgEthValue(pBalance *big.Int) big.Float {
 	fbalance := new(big.Float)
 	fbalance.SetString(pBalance.String())
 	ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
@@ -86,9 +89,9 @@ func CreKeyStore(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd strin
 }
 
 // GetBalance : Balance 조회
-func GetBalance(pClient *ethclient.Client, pAddress string) (*big.Float, string, string) {
+func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, string, string) {
 
-	var rtnVal *big.Float
+	var rtnVal decimal.Decimal
 
 	account := common.HexToAddress(pAddress)
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
@@ -112,11 +115,11 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (*big.Float, string,
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->balanceAt", balanceAt)
 
-	fbalance := new(big.Float)
-	fbalance.SetString(balanceAt.String())
-	ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
-	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->fbalance", fbalance)
-	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->ethValue", ethValue)
+	//fbalance := new(big.Float)
+	//fbalance.SetString(balanceAt.String())
+	//ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
+	//utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->fbalance", fbalance)
+	//utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->ethValue", ethValue)
 
 	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
 	if err != nil {
@@ -125,7 +128,11 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (*big.Float, string,
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->PendingBalanceAt", pendingBalance)
 
-	return ethValue, "", ""
+	wei := new(big.Int)
+	wei.SetString(balanceAt.String(), 10)
+	rtnVal = ToDecimal(wei, 18)
+
+	return rtnVal, "", ""
 }
 
 // KyStoreKeyDcrpt : Keystore key 복호화
@@ -417,16 +424,18 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 	}
 
 	for _, tx := range block.Transactions() {
-		fmt.Println(signedTx.Hash().Hex())        // 0x5d49fcaa394c97ec8a9c3e7bd9e8388d420fb050a52083ca52ff24b3b65bc9c2
-		fmt.Println(signedTx.Value().String())    // 10000000000000000
-		fmt.Println(signedTx.Gas())               // 105000
-		fmt.Println(signedTx.GasPrice().Uint64()) // 102000000000
-		fmt.Println(signedTx.Nonce())             // 110644
-		fmt.Println(signedTx.Data())              // []
-		fmt.Println(signedTx.To().Hex())          // 0x55fE59D8Ad77035154dDd0AD0388D09Dd4047A8e
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Hash().Hex()", signedTx.Hash().Hex())
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Value().String()", signedTx.Value().String())
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Gas()", signedTx.Gas())
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.GasPrice().Uint64()", signedTx.GasPrice().Uint64())
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Nonce()", signedTx.Nonce())
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Data()", signedTx.Data())
+		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.To().Hex()", signedTx.To().Hex())
 
 		if msg, err := signedTx.AsMessage(types.NewEIP155Signer(chainID), big.NewInt(1)); err == nil {
-			fmt.Println(msg.From().Hex())
+			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
+			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->msg.From().Hex()", msg.From().Hex())
+			return rtnVal, err
 		}
 
 		receipt, err := pClient.TransactionReceipt(context.Background(), tx.Hash())
@@ -441,7 +450,9 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 	signer := types.NewEIP155Signer(signedTx.ChainId())
 	sender, err := signer.Sender(signedTx)
 	if err != nil {
-		fmt.Printf("sender: %v", sender.Hex())
+		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
+		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->sender.Hex()", sender.Hex())
+		return rtnVal, err
 	}
 
 	////
@@ -458,6 +469,108 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 	//utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
 
 	return rtnVal, nil
+}
+
+// IsValidAddress validate hex address
+func IsValidAddress(iaddress interface{}) bool {
+	re := regexp.MustCompile("^0x[0-9a-fA-F]{40}$")
+	switch v := iaddress.(type) {
+	case string:
+		return re.MatchString(v)
+	case common.Address:
+		return re.MatchString(v.Hex())
+	default:
+		return false
+	}
+}
+
+// IsZeroAddress validate if it's a 0 address
+func IsZeroAddress(iaddress interface{}) bool {
+	var address common.Address
+	switch v := iaddress.(type) {
+	case string:
+		address = common.HexToAddress(v)
+	case common.Address:
+		address = v
+	default:
+		return false
+	}
+
+	zeroAddressBytes := common.FromHex("0x0000000000000000000000000000000000000000")
+	addressBytes := address.Bytes()
+	return reflect.DeepEqual(addressBytes, zeroAddressBytes)
+}
+
+// ToDecimal wei to decimals
+func ToDecimal(ivalue interface{}, decimals int) decimal.Decimal {
+	value := new(big.Int)
+	switch v := ivalue.(type) {
+	case string:
+		value.SetString(v, 10)
+	case *big.Int:
+		value = v
+	}
+
+	mul := decimal.NewFromFloat(float64(10)).Pow(decimal.NewFromFloat(float64(decimals)))
+	num, _ := decimal.NewFromString(value.String())
+	result := num.Div(mul)
+
+	return result
+}
+
+// ToWei decimals to wei
+func ToWei(iamount interface{}, decimals int) *big.Int {
+	amount := decimal.NewFromFloat(0)
+	switch v := iamount.(type) {
+	case string:
+		amount, _ = decimal.NewFromString(v)
+	case float64:
+		amount = decimal.NewFromFloat(v)
+	case int64:
+		amount = decimal.NewFromFloat(float64(v))
+	case decimal.Decimal:
+		amount = v
+	case *decimal.Decimal:
+		amount = *v
+	}
+
+	mul := decimal.NewFromFloat(float64(10)).Pow(decimal.NewFromFloat(float64(decimals)))
+	result := amount.Mul(mul)
+
+	wei := new(big.Int)
+	wei.SetString(result.String(), 10)
+
+	return wei
+}
+
+// CalcGasCost calculate gas cost given gas limit (units) and gas price (wei)
+func CalcGasCost(gasLimit uint64, gasPrice *big.Int) *big.Int {
+	gasLimitBig := big.NewInt(int64(gasLimit))
+	return gasLimitBig.Mul(gasLimitBig, gasPrice)
+}
+
+// SigRSV signatures R S V returned as arrays
+func SigRSV(isig interface{}) ([32]byte, [32]byte, uint8) {
+	var sig []byte
+	switch v := isig.(type) {
+	case []byte:
+		sig = v
+	case string:
+		sig, _ = hexutil.Decode(v)
+	}
+
+	sigstr := common.Bytes2Hex(sig)
+	rS := sigstr[0:64]
+	sS := sigstr[64:128]
+	R := [32]byte{}
+	S := [32]byte{}
+	copy(R[:], common.FromHex(rS))
+	copy(S[:], common.FromHex(sS))
+	vStr := sigstr[128:130]
+	vI, _ := strconv.Atoi(vStr)
+	V := uint8(vI + 27)
+
+	return R, S, V
 }
 
 //
