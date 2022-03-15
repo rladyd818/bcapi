@@ -14,8 +14,8 @@ pipeline {
     stage("docker build"){
       steps {
         sh '''
-          docker build -t rs-bcapi -f ./Dockerfile .
-	        docker tag rs-bcapi:latest 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-bcapi:latest
+          docker build -t rs-voting-bcapi -f ./Dockerfile .
+	        docker tag rs-voting-bcapi:latest 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:latest
         '''
       }
     }
@@ -38,7 +38,7 @@ pipeline {
     stage("docker aws push bcapi"){
       steps {
         sh '''
-          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-bcapi:latest
+          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:latest
         '''
       }
     }
@@ -60,7 +60,7 @@ pipeline {
             sh """
               scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ./run.sh ubuntu@${HOSTNAME}.bcapi.reappay.net:/home/ubuntu/
               ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@${HOSTNAME}.bcapi.reappay.net bash -c '''
-                /home/ubuntu/run.sh -a "${AWS_ACCOUNT_ID}" -k "${AWS_ACCESS_KEY_ID}" -s "${AWS_SECRET_ACCESS_KEY}" -r "${AWS_DEFAULT_REGION}"  -i rs-bcapi-${HOSTNAME} -p ${PORT}
+                /home/ubuntu/run.sh -a "${AWS_ACCOUNT_ID}" -k "${AWS_ACCESS_KEY_ID}" -s "${AWS_SECRET_ACCESS_KEY}" -r "${AWS_DEFAULT_REGION}"  -i rs-voting-bcapi-${HOSTNAME} -p ${PORT}
               '''
             """
           }
