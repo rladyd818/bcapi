@@ -14,4 +14,4 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o main main.go
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
 CMD ["/app/main"]
-RUN main IOTAPI REL
+ENTRYPOINT [ "main", "$IOTAPI", "REL" ]
