@@ -28,15 +28,17 @@ type SmctrtLoadReq struct {
 
 // SmctrtPriceInqReq : smart contract 가격 조회 요청
 type SmctrtPriceInqReq struct {
-	KyDv   string `json:"key_div"`
-	Prvkey string `json:"private_key"`
-	Addr   string `json:"address"`
+	KyDv       string `json:"key_div"`
+	Prvkey     string `json:"private_key"`
+	SmctrtAddr string `json:"smartcontract_address"`
+	Addr       string `json:"address"`
 }
 
 // SmctrtPriceSaveReq : smart contract 가격 저장 요청
 type SmctrtPriceSaveReq struct {
-	KyDv   string `json:"key_div"`
-	Prvkey string `json:"private_key"`
-	Addr   string `json:"address"`
-	Price  int64  `json:"price"`
+	KyDv       string `json:"key_div"`
+	Prvkey     string `json:"private_key"`
+	SmctrtAddr string `json:"smartcontract_address"`
+	Addr       string `json:"address"`
+	Price      int64  `json:"price"`
 }

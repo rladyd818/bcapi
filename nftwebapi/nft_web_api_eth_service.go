@@ -281,7 +281,7 @@ func smctrtquery(c *gin.Context) {
 		return
 	}
 
-	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceInq(ethClientList[1], smctrtPriceInqReq.KyDv, smctrtPriceInqReq.Addr, smctrtPriceInqReq.Prvkey)
+	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceInq(ethClientList[1], smctrtPriceInqReq.KyDv, smctrtPriceInqReq.SmctrtAddr, smctrtPriceInqReq.Addr, smctrtPriceInqReq.Prvkey)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->errCd", errCd)
@@ -335,7 +335,7 @@ func smctrttx(c *gin.Context) {
 		return
 	}
 
-	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceSave(ethClientList[1], smctrtPriceSaveReq.KyDv, smctrtPriceSaveReq.Addr, smctrtPriceSaveReq.Prvkey, smctrtPriceSaveReq.Price)
+	rtnValue, resultFlag, errCd, errMsg := ethsdkservice.EthSmctrtPriceSave(ethClientList[1], smctrtPriceSaveReq.KyDv, smctrtPriceSaveReq.SmctrtAddr, smctrtPriceSaveReq.Addr, smctrtPriceSaveReq.Prvkey, smctrtPriceSaveReq.Price)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->rtnValue", rtnValue)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->resultFlag", resultFlag)
 	utility.PrintLog(bcncommon.SystemLogDebug, "smctrtdistbtn->errCd", errCd)

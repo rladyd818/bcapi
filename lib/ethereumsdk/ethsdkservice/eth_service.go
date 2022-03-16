@@ -3,7 +3,7 @@ package ethsdkservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	ethsdkutility "bcapi/lib/ethereumsdk/ethsdkutility"
+	"bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
 	"bcapi/lib/utility"
 	"context"
@@ -185,11 +185,13 @@ func EthSmctrtPriceLoad(pClient *ethclient.Client, pAddr string) (bool, string, 
 }
 
 // EthSmctrtPriceInq : Price 값 조회
-func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pAddr string, pPrvtKy string) (string, bool, string, string) {
+func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string) (string, bool, string, string) {
 
 	var rtnVal *big.Int
 
-	smctrtPrcaddr := common.HexToAddress("0x806232a0F1E6c4D9CAFB1434AfDDE5609E6d8331")
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
+
+	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
 	instance, err := Price.NewPrice(smctrtPrcaddr, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
@@ -225,11 +227,13 @@ func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pAddr string, pP
 }
 
 // EthSmctrtPriceSave : Price 값 저장
-func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
+func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
 
 	var rtnVal string
 
-	smctrtPrcaddr := common.HexToAddress("0x806232a0F1E6c4D9CAFB1434AfDDE5609E6d8331")
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
+
+	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
 
 	instance, err := Price.NewPrice(smctrtPrcaddr, pClient)
 	if err != nil {
