@@ -60,6 +60,9 @@ pipeline {
             sh """
               scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ./run.sh ubuntu@${HOSTNAME}.voting.reappay.net:/home/ubuntu/
               ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@${HOSTNAME}.voting.reappay.net bash -c '''
+                chmod -R 755 /home/ubuntu/run.sh
+              '''
+              ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@${HOSTNAME}.voting.reappay.net bash -c '''
                 /home/ubuntu/run.sh -a "${AWS_ACCOUNT_ID}" -k "${AWS_ACCESS_KEY_ID}" -s "${AWS_SECRET_ACCESS_KEY}" -r "${AWS_DEFAULT_REGION}"  -i rs-voting-bcapi-${HOSTNAME} -p ${PORT}
               '''
             """
