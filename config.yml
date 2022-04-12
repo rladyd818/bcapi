@@ -16,7 +16,7 @@ real_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "cnftsvcusr:n1rf2aetpch!i#n@tcp(cnft.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "cnftsvcusr:n1rf2aetpch!i#n@tcp(reapchain-service-develop-server.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
@@ -88,7 +88,7 @@ dev_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "cnftsvcusr:n1rf2aetpch!i#n@tcp(cnft.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "cnftsvcusr:n1rf2aetpch!i#n@tcp(reapchain-service-develop-server.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
@@ -174,7 +174,7 @@ local_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "cnftsvcusr:n1rf2aetpch!i#n@tcp(cnft.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "cnftsvcusr:n1rf2aetpch!i#n@tcp(reapchain-service-develop-server.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "devuser:x2mtj1qtm8lxp@tcp(116.126.85.14:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "toggrealdusr:rtfg5!i0n@tcp(35.221.229.204:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "toggrealdusr:rtfg5!i0n@tcp(34.64.175.36:3306)/bcapidb?charset=utf8mb4&parseTime=True&loc=Local"
