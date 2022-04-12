@@ -30,7 +30,7 @@ import (
 	"gopkg.in/yaml.v2"
 )
 
-// SystemRunMode : 시스템 실행 모드 : WEB(관리자웹), WAPI(앱용), AAPI(앱용), MAPI(관리자시스템용)
+// SystemRunMode : 시스템 실행 모드 : WEB(관리자웹), WAPI(앱용), AAPI(앱용), MAPI(관리자시스템용), BATCH
 var SystemRunMode string = ""
 
 // SystemMode : 시스템 모드 : LOC(로컬), DEV(개발), REL(운영)
