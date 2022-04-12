@@ -37,4 +37,9 @@ func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 		rgNFTWebAPIFaq.POST("/faqinfoinquiryrequest", FaqInfoInqReq) // faq정보조회요청
 		rgNFTWebAPIFaq.POST("/faqlistinquiryrequest", FaqListInqReq) // faq목록조회요청
 	}
+
+	rgNFTWebAPICom := r.Group("com")
+	{
+		rgNFTWebAPICom.POST("coinprice", CoinPrice) // 코인가격
+	}
 }
