@@ -16,16 +16,14 @@ real_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
-      - 116.126.85.25:7001
-      - 116.126.85.12:7003
-      - 116.126.85.13:7005
+      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
+      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
     server_port:
-      - 7001
-      - 7003
-      - 7005
+      - 6379
+      - 6379
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -85,30 +83,14 @@ dev_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
-      - 116.126.85.25:7001
-      - 116.126.85.12:7003
-      - 116.126.85.13:7005
+      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
+      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
     server_port:
-      - 7001
-      - 7003
-      - 7005
-    #    server_ip:
-    #      - 116.126.85.25:7001
-    #      - 116.126.85.25:7002
-    #      - 116.126.85.12:7003
-    #      - 116.126.85.12:7004
-    #      - 116.126.85.13:7005
-    #      - 116.126.85.13:7006
-    #    server_port:
-    #      - 7001
-    #      - 7002
-    #      - 7003
-    #      - 7004
-    #      - 7005
-    #      - 7006
+      - 6379
+      - 6379
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: ""
@@ -168,16 +150,14 @@ local_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/reapnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
-      - 116.126.85.25:7001
-      - 116.126.85.12:7003
-      - 116.126.85.13:7005
+      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
+      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
     server_port:
-      - 7001
-      - 7003
-      - 7005
+      - 6379
+      - 6379
     server_password: "rdstio#ngsgl9e"
   system_log:
     local_directory: "D:/DevelopmentSource/Golang/application/go/src/log"
