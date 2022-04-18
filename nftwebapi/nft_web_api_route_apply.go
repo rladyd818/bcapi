@@ -40,6 +40,10 @@ func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 
 	rgNFTWebAPICom := r.Group("com")
 	{
-		rgNFTWebAPICom.POST("coinprice", CoinPrice) // 코인가격
+		rgNFTWebAPICom.POST("coinprice", CoinPrice)   // 코인가격
+		rgNFTWebAPICom.POST("psupload", PSUpLoad)     // presign 업로드
+		rgNFTWebAPICom.POST("psdownload", PSDownLoad) // presign 다운로드
+		rgNFTWebAPICom.POST("upload", UpLoad)         // 업로드
+		rgNFTWebAPICom.POST("download", DownLoad)     // 다운로드
 	}
 }
