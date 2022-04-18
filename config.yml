@@ -16,11 +16,11 @@ real_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
-      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
-      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
+      - 15.165.128.18:6379
+      - 15.165.128.18:6379
     server_port:
       - 6379
       - 6379
@@ -83,11 +83,11 @@ dev_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
-      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
-      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
+      - 15.165.128.18:6379
+      - 15.165.128.18:6379
     server_port:
       - 6379
       - 6379
@@ -150,11 +150,11 @@ local_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(ec2-54-180-137-192.ap-northeast-2.compute.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     server_ip:
-      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
-      - ec2-3-35-141-22.ap-northeast-2.compute.amazonaws.com:6379
+      - 15.165.128.18:6379
+      - 15.165.128.18:6379
     server_port:
       - 6379
       - 6379
