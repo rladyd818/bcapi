@@ -44,6 +44,6 @@ func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 		rgNFTWebAPICom.POST("psupload", PSUpLoad)     // presign 업로드
 		rgNFTWebAPICom.POST("psdownload", PSDownLoad) // presign 다운로드
 		rgNFTWebAPICom.POST("upload", UpLoad)         // 업로드
-		rgNFTWebAPICom.POST("download", DownLoad)     // 다운로드
+		// rgNFTWebAPICom.POST("download", DownLoad)     // 다운로드
 	}
 }
