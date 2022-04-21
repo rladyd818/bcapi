@@ -6,8 +6,15 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
+	"io/ioutil"
+	"log"
+	"net/http"
+	"os"
+	"path"
+	"strconv"
+	"strings"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -16,20 +23,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"io/ioutil"
-	"log"
-	"net/http"
-	"os"
-	"path"
-	"strconv"
-	"strings"
 )
 
 func init() {
 }
 
-type FileName struct {
-	Name string `json:"filename"`
+type PSFileInfo struct {
+	FileName string `json:"file_name"`
+	UserName string `json:"user_name"`
 }
 
 type DataS struct {
@@ -89,7 +90,6 @@ func (s *S3Info) SetS3ConfigByKey() error {
 	if err != nil {
 		log.Printf("error: %v", err)
 		panic(err)
-		return errors.New(err.Error())
 	}
 	s.S3Client = s3.NewFromConfig(cfg)
 	return nil
@@ -115,16 +115,16 @@ func AWSUpLoad(s *S3Info, c *gin.Context) (bool, string, string) {
 // presigned 업로드 url
 func PSUpLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string, string) {
 
-	var fileName FileName
+	var psInfo PSFileInfo
 
-	if err := c.BindJSON(&fileName); err != nil {
+	if err := c.BindJSON(&psInfo); err != nil {
 		// 회신
 		c.AbortWithStatus(400)
 		return false, "", "", "", ""
 	}
 
-	Fn := strings.Split(fileName.Name, ".")
-	Fname := Fn[1]
+	fileInfo := strings.Split(psInfo.FileName, ".")
+	fileName := fileInfo[1]
 
 	// client 생성
 	creds := credentials.NewStaticCredentialsProvider(s.AwsAccessKey, s.AwsSecretKey, "")
@@ -138,12 +138,10 @@ func PSUpLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string, stri
 
 	s.S3Client = s3.NewFromConfig(cfg)
 
-	userName := "gajae"
-
 	// 업로드할 내용
 	input := &s3.PutObjectInput{
 		Bucket: aws.String(s.BucketName),
-		Key:    aws.String(userName + "/" + utility.GetCurTime("20060102150405") + "." + Fname),
+		Key:    aws.String(psInfo.UserName + "/" + utility.GetCurTime("20060102150405") + "." + fileName),
 	}
 
 	// presign client 생성
@@ -171,9 +169,9 @@ func PSUpLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string, stri
 // presinged 다운로드 url
 func PSDownLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string) {
 
-	var fileName FileName
+	var psInfo PSFileInfo
 
-	if err := c.BindJSON(&fileName); err != nil {
+	if err := c.BindJSON(&psInfo); err != nil {
 		// 회신
 		c.AbortWithStatus(400)
 		return false, "", "", ""
@@ -191,12 +189,10 @@ func PSDownLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string) {
 
 	s.S3Client = s3.NewFromConfig(cfg)
 
-	userName := "gajae"
-
 	// 다운로드 할 내용
 	input := &s3.GetObjectInput{
 		Bucket: aws.String(s.BucketName),
-		Key:    aws.String(userName + "/" + fileName.Name),
+		Key:    aws.String(psInfo.UserName + "/" + psInfo.FileName),
 	}
 
 	// presign client 생성
