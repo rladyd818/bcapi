@@ -4,9 +4,10 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizservice/biznftservice"
 	"bcapi/lib/utility"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
 )
 
 func init() {

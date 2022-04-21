@@ -99,6 +99,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 	yamlFilePath, _ := filepath.Abs("./config.yml")
 	yamlFile, err := ioutil.ReadFile(yamlFilePath)
 	if err != nil {
+		fmt.Println(err)
 		panic(err)
 	}
 
@@ -146,6 +147,11 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.GcloudInfoStorageImgBucketNm = config.RealService.GcloudInfo.StorageImgBucketNm
 		useConfig.GcloudInfoStorageImgBucketURL = config.RealService.GcloudInfo.StorageImgBucketURL
 
+		useConfig.AwsInfoAwsAccessKey = config.RealService.AwsInfo.AwsAccessKey
+		useConfig.AwsInfoAwsRegion = config.RealService.AwsInfo.AwsRegion
+		useConfig.AwsInfoAwsSecretKey = config.RealService.AwsInfo.AwsSecretKey
+		useConfig.AwsInfoBucketName = config.RealService.AwsInfo.BucketName
+
 		useConfig.FirebaseInfoProjectID = config.RealService.FirebaseInfo.ProjectID
 
 		useConfig.KeyFileGcloudServiceAuthKey = config.RealService.KeyFile.GcloudServiceAuthKey
@@ -180,6 +186,11 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.GcloudInfoStorageFileBucketURL = config.DevService.GcloudInfo.StorageFileBucketURL
 		useConfig.GcloudInfoStorageImgBucketNm = config.DevService.GcloudInfo.StorageImgBucketNm
 		useConfig.GcloudInfoStorageImgBucketURL = config.DevService.GcloudInfo.StorageImgBucketURL
+
+		useConfig.AwsInfoAwsAccessKey = config.DevService.AwsInfo.AwsAccessKey
+		useConfig.AwsInfoAwsRegion = config.DevService.AwsInfo.AwsRegion
+		useConfig.AwsInfoAwsSecretKey = config.DevService.AwsInfo.AwsSecretKey
+		useConfig.AwsInfoBucketName = config.DevService.AwsInfo.BucketName
 
 		useConfig.FirebaseInfoProjectID = config.DevService.FirebaseInfo.ProjectID
 
@@ -217,6 +228,11 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.GcloudInfoStorageFileBucketURL = config.LocalService.GcloudInfo.StorageFileBucketURL
 		useConfig.GcloudInfoStorageImgBucketNm = config.LocalService.GcloudInfo.StorageImgBucketNm
 		useConfig.GcloudInfoStorageImgBucketURL = config.LocalService.GcloudInfo.StorageImgBucketURL
+
+		useConfig.AwsInfoAwsAccessKey = config.LocalService.AwsInfo.AwsAccessKey
+		useConfig.AwsInfoAwsRegion = config.LocalService.AwsInfo.AwsRegion
+		useConfig.AwsInfoAwsSecretKey = config.LocalService.AwsInfo.AwsSecretKey
+		useConfig.AwsInfoBucketName = config.LocalService.AwsInfo.BucketName
 
 		useConfig.FirebaseInfoProjectID = config.LocalService.FirebaseInfo.ProjectID
 
