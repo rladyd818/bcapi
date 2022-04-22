@@ -22,6 +22,12 @@ func NftEthAPIApplyRoutes(r *gin.RouterGroup) {
 		rgNFTWeb.POST("/smartcontractload", smctrtload)     // smart contract load
 		rgNFTWeb.POST("/smartcontractquery", smctrtquery)   // smart contract query
 		rgNFTWeb.POST("/smartcontracttx", smctrttx)         // smart contract tx
+
+		rgNFTWeb.POST("/smartcontractdistb2", smctrtdistbtn2) // test1155계약 배포 테스트
+		rgNFTWeb.POST("/smartcontractload2", smctrtload2)     // smart contract load
+		rgNFTWeb.POST("/smartcontractquery2", smctrtquery2)   // smart contract query
+		rgNFTWeb.POST("/smartcontracttx2", smctrttx2)         // smart contract tx
+		rgNFTWeb.POST("/balanceof", balanceOf)                // smart contract tx
 	}
 }
 

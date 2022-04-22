@@ -5,16 +5,18 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
+	Test1155 "bcapi/lib/ethereumsdk/test1155"
 	"bcapi/lib/utility"
 	"context"
 	"crypto/ecdsa"
+	"math/big"
+	"strings"
+
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"math/big"
-	"strings"
 )
 
 // 환경설정
@@ -167,6 +169,54 @@ func EthSmctrtPriceDeploy(pClient *ethclient.Client, pAddr string) (string, stri
 	return addr.Hex(), transaction.Hash().Hex(), true, "", ""
 }
 
+// EthSmctrtTest115Deploy : Test115 smart contract deploy
+func EthSmctrtTest1155Deploy(pClient *ethclient.Client, pAddr string) (string, string, bool, string, string) {
+
+	// transactOpts 생성
+	transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, useConfig.KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+	if len(errCd) > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtTest1155Deploy->CreKeyStoreTransactOpts", "")
+		return "", "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->transactOpts", transactOpts)
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->errMsg", errMsg)
+
+	// Smart contract 배포
+	addr, transaction, instance, err := Test1155.DeployTest1155(transactOpts, pClient)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtTest1155Deploy->DeployPrice", err)
+		return "", "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->addr", addr)
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->transaction", transaction)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->address.Hex()", addr.Hex())
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Deploy->transaction.Hash().Hex()", transaction.Hash().Hex())
+
+	_ = instance
+
+	return addr.Hex(), transaction.Hash().Hex(), true, "", ""
+}
+
+// EthSmctrtPriceLoad : Price smart contract load
+func EthSmctrtTest1155Load(pClient *ethclient.Client, pAddr string) (bool, string, string) {
+
+	addr := common.HexToAddress(pAddr)
+	instance, err := Test1155.NewTest1155(addr, pClient)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtTest1155Load->NewPrice", err)
+		return false, "", ""
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtTest1155Load->instance", instance)
+
+	_ = instance
+
+	return true, "", ""
+}
+
 // EthSmctrtPriceLoad : Price smart contract load
 func EthSmctrtPriceLoad(pClient *ethclient.Client, pAddr string) (bool, string, string) {
 
@@ -182,6 +232,48 @@ func EthSmctrtPriceLoad(pClient *ethclient.Client, pAddr string) (bool, string, 
 	_ = instance
 
 	return true, "", ""
+}
+
+// EthSmctrtPriceInq : 현재  값 조회
+func EthSmctrtTest1155Inq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string) (string, bool, string, string) {
+
+	var rtnVal common.Address
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
+
+	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+	instance, err := Test1155.NewTest1155(smctrtPrcaddr, pClient)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
+		return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// keystore 복호화 처리
+	if strings.Compare("BC00200001", pKyDv) == 0 {
+		// keystore 키 복호화
+		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, useConfig.KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		if len(errCd) > 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcInq->KyStoreKeyDcrpt", "")
+			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->key", key)
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errCd", errCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errMsg", errMsg)
+
+		callOptions := bind.CallOpts{From: key.Address}
+		rtnVal, err = instance.GetSender(&callOptions)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
+			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest->rtnVal", rtnVal)
+
+	} else {
+
+	}
+
+	return rtnVal.String(), true, "", ""
 }
 
 // EthSmctrtPriceInq : Price 값 조회
@@ -226,6 +318,50 @@ func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr stri
 	return rtnVal.String(), true, "", ""
 }
 
+// EthSmctrtMint : nft민트
+func EthSmctrtMint(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
+
+	var rtnVal string
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
+
+	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+
+	instance, err := Test1155.NewTest1155(smctrtPrcaddr, pClient)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcSave->NewPrice", err)
+		return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// keystore 복호화 처리
+	if strings.Compare("BC00200001", pKyDv) == 0 {
+
+		// transactOpts 생성
+		transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, useConfig.KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		if len(errCd) > 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcSave->CreKeyStoreTransactOpts", "")
+			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->transactOpts", transactOpts)
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errCd", errCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errMsg", errMsg)
+
+		to := common.HexToAddress(pAddr)
+		tx, err := instance.Mint(transactOpts, to, big.NewInt(1), big.NewInt(1))
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcSave->SetPrice", err)
+			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->tx", tx.Hash().Hex())
+
+		rtnVal = tx.Hash().Hex()
+	} else {
+
+	}
+
+	return rtnVal, true, "", ""
+}
+
 // EthSmctrtPriceSave : Price 값 저장
 func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
 
@@ -262,6 +398,50 @@ func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->tx", tx.Hash().Hex())
 
 		rtnVal = tx.Hash().Hex()
+	} else {
+
+	}
+
+	return rtnVal, true, "", ""
+}
+
+// EthSmctrtBalanceOf : nft보유 확인
+func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string, pPrice int64) (string, bool, string, string) {
+
+	var rtnVal string
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
+
+	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+
+	instance, err := Test1155.NewTest1155(smctrtPrcaddr, pClient)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcSave->NewPrice", err)
+		return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// keystore 복호화 처리
+	if strings.Compare("BC00200001", pKyDv) == 0 {
+
+		// transactOpts 생성
+		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, useConfig.KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		if len(errCd) > 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcInq->KyStoreKeyDcrpt", "")
+			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->key", key)
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errCd", errCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errMsg", errMsg)
+
+		account := common.HexToAddress(pAddr)
+		// callOptions := &bind.CallOpts{From: key.Address}
+		rtnVal, err := instance.BalanceOf(nil, account, big.NewInt(0))
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
+			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest->rtnVal", rtnVal)
 	} else {
 
 	}
