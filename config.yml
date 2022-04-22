@@ -43,9 +43,10 @@ real_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
   aws_info:
     aws_region: "ap-northeast-2"
-	  aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-	  aws_secret_key: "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"
-	  bucket_name: "testgajae"
+    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
+    aws_secret_key: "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"
+    bucket_name: 
+      - "testgajae"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -115,9 +116,10 @@ dev_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_info:
     aws_region: "ap-northeast-2"
-	  aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-	  aws_secret_key: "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"
-	  bucket_name: "testgajae"
+    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
+    aws_secret_key: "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"
+    bucket_name: 
+      - "testgajae"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -187,9 +189,10 @@ local_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_info:
     aws_region: "ap-northeast-2"
-	  aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-	  aws_secret_key: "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"
-	  bucket_name: "testgajae"
+    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
+    aws_secret_key: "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"
+    bucket_name: 
+      - "testgajae"
   firebase_info:
     project_id: "797368244723"
   key_file:

@@ -43,10 +43,10 @@ type APIConfig struct {
 			StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 		} `yaml:"gcloud_info"`
 		AwsInfo struct {
-			AwsRegion    string `yaml:"aws_region"`
-			AwsAccessKey string `yaml:"aws_access_key"`
-			AwsSecretKey string `yaml:"aws_secret_key"`
-			BucketName   string `yaml:"bucket_name"`
+			AwsRegion    string   `yaml:"aws_region"`
+			AwsAccessKey string   `yaml:"aws_access_key"`
+			AwsSecretKey string   `yaml:"aws_secret_key"`
+			BucketName   []string `yaml:"bucket_name"`
 		} `yaml:"aws_info"`
 		FirebaseInfo struct {
 			ProjectID string `yaml:"project_id"`
@@ -109,10 +109,10 @@ type APIConfig struct {
 			StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 		} `yaml:"gcloud_info"`
 		AwsInfo struct {
-			AwsRegion    string `yaml:"aws_region"`
-			AwsAccessKey string `yaml:"aws_access_key"`
-			AwsSecretKey string `yaml:"aws_secret_key"`
-			BucketName   string `yaml:"bucket_name"`
+			AwsRegion    string   `yaml:"aws_region"`
+			AwsAccessKey string   `yaml:"aws_access_key"`
+			AwsSecretKey string   `yaml:"aws_secret_key"`
+			BucketName   []string `yaml:"bucket_name"`
 		} `yaml:"aws_info"`
 		KeyFile struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
@@ -175,10 +175,10 @@ type APIConfig struct {
 			StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 		} `yaml:"gcloud_info"`
 		AwsInfo struct {
-			AwsRegion    string `yaml:"aws_region"`
-			AwsAccessKey string `yaml:"aws_access_key"`
-			AwsSecretKey string `yaml:"aws_secret_key"`
-			BucketName   string `yaml:"bucket_name"`
+			AwsRegion    string   `yaml:"aws_region"`
+			AwsAccessKey string   `yaml:"aws_access_key"`
+			AwsSecretKey string   `yaml:"aws_secret_key"`
+			BucketName   []string `yaml:"bucket_name"`
 		} `yaml:"aws_info"`
 		KeyFile struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
@@ -237,7 +237,7 @@ type SysUseConfig struct {
 	AwsInfoAwsRegion               string
 	AwsInfoAwsAccessKey            string
 	AwsInfoAwsSecretKey            string
-	AwsInfoBucketName              string
+	AwsInfoBucketName              []string
 	FirebaseInfoProjectID          string
 	KeyFileGcloudServiceAuthKey    string
 	KeyFileFirebaseServiceAuthKey  string
