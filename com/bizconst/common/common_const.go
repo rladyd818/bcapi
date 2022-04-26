@@ -29,7 +29,8 @@ const (
 
 	PageLimit = 10
 
-	SystemEthKeyStorePwd = "5uper53cr3t"
+	SystemEthKeyStorePwd  = "5uper53cr3t"
+	SystemKlayKeyStorePwd = "5uper53cr3t"
 )
 
 // 장치 관련 공통 코드
