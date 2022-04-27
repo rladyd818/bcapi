@@ -53,19 +53,3 @@ func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgNFTWebAPICom.POST("download", DownLoad)     // 다운로드
 	}
 }
-
-// NftBlockchainAPIApplyRoutes : blockchain applies router to the gin Engine
-func NftKlaytnAPIApplyRoutes(r *gin.RouterGroup) {
-
-	// blockchain smart contract
-	rgNFTKlaytn := r.Group("klaytn")
-	{
-		rgNFTKlaytn.POST("/keymake", createKeyStore)              // node 설치용 키생성
-		rgNFTKlaytn.POST("/getbalance", balanceAt)                // 잔액조회
-		rgNFTKlaytn.POST("/ethtransferring", transferring)        // 전송
-		rgNFTKlaytn.POST("/smartcontractdistb", deployContract)   // smart contract deploy
-		rgNFTKlaytn.POST("/smartcontractload", newBoundContract)  // smart contract load
-		rgNFTKlaytn.POST("/smartcontractquery", getPriceContract) // smart contract query
-		rgNFTKlaytn.POST("/smartcontracttx", setPriceContract)    // smart contract tx
-	}
-}
