@@ -7,6 +7,7 @@ import (
 	Price "bcapi/lib/klaytnsdk/smartcontract"
 	"bcapi/lib/utility"
 	"context"
+	"crypto/ecdsa"
 	"math/big"
 	"strings"
 
@@ -14,8 +15,7 @@ import (
 	"github.com/klaytn/klaytn/accounts/keystore"
 	"github.com/klaytn/klaytn/client"
 	"github.com/klaytn/klaytn/common"
-	//"github.com/klaytn/klaytn/crypto"
-	//"github.com/ethereum/go-ethereum/crypto"
+	"github.com/klaytn/klaytn/crypto"
 )
 
 // 환경설정
@@ -97,41 +97,41 @@ func KlayCoinSend(pClient *client.Client, pKyDv string, pPrvtKy string, pTrmsAdd
 		}
 	} else {
 
-		//// Assuming you've already connected a client, the next step is to load your private key.
-		//privateKey, err := crypto.HexToECDSA(pPrvtKy)
-		//if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->HexToECDSA", err)
-		//	return rtnInfo, false, bcncommon.E000200003, bcncommon.E000200003Msg
-		//}
-		//
-		//// Function requires the public address of the account we're sending from -- which we can derive from the private key.
-		//publicKey := privateKey.Public()
-		//publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
-		//if !ok {
-		//	utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->publicKeyECDSA", ok)
-		//	return rtnInfo, false, bcncommon.E000200003, bcncommon.E000200003Msg
-		//}
-		//
-		//fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
-		//
-		//// 잔액 조회
-		//balance, err := pClient.BalanceAt(context.Background(), fromAddress, nil)
-		//if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->BalanceAt", err)
-		//	return rtnInfo, false, bcncommon.E000200004, bcncommon.E000200004Msg
-		//}
-		//utility.PrintLog(bcncommon.SystemLogDebug, "KlayCoinSend->balance", balance)
+		// Assuming you've already connected a client, the next step is to load your private key.
+		privateKey, err := crypto.HexToECDSA(pPrvtKy)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->HexToECDSA", err)
+			return rtnInfo, false, bcncommon.E000200003, bcncommon.E000200003Msg
+		}
 
-		//// 코인 전송
-		//trmsCoin := big.NewInt(pTrmsCoin)
-		//if balance.Cmp(trmsCoin) >= 0 {
-		//	rtnInfo, txErr = klaysdkutility.TransferKlay(pClient, privateKey, fromAddress.Hex(), pRecvAddr, klaysdkutility.ChgHexOxAdd(pTrmsCoin, 16), klaysdkutility.ChgHexOxAdd(pGasPrice, 16), klaysdkutility.ChgHexOxAdd(pGas, 16))
-		//	if err != nil {
-		//		utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->TransferKlay", err)
-		//		return rtnInfo, false, bcncommon.E000200001, bcncommon.E000200001Msg
-		//	}
-		//	utility.PrintLog(bcncommon.SystemLogDebug, "KlayCoinSend->retInfo", rtnInfo)
-		//}
+		// Function requires the public address of the account we're sending from -- which we can derive from the private key.
+		publicKey := privateKey.Public()
+		publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->publicKeyECDSA", ok)
+			return rtnInfo, false, bcncommon.E000200003, bcncommon.E000200003Msg
+		}
+
+		fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
+
+		// 잔액 조회
+		balance, err := pClient.BalanceAt(context.Background(), fromAddress, nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->BalanceAt", err)
+			return rtnInfo, false, bcncommon.E000200004, bcncommon.E000200004Msg
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "KlayCoinSend->balance", balance)
+
+		// 코인 전송
+		trmsCoin := big.NewInt(pTrmsCoin)
+		if balance.Cmp(trmsCoin) >= 0 {
+			rtnInfo, txErr = klaysdkutility.TransferKlay(pClient, privateKey, fromAddress.Hex(), pRecvAddr, klaysdkutility.ChgHexOxAdd(pTrmsCoin, 16), klaysdkutility.ChgHexOxAdd(pGasPrice, 16), klaysdkutility.ChgHexOxAdd(pGas, 16))
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "KlayCoinSend->TransferKlay", err)
+				return rtnInfo, false, bcncommon.E000200001, bcncommon.E000200001Msg
+			}
+			utility.PrintLog(bcncommon.SystemLogDebug, "KlayCoinSend->retInfo", rtnInfo)
+		}
 	}
 
 	return rtnInfo, true, "", ""
