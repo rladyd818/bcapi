@@ -3,6 +3,8 @@ package main
 import (
 	"bcapi/database"
 	"bcapi/iotapi"
+	"bcapi/lib/batch"
+	"bcapi/mafiabatch"
 	"bcapi/nftwebapi"
 	"bytes"
 	"fmt"
@@ -90,6 +92,11 @@ func main() {
 
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
+
+	if strings.Compare(SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 {
+		batch_main(config, useConfig)
+		return
+	}
 
 	// 시스템 모드 별 설정
 	switch SystemMode {
@@ -285,6 +292,112 @@ func main() {
 				log.Fatalf("listen: %s\n", err)
 			}
 		}()
+	default:
+	}
+}
+
+func batch_main(config bmlcommon.APIConfig, useConfig bmlcommon.SysUseConfig) {
+	var logPath string = ""  // 로그 경로
+	var dbTarget string = "" // db 접속 경로
+
+	// 시스템 모드 별 설정
+	switch SystemMode {
+	case bcncommon.SystemModeReal:
+		dbTarget = config.RealService.DataBase.Target
+	case bcncommon.SystemModeDev:
+		dbTarget = config.DevService.DataBase.Target
+	case bcncommon.SystemModeLocal:
+		dbTarget = config.DevService.DataBase.Target
+	default:
+	}
+
+	// set logger
+	batch.SetLogFunc(utility.PrintLog)
+
+	// new batch
+	b := batch.NewBatch(nil)
+
+	// 개발 모드일 경우 로그 환경 설정
+	if strings.Compare(SystemLogFlag, "Y") == 0 && strings.Compare(SystemLogPrintMode, "F") == 0 {
+
+		var logFileName string = ""
+		var logFilePath string = ""
+		logFileName = utility.MakeFileLogName("SYS_LOG")
+
+		if strings.Compare(SystemMode, bcncommon.SystemModeReal) == 0 {
+			logPath = config.RealService.SystemLog.LocalDirectory
+		}
+		if strings.Compare(SystemMode, bcncommon.SystemModeDev) == 0 {
+			logPath = config.DevService.SystemLog.LocalDirectory
+		}
+		if strings.Compare(SystemMode, bcncommon.SystemModeLocal) == 0 {
+			logPath = config.LocalService.SystemLog.LocalDirectory
+		}
+
+		if _, err := os.Stat(logFileName); err != nil {
+			logFilePath = utility.MakeFileLogPathName("SYS_LOG", logPath, logFileName)
+			lfile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_APPEND|os.O_RDWR|os.O_SYNC, 0644)
+			if err != nil {
+				lfile, _ = os.Create(logFilePath)
+			}
+			//defer lfile.Close()
+			mw := io.MultiWriter(lfile, os.Stdout)
+			logrus.SetOutput(mw)
+			logrus.SetFormatter(&logrus.JSONFormatter{})
+			// logrus.SetLevel(logrus.TraceLevel)
+			//gin.DefaultWriter = mw
+		}
+	}
+
+	t := time.Now()
+	zone, offset := t.Zone()
+	log.Println("----------------------------------------------------------------------")
+	log.Println("zone:", zone)
+	log.Println("offset:", offset)
+	log.Println("----------------------------------------------------------------------")
+
+	// if err := redisExample(); err != nil {
+	// 	log.Fatal(err)
+	// }
+
+	// WEB/API 환경 설정
+	switch SystemRunMode {
+	case bcncommon.SystemRunModeMafiaBatch:
+
+		log.Println("----------------------------------------------------------------------")
+		log.Println("NFT Batch System [" + SystemMode + "]")
+		log.Println("----------------------------------------------------------------------")
+
+		// db 생성
+		/* db */
+		//db, err := database.Initialize(dbTarget)
+		//if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+		//}
+		utility.PrintLog(bcncommon.SystemLogError, "batch_main", dbTarget)
+		b.Use("db", nil)
+
+		// ethereum sdk list 생성
+		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
+			var ethclientList []*ethclient.Client
+
+			for _, elm := range useConfig.EthServer {
+				ethSdkclient, err := ethclient.Dial(elm)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
+				}
+
+				ethclientList = append(ethclientList, ethSdkclient)
+			}
+
+			b.Use("eth", ethclientList)
+		}
+
+		mafiabatch.SetWorks(b)
+		b.Run()
+
+		fmt.Println("Mafia Batch: exiting")
+
 	default:
 	}
 }
