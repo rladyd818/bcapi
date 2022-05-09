@@ -1,9 +1,9 @@
 package batch
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"fmt"
 )
-
 
 type LogFuncType func(mode string, key string, args ...interface{})
 
@@ -12,6 +12,7 @@ var logFunc LogFuncType = defaultLogFunc
 func defaultLogFunc(mode string, key string, args ...interface{}) {
 	fmt.Println(mode, key, args)
 }
+
 var logKey string = "BATCH"
 
 func SetLogFunc(logger LogFuncType) {
@@ -23,33 +24,33 @@ func SetKeyString(key string) {
 }
 
 func loge(args ...interface{}) {
-	logFunc("E", logKey, args)
+	logFunc(bcncommon.SystemLogError, logKey, args)
 }
 func logw(args ...interface{}) {
-	logFunc("W", logKey, args)
+	logFunc(bcncommon.SystemLogWarn, logKey, args)
 }
 func logt(args ...interface{}) {
-	logFunc("T", logKey, args)
+	logFunc(bcncommon.SystemLogTrace, logKey, args)
 }
 func logd(args ...interface{}) {
-	logFunc("D", logKey, args)
+	logFunc(bcncommon.SystemLogDebug, logKey, args)
 }
 func logi(args ...interface{}) {
-	logFunc("I", logKey, args)
+	logFunc(bcncommon.SystemLogInfo, logKey, args)
 }
 
 func logef(form string, args ...interface{}) {
-	logFunc("E", logKey, fmt.Sprintf(form, args...))
+	logFunc(bcncommon.SystemLogError, logKey, fmt.Sprintf(form, args...))
 }
 func logwf(form string, args ...interface{}) {
-	logFunc("W", logKey, fmt.Sprintf(form, args...))
+	logFunc(bcncommon.SystemLogWarn, logKey, fmt.Sprintf(form, args...))
 }
 func logtf(form string, args ...interface{}) {
-	logFunc("T", logKey, fmt.Sprintf(form, args...))
+	logFunc(bcncommon.SystemLogTrace, logKey, fmt.Sprintf(form, args...))
 }
 func logdf(form string, args ...interface{}) {
-	logFunc("D", logKey, fmt.Sprintf(form, args...))
+	logFunc(bcncommon.SystemLogDebug, logKey, fmt.Sprintf(form, args...))
 }
 func logif(form string, args ...interface{}) {
-	logFunc("I", logKey, fmt.Sprintf(form, args...))
+	logFunc(bcncommon.SystemLogInfo, logKey, fmt.Sprintf(form, args...))
 }
