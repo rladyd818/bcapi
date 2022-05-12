@@ -119,6 +119,15 @@ func main() {
 	default:
 	}
 
+	if SystemMode != bcncommon.SystemModeReal {
+		//dbStartIndex := strings.IndexAny(dbTarget, "(") + 1
+		dbEndIndex := strings.IndexAny(dbTarget, ")")
+		dbLastIPIndex := strings.LastIndex(dbTarget, ":") - 7
+		log.Println("-------------------- SERVICE PORT :", port, "--------------------")
+		//log.Println("-------------------- DATABASE INFO :", dbTarget[dbStartIndex:dbEndIndex], "--------------------")
+		log.Println("-------------------- DATABASE INFO filter : ***.***.", dbTarget[dbLastIPIndex:dbEndIndex], "--------------------")
+	}
+
 	ginEngine := gin.Default() // Gin 엔진 생성
 
 	//  시스템 실행 모드 별 멀티파트 메모리 설정

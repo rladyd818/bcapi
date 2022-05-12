@@ -53,3 +53,11 @@ func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgNFTWebAPICom.POST("download", DownLoad)     // 다운로드
 	}
 }
+
+// oauth2 authentication API router
+func OAuth2APIApplyRoutes(r *gin.RouterGroup) {
+	rgOAuth2API := r.Group("oauth2")
+	{
+		rgOAuth2API.POST("/")
+	}
+}

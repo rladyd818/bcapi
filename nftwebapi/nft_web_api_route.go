@@ -16,6 +16,11 @@ func ApplyRoutes(r *gin.Engine) {
 	{
 		NftEthAPIApplyRoutes(arNFTWebAPI)
 		NftWebAPIApplyRoutes(arNFTWebAPI)
+	}
+
+	authServiceAPI := r.Group("/auth")
+	{
+		OAuth2APIApplyRoutes(authServiceAPI)
 
 	}
 }
