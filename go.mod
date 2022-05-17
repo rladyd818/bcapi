@@ -28,6 +28,7 @@ require (
 	github.com/iamport/interface v0.0.13
 	github.com/joho/godotenv v1.3.0
 	github.com/json-iterator/go v1.1.12 // indirect
+	github.com/markbates/goth v1.64.0
 	github.com/mattn/go-isatty v0.0.14 // indirect
 	github.com/onsi/ginkgo v1.14.2 // indirect
 	github.com/onsi/gomega v1.10.4 // indirect
@@ -40,6 +41,7 @@ require (
 	github.com/tklauser/numcpus v0.4.0 // indirect
 	github.com/ugorji/go v1.2.6 // indirect
 	github.com/vasiliyaltunin/gorobots v0.0.0-20190109064117-26fdf0017bd8
+	github.com/wh0isroot/goth v1.63.11 // indirect
 	github.com/yusufpapurcu/wmi v1.2.2 // indirect
 	golang.org/x/crypto v0.0.0-20220214200702-86341886e292 // indirect
 	golang.org/x/lint v0.0.0-20201208152925-83fdc39ff7b5 // indirect

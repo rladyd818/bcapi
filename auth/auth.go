@@ -1,0 +1,139 @@
+package auth
+
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/markbates/goth"
+	"github.com/markbates/goth/gothic"
+	"github.com/markbates/goth/providers/apple"
+	"github.com/markbates/goth/providers/google"
+	"github.com/markbates/goth/providers/kakao"
+	"github.com/markbates/goth/providers/openidConnect"
+	"html/template"
+	"log"
+	"net/http"
+	"os"
+	"sort"
+)
+
+// kakao https://pkg.go.dev/github.com/chenarmy/goth/providers/kakao
+
+func init() {
+
+}
+
+// 통합 인증 라우터 등록
+func ApplyRoutes(re *gin.Engine) {
+	goth.UseProviders(
+		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), "http://localhost:3000/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), "http://localhost:3000/auth/google/callback"),
+		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), "http://localhost:3000/auth/kakao/callback"),
+	)
+
+	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
+	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
+	// ignore the error for now
+	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), "http://localhost:3000/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	if connect != nil {
+		goth.UseProviders(connect)
+	}
+
+	m := make(map[string]string)
+	m["apple"] = "Apple"
+	m["google"] = "Google"
+	m["kakao"] = "Kakao"
+
+	var keys []string
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	providerIndex := &ProviderIndex{Providers: keys, ProvidersMap: m}
+
+	// 인증 API
+	authAPI := re.Group("/auth")
+	authAPI.POST("/auth/{provider}/callback", callbackAuth)
+	authAPI.POST("/logout/{provider}", logout)
+	authAPI.POST("/auth/{provider}", completeUserAuth)
+	authAPI.POST("/", func(c *gin.Context) {
+		reqAuth(c, providerIndex)
+	})
+}
+
+// 인증 콜백 - 토큰받기
+func callbackAuth(c *gin.Context) {
+	res := c.Writer
+	req := c.Request
+	user, err := gothic.CompleteUserAuth(res, req)
+	if err != nil {
+		log.Println(res, err)
+		return
+	}
+	t, _ := template.New("foo").Parse(userTemplate)
+	err = t.Execute(res, user)
+	if err != nil {
+		// TODO exception
+		return
+	}
+}
+
+func logout(c *gin.Context) {
+	res := c.Writer
+	req := c.Request
+	err := gothic.Logout(res, req)
+	if err != nil {
+		// TODO exception
+		return
+	}
+	res.Header().Set("Location", "/")
+	res.WriteHeader(http.StatusTemporaryRedirect)
+}
+
+// 다시 인증하지 않고 사용자를 얻을 때
+func completeUserAuth(c *gin.Context) {
+	res := c.Writer
+	req := c.Request
+	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
+		t, _ := template.New("foo").Parse(userTemplate)
+		err := t.Execute(res, gothUser)
+		if err != nil {
+			// TODO exception
+			return
+		}
+	} else {
+		gothic.BeginAuthHandler(res, req)
+	}
+}
+
+func reqAuth(c *gin.Context, providerIndex *ProviderIndex) {
+	res := c.Writer
+	t, _ := template.New("foo").Parse(indexTemplate)
+	err := t.Execute(res, providerIndex)
+	if err != nil {
+		// TODO exception
+		return
+	}
+}
+
+type ProviderIndex struct {
+	Providers    []string
+	ProvidersMap map[string]string
+}
+
+var indexTemplate = `{{range $key,$value:=.Providers}}
+    <p><a href="/auth/{{$value}}">Log in with {{index $.ProvidersMap $value}}</a></p>
+{{end}}`
+
+var userTemplate = `
+<p><a href="/logout/{{.Provider}}">logout</a></p>
+<p>Name: {{.Name}} [{{.LastName}}, {{.FirstName}}]</p>
+<p>Email: {{.Email}}</p>
+<p>NickName: {{.NickName}}</p>
+<p>Location: {{.Location}}</p>
+<p>AvatarURL: {{.AvatarURL}} <img src="{{.AvatarURL}}"></p>
+<p>Description: {{.Description}}</p>
+<p>UserID: {{.UserID}}</p>
+<p>AccessToken: {{.AccessToken}}</p>
+<p>ExpiresAt: {{.ExpiresAt}}</p>
+<p>RefreshToken: {{.RefreshToken}}</p>
+`
