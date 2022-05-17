@@ -2,6 +2,7 @@ package auth
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/gorilla/sessions"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/apple"
@@ -16,6 +17,9 @@ import (
 )
 
 // kakao https://pkg.go.dev/github.com/chenarmy/goth/providers/kakao
+// https://www.loginradius.com/blog/engineering/google-authentication-with-golang-and-goth/
+
+// 환경설정 분리 - https://gobuffalo.io/documentation/guides/goth/
 
 func init() {
 
@@ -23,10 +27,22 @@ func init() {
 
 // 통합 인증 라우터 등록
 func ApplyRoutes(re *gin.Engine) {
+	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
+	maxAge := 86400 * 30        // 30 days
+	isProd := false             // Set to true when serving over https
+
+	store := sessions.NewCookieStore([]byte(key))
+	store.MaxAge(maxAge)
+	store.Options.Path = "/"
+	store.Options.HttpOnly = true // HttpOnly should always be enabled
+	store.Options.Secure = isProd
+
+	gothic.Store = store
+
 	goth.UseProviders(
-		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), "http://localhost:3000/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), "http://localhost:3000/auth/google/callback"),
-		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), "http://localhost:3000/auth/kakao/callback"),
+		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), "http://localhost:8081/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), "http://localhost:8081/auth/google/callback", "email", "profile"),
+		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), "http://localhost:8081/auth/kakao/callback"),
 	)
 
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
@@ -52,10 +68,13 @@ func ApplyRoutes(re *gin.Engine) {
 
 	// 인증 API
 	authAPI := re.Group("/auth")
-	authAPI.POST("/auth/{provider}/callback", callbackAuth)
+	authAPI.POST("/{provider}/callback", callbackAuth)
 	authAPI.POST("/logout/{provider}", logout)
-	authAPI.POST("/auth/{provider}", completeUserAuth)
+	authAPI.POST("/{provider}", completeUserAuth)
 	authAPI.POST("/", func(c *gin.Context) {
+		reqAuth(c, providerIndex)
+	})
+	authAPI.GET("/", func(c *gin.Context) {
 		reqAuth(c, providerIndex)
 	})
 }
@@ -94,7 +113,8 @@ func completeUserAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
 	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
-		t, _ := template.New("foo").Parse(userTemplate)
+		//t, _ := template.New("foo").Parse(userTemplate)
+		t, _ := template.ParseFiles("templates/success.html")
 		err := t.Execute(res, gothUser)
 		if err != nil {
 			// TODO exception
@@ -107,7 +127,8 @@ func completeUserAuth(c *gin.Context) {
 
 func reqAuth(c *gin.Context, providerIndex *ProviderIndex) {
 	res := c.Writer
-	t, _ := template.New("foo").Parse(indexTemplate)
+	//t, _ := template.New("foo").Parse(indexTemplate)
+	t, _ := template.ParseFiles("templates/index.html")
 	err := t.Execute(res, providerIndex)
 	if err != nil {
 		// TODO exception
@@ -119,10 +140,6 @@ type ProviderIndex struct {
 	Providers    []string
 	ProvidersMap map[string]string
 }
-
-var indexTemplate = `{{range $key,$value:=.Providers}}
-    <p><a href="/auth/{{$value}}">Log in with {{index $.ProvidersMap $value}}</a></p>
-{{end}}`
 
 var userTemplate = `
 <p><a href="/logout/{{.Provider}}">logout</a></p>

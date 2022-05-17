@@ -2,7 +2,6 @@ package main
 
 import (
 	"bcapi/auth"
-	"bcapi/database"
 	"bcapi/iotapi"
 	"bcapi/lib/batch"
 	"bcapi/mafiabatch"
@@ -118,6 +117,14 @@ func main() {
 		port = config.LocalService.ServiceNetwork.Port
 		dbTarget = config.DevService.DataBase.Target
 	default:
+	}
+
+	// 서버 포트 및 데이터베이스 정보 로그 - 개발용 코드
+	if SystemMode != bcncommon.SystemModeReal {
+		dbEndIndex := strings.IndexAny(dbTarget, ")")
+		dbLastIPIndex := strings.LastIndex(dbTarget, ":") - 7
+		log.Println("-------------------- SERVICE PORT :", port, "--------------------")
+		log.Println("-------------------- DATABASE INFO filter : ***.***.", dbTarget[dbLastIPIndex:dbEndIndex], "--------------------")
 	}
 
 	ginEngine := gin.Default() // Gin 엔진 생성
@@ -256,10 +263,12 @@ func main() {
 		log.Println("----------------------------------------------------------------------")
 
 		// db 생성
-		db, err := database.Initialize(dbTarget)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
-		}
+		/*
+			db, err := database.Initialize(dbTarget)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+			}
+		*/
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
@@ -279,7 +288,7 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		//ginEngine.Use(database.Inject(db))
 		auth.ApplyRoutes(ginEngine)
 		nftwebapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
