@@ -27,6 +27,8 @@ func init() {
 
 // 통합 인증 라우터 등록
 func ApplyRoutes(re *gin.Engine) {
+	log.Println("-------------------- authentication --------------------")
+
 	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
 	maxAge := 86400 * 30        // 30 days
 	isProd := false             // Set to true when serving over https
@@ -48,7 +50,7 @@ func ApplyRoutes(re *gin.Engine) {
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
 	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
 	// ignore the error for now
-	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), "http://localhost:3000/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), "http://localhost:8081/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
 	if connect != nil {
 		goth.UseProviders(connect)
 	}
@@ -68,14 +70,11 @@ func ApplyRoutes(re *gin.Engine) {
 
 	// 인증 API
 	authAPI := re.Group("/auth")
-	authAPI.POST("/{provider}/callback", callbackAuth)
-	authAPI.POST("/logout/{provider}", logout)
-	authAPI.POST("/{provider}", completeUserAuth)
+	authAPI.POST("/:provider/callback", callbackAuth)
+	authAPI.POST("/logout/:provider", logout)
+	authAPI.POST("/:provider", completeUserAuth)
 	authAPI.POST("/", func(c *gin.Context) {
-		reqAuth(c, providerIndex)
-	})
-	authAPI.GET("/", func(c *gin.Context) {
-		reqAuth(c, providerIndex)
+		reqAuth(c.Writer, providerIndex)
 	})
 }
 
@@ -83,6 +82,7 @@ func ApplyRoutes(re *gin.Engine) {
 func callbackAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
+	log.Println("callbackAuth provider : ", c.Param("provider"))
 	user, err := gothic.CompleteUserAuth(res, req)
 	if err != nil {
 		log.Println(res, err)
@@ -99,6 +99,7 @@ func callbackAuth(c *gin.Context) {
 func logout(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
+	log.Println("logout provider : ", c.Param("provider"))
 	err := gothic.Logout(res, req)
 	if err != nil {
 		// TODO exception
@@ -112,6 +113,10 @@ func logout(c *gin.Context) {
 func completeUserAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
+	q := c.Request.URL.Query()
+	log.Println("completeUserAuth provider : ", c.Param("provider"))
+	q.Add("provider", c.Param("provider"))
+	c.Request.URL.RawQuery = q.Encode()
 	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
 		//t, _ := template.New("foo").Parse(userTemplate)
 		t, _ := template.ParseFiles("templates/success.html")
@@ -125,9 +130,7 @@ func completeUserAuth(c *gin.Context) {
 	}
 }
 
-func reqAuth(c *gin.Context, providerIndex *ProviderIndex) {
-	res := c.Writer
-	//t, _ := template.New("foo").Parse(indexTemplate)
+func reqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
 	t, _ := template.ParseFiles("templates/index.html")
 	err := t.Execute(res, providerIndex)
 	if err != nil {
