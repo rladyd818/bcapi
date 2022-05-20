@@ -10,25 +10,27 @@ import (
 	"gorm.io/gorm"
 )
 
-func init() {
+var (
+	s3Info *biznftservice.S3Info
+)
 
+func init() {
+	config := utility.GetConfig()
+	s3Info = &biznftservice.S3Info{
+		AwsS3Region:  config.AwsInfoAwsRegion,
+		AwsAccessKey: config.AwsInfoAwsAccessKey,
+		AwsSecretKey: config.AwsInfoAwsSecretKey,
+		BucketName:   config.AwsInfoBucketName[0],
+	}
 }
 
 func PSUpLoad(c *gin.Context) {
-
-	s := &biznftservice.S3Info{
-		AwsS3Region:  "ap-northeast-2",
-		AwsAccessKey: "AKIARIOFCQYLZG7OEQEF",
-		AwsSecretKey: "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",
-		BucketName:   "testgajae",
-	}
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
 		// COIN 등록
-		resultFlag, errCd, errMsg, url, fileName := biznftservice.PSUpLoadFile(s, c)
+		resultFlag, errCd, errMsg, url, fileName := biznftservice.PSUpLoadFile(s3Info, c)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -54,20 +56,12 @@ func PSUpLoad(c *gin.Context) {
 }
 
 func PSDownLoad(c *gin.Context) {
-
-	s := &biznftservice.S3Info{
-		AwsS3Region:  "ap-northeast-2",
-		AwsAccessKey: "AKIARIOFCQYLZG7OEQEF",
-		AwsSecretKey: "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",
-		BucketName:   "testgajae",
-	}
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
 		// COIN 등록
-		resultFlag, errCd, errMsg, url := biznftservice.PSDownLoadFile(s, c)
+		resultFlag, errCd, errMsg, url := biznftservice.PSDownLoadFile(s3Info, c)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
