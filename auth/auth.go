@@ -1,8 +1,11 @@
 package auth
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/sessions"
+	"github.com/joho/godotenv"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/apple"
@@ -21,12 +24,23 @@ import (
 
 // 환경설정 분리 - https://gobuffalo.io/documentation/guides/goth/
 
+var config bmlcommon.APIConfig
+
 func init() {
 
 }
 
 // 통합 인증 라우터 등록
 func ApplyRoutes(re *gin.Engine) {
+	redirectDomain := ""
+	switch config.SystemMode {
+	case bcncommon.SystemModeReal:
+	case bcncommon.SystemModeDev:
+		redirectDomain = "http://ec2-13-124-87-203.ap-northeast-2.compute.amazonaws.com"
+	case bcncommon.SystemModeLocal:
+	default:
+		redirectDomain = "http://localhost"
+	}
 	log.Println("-------------------- authentication --------------------")
 
 	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
@@ -41,10 +55,16 @@ func ApplyRoutes(re *gin.Engine) {
 
 	gothic.Store = store
 
+	er := godotenv.Load(".env")
+
+	if er != nil {
+		log.Fatalf("Error loading .env file")
+	}
+
 	goth.UseProviders(
-		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), "http://localhost:8081/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), "http://localhost:8081/auth/google/callback", "email", "profile"),
-		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), "http://localhost:8081/auth/kakao/callback"),
+		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), redirectDomain+":8081/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), redirectDomain+":8081/auth/google/callback", "email", "profile"),
+		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), redirectDomain+":8081/auth/kakao/callback"),
 	)
 
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
@@ -74,6 +94,13 @@ func ApplyRoutes(re *gin.Engine) {
 	authAPI.POST("/logout/:provider", logout)
 	authAPI.POST("/:provider", completeUserAuth)
 	authAPI.POST("/", func(c *gin.Context) {
+		reqAuth(c.Writer, providerIndex)
+	})
+	authGETAPI := re.Group("/auth")
+	authGETAPI.GET("/:provider/callback", callbackAuth)
+	authGETAPI.GET("/logout/:provider", logout)
+	authGETAPI.GET("/:provider", completeUserAuth)
+	authGETAPI.GET("/", func(c *gin.Context) {
 		reqAuth(c.Writer, providerIndex)
 	})
 }
