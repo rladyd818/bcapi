@@ -168,7 +168,7 @@ type ProviderIndex struct {
 }
 
 var userTemplate = `
-<p><a href="/auth/logout/{{.Provider}}">logout</a></p>
+<p><a href="http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081/auth/logout/{{.Provider}}">logout</a></p>
 <p>Name: {{.Name}} [{{.LastName}}, {{.FirstName}}]</p>
 <p>Email: {{.Email}}</p>
 <p>NickName: {{.NickName}}</p>
