@@ -36,7 +36,7 @@ func ApplyRoutes(re *gin.Engine) {
 	switch config.SystemMode {
 	case bcncommon.SystemModeReal:
 	case bcncommon.SystemModeDev:
-		redirectDomain = "http://ec2-13-124-87-203.ap-northeast-2.compute.amazonaws.com"
+		redirectDomain = "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
 	case bcncommon.SystemModeLocal:
 	default:
 		redirectDomain = "http://localhost"
