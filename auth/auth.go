@@ -47,16 +47,20 @@ func ApplyRoutes(re *gin.Engine) {
 		log.Fatalf("Error loading .env file")
 	}
 
+	log.Println("systemMode : ", utility.GetConfig().SystemMode)
+	log.Println("URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
+	serviceURL := os.Getenv(utility.GetConfig().SystemMode + "_URL")
+
 	goth.UseProviders(
-		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/google/callback", "email", "profile"),
-		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/kakao/callback"),
+		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), serviceURL+"/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), serviceURL+"/auth/google/callback", "email", "profile"),
+		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), serviceURL+"/auth/kakao/callback"),
 	)
 
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
 	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
 	// ignore the error for now
-	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), serviceURL+"/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
 	if connect != nil {
 		goth.UseProviders(connect)
 	}
