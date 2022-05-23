@@ -110,12 +110,14 @@ func callbackAuth(c *gin.Context) {
 	log.Println("expiresAt : ", user.ExpiresAt)
 	log.Println("idToken : ", user.IDToken)
 	log.Println("refreshToken : ", user.RefreshToken)
-	t, _ := template.New("foo").Parse(userTemplate)
-	err = t.Execute(res, user)
-	if err != nil {
-		// TODO exception
-		return
-	}
+	/*
+		t, _ := template.New("foo").Parse(userTemplate)
+		err = t.Execute(res, user)
+		if err != nil {
+			// TODO exception
+			return
+		}
+	*/
 }
 
 func logout(c *gin.Context) {
@@ -141,11 +143,11 @@ func completeUserAuth(c *gin.Context) {
 	q.Add("provider", c.Param("provider"))
 	c.Request.URL.RawQuery = q.Encode()
 	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
-		//t, _ := template.New("foo").Parse(userTemplate)
-		t, _ := template.ParseFiles("templates/success.html")
+		t, _ := template.New("foo").Parse(userTemplate)
 		err := t.Execute(res, gothUser)
 		if err != nil {
 			// TODO exception
+			log.Println("gothUser ERROR", err.Error())
 			return
 		}
 	} else {
