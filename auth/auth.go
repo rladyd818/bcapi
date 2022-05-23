@@ -1,7 +1,7 @@
 package auth
 
 import (
-	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/sessions"
 	"github.com/joho/godotenv"
@@ -23,29 +23,12 @@ import (
 
 // 환경설정 분리 - https://gobuffalo.io/documentation/guides/goth/
 
-var config bmlcommon.APIConfig
-
 func init() {
 
 }
 
 // 통합 인증 라우터 등록
 func ApplyRoutes(re *gin.Engine) {
-	/*
-		var redirectDomain string = ""
-		switch config.SystemMode {
-		case bcncommon.SystemModeReal:
-		case bcncommon.SystemModeDev:
-			redirectDomain = "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
-		case bcncommon.SystemModeLocal:
-		default:
-			redirectDomain = "http://localhost"
-		}
-	*/
-
-	redirectDomain := "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
-	log.Println("-------------------- authentication --------------------", config.SystemMode)
-
 	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
 	maxAge := 86400 * 30        // 30 days
 	isProd := false             // Set to true when serving over https
@@ -65,15 +48,15 @@ func ApplyRoutes(re *gin.Engine) {
 	}
 
 	goth.UseProviders(
-		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), redirectDomain+":8081/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), redirectDomain+":8081/auth/google/callback", "email", "profile"),
-		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), redirectDomain+":8081/auth/kakao/callback"),
+		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/google/callback", "email", "profile"),
+		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/kakao/callback"),
 	)
 
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
 	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
 	// ignore the error for now
-	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), redirectDomain+":8081/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), os.Getenv(utility.GetConfig().SystemMode+"_URL")+"/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
 	if connect != nil {
 		goth.UseProviders(connect)
 	}
