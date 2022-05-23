@@ -179,7 +179,7 @@ type ProviderIndex struct {
 }
 
 var userTemplate = `
-<p><a href="/logout/{{.Provider}}">logout</a></p>
+<p><a href="/auth/logout/{{.Provider}}">logout</a></p>
 <p>Name: {{.Name}} [{{.LastName}}, {{.FirstName}}]</p>
 <p>Email: {{.Email}}</p>
 <p>NickName: {{.NickName}}</p>
