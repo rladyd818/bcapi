@@ -53,6 +53,7 @@ real_service:
     gcloud_service_auth_key: ""
     firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
     eth_keystore: "./keys/ethkeystore/"
+    klay_keystore: "./keys/klaykeystore"
   sms_info:
     sms_lib_directory: "./extlib/CPClient"
     sms_svc_site_code: "BS891"
@@ -81,6 +82,11 @@ real_service:
     eth_server:
       - "http://3.37.125.54:8545"
       - "http://116.126.85.25:8545"
+  klaytn:
+    klaytn_use_yn: "Y"
+    klaytn_server:
+      - "https://api.baobab.klaytn.net:8651"
+      - "http://3.35.71.210:8551"
 dev_service:
   service_name: dev
   service_network:
@@ -126,6 +132,7 @@ dev_service:
     gcloud_service_auth_key: "./keys/bcapi-develop-bucket-user-290406-2f0231a9ec94.json"
     firebase_service_auth_key: "./keys/bcapi-290406-firebase-adminsdk-qzjxw-ed4328e24c.json"
     eth_keystore: "./keys/ethkeystore/"
+    klay_keystore: "./keys/klaykeystore"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
@@ -154,6 +161,11 @@ dev_service:
     eth_server:
       - "http://3.37.125.54:8545"
       - "http://116.126.85.25:8545"
+  klaytn:
+    klaytn_use_yn: "Y"
+    klaytn_server:
+      - "https://api.baobab.klaytn.net:8651"
+      - "http://3.35.71.210:8551"
 local_service:
   service_name: local
   service_network:
@@ -199,6 +211,7 @@ local_service:
     gcloud_service_auth_key: ""
     firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
     eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
+    klay_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/klaykeystore"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
@@ -227,3 +240,8 @@ local_service:
     eth_server:
       - "http://3.37.125.54:8545"
       - "http://116.126.85.25:8545"
+  klaytn:
+    klaytn_use_yn: "Y"
+    klaytn_server:
+      - "https://api.baobab.klaytn.net:8651"
+      - "http://3.35.71.210:8551"

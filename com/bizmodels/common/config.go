@@ -55,6 +55,7 @@ type APIConfig struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
 			FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
 			EthKeyStore            string `yaml:"eth_keystore"`
+			KlayKeystore           string `yaml:"klay_keystore"`
 		} `yaml:"key_file"`
 		SmsInfo struct {
 			SmsLibDirectory string `yaml:"sms_lib_directory"`
@@ -73,6 +74,10 @@ type APIConfig struct {
 			EthUseYn  string   `yaml:"eth_use_yn"`
 			EthServer []string `yaml:"eth_server"`
 		} `yaml:"eth"`
+		Klaytn struct {
+			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
+			KlaytnServer []string `yaml:"klaytn_server"`
+		} `yaml:"klaytn"`
 	} `yaml:"real_service"`
 	DevService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -118,6 +123,7 @@ type APIConfig struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
 			FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
 			EthKeyStore            string `yaml:"eth_keystore"`
+			KlayKeystore           string `yaml:"klay_keystore"`
 		} `yaml:"key_file"`
 		FirebaseInfo struct {
 			ProjectID string `yaml:"project_id"`
@@ -139,6 +145,10 @@ type APIConfig struct {
 			EthUseYn  string   `yaml:"eth_use_yn"`
 			EthServer []string `yaml:"eth_server"`
 		} `yaml:"eth"`
+		Klaytn struct {
+			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
+			KlaytnServer []string `yaml:"klaytn_server"`
+		} `yaml:"klaytn"`
 	} `yaml:"dev_service"`
 	LocalService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -184,6 +194,7 @@ type APIConfig struct {
 			GcloudServiceAuthKey   string `yaml:"gcloud_service_auth_key"`
 			FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
 			EthKeyStore            string `yaml:"eth_keystore"`
+			KlayKeystore           string `yaml:"klay_keystore"`
 		} `yaml:"key_file"`
 		FirebaseInfo struct {
 			ProjectID string `yaml:"project_id"`
@@ -205,6 +216,10 @@ type APIConfig struct {
 			EthUseYn  string   `yaml:"eth_use_yn"`
 			EthServer []string `yaml:"eth_server"`
 		} `yaml:"eth"`
+		Klaytn struct {
+			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
+			KlaytnServer []string `yaml:"klaytn_server"`
+		} `yaml:"klaytn"`
 	} `yaml:"local_service"`
 }
 
@@ -242,6 +257,7 @@ type SysUseConfig struct {
 	KeyFileGcloudServiceAuthKey    string
 	KeyFileFirebaseServiceAuthKey  string
 	KeyFileEthKeyStore             string
+	KeyFileKlayKeyStore            string
 	SmsLibDirectory                string
 	SmsSvcSiteCode                 string
 	SmsSvcSitePwd                  string
@@ -253,4 +269,6 @@ type SysUseConfig struct {
 	HlfCntnPeer                    []string
 	EthUseYn                       string
 	EthServer                      []string
+	KlaytnUseYn                    string
+	KlaytnServer                   []string
 }

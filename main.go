@@ -8,7 +8,6 @@ import (
 	"bcapi/nftwebapi"
 	"bytes"
 	"fmt"
-	"github.com/ethereum/go-ethereum/ethclient"
 	"io"
 	"io/ioutil"
 	"log"
@@ -18,10 +17,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ethereum/go-ethereum/ethclient"
+
 	"bcapi/web"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+
+	"github.com/gochain/web3"
 
 	utility "bcapi/lib/utility"
 
@@ -276,6 +279,22 @@ func main() {
 			ginEngine.Use(ethSdk(ethclientList))
 		}
 
+		// klaytn sdk list 생성
+		if strings.Compare(useConfig.KlaytnUseYn, "Y") == 0 {
+			var klaytnclientList []web3.Client
+
+			for _, elm := range useConfig.KlaytnServer {
+				klaytnclient, err := web3.Dial(elm)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(klaytnClient(index, klaytnclient))", err)
+				}
+
+				klaytnclientList = append(klaytnclientList, klaytnclient)
+			}
+
+			ginEngine.Use(klaytnClient(klaytnclientList))
+		}
+
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
@@ -393,6 +412,22 @@ func batch_main(config bmlcommon.APIConfig, useConfig bmlcommon.SysUseConfig) {
 			b.Use("eth", ethclientList)
 		}
 
+		// klaytn sdk list 생성
+		if strings.Compare(useConfig.KlaytnUseYn, "Y") == 0 {
+			var klaytnclientList []web3.Client
+
+			for _, elm := range useConfig.KlaytnServer {
+				klaytnclient, err := web3.Dial(elm)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(klaytnClient(index, klaytnclient))", err)
+				}
+
+				klaytnclientList = append(klaytnclientList, klaytnclient)
+			}
+
+			b.Use("klaytn", klaytnclientList)
+		}
+
 		mafiabatch.SetWorks(b)
 		b.Run()
 
@@ -440,6 +475,14 @@ func responseBodyLog(c *gin.Context) {
 func ethSdk(pEthsdkList []*ethclient.Client) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Set("ethsdk", pEthsdkList)
+		c.Next()
+	}
+}
+
+// klaytnClient :
+func klaytnClient(wc []web3.Client) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Set("client", wc)
 		c.Next()
 	}
 }
