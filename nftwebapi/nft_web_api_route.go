@@ -15,6 +15,7 @@ func ApplyRoutes(r *gin.Engine) {
 	arNFTWebAPI := r.Group("/nftwebapi")
 	{
 		NftEthAPIApplyRoutes(arNFTWebAPI)
+		NftKlaytnAPIApplyRoutes(arNFTWebAPI)
 		NftWebAPIApplyRoutes(arNFTWebAPI)
 
 	}
