@@ -1,7 +1,6 @@
 package auth
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/sessions"
@@ -32,15 +31,18 @@ func init() {
 
 // 통합 인증 라우터 등록
 func ApplyRoutes(re *gin.Engine) {
-	redirectDomain := ""
-	switch config.SystemMode {
-	case bcncommon.SystemModeReal:
-	case bcncommon.SystemModeDev:
-		redirectDomain = "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
-	case bcncommon.SystemModeLocal:
-	default:
-		redirectDomain = "http://localhost"
-	}
+	/*
+		var redirectDomain string = ""
+		switch config.SystemMode {
+		case bcncommon.SystemModeReal:
+		case bcncommon.SystemModeDev:
+			redirectDomain = "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
+		case bcncommon.SystemModeLocal:
+		default:
+			redirectDomain = "http://localhost"
+		}
+	*/
+	redirectDomain := "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
 	log.Println("-------------------- authentication --------------------")
 
 	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
