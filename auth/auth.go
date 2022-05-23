@@ -42,8 +42,9 @@ func ApplyRoutes(re *gin.Engine) {
 			redirectDomain = "http://localhost"
 		}
 	*/
+
 	redirectDomain := "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com"
-	log.Println("-------------------- authentication --------------------")
+	log.Println("-------------------- authentication --------------------", config.SystemMode)
 
 	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
 	maxAge := 86400 * 30        // 30 days
@@ -137,6 +138,7 @@ func logout(c *gin.Context) {
 	err := gothic.Logout(res, req)
 	if err != nil {
 		// TODO exception
+		log.Println("Logout ERROR", err.Error())
 		return
 	}
 	res.Header().Set("Location", "/")
