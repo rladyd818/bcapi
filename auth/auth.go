@@ -72,7 +72,7 @@ func ApplyRoutes(re *gin.Engine) {
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
 	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
 	// ignore the error for now
-	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), "http://localhost:8081/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), redirectDomain+":8081/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
 	if connect != nil {
 		goth.UseProviders(connect)
 	}
@@ -92,17 +92,10 @@ func ApplyRoutes(re *gin.Engine) {
 
 	// 인증 API
 	authAPI := re.Group("/auth")
-	authAPI.POST("/:provider/callback", callbackAuth)
-	authAPI.POST("/logout/:provider", logout)
-	authAPI.POST("/:provider", completeUserAuth)
-	authAPI.POST("/", func(c *gin.Context) {
-		reqAuth(c.Writer, providerIndex)
-	})
-	authGETAPI := re.Group("/auth")
-	authGETAPI.GET("/:provider/callback", callbackAuth)
-	authGETAPI.GET("/logout/:provider", logout)
-	authGETAPI.GET("/:provider", completeUserAuth)
-	authGETAPI.GET("/", func(c *gin.Context) {
+	authAPI.GET("/:provider/callback", callbackAuth)
+	authAPI.GET("/logout/:provider", logout)
+	authAPI.GET("/:provider", completeUserAuth)
+	authAPI.GET("/", func(c *gin.Context) {
 		reqAuth(c.Writer, providerIndex)
 	})
 }
@@ -117,6 +110,18 @@ func callbackAuth(c *gin.Context) {
 		log.Println(res, err)
 		return
 	}
+	log.Println("provider : ", user.Provider)
+	log.Println("userid : ", user.UserID)
+	log.Println("email : ", user.Email)
+	log.Println("location : ", user.Location)
+	log.Println("firstname : ", user.FirstName)
+	log.Println("lastname : ", user.LastName)
+	log.Println("name : ", user.Name)
+	log.Println("nickname : ", user.NickName)
+	log.Println("accessToken : ", user.AccessToken)
+	log.Println("expiresAt : ", user.ExpiresAt)
+	log.Println("idToken : ", user.IDToken)
+	log.Println("refreshToken : ", user.RefreshToken)
 	t, _ := template.New("foo").Parse(userTemplate)
 	err = t.Execute(res, user)
 	if err != nil {
