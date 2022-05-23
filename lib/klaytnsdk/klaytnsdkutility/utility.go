@@ -6,9 +6,12 @@ import (
 	"crypto/ecdsa"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io/ioutil"
 
+	bmlcommon "bcapi/com/bizmodels/common"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
+	utility "bcapi/lib/utility"
 	"math/big"
 	"net/http"
 	"os"
@@ -29,7 +32,12 @@ import (
 var (
 	GAS_LIMIT = uint64(8500000)
 	PASSWORD  = "5uper53cr3t"
+	useConfig bmlcommon.SysUseConfig // 환경설정
 )
+
+func init() {
+	useConfig = utility.GetConfig()
+}
 
 // 배열(슬라이스)을 buffer로 변환해주는 함수
 func ConvertArrayToBuff(target []interface{}) *bytes.Buffer {
@@ -77,19 +85,18 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 }
 
 // key파일 이름에 해당하는 경로를 반환함
-func GetKeystorePath(filename string) (string, error) {
-	dirPath, err := os.Getwd()
-	if err != nil {
-		return "", err
+func GetKeystorePath(filename string, foldername string) (string, error) {
+	if filename == "" || foldername == "" {
+		return "", errors.New("account & nickname cannot be empty-string")
 	}
-	keyFilePath := dirPath + "/keys/klaykeystore/" + filename + ".json"
+	keyFilePath := useConfig.KeyFileKlayKeyStore + foldername + "/" + filename + ".json"
 
 	return keyFilePath, nil
 }
 
 // 계정에 해당하는 키를 반환함
-func GetKey(account string) (*keystore.Key, error) {
-	keyFilePath, err := GetKeystorePath(account)
+func GetKey(account string, nickname string) (*keystore.Key, error) {
+	keyFilePath, err := GetKeystorePath(account, nickname)
 	if err != nil {
 		return &keystore.Key{}, err
 	}
@@ -206,8 +213,8 @@ func GetContractData(name string) (string, string) {
 	return binData, abiData
 }
 
-func GetCommonTxData(account string, client web3.Client) (klaytn_model.CommonTxData, string) {
-	key, err := GetKey(account)
+func GetCommonTxData(account string, nickname string, client web3.Client) (klaytn_model.CommonTxData, string) {
+	key, err := GetKey(account, nickname)
 	if err != nil {
 		return klaytn_model.CommonTxData{}, "cannot get key"
 	}

@@ -9,20 +9,27 @@ import (
 	"github.com/gochain/web3"
 )
 
+type CreateAccountForm struct {
+	Nickname string `json:"nickname"`
+}
+
 type CallFuncForm struct {
-	Account string `json:"account"`
-	To      string `json:"to"`
-	Price   int64  `json:"price"`
+	Account  string `json:"account"`
+	To       string `json:"to"`
+	Nickname string `json:"nickname"`
+	Price    int64  `json:"price"`
 }
 
 type DeployContractForm struct {
-	Account string `json:"account"`
+	Account  string `json:"account"`
+	Nickname string `json:"nickname"`
 }
 
 type MintForm struct {
-	Account string `json:"account"`
-	To      string `json:"to"`
-	TokenID int64  `json:"tokenID"`
+	Account  string `json:"account"`
+	To       string `json:"to"`
+	Nickname string `json:"nickname"`
+	TokenID  int64  `json:"tokenID"`
 }
 
 type BalanceOfForm struct {
