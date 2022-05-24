@@ -17,11 +17,6 @@ import (
 	"sort"
 )
 
-// kakao https://pkg.go.dev/github.com/chenarmy/goth/providers/kakao
-// https://www.loginradius.com/blog/engineering/google-authentication-with-golang-and-goth/
-
-// 환경설정 분리 - https://gobuffalo.io/documentation/guides/goth/
-
 func init() {
 
 }
