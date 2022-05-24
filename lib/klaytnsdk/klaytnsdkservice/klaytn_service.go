@@ -38,8 +38,12 @@ func init() {
 	useConfig = utility.GetConfig()
 }
 
-func CreateAccount(password string, nickname string) (string, bool) {
+func CreateAccount(nickname string) (string, bool) {
 	keystorePath := useConfig.KeyFileKlayKeyStore + nickname
+	password, errMsg := klaytnsdkutility.GetPassword(nickname)
+	if errMsg != "" {
+		return errMsg, false
+	}
 
 	ks := keystore.NewKeyStore(keystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
 	account, err := ks.NewAccount(password)

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/ecdsa"
+	"crypto/sha512"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -32,7 +33,6 @@ import (
 
 var (
 	GAS_LIMIT = uint64(8500000)
-	PASSWORD  = "5uper53cr3t"
 	useConfig bmlcommon.SysUseConfig // 환경설정
 )
 
@@ -85,6 +85,16 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 	return rtx
 }
 
+func GetPassword(nickname string) (string, string) {
+	if nickname == "" {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword->nickname", nickname)
+		return "", "nickname cannot be empty-string"
+	}
+	password := sha512.Sum512([]byte(nickname))
+
+	return hexutil.Encode(password[:])[2:], ""
+}
+
 // key파일 이름에 해당하는 경로를 반환함
 func GetKeystorePath(filename string, foldername string) (string, error) {
 	if filename == "" || foldername == "" {
@@ -110,7 +120,12 @@ func GetKey(account string, nickname string) (*keystore.Key, error) {
 		return &keystore.Key{}, err
 	}
 
-	key, err := keystore.DecryptKey(keyData, PASSWORD)
+	password, errMsg := GetPassword(nickname)
+	if errMsg != "" {
+		return &keystore.Key{}, errors.New(errMsg)
+	}
+
+	key, err := keystore.DecryptKey(keyData, password)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey->DecryptKey", err)
 		return &keystore.Key{}, err

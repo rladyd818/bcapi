@@ -32,14 +32,13 @@ func init() {
 // @Success 200 {object}
 // @Failure 400 {string}
 // @Router
-
 func CreateAccount(c *gin.Context) {
 	var createAccountForm klaytn_model.CreateAccountForm
 	if err := c.BindJSON(&createAccountForm); err != nil {
 		c.AbortWithStatus(400)
 		return
 	}
-	ret, ok := klaytnsdkservice.CreateAccount(PASSWORD, createAccountForm.Nickname)
+	ret, ok := klaytnsdkservice.CreateAccount(createAccountForm.Nickname)
 	if !ok {
 		c.JSON(http.StatusOK, gin.H{
 			"result":  ret,
