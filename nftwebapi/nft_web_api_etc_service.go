@@ -2,9 +2,11 @@ package nftwebapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/com/bizservice/biznftservice"
 	"bcapi/lib/utility"
 	"net/http"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -29,8 +31,25 @@ func PSUpLoad(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		var psInfo bmlcommon.PSFileInfo
+
+		if err := c.BindJSON(&psInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 필수데이터 누락시 abort
+		if psInfo.FileName == "" || psInfo.UserName == "" {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		_, fileName := filepath.Split(psInfo.FileName)
+		key := psInfo.UserName + "/" + fileName
+
 		// COIN 등록
-		resultFlag, errCd, errMsg, url, fileName := biznftservice.PSUpLoadFile(s3Info, c)
+		resultFlag, errCd, errMsg, url := biznftservice.PSUpLoadFile(s3Info, psInfo, key)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -60,8 +79,25 @@ func PSDownLoad(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		var psInfo bmlcommon.PSFileInfo
+
+		if err := c.BindJSON(&psInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 필수데이터 누락시 abort
+		if psInfo.FileName == "" || psInfo.UserName == "" {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		_, fileName := filepath.Split(psInfo.FileName)
+		key := psInfo.UserName + "/" + fileName
+
 		// COIN 등록
-		resultFlag, errCd, errMsg, url := biznftservice.PSDownLoadFile(s3Info, c)
+		resultFlag, errCd, errMsg, url := biznftservice.PSDownLoadFile(s3Info, psInfo, key)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

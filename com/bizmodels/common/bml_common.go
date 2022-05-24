@@ -1,6 +1,8 @@
 package common
 
-import "time"
+import (
+	"time"
+)
 
 type PushTestRequest struct {
 	PushID           string `json:"pushid" binding:"required"`
@@ -430,4 +432,9 @@ type EvntNewChgRequestInfo struct {
 // EvntDelRequestInfo : 이벤트 삭제 요청 정보
 type EvntDelRequestInfo struct {
 	EvntRegID string `json:"event_reg_if"  binding:"required"` //이벤트등록ID
+}
+
+type PSFileInfo struct {
+	FileName string `json:"file_name"`
+	UserName string `json:"user_name"`
 }

@@ -2,6 +2,7 @@ package biznftservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlnft "bcapi/database/dbmodels/nft"
 	"bcapi/lib/utility"
 	"context"
@@ -16,7 +17,6 @@ import (
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
@@ -26,11 +26,6 @@ import (
 )
 
 func init() {
-}
-
-type PSFileInfo struct {
-	FileName string `json:"file_name"`
-	UserName string `json:"user_name"`
 }
 
 type DataS struct {
@@ -55,30 +50,6 @@ type S3Info struct {
 	AwsSetProfileName string
 	BucketName        string
 	S3Client          *s3.Client
-}
-
-// presign 업로드 api
-type S3PresignPutObjectAPI interface {
-	PresignPutObject(
-		ctx context.Context,
-		params *s3.PutObjectInput,
-		optFns ...func(*s3.PresignOptions)) (*v4.PresignedHTTPRequest, error)
-}
-
-func PutPresignedURL(c context.Context, api S3PresignPutObjectAPI, input *s3.PutObjectInput) (*v4.PresignedHTTPRequest, error) {
-	return api.PresignPutObject(c, input)
-}
-
-// presign 다운로드 api
-type S3PresignGetObjectAPI interface {
-	PresignGetObject(
-		ctx context.Context,
-		params *s3.GetObjectInput,
-		optFns ...func(*s3.PresignOptions)) (*v4.PresignedHTTPRequest, error)
-}
-
-func GetPresignedURL(c context.Context, api S3PresignGetObjectAPI, input *s3.GetObjectInput) (*v4.PresignedHTTPRequest, error) {
-	return api.PresignGetObject(c, input)
 }
 
 // Client 생성
@@ -113,27 +84,15 @@ func AWSUpLoad(s *S3Info, c *gin.Context) (bool, string, string) {
 }
 
 // presigned 업로드 url
-func PSUpLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string, string) {
-
-	var psInfo PSFileInfo
-
-	if err := c.BindJSON(&psInfo); err != nil {
-		// 회신
-		c.AbortWithStatus(400)
-		return false, "", "", "", ""
-	}
-
-	fileInfo := strings.Split(psInfo.FileName, ".")
-	fileName := fileInfo[1]
-
+func PSUpLoadFile(s *S3Info, m bmlcommon.PSFileInfo, key string) (bool, string, string, string) {
 	// client 생성
 	creds := credentials.NewStaticCredentialsProvider(s.AwsAccessKey, s.AwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
 		config.WithRegion(s.AwsS3Region),
 	)
 	if err != nil {
-		log.Printf("error: %v", err)
-		panic(err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		return false, "", "", ""
 	}
 
 	s.S3Client = s3.NewFromConfig(cfg)
@@ -141,50 +100,33 @@ func PSUpLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string, stri
 	// 업로드할 내용
 	input := &s3.PutObjectInput{
 		Bucket: aws.String(s.BucketName),
-		Key:    aws.String(psInfo.UserName + "/" + utility.GetCurTime("20060102150405") + "." + fileName),
+		Key:    aws.String(key),
 	}
 
 	// presign client 생성
 	psClient := s3.NewPresignClient(s.S3Client)
 
-	// 업로드된 새로운 키이름
-	splKey := strings.Split(*input.Key, "/")
-	pKey := splKey[len(splKey)-1]
-
 	// presign url 생성
-	resp, err := PutPresignedURL(context.TODO(), psClient, input)
+	resp, err := psClient.PresignPutObject(context.TODO(), input)
 	if err != nil {
-		fmt.Println("Got an error retrieving pre-signed object:")
-		fmt.Println(err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
+		return false, "", "", ""
 	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
 
-	url := resp.URL
-
-	fmt.Println("The URL: ")
-	fmt.Println(url)
-
-	return true, "", "", url, pKey
+	return true, "", "", resp.URL
 }
 
 // presinged 다운로드 url
-func PSDownLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string) {
-
-	var psInfo PSFileInfo
-
-	if err := c.BindJSON(&psInfo); err != nil {
-		// 회신
-		c.AbortWithStatus(400)
-		return false, "", "", ""
-	}
-
+func PSDownLoadFile(s *S3Info, m bmlcommon.PSFileInfo, key string) (bool, string, string, string) {
 	// client 생성
 	creds := credentials.NewStaticCredentialsProvider(s.AwsAccessKey, s.AwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
 		config.WithRegion(s.AwsS3Region),
 	)
 	if err != nil {
-		log.Printf("error: %v", err)
-		panic(err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PSDownLoadFile->LoadDefaultConfig", err)
+		return false, "", "", ""
 	}
 
 	s.S3Client = s3.NewFromConfig(cfg)
@@ -192,25 +134,21 @@ func PSDownLoadFile(s *S3Info, c *gin.Context) (bool, string, string, string) {
 	// 다운로드 할 내용
 	input := &s3.GetObjectInput{
 		Bucket: aws.String(s.BucketName),
-		Key:    aws.String(psInfo.UserName + "/" + psInfo.FileName),
+		Key:    aws.String(key),
 	}
 
 	// presign client 생성
 	psClient := s3.NewPresignClient(s.S3Client)
 
 	// presign url 생성
-	resp, err := GetPresignedURL(context.TODO(), psClient, input)
+	resp, err := psClient.PresignGetObject(context.TODO(), input)
 	if err != nil {
-		fmt.Println("Got an error retrieving pre-signed object:")
-		fmt.Println(err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PSDownLoadFile->PresignGetObject", err)
+		return false, "", "", ""
 	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "PSDownLoadFile->resp.URL", resp.URL)
 
-	url := resp.URL
-
-	fmt.Println("The URL: ")
-	fmt.Println(url)
-
-	return true, "", "", url
+	return true, "", "", resp.URL
 }
 
 // UploadFile s3에 파일 업로드
