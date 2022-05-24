@@ -157,6 +157,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.KeyFileGcloudServiceAuthKey = config.RealService.KeyFile.GcloudServiceAuthKey
 		useConfig.KeyFileFirebaseServiceAuthKey = config.RealService.KeyFile.FirebaseServiceAuthKey
 		useConfig.KeyFileEthKeyStore = config.RealService.KeyFile.EthKeyStore
+		useConfig.KeyFileKlayKeyStore = config.RealService.KeyFile.KlayKeystore
 		useConfig.SmsLibDirectory = config.RealService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
@@ -170,6 +171,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.RealService.Eth.EthUseYn
 		useConfig.EthServer = config.RealService.Eth.EthServer
+		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
+		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisServerIP = config.DevService.Redis.ServerIP
@@ -197,6 +200,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.KeyFileGcloudServiceAuthKey = config.DevService.KeyFile.GcloudServiceAuthKey
 		useConfig.KeyFileFirebaseServiceAuthKey = config.DevService.KeyFile.FirebaseServiceAuthKey
 		useConfig.KeyFileEthKeyStore = config.DevService.KeyFile.EthKeyStore
+		useConfig.KeyFileKlayKeyStore = config.DevService.KeyFile.KlayKeystore
 		useConfig.SmsLibDirectory = config.DevService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
@@ -210,6 +214,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.DevService.Eth.EthUseYn
 		useConfig.EthServer = config.DevService.Eth.EthServer
+		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
+		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
 
 	case bcncommon.SystemModeLocal:
 
@@ -239,6 +245,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.KeyFileGcloudServiceAuthKey = config.LocalService.KeyFile.GcloudServiceAuthKey
 		useConfig.KeyFileFirebaseServiceAuthKey = config.LocalService.KeyFile.FirebaseServiceAuthKey
 		useConfig.KeyFileEthKeyStore = config.LocalService.KeyFile.EthKeyStore
+		useConfig.KeyFileKlayKeyStore = config.LocalService.KeyFile.KlayKeystore
 		useConfig.SmsLibDirectory = config.LocalService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.LocalService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.LocalService.SmsInfo.SmsSvcSitePwd
@@ -252,6 +259,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.LocalService.Eth.EthUseYn
 		useConfig.EthServer = config.LocalService.Eth.EthServer
+		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
+		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
 	default:
 	}
 	return useConfig

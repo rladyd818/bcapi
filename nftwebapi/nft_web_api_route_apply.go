@@ -31,6 +31,31 @@ func NftEthAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 }
 
+// NftKlaytnAPIApplyRoutes : klaytn applies router to the gin Engine
+func NftKlaytnAPIApplyRoutes(r *gin.RouterGroup) {
+
+	// klaytn smart contract
+	rgNFTWeb := r.Group("v1")
+	{
+		rgNFTWeb.POST("/create_acc", CreateAccount) // 키스토어 및 키 생성
+		// rgNFTWeb.POST("/deploy", DeployContract)		// 컨트랙트 배포 - 현재 사용 불가
+
+		/* 컨트랙트의 callmsg류의 함수 호출 (트랜잭션 발생x) */
+		rgNFTWeb.POST("/get_price", GetPrice) // 컨트랙트 getPrice호출
+		rgNFTWeb.POST("/set_price", SetPrice) // 컨트랙트 setPrice호출
+
+		/* 컨트랙트의 트랜잭션이 발생하는 함수 호출 */
+		rgNFTWeb.POST("/mint", Mint)            // 토큰 mint
+		rgNFTWeb.POST("/balance_of", BalanceOf) // 사용자가 가진 모든 토큰 개수
+		rgNFTWeb.POST("/owner_of", OwnerOf)     // 토큰id에 해당하는 토큰의 소유권자 확인
+
+		/* klaytn 네트워크의 callmsg류의 함수 호출 (트랜잭션 발생x) */
+		rgNFTWeb.POST("/get_transaction", GetTxByHash) // eth_getTransactionByHash
+		rgNFTWeb.POST("/get_accounts", GetAccounts)    // eth_accounts
+		rgNFTWeb.POST("/get_balance", GetBalance)      // eth_getBalance
+	}
+}
+
 // NftWebAPIApplyRoutes : NFT Web API applies router to the gin Engine
 func NftWebAPIApplyRoutes(r *gin.RouterGroup) {
 
