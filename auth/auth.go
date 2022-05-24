@@ -3,7 +3,6 @@ package auth
 import (
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
-	"github.com/gorilla/sessions"
 	"github.com/joho/godotenv"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -29,18 +28,19 @@ func init() {
 
 // 통합 인증 라우터 등록
 func ApplyRoutes(re *gin.Engine) {
-	key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
-	maxAge := 86400 * 30        // 30 days
-	isProd := false             // Set to true when serving over https
+	/*
+		key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
+		maxAge := 86400 * 30        // 30 days
+		isProd := false             // Set to true when serving over https
 
-	store := sessions.NewCookieStore([]byte(key))
-	store.MaxAge(maxAge)
-	store.Options.Path = "/"
-	store.Options.HttpOnly = true // HttpOnly should always be enabled
-	store.Options.Secure = isProd
+		store := sessions.NewCookieStore([]byte(key))
+		store.MaxAge(maxAge)
+		store.Options.Path = "/"
+		store.Options.HttpOnly = true // HttpOnly should always be enabled
+		store.Options.Secure = isProd
 
-	gothic.Store = store
-
+		gothic.Store = store
+	*/
 	er := godotenv.Load(".env")
 
 	if er != nil {
@@ -141,8 +141,7 @@ func completeUserAuth(c *gin.Context) {
 	q.Add("provider", c.Param("provider"))
 	c.Request.URL.RawQuery = q.Encode()
 	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
-		//t, _ := template.New("foo").Parse(userTemplate)
-		t, _ := template.ParseFiles("templates/success.html")
+		t, _ := template.New("foo").Parse(userTemplate)
 		err := t.Execute(res, gothUser)
 		if err != nil {
 			// TODO exception
@@ -154,7 +153,7 @@ func completeUserAuth(c *gin.Context) {
 }
 
 func reqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
-	t, _ := template.ParseFiles("templates/index.html")
+	t, _ := template.New("foo").Parse(indexTemplate)
 	err := t.Execute(res, providerIndex)
 	if err != nil {
 		// TODO exception
@@ -166,6 +165,31 @@ type ProviderIndex struct {
 	Providers    []string
 	ProvidersMap map[string]string
 }
+
+var indexTemplate = `
+<!doctype html>
+<html>
+<head>
+<title>Google SignIn</title>
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"> <!-- load bulma css -->
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"> <!-- load fontawesome -->
+<style>
+body        { padding-top:70px; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="jumbotron text-center text-success">
+<h1><span class="fa fa-lock"></span> Social Authentication</h1>
+<p>Login or Register with:</p>
+<a href="/auth/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
+<a href="/auth/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
+<a href="/auth/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
+</div>
+</div>
+</body>
+</html>
+`
 
 var userTemplate = `
 <p><a href="http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081/auth/logout/{{.Provider}}">logout</a></p>
