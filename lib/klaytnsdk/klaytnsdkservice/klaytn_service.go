@@ -1,6 +1,7 @@
 package klaytnsdkservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -16,7 +17,9 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/gochain/v3/common/hexutil"
 	"github.com/gochain/gochain/v3/crypto"
+	"github.com/gochain/gochain/v3/rpc"
 	"github.com/gochain/web3"
 )
 
@@ -41,24 +44,32 @@ func CreateAccount(password string, nickname string) (string, bool) {
 	ks := keystore.NewKeyStore(keystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
 	account, err := ks.NewAccount(password)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err)
 		return "cannot make new account", false
 	}
 	address := account.Address.Hex()
 
 	keyFilePath := account.URL.Path
+	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
+
 	keyData, err := ioutil.ReadFile(keyFilePath)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->ReadFile", err)
 		return "cannot read " + keyFilePath + ".", false
 	}
 
 	newKeyFileName := path.Dir(keyFilePath) + "/" + address + ".json"
+	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->newKeyFileName", newKeyFileName)
+
 	writeErr := ioutil.WriteFile(newKeyFileName, keyData, os.FileMode(0644))
 	if writeErr != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->WriteFile", writeErr)
 		return "cannot write " + newKeyFileName + ".", false
 	}
 
 	removeErr := os.Remove(keyFilePath)
 	if removeErr != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->Remove", removeErr)
 		return "cannot remove " + keyFilePath + ".", false
 	}
 
@@ -89,7 +100,11 @@ func DeployContract(m klaytn_model.DeployContractForm, client web3.Client) (*web
 }
 
 func GetPrice(m klaytn_model.CallFuncForm, client web3.Client) (int64, string) {
-	input := klaytnsdkutility.GetInputData(PriceABI, "getPrice")
+	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "getPrice")
+	if errMsg != "" {
+		var emptyRet int64
+		return emptyRet, errMsg
+	}
 	callMsgData := klaytn_model.CallMsgData{
 		Client:   client,
 		FromAddr: common.HexToAddress(m.Account),
@@ -110,7 +125,10 @@ func SetPrice(m klaytn_model.CallFuncForm, client web3.Client) (*web3.Transactio
 		return nil, errMsg
 	}
 
-	input := klaytnsdkutility.GetInputData(PriceABI, "setPrice", big.NewInt(m.Price))
+	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "setPrice", big.NewInt(m.Price))
+	if errMsg != "" {
+		return nil, errMsg
+	}
 
 	txData := klaytn_model.TxData{
 		CommonTxData: commonTxData,
@@ -131,7 +149,10 @@ func Mint(m klaytn_model.MintForm, client web3.Client) (*web3.Transaction, strin
 	}
 
 	fromAddress := common.HexToAddress(m.Account)
-	input := klaytnsdkutility.GetInputData(PriceABI, "mint", fromAddress, big.NewInt(m.TokenID))
+	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "mint", fromAddress, big.NewInt(m.TokenID))
+	if errMsg != "" {
+		return nil, errMsg
+	}
 
 	txData := klaytn_model.TxData{
 		CommonTxData: commonTxData,
@@ -147,7 +168,11 @@ func Mint(m klaytn_model.MintForm, client web3.Client) (*web3.Transaction, strin
 
 func BalanceOf(m klaytn_model.BalanceOfForm, client web3.Client) (int64, string) {
 	fromAddr := common.HexToAddress(m.Account)
-	input := klaytnsdkutility.GetInputData(PriceABI, "balanceOf", fromAddr)
+	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "balanceOf", fromAddr)
+	if errMsg != "" {
+		var emptyRet int64
+		return emptyRet, errMsg
+	}
 	callMsgData := klaytn_model.CallMsgData{
 		Client:   client,
 		FromAddr: fromAddr,
@@ -163,7 +188,11 @@ func BalanceOf(m klaytn_model.BalanceOfForm, client web3.Client) (int64, string)
 }
 
 func OwnerOf(m klaytn_model.OwnerOfForm, client web3.Client) (string, string) {
-	input := klaytnsdkutility.GetInputData(PriceABI, "ownerOf", big.NewInt(m.TokenID))
+	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "ownerOf", big.NewInt(m.TokenID))
+	if errMsg != "" {
+		var emptyRet string
+		return emptyRet, errMsg
+	}
 	callMsgData := klaytn_model.CallMsgData{
 		Client:   client,
 		FromAddr: common.HexToAddress(m.Account),
@@ -176,4 +205,50 @@ func OwnerOf(m klaytn_model.OwnerOfForm, client web3.Client) (string, string) {
 	ret := common.Bytes2Hex(out)
 
 	return ret, errMsg
+}
+
+func GetBlockByNumber(client web3.Client, bNumber int64, includeTxs bool) (*web3.Block, error) {
+	blockNumber := big.NewInt(bNumber)
+	block, err := client.GetBlockByNumber(context.Background(), blockNumber, includeTxs)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err)
+		return &web3.Block{}, err
+	}
+
+	return block, nil
+}
+
+func GetTransactionReceipt(client web3.Client, hashHex string) (*web3.Receipt, error) {
+	comHash := common.HexToHash(hashHex)
+	receipt, err := client.GetTransactionReceipt(context.Background(), comHash)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceipt->GetTransactionReceipt", err)
+		return &web3.Receipt{}, err
+	}
+
+	return receipt, nil
+}
+
+func BlockNumber() (uint64, error) {
+	var emptyRet uint64
+	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err)
+		return emptyRet, err
+	}
+
+	var blockNumber string
+	callError := rClient.CallContext(context.Background(), &blockNumber, "eth_blockNumber")
+	if callError != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->CallContext", callError)
+		return emptyRet, err
+	}
+
+	ret, err := hexutil.DecodeUint64(blockNumber)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->DecodeUint64", err)
+		return emptyRet, err
+	}
+
+	return ret, nil
 }

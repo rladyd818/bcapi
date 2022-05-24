@@ -9,6 +9,7 @@ import (
 	"errors"
 	"io/ioutil"
 
+	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	utility "bcapi/lib/utility"
@@ -87,6 +88,8 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 // key파일 이름에 해당하는 경로를 반환함
 func GetKeystorePath(filename string, foldername string) (string, error) {
 	if filename == "" || foldername == "" {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath->filename", filename)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath->foldername", foldername)
 		return "", errors.New("account & nickname cannot be empty-string")
 	}
 	keyFilePath := useConfig.KeyFileKlayKeyStore + foldername + "/" + filename + ".json"
@@ -103,11 +106,13 @@ func GetKey(account string, nickname string) (*keystore.Key, error) {
 
 	keyData, err := ioutil.ReadFile(keyFilePath)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey->ReadFile", err)
 		return &keystore.Key{}, err
 	}
 
 	key, err := keystore.DecryptKey(keyData, PASSWORD)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey->DecryptKey", err)
 		return &keystore.Key{}, err
 	}
 
@@ -120,6 +125,7 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
 	privateKey, err := crypto.HexToECDSA(privateKeyHex)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetPrivateKey->HexToECDSA", err)
 		return &ecdsa.PrivateKey{}, err
 	}
 
@@ -127,35 +133,35 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 }
 
 // 트랜잭션에 담을 inputData를 만들어서 반환함
-func GetInputData(abiStr string, method string, parameters ...interface{}) []byte {
+func GetInputData(abiStr string, method string, parameters ...interface{}) ([]byte, string) {
 	parsed, err := abi.JSON(strings.NewReader(abiStr))
 	if err != nil {
-		panic(err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData->JSON", err)
+		return []byte{}, "cannot parse abi"
 	}
 
 	input, err := parsed.Pack(method, parameters...)
 	if err != nil {
-		panic(err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData->Pack", err)
+		return []byte{}, "cannot Pack parsed abi"
 	}
 
-	return input
+	return input, ""
 }
 
 // 트랜잭션을 생성함
-func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input []byte, value *big.Int) *types.Transaction {
+func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input []byte, value *big.Int) (*types.Transaction, string) {
 	publicKey := privateKey.Public()
 	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
 	if !ok {
-		panic("error")
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx->publicKey.(*ecdsa.PublicKey)", ok)
+		return nil, "*ecdsa.PublicKey assertion error"
 	}
 
 	gasPrice, err := client.GetGasPrice(context.Background())
 	if err != nil {
-		panic("error")
-		// c.JSON(http.StatusOK, gin.H{
-		// 	"result": "failed",
-		// 	"error":  "cannot get gas price error",
-		// })
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx->GetGasPrice", err)
+		return nil, "cannot get gas price"
 	}
 
 	fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
@@ -163,16 +169,13 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input
 
 	nonce, err := client.GetPendingTransactionCount(context.Background(), fromAddress)
 	if err != nil {
-		panic("error")
-		// c.JSON(http.StatusOK, gin.H{
-		// 	"result": "failed",
-		// 	"error":  "cannot get nonce error",
-		// })
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx->GetPendingTransactionCount", err)
+		return nil, "cannot get pending transaction count"
 	}
 
 	tx := types.NewTransaction(nonce, toAddress, value, GAS_LIMIT, gasPrice, input)
 
-	return tx
+	return tx, ""
 }
 
 func ToDecimal(ivalue interface{}, decimals int) decimal.Decimal {
@@ -226,6 +229,7 @@ func GetCommonTxData(account string, nickname string, client web3.Client) (klayt
 
 	chainID, err := client.GetChainID(context.Background())
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData->GetChainID", err)
 		return klaytn_model.CommonTxData{}, "cannot get chainID"
 	}
 
@@ -233,19 +237,26 @@ func GetCommonTxData(account string, nickname string, client web3.Client) (klayt
 }
 
 func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
-	tx := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
+	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
+	if creaTxErr != "" {
+		return nil, creaTxErr
+	}
+
 	signedTx, err := types.SignTx(tx, types.NewEIP155Signer(txData.ChainID), txData.PrivateKey)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx->SignTx", err)
 		return nil, "cannot sign transaction"
 	}
 
 	raw, err := rlp.EncodeToBytes(signedTx)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx->EncodeToBytes", err)
 		return nil, "cannot encode signedTx to bytes"
 	}
 
 	err = txData.Client.SendRawTransaction(context.Background(), raw)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx->SendRawTransactino", err)
 		return nil, "cannot send raw transaction"
 	}
 
@@ -258,6 +269,7 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	var emptyRet []byte
 	gasPrice, errGas := callMsgData.Client.GetGasPrice(context.Background())
 	if errGas != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg->GetGasPrice", errGas)
 		return emptyRet, "gas price error"
 	}
 
@@ -265,6 +277,7 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 
 	out, err := callMsgData.Client.Call(context.Background(), msg)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg->Call", err)
 		return emptyRet, "eth_call error"
 	}
 
