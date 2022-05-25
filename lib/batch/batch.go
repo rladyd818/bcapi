@@ -17,10 +17,9 @@ const (
 
 var stateNames = [stateMax]string{"inited", "running", "stopping", "stopped"}
 
-
-type WorkFunc func(w *Work, ctx context.Context, arg interface{}) error // error
-type ListFunc func(w *Work, availNum int) ([]interface{}, error) // arg list, error
-type TimerFunc func(w *Work, ctx context.Context) (time.Duration, error) // delay 4 next time (0 to stop), error
+type WorkFunc func(w *Work, ctx context.Context, arg interface{}) error  // error
+type ListFunc func(w *Work, availNum int) ([]interface{}, error)         // arg list, error
+type TimerFunc func(w *Work, ctx context.Context) (time.Duration, error) // delay 2 next call (0 to stop), error
 
 type Batch struct {
 	ctx    context.Context
@@ -31,18 +30,18 @@ type Batch struct {
 	works []*Work
 
 	state int
-	stop chan bool
+	stop  chan bool
 }
 
-func NewBatch(ctx context.Context) *Batch {
+func NewBatch(parent context.Context) *Batch {
 	b := Batch{
 		state: stateInited,
 	}
 
-	if ctx == nil {
+	if parent == nil {
 		b.ctx, b.cancel = context.WithCancel(context.Background())
 	} else {
-		b.ctx, b.cancel = context.WithCancel(ctx)
+		b.ctx, b.cancel = context.WithCancel(parent)
 	}
 
 	b.keys = make(map[string]interface{})
@@ -57,13 +56,11 @@ func (b *Batch) NewPeriodicWork(period time.Duration, wf WorkFunc, lf ListFunc, 
 	b.mu.RLock()
 	if b.state == stateStopping {
 		b.mu.RUnlock()
-		return nil, errors.New("Can't add new work while it's \"stopping\" state")
+		return nil, errors.New("can't add new work while it's \"stopping\" state")
 	}
 	b.mu.RUnlock()
 
-	ctx, cancel := context.WithCancel(b.ctx)
-
-	work, err := newPeriodicWork(b, ctx, cancel, period, wf, lf, maxWorks)
+	work, err := newPeriodicWork(b, period, wf, lf, maxWorks)
 	if err == nil {
 		b.mu.Lock()
 
@@ -83,13 +80,11 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc) (*Work, error) {
 	b.mu.RLock()
 	if b.state == stateStopping {
 		b.mu.RUnlock()
-		return nil, errors.New("Can't add new work while it's \"stopping\" state")
+		return nil, errors.New("can't add new work while it's \"stopping\" state")
 	}
 	b.mu.RUnlock()
 
-	ctx, cancel := context.WithCancel(b.ctx)
-
-	work, err := newTimerWork(b, ctx, cancel, delay, tf)
+	work, err := newTimerWork(b, delay, tf)
 	if err == nil {
 		b.mu.Lock()
 

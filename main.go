@@ -288,6 +288,12 @@ func main() {
 		log.Println("MAFI Batch System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
+		// set logger
+		batch.SetLogFunc(utility.PrintLog)
+
+		// new batch
+		b := batch.NewBatch(nil)
+
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethclientList []*ethclient.Client
@@ -302,6 +308,9 @@ func main() {
 			}
 
 			ginEngine.Use(ethSdk(ethclientList))
+
+			b.Use("eth_url", useConfig.EthServer[1])
+			b.Use("eth", ethclientList[1])
 		}
 
 		// klaytn sdk list 생성
@@ -319,12 +328,6 @@ func main() {
 
 			ginEngine.Use(klaytnClient(klaytnclientList))
 		}
-
-		// set logger
-		batch.SetLogFunc(utility.PrintLog)
-
-		// new batch
-		b := batch.NewBatch(nil)
 
 		mafiabatch.SetWorks(b)
 		b.Run()
