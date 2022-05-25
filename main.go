@@ -1,11 +1,6 @@
 package main
 
 import (
-	"bcapi/database"
-	"bcapi/iotapi"
-	"bcapi/lib/batch"
-	"bcapi/mafiabatch"
-	"bcapi/nftwebapi"
 	"bytes"
 	"fmt"
 	"io"
@@ -17,22 +12,24 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ethereum/go-ethereum/ethclient"
-
-	"bcapi/web"
-
-	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
-
-	"github.com/gochain/web3"
-
-	utility "bcapi/lib/utility"
-
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
 	"gopkg.in/yaml.v2"
+
+	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/gochain/web3"
+
+	"bcapi/database"
+	"bcapi/lib/batch"
+	"bcapi/mafiaapi"
+	"bcapi/mafiabatch"
+	"bcapi/web"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	utility "bcapi/lib/utility"
 )
 
 // SystemRunMode : 시스템 실행 모드 : WEB(관리자웹), WAPI(앱용), AAPI(앱용), MAPI(관리자시스템용), BATCH
@@ -95,11 +92,6 @@ func main() {
 
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
-
-	if strings.Compare(SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 {
-		batch_main(config, useConfig)
-		return
-	}
 
 	// 시스템 모드 별 설정
 	switch SystemMode {
@@ -230,31 +222,10 @@ func main() {
 			}
 		}()
 
-	case bcncommon.SystemRunModeIOTAPI:
+	case bcncommon.SystemRunModeMafiaWebAPI:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("bcapi Admin IOT API System [" + SystemMode + "]")
-		log.Println("----------------------------------------------------------------------")
-
-		ginEngine.Use(corsHeader())
-		ginEngine.Use(gin.Recovery())
-		iotapi.ApplyRoutes(ginEngine)
-		ginEngine.Run(":" + port)
-
-		srvAPI := &http.Server{
-			Addr:    ":" + port,
-			Handler: ginEngine,
-		}
-
-		go func() {
-			if err := srvAPI.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-				log.Fatalf("listen: %s\n", err)
-			}
-		}()
-	case bcncommon.SystemRunModeNFTWebAPI:
-
-		log.Println("----------------------------------------------------------------------")
-		log.Println("bcapi NFT WEB API System [" + SystemMode + "]")
+		log.Println("MAFI API System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// db 생성
@@ -298,7 +269,7 @@ func main() {
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
-		nftwebapi.ApplyRoutes(ginEngine)
+		mafiaapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
 
 		srvAPI := &http.Server{
@@ -311,90 +282,11 @@ func main() {
 				log.Fatalf("listen: %s\n", err)
 			}
 		}()
-	default:
-	}
-}
-
-func batch_main(config bmlcommon.APIConfig, useConfig bmlcommon.SysUseConfig) {
-	var logPath string = ""  // 로그 경로
-	var dbTarget string = "" // db 접속 경로
-
-	// 시스템 모드 별 설정
-	switch SystemMode {
-	case bcncommon.SystemModeReal:
-		dbTarget = config.RealService.DataBase.Target
-	case bcncommon.SystemModeDev:
-		dbTarget = config.DevService.DataBase.Target
-	case bcncommon.SystemModeLocal:
-		dbTarget = config.DevService.DataBase.Target
-	default:
-	}
-
-	// set logger
-	batch.SetLogFunc(utility.PrintLog)
-
-	// new batch
-	b := batch.NewBatch(nil)
-
-	// 개발 모드일 경우 로그 환경 설정
-	if strings.Compare(SystemLogFlag, "Y") == 0 && strings.Compare(SystemLogPrintMode, "F") == 0 {
-
-		var logFileName string = ""
-		var logFilePath string = ""
-		logFileName = utility.MakeFileLogName("SYS_LOG")
-
-		if strings.Compare(SystemMode, bcncommon.SystemModeReal) == 0 {
-			logPath = config.RealService.SystemLog.LocalDirectory
-		}
-		if strings.Compare(SystemMode, bcncommon.SystemModeDev) == 0 {
-			logPath = config.DevService.SystemLog.LocalDirectory
-		}
-		if strings.Compare(SystemMode, bcncommon.SystemModeLocal) == 0 {
-			logPath = config.LocalService.SystemLog.LocalDirectory
-		}
-
-		if _, err := os.Stat(logFileName); err != nil {
-			logFilePath = utility.MakeFileLogPathName("SYS_LOG", logPath, logFileName)
-			lfile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_APPEND|os.O_RDWR|os.O_SYNC, 0644)
-			if err != nil {
-				lfile, _ = os.Create(logFilePath)
-			}
-			//defer lfile.Close()
-			mw := io.MultiWriter(lfile, os.Stdout)
-			logrus.SetOutput(mw)
-			logrus.SetFormatter(&logrus.JSONFormatter{})
-			// logrus.SetLevel(logrus.TraceLevel)
-			//gin.DefaultWriter = mw
-		}
-	}
-
-	t := time.Now()
-	zone, offset := t.Zone()
-	log.Println("----------------------------------------------------------------------")
-	log.Println("zone:", zone)
-	log.Println("offset:", offset)
-	log.Println("----------------------------------------------------------------------")
-
-	// if err := redisExample(); err != nil {
-	// 	log.Fatal(err)
-	// }
-
-	// WEB/API 환경 설정
-	switch SystemRunMode {
 	case bcncommon.SystemRunModeMafiaBatch:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("NFT Batch System [" + SystemMode + "]")
+		log.Println("MAFI Batch System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
-
-		// db 생성
-		/* db */
-		//db, err := database.Initialize(dbTarget)
-		//if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
-		//}
-		utility.PrintLog(bcncommon.SystemLogError, "batch_main", dbTarget)
-		b.Use("db", nil)
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
@@ -409,7 +301,7 @@ func batch_main(config bmlcommon.APIConfig, useConfig bmlcommon.SysUseConfig) {
 				ethclientList = append(ethclientList, ethSdkclient)
 			}
 
-			b.Use("eth", ethclientList)
+			ginEngine.Use(ethSdk(ethclientList))
 		}
 
 		// klaytn sdk list 생성
@@ -425,13 +317,17 @@ func batch_main(config bmlcommon.APIConfig, useConfig bmlcommon.SysUseConfig) {
 				klaytnclientList = append(klaytnclientList, klaytnclient)
 			}
 
-			b.Use("klaytn", klaytnclientList)
+			ginEngine.Use(klaytnClient(klaytnclientList))
 		}
+
+		// set logger
+		batch.SetLogFunc(utility.PrintLog)
+
+		// new batch
+		b := batch.NewBatch(nil)
 
 		mafiabatch.SetWorks(b)
 		b.Run()
-
-		fmt.Println("Mafia Batch: exiting")
 
 	default:
 	}
