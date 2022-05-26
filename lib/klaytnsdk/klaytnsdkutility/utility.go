@@ -9,6 +9,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io/ioutil"
+	"path"
+	"path/filepath"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -16,6 +18,7 @@ import (
 	utility "bcapi/lib/utility"
 	"math/big"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 
@@ -102,9 +105,16 @@ func GetKeystorePath(filename string, foldername string) (string, error) {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath->foldername", foldername)
 		return "", errors.New("account & nickname cannot be empty-string")
 	}
-	keyFilePath := useConfig.KeyFileKlayKeyStore + foldername + "/" + filename + ".json"
 
-	return keyFilePath, nil
+	u, err := url.Parse("https://mafia-nft.s3.ap-northeast-2.amazonaws.com")
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath->Parse", err)
+		return "", err
+	}
+
+	u.Path = path.Join(u.Path, filepath.Base(useConfig.KeyFileKlayKeyStore), foldername, filename+".json")
+
+	return u.String(), nil
 }
 
 // 계정에 해당하는 키를 반환함
@@ -114,9 +124,17 @@ func GetKey(account string, nickname string) (*keystore.Key, error) {
 		return &keystore.Key{}, err
 	}
 
-	keyData, err := ioutil.ReadFile(keyFilePath)
+	resp, err := http.Get(keyFilePath)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey->ReadFile", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey->Get", err)
+		return &keystore.Key{}, err
+	}
+	defer resp.Body.Close()
+
+	// 결과 출력
+	keyData, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey->ReadAll", err)
 		return &keystore.Key{}, err
 	}
 
