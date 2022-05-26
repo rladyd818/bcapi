@@ -1,7 +1,7 @@
 package main
 
 import (
-	"bcapi/auth"
+	"bcapi/com/authservice"
 	"bcapi/database"
 	"bcapi/iotapi"
 	"bcapi/lib/batch"
@@ -299,7 +299,7 @@ func main() {
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
-		auth.ApplyRoutes(ginEngine)
+		authservice.ApplyRoutes(ginEngine)
 		nftwebapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
 

@@ -1,4 +1,4 @@
-package auth
+package authservice
 
 import (
 	"bcapi/lib/utility"
@@ -42,7 +42,7 @@ func ApplyRoutes(re *gin.Engine) {
 		log.Fatalf("Error loading .env file")
 	}
 
-	log.Println("------------------------ auth ----------------------")
+	log.Println("------------------------ authservice ----------------------")
 	log.Println("systemMode : ", utility.GetConfig().SystemMode)
 	log.Println("URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
 	serviceURL := os.Getenv(utility.GetConfig().SystemMode + "_URL")
