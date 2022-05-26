@@ -3,7 +3,7 @@ package common
 // 공통
 const (
 	SystemRunModeWeb         = "WEB"
-	SystemRunModeMafiaWebAPI = "MFFIAAPPAPI"
+	SystemRunModeMafiaWebAPI = "MAFIAAPPAPI"
 	SystemRunModeMafiaBatch  = "MAFIABATCH"
 	SystemModeReal           = "REL"
 	SystemModeDev            = "DEV"
