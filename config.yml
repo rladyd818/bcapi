@@ -1,5 +1,5 @@
-# system_run_mode : WEB, IOTAPI, NFTWEBAPI, MAFIABATCH
-system_run_mode: "NFTWEBAPI"
+# system_run_mode : WEB, IOTAPI, NFTWEBAPI, MAFIABATCH, MAFIAAPPAPI
+system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
@@ -47,6 +47,7 @@ real_service:
     aws_secret_key: "hz5BcvVyLRizeeGfEVUIs6wG35anJ6Rei0l/wTMr"
     bucket_name: 
       - "testgajae"
+      - "mafia-nft"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -126,6 +127,7 @@ dev_service:
     aws_secret_key: "hz5BcvVyLRizeeGfEVUIs6wG35anJ6Rei0l/wTMr"
     bucket_name: 
       - "testgajae"
+      - "mafia-nft"     
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -205,6 +207,7 @@ local_service:
     aws_secret_key: "hz5BcvVyLRizeeGfEVUIs6wG35anJ6Rei0l/wTMr"
     bucket_name: 
       - "testgajae"
+      - "mafia-nft"
   firebase_info:
     project_id: "797368244723"
   key_file:
