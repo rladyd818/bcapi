@@ -1,6 +1,7 @@
 package authservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -42,9 +43,7 @@ func ApplyRoutes(re *gin.Engine) {
 		log.Fatalf("Error loading .env file")
 	}
 
-	log.Println("------------------------ auth ----------------------")
-	log.Println("systemMode : ", utility.GetConfig().SystemMode)
-	log.Println("URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
+	utility.PrintLog(bcncommon.SystemLogTrace, "AUTH environment", "systemMode : ", utility.GetConfig().SystemMode, "URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
 	serviceURL := os.Getenv(utility.GetConfig().SystemMode + "_URL")
 
 	goth.UseProviders(
@@ -88,24 +87,21 @@ func ApplyRoutes(re *gin.Engine) {
 func callbackAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
-	log.Println("callbackAuth provider : ", c.Param("provider"))
 	user, err := gothic.CompleteUserAuth(res, req)
 	if err != nil {
 		log.Println(res, err)
 		return
 	}
-	log.Println("provider : ", user.Provider)
-	log.Println("userid : ", user.UserID)
-	log.Println("email : ", user.Email)
-	log.Println("location : ", user.Location)
-	log.Println("firstname : ", user.FirstName)
-	log.Println("lastname : ", user.LastName)
-	log.Println("name : ", user.Name)
-	log.Println("nickname : ", user.NickName)
-	log.Println("accessToken : ", user.AccessToken)
-	log.Println("expiresAt : ", user.ExpiresAt)
-	log.Println("idToken : ", user.IDToken)
-	log.Println("refreshToken : ", user.RefreshToken)
+	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH callback", "provider : ", user.Provider,
+		"\nlocation : ", user.Location,
+		"\nfirstname : ", user.FirstName,
+		"\nlastname : ", user.LastName,
+		"\nname : ", user.Name,
+		"\nnickname : ", user.NickName,
+		"\naccessToken : ", user.AccessToken,
+		"\nexpiresAt : ", user.ExpiresAt,
+		"\nidToken : ", user.IDToken,
+		"\nrefreshToken : ", user.RefreshToken)
 	t, _ := template.New("foo").Parse(userTemplate)
 	err = t.Execute(res, user)
 	if err != nil {
@@ -117,7 +113,7 @@ func callbackAuth(c *gin.Context) {
 func logout(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
-	log.Println("logout provider : ", c.Param("provider"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH logout", "logout provider : ", c.Param("provider"))
 	err := gothic.Logout(res, req)
 	if err != nil {
 		// TODO exception
@@ -133,7 +129,7 @@ func completeUserAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
 	q := c.Request.URL.Query()
-	log.Println("completeUserAuth provider : ", c.Param("provider"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
 	q.Add("provider", c.Param("provider"))
 	c.Request.URL.RawQuery = q.Encode()
 	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
