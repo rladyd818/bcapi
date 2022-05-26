@@ -1,4 +1,4 @@
-package nftwebapi
+package mafiaapi
 
 import (
 	"github.com/gin-gonic/gin"
@@ -12,11 +12,8 @@ func init() {
 // ApplyRoutes applies router to gin Router
 func ApplyRoutes(r *gin.Engine) {
 
-	arNFTWebAPI := r.Group("/nftwebapi")
+	arNFTWebAPI := r.Group("/mafiaa")
 	{
-		NftEthAPIApplyRoutes(arNFTWebAPI)
-		NftKlaytnAPIApplyRoutes(arNFTWebAPI)
-		NftWebAPIApplyRoutes(arNFTWebAPI)
-
+		MafiaAppAPIApplyRoutes(arNFTWebAPI)
 	}
 }

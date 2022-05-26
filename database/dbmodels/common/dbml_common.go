@@ -58,19 +58,3 @@ func (ComCdInfo) TableName() string {
 type Dummy struct {
 	SrvrTime time.Time `json:"srvr_time" gorm:"column:srvr_time"` // 서버시간
 }
-
-// TableName : faq_info
-func (Dummy) TableName() string {
-	return "dummy"
-}
-
-// TableName : Tests
-type Test struct {
-	ID       int `gorm:"primaryKey"`
-	TestData string
-}
-
-// TestReq : DB LOG Test용
-type TestReq struct {
-	ID int `json:"id"`
-}

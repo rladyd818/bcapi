@@ -9,7 +9,6 @@ import (
 	"time"
 )
 
-
 type routineCtx struct {
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -18,11 +17,16 @@ type routineCtx struct {
 }
 
 type Work struct {
-	batch	*Batch
-	tag		string // not protected by mutex
+	batch *Batch
 
-	ctx		context.Context
-	cancel	context.CancelFunc
+	//-> not protected by mutex... DO NOT USE in WorkFunc!
+	tag string
+	arg interface{}
+	//<- not protected by mutex... DO NOT USE in WorkFunc!
+
+	ctx    context.Context
+	cancel context.CancelFunc
+	stop   chan bool
 
 	wf WorkFunc
 	lf ListFunc
@@ -34,21 +38,21 @@ type Work struct {
 	state    int
 
 	routineList *list.List
-	stop chan bool
 }
 
-
-func newPeriodicWork(batch *Batch, ctx context.Context, cancel context.CancelFunc, period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int) (*Work, error) {
-	if batch == nil || ctx == nil || cancel == nil || period <= 0 || maxWorks < 0 {
-		return nil, errors.New("Wrong params")
+func newPeriodicWork(b *Batch, period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int) (*Work, error) {
+	if b == nil || period <= 0 || maxWorks < 0 {
+		return nil, errors.New("wrong params")
 	}
 
 	if wf == nil {
 		return nil, errors.New("WorkFunc SHOULD NOT be nil")
 	}
 
+	ctx, cancel := context.WithCancel(b.ctx)
+
 	w := Work{
-		batch:    batch,
+		batch:    b,
 		ctx:      ctx,
 		cancel:   cancel,
 		wf:       wf,
@@ -66,17 +70,19 @@ func newPeriodicWork(batch *Batch, ctx context.Context, cancel context.CancelFun
 	return &w, nil
 }
 
-func newTimerWork(batch *Batch, ctx context.Context, cancel context.CancelFunc, delay time.Duration, tf TimerFunc) (*Work, error) {
-	if batch == nil || ctx == nil || cancel == nil || delay <= 0 {
-		return nil, errors.New("Wrong params")
+func newTimerWork(b *Batch, delay time.Duration, tf TimerFunc) (*Work, error) {
+	if b == nil || delay <= 0 {
+		return nil, errors.New("wrong params")
 	}
 
 	if tf == nil {
 		return nil, errors.New("TimerFunc SHOULD NOT be nil")
 	}
 
+	ctx, cancel := context.WithCancel(b.ctx)
+
 	w := Work{
-		batch:    batch,
+		batch:    b,
 		ctx:      ctx,
 		cancel:   cancel,
 		wf:       nil,
@@ -94,6 +100,10 @@ func newTimerWork(batch *Batch, ctx context.Context, cancel context.CancelFunc, 
 	return &w, nil
 }
 
+func (w *Work) GetCtx() context.Context {
+	return w.ctx
+}
+
 func (w *Work) GetBatch() *Batch {
 	return w.batch
 }
@@ -104,6 +114,14 @@ func (w *Work) SetTag(tag string) {
 
 func (w *Work) GetTag() string {
 	return w.tag
+}
+
+func (w *Work) SetArg(arg interface{}) {
+	w.arg = arg
+}
+
+func (w *Work) GetArg() interface{} {
+	return w.arg
 }
 
 func (w *Work) Use(key string, value interface{}) {
@@ -134,17 +152,15 @@ func (w *Work) GetState() int {
 
 func (w *Work) Run() {
 	w.mu.Lock()
-
 	if w.state != stateInited && w.state != stateStopped {
 		w.mu.Unlock()
 		return
 	}
 
 	w.state = stateRunning
+	w.mu.Unlock()
 
 	logtf("Work (%p, %s) started!]", w, w.tag)
-
-	w.mu.Unlock()
 
 	if w.wf != nil {
 		go w.loop()
@@ -213,7 +229,7 @@ loop:
 
 			logtf("Work(%p) received ctx.done (cancel)", w)
 
-			// no need to call cancel function of routines... children contexts will be canceled right away
+			// no need to call cancel function of routines... child contexts will be canceled right away
 
 			w.setState(stateStopping)
 
@@ -223,6 +239,8 @@ loop:
 
 		case wait := <-w.stop:
 			ticker.Stop()
+
+			logtf("Work(%p) received \"stop\" command", w)
 
 			w.setState(stateStopping)
 
@@ -252,8 +270,7 @@ loop:
 			}
 
 			if newDelay > 0 {
-				w.period = newDelay
-				timer = time.NewTimer(w.period)
+				timer = time.NewTimer(newDelay)
 			} else {
 				logtf("Work(%p) wait-loop exiting - no more work from client", w)
 				break loop
@@ -268,49 +285,55 @@ loop:
 		case <-w.stop:
 			timer.Stop()
 
+			logtf("Work(%p) received stop command while waiting)", w)
 			break loop
 		}
 	}
 
-	w.setState(stateStopped) // since wait function runs synchronously, no need to run "checkStopped" function before change state.
+	// since wait function runs synchronously, no need to run "checkStopped" function here
+	w.setState(stateStopped)
 
 	logtf("Work(%p) WAIT-LOOP EXITED", w)
 }
 
 func (w *Work) workLauncher(arg interface{}) {
 	newRtn := routineCtx{
-		arg: arg,
+		arg:  arg,
 		time: time.Now(),
 	}
-	newRtn.ctx, newRtn.cancel = context.WithCancel(w.batch.ctx)
+	newRtn.ctx, newRtn.cancel = context.WithCancel(w.ctx)
+	defer newRtn.cancel()
 
 	w.mu.Lock()
 	elem := w.routineList.PushBack(newRtn)
 	w.mu.Unlock()
 
-	w.wf(w, newRtn.ctx, arg)
-	//_, err := w.wf(w, newRtn.ctx, arg)
-	//if err != nil {
-	//	errCount++
-	//}
+	err := w.wf(w, newRtn.ctx, arg)
+	if err != nil {
+		logef("WorkFunc FAILED! (%s)", err)
+	}
 
 	w.mu.Lock()
 	w.routineList.Remove(elem)
 	w.mu.Unlock()
 }
 
-func (w *Work) timerLauncher() (delay time.Duration, err error){
+func (w *Work) timerLauncher() (delay time.Duration, err error) {
 	newRtn := routineCtx{
-		arg: nil,
+		arg:  nil,
 		time: time.Now(),
 	}
-	newRtn.ctx, newRtn.cancel = context.WithCancel(w.batch.ctx)
+	newRtn.ctx, newRtn.cancel = context.WithCancel(w.ctx)
+	defer newRtn.cancel()
 
 	w.mu.Lock()
 	elem := w.routineList.PushBack(newRtn)
 	w.mu.Unlock()
 
 	delay, err = w.tf(w, newRtn.ctx)
+	if err != nil {
+		logef("TimerFunc FAILED! (%s)", err)
+	}
 
 	w.mu.Lock()
 	w.routineList.Remove(elem)
@@ -337,20 +360,18 @@ func (w *Work) checkStopped( /*waitTimeInSec int*/ ) {
 				return
 			}
 
-		/*
-		case <-timer.C:
-			ticker.Stop()
-
-			w.mu.RLock()
-			working := w.routineList.Len()
-			w.mu.RUnlock()
-
-			loge("-------------------------------------------------------------------------------------------------")
-			logef("[FATAL] %d routine/routines is/are not closed for %s seconds. Check the below list", w, waitTimeInSec)
-			loge("-------------------------------------------------------------------------------------------------")
-
-			return
-		*/
+			//case <-timer.C:
+			//	ticker.Stop()
+			//
+			//	w.mu.RLock()
+			//	working := w.routineList.Len()
+			//	w.mu.RUnlock()
+			//
+			//	loge("-------------------------------------------------------------------------------------------------")
+			//	logef("[FATAL] %d routine/routines is/are not closed for %s seconds. Check the below list", w, waitTimeInSec)
+			//	loge("-------------------------------------------------------------------------------------------------")
+			//
+			//	return
 		}
 	}
 }

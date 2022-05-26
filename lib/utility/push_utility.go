@@ -1,7 +1,6 @@
 package utility
 
 import (
-	"bcapi/com/bizmodels/common"
 	"context"
 	"fmt"
 
@@ -13,44 +12,6 @@ import (
 
 // 패키지 로드시 초기화
 func init() {
-}
-
-// PushFirebase :
-func PushFirebase(pPushTestRequest common.PushTestRequest) (bool, string, string) {
-
-	ctx := context.Background()
-	opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
-	app, err := firebase.NewApp(ctx, nil, opt)
-	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
-		return false, "", err.Error()
-	}
-
-	client, err := app.Messaging(ctx)
-	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
-		return false, "", err.Error()
-	}
-
-	message := &messaging.Message{
-		Notification: &messaging.Notification{Title: pPushTestRequest.Title, Body: pPushTestRequest.BodyMessage},
-		Data: map[string]string{
-			"message_div_code":   pPushTestRequest.MessageDivCode,
-			"message_execu_code": pPushTestRequest.MessageExecuCode,
-			"screen_code":        pPushTestRequest.ScreenCode,
-			"message_parm":       pPushTestRequest.MessageParm,
-		},
-		Token: pPushTestRequest.PushID,
-	}
-	fmt.Println("sent message:", message)
-
-	response, err := client.Send(ctx, message)
-	if err != nil {
-		return false, "", err.Error()
-	}
-	fmt.Println("Successfully sent message:", response)
-
-	return true, "", ""
 }
 
 // PushFirebaseTopic :
