@@ -1,4 +1,4 @@
-FROM golang:1.18.2
+FROM golang:1.17.9
 
 RUN mkdir /app
 RUN mkdir -p /upload
