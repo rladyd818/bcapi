@@ -1,8 +1,8 @@
 # system_run_mode : WEB, IOTAPI, NFTWEBAPI, MAFIABATCH
-system_run_mode: "NFTWEBAPI"
+system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
-system_mode: "LOC"
+system_mode: "DEV"
 # system_log_flag : Y,N
 system_log_flag: "Y"
 system_log_mode: "I,D,T,W,E"
