@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/joho/godotenv"
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
 	"gopkg.in/yaml.v2"
@@ -53,10 +52,10 @@ func main() {
 	var dbTarget string = ""             // db 접속 경로
 
 	// 환경설정 로드 : 미사용
-	err := godotenv.Load()
-	if err != nil {
-		panic(err)
-	}
+	//err := godotenv.Load()
+	//if err != nil {
+	//	panic(err)
+	//}
 
 	// 환경 YML 파일 로드
 	yamlFilePath, _ := filepath.Abs("./config.yml")
