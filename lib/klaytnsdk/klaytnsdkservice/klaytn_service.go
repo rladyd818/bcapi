@@ -3,16 +3,17 @@ package klaytnsdkservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/com/bizservice/biznftservice"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	utility "bcapi/lib/utility"
 	"context"
 	"encoding/hex"
-	"io/ioutil"
+	"net/http"
+	"path/filepath"
 
 	"math/big"
 	"os"
-	"path"
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
@@ -32,20 +33,28 @@ var (
 	PriceABI  = PriceMetaData.ABI
 	PriceBin  = PriceMetaData.Bin
 	useConfig bmlcommon.SysUseConfig // 환경설정
+	s3Info    *biznftservice.S3Info
 )
 
 func init() {
 	useConfig = utility.GetConfig()
+	s3Info = &biznftservice.S3Info{
+		AwsS3Region:  useConfig.AwsInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsInfoAwsSecretKey,
+		BucketName:   useConfig.AwsInfoBucketName[1],
+	}
 }
 
+// s3에 저장하는 방식
 func CreateAccount(nickname string) (string, bool) {
-	keystorePath := useConfig.KeyFileKlayKeyStore + nickname
+	localKeystorePath := useConfig.KeyFileKlayKeyStore + nickname
 	password, errMsg := klaytnsdkutility.GetPassword(nickname)
 	if errMsg != "" {
 		return errMsg, false
 	}
 
-	ks := keystore.NewKeyStore(keystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
+	ks := keystore.NewKeyStore(localKeystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
 	account, err := ks.NewAccount(password)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err)
@@ -56,19 +65,37 @@ func CreateAccount(nickname string) (string, bool) {
 	keyFilePath := account.URL.Path
 	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
 
-	keyData, err := ioutil.ReadFile(keyFilePath)
+	psfileInfo := bmlcommon.PSFileInfo{
+		UserName: nickname,
+		FileName: address + ".json",
+	}
+
+	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), nickname, address+".json")
+	resultFlag, _, errMsg, uploadUrl := biznftservice.PSUpLoadFile(s3Info, psfileInfo, psKey)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->PSUpLoadFile", errMsg)
+		return errMsg, resultFlag
+	}
+
+	keyFile, err := os.Open(keyFilePath)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->ReadFile", err)
 		return "cannot read " + keyFilePath + ".", false
 	}
+	defer keyFile.Close()
 
-	newKeyFileName := path.Dir(keyFilePath) + "/" + address + ".json"
-	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->newKeyFileName", newKeyFileName)
+	stat, _ := keyFile.Stat()
+	req, err := http.NewRequest("PUT", uploadUrl, keyFile)
+	req.Header.Add("Content-Type", "binary/octet-stream")
+	req.ContentLength = stat.Size()
 
-	writeErr := ioutil.WriteFile(newKeyFileName, keyData, os.FileMode(0644))
-	if writeErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->WriteFile", writeErr)
-		return "cannot write " + newKeyFileName + ".", false
+	body, res := klaytnsdkutility.DoClient(req)
+	defer res.Body.Close()
+
+	// 성공시 body에 데이터 없음
+	if len(body) > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->DoClient", string(body))
+		return "key file upload failed", false
 	}
 
 	removeErr := os.Remove(keyFilePath)
