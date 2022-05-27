@@ -238,8 +238,18 @@ func OwnerOf(m klaytn_model.OwnerOfForm, client web3.Client) (string, string) {
 	return ret, errMsg
 }
 
-func GetBlockByNumber(client web3.Client, bNumber int64, includeTxs bool) (*web3.Block, error) {
-	blockNumber := big.NewInt(bNumber)
+func GetLatestBlockNumber(client web3.Client) (uint64, error) {
+	block, err := client.GetBlockByNumber(context.Background(), nil, false)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlockNumber->GetBlockByNumber", err)
+		return 0, err
+	}
+
+	return block.Number.Uint64(), nil
+}
+
+func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool) (*web3.Block, error) {
+	blockNumber := new(big.Int).SetUint64(bNumber)
 	block, err := client.GetBlockByNumber(context.Background(), blockNumber, includeTxs)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err)
