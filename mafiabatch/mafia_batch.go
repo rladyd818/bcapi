@@ -5,7 +5,8 @@ import (
 )
 
 func SetWorks(b *batch.Batch) error {
-	err := ethNodeSyncSetWorks(b)
+	//err := ethNodeSyncSetWorks(b)
+	err := klaytnNodeSyncSetWorks(b)
 	if err != nil {
 		return err
 	}
