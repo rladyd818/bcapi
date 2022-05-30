@@ -2,10 +2,10 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/vendor/github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"bufio"
 	"context"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"path"
 	"strings"
 
