@@ -1,5 +1,7 @@
 package common
 
+import "time"
+
 // JSON alias type
 type JSON = map[string]interface{}
 
@@ -30,7 +32,6 @@ type ComResultDetailInfo struct {
 type AwsPsFileInfo struct {
 }
 
-
 // WebAppTokenInfo : 토큰 정보
 // 토큰 구성 : 토큰타입코드[0]+시스템구분코드[1]+회원구분코드[2]+로그인구분코드[3]+회원번호[4]+회원등록ID[5]+회원접속IP[6]+회원상태코드[7]+앱UDID[8]+timestamp[9]
 // 토큰타입 : Public(B),Private(P),Security(S)
@@ -46,18 +47,18 @@ type AwsPsFileInfo struct {
 // 앱UDID :
 // timestamp : application system datetime
 type WebAppTokenInfo struct {
-	TokenType          string        //토큰타입
-	TokenCntnSysCd     string        //접속시스템구분코드
-	TokenCntnDvCd      string        //접속구분코드
-	TokenCoopcoRegID   string        //제휴사등록ID
-	TokenMmbDvCd       string        //회원구분코드
-	TokenLgnDvCd       string        //로그인구분코드
-	TokenMmbNo         string        //회원번호
-	TokenMmbRegID      string        //회원등록ID
-	TokenMmbStCd       string        //회원상태코드
-	TokenMmbCntnIP     string        //회원접속IP
-	TokenUDID          string        //앱UDID
-	TokenTimeStamp     string        //timestamp
-	TokenTimeGap       time.Duration //time gap
-	TokenSessionAESKey string        //세션AES대칭키
+	TokenType          string    //토큰타입
+	TokenCntnSysCd     string    //접속시스템구분코드
+	TokenCntnDvCd      string    //접속구분코드
+	TokenCoopcoRegID   string    //제휴사등록ID
+	TokenMmbDvCd       string    //회원구분코드
+	TokenLgnDvCd       string    //로그인구분코드
+	TokenMmbNo         string    //회원번호
+	TokenMmbRegID      string    //회원등록ID
+	TokenMmbStCd       string    //회원상태코드
+	TokenMmbCntnIP     string    //회원접속IP
+	TokenUDID          string    //앱UDID
+	TokenTimeStamp     string    //timestamp
+	TokenTimeGap       time.Time //time gap
+	TokenSessionAESKey string    //세션AES대칭키
 }
