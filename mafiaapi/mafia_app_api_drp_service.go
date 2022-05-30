@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func init() {
