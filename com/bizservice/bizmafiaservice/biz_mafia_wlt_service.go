@@ -9,13 +9,10 @@ func init() {
 
 // function name :
 // @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
+// @Description :
 // @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
-func functionname(db *gorm.DB) (bool, string, string) {
+// @Return bool, string, string
+func wltfunctionname(db *gorm.DB) (bool, string, string) {
 
 	return true, "", ""
 }

@@ -12,14 +12,10 @@ func init() {
 }
 
 // GetComCdList : 화면별 공통코드 목록 조회
-// @Summary
-// @Description
-// @Accept  json
-// @Produce  json
+// @Summary :
+// @Description :
 // @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
+// @Return []dbmlcommon.SearchComGrpCdList, bool, string, string
 func GetComCdList(db *gorm.DB, pMenuCd string) ([]dbmlcommon.SearchComGrpCdList, bool, string, string) {
 
 	var (
