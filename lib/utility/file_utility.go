@@ -388,10 +388,10 @@ func AwsPSUpLoadFile(m bmlcommon.AwsPsFileInfo, key string) (bool, string, strin
 	// presign url 생성
 	resp, err := psClient.PresignPutObject(context.TODO(), input)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
+		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
 		return false, "", "", ""
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
+	PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
 
 	return true, "", "", resp.URL
 }
