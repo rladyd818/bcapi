@@ -1,7 +1,6 @@
 package nftwebapi
 
 import (
-	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"context"

@@ -1,9 +1,15 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bufio"
 	"context"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 
 	//"image"
 	//"image/jpeg"
@@ -354,4 +360,38 @@ func checkFileIsExist(filename string) bool {
 		exist = false
 	}
 	return exist
+}
+
+// AWS S3 presigned 업로드 url
+func AwsPSUpLoadFile(m bmlcommon.AwsPsFileInfo, key string) (bool, string, string, string) {
+	// client 생성
+	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsInfoAwsAccessKey, useConfig.AwsInfoAwsSecretKey, "")
+	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
+		config.WithRegion(useConfig.AwsInfoAwsRegion),
+	)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		return false, "", "", ""
+	}
+
+	s.S3Client = s3.NewFromConfig(cfg)
+
+	// 업로드할 내용
+	input := &s3.PutObjectInput{
+		Bucket: aws.String(s.BucketName),
+		Key:    aws.String(key),
+	}
+
+	// presign client 생성
+	psClient := s3.NewPresignClient(s.S3Client)
+
+	// presign url 생성
+	resp, err := psClient.PresignPutObject(context.TODO(), input)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
+		return false, "", "", ""
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
+
+	return true, "", "", resp.URL
 }

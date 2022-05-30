@@ -26,3 +26,6 @@ type ComResultDetailInfo struct {
 	ResultMessage string `json:"result_msg"`
 	ResultCD      string `json:"result_cd"`
 }
+
+type AwsPsFileInfo struct {
+}
