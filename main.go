@@ -26,7 +26,6 @@ import (
 	"bcapi/mafiabatch"
 	"bcapi/web"
 
-	"bcapi/com/authservice"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	utility "bcapi/lib/utility"
@@ -269,7 +268,6 @@ func main() {
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
-		authservice.ApplyRoutes(ginEngine)
 		mafiaapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
 

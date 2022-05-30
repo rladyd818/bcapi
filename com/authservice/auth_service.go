@@ -18,24 +18,26 @@ import (
 	"sort"
 )
 
+var ProvidersStringMap = make(map[string]string)
+var ProvidersKeyArray []string
+
 func init() {
-
-}
-
-// 통합 인증 라우터 등록
-func ApplyRoutes(re *gin.Engine) {
 	/*
-		key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
-		maxAge := 86400 * 30        // 30 days
-		isProd := false             // Set to true when serving over https
+		}
 
-		store := sessions.NewCookieStore([]byte(key))
-		store.MaxAge(maxAge)
-		store.Options.Path = "/"
-		store.Options.HttpOnly = true // HttpOnly should always be enabled
-		store.Options.Secure = isProd
+		// 통합 인증 라우터 등록
+		func ApplyRoutes(re *gin.Engine) {
+				key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
+				maxAge := 86400 * 30        // 30 days
+				isProd := false             // Set to true when serving over https
 
-		gothic.Store = store
+				store := sessions.NewCookieStore([]byte(key))
+				store.MaxAge(maxAge)
+				store.Options.Path = "/"
+				store.Options.HttpOnly = true // HttpOnly should always be enabled
+				store.Options.Secure = isProd
+
+				gothic.Store = store
 	*/
 	er := godotenv.Load(".env")
 
@@ -43,48 +45,39 @@ func ApplyRoutes(re *gin.Engine) {
 		log.Fatalf("Error loading .env file")
 	}
 
-	utility.PrintLog(bcncommon.SystemLogTrace, "AUTH environment", "systemMode : ", utility.GetConfig().SystemMode, "URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
 	serviceURL := os.Getenv(utility.GetConfig().SystemMode + "_URL")
+	appleRedirectPath := serviceURL + os.Getenv("APPLE_REDIRECT_URL_PATH")
+	googleRedirectPath := serviceURL + os.Getenv("GOOGLE_REDIRECT_URL_PATH")
+	kakaoRedirectPath := serviceURL + os.Getenv("KAKAO_REDIRECT_URL_PATH")
+	utility.PrintLog(bcncommon.SystemLogTrace, "AUTH environment", "systemMode : ", utility.GetConfig().SystemMode, "URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
+	utility.PrintLog(bcncommon.SystemLogTrace, "** REDIRECT PATH **", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
-		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), serviceURL+"/auth/apple/callback", nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), serviceURL+"/auth/google/callback", "email", "profile"),
-		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), serviceURL+"/auth/kakao/callback"),
+		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), googleRedirectPath, "email", "profile"),
+		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), kakaoRedirectPath),
 	)
 
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
 	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
 	// ignore the error for now
-	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), serviceURL+"/auth/openid-connect/callback", os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), serviceURL+os.Getenv("OPENID_REDIRECT_URL_PATH"), os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
 	if connect != nil {
 		goth.UseProviders(connect)
 	}
 
-	m := make(map[string]string)
-	m["apple"] = "Apple"
-	m["google"] = "Google"
-	m["kakao"] = "Kakao"
+	ProvidersStringMap["apple"] = "Apple"
+	ProvidersStringMap["google"] = "Google"
+	ProvidersStringMap["kakao"] = "Kakao"
 
-	var keys []string
-	for k := range m {
-		keys = append(keys, k)
+	for k := range ProvidersStringMap {
+		ProvidersKeyArray = append(ProvidersKeyArray, k)
 	}
-	sort.Strings(keys)
-
-	providerIndex := &ProviderIndex{Providers: keys, ProvidersMap: m}
-
-	// 인증 API
-	authAPI := re.Group("/auth")
-	authAPI.GET("/:provider/callback", callbackAuth)
-	authAPI.GET("/logout/:provider", logout)
-	authAPI.GET("/:provider", completeUserAuth)
-	authAPI.GET("/", func(c *gin.Context) {
-		reqAuth(c.Writer, providerIndex)
-	})
+	sort.Strings(ProvidersKeyArray)
 }
 
 // 인증 콜백 - 토큰받기
-func callbackAuth(c *gin.Context) {
+func CallbackAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
 	user, err := gothic.CompleteUserAuth(res, req)
@@ -110,7 +103,7 @@ func callbackAuth(c *gin.Context) {
 	}
 }
 
-func logout(c *gin.Context) {
+func Logout(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
 	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH logout", "logout provider : ", c.Param("provider"))
@@ -125,7 +118,7 @@ func logout(c *gin.Context) {
 }
 
 // 다시 인증하지 않고 사용자를 얻을 때
-func completeUserAuth(c *gin.Context) {
+func CompleteUserAuth(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
 	q := c.Request.URL.Query()
@@ -144,7 +137,7 @@ func completeUserAuth(c *gin.Context) {
 	}
 }
 
-func reqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
+func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
 	t, _ := template.New("foo").Parse(indexTemplate)
 	err := t.Execute(res, providerIndex)
 	if err != nil {
@@ -174,9 +167,9 @@ body        { padding-top:70px; }
 <div class="jumbotron text-center text-success">
 <h1><span class="fa fa-lock"></span> Social Authentication</h1>
 <p>Login or Register with:</p>
-<a href="/auth/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
-<a href="/auth/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
-<a href="/auth/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
+<a href="/mafia/auth/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
+<a href="/mafia/auth/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
+<a href="/mafia/auth/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
 </div>
 </div>
 </body>
