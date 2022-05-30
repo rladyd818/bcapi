@@ -28,9 +28,10 @@ func drpfunctionname(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
 	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-	
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
 
 		// 앱세션토큰 생성
 		resultFlag, errCd, errMsg := bizmafiaservice.AppSessTkn(db)
