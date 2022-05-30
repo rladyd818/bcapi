@@ -326,9 +326,17 @@ func main() {
 			}
 
 			ginEngine.Use(klaytnClient(klaytnclientList))
+
+			b.Use("klaytn_url", useConfig.KlaytnServer[0])
+			b.Use("klaytn", klaytnclientList[0])
 		}
 
-		mafiabatch.SetWorks(b)
+		if mafiabatch.SetWorks(b) != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "mafiabatch.SetWorks", err)
+			utility.PrintLog(bcncommon.SystemLogError, "mafiabatch.SetWorks", "Failed run batch... Exiting...")
+			return
+		}
+
 		b.Run()
 
 	default:
