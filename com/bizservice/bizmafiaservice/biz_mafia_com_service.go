@@ -45,7 +45,7 @@ func GetComCdList(db *gorm.DB, pMenuCd string) ([]dbmlcommon.SearchComGrpCdList,
 	defer rows.Close()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err.Error())
-		return comGrpCdList, false, "CM00000001", bcncommon.CM00000001Msg
+		return comGrpCdList, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	for rows.Next() {
@@ -58,7 +58,7 @@ func GetComCdList(db *gorm.DB, pMenuCd string) ([]dbmlcommon.SearchComGrpCdList,
 		d1 = d1.Order("srt_seq")
 		if err := d1.Scan(&comCdList).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "GetComCdList-->comCdList", err.Error())
-			return comGrpCdList, false, "CM00000001", bcncommon.CM00000001Msg
+			return comGrpCdList, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
 		dummyComGrpCdList := dbmlcommon.SearchComGrpCdList{
@@ -70,4 +70,17 @@ func GetComCdList(db *gorm.DB, pMenuCd string) ([]dbmlcommon.SearchComGrpCdList,
 	}
 
 	return comGrpCdList, true, errCd, errMsg
+}
+
+// AppSessTkn : 앱 세션 토큰 생성
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func AppSessTkn(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
 }
