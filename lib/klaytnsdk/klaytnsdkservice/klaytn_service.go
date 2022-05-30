@@ -67,13 +67,8 @@ func CreateAccount(nickname string) (string, bool) {
 	keyFilePath := account.URL.Path
 	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
 
-	psfileInfo := PSFileInfo{
-		UserName: nickname,
-		FileName: address + ".json",
-	}
-
 	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), nickname, address+".json")
-	resultFlag, _, errMsg, uploadUrl := utility.PSUpLoadFile(s3Info, psfileInfo, psKey)
+	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsInfoBucketName[1], psKey)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->PSUpLoadFile", errMsg)
 		return errMsg, resultFlag
