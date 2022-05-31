@@ -40,20 +40,21 @@ func AppSessTkn(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo)
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
 			})
 			return
 		} else {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		}
