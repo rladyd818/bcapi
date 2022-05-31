@@ -5,8 +5,17 @@ import (
 )
 
 func SetWorks(b *batch.Batch) error {
-	//err := ethNodeSyncSetWorks(b)
-	err := klaytnNodeSyncSetWorks(b)
+	var err error
+
+	// sync member/account list, then run node sync function!!
+
+	err = setWork4AccountSync(b)
+	if err != nil {
+		return err
+	}
+
+	//err = ethNodeSyncSetWorks(b)
+	err = klaytnNodeSyncSetWorks(b)
 	if err != nil {
 		return err
 	}
