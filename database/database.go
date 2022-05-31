@@ -9,6 +9,7 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+	"gorm.io/gorm/schema"
 
 	// configures mysql driver
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -30,7 +31,7 @@ func Initialize(target string) (*gorm.DB, error) {
 	// log.Println("Database Initialize Start")
 
 	dbConfig := target
-	gormConfig := &gorm.Config{}
+	gormConfig := &gorm.Config{NamingStrategy: schema.NamingStrategy{SingularTable: true}}
 
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		gormConfig = &gorm.Config{Logger: logger.Default.LogMode(logger.Info)}
