@@ -58,3 +58,12 @@ func memfunctionname(c *gin.Context) {
 		return
 	}
 }
+
+// 회원 약관 목록 조회
+func getListSocialCert(c *gin.Context) {
+	//c.Get(memberSNScode string)
+	//c.Get(kakaoCode string)
+
+	db := c.MustGet("db").(*gorm.DB) // db 연결
+	db.Select("select * from mmb_stpl_agrm")
+}
