@@ -1,9 +1,18 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bufio"
 	"context"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"path"
+	"strings"
+
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 
 	//"image"
 	//"image/jpeg"
@@ -354,4 +363,143 @@ func checkFileIsExist(filename string) bool {
 		exist = false
 	}
 	return exist
+}
+
+// AWS s3.Client 생성
+func AwsS3Client() *s3.Client {
+	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsInfoAwsAccessKey, useConfig.AwsInfoAwsSecretKey, "")
+	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
+		config.WithRegion(useConfig.AwsInfoAwsRegion),
+	)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		return nil
+	}
+
+	return s3.NewFromConfig(cfg)
+}
+
+// AWS s3 PresignClient 생성
+func AwsS3PresignClient() *s3.PresignClient {
+	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsInfoAwsAccessKey, useConfig.AwsInfoAwsSecretKey, "")
+	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
+		config.WithRegion(useConfig.AwsInfoAwsRegion),
+	)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		return nil
+	}
+
+	return s3.NewPresignClient(s3.NewFromConfig(cfg))
+}
+
+// AWS S3 presigned 업로드 url
+func AwsS3PresingnUpLoadFile(pAwsBucketName string, pKey string) (bool, string) {
+
+	// AWS S3 PresignClient 생성
+	s3Client := AwsS3PresignClient()
+
+	// 업로드할 내용
+	input := &s3.PutObjectInput{
+		Bucket: aws.String(pAwsBucketName),
+		Key:    aws.String(pKey),
+	}
+
+	// presign url 생성
+	resp, err := s3Client.PresignPutObject(context.TODO(), input)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
+		return false, ""
+	}
+	PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
+
+	return true, resp.URL
+}
+
+// AWS S3 presinged 다운로드 url
+func AwsS3PresingnDownLoadFile(pAwsBucketName string, pKey string) (bool, string) {
+
+	// AWS S3 PresignClient 생성
+	s3Client := AwsS3PresignClient()
+
+	// 다운로드 할 내용
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(pAwsBucketName),
+		Key:    aws.String(pKey),
+	}
+
+	// presign url 생성
+	resp, err := s3Client.PresignGetObject(context.TODO(), input)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogDebug, "PSDownLoadFile->PresignGetObject", err)
+		return false, ""
+	}
+	PrintLog(bcncommon.SystemLogDebug, "PSDownLoadFile->resp.URL", resp.URL)
+
+	return true, resp.URL
+}
+
+// AWS S3 UploadFile s3에 파일 업로드
+func AwsS3UploadFile(c *gin.Context, pAwsBucketName string) *manager.UploadOutput {
+
+	// AWS S3 Client 생성
+	s3Client := AwsS3Client()
+
+	// 10메가 제한
+	c.Request.ParseMultipartForm(10 << 20)
+
+	// 키로 파일 반환(이름, 헤더)
+	file, header, err := c.Request.FormFile("aaa")
+	if err != nil {
+		fmt.Println("Error Retrieving the File")
+		fmt.Println(err)
+		return nil
+	}
+	defer file.Close()
+
+	// 파일 이름
+	filename := header.Filename
+
+	// s3파일 업로드
+	uploader := manager.NewUploader(s3Client)
+	result, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
+		Bucket: aws.String(pAwsBucketName),
+		Key:    aws.String(filename),
+		Body:   file,
+	})
+	if err != nil {
+		log.Fatal(err)
+		panic(err)
+	}
+	return result
+}
+
+// AWS S3 파일 다운
+func AwsS3DownloadFile(pAwsBucketName string, pTargetDirectory string, pKey string) error {
+
+	// AWS S3 Client 생성
+	s3Client := AwsS3Client()
+
+	splitKeyArr := strings.Split(pKey, "/")
+	file := path.Join(pTargetDirectory, splitKeyArr[len(splitKeyArr)-1])
+	if err := os.MkdirAll(path.Dir(file), 0775); err != nil {
+		return err
+	}
+
+	// Set up the local file
+	fd, err := os.Create(file)
+	if err != nil {
+		return err
+	}
+
+	defer fd.Close()
+
+	downloader := manager.NewDownloader(s3Client)
+	_, err = downloader.Download(context.TODO(), fd,
+		&s3.GetObjectInput{
+			Bucket: &pAwsBucketName,
+			Key:    &pKey,
+		})
+
+	return err
 }

@@ -16,4 +16,5 @@ func ApplyRoutes(r *gin.Engine) {
 	{
 		MafiaAppAPIApplyRoutes(arNFTWebAPI)
 	}
+
 }
