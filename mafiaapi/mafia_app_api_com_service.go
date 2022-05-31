@@ -1,12 +1,15 @@
 package mafiaapi
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizservice/bizmafiaservice"
-	"bcapi/lib/utility"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia"
+	"bcapi/com/bizservice/bizmafiaservice"
+	"bcapi/lib/utility"
 )
 
 func init() {
@@ -27,8 +30,17 @@ func AppSessTkn(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		var appSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo // 요청정보
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&appSessTknReqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.AppSessTkn(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

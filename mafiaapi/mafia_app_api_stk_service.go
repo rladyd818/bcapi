@@ -4,9 +4,10 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
 )
 
 func init() {
@@ -34,7 +35,7 @@ func stkfunctionname(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.AppSessTkn(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.DummyFunction(db)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
