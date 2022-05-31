@@ -4,7 +4,7 @@ import (
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"bcapi/lib/utility"
 )
 

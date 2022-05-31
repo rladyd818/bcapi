@@ -13,6 +13,5 @@ func init() {
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func krtfunctionname(db *gorm.DB) (bool, string, string) {
-
 	return true, "", ""
 }

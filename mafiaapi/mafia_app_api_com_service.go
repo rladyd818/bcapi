@@ -1,13 +1,13 @@
 package mafiaapi
 
 import (
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 )

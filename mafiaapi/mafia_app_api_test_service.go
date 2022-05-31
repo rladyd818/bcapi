@@ -1,20 +1,6 @@
 package mafiaapi
 
 //
-//var (
-//	s3Info *bizmafiaservice.S3Info
-//)
-//
-//func init() {
-//	config := utility.GetConfig()
-//	s3Info = &bizmafiaservice.S3Info{
-//		AwsS3Region:  config.AwsInfoAwsRegion,
-//		AwsAccessKey: config.AwsInfoAwsAccessKey,
-//		AwsSecretKey: config.AwsInfoAwsSecretKey,
-//		BucketName:   config.AwsInfoBucketName[0],
-//	}
-//}
-//
 //func PSUpLoad(c *gin.Context) {
 //	// API 버전 1.0.0 처리
 //	switch c.Request.Header.Get(bcncommon.HeaderV) {

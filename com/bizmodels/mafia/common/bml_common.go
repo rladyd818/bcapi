@@ -1,4 +1,4 @@
-package mafia
+package common
 
 import "time"
 
