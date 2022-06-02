@@ -2,6 +2,7 @@ package wlt
 
 import "time"
 
+// 회원 지갑 테이블
 type MmbWlt struct {
 	MmbRegId       string    `json:"mmb_reg_id" gorm:"column:mmb_reg_id"`
 	WltRegSeq      int       `json:"wlt_reg_seq" gorm:"column:wlt_reg_seq"`

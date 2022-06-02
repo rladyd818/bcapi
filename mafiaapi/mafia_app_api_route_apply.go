@@ -110,3 +110,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	rgAppApiTest.POST("/get_balance", GetBalance)      // eth_getBalance
 	//}
 }
+
+// NFTWebAPIApplyRoutes : NFT web api applies router to the gin Engine
+func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
+
+	// 지갑 관련
+	rgAppApib := r.Group("wlt")
+	{
+		rgAppApib.POST("/klaytnaddressinfoinquiry", WltAddr)
+	}
+}
