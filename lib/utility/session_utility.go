@@ -34,15 +34,15 @@ func MakeToken(db *gorm.DB, pTknType string, pCntnDvCd string, pMmbSocCertCd str
 	byteBuff.WriteString("||")
 	byteBuff.WriteString(pMmbSocCertCd) //회원소셜인증코드[2]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbNo) //회원번호[6]
+	byteBuff.WriteString(pMmbNo) //회원번호[3]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbRegID) //회원등록ID[7]
+	byteBuff.WriteString(pMmbRegID) //회원등록ID[4]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbCntnIP) //회원접속IP[9]
+	byteBuff.WriteString(pMmbCntnIP) //회원접속IP[5]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pUDID) //앱UDID[10]
+	byteBuff.WriteString(pUDID) //앱UDID[6]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[11]
+	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[7]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
@@ -66,7 +66,6 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlcommon.WebAppTokenInfo, bool
 	)
 
 	if len(pTkn) > 0 {
-
 		return tokenInfo, true, "", ""
 	} else {
 		return tokenInfo, false, "", ""
