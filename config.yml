@@ -248,3 +248,25 @@ local_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+authentication:
+  configs:
+    service_url:
+      REL:
+      DEV: "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081"
+      LOC: "http://localhost:8081"
+    openid:
+      redirect_path: "/auth/openid-connect/callback"
+      discovery_url:
+  providers:
+    apple:
+      key:
+      secret:
+      redirect_path: "/mafia/auth/apple/callback"
+    google:
+      key: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
+      secret: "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"
+      redirect_path: "/mafia/auth/google/callback"
+    kakao:
+      key: "b448cf4c596b6ecc2c3ab61113390e28"
+      secret: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
+      redirect_path: "/mafia/auth/kakao/callback"

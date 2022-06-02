@@ -23,3 +23,10 @@ type SocCertReplyInfo struct {
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
 }
+
+// TODO : 인증 개발용 더미. 삭제 예정
+// ProviderIndex : 인증 공급자
+type ProviderIndex struct {
+	Providers    []string
+	ProvidersMap map[string]string
+}

@@ -272,3 +272,20 @@ type SysUseConfig struct {
 	KlaytnUseYn                    string
 	KlaytnServer                   []string
 }
+
+type AuthConfig struct {
+	serviceURL string
+	openid     openid
+	apple      providers
+	google     providers
+	kakao      providers
+}
+type openid struct {
+	redirectPath string
+	discoveryURL string
+}
+type providers struct {
+	key          string
+	secret       string
+	redirectPath string
+}

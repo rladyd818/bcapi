@@ -266,6 +266,22 @@ func GetConfig() bmlcommon.SysUseConfig {
 	return useConfig
 }
 
+func GetAuthConfig() bmlcommon.AuthConfig {
+	var authConfig bmlcommon.AuthConfig
+	yamlFilePath, _ := filepath.Abs("./config.yml")
+	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	err = yaml.Unmarshal(yamlFile, &authConfig)
+	if err != nil {
+		panic(err)
+	}
+	return authConfig
+}
+
 // PrintLog :
 func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {

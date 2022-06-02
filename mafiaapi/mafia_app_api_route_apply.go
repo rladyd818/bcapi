@@ -1,7 +1,6 @@
 package mafiaapi
 
 import (
-	"bcapi/com/authservice"
 	"github.com/gin-gonic/gin"
 )
 
@@ -20,21 +19,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 로그인, 인증
-	// TODO 용어사전형식으로 변경, 설계된 API에 맞춰서 재작
-	rgAuthAPIs := r.Group("/auth")
+	// TODO POST로 변환 예정
+	rgAuthtctnAPIs := r.Group("/auth")
 	{
-		rgAuthAPIs.GET("/:provider/callback", authservice.CallbackAuth)
-		rgAuthAPIs.GET("/logout/:provider", authservice.Logout)
-		rgAuthAPIs.GET("/:provider", authservice.CompleteUserAuth)
-		rgAuthAPIs.GET("/test", func(c *gin.Context) {
-			authservice.ReqAuth(c.Writer, &authservice.ProviderIndex{Providers: authservice.ProvidersKeyArray, ProvidersMap: authservice.ProvidersStringMap})
-		})
+		rgAuthtctnAPIs.GET("/:provider/callback", calbkAuthtctn)
+		rgAuthtctnAPIs.GET("/logout/:provider", lgout)
+		rgAuthtctnAPIs.GET("/:provider", cmpltUsrAuthtctn)
+		rgAuthtctnAPIs.GET("/test", reqAuth)
 	}
 
 	// 회원약관 조회
 	rgJoinAPI := r.Group("mem")
 	{
-		rgJoinAPI.POST("socialcertfc", getListSocialCert)
+		rgJoinAPI.POST("socialcertfc", getListSocCert)
 	}
 
 	//
