@@ -1,7 +1,7 @@
-package nftwebapi
+package bizmafiaservice
 
 import (
-	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
+	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"context"
@@ -14,9 +14,7 @@ import (
 	"github.com/gochain/web3"
 )
 
-// 패키지 로드시 초기화
 func init() {
-
 }
 
 // keyMake :
@@ -29,7 +27,7 @@ func init() {
 // @Failure 400 {string}
 // @Router
 func CreateAccount(c *gin.Context) {
-	var createAccountForm klaytn_model.CreateAccountForm
+	var createAccountForm klaytnmodel.CreateAccountForm
 	if err := c.BindJSON(&createAccountForm); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -51,7 +49,7 @@ func CreateAccount(c *gin.Context) {
 
 func DeployContract(c *gin.Context) {
 	var emptyTx interface{}
-	var reqDeployData klaytn_model.DeployContractForm
+	var reqDeployData klaytnmodel.DeployContractForm
 	if err := c.BindJSON(&reqDeployData); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -78,7 +76,7 @@ func DeployContract(c *gin.Context) {
 // GetPrice Price컨트랙트의 getPrice함수 호출
 func GetPrice(c *gin.Context) {
 	var emptyRet int64
-	var reqDeployData klaytn_model.CallFuncForm
+	var reqDeployData klaytnmodel.CallFuncForm
 	if err := c.BindJSON(&reqDeployData); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -105,7 +103,7 @@ func GetPrice(c *gin.Context) {
 // SetPrice Price컨트랙트의 setPrice함수 호출
 func SetPrice(c *gin.Context) {
 	var emptyTx interface{}
-	var reqDeployData klaytn_model.CallFuncForm
+	var reqDeployData klaytnmodel.CallFuncForm
 	if err := c.BindJSON(&reqDeployData); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -132,7 +130,7 @@ func SetPrice(c *gin.Context) {
 // Mint Price컨트랙트의 mint함수 호출(erc721)
 func Mint(c *gin.Context) {
 	var emptyTx interface{}
-	var mintForm klaytn_model.MintForm
+	var mintForm klaytnmodel.MintForm
 	if err := c.BindJSON(&mintForm); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -158,7 +156,7 @@ func Mint(c *gin.Context) {
 
 // BalanceOf Price컨트랙트의 balanceOf함수 호출(erc721)
 func BalanceOf(c *gin.Context) {
-	var balanceOfForm klaytn_model.BalanceOfForm
+	var balanceOfForm klaytnmodel.BalanceOfForm
 	if err := c.BindJSON(&balanceOfForm); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -184,7 +182,7 @@ func BalanceOf(c *gin.Context) {
 
 // OwnerOf Price컨트랙트의 ownerOf함수 호출(erc721)
 func OwnerOf(c *gin.Context) {
-	var ownerOfForm klaytn_model.OwnerOfForm
+	var ownerOfForm klaytnmodel.OwnerOfForm
 	if err := c.BindJSON(&ownerOfForm); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -211,7 +209,7 @@ func OwnerOf(c *gin.Context) {
 // GetTxByHash klaytn 노드에 eth_getTransactionByHash메서드 요청
 func GetTxByHash(c *gin.Context) {
 	var emptyTx interface{}
-	var reqTxForm klaytn_model.ReqTxForm
+	var reqTxForm klaytnmodel.ReqTxForm
 	if err := c.BindJSON(&reqTxForm); err != nil {
 		c.AbortWithStatus(400)
 		return
@@ -269,7 +267,7 @@ func GetAccounts(c *gin.Context) {
 // GetBalance klaytn 노드에 eth_getBalance메서드 요청
 func GetBalance(c *gin.Context) {
 	var emptyRet string
-	var reqGetBalance klaytn_model.ReqGetBalance
+	var reqGetBalance klaytnmodel.ReqGetBalance
 	if err := c.BindJSON(&reqGetBalance); err != nil {
 		c.AbortWithStatus(400)
 		return

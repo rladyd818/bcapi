@@ -2,6 +2,7 @@ package common
 
 import (
 	"crypto/ecdsa"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"math/big"
 
 	"github.com/ethereum/go-ethereum/accounts/keystore"
@@ -72,4 +73,13 @@ type CallMsgData struct {
 	ToAddr   common.Address `json:"toAddr"`
 	Input    []byte         `json:"input"`
 	Value    *big.Int       `json:"value"`
+}
+
+type S3Info struct {
+	AwsS3Region       string
+	AwsAccessKey      string
+	AwsSecretKey      string
+	AwsSetProfileName string
+	BucketName        string
+	S3Client          *s3.Client
 }

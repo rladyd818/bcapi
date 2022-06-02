@@ -1,5 +1,0 @@
-package mafia
-
-import (
-	"time"
-)

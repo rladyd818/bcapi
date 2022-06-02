@@ -22,6 +22,8 @@ type ListFunc func(w *Work, availNum int) ([]interface{}, error)         // arg 
 type TimerFunc func(w *Work, ctx context.Context) (time.Duration, error) // delay 2 next call (0 to stop), error
 
 type Batch struct {
+	parent context.Context
+
 	ctx    context.Context
 	cancel context.CancelFunc
 
@@ -39,15 +41,15 @@ func NewBatch(parent context.Context) *Batch {
 	}
 
 	if parent == nil {
-		b.ctx, b.cancel = context.WithCancel(context.Background())
+		b.parent = context.Background()
 	} else {
-		b.ctx, b.cancel = context.WithCancel(parent)
+		b.parent = parent
 	}
 
 	b.keys = make(map[string]interface{})
 	b.stop = make(chan bool)
 
-	logt("Batch (%p) created!", &b)
+	logtf("Batch (%p) created!", &b)
 
 	return &b
 }
@@ -136,6 +138,7 @@ func (b *Batch) Run() {
 		return
 	}
 
+	b.ctx, b.cancel = context.WithCancel(b.parent)
 	b.state = stateRunning
 
 	for _, work := range b.works {
@@ -154,9 +157,9 @@ block:
 			b.state = stateStopping
 			b.mu.Unlock()
 
-			go b.checkStopped()
+			// no need to call works' cancel()... children contexts will be canceled right away
 
-			// no need to call cancel function of works... children contexts will be canceled right away
+			go b.checkStopped()
 
 			break block
 
@@ -175,41 +178,38 @@ block:
 }
 
 func (b *Batch) Cancel() {
-	b.mu.RLock()
-	defer b.mu.RUnlock()
-
+	b.mu.Lock()
 	if b.state != stateRunning {
+		b.mu.Unlock()
+
 		logef("Can't cancel batch while it's \"%s\")", stateNames[b.state])
 		return
 	}
+	b.state = stateStopping
+	b.mu.Unlock()
 
 	logt("Canceling BATCH... calling cancel function")
 	b.cancel()
 }
 
 func (b *Batch) Stop() {
-	b.mu.RLock()
-
+	b.mu.Lock()
 	if b.state != stateRunning {
-		b.mu.RUnlock()
+		b.mu.Unlock()
 
 		logef("Can't stop batch while it's \"%s\")", stateNames[b.state])
 		return
 	}
-
-	b.mu.RUnlock()
-
-	logt("Stopping BATCH...")
-
-	b.mu.Lock()
 	b.state = stateStopping
 	b.mu.Unlock()
+
+	logt("Stopping BATCH...")
 
 	for _, work := range b.works {
 		work.Stop()
 	}
 
-	b.stop <- false // no-wait
+	b.stop <- false // no wait
 }
 
 func (b *Batch) Report() {
@@ -245,6 +245,9 @@ func (b *Batch) checkStopped() {
 				b.mu.Lock()
 				b.state = stateStopped
 				b.mu.Unlock()
+
+				b.cancel()
+				b.ctx = nil
 
 				logt("All works are stopped --> BATCH STOPPED")
 				return
