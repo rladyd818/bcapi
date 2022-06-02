@@ -60,6 +60,7 @@ func ethNodeSyncSetWorks(b *batch.Batch) error {
 	}
 	//*/
 
+	w.SetTag("EthereumNodeSyncWork")
 	w.SetArg(blockNum2Read)
 
 	return nil

@@ -14,10 +14,10 @@ import (
 )
 
 const klaytnSyncPeriod = 5 * time.Second
-const klaytnSyncPeriodFast = 2 * time.Second //20 * time.Millisecond
+const klaytnSyncPeriodFast = 20 * time.Millisecond
 const klaytnSyncPeriodError = 3 * time.Second
 
-const klaytnMaxBlockNum2Process = 20
+const klaytnMaxBlockNum2Process = 40
 const klaytnMaxNodeQueryNum = 8
 const klaytnMaxRetryNum = 3
 
@@ -35,10 +35,10 @@ func klaytnNodeSyncSetWorks(b *batch.Batch) error {
 		return err
 	}
 
-	/*
-		// need to get blockNum2Read form Redis
-		blockNum2Read := uint64(91979765) //10400000 //10723785 //10723586
-		/*/
+	//*
+	// need to get blockNum2Read form Redis
+	blockNum2Read := uint64(92331966) //10400000 //10723785 //10723586
+	/*/
 	client := w.MustGet("klaytn").(web3.Client)
 	blockNum2Read, err := klaytnsdkservice.GetLatestBlockNumber(client)
 	if err != nil {
@@ -48,6 +48,7 @@ func klaytnNodeSyncSetWorks(b *batch.Batch) error {
 	blockNum2Read -= 600
 	//*/
 
+	w.SetTag("KlaytnNodeSyncWork")
 	w.SetArg(blockNum2Read)
 
 	return nil
@@ -96,7 +97,7 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 	for blockNum2Read <= latestBlockNum {
 		pBlock, err := klaytnsdkservice.GetBlockByNumber(client, blockNum2Read, true)
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnTimerFunc", "BlockNum:", blockNum2Read, "TxNum:", pBlock.TxCount())
+			//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnTimerFunc", "BlockNum:", blockNum2Read, "TxNum:", pBlock.TxCount())
 
 			if klaytnProcessTransactions(ctx, client, pBlock.TxDetails) == nil {
 				blockNum2Read++
@@ -122,7 +123,7 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList []*web3.Transaction) error {
 	txLen := len(txList)
 	if txLen < 1 {
-		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
+		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
 		return nil
 	}
 
@@ -184,31 +185,36 @@ func klaytnProcessTx(ctx context.Context, chDone chan klaytnQueryResult, client 
 	var update bool
 	var err error
 	if to == nil {
-		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
+		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
 	} else {
-		if len(tx.Input) > 0 {
-			// smart contract execution
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value.String())
+		isToKnown, _ := haveKlaytnAccount((*blkchnAddr)(to))
+		isFromKnown, _ := haveKlaytnAccount((*blkchnAddr)(&from))
 
-			// need to check whether 'to' is known/own contract
-			// and from, tx.Input
-			// if yes, need to call klaytnUpdateDB
-			if false {
-				update, err = klaytnCheckReceipt(ctx, client, hash)
-				if err == nil && update {
-					err = klaytnUpdateDB(hash, &from, to, tx.Value)
+		if isToKnown || isFromKnown {
+			if len(tx.Input) > 0 {
+				// smart contract execution
+				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value.String())
+
+				// need to check whether 'to' is known/own contract
+				// and from, tx.Input
+				// if yes, need to call klaytnUpdateDB
+				if false {
+					update, err = klaytnCheckReceipt(ctx, client, hash)
+					if err == nil && update {
+						err = klaytnUpdateDB(hash, &from, to, tx.Value)
+					}
 				}
-			}
-		} else {
-			// no contract
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
+			} else {
+				// no contract
+				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
 
-			// need to check whether 'to' is members' account
-			// if yes, need to call updateDB
-			if false {
-				update, err = klaytnCheckReceipt(ctx, client, hash)
-				if err == nil && update {
-					err = klaytnUpdateDB(hash, &from, to, tx.Value)
+				// need to check whether 'to' is members' account
+				// if yes, need to call updateDB
+				if false {
+					update, err = klaytnCheckReceipt(ctx, client, hash)
+					if err == nil && update {
+						err = klaytnUpdateDB(hash, &from, to, tx.Value)
+					}
 				}
 			}
 		}
