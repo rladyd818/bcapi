@@ -88,12 +88,12 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 	return rtx
 }
 
-func GetPassword(nickname string) (string, string) {
-	if nickname == "" {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword->nickname", nickname)
+func GetPassword(ingredient string) (string, string) {
+	if ingredient == "" {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword->nickname", ingredient)
 		return "", "nickname cannot be empty-string"
 	}
-	password := sha512.Sum512([]byte(nickname))
+	password := sha512.Sum512([]byte(ingredient))
 
 	return hexutil.Encode(password[:])[2:], ""
 }
@@ -118,8 +118,8 @@ func GetKeystorePath(filename string, foldername string) (string, error) {
 }
 
 // 계정에 해당하는 키를 반환함
-func GetKey(account string, nickname string) (*keystore.Key, error) {
-	keyFilePath, err := GetKeystorePath(account, nickname)
+func GetKey(account string, ingredient string) (*keystore.Key, error) {
+	keyFilePath, err := GetKeystorePath(account, ingredient)
 	if err != nil {
 		return &keystore.Key{}, err
 	}
@@ -138,7 +138,7 @@ func GetKey(account string, nickname string) (*keystore.Key, error) {
 		return &keystore.Key{}, err
 	}
 
-	password, errMsg := GetPassword(nickname)
+	password, errMsg := GetPassword(ingredient)
 	if errMsg != "" {
 		return &keystore.Key{}, errors.New(errMsg)
 	}
