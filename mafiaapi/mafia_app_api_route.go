@@ -17,4 +17,8 @@ func ApplyRoutes(r *gin.Engine) {
 		MafiaAppAPIApplyRoutes(arNFTWebAPI)
 	}
 
+	NFTWebAPI := r.Group("nftwebapi")
+	{
+		NFTWebAPIApplyRoutes(NFTWebAPI)
+	}
 }

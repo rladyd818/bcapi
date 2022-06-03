@@ -8,6 +8,11 @@ import (
 	utility "bcapi/lib/utility"
 	"context"
 	"encoding/hex"
+	"math/big"
+	"net/http"
+	"os"
+	"path/filepath"
+
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
@@ -15,10 +20,6 @@ import (
 	"github.com/gochain/gochain/v3/crypto"
 	"github.com/gochain/gochain/v3/rpc"
 	"github.com/gochain/web3"
-	"math/big"
-	"net/http"
-	"os"
-	"path/filepath"
 )
 
 var (
@@ -49,9 +50,9 @@ func init() {
 }
 
 // s3에 저장하는 방식
-func CreateAccount(nickname string) (string, bool) {
-	localKeystorePath := useConfig.KeyFileKlayKeyStore + nickname
-	password, errMsg := klaytnsdkutility.GetPassword(nickname)
+func CreateAccount(ingredient string) (string, bool) {
+	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
+	password, errMsg := klaytnsdkutility.GetPassword(ingredient)
 	if errMsg != "" {
 		return errMsg, false
 	}
@@ -67,7 +68,7 @@ func CreateAccount(nickname string) (string, bool) {
 	keyFilePath := account.URL.Path
 	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
 
-	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), nickname, address+".json")
+	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), ingredient, address+".json")
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsInfoBucketName[1], psKey)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->PSUpLoadFile", errMsg)
