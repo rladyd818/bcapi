@@ -1,5 +1,7 @@
 package mem
 
+import "time"
+
 // MmbMbleMchryInfo : 회원모바일기기정보
 type MmbMbleMchryInfo struct {
 	Udid          string    `json:"uniq_device_if" gorm:"primary_key; column:udid"`             //접속기기 고유ID
@@ -11,4 +13,9 @@ type MmbMbleMchryInfo struct {
 	CntnIP        string    `json:"conn_ip" gorm:"column:cntn_ip"`                              //접속IP
 	Instdd        time.Time `json:"-" gorm:"column:instdd"`                                     //설치일
 	Modd          time.Time `json:"-" gorm:"column:modd"`                                       //수정일
+}
+
+// TableName : MmbMbleMchryInfo
+func (MmbMbleMchryInfo) TableName() string {
+	return "mmb_dvic"
 }

@@ -2,6 +2,7 @@ package utility
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/go-redis/redis"
@@ -15,36 +16,50 @@ func init() {
 
 // RedisClient : struct
 type RedisClient struct {
-	//c *redis.Client
+	c *redis.Client
+}
+
+// RedisClusterClient : struct
+type RedisClusterClient struct {
 	c *redis.ClusterClient
 }
 
 // RedisInit : get the redis client
 func RedisInit() *RedisClient {
-	var RClient = &RedisClient{}
-	//c := redis.NewClient(&redis.Options{
-	//	Addr:     useConfig.RedisServerIP[0] + ":" + useConfig.RedisServerPort[0],
-	//	Password: useConfig.RedisServerPassword,
-	//	DB:       0,
-	//	// DialTimeout:  time.Second,
-	//	// ReadTimeout:  time.Second,
-	//	// WriteTimeout: time.Second,
-	//	PoolSize: 80,
-	//})
-	//
-	//if err := c.Ping().Err(); err != nil {
-	//	panic("Unable to connect to redis " + err.Error())
-	//}
-	//RClient.c = c
 
-	c := redis.NewClusterClient(&redis.ClusterOptions{
-		Addrs:    useConfig.RedisServerIP,
-		Password: useConfig.RedisServerPassword,
-	})
-	if err := c.Ping().Err(); err != nil {
-		panic("Unable to connect to redis " + err.Error())
+	var RClient = &RedisClient{}
+
+	if strings.Compare(useConfig.RedisMode, "S") == 0 {
+
+		c := redis.NewClient(&redis.Options{
+			Addr:     useConfig.RedisServerIP[0] + ":" + useConfig.RedisServerPort[0],
+			Password: useConfig.RedisServerPassword,
+			DB:       0,
+			// DialTimeout:  time.Second,
+			// ReadTimeout:  time.Second,
+			// WriteTimeout: time.Second,
+			PoolSize: 80,
+		})
+
+		if err := c.Ping().Err(); err != nil {
+			panic("Unable to connect to redis " + err.Error())
+		}
+		RClient.c = c
 	}
-	RClient.c = c
+
+	// if strings.Compare(useConfig.RedisMode, "C") == 0 {
+	// 	var RClusterClient = &RedisClusterClient{}
+	// 	c := redis.NewClusterClient(&redis.ClusterOptions{
+	// 		Addrs:    useConfig.RedisServerIP,
+	// 		Password: useConfig.RedisServerPassword,
+	// 	})
+	// 	if err := c.Ping().Err(); err != nil {
+	// 		panic("Unable to connect to redis " + err.Error())
+	// 	}
+	// 	RClusterClient.c = c
+	// 	return RClusterClient
+	// }
+
 	return RClient
 }
 
