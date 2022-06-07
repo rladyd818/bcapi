@@ -20,12 +20,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	// 로그인, 인증
 	// TODO POST로 변환 예정
-	rgAuthtctnAPIs := r.Group("/auth")
+	rgAthctnAPIs := r.Group("/auth")
 	{
-		rgAuthtctnAPIs.GET("/:provider/callback", calbkAuthtctn)
-		rgAuthtctnAPIs.GET("/logout/:provider", lgout)
-		rgAuthtctnAPIs.GET("/:provider", cmpltUsrAuthtctn)
-		rgAuthtctnAPIs.GET("/test", reqAuth)
+		rgAthctnAPIs.GET("/:provider/callback", calbkAthtcn)
+		rgAthctnAPIs.GET("/logout/:provider", lgout)
+		rgAthctnAPIs.GET("/:provider", cmpltUsrAthtcn)
+		rgAthctnAPIs.GET("/test", reqAuth)
 	}
 
 	// 회원약관 조회

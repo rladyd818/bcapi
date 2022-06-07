@@ -266,8 +266,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 	return useConfig
 }
 
-func GetAuthConfig() bmlcommon.AuthConfig {
-	var authConfig bmlcommon.AuthConfig
+func GetAuthCnfgrn() bmlcommon.AuthCnfgrn {
+	var authCnfgrn bmlcommon.AuthCnfgrn
 	yamlFilePath, _ := filepath.Abs("./config.yml")
 	yamlFile, err := ioutil.ReadFile(yamlFilePath)
 	if err != nil {
@@ -275,11 +275,39 @@ func GetAuthConfig() bmlcommon.AuthConfig {
 		panic(err)
 	}
 
-	err = yaml.Unmarshal(yamlFile, &authConfig)
+	err = yaml.Unmarshal(yamlFile, &authCnfgrn)
 	if err != nil {
 		panic(err)
 	}
-	return authConfig
+	return authCnfgrn
+}
+
+// 시스템로그에 따른 서비스 url 가져오기
+func GetServiceURLAccdgt(systemMode string) string {
+	var authCnfgrn bmlcommon.AuthCnfgrn
+	yamlFilePath, _ := filepath.Abs("./config.yml")
+	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	err = yaml.Unmarshal(yamlFile, &authCnfgrn)
+	if err != nil {
+		panic(err)
+	}
+
+	svcURL := ""
+	switch systemMode {
+	case "REL":
+		svcURL = authCnfgrn.AuthConfig.SvcsURL.Rel
+	case "DEV":
+		svcURL = authCnfgrn.AuthConfig.SvcsURL.Dvlp
+	case "LOC":
+		svcURL = authCnfgrn.AuthConfig.SvcsURL.Lcl
+	}
+
+	return svcURL
 }
 
 // PrintLog :

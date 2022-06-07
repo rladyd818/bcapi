@@ -273,19 +273,43 @@ type SysUseConfig struct {
 	KlaytnServer                   []string
 }
 
-type AuthConfig struct {
-	serviceURL string
-	openid     openid
-	apple      providers
-	google     providers
-	kakao      providers
+// 인증 구성정보
+type AuthCnfgrn struct {
+	AuthConfig authConfig `yaml:"auth_config"`
 }
+
+// 인증 구성
+type authConfig struct {
+	SvcsURL   svcsURL   `yaml:"svcs_url"`
+	Openid    openid    `yaml:"openid"`
+	AuthPrvds authPrvds `yaml:"prvds"`
+}
+
+// 마피아 서비스 URL
+type svcsURL struct {
+	Rel  string `yaml:"rel"`
+	Dvlp string `yaml:"dvlp"`
+	Lcl  string `yaml:"lcl"`
+}
+
+// SNS인증 공급자
+type authPrvds struct {
+	Apple  prvd `yaml:"apple"`
+	Google prvd `yaml:"google"`
+	Kakao  prvd `yaml:"kakao"`
+}
+
+// openid connect 사용시 설정정보
 type openid struct {
-	redirectPath string
-	discoveryURL string
+	Ky       string `yaml:"ky"`
+	Secrt    string `yaml:"secrt"`
+	RdrtPath string `yaml:"rdrt_path"`
+	DscvrURL string `yaml:"dscvr_url"`
 }
-type providers struct {
-	key          string
-	secret       string
-	redirectPath string
+
+// 각 공급자별 연동정보
+type prvd struct {
+	Ky       string `yaml:"ky"`
+	Secrt    string `yaml:"secrt"`
+	RdrtPath string `yaml:"rdrt_path"`
 }

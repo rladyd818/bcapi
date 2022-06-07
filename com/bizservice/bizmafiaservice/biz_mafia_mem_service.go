@@ -16,7 +16,6 @@ import (
 	"html/template"
 	"log"
 	"net/http"
-	"os"
 	"sort"
 )
 
@@ -87,23 +86,24 @@ func init() {
 		log.Fatalf("Error loading .env file")
 	}
 
-	serviceURL := os.Getenv(utility.GetConfig().SystemMode + "_URL")
-	appleRedirectPath := serviceURL + os.Getenv("APPLE_REDIRECT_URL_PATH")
-	googleRedirectPath := serviceURL + os.Getenv("GOOGLE_REDIRECT_URL_PATH")
-	kakaoRedirectPath := serviceURL + os.Getenv("KAKAO_REDIRECT_URL_PATH")
-	utility.PrintLog(bcncommon.SystemLogTrace, "AUTH environment", "systemMode : ", utility.GetConfig().SystemMode, "URL : ", os.Getenv(utility.GetConfig().SystemMode+"_URL"))
-	utility.PrintLog(bcncommon.SystemLogTrace, "** REDIRECT PATH **", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
+	authCnfgrn := utility.GetAuthCnfgrn()
+	serviceURL := utility.GetServiceURLAccdgt(utility.GetConfig().SystemMode)
+	appleRedirectPath := serviceURL + authCnfgrn.AuthConfig.AuthPrvds.Apple.RdrtPath
+	googleRedirectPath := serviceURL + authCnfgrn.AuthConfig.AuthPrvds.Google.RdrtPath
+	kakaoRedirectPath := serviceURL + authCnfgrn.AuthConfig.AuthPrvds.Kakao.RdrtPath
+	utility.PrintLog(bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", serviceURL)
+	utility.PrintLog(bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
-		apple.New(os.Getenv("APPLE_KEY"), os.Getenv("APPLE_SECRET"), appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(os.Getenv("GOOGLE_KEY"), os.Getenv("GOOGLE_SECRET"), googleRedirectPath, "email", "profile"),
-		kakao.New(os.Getenv("KAKAO_KEY"), os.Getenv("KAKAO_SECRET"), kakaoRedirectPath),
+		apple.New(authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(authCnfgrn.AuthConfig.AuthPrvds.Google.Ky, authCnfgrn.AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
+		kakao.New(authCnfgrn.AuthConfig.AuthPrvds.Kakao.Ky, authCnfgrn.AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
 
 	// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
 	// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
 	// ignore the error for now
-	connect, _ := openidConnect.New(os.Getenv("OPENID_CONNECT_KEY"), os.Getenv("OPENID_CONNECT_SECRET"), serviceURL+os.Getenv("OPENID_REDIRECT_URL_PATH"), os.Getenv("OPENID_CONNECT_DISCOVERY_URL"))
+	connect, _ := openidConnect.New(authCnfgrn.AuthConfig.Openid.Ky, authCnfgrn.AuthConfig.Openid.Secrt, authCnfgrn.AuthConfig.Openid.RdrtPath, authCnfgrn.AuthConfig.Openid.DscvrURL)
 	if connect != nil {
 		goth.UseProviders(connect)
 	}

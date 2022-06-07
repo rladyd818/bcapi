@@ -60,7 +60,7 @@ func memfunctionname(c *gin.Context) {
 	}
 }
 
-// calbkAuthtctn
+// calbkAthtcn
 // @Summary :
 // @Description 인증 요청 후 콜백 함수. 사용자 정보 및 토큰을 받음
 // @Accept  json
@@ -68,7 +68,7 @@ func memfunctionname(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func calbkAuthtctn(c *gin.Context) {
+func calbkAthtcn(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -155,7 +155,7 @@ func lgout(c *gin.Context) {
 	}
 }
 
-// CmpltUsrAuthtctn
+// cmpltUsrAthtcn
 // @Summary :
 // @Description 다시 인증하지 않고 사용자 정보 얻어오기. 세션정보가 없다면 신규 인증 요청함.
 // @Accept  json
@@ -163,7 +163,7 @@ func lgout(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func cmpltUsrAuthtctn(c *gin.Context) {
+func cmpltUsrAthtcn(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "version", c.Request.Header.Get(bcncommon.HeaderV))
 	db := c.MustGet("db").(*gorm.DB)
 
