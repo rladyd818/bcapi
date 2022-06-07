@@ -30,28 +30,14 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
 		mmbMbleMchryInfo    dbmlmember.MmbMbleMchryInfo
+		mmbDvicCnt          int64 = 0
 	)
 
-	// CntnDvCd string `json:"conn_div_code" binding:"required"`     //접속구분코드
-	// Udid     string `json:"uniq_device_id" binding:"required"`    //UDID
-	// MbleOsCd string `json:"mobile_opsys_code" binding:"required"` //모바일OS코드
-	// OsVer    string `json:"opsys_version" binding:"omitempty"`    //OS버전
-	// PushId   string `json:"push_id" binding:"required"`           //PUSHID
-	// AppVer   string `json:"app_version" binding:"required"`       //앱버전
-	// CntnIp   string `json:"conn_ip" binding:"required"`           //접속IP
-
-	// Udid          string    `json:"uniq_device_if" gorm:"primary_key; column:udid"`             //접속기기 고유ID
-	// MmbRegID      string    `json:"member_reg_if" gorm:"column:mmb_reg_id"`                     //회원등록ID
-	// MbleMchryStCd string    `json:"mobile_machinery_state_code" gorm:"column:mble_mchry_st_cd"` //모바일기기상태코드
-	// OsDvCd        string    `json:"opsys_div_code" gorm:"column:os_dv_cd"`                      //OS구분코드
-	// OsInfo        string    `json:"opsys_info" gorm:"column:os_info"`                           //OS정보
-	// PushID        string    `json:"push_if" gorm:"column:push_id"`                              //푸시ID
-	// CntnIP        string    `json:"conn_ip" gorm:"column:cntn_ip"`                              //접속IP
-	// Instdd        time.Time `json:"-" gorm:"column:instdd"`                                     //설치일
-	// Modd          time.Time `json:"-" gorm:"column:modd"`                                       //수정일
+	// 회원 디바이스 정보 존재 체크
+	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
 
 	// 앱 디바이스 정보 등록
-	if err := db.Where("udid = ?", pAppSessTknReqInfo.Udid).First(&mmbMbleMchryInfo).Error; err != nil {
+	if mmbDvicCnt == 0 {
 		srvrTime, _ := utility.GetSrvrTime(db)
 		newMmbMbleMchryInfo := dbmlmember.MmbMbleMchryInfo{
 			Udid:          pAppSessTknReqInfo.Udid,
