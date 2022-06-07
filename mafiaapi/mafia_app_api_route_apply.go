@@ -98,8 +98,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 
 	// 지갑 관련
-	rgAppApib := r.Group("wlt")
+	wltAPI := r.Group("wlt")
 	{
-		rgAppApib.POST("/klaytnaddressinfoinquiry", WltAddr)
+		wltAPI.POST("/klaytnaddressinfoinquiry", KlaytnaddressinfoinquiryReq) // klaytn 주소 정보 조회
+	}
+
+	// NFT 관련
+	nftAPI := r.Group("nft")
+	{
+		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
+		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
+		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
 	}
 }
