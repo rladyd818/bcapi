@@ -15,7 +15,7 @@ import (
 func init() {
 }
 
-// AppSessTkn : 앱 세션 토큰 생성
+// AppSessTknCreReq : 앱 세션 토큰 생성 요청
 // @Summary
 // @Description
 // @Accept  json
@@ -23,7 +23,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func AppSessTkn(c *gin.Context) {
+func AppSessTknCreReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리

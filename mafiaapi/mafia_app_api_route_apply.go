@@ -12,10 +12,10 @@ func init() {
 // MafiaAppAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
-	// 회원 가입
+	// 앱 세션 토큰 발행
 	rgAppApib := r.Group("b")
 	{
-		rgAppApib.POST("/appsessiontoken", AppSessTkn) // COM-01-001 앱 세션 토큰 요청
+		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 	//
 	//// 회원 로그인
