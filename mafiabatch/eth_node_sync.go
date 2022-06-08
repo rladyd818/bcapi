@@ -9,6 +9,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/go-redis/redis"
 	"math/big"
 	"time"
 )
@@ -19,57 +20,107 @@ const ethSyncPeriodError = 3 * time.Second
 
 const ethMaxBlockNum2Process = 20
 const ethMaxNodeQueryNum = 8
-const ethMaxRetryNum = 3
+const ethMaxRetryNum = uint8(3)
 
-var ethSigner types.Signer
-var ethCumErrNum = 0
+const ethRedisKey string = "BAT_EthNodeSyncInfo"
+
+type ethNodeSyncCtx struct {
+	blockNum        uint64
+	bcNodeCumErrNum uint8
+	redisErrFlag    bool
+	signer          types.Signer
+}
+
+type ethBlockInfo struct {
+	BlockNum  uint64    `json:"block_num"`
+	Time      time.Time `json:"time"`
+	CumErrNum uint8     `json:"cum_err_num"`
+}
 
 type ethQueryResult struct {
 	tx  *types.Transaction
 	err error
 }
 
-func ethNodeSyncSetWorks(b *batch.Batch) error {
+func SetWork4EthNodeSync(b *batch.Batch) error {
 	w, err := b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc) // use short period at the beginning
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethNodeSyncSetWorks->NewTimerWork", err)
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->NewTimerWork", err)
 		return err
 	}
 
-	pClient := b.MustGet("eth").(*ethclient.Client)
+	rClient := utility.RedisInit()
+	if rClient == nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->RedisInit", "failed to initialize REDIS")
+		return errors.New("failed to initialize REDIS")
+	}
+	defer rClient.Close()
 
-	newCtx, cancel := context.WithTimeout(w.GetCtx(), 10*time.Second)
+	var block ethBlockInfo
+	err = rClient.GetKey(ethRedisKey, &block)
+	if err == redis.Nil {
+		client := w.MustGet("eth").(*ethclient.Client)
+
+		newCtx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
+		defer cancel()
+
+		block.BlockNum, err = client.BlockNumber(newCtx)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->BlockNumber", err)
+			return err
+		}
+
+		//block.BlockNum = 10404500
+		block.Time = time.Now()
+		block.CumErrNum = 0
+
+		err = rClient.SetKey(ethRedisKey, &block, 0)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->SetKey", err)
+			return err
+		}
+	} else if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->GetKey", err)
+		return err
+	}
+
+	arg := ethNodeSyncCtx{block.BlockNum, 0, false, nil}
+
+	client := w.MustGet("eth").(*ethclient.Client)
+
+	newCtx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
 	defer cancel()
 
-	chainID, err := pClient.ChainID(newCtx)
+	chainID, err := client.ChainID(newCtx)
 	if err == nil {
-		ethSigner = types.LatestSignerForChainID(chainID)
+		arg.signer = types.LatestSignerForChainID(chainID)
 	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "ethNodeSyncSetWorks->ChainID", err)
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->ChainID", err)
 		return err
 	}
 
-	//*
-	// need to get blockNum2Read form Redis
-	var blockNum2Read uint64 = 10404500 //10723785 //10723586
-	/*/
-	blockNum2Read, err := pClient.BlockNumber(newCtx)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethNodeSyncSetWorks->BlockNumber", err)
-		return err
-	}
-	//*/
-
-	w.SetTag("EthereumNodeSyncWork")
-	w.SetArg(blockNum2Read)
+	w.SetArg(&arg)
+	w.SetTag("EthNodeSyncWork")
 
 	return nil
 }
 
 func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
+	workCtx := w.GetArg().(*ethNodeSyncCtx)
+
+	if workCtx.redisErrFlag {
+		block := ethBlockInfo{workCtx.blockNum, time.Now(), workCtx.bcNodeCumErrNum}
+		redisErr := updateRedis(ethRedisKey, &block)
+		if redisErr == nil {
+			workCtx.redisErrFlag = false
+		} else {
+			return ethSyncPeriodError, redisErr
+		}
+	}
+
 	// start recovering when ethCumErrNum is greater than ethMaxRetryNum.
 	// connect to eth_url, then get new ethClient, and get new signer
-	if ethCumErrNum > ethMaxRetryNum {
+	if workCtx.bcNodeCumErrNum > ethMaxRetryNum {
 		utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc", "Recovering...")
 
 		url := w.MustGet("eth_url").(string)
@@ -77,14 +128,15 @@ func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 		if err == nil {
 			chainID, err := newClient.ChainID(ctx)
 			if err == nil {
-				ethSigner = types.LatestSignerForChainID(chainID)
-
 				utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc", "Connection RECOVERED!")
 
+				workCtx.bcNodeCumErrNum = 0
+				workCtx.signer = types.LatestSignerForChainID(chainID)
+
 				w.Use("eth", newClient)
-				ethCumErrNum = 0
 			} else {
 				utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc->ChainID", err)
+				return 5 * ethSyncPeriodError, err
 			}
 		} else {
 			utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc->Dial", err)
@@ -92,75 +144,89 @@ func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 		}
 	}
 
-	pClient := w.MustGet("eth").(*ethclient.Client)
-	blockNum2Read := w.GetArg().(uint64)
+	client := w.MustGet("eth").(*ethclient.Client)
 
-	latestBlockNum, err := pClient.BlockNumber(ctx)
+	latestBlockNum, err := client.BlockNumber(ctx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc->BlockNumber", err)
-		ethCumErrNum++
+		workCtx.bcNodeCumErrNum++
 		return ethSyncPeriodError, err
 	}
 
-	if latestBlockNum < (blockNum2Read - 1) {
-		utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", blockNum2Read)
+	if latestBlockNum < workCtx.blockNum {
+		utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
 		return ethSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
-	} else if latestBlockNum == (blockNum2Read - 1) {
+	} else if latestBlockNum == workCtx.blockNum {
 		utility.PrintLog(bcncommon.SystemLogTrace, "ethTimerFunc", "No new block to process")
 		return ethSyncPeriod, nil
 	}
 
 	var delay = ethSyncPeriod
-	if latestBlockNum > (blockNum2Read + ethMaxBlockNum2Process - 1) {
-		utility.PrintLog(bcncommon.SystemLogWarn, "ethTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-blockNum2Read)
-		latestBlockNum = blockNum2Read + ethMaxBlockNum2Process - 1
+	if latestBlockNum > (workCtx.blockNum + ethMaxBlockNum2Process) {
+		if latestBlockNum > (workCtx.blockNum + (10 * ethMaxBlockNum2Process)) {
+			utility.PrintLog(bcncommon.SystemLogWarn, "ethTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.blockNum)
+		}
+		latestBlockNum = workCtx.blockNum + ethMaxBlockNum2Process
 		delay = ethSyncPeriodFast
 	}
 
-	for blockNum2Read <= latestBlockNum {
-		pBlock, err := pClient.BlockByNumber(ctx, new(big.Int).SetUint64(blockNum2Read))
+	for workCtx.blockNum < latestBlockNum {
+		pBlock, err := client.BlockByNumber(ctx, new(big.Int).SetUint64(workCtx.blockNum+1))
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogTrace, "ethTimerFunc", "BlockNum:", blockNum2Read, "TxNum:", pBlock.Transactions().Len())
+			utility.PrintLog(bcncommon.SystemLogTrace, "ethTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.Transactions().Len())
 
-			if ethProcessTransactions(ctx, pClient, pBlock.Transactions()) == nil {
-				blockNum2Read++
-
-				// need to update redis blockNum2Read
-				w.SetArg(blockNum2Read)
+			if ethProcessTransactions(ctx, client, pBlock.Transactions(), workCtx.signer) == nil {
+				workCtx.blockNum++
+				workCtx.bcNodeCumErrNum = 0
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc->ethProcessTransactions", "Failed on BlockNum:", blockNum2Read, "ERR:", err)
+				utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc->ethProcessTransactions", "Failed on BlockNum:", workCtx.blockNum+1, "ERR:", err)
 
-				ethCumErrNum++
-				return ethSyncPeriodError, err
+				workCtx.bcNodeCumErrNum++
+				delay = ethSyncPeriodError
+				break
 			}
 		} else {
 			utility.PrintLog(bcncommon.SystemLogWarn, "ethTimerFunc->BlockByNumber", err)
-			ethCumErrNum++
-			return ethSyncPeriodError, err
+			workCtx.bcNodeCumErrNum++
+			delay = ethSyncPeriodError
+			break
 		}
 	}
+
+	block := ethBlockInfo{workCtx.blockNum, time.Now(), workCtx.bcNodeCumErrNum}
+	redisErr := updateRedis(ethRedisKey, &block)
+	if redisErr != nil {
+		workCtx.redisErrFlag = true
+		if err == nil {
+			delay = ethSyncPeriodError
+			err = redisErr
+		}
+	}
+
+	//w.SetArg(workCtx) // no need to set the "pointer"
 
 	return delay, nil
 }
 
-func ethProcessTransactions(ctx context.Context, pClient *ethclient.Client, txList types.Transactions) error {
-	if txList.Len() < 1 {
-		utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTransactions", "No transaction to process")
+func ethProcessTransactions(ctx context.Context, client *ethclient.Client, txList types.Transactions, signer types.Signer) error {
+	txLen := txList.Len()
+	if txLen < 1 {
+		//utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTransactions", "No transaction to process")
 		return nil
 	}
 
 	//*
-	var idx, doneNum, errNum int
-	txLen := txList.Len()
+	var idx, doneNum int
+	var errNum uint8
 	chDone := make(chan ethQueryResult, ethMaxNodeQueryNum)
 
 	if txLen >= ethMaxNodeQueryNum {
 		for ; idx < ethMaxNodeQueryNum; idx++ {
-			go ethProcessTx(ctx, chDone, pClient, txList[idx])
+			go ethProcessTx(ctx, chDone, client, txList[idx], signer)
 		}
 	} else {
 		for ; idx < txLen; idx++ {
-			go ethProcessTx(ctx, chDone, pClient, txList[idx])
+			go ethProcessTx(ctx, chDone, client, txList[idx], signer)
 		}
 	}
 
@@ -172,7 +238,7 @@ func ethProcessTransactions(ctx context.Context, pClient *ethclient.Client, txLi
 				if doneNum >= txLen {
 					return nil
 				} else if idx < txLen {
-					go ethProcessTx(ctx, chDone, pClient, txList[idx])
+					go ethProcessTx(ctx, chDone, client, txList[idx], signer)
 					idx++
 				}
 			} else {
@@ -180,7 +246,7 @@ func ethProcessTransactions(ctx context.Context, pClient *ethclient.Client, txLi
 					return errors.New("ethMaxRetryNum exceeded")
 				} else {
 					errNum++
-					go ethProcessTx(ctx, chDone, pClient, doneMsg.tx)
+					go ethProcessTx(ctx, chDone, client, doneMsg.tx, signer)
 				}
 			}
 
@@ -190,21 +256,20 @@ func ethProcessTransactions(ctx context.Context, pClient *ethclient.Client, txLi
 		}
 	}
 	/*/
-	txLen := txList.Len()
 	chDone := make(chan ethQueryResult, 256)
 
 	for idx := 0; idx < txLen; idx++ {
-		ethProcessTx(ctx, chDone, pClient, txList[idx])
+		ethProcessTx(ctx, chDone, client, txList[idx])
 	}
 
 	return nil
 	//*/
 }
 
-func ethProcessTx(ctx context.Context, chDone chan ethQueryResult, pClient *ethclient.Client, tx *types.Transaction) {
+func ethProcessTx(ctx context.Context, chDone chan ethQueryResult, client *ethclient.Client, tx *types.Transaction, signer types.Signer) {
 	hash := tx.Hash()
 	to := tx.To()
-	from, err := types.Sender(ethSigner, tx)
+	from, err := types.Sender(signer, tx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ethProcessTx", "TX:"+hash.Hex(), "- FAILED to get 'FROM' - type:", tx.Type())
 	}
@@ -214,29 +279,35 @@ func ethProcessTx(ctx context.Context, chDone chan ethQueryResult, pClient *ethc
 	if to == nil {
 		utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
 	} else {
-		if len(tx.Data()) > 0 {
-			// smart contract execution
-			//utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value().String())
+		isToKnown, _ := haveEthAccount((*blkchnAddr)(to))
+		isFromKnown, _ := haveEthAccount((*blkchnAddr)(&from))
+		isToKnown = true
 
-			// need to check whether 'to' is known/own contract
-			// and from, tx.Data() as input
-			// if yes, need to call updateDB
-			if true {
-				update, err = ethCheckReceipt(ctx, pClient, hash)
-				if err == nil && update {
-					err = ethUpdateDB(hash, &from, to, tx.Value())
+		if isToKnown || isFromKnown {
+			if len(tx.Data()) > 0 {
+				// smart contract execution
+				utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value().String())
+
+				// need to check whether 'to' is known/own contract
+				// and from, tx.Data() as input
+				// if yes, need to call updateDB
+				if false {
+					update, err = ethCheckReceipt(ctx, client, hash)
+					if err == nil && update {
+						err = ethUpdateDB(hash, &from, to, tx.Value())
+					}
 				}
-			}
-		} else {
-			// no contract
-			//utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value().String())
+			} else {
+				// no contract
+				utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value().String())
 
-			// need to check whether 'to' is members' account
-			// if yes, need to call updateDB
-			if true {
-				update, err = ethCheckReceipt(ctx, pClient, hash)
-				if err == nil && update {
-					err = ethUpdateDB(hash, &from, to, tx.Value())
+				// need to check whether 'to' is members' account
+				// if yes, need to call updateDB
+				if false {
+					update, err = ethCheckReceipt(ctx, client, hash)
+					if err == nil && update {
+						err = ethUpdateDB(hash, &from, to, tx.Value())
+					}
 				}
 			}
 		}
@@ -245,11 +316,11 @@ func ethProcessTx(ctx context.Context, chDone chan ethQueryResult, pClient *ethc
 	chDone <- ethQueryResult{tx, err}
 }
 
-func ethCheckReceipt(ctx context.Context, pClient *ethclient.Client, txHash common.Hash) (bool, error) { // (needUpdateDB bool, err error)
+func ethCheckReceipt(ctx context.Context, client *ethclient.Client, txHash common.Hash) (bool, error) { // (needUpdateDB bool, err error)
 	newCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	receipt, err := pClient.TransactionReceipt(newCtx, txHash)
+	receipt, err := client.TransactionReceipt(newCtx, txHash)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ethCheckReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
 		return false, err
@@ -264,7 +335,7 @@ func ethCheckReceipt(ctx context.Context, pClient *ethclient.Client, txHash comm
 }
 
 func ethUpdateDB(txHash common.Hash, from *common.Address, to *common.Address, value *big.Int) error {
-	utility.PrintLog(bcncommon.SystemLogTrace, "ethUpdateDB", "[DB] Tx:"+txHash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+value.String())
+	//utility.PrintLog(bcncommon.SystemLogTrace, "ethUpdateDB", "[DB] Tx:"+txHash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+value.String())
 
 	return nil
 }
