@@ -62,10 +62,24 @@ type Klaytnmafinftdetilinfoinquiry struct {
 type Klaytnmafinftdetilinfoinquiryres struct {
 	NftCrdNm          string          `json:"nft_card_name"`                  //NFT카드명
 	NftCrdDestn       string          `json:"nft_card_desctn"`                //NFT카드설명
-	NftCrdInfo        string          `json:"nft_card_info"`                  //NFT카드정보
 	OwnrNick          string          `json:"owner_nickname"`                 //소유자닉네임
 	SmctrtAddr        string          `json:"smartcontract_address"`          //스마트컨트랙트주소
 	NftTknId          string          `json:"nft_token_id"`                   //NFT토큰ID
 	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
 	NftCrdTrscList    []IntoNftquiry  `json:"nft_card_transaction_list"`      //NFT카드거래목록
+}
+
+// Klaytn유틸리티NFT정보조회 요청
+type Klaytnutiltynftinfoinquiry struct {
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
+
+// Klaytn유틸리티NFT정보조회 응답
+type Klaytnutiltynftinfoinquiryres struct {
+	NftCrdNm    string `json:"nft_card_name"`         //NFT카드명
+	NftCrdDestn string `json:"nft_card_desctn"`       //NFT카드설명
+	OwnrNick    string `json:"owner_nickname"`        //소유자닉네임
+	SmctrtAddr  string `json:"smartcontract_address"` //스마트컨트랙트주소
+	NftTknId    string `json:"nft_token_id"`          //NFT토큰ID
 }
