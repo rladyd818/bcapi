@@ -3,6 +3,7 @@ package utility
 import (
 	"bytes"
 	"fmt"
+	"github.com/gin-gonic/gin"
 	"io/ioutil"
 	"log"
 	"math/rand"
@@ -267,6 +268,50 @@ func GetConfig() bmlcommon.SysUseConfig {
 	default:
 	}
 	return useConfig
+}
+
+func GetAuthCnfgrn() bmlcommon.AuthCnfgrn {
+	var authCnfgrn bmlcommon.AuthCnfgrn
+	yamlFilePath, _ := filepath.Abs("./config.yml")
+	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	err = yaml.Unmarshal(yamlFile, &authCnfgrn)
+	if err != nil {
+		panic(err)
+	}
+	return authCnfgrn
+}
+
+// 시스템로그에 따른 서비스 url 가져오기
+func GetServiceURLAccdgt(systemMode string) string {
+	var authCnfgrn bmlcommon.AuthCnfgrn
+	yamlFilePath, _ := filepath.Abs("./config.yml")
+	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	err = yaml.Unmarshal(yamlFile, &authCnfgrn)
+	if err != nil {
+		panic(err)
+	}
+
+	svcURL := ""
+	switch systemMode {
+	case "REL":
+		svcURL = authCnfgrn.AuthConfig.SvcsURL.Rel
+	case "DEV":
+		svcURL = authCnfgrn.AuthConfig.SvcsURL.Dvlp
+	case "LOC":
+		svcURL = authCnfgrn.AuthConfig.SvcsURL.Lcl
+	}
+
+	return svcURL
 }
 
 // PrintLog :
@@ -609,4 +654,19 @@ func PackByteArgs(paras [][]byte) [][]byte {
 		args = append(args, k)
 	}
 	return args
+}
+
+// H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
+func ApndH(org gin.H, h gin.H) gin.H {
+	if h != nil {
+		for k, v := range h {
+			org[k] = v
+		}
+	}
+	return org
+}
+
+// 기본 응답
+func DfltRspns(errCd string, errMsg string) gin.H {
+	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
 }
