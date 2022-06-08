@@ -5,6 +5,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	dbmlcommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmember "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 )
@@ -29,6 +30,7 @@ func DummyFunction(db *gorm.DB) (bool, string, string) {
 func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo) (bool, string, string, bmlmafiacommon.AppSessTknReplyInfo) {
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
+		appVerInfo          dbmlcommon.AppVerInfo
 		mmbDvic             dbmlmember.MmbDvic
 		mmbDvicCnt          int64 = 0
 	)
@@ -63,7 +65,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 	// 앱 버전 정보 조회
 	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.Udid)
 	d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
-	if err := d2.Find(&mmbDvic).Error; err != nil {
+	if err := d2.Find(&appVerInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}

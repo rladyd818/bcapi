@@ -32,7 +32,7 @@ func RedisInit() *RedisClient {
 	if strings.Compare(useConfig.RedisMode, "S") == 0 {
 
 		c := redis.NewClient(&redis.Options{
-			Addr:     useConfig.RedisServerIP[0] + ":" + useConfig.RedisServerPort[0],
+			Addr:     useConfig.RedisServerIP[0],
 			Password: useConfig.RedisServerPassword,
 			DB:       0,
 			// DialTimeout:  time.Second,
