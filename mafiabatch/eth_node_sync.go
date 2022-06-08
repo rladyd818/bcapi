@@ -277,11 +277,10 @@ func ethProcessTx(ctx context.Context, chDone chan ethQueryResult, client *ethcl
 	var update bool
 	err = nil
 	if to == nil {
-		utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
+		//utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
 	} else {
 		isToKnown, _ := haveEthAccount((*blkchnAddr)(to))
 		isFromKnown, _ := haveEthAccount((*blkchnAddr)(&from))
-		isToKnown = true
 
 		if isToKnown || isFromKnown {
 			if len(tx.Data()) > 0 {
