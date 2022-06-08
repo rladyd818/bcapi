@@ -45,6 +45,7 @@ type MmbInfo struct {
 	Inactdt         time.Time `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
 	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          string    `json:"modusr" gorm:"column:modifr"`                              //수정자
+
 }
 
 // TableName : mmb_info

@@ -38,7 +38,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 	// 회원 디바이스 정보 존재 체크
 	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
 
-	// 앱 디바이스 정보 등록
+	// 회원 디바이스 정보 등록
 	if mmbDvicCnt == 0 {
 		newMmbDvic := dbmlmember.MmbDvic{
 			MmbRegId: "",
@@ -54,7 +54,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 	} else {
-		// 앱 디바이스 정보 조회
+		// 회원 디바이스 정보 조회
 		d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
 		if err := d1.Find(&mmbDvic).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
