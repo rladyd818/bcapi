@@ -24,12 +24,12 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : WltAddr
+// function name : KlaytnaddressinfoinquiryInfo
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
-// @Description : api명세서가 나오기 전 기본적인 틀만 만들어둔 상태
+// @Description :
 // @Param db *gorm.DB,
-// @Return bool, string, string, string
-func WltAddr(db *gorm.DB, m bizmafia.Klaytnaddressinfoinquiry) (bool, string, string, string) {
+// @Return bool, string, string, string, string
+func KlaytnaddressinfoinquiryInfo(db *gorm.DB, m bizmafia.Klaytnaddressinfoinquiry) (bool, string, string, string) {
 	var mmbWlt wlt.MmbWlt
 
 	// 회원등록id로 비밀번호를 생성함

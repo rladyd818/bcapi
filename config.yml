@@ -18,6 +18,7 @@ real_service:
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
+    redis_mode: "S"
     server_ip:
       - 15.165.128.18:6379
       - 15.165.128.18:6379
@@ -45,7 +46,7 @@ real_service:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
-    bucket_name: 
+    bucket_name:
       - "testgajae"
       - "mafia-nft"
   firebase_info:
@@ -98,6 +99,7 @@ dev_service:
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
+    redis_mode: "S"
     server_ip:
       - 15.165.128.18:6379
       - 15.165.128.18:6379
@@ -125,7 +127,7 @@ dev_service:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
-    bucket_name: 
+    bucket_name:
       - "testgajae"
       - "mafia-nft"
   firebase_info:
@@ -178,6 +180,7 @@ local_service:
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
+    redis_mode: "S"
     server_ip:
       - 15.165.128.18:6379
       - 15.165.128.18:6379
@@ -205,7 +208,7 @@ local_service:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
-    bucket_name: 
+    bucket_name:
       - "testgajae"
       - "mafia-nft"
   firebase_info:

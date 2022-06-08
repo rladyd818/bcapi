@@ -20,6 +20,7 @@ type APIConfig struct {
 			Target string `yaml:"target"`
 		} `yaml:"data_base"`
 		Redis struct {
+			RedisMode      string   `yaml:"redis_mode"`
 			ServerIP       []string `yaml:"server_ip"`
 			ServerPort     []string `yaml:"server_port"`
 			ServerPassword string   `yaml:"server_password"`
@@ -91,6 +92,7 @@ type APIConfig struct {
 			Target string `yaml:"target"`
 		} `yaml:"data_base"`
 		Redis struct {
+			RedisMode      string   `yaml:"redis_mode"`
 			ServerIP       []string `yaml:"server_ip"`
 			ServerPort     []string `yaml:"server_port"`
 			ServerPassword string   `yaml:"server_password"`
@@ -162,6 +164,7 @@ type APIConfig struct {
 			Target string `yaml:"target"`
 		} `yaml:"data_base"`
 		Redis struct {
+			RedisMode      string   `yaml:"redis_mode"`
 			ServerIP       []string `yaml:"server_ip"`
 			ServerPort     []string `yaml:"server_port"`
 			ServerPassword string   `yaml:"server_password"`
@@ -236,6 +239,7 @@ type SysUseConfig struct {
 	ServiceNetworkTLSServerKey     string
 	ServiceNetworkPort             string
 	DataBaseTarget                 string
+	RedisMode                      string
 	RedisServerIP                  []string
 	RedisServerPort                []string
 	RedisServerPassword            string

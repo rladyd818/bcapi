@@ -15,7 +15,7 @@ import (
 func init() {
 }
 
-// AppSessTkn : 앱 세션 토큰 생성
+// AppSessTknCreReq : 앱 세션 토큰 생성 요청
 // @Summary
 // @Description
 // @Accept  json
@@ -23,7 +23,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func AppSessTkn(c *gin.Context) {
+func AppSessTknCreReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -31,16 +31,17 @@ func AppSessTkn(c *gin.Context) {
 	case bcncommon.V100:
 
 		var appSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo // 요청정보
+		reqInfo := map[string]bmlmafiacommon.AppSessTknReqInfo{"d": appSessTknReqInfo}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&appSessTknReqInfo); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo)
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

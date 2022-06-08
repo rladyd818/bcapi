@@ -4,17 +4,17 @@ import "time"
 
 // 회원 지갑 테이블
 type MmbWlt struct {
-	MmbRegId       string    `json:"mmb_reg_id" gorm:"column:mmb_reg_id"`
-	WltRegSeq      int       `json:"wlt_reg_seq" gorm:"column:wlt_reg_seq"`
-	BlkchnDvCd     string    `json:"blkchn_dv_cd" gorm:"column:blkchn_dv_cd"`
-	CoinTknCd      string    `json:"coin_tkn_cd" gorm:"column:coin_tkn_cd"`
-	WltNm          string    `json:"wlt_nm" gorm:"column:wlt_nm"`
-	WltStCd        string    `json:"wlt_st_cd" gorm:"column:wlt_st_cd"`
-	PrvkeyFilePath string    `json:"prvkey_file_path" gorm:"column:prvkey_file_path"`
-	WltAddr        string    `json:"wlt_addr" gorm:"column:wlt_addr"`
-	WltPsw         string    `json:"wlt_psw" gorm:"column:wlt_psw"`
-	Regdt          time.Time `json:"regdt" gorm:"column:regdt"`
-	Regr           string    `json:"regr" gorm:"column:regr"`
-	Moddt          time.Time `json:"moddt" gorm:"column:moddt"`
-	Modifr         string    `json:"modifr" gorm:"column:modifr"`
+	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`  //회원등록ID
+	WltRegSeq      int       `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`             //지갑등록SEQ
+	BlkchnDvCd     string    `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`       //블록체인구분코드
+	CoinTknCd      string    `json:"coin_token_code" gorm:"column:coin_tkn_cd"`            //코인토큰코드
+	WltNm          string    `json:"wallet_name" gorm:"column:wlt_nm"`                     //지갑명
+	WltStCd        string    `json:"wallet_state_code" gorm:"column:wlt_st_cd"`            //지갑상태코드
+	PrvkeyFilePath string    `json:"private_key_file_path" gorm:"column:prvkey_file_path"` //개인키파일경로
+	WltAddr        string    `json:"wallet_address" gorm:"column:wlt_addr"`                //지갑주소
+	WltPsw         string    `json:"wallet_passwd" gorm:"column:wlt_psw"`                  //지갑암호
+	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                       //등록일
+	Regr           string    `json:"regusr" gorm:"column:regr"`                            //등록자
+	Moddt          time.Time `json:"moddate" gorm:"column:moddt"`                          //수정일
+	Modifr         string    `json:"modusr" gorm:"column:modifr"`                          //수정자
 }

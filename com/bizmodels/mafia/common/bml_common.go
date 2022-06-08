@@ -23,6 +23,15 @@ type AppSessTknReplyInfo struct {
 	LnkUrl    string `json:"lnk_url"`         //링크URL
 }
 
+// RedisTokenInfo : Redis 저장용 키
+type RedisTokenInfo struct {
+	TokenInfo       string `json:"key"`          //토큰정보
+	RsaPrivateKey   string `json:"rsapkey"`      //RSA 개인키
+	RsaPublicKey    string `json:"rsapubkey"`    //RSA 공개키
+	AppRsaPublicKey string `json:"apprsapubkey"` //앱 RSA 공개키
+	SessionAesKey   string `json:"aeskey"`       //AES 대칭키
+}
+
 // WebAppTokenInfo : 토큰 정보
 // 토큰타입 : Public(B),Private(P),Security(S)
 type WebAppTokenInfo struct {
