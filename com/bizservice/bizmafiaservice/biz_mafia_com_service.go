@@ -29,7 +29,7 @@ func DummyFunction(db *gorm.DB) (bool, string, string) {
 func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo) (bool, string, string, bmlmafiacommon.AppSessTknReplyInfo) {
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
-		mmbDvicInfo         dbmlmember.MmbDvicInfo
+		mmbDvic             dbmlmember.MmbDvic
 		mmbDvicCnt          int64 = 0
 	)
 
@@ -38,7 +38,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 
 	// 앱 디바이스 정보 등록
 	if mmbDvicCnt == 0 {
-		newMmbDvicInfo := dbmlmember.MmbDvicInfo{
+		newMmbDvic := dbmlmember.MmbDvic{
 			MmbRegId: "",
 			Udid:     pAppSessTknReqInfo.Udid,
 			MbleOsCd: pAppSessTknReqInfo.MbleOsCd,
@@ -47,14 +47,14 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 			PushId:   pAppSessTknReqInfo.PushId,
 		}
 
-		if err := db.Create(&newMmbDvicInfo).Error; err != nil {
+		if err := db.Create(&newMmbDvic).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 	} else {
 		// 앱 디바이스 정보 조회
 		d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
-		if err := d1.Find(&mmbDvicInfo).Error; err != nil {
+		if err := d1.Find(&mmbDvic).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
@@ -63,7 +63,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 	// 앱 버전 정보 조회
 	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.Udid)
 	d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
-	if err := d2.Find(&mmbDvicInfo).Error; err != nil {
+	if err := d2.Find(&mmbDvic).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
