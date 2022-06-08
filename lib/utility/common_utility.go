@@ -656,7 +656,7 @@ func PackByteArgs(paras [][]byte) [][]byte {
 	return args
 }
 
-// H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
+// ApndH : H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
 func ApndH(org gin.H, h gin.H) gin.H {
 	if h != nil {
 		for k, v := range h {
@@ -666,7 +666,7 @@ func ApndH(org gin.H, h gin.H) gin.H {
 	return org
 }
 
-// 기본 응답
+// DfltRspns : 기본 응답
 func DfltRspns(errCd string, errMsg string) gin.H {
 	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
 }

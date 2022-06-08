@@ -126,11 +126,8 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAthctnAPIs.GET("/test", reqAuth)
 
 		rgAthctnAPIs.POST("/socialcertfc", reqSocialCertfc)
-	}
 
-	// 회원약관 조회
-	rgJoinAPI := r.Group("mem")
-	{
-		rgJoinAPI.POST("memberstiplist", getListSocCert)
+		// 약관목록조회
+		rgAthctnAPIs.POST("/memberstiplist", getListSocCert)
 	}
 }
