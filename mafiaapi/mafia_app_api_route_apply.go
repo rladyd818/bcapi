@@ -111,6 +111,7 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
 		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
 		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
+		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
 	}
 
 	// 로그인, 인증
