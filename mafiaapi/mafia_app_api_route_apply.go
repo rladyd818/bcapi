@@ -18,22 +18,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApib.POST("/appsessiontoken", AppSessTkn) // COM-01-001 앱 세션 토큰 요청
 	}
 
-	// 로그인, 인증
-	// TODO POST로 변환 예정
-	rgAthctnAPIs := r.Group("/auth")
-	{
-		rgAthctnAPIs.GET("/:provider/callback", calbkAthtcn)
-		rgAthctnAPIs.GET("/logout/:provider", lgout)
-		rgAthctnAPIs.GET("/:provider", cmpltUsrAthtcn)
-		rgAthctnAPIs.GET("/test", reqAuth)
-	}
-
-	// 회원약관 조회
-	rgJoinAPI := r.Group("mem")
-	{
-		rgJoinAPI.POST("socialcertfc", getListSocCert)
-	}
-
 	//
 	//// 회원 로그인
 	//rgAppApi := r.Group("")
@@ -118,5 +102,26 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApib := r.Group("wlt")
 	{
 		rgAppApib.POST("/klaytnaddressinfoinquiry", WltAddr)
+	}
+
+	// 로그인, 인증
+	rgAthctnAPIs := r.Group("/mem")
+	{
+		rgAthctnAPIs.POST("/:provider/callback", calbkAthtcn)
+		rgAthctnAPIs.POST("/logout/:provider", lgout)
+		rgAthctnAPIs.POST("/:provider", cmpltUsrAthtcn)
+
+		rgAthctnAPIs.GET("/:provider/callback", calbkAthtcn)
+		rgAthctnAPIs.GET("/logout/:provider", lgout)
+		rgAthctnAPIs.GET("/:provider", cmpltUsrAthtcn)
+		rgAthctnAPIs.GET("/test", reqAuth)
+
+		rgAthctnAPIs.POST("/socialcertfc", reqSocialCertfc)
+	}
+
+	// 회원약관 조회
+	rgJoinAPI := r.Group("mem")
+	{
+		rgJoinAPI.POST("memberstiplist", getListSocCert)
 	}
 }

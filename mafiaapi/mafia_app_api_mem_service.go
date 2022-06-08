@@ -2,7 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizmodels/mafia/mem"
+	mem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -60,6 +60,42 @@ func memfunctionname(c *gin.Context) {
 	}
 }
 
+func reqSocialCertfc(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	c.Request.Header.Set(bcncommon.HeaderV, bcncommon.V100)
+	utility.PrintLog(bcncommon.SystemLogInfo, "HeaderV", c.Request.Header.Get(bcncommon.HeaderV))
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		utility.PrintLog(bcncommon.SystemLogInfo, "SocialCertfc")
+
+		var socialCertReqInfo mem.ReqSocCertInfo
+		reqInfo := map[string]mem.ReqSocCertInfo{bcncommon.CommonResultD: socialCertReqInfo}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		rsltD := bizmafiaservice.SocialCertfc(c, db, reqInfo[bcncommon.CommonResultD])
+
+		c.JSON(http.StatusOK, rsltD)
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // calbkAthtcn
 // @Summary :
 // @Description 인증 요청 후 콜백 함수. 사용자 정보 및 토큰을 받음
@@ -77,7 +113,7 @@ func calbkAthtcn(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
-	bizmafiaservice.CalbkAuthtctn(c)
+	bizmafiaservice.CalbkAuthtcn(c)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {

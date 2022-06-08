@@ -262,12 +262,12 @@ auth_config:
     apple:
       ky:
       secrt:
-      rdrt_path: "/mafia/auth/apple/callback"
+      rdrt_path: "/nftwebapi/mem/apple/callback"
     google:
       ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
       secrt: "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"
-      rdrt_path: "/mafia/auth/google/callback"
+      rdrt_path: "/nftwebapi/mem/google/callback"
     kakao:
       ky: "b448cf4c596b6ecc2c3ab61113390e28"
       secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-      rdrt_path: "/mafia/auth/kakao/callback"
+      rdrt_path: "/nftwebapi/mem/kakao/callback"

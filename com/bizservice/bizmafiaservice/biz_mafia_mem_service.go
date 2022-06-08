@@ -5,6 +5,7 @@ import (
 	"bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
+	"github.com/gorilla/sessions"
 	"github.com/joho/godotenv"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -16,6 +17,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"net/url"
 	"sort"
 )
 
@@ -40,9 +42,9 @@ body        { padding-top:70px; }
 <div class="jumbotron text-center text-success">
 <h1><span class="fa fa-lock"></span> Social Authentication</h1>
 <p>Login or Register with:</p>
-<a href="/mafia/auth/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
-<a href="/mafia/auth/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
-<a href="/mafia/auth/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
+<a href="/nftwebapi/mem/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
+<a href="/nftwebapi/mem/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
+<a href="/nftwebapi/mem/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
 </div>
 </div>
 </body>
@@ -128,13 +130,71 @@ func memfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// CalbkAuthtctn
+// SocialCertfc
+// @Summary :
+// @Description : 소셜 인증 요청(토큰 요청)
+// @Param db *gorm.DB,
+// @Return bool, string, string
+// 인증 콜백 - 토큰받기
+func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo mem.ReqSocCertInfo) gin.H {
+	res := c.Writer
+	req := c.Request
+	if req.Form == nil {
+		req.Form = url.Values{}
+	}
+	if req.PostForm == nil {
+		req.PostForm = url.Values{}
+	}
+
+	store := sessions.NewCookieStore([]byte(socCertReqInfo.SocCertCd))
+	gothic.Store = store
+
+	req.PostForm.Add("provider", "kakao")
+	req.URL.Query().Add("provider", "kakao")
+	req.Form.Add("provider", "kakao")
+	req.Header.Add("provider", "kakao")
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "~~~ provider post", req.PostForm.Get("provider"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "~~~ provider url", req.URL.Query().Get("provider"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "~~~ provider form", req.Form.Get("provider"))
+	utility.PrintLog(bcncommon.SystemLogDebug, "~~~ provider header", req.Header.Get("provider"))
+
+	// 카카오로부터 받은 인증 코드를 code 키에 추가해 줌으로써 gothic.CompleteUserAuth에서 그 코드로 엑세스토큰을 요청함.
+	req.Form.Add("code", socCertReqInfo.SocCertCd)
+	user, err := gothic.CompleteUserAuth(res, req)
+	if err != nil {
+		log.Println(res, err)
+		return utility.DfltRspns("", err.Error())
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH SocialCertfc", "provider : ", user.Provider,
+		"\nlocation : ", user.Location,
+		"\nfirstname : ", user.FirstName,
+		"\nlastname : ", user.LastName,
+		"\nname : ", user.Name,
+		"\nnickname : ", user.NickName,
+		"\naccessToken : ", user.AccessToken,
+		"\nexpiresAt : ", user.ExpiresAt,
+		"\nidToken : ", user.IDToken,
+		"\nrefreshToken : ", user.RefreshToken)
+
+	rslt := gin.H{
+		bcncommon.CommonResultD: mem.ResSocCertInfo{
+			SessTkn:      user.AccessToken,
+			MmbStCd:      "",
+			MmbNtryStMsg: "",
+		},
+	}
+
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CalbkAuthtcn
 // @Summary :
 // @Description : 인증 요청 후 회신받는 함수로써 유저 정보 및 토큰을 받게됨
 // @Param db *gorm.DB,
 // @Return bool, string, string
 // 인증 콜백 - 토큰받기
-func CalbkAuthtctn(c *gin.Context) {
+func CalbkAuthtcn(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
 	user, err := gothic.CompleteUserAuth(res, req)
@@ -186,7 +246,19 @@ func CmpltUsrAuthtctn(db *gorm.DB, c *gin.Context) (bool, string, string) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
 	q.Add("provider", c.Param("provider"))
 	c.Request.URL.RawQuery = q.Encode()
-	if gothUser, err := gothic.CompleteUserAuth(res, req); err == nil {
+	gothUser, err := gothic.CompleteUserAuth(res, req)
+	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH User Info", "provider : ", gothUser.Provider,
+		"\nlocation : ", gothUser.Location,
+		"\nfirstname : ", gothUser.FirstName,
+		"\nlastname : ", gothUser.LastName,
+		"\nname : ", gothUser.Name,
+		"\nnickname : ", gothUser.NickName,
+		"\naccessToken : ", gothUser.AccessToken,
+		"\nexpiresAt : ", gothUser.ExpiresAt,
+		"\nidToken : ", gothUser.IDToken,
+		"\nrefreshToken : ", gothUser.RefreshToken,
+		"\nerr : ", err)
+	if err == nil {
 		t, _ := template.New("foo").Parse(userTemplate)
 		err := t.Execute(res, gothUser)
 		if err != nil {
