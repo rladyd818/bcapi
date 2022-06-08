@@ -33,7 +33,11 @@ func KlaytnmafinftdetilinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnmafinftd
 	var nftCrd nft.NftCrd
 
 	// 카드 정보
-	nftCrdTx := db.Select("nft_crd_nm, nft_crd_destn, smctrt_reg_id, nft_tkn_id, cur_ownr_mmb_reg_id").Table("nft_crd").Where(`nft_crd_no = ?`, m.NftCrdNo)
+	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id, mmb_info.nick")
+	nftCrdTx = nftCrdTx.Table("nft_crd")
+	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
+	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
+	nftCrdTx = nftCrdTx.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", m.NftCrdNo, m.MmbNo)
 	rows, errCrd := nftCrdTx.Scan(&nftCrd).Rows()
 	if errCrd != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", errCrd.Error())
@@ -182,7 +186,7 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 	pageInfo := utility.Pagination{Offset: offset, Page: pageNo, PageSize: pageRecNum, Sort: "trddy ASC"}
 	db.Table("nft_crd_trsc_info").Where("nft_crd_reg_id = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
-	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수
+	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
 	giftTx := db.Scopes(utility.Paginate(&pageInfo))
 	giftTx = giftTx.Select("trddy, trsn_id, (?), nft_trsc_st_cd", subQuery)
 	giftTx = giftTx.Table("nft_crd_trsc_info")
@@ -215,6 +219,37 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 	ret.Page = strconv.Itoa(pageInfo.Page)
 	ret.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
 	ret.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+
+	return true, "", "", ret
+}
+
+// function name : NfttransactionlistinquiryInfo
+// @Summary : db에서 NFT카드번호에 해당하는 카드거래목록 데이터를 가져온다
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string, bizmafianft.Nfttransactionlistinquiryres
+func KlaytnutiltynftinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnutiltynftinfoinquiry) (bool, string, string, bizmafianft.Klaytnutiltynftinfoinquiryres) {
+	var nftCrd nft.NftCrd
+
+	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, mmb_info.nick, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id")
+	nftCrdTx = nftCrdTx.Table("nft_crd")
+	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
+	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
+	nftCrdTx = nftCrdTx.Where("cur_ownr_mmb_reg_id = ? AND nft_crd_no = ?", m.MmbNo, m.NftCrdNo)
+	rows, errGft := nftCrdTx.Scan(&nftCrd).Rows()
+	if errGft != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlaytnutiltynftinfoinquiryInfo-->Select", errGft.Error())
+		return false, "", "", bizmafianft.Klaytnutiltynftinfoinquiryres{}
+	}
+
+	var ret bizmafianft.Klaytnutiltynftinfoinquiryres
+	for rows.Next() {
+		err := rows.Scan(&ret.NftCrdNm, &ret.NftCrdDestn, &ret.OwnrNick, &ret.SmctrtAddr, &ret.NftTknId)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlaytnutiltynftinfoinquiryInfo-->Scan", err.Error())
+			return false, "", "", bizmafianft.Klaytnutiltynftinfoinquiryres{}
+		}
+	}
 
 	return true, "", "", ret
 }

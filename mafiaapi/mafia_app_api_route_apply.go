@@ -109,5 +109,6 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
 		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
 		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
+		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
 	}
 }
