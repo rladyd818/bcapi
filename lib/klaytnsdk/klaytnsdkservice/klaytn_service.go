@@ -236,8 +236,12 @@ func OwnerOf(m klaytnmodel.OwnerOfForm, client web3.Client) (string, string) {
 	return ret, errMsg
 }
 
-func GetLatestBlockNumber(client web3.Client) (uint64, error) {
-	block, err := client.GetBlockByNumber(context.Background(), nil, false)
+func GetLatestBlockNumber(client web3.Client, ctx context.Context) (uint64, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	block, err := client.GetBlockByNumber(ctx, nil, false)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlockNumber->GetBlockByNumber", err)
 		return 0, err
@@ -246,9 +250,13 @@ func GetLatestBlockNumber(client web3.Client) (uint64, error) {
 	return block.Number.Uint64(), nil
 }
 
-func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool) (*web3.Block, error) {
+func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool, ctx context.Context) (*web3.Block, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
 	blockNumber := new(big.Int).SetUint64(bNumber)
-	block, err := client.GetBlockByNumber(context.Background(), blockNumber, includeTxs)
+	block, err := client.GetBlockByNumber(ctx, blockNumber, includeTxs)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err)
 		return &web3.Block{}, err
@@ -257,9 +265,13 @@ func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool) (*web
 	return block, nil
 }
 
-func GetTransactionReceipt(client web3.Client, hashHex string) (*web3.Receipt, error) {
+func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Context) (*web3.Receipt, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
 	comHash := common.HexToHash(hashHex)
-	receipt, err := client.GetTransactionReceipt(context.Background(), comHash)
+	receipt, err := client.GetTransactionReceipt(ctx, comHash)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceipt->GetTransactionReceipt", err)
 		return &web3.Receipt{}, err
