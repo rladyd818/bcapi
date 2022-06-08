@@ -210,6 +210,11 @@ func main() {
 
 		ginEngine.Run(":" + port)
 
+		// trust proxie off
+		if err := ginEngine.SetTrustedProxies(nil); err != nil {
+			log.Fatalf("listen: %s\n", err)
+		}
+
 		srvWeb := &http.Server{
 			Addr:    ":" + port,
 			Handler: ginEngine,
@@ -272,6 +277,11 @@ func main() {
 		authservice.ApplyRoutes(ginEngine)
 		mafiaapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
+
+		// trust proxie off
+		if err := ginEngine.SetTrustedProxies(nil); err != nil {
+			log.Fatalf("listen: %s\n", err)
+		}
 
 		srvAPI := &http.Server{
 			Addr:    ":" + port,
