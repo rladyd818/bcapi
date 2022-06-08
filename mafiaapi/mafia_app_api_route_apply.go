@@ -13,7 +13,7 @@ func init() {
 func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	// 앱 세션 토큰 발행
-	rgAppApib := r.Group("b")
+	rgAppApib := r.Group("/b")
 	{
 		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}

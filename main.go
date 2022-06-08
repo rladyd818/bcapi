@@ -26,7 +26,6 @@ import (
 	"bcapi/mafiabatch"
 	"bcapi/web"
 
-	"bcapi/com/authservice"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	utility "bcapi/lib/utility"
@@ -211,9 +210,9 @@ func main() {
 		ginEngine.Run(":" + port)
 
 		// trust proxie off
-		if err := ginEngine.SetTrustedProxies(nil); err != nil {
-			log.Fatalf("listen: %s\n", err)
-		}
+		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
+		//	log.Fatalf("listen: %s\n", err)
+		//}
 
 		srvWeb := &http.Server{
 			Addr:    ":" + port,
@@ -274,14 +273,14 @@ func main() {
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
-		authservice.ApplyRoutes(ginEngine)
+		//authservice.ApplyRoutes(ginEngine)
 		mafiaapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
 
 		// trust proxie off
-		if err := ginEngine.SetTrustedProxies(nil); err != nil {
-			log.Fatalf("listen: %s\n", err)
-		}
+		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
+		//	log.Fatalf("listen: %s\n", err)
+		//}
 
 		srvAPI := &http.Server{
 			Addr:    ":" + port,

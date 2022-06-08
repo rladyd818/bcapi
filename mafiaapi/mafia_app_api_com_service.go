@@ -31,16 +31,17 @@ func AppSessTknCreReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		var appSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo // 요청정보
+		reqInfo := map[string]bmlmafiacommon.AppSessTknReqInfo{"d": appSessTknReqInfo}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&appSessTknReqInfo); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo)
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

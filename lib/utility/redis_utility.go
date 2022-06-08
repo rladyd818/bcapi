@@ -102,3 +102,62 @@ func (pClient *RedisClient) DelKey(key string) error {
 func (pClient *RedisClient) Close() {
 	pClient.c.Close()
 }
+
+// RedisClusterClientInit : get the redis client
+func RedisClusterClientInit() *RedisClusterClient {
+
+	var RClusterClient = &RedisClusterClient{}
+
+	if strings.Compare(useConfig.RedisMode, "C") == 0 {
+		c := redis.NewClusterClient(&redis.ClusterOptions{
+			Addrs:    useConfig.RedisServerIP,
+			Password: useConfig.RedisServerPassword,
+		})
+		if err := c.Ping().Err(); err != nil {
+			panic("Unable to connect to redis " + err.Error())
+		}
+		RClusterClient.c = c
+	}
+
+	return RClusterClient
+}
+
+//GetKey get key
+func (pClient *RedisClusterClient) GetKey(key string, src interface{}) error {
+	val, err := pClient.c.Get(key).Result()
+	if err == redis.Nil || err != nil {
+		return err
+	}
+	err = json.Unmarshal([]byte(val), &src)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//SetKey set key
+func (pClient *RedisClusterClient) SetKey(key string, value interface{}, expiration time.Duration) error {
+	cacheEntry, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	err = pClient.c.Set(key, cacheEntry, expiration).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//DelKey delete key
+func (pClient *RedisClusterClient) DelKey(key string) error {
+	err := pClient.c.Del(key).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//Close :
+func (pClient *RedisClusterClient) Close() {
+	pClient.c.Close()
+}
