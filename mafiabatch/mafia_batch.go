@@ -17,8 +17,8 @@ func SetWorks(b *batch.Batch) error {
 		return err
 	}
 
-	err = SetWork4EthNodeSync(b)
-	//err = SetWork4klaytnNodeSync(b)
+	//err = SetWork4EthNodeSync(b)
+	err = SetWork4KlaytnNodeSync(b)
 	if err != nil {
 		return err
 	}

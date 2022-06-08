@@ -18,7 +18,7 @@ const klaytnSyncPeriod = 5 * time.Second
 const klaytnSyncPeriodFast = 20 * time.Millisecond
 const klaytnSyncPeriodError = 3 * time.Second
 
-const klaytnMaxBlockNum2Process = 30
+const klaytnMaxBlockNum2Process = 100
 const klaytnMaxNodeQueryNum = 8
 const klaytnMaxRetryNum = uint8(3)
 
@@ -41,16 +41,16 @@ type klaytnQueryResult struct {
 	err error
 }
 
-func SetWork4klaytnNodeSync(b *batch.Batch) error {
+func SetWork4KlaytnNodeSync(b *batch.Batch) error {
 	w, err := b.NewTimerWork(klaytnSyncPeriodFast, klaytnTimerFunc) // use short period at the beginning
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->NewTimerWork", err)
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->NewTimerWork", err)
 		return err
 	}
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->RedisInit", "failed to initialize REDIS")
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->RedisInit", "failed to initialize REDIS")
 		return errors.New("failed to initialize REDIS")
 	}
 	defer rClient.Close()
@@ -59,9 +59,10 @@ func SetWork4klaytnNodeSync(b *batch.Batch) error {
 	err = rClient.GetKey(klaytnRedisKey, &block)
 	if err == redis.Nil {
 		client := w.MustGet("klaytn").(web3.Client)
-		block.BlockNum, err = klaytnsdkservice.GetLatestBlockNumber(client, w.GetCtx())
+
+		block.BlockNum, err = klaytnsdkservice.GetLatestBlockNumber(client, nil)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->GetLatestBlockNumber", err)
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->GetLatestBlockNumber", err)
 			return err
 		}
 
@@ -71,11 +72,11 @@ func SetWork4klaytnNodeSync(b *batch.Batch) error {
 
 		err = rClient.SetKey(klaytnRedisKey, &block, 0)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->SetKey", err)
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->SetKey", err)
 			return err
 		}
 	} else if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->GetKey", err)
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->GetKey", err)
 		return err
 	}
 
@@ -105,6 +106,8 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
 		if err == nil {
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc", "Connection RECOVERED!")
+
 			workCtx.bcNodeCumErrNum = 0
 			w.Use("klaytn", newClient)
 		} else {
