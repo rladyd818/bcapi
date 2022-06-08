@@ -116,15 +116,16 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 	// 로그인, 인증
 	rgAthctnAPIs := r.Group("/mem")
 	{
+		// 통합 로그인 api 들 - 테스트용
 		rgAthctnAPIs.POST("/:provider/callback", calbkAthtcn)
 		rgAthctnAPIs.POST("/logout/:provider", lgout)
 		rgAthctnAPIs.POST("/:provider", cmpltUsrAthtcn)
-
 		rgAthctnAPIs.GET("/:provider/callback", calbkAthtcn)
 		rgAthctnAPIs.GET("/logout/:provider", lgout)
 		rgAthctnAPIs.GET("/:provider", cmpltUsrAthtcn)
 		rgAthctnAPIs.GET("/test", reqAuth)
 
+		// 소셜 인증 요청
 		rgAthctnAPIs.POST("/socialcertfc", reqSocialCertfc)
 
 		// 약관목록조회
