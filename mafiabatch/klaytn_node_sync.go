@@ -7,6 +7,7 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
+	"github.com/go-redis/redis"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"math/big"
@@ -14,54 +15,98 @@ import (
 )
 
 const klaytnSyncPeriod = 5 * time.Second
-const klaytnSyncPeriodFast = 2 * time.Second //20 * time.Millisecond
+const klaytnSyncPeriodFast = 20 * time.Millisecond
 const klaytnSyncPeriodError = 3 * time.Second
 
-const klaytnMaxBlockNum2Process = 20
+const klaytnMaxBlockNum2Process = 30
 const klaytnMaxNodeQueryNum = 8
-const klaytnMaxRetryNum = 3
+const klaytnMaxRetryNum = uint8(3)
 
-var klaytnCumErrNum = 0
+const klaytnRedisKey string = "BAT_KlaytnNodeSyncInfo"
+
+type klaytnNodeSyncCtx struct {
+	blockNum        uint64
+	bcNodeCumErrNum uint8
+	redisErrFlag    bool
+}
+
+type klaytnBlockInfo struct {
+	BlockNum  uint64    `json:"block_num"`
+	Time      time.Time `json:"time"`
+	CumErrNum uint8     `json:"cum_err_num"`
+}
 
 type klaytnQueryResult struct {
 	tx  *web3.Transaction
 	err error
 }
 
-func klaytnNodeSyncSetWorks(b *batch.Batch) error {
+func SetWork4klaytnNodeSync(b *batch.Batch) error {
 	w, err := b.NewTimerWork(klaytnSyncPeriodFast, klaytnTimerFunc) // use short period at the beginning
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncSetWorks->NewTimerWork", err)
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->NewTimerWork", err)
 		return err
 	}
 
-	/*
-		// need to get blockNum2Read form Redis
-		blockNum2Read := uint64(91979765) //10400000 //10723785 //10723586
-		/*/
-	client := w.MustGet("klaytn").(web3.Client)
-	blockNum2Read, err := klaytnsdkservice.GetLatestBlockNumber(client)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncSetWorks->BlockNumber", err)
+	rClient := utility.RedisInit()
+	if rClient == nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->RedisInit", "failed to initialize REDIS")
+		return errors.New("failed to initialize REDIS")
+	}
+	defer rClient.Close()
+
+	var block klaytnBlockInfo
+	err = rClient.GetKey(klaytnRedisKey, &block)
+	if err == redis.Nil {
+		client := w.MustGet("klaytn").(web3.Client)
+		block.BlockNum, err = klaytnsdkservice.GetLatestBlockNumber(client, w.GetCtx())
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->GetLatestBlockNumber", err)
+			return err
+		}
+
+		//block.BlockNum = 92331966 //10400000 //10723785 //10723586
+		block.Time = time.Now()
+		block.CumErrNum = 0
+
+		err = rClient.SetKey(klaytnRedisKey, &block, 0)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->SetKey", err)
+			return err
+		}
+	} else if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4klaytnNodeSync->GetKey", err)
 		return err
 	}
-	blockNum2Read -= 600
-	//*/
 
-	w.SetArg(blockNum2Read)
+	arg := klaytnNodeSyncCtx{block.BlockNum, 0, false}
+	w.SetArg(&arg)
+	w.SetTag("KlaytnNodeSyncWork")
 
 	return nil
 }
 
 func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
-	if klaytnCumErrNum > klaytnMaxRetryNum {
+	workCtx := w.GetArg().(*klaytnNodeSyncCtx)
+
+	if workCtx.redisErrFlag {
+		block := klaytnBlockInfo{workCtx.blockNum, time.Now(), workCtx.bcNodeCumErrNum}
+		redisErr := updateRedis(klaytnRedisKey, &block)
+		if redisErr == nil {
+			workCtx.redisErrFlag = false
+		} else {
+			return klaytnSyncPeriodError, redisErr
+		}
+	}
+
+	if workCtx.bcNodeCumErrNum > klaytnMaxRetryNum {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc", "Recovering...")
 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
 		if err == nil {
+			workCtx.bcNodeCumErrNum = 0
 			w.Use("klaytn", newClient)
-			klaytnCumErrNum = 0
 		} else {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc->Dial", err)
 			return 5 * klaytnSyncPeriodError, err
@@ -69,52 +114,66 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 	}
 
 	client := w.MustGet("klaytn").(web3.Client)
-	blockNum2Read := w.GetArg().(uint64)
 
-	latestBlockNum, err := klaytnsdkservice.GetLatestBlockNumber(client)
+	latestBlockNum, err := klaytnsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc->BlockNumber", err)
-		klaytnCumErrNum++
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc->GetLatestBlockNumber", err)
+		workCtx.bcNodeCumErrNum++
 		return klaytnSyncPeriodError, err
 	}
 
-	if latestBlockNum < (blockNum2Read - 1) {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", blockNum2Read)
+	if latestBlockNum < workCtx.blockNum {
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
 		return klaytnSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
-	} else if latestBlockNum == (blockNum2Read - 1) {
+	} else if latestBlockNum == workCtx.blockNum {
 		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnTimerFunc", "No new block to process")
 		return klaytnSyncPeriod, nil
 	}
 
 	var delay = klaytnSyncPeriod
-	if latestBlockNum > (blockNum2Read + klaytnMaxBlockNum2Process - 1) {
-		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-blockNum2Read)
-		latestBlockNum = blockNum2Read + klaytnMaxBlockNum2Process - 1
+	if latestBlockNum > (workCtx.blockNum + klaytnMaxBlockNum2Process) {
+		if latestBlockNum > (workCtx.blockNum + (10 * klaytnMaxBlockNum2Process)) {
+			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.blockNum)
+		}
+		latestBlockNum = workCtx.blockNum + klaytnMaxBlockNum2Process
 		delay = klaytnSyncPeriodFast
 	}
 
-	for blockNum2Read <= latestBlockNum {
-		pBlock, err := klaytnsdkservice.GetBlockByNumber(client, blockNum2Read, true)
+	for workCtx.blockNum < latestBlockNum {
+		pBlock, err := klaytnsdkservice.GetBlockByNumber(client, workCtx.blockNum+1, true, ctx)
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnTimerFunc", "BlockNum:", blockNum2Read, "TxNum:", pBlock.TxCount())
+			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
 
-			if klaytnProcessTransactions(ctx, client, pBlock.TxDetails) == nil {
-				blockNum2Read++
-
-				// need to update redis blockNum2Read
-				w.SetArg(blockNum2Read)
+			err = klaytnProcessTransactions(ctx, client, pBlock.TxDetails)
+			if err == nil {
+				workCtx.blockNum++
+				workCtx.bcNodeCumErrNum = 0
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc->klaytnProcessTransactions", "Failed on BlockNum:", blockNum2Read, "ERR:", err)
+				utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc->klaytnProcessTransactions", "Failed on BlockNum:", workCtx.blockNum+1, "ERR:", err)
 
-				klaytnCumErrNum++
-				return klaytnSyncPeriodError, err
+				workCtx.bcNodeCumErrNum++
+				delay = klaytnSyncPeriodError
+				break
 			}
 		} else {
-			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTimerFunc->BlockByNumber", err)
-			klaytnCumErrNum++
-			return klaytnSyncPeriodError, err
+			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTimerFunc->GetBlockByNumber", err)
+			workCtx.bcNodeCumErrNum++
+			delay = klaytnSyncPeriodError
+			break
 		}
 	}
+
+	block := klaytnBlockInfo{workCtx.blockNum, time.Now(), workCtx.bcNodeCumErrNum}
+	redisErr := updateRedis(klaytnRedisKey, &block)
+	if redisErr != nil {
+		workCtx.redisErrFlag = true
+		if err == nil {
+			delay = klaytnSyncPeriodError
+			err = redisErr
+		}
+	}
+
+	//w.SetArg(workCtx) // no need to set the "pointer"
 
 	return delay, nil
 }
@@ -122,12 +181,13 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList []*web3.Transaction) error {
 	txLen := len(txList)
 	if txLen < 1 {
-		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
+		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
 		return nil
 	}
 
 	//*
-	var idx, doneNum, errNum int
+	var idx, doneNum int
+	var errNum uint8
 	chDone := make(chan klaytnQueryResult, klaytnMaxNodeQueryNum)
 
 	if txLen >= klaytnMaxNodeQueryNum {
@@ -184,31 +244,36 @@ func klaytnProcessTx(ctx context.Context, chDone chan klaytnQueryResult, client 
 	var update bool
 	var err error
 	if to == nil {
-		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
+		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
 	} else {
-		if len(tx.Input) > 0 {
-			// smart contract execution
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value.String())
+		isToKnown, _ := haveKlaytnAccount((*blkchnAddr)(to))
+		isFromKnown, _ := haveKlaytnAccount((*blkchnAddr)(&from))
 
-			// need to check whether 'to' is known/own contract
-			// and from, tx.Input
-			// if yes, need to call klaytnUpdateDB
-			if false {
-				update, err = klaytnCheckReceipt(ctx, client, hash)
-				if err == nil && update {
-					err = klaytnUpdateDB(hash, &from, to, tx.Value)
+		if isToKnown || isFromKnown {
+			if len(tx.Input) > 0 {
+				// smart contract execution
+				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value.String())
+
+				// need to check whether 'to' is known/own contract
+				// and from, tx.Input
+				// if yes, need to call klaytnUpdateDB
+				if true {
+					update, err = klaytnCheckReceipt(ctx, client, hash)
+					if err == nil && update {
+						err = klaytnUpdateDB(hash, &from, to, tx.Value)
+					}
 				}
-			}
-		} else {
-			// no contract
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
+			} else {
+				// no contract
+				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
 
-			// need to check whether 'to' is members' account
-			// if yes, need to call updateDB
-			if false {
-				update, err = klaytnCheckReceipt(ctx, client, hash)
-				if err == nil && update {
-					err = klaytnUpdateDB(hash, &from, to, tx.Value)
+				// need to check whether 'to' is members' account
+				// if yes, need to call updateDB
+				if true {
+					update, err = klaytnCheckReceipt(ctx, client, hash)
+					if err == nil && update {
+						err = klaytnUpdateDB(hash, &from, to, tx.Value)
+					}
 				}
 			}
 		}
@@ -218,10 +283,10 @@ func klaytnProcessTx(ctx context.Context, chDone chan klaytnQueryResult, client 
 }
 
 func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, error) { // (needUpdateDB bool, err error)
-	//newCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	//defer cancel()
+	newCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
 
-	receipt, err := klaytnsdkservice.GetTransactionReceipt(client, txHash.Hex())
+	receipt, err := klaytnsdkservice.GetTransactionReceipt(client, txHash.Hex(), newCtx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "checkReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
 		return false, err

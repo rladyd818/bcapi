@@ -12,10 +12,10 @@ func init() {
 // MafiaAppAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
-	// 회원 가입
-	rgAppApib := r.Group("b")
+	// 앱 세션 토큰 발행
+	rgAppApib := r.Group("/b")
 	{
-		rgAppApib.POST("/appsessiontoken", AppSessTkn) // COM-01-001 앱 세션 토큰 요청
+		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 	//
 	//// 회원 로그인
@@ -98,8 +98,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 
 	// 지갑 관련
-	rgAppApib := r.Group("wlt")
+	wltAPI := r.Group("wlt")
 	{
-		rgAppApib.POST("/klaytnaddressinfoinquiry", WltAddr)
+		wltAPI.POST("/klaytnaddressinfoinquiry", KlaytnaddressinfoinquiryReq) // klaytn 주소 정보 조회
+	}
+
+	// NFT 관련
+	nftAPI := r.Group("nft")
+	{
+		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
+		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
+		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
+		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
 	}
 }

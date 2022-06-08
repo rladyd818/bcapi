@@ -60,15 +60,15 @@ func wltfunctionname(c *gin.Context) {
 	}
 }
 
-// function name : WltAddr
-// @Summary : kla
+// function name : KlaytnaddressinfoinquiryReq
+// @Summary : Klaytn 주소 정보 조회
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func WltAddr(c *gin.Context) {
+func KlaytnaddressinfoinquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -89,14 +89,16 @@ func WltAddr(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, addr := bizmafiaservice.WltAddr(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, addr := bizmafiaservice.KlaytnaddressinfoinquiryInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   addr,
+				bcncommon.CommonResultD: map[string]interface{}{
+					"wallet_address": addr,
+				},
 			})
 			return
 		} else {

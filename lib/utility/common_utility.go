@@ -132,6 +132,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 	switch config.SystemMode {
 	case bcncommon.SystemModeReal:
 		useConfig.DataBaseTarget = config.RealService.DataBase.Target
+		useConfig.RedisMode = config.RealService.Redis.RedisMode
 		useConfig.RedisServerIP = config.RealService.Redis.ServerIP
 		useConfig.RedisServerPort = config.RealService.Redis.ServerPort
 		useConfig.RedisServerPassword = config.RealService.Redis.ServerPassword
@@ -175,6 +176,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
+		useConfig.RedisMode = config.DevService.Redis.RedisMode
 		useConfig.RedisServerIP = config.DevService.Redis.ServerIP
 		useConfig.RedisServerPort = config.DevService.Redis.ServerPort
 		useConfig.RedisServerPassword = config.DevService.Redis.ServerPassword
@@ -220,6 +222,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 	case bcncommon.SystemModeLocal:
 
 		useConfig.DataBaseTarget = config.LocalService.DataBase.Target
+		useConfig.RedisMode = config.LocalService.Redis.RedisMode
 		useConfig.RedisServerIP = config.LocalService.Redis.ServerIP
 		useConfig.RedisServerPort = config.LocalService.Redis.ServerPort
 		useConfig.RedisServerPassword = config.LocalService.Redis.ServerPassword

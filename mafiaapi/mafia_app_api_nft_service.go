@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	"bcapi/com/bizmodels/mafia/nft"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -43,6 +44,218 @@ func nftfunctionname(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : KlaytnmafinftdetilinfoinquiryReq
+// @Summary : Klaytn 마피아 NFT 상세 정보 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func KlaytnmafinftdetilinfoinquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		var klaytnmafinftdetilinfoinquiry nft.Klaytnmafinftdetilinfoinquiry
+		reqInfo := map[string]nft.Klaytnmafinftdetilinfoinquiry{"d": klaytnmafinftdetilinfoinquiry}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlaytnmafinftdetilinfoinquiryInfo(db, reqInfo["d"])
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : GiftlistinquiryReq
+// @Summary : 선물 목록 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func GiftlistinquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		var giftlistinquiry nft.Giftlistinquiry
+		reqInfo := map[string]nft.Giftlistinquiry{"d": giftlistinquiry}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.GiftlistinquiryInfo(db, reqInfo["d"])
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : NfttransactionlistinquiryReq
+// @Summary : NFT 거래 목록 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func NfttransactionlistinquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		var trsclistinquiry nft.Nfttransactionlistinquiry
+		reqInfo := map[string]nft.Nfttransactionlistinquiry{"d": trsclistinquiry}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NfttransactionlistinquiryInfo(db, reqInfo["d"])
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : KlaytnutiltynftinfoinquiryReq
+// @Summary : Klaytn 유틸리티 NFT 상세 정보 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func KlaytnutiltynftinfoinquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		var utilityInfo nft.Klaytnutiltynftinfoinquiry
+		reqInfo := map[string]nft.Klaytnutiltynftinfoinquiry{"d": utilityInfo}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlaytnutiltynftinfoinquiryInfo(db, reqInfo["d"])
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {

@@ -8,7 +8,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	ethType "github.com/ethereum/go-ethereum/common"
 	"reflect"
 	"strings"
 	"sync"
@@ -16,87 +15,85 @@ import (
 	"unsafe"
 )
 
+type blkchnAddr [20]byte
+
+const blkchnAddrLen = 20
+
 const accountSyncPeriod = 10 * time.Second
 
-type ethAccountWorkCtx struct {
-	accountList  map[ethType.Address]byte
+var ethAccountList map[blkchnAddr]byte
+var ethMutex sync.RWMutex
+
+var klaytnAccountList map[blkchnAddr]byte
+var klaytnMutex sync.RWMutex
+
+type accountWorkCtx struct {
 	lastSyncTime time.Time
-	mutex        sync.RWMutex
 }
 
-var ethCtx ethAccountWorkCtx
+var mainCtx accountWorkCtx
 
-func setWork4AccountSync(b *batch.Batch) error {
-	_, err := b.NewPeriodicWork(accountSyncPeriod, ethSyncFunc, nil, 1)
+func setWork4AccountSync(b *batch.Batch, args ...string) error {
+	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
 		return err
 	}
 
-	ethCtx.accountList = make(map[ethType.Address]byte)
-	ethCtx.lastSyncTime = time.Time{} // zero time
+	ethAccountList = make(map[blkchnAddr]byte)
+	klaytnAccountList = make(map[blkchnAddr]byte)
+
+	mainCtx.lastSyncTime = time.Now()
 
 	/*
-		// must do the first sync here
+		// must do the first sync here using mainCtx.lastSyncTime
 	/*/
 	list := make([]string, 2)
 	list[0] = "0x061644dc67374bbf8f1cb0ffe5cfdf1c1c452ee3"
 	list[1] = "0x4113ccd05d440f9580d55b2b34c92d6cc82eab3c"
 
-	addNewEthAccounts(list)
+	addNewKlaytnAccounts(list)
 	//*/
 
+	w.SetTag("AccountSyncWork")
+	w.SetArg(&mainCtx)
+
 	return nil
 }
 
-func ethSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error {
+func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error {
 	if arg != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethSyncFunc", "Something went WRONG! arg parameter should be nil since this batch.work doesn't have listFunc.")
+		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "Something went WRONG! arg parameter should be nil since this batch.work doesn't have listFunc.")
 	}
 
-	workCtx := w.GetArg().(*ethAccountWorkCtx)
-	if workCtx != &ethCtx {
-		return errors.New("[FATAL] Wrong context")
+	workCtx := w.GetArg().(*accountWorkCtx)
+	if workCtx != &mainCtx {
+		return errors.New("[FATAL] Wrong context. (probably old work")
 	}
+
+	mainCtx.lastSyncTime = time.Now()
 
 	// get DB: w.MustGet("DB").()
-	// query with workCtx.lastSyncTime... use "workCtx.lastSyncTime.IsZero()" if needed
-	// put addr list to mainctx list with mutex.Lock()
+	// query with mainCtx.lastSyncTime
+	// put addr list to mainCtx list with mutex.Lock()
 
 	return nil
 }
 
-func addNewEthAccounts(accounts []string) {
-	for _, account := range accounts {
-		hexAddr, err := stringToEthAddress(account)
-		if err == nil {
-			if _, exist := ethCtx.accountList[hexAddr]; exist {
-				utility.PrintLog(bcncommon.SystemLogWarn, "addNewEthAccounts", "duplicate account info:"+hexAddr.Hex())
-			} else {
-				ethCtx.mutex.Lock()
-				ethCtx.accountList[hexAddr] = 1
-				ethCtx.mutex.Unlock()
-
-				utility.PrintLog(bcncommon.SystemLogInfo, "addNewEthAccounts", "added new (eth)account:"+hexAddr.Hex())
-			}
-		}
-	}
-}
-
-func stringToEthAddress(s string) (ethType.Address, error) {
+func stringToAddress(s string) (blkchnAddr, error) {
 	s = strings.ToLower(s)
 	if s[0:2] == "0x" {
 		s = s[2:]
 	}
 
-	var addr ethType.Address
+	var addr blkchnAddr
 
-	if len(s) > ethType.AddressLength*2 {
+	if len(s) > blkchnAddrLen*2 {
 		return addr, errors.New("too long address")
 	}
 
-	if len(s) < ethType.AddressLength*2 {
-		s = fmt.Sprintf("%040s", s) // ethType.AddressLength*2 = 40
+	if len(s) < blkchnAddrLen*2 {
+		s = fmt.Sprintf("%040s", s) // blkchnAddrLen*2 = 40
 	}
 
 	size := len(addr)
@@ -113,20 +110,69 @@ func stringToEthAddress(s string) (ethType.Address, error) {
 		return addr, err
 	}
 
-	if decLen != ethType.AddressLength {
+	if decLen != blkchnAddrLen {
 		return addr, errors.New("wrong decoded length (unknown symbol?)")
 	}
 
 	return addr, nil
 }
 
-func hasEthAddress(addr ethType.Address) bool {
-	ethCtx.mutex.RLock()
-	defer ethCtx.mutex.RUnlock()
+// Ethereum
+func addNewEthAccounts(accounts []string) {
+	for _, account := range accounts {
+		hexAddr, err := stringToAddress(account)
+		if err == nil {
+			if _, exist := ethAccountList[hexAddr]; exist {
+				utility.PrintLog(bcncommon.SystemLogWarn, "addNewEthAccounts", "duplicate account info:0x"+account)
+			} else {
+				ethMutex.Lock()
+				ethAccountList[hexAddr] = 1
+				ethMutex.Unlock()
 
-	if _, exist := ethCtx.accountList[addr]; exist {
-		return true
+				utility.PrintLog(bcncommon.SystemLogInfo, "addNewEthAccounts", "added new account:0x"+account)
+			}
+		}
+	}
+}
+
+func haveEthAccount(account *blkchnAddr) (result bool, isSmctrt bool) {
+	ethMutex.RLock()
+	defer ethMutex.RUnlock()
+
+	if _, exist := ethAccountList[*account]; exist {
+		return true, false
 	} else {
-		return false
+		// if smctrt list has it, return true, true
+		return false, false
+	}
+}
+
+// Klaytn
+func addNewKlaytnAccounts(accounts []string) {
+	for _, account := range accounts {
+		hexAddr, err := stringToAddress(account)
+		if err == nil {
+			if _, exist := klaytnAccountList[hexAddr]; exist {
+				utility.PrintLog(bcncommon.SystemLogWarn, "addNewKlaytnAccounts", "duplicate account info:0x"+account)
+			} else {
+				klaytnMutex.Lock()
+				klaytnAccountList[hexAddr] = 1
+				klaytnMutex.Unlock()
+
+				utility.PrintLog(bcncommon.SystemLogInfo, "addNewKlaytnAccounts", "added new account:0x"+account)
+			}
+		}
+	}
+}
+
+func haveKlaytnAccount(account *blkchnAddr) (result bool, isSmctrt bool) {
+	klaytnMutex.RLock()
+	defer klaytnMutex.RUnlock()
+
+	if _, exist := klaytnAccountList[*account]; exist {
+		return true, false
+	} else {
+		// if smctrt list has it, return true, true
+		return false, false
 	}
 }
