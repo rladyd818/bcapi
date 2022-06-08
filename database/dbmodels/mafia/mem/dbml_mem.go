@@ -2,20 +2,20 @@ package mem
 
 import "time"
 
-// MmbMbleMchryInfo : 회원모바일기기정보
-type MmbMbleMchryInfo struct {
-	Udid          string    `json:"uniq_device_if" gorm:"primary_key; column:udid"`             //접속기기 고유ID
-	MmbRegID      string    `json:"member_reg_if" gorm:"column:mmb_reg_id"`                     //회원등록ID
-	MbleMchryStCd string    `json:"mobile_machinery_state_code" gorm:"column:mble_mchry_st_cd"` //모바일기기상태코드
-	OsDvCd        string    `json:"opsys_div_code" gorm:"column:os_dv_cd"`                      //OS구분코드
-	OsInfo        string    `json:"opsys_info" gorm:"column:os_info"`                           //OS정보
-	PushID        string    `json:"push_if" gorm:"column:push_id"`                              //푸시ID
-	CntnIP        string    `json:"conn_ip" gorm:"column:cntn_ip"`                              //접속IP
-	Instdd        time.Time `json:"-" gorm:"column:instdd"`                                     //설치일
-	Modd          time.Time `json:"-" gorm:"column:modd"`                                       //수정일
+// MmbDvicInfo : 회원모바일기기정보
+type MmbDvicInfo struct {
+	MmbRegId string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`    //회원등록ID
+	Udid     string    `json:"uniq_device_id" gorm:column:"udid"`                      //UDID
+	MbleOsCd string    `json:"mobile_opsys_code" gorm:column:"mble_os_cd"`             //모바일OS코드
+	OsVer    string    `json:"opsys_version" gorm:column:"os_ver"`                     //OS버전
+	DvicStCd string    `json:"device_state_code" gorm:column:"dvic_st_cd"`             //디바이스상태코드
+	PushId   string    `json:"push_id" gorm:column:"push_id"`                          //PUSHID
+	Regdt    time.Time `json:"registdate" gorm:"autoCreateTime:nano; column:"regdt"`   //등록일
+	Moddt    time.Time `json:"moddate" gorm:"autoCreateTime:nano; gorm:column:"moddt"` //수정일
+
 }
 
-// TableName : MmbMbleMchryInfo
-func (MmbMbleMchryInfo) TableName() string {
+// TableName : MmbDvicInfo
+func (MmbDvicInfo) TableName() string {
 	return "mmb_dvic"
 }
