@@ -60,7 +60,7 @@ func wltfunctionname(c *gin.Context) {
 	}
 }
 
-// function name : KlaytnaddressinfoinquiryReq
+// function name : KlytAddrInfoInqReq
 // @Summary : Klaytn 주소 정보 조회
 // @Description
 // @Accept  json
@@ -68,7 +68,7 @@ func wltfunctionname(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlaytnaddressinfoinquiryReq(c *gin.Context) {
+func KlytAddrInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
