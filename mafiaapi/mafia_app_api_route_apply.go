@@ -131,5 +131,10 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 약관목록조회
 		rgAthctnAPIs.POST("/memberstiplist", getListSocCert)
+
+		rgAthctnAPIs.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지 메인
+		rgAthctnAPIs.POST("/memberinfoinquiry", MmbInfoInqReq)         // 회원 정보 조회
+		rgAthctnAPIs.POST("/nftcardlistinquiry", MmbInfoInqReq)        // NFT 카드 목록 조회
 	}
+
 }
