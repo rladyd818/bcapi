@@ -40,6 +40,10 @@ func AppSessTknCreReq(c *gin.Context) {
 			return
 		}
 
+		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 20)
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
+
 		// 앱세션토큰 생성
 		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, reqInfo["d"])
 
