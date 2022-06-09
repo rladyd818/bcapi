@@ -101,7 +101,7 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 	// 지갑 관련
 	wltAPI := r.Group("wlt")
 	{
-		wltAPI.POST("/klaytnaddressinfoinquiry", KlaytnaddressinfoinquiryReq) // klaytn 주소 정보 조회
+		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
 	}
 
 	// NFT 관련
