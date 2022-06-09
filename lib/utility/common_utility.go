@@ -3,7 +3,6 @@ package utility
 import (
 	"bytes"
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"io/ioutil"
 	"log"
 	"math/rand"
@@ -15,6 +14,8 @@ import (
 	"time"
 	"unicode"
 	"unsafe"
+
+	"github.com/gin-gonic/gin"
 
 	logrus "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
@@ -403,12 +404,9 @@ func MakeResultDetailInfo(pResultDivCd string, pResultCd string, pResultMessage 
 // GetSrvrTime: 서버시각 가져오기
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
+// @Param db *gorm.DB
+// @Success time.Time, string
+// @Failure time.Time, string
 func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	type dummy struct {
 		SrvrTime time.Time `json:"-" gorm:"column:srvr_time"`
@@ -427,15 +425,31 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	return reDb.SrvrTime, errMessage
 }
 
+// GetMemScrtNoCre: 회원 보안번호 생성
+// @Summary
+// @Description
+// @Param db *gorm.DB, pNoLength int
+// @Success (bool, string(error code), string(error message), string(security number))
+// @Failure (bool, string(error code), string(error message), string(security number))
+func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) {
+
+	// db sequence 조회
+
+	// 랜덤 문자/숫자 생성 : pNoLength - db sequence length
+
+	// db sequence 랜덤 결합
+
+	// db 중복 체크
+
+	return true, "", "", MakeBizID("M", pNoLength)
+}
+
 // GetDbTimeTerm : 날짜와 날짜사이 차이 계산
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
+// @Param db *gorm.DB, pStrDateTime string, pEndDateTime string
+// @Success bmlcommon.DbTimeTerm, bool
+// @Failure bmlcommon.DbTimeTerm, bool
 func GetDbTimeTerm(db *gorm.DB, pStrDateTime string, pEndDateTime string) (bmlcommon.DbTimeTerm, bool) {
 
 	var (
