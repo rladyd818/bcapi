@@ -84,3 +84,65 @@ type NotiMttr struct {
 func (NotiMttr) TableName() string {
 	return "noti_mttr"
 }
+
+// NotcTmpl : 알림템플릿
+type NotcTmpl struct {
+	NotcTypCd        string `json:"note_type_code" gorm:"primary_key; column:notc_typ_cd"`   //알림유형코드
+	LnkScrnCd        string `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"`               //링크화면코드
+	LnkScrnRelayInfo string `json:"lnk_screen_relay_info" gorm:"column:lnk_scrn_relay_info"` //링크화면전달정보
+	AndidLnkUrl      string `json:"android_lnk_url" gorm:"column:andid_lnk_url"`             //ANDROID링크URL
+	IosLnkUrl        string `json:"ios_lnk_url" gorm:"column:ios_lnk_url"`                   //IOS링크URL
+	NotcCtt          string `json:"note_contents" gorm:"column:notc_ctt"`                    //알림내용
+	NotcStCd         string `json:"note_state_code" gorm:"column:notc_st_cd"`                //알림상태코드
+}
+
+// TableName : notc_tmpl
+func (NotcTmpl) TableName() string {
+	return "notc_tmpl"
+}
+
+// MmbGrdInfo : 회원등급정보
+type MmbGrdInfo struct {
+	MmbGrdCd       string    `json:"member_grade_code" gorm:"primary_key; column:mmb_grd_cd"`   //회원등급코드
+	GrdNm          string    `json:"grade_name" gorm:"column:grd_nm"`                           //등급명
+	UseYn          string    `json:"use_fg" gorm:"column:use_yn"`                               //사용여부
+	SrtSeq         int64     `json:"sort_seqen" gorm:"column:srt_seq"`                          //정렬순서
+	StarCrdHoldCnt int64     `json:"star_card_holding_count" gorm:"column:star_crd_hold_cnt"`   //스타카드보유수
+	ACrdHoldCnt    int64     `json:"a_card_holding_count" gorm:"column:a_crd_hold_cnt"`         //A카드보유수
+	GenCrdHoldCnt  int64     `json:"general_card_holding_count" gorm:"column:gen_crd_hold_cnt"` //일반카드보유수
+	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                            //등록일
+	Regr           string    `json:"regusr" gorm:"column:regr"`                                 //등록자
+	Moddt          time.Time `json:"moddate" gorm:"column:moddt"`                               //수정일
+	Modifr         string    `json:"modusr" gorm:"column:modifr"`                               //수정자
+}
+
+// TableName : mmb_grd_info
+func (MmbGrdInfo) TableName() string {
+	return "mmb_grd_info"
+}
+
+// MmbNotc : 회원알림
+type MmbNotc struct {
+	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	NotcTypCd   string    `json:"note_type_code" gorm:"primary_key; column:notc_typ_cd"`   //알림유형코드
+	MbleOsCd    string    `json:"mobile_opsys_code" gorm:"primary_key; column:mble_os_cd"` //모바일OS코드
+	Trmsdt      time.Time `json:"tranmsndt" gorm:"primary_key; column:trmsdt"`             //전송일
+	MmbNotcStCd string    `json:"member_note_state_code" gorm:"column:mmb_notc_st_cd"`     //회원알림상태코드
+	NotcCtt     string    `json:"note_contents" gorm:"column:notc_ctt"`                    //알림내용
+	Regdt       time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
+}
+
+// TableName : mmb_notc
+func (MmbNotc) TableName() string {
+	return "mmb_notc"
+}
+
+// // FunctionName : 테스트
+// type FunctionName struct {
+
+// }
+
+// // TableName : table_name
+// func (FunctionName) TableName() string {
+// 	return "table_name"
+// }

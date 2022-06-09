@@ -19,6 +19,20 @@ func (MmbDvic) TableName() string {
 	return "mmb_dvic"
 }
 
+// MmbSocGearInfo : 회원 소셜 연동 정보
+type MmbSocGearInfo struct {
+	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	SocGearKy    string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
+	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
+}
+
+// TableName : mmb_soc_gear_info
+func (MmbSocGearInfo) TableName() string {
+	return "mmb_soc_gear_info"
+}
+
 // MmbInfo : 회원정보
 type MmbInfo struct {
 	MmbRegId        string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
@@ -51,6 +65,33 @@ type MmbInfo struct {
 // TableName : mmb_info
 func (MmbInfo) TableName() string {
 	return "mmb_info"
+}
+
+// 회원 약관 동의
+type MmbStplAgrm struct {
+	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	StplRegId string    `json:"stip_reg_id" gorm:"column:stpl_reg_id"`               //약관등록ID
+	AgrmYn    string    `json:"agree_fg" gorm:"column:agrm_yn"`                      //동의여부
+	AgrmDtm   time.Time `json:"agree_daytime" gorm:"column:agrm_dtm"`                //동의일시
+	DagrmDtm  time.Time `json:"disagreement_daytime" gorm:"column:dagrm_dtm"`        //철회일시
+}
+
+// TableName : mmb_cncrn_sphr
+func (MmbStplAgrm) TableName() string {
+	return "mmb_cncrn_sphr"
+}
+
+// MmbSmsSefCertReqInfo : 회원 SMS 본인 인증 요청 정보
+type MmbSmsSefCertReqInfo struct {
+	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	CertReqKy string    `json:"certfc_request_key" gorm:"column:cert_req_ky"`        //인증요청키
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Certdt    time.Time `json:"certfdate" gorm:"column:certdt"`                      //인증일
+}
+
+// TableName : mmb_sms_sef_cert_req_info
+func (MmbSmsSefCertReqInfo) TableName() string {
+	return "mmb_sms_sef_cert_req_info"
 }
 
 // MmbLgnHist : 회원 로그인 이력
@@ -103,45 +144,4 @@ type MmbCncrnSphr struct {
 // TableName : mmb_cncrn_sphr
 func (MmbCncrnSphr) TableName() string {
 	return "mmb_cncrn_sphr"
-}
-
-// 회원 약관 동의
-type MmbStplAgrm struct {
-	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	StplRegId string    `json:"stip_reg_id" gorm:"column:stpl_reg_id"`               //약관등록ID
-	AgrmYn    string    `json:"agree_fg" gorm:"column:agrm_yn"`                      //동의여부
-	AgrmDtm   time.Time `json:"agree_daytime" gorm:"column:agrm_dtm"`                //동의일시
-	DagrmDtm  time.Time `json:"disagreement_daytime" gorm:"column:dagrm_dtm"`        //철회일시
-}
-
-// TableName : mmb_cncrn_sphr
-func (MmbStplAgrm) TableName() string {
-	return "mmb_cncrn_sphr"
-}
-
-// MmbSocGearInfo : 회원 소셜 연동 정보
-type MmbSocGearInfo struct {
-	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
-	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
-	SocGearKy    string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
-	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
-	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
-}
-
-// TableName : mmb_soc_gear_info
-func (MmbSocGearInfo) TableName() string {
-	return "mmb_soc_gear_info"
-}
-
-// MmbSmsSefCertReqInfo : 회원 SMS 본인 인증 요청 정보
-type MmbSmsSefCertReqInfo struct {
-	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	CertReqKy string    `json:"certfc_request_key" gorm:"column:cert_req_ky"`        //인증요청키
-	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
-	Certdt    time.Time `json:"certfdate" gorm:"column:certdt"`                      //인증일
-}
-
-// TableName : mmb_sms_sef_cert_req_info
-func (MmbSmsSefCertReqInfo) TableName() string {
-	return "mmb_sms_sef_cert_req_info"
 }
