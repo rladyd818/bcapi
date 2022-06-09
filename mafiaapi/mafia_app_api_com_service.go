@@ -40,7 +40,7 @@ func AppSessTknCreReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 20)
+		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 5)
 
 		utility.PrintLog(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
 

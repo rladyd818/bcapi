@@ -441,7 +441,7 @@ func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) 
 
 	// db 중복 체크
 
-	return true, "", "", MakeBizNumber("M", pNoLength)
+	return true, "", "", MakeBizID("M", pNoLength)
 }
 
 // GetDbTimeTerm : 날짜와 날짜사이 차이 계산
