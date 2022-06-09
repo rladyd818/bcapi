@@ -53,7 +53,7 @@ func (MmbInfo) TableName() string {
 	return "mmb_info"
 }
 
-// 회원 로그인 이력
+// MmbLgnHist : 회원 로그인 이력
 type MmbLgnHist struct {
 	MmbRegId string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
 	LgnDtm   time.Time `json:"login_daytime" gorm:"column:lgn_dtm"`                 //로그인일시
@@ -62,18 +62,23 @@ type MmbLgnHist struct {
 	LgnStCd  string    `json:"login_state_code" gorm:"column:lgn_st_cd"`            //로그인상태코드
 }
 
-// TableName : mmb_info
-func (MmbInfo) TableName() string {
-	return "mmb_info"
+// TableName : mmb_lgn_hist
+func (MmbLgnHist) TableName() string {
+	return "mmb_lgn_hist"
 }
 
-// 회원 친구
+// MmbFrnd : 회원 친구
 type MmbFrnd struct {
 	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
 	MmbFrndRegId string    `json:"member_friend_reg_id" gorm:"column:mmb_frnd_reg_id"`  //회원친구등록ID
 	NotcYn       string    `json:"note_fg" gorm:"column:notc_yn"`                       //알림여부
 	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
 	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                         //수정일
+}
+
+// TableName : mmb_frnd
+func (MmbFrnd) TableName() string {
+	return "mmb_frnd"
 }
 
 // 회원 차단
