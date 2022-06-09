@@ -108,6 +108,7 @@ type HoldMafCrdList struct {
 	NftCrdDvCd   string `json:"nft_card_div_code"`       //NFT카드구분코드
 	NftCrdGrdCd  string `json:"nft_card_grade_code"`     //NFT카드등급코드
 	NftCrdAfltCd string `json:"nft_card_affiliate_code"` //NFT카드계열코드
+	StkYn        string `json:"stakg_fg"`                //스테이킹여부
 }
 
 // NFT메인정보조회 요청

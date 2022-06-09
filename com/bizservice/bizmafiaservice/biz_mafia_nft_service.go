@@ -324,7 +324,17 @@ func NftmaininfoinquiryInfo(db *gorm.DB, m bizmafianft.NftMainInfoInqReq) (bool,
 	}
 
 	// 마피아 카드 정보
-	mafCrdInfoTx := db.Select("nft_crd.nft_crd_no, nft_crd.nft_crd_nm, nft_crd_img.img_phyc_path, nft_crd.nft_crd_dv_cd, nft_crd.nft_crd_grd_cd, nft_crd.nft_crd_aflt_cd")
+	mafCrdInfoTx := db.Select(`
+		nft_crd.nft_crd_no, 
+		nft_crd.nft_crd_nm, 
+		nft_crd_img.img_phyc_path, 
+		nft_crd.nft_crd_dv_cd, 
+		nft_crd.nft_crd_grd_cd, 
+		nft_crd.nft_crd_aflt_cd,
+		(CASE nft_crd.nft_crd_st_cd 
+			WHEN 'NF00300004' THEN '보유중' 
+			WHEN 'NF00300005' THEN '스테이킹중' 
+		END) AS nft_crd_st_cd`)
 	mafCrdInfoTx = mafCrdInfoTx.Table("nft_crd")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	mafCrdInfoTx = mafCrdInfoTx.Where("cur_ownr_mmb_reg_id = ? AND nft_crd.nft_crd_reg_id != ?", m.MmbNo, profileCrdRegID) // 카드구분코드가 "NFT 마피아 유틸리티 카드"이어야 함
@@ -336,7 +346,7 @@ func NftmaininfoinquiryInfo(db *gorm.DB, m bizmafianft.NftMainInfoInqReq) (bool,
 
 	var holdMafCrd bizmafianft.HoldMafCrdList
 	for rows.Next() {
-		err := rows.Scan(&holdMafCrd.NftCrdNo, &holdMafCrd.NftCrdNm, &holdMafCrd.NftCrdImgUrl, &holdMafCrd.NftCrdDvCd, &holdMafCrd.NftCrdGrdCd, &holdMafCrd.NftCrdAfltCd)
+		err := rows.Scan(&holdMafCrd.NftCrdNo, &holdMafCrd.NftCrdNm, &holdMafCrd.NftCrdImgUrl, &holdMafCrd.NftCrdDvCd, &holdMafCrd.NftCrdGrdCd, &holdMafCrd.NftCrdAfltCd, &holdMafCrd.StkYn)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
 			return false, "", "", bizmafianft.NftMainInfoInqReply{}
