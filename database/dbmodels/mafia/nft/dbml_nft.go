@@ -2,6 +2,7 @@ package nft
 
 import "time"
 
+// NftCrd : NFT카드
 type NftCrd struct {
 	NftCrdRegId     string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`     //NFT카드등록ID
 	NftCrdNo        string    `json:"nft_card_number" gorm:"column:nft_crd_no"`                      //NFT카드번호
@@ -12,22 +13,27 @@ type NftCrd struct {
 	NftCrdDestn     string    `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`                   //NFT카드설명
 	NftCrdStCd      string    `json:"nft_card_state_code" gorm:"column:nft_crd_st_cd"`               //NFT카드상태코드
 	BlkchnDvCd      string    `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                //블록체인구분코드
-	SaleAmt         int       `json:"sl_amount" gorm:"column:sale_amt"`                              //판매금액
-	SaleComm        int       `json:"sl_commis" gorm:"column:sale_comm"`                             //판매수수료
+	SaleAmt         string    `json:"sl_amount" gorm:"column:sale_amt"`                              //판매금액
+	SaleComm        string    `json:"sl_commis" gorm:"column:sale_comm"`                             //판매수수료
 	SaleCoinTknCd   string    `json:"sl_coin_token_code" gorm:"column:sale_coin_tkn_cd"`             //판매코인토큰코드
-	SaleCoinQnt     int       `json:"sl_coin_quantity" gorm:"column:sale_coin_qnt"`                  //판매코인수량
-	SaleCommCoinQnt int       `json:"sl_commis_coin_quantity" gorm:"column:sale_comm_coin_qnt"`      //판매수수료코인수량
+	SaleCoinQnt     string    `json:"sl_coin_quantity" gorm:"column:sale_coin_qnt"`                  //판매코인수량
+	SaleCommCoinQnt string    `json:"sl_commis_coin_quantity" gorm:"column:sale_comm_coin_qnt"`      //판매수수료코인수량
 	SmctrtRegId     string    `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`              //스마트컨트랙트등록ID
 	TrsnId          string    `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
-	NftTknId        int       `json:"nft_token_id" gorm:"column:nft_tkn_id"`                         //NFT토큰ID
+	NftTknId        string    `json:"nft_token_id" gorm:"column:nft_tkn_id"`                         //NFT토큰ID
 	CurOwnrMmbRegId string    `json:"current_owner_member_reg_id" gorm:"column:cur_ownr_mmb_reg_id"` //현재소유자회원등록ID
 	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
 	Regr            string    `json:"regusr" gorm:"column:regr"`                                     //등록자
-	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                   //"moddate": "수정일",
-	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                   //"modusr": "수정자",
+	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                   //수정자
 }
 
-// NFT 카드 거래 정보
+// TableName : nft_crd
+func (NftCrd) TableName() string {
+	return "nft_crd"
+}
+
+// NftCrdTrscInfo : NFT 카드 거래 정보
 type NftCrdTrscInfo struct {
 	NftTrscRegId    string `json:"nft_transaction_reg_id" gorm:"primary_key; column:nft_trsc_reg_id"` //NFT거래등록ID
 	NftCrdRegId     string `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                      //NFT카드등록ID
@@ -48,7 +54,12 @@ type NftCrdTrscInfo struct {
 	TrsnId          string `json:"transaction_id" gorm:"column:trsn_id"`                              //트랜잭션ID                //트랜잭션ID
 }
 
-// NFT 유틸리티 카드 설정 정보
+// TableName : nft_crd_trsc_info
+func (NftCrdTrscInfo) TableName() string {
+	return "nft_crd_trsc_info"
+}
+
+// NftUtltyCrdSettpInfo : NFT 유틸리티 카드 설정 정보
 type NftUtltyCrdSettpInfo struct {
 	NftUtltyCrdRegId string `json:"nft_utilty_card_reg_id" gorm:"primary_key; column:nft_utlty_crd_reg_id"` //NFT유틸리티카드등록ID
 	NftCrdRegId      string `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                           //NFT카드등록ID
@@ -56,7 +67,12 @@ type NftUtltyCrdSettpInfo struct {
 	Regr             string `json:"regusr" gorm:"column:regr"`                                              //등록자
 }
 
-// NFT 카드 선물 거래 정보
+// TableName : nft_utlty_crd_settp_info
+func (NftUtltyCrdSettpInfo) TableName() string {
+	return "nft_utlty_crd_settp_info"
+}
+
+// NftCrdGftTrscInfo : NFT 카드 선물 거래 정보
 type NftCrdGftTrscInfo struct {
 	GftTrscRegId string    `json:"gift_transaction_reg_id" gorm:"primary_key; column:gft_trsc_reg_id"` //선물거래등록ID
 	NftCrdRegId  string    `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                       //NFT카드등록ID
@@ -68,7 +84,12 @@ type NftCrdGftTrscInfo struct {
 	GftTrscNo    string    `json:"gift_transaction_number" gorm:"column:gft_trsc_no"`                  //선물거래번호
 }
 
-// NFT 카드 이미지
+// TableName : nft_crd_gft_trsc_info
+func (NftCrdGftTrscInfo) TableName() string {
+	return "nft_crd_gft_trsc_info"
+}
+
+// NftCrdImg : NFT 카드 이미지
 type NftCrdImg struct {
 	NftCrdRegId  string `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
 	ImgResolCd   string `json:"img_resolu_code" gorm:"column:img_resol_cd"`                //이미지해상도코드
@@ -80,17 +101,63 @@ type NftCrdImg struct {
 	Modifr       string `json:"modusr" gorm:"column:modifr"`                               //수정자
 }
 
-// 스마트컨트랙트 정보
+// TableName : nft_crd_img
+func (NftCrdImg) TableName() string {
+	return "nft_crd_img"
+}
+
+// SmctrtInfo : 스마트컨트랙트정보
 type SmctrtInfo struct {
-	SmctrtRegId string `json:"smartcontract_reg_id" gorm:"primary_key; column:smctrt_reg_id"` //스마트컨트랙트등록ID
-	BlkchnDvCd  string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                //블록체인구분코드
-	SmctrtCd    string `json:"smartcontract_code" gorm:"column:smctrt_cd"`                    //스마트컨트랙트코드
-	SmctrtNm    string `json:"smartcontract_name" gorm:"column:smctrt_nm"`                    //스마트컨트랙트명
-	SmctrtStCd  string `json:"smartcontract_state_code" gorm:"column:smctrt_st_cd"`           //스마트컨트랙트상태코드
-	TrsnId      string `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
-	SmctrtAddr  string `json:"smartcontract_address" gorm:"column:smctrt_addr"`               //스마트컨트랙트주소
-	Regdt       string `json:"registdate" gorm:"column:regdt"`                                //등록일
-	Regr        string `json:"regusr" gorm:"column:regr"`                                     //등록자
-	Moddt       string `json:"moddate" gorm:"column:moddt"`                                   //수정일
-	Modifr      string `json:"modusr" gorm:"column:modifr"`                                   //수정자
+	SmctrtRegId string    `json:"smartcontract_reg_id" gorm:"primary_key; column:smctrt_reg_id"` //스마트컨트랙트등록ID
+	BlkchnDvCd  string    `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                //블록체인구분코드
+	SmctrtCd    string    `json:"smartcontract_code" gorm:"column:smctrt_cd"`                    //스마트컨트랙트코드
+	SmctrtNm    string    `json:"smartcontract_name" gorm:"column:smctrt_nm"`                    //스마트컨트랙트명
+	SmctrtStCd  string    `json:"smartcontract_state_code" gorm:"column:smctrt_st_cd"`           //스마트컨트랙트상태코드
+	TrsnId      string    `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
+	SmctrtAddr  string    `json:"smartcontract_address" gorm:"column:smctrt_addr"`               //스마트컨트랙트주소
+	Regdt       time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr        string    `json:"regusr" gorm:"column:regr"`                                     //등록자
+	Moddt       time.Time `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr      string    `json:"modusr" gorm:"column:modifr"`                                   //수정자
+}
+
+// TableName : smctrt_info
+func (SmctrtInfo) TableName() string {
+	return "smctrt_info"
+}
+
+// MmbNftCrdStkHist : 회원NFT카드스테이킹이력
+type MmbNftCrdStkHist struct {
+	MmbRegId           string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                              //회원등록ID
+	NftCrdRegId        string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`                        //NFT카드등록ID
+	NftCrdStkHistRegId string    `json:"nft_card_stakg_history_reg_id" gorm:"primary_key; column:nft_crd_stk_hist_reg_id"` //NFT카드스테이킹이력등록ID
+	NftCrdStkStCd      string    `json:"nft_card_stakg_state_code" gorm:"column:nft_crd_stk_st_cd"`                        //NFT카드스테이킹상태코드
+	TrsnId             string    `json:"transaction_id" gorm:"column:trsn_id"`                                             //트랜잭션ID
+	Regdt              time.Time `json:"registdate" gorm:"column:regdt"`                                                   //등록일
+	Regr               string    `json:"regusr" gorm:"column:regr"`                                                        //등록자
+}
+
+// TableName : mmb_nft_crd_stk_hist
+func (MmbNftCrdStkHist) TableName() string {
+	return "mmb_nft_crd_stk_hist"
+}
+
+// MmbNftCrdStkRwrd : 회원NFT카드스테이킹보상
+type MmbNftCrdStkRwrd struct {
+	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`        //회원등록ID
+	NftCrdRegId    string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`  //NFT카드등록ID
+	RwrdRegId      string    `json:"reward_reg_id" gorm:"column:rwrd_reg_id"`                    //보상등록ID
+	NftTknId       string    `json:"nft_token_id" gorm:"column:nft_tkn_id"`                      //NFT토큰ID
+	TrsnId         string    `json:"transaction_id" gorm:"column:trsn_id"`                       //트랜잭션ID
+	RwrdBlkchnDvCd string    `json:"reward_blockchain_div_code" gorm:"column:rwrd_blkchn_dv_cd"` //보상블록체인구분코드
+	RwrdCoinTknCd  string    `json:"reward_coin_token_code" gorm:"column:rwrd_coin_tkn_cd"`      //보상코인토큰코드
+	RwrdCoinQnt    string    `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`           //보상코인수량
+	RwrdWltAddr    string    `json:"reward_wallet_address" gorm:"column:rwrd_wlt_addr"`          //보상지갑주소
+	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                             //등록일
+	Regr           string    `json:"regusr" gorm:"column:regr"`                                  //등록자
+}
+
+// TableName : mmb_nft_crd_stk_rwrd
+func (MmbNftCrdStkRwrd) TableName() string {
+	return "mmb_nft_crd_stk_rwrd"
 }
