@@ -63,7 +63,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqI
 	}
 
 	// 앱 버전 정보 조회
-	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.Udid)
+	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
 	d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
 	if err := d2.Find(&appVerInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
