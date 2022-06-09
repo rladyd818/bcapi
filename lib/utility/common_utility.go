@@ -425,17 +425,23 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	return reDb.SrvrTime, errMessage
 }
 
-// GetScrtNoCre: 보안번호생성
+// GetMemScrtNoCre: 회원 보안번호 생성
 // @Summary
 // @Description
 // @Param db *gorm.DB, pNoLength int
-// @Success string
-// @Failure string
-func GetScrtNoCre(db *gorm.DB, pNoLength int) string {
+// @Success (bool, string(error code), string(error message), string(security number))
+// @Failure (bool, string(error code), string(error message), string(security number))
+func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) {
 
-	//
+	// db sequence 조회
 
-	return MakeBizNumber("M", pNoLength)
+	// 랜덤 문자/숫자 생성 : pNoLength - db sequence length
+
+	// db sequence 랜덤 결합
+
+	// db 중복 체크
+
+	return true, "", "", MakeBizNumber("M", pNoLength)
 }
 
 // GetDbTimeTerm : 날짜와 날짜사이 차이 계산
