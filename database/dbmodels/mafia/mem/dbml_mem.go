@@ -55,11 +55,16 @@ func (MmbInfo) TableName() string {
 
 // 회원 로그인 이력
 type MmbLgnHist struct {
-	MmbRegId   string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`          //회원등록ID
-	LgnDtm     time.Time `json:"login_daytime" gorm:"column:lgn_dtm"`                          //로그인일시
-	LgnDvCd    string    `json:"login_div_code" gorm:"column:lgn_dv_cd"`                       //로그인구분코드
-	LgnIp      string    `json:"login_ip" gorm:"column:lgn_ip"`                                //로그인IP
-	LgnStCd    string    `json:"login_state_code" gorm:"column:lgn_st_cd"`                     //로그인상태코드
+	MmbRegId string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	LgnDtm   time.Time `json:"login_daytime" gorm:"column:lgn_dtm"`                 //로그인일시
+	LgnDvCd  string    `json:"login_div_code" gorm:"column:lgn_dv_cd"`              //로그인구분코드
+	LgnIp    string    `json:"login_ip" gorm:"column:lgn_ip"`                       //로그인IP
+	LgnStCd  string    `json:"login_state_code" gorm:"column:lgn_st_cd"`            //로그인상태코드
+}
+
+// TableName : mmb_info
+func (MmbInfo) TableName() string {
+	return "mmb_info"
 }
 
 // 회원 친구
@@ -80,18 +85,18 @@ type MmbBlk struct {
 
 // 회원 관심 분야
 type MmbCncrnSphr struct {
-	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             //회원등록ID
-	CncrnSphrCd  string    `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                 //관심분야코드
-	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                                  //등록일
+	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	CncrnSphrCd string    `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`     //관심분야코드
+	Regdt       time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
 }
 
 // 회원 약관 동의
 type MmbStplAgrm struct {
-	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`        //회원등록ID
-	StplRegId   string    `json:"stip_reg_id" gorm:"column:stpl_reg_id"`                      //약관등록ID
-	AgrmYn      string    `json:"agree_fg" gorm:"column:agrm_yn"`                             //동의여부
-	AgrmDtm     time.Time `json:"agree_daytime" gorm:"column:agrm_dtm"`                       //동의일시
-	DagrmDtm    time.Time `json:"disagreement_daytime" gorm:"column:dagrm_dtm"`               //철회일시
+	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	StplRegId string    `json:"stip_reg_id" gorm:"column:stpl_reg_id"`               //약관등록ID
+	AgrmYn    string    `json:"agree_fg" gorm:"column:agrm_yn"`                      //동의여부
+	AgrmDtm   time.Time `json:"agree_daytime" gorm:"column:agrm_dtm"`                //동의일시
+	DagrmDtm  time.Time `json:"disagreement_daytime" gorm:"column:dagrm_dtm"`        //철회일시
 }
 
 // 약관 정보
@@ -115,34 +120,34 @@ type StplInfo struct {
 
 // 회원 소셜 연동 정보
 type MmbSocGearInfo struct {
-	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                  //회원등록ID
-	MmbSocCertCd   string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"`              //회원소셜인증코드
-	SocGearKy      string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`                            //소셜연동키
-	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                                       //등록일
-	Moddt          time.Time `json:"moddate" gorm:"column:moddt"`                                          //수정일
+	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	SocGearKy    string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
+	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
 }
 
 // 회원 SMS 본인 인증 요청 정보
 type MmbSmsSefCertReqInfo struct {
-	MmbRegId             string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                                      //회원등록ID
-	CertReqKy            string    `json:"certfc_request_key" gorm:"column:cert_req_ky"`                                             //인증요청키
-	Regdt                time.Time `json:"registdate" gorm:"column:regdt"`                                                           //등록일
-	Certdt               time.Time `json:"certfdate" gorm:"column:certdt"`                                                           //인증일
+	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	CertReqKy string    `json:"certfc_request_key" gorm:"column:cert_req_ky"`        //인증요청키
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Certdt    time.Time `json:"certfdate" gorm:"column:certdt"`                      //인증일
 }
 
 // 앱 버전 정보
 type AppVerInfo struct {
-	MbleOsCd         string    `json:"mobile_opsys_code" gorm:"primary_key; column:mble_os_cd"`  //모바일OS코드
-	Ver              string    `json:"version" gorm:"column:ver"`                                //버전
-	AppVerStCd       string    `json:"app_version_state_code" gorm:"column:app_ver_st_cd"`       //앱버전상태코드
-	UpdateCd         string    `json:"update_code" gorm:"column:update_cd"`                      //업데이트코드
-	LnkCd            string    `json:"lnk_code" gorm:"column:lnk_cd"`                            //링크코드
-	LnkScrnCd        string    `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"`                //링크화면코드
-	LnkScrnRelayInfo string    `json:"lnk_screen_relay_info" gorm:"column:lnk_scrn_relay_info"`  //링크화면전달정보
-	LnkUrl           string    `json:"lnk_url" gorm:"column:lnk_url"`                            //링크url
-	NotcCtt          string    `json:"note_contents" gorm:"column:notc_ctt"`                     //알림내용
-	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                           //등록일
-	Regr             string    `json:"regusr" gorm:"column:regr"`                                //등록자
-	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                              //수정일
-	Modifr           string    `json:"modusr" gorm:"column:modifr"`                              //수정자
+	MbleOsCd         string    `json:"mobile_opsys_code" gorm:"primary_key; column:mble_os_cd"` //모바일OS코드
+	Ver              string    `json:"version" gorm:"column:ver"`                               //버전
+	AppVerStCd       string    `json:"app_version_state_code" gorm:"column:app_ver_st_cd"`      //앱버전상태코드
+	UpdateCd         string    `json:"update_code" gorm:"column:update_cd"`                     //업데이트코드
+	LnkCd            string    `json:"lnk_code" gorm:"column:lnk_cd"`                           //링크코드
+	LnkScrnCd        string    `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"`               //링크화면코드
+	LnkScrnRelayInfo string    `json:"lnk_screen_relay_info" gorm:"column:lnk_scrn_relay_info"` //링크화면전달정보
+	LnkUrl           string    `json:"lnk_url" gorm:"column:lnk_url"`                           //링크url
+	NotcCtt          string    `json:"note_contents" gorm:"column:notc_ctt"`                    //알림내용
+	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Regr             string    `json:"regusr" gorm:"column:regr"`                               //등록자
+	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
+	Modifr           string    `json:"modusr" gorm:"column:modifr"`                             //수정자
 }
