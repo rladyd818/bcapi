@@ -4,14 +4,18 @@ import "time"
 
 // MmbNftCrdStkHist : 회원NFT카드스테이킹이력
 type MmbNftCrdStkHist struct {
-	MmbRegId           string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                              //회원등록ID
-	NftCrdRegId        string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`                        //NFT카드등록ID
-	NftCrdStkHistRegId string    `json:"nft_card_stakg_history_reg_id" gorm:"primary_key; column:nft_crd_stk_hist_reg_id"` //NFT카드스테이킹이력등록ID
-	NftCrdStkStCd      string    `json:"nft_card_stakg_state_code" gorm:"column:nft_crd_stk_st_cd"`                        //NFT카드스테이킹상태코드
-	TrsnId             string    `json:"transaction_id" gorm:"column:trsn_id"`                                             //트랜잭션ID
-	Regdt              time.Time `json:"registdate" gorm:"column:regdt"`                                                   //등록일
-	Regr               string    `json:"regusr" gorm:"column:regr"`                                                        //등록자
-
+	MmbRegId      string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`       //회원등록ID
+	NftCrdRegId   string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
+	RegSeq        string    `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                //등록SEQ
+	NftCrdStkStCd string    `json:"nft_card_stakg_state_code" gorm:"column:nft_crd_stk_st_cd"` //NFT카드스테이킹상태코드
+	StkRegdt      string    `json:"stakg_registdate" gorm:"column:stk_regdt"`                  //스테이킹등록일
+	StkReledt     time.Time `json:"stakg_relesdate" gorm:"column:stk_reledt"`                  //스테이킹해제일
+	RegTrsnId     string    `json:"reg_transaction_id" gorm:"column:reg_trsn_id"`              //등록트랜잭션ID
+	RlsTrsnId     string    `json:"release_transaction_id" gorm:"column:rls_trsn_id"`          //해제트랜잭션ID
+	Regdt         string    `json:"registdate" gorm:"column:regdt"`                            //등록일
+	Regr          string    `json:"regusr" gorm:"column:regr"`                                 //등록자
+	Moddt         string    `json:"moddate" gorm:"column:moddt"`                               //수정일
+	Modifr        string    `json:"modusr" gorm:"column:modifr"`                               //수정자
 }
 
 // TableName : mmb_nft_crd_stk_hist
