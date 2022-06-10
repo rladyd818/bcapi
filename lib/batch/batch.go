@@ -54,7 +54,7 @@ func NewBatch(parent context.Context) *Batch {
 	return &b
 }
 
-func (b *Batch) NewPeriodicWork(period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int) (*Work, error) {
+func (b *Batch) NewPeriodicWork(period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int, tag string) (*Work, error) {
 	b.mu.RLock()
 	if b.state == stateStopping {
 		b.mu.RUnlock()
@@ -62,7 +62,7 @@ func (b *Batch) NewPeriodicWork(period time.Duration, wf WorkFunc, lf ListFunc, 
 	}
 	b.mu.RUnlock()
 
-	work, err := newPeriodicWork(b, period, wf, lf, maxWorks)
+	work, err := newPeriodicWork(b, period, wf, lf, maxWorks, tag)
 	if err == nil {
 		b.mu.Lock()
 
@@ -78,7 +78,7 @@ func (b *Batch) NewPeriodicWork(period time.Duration, wf WorkFunc, lf ListFunc, 
 	return work, err
 }
 
-func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc) (*Work, error) {
+func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Work, error) {
 	b.mu.RLock()
 	if b.state == stateStopping {
 		b.mu.RUnlock()
@@ -86,14 +86,17 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc) (*Work, error) {
 	}
 	b.mu.RUnlock()
 
-	work, err := newTimerWork(b, delay, tf)
+	work, err := newTimerWork(b, delay, tf, tag)
 	if err == nil {
 		b.mu.Lock()
 
 		b.works = append(b.works, work)
 
 		if b.state == stateRunning {
-			work.Run()
+			err = work.Run()
+			if err != nil {
+				return work, err
+			}
 		}
 
 		b.mu.Unlock()

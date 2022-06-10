@@ -4,26 +4,148 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/batch"
 	"bcapi/lib/utility"
+	"context"
 	"errors"
+	"github.com/go-redis/redis"
+	"time"
 )
+
+const redisReqKeyPrefix = "workReq_"
+const redisStatusKeyPrefix = "workStatus_"
+const timeFormatString = "2006-01-02 15:04:05"
+const mgrWorkPeriod = 30 * time.Second
+
+type workContext struct {
+	name    string
+	setFunc func(*batch.Batch, string) (*batch.Work, error)
+	req     workReq
+	status  workStatus
+	w       *batch.Work
+}
+
+type workReq struct {
+	Req     string `json:"req"`
+	TmAtReq string `json:"req_time"`
+}
+
+type workStatus struct {
+	Stat     string `json:"status"`
+	TmAtStat string `json:"status_time"`
+}
+
+//////////////////////////////////////////////////////////////////////
+// REGISTER WORKS HERE!!!
+var workList = [2]workContext{
+	{name: "EthNodeSync", setFunc: SetWork4EthNodeSync},
+	{name: "KlaytnNodeSync", setFunc: SetWork4KlaytnNodeSync},
+}
+
+//////////////////////////////////////////////////////////////////////
 
 func SetWorks(b *batch.Batch) error {
 	var err error
 
-	// sync member/account list, then run node sync function!!
+	// init workList status
+	for idx := 0; idx < len(workList); idx++ {
+		workList[idx].status.Stat = "stopped"
+		workList[idx].status.TmAtStat = time.Now().Format(timeFormatString)
+	}
 
+	// sync member/account list, then run node sync function!!
 	err = setWork4AccountSync(b)
 	if err != nil {
 		return err
 	}
 
-	//err = SetWork4EthNodeSync(b)
-	err = SetWork4KlaytnNodeSync(b)
+	_, err = b.NewTimerWork(1*time.Second, workMgrFunc, "WorkMgr")
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
 		return err
 	}
 
 	return nil
+}
+
+func workMgrFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
+	rClient := utility.RedisInit()
+	if rClient == nil {
+		utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->RedisInit", "failed to initialize REDIS")
+		return mgrWorkPeriod, errors.New("failed to initialize REDIS")
+	}
+	defer rClient.Close()
+
+	for idx := 0; idx < len(workList); idx++ {
+		workItem := &workList[idx]
+
+		bChanged := false // flag for status change
+
+		// check if workItem's status is changed
+		if workItem.w != nil {
+			curStatus := workItem.w.GetStateString()
+			if workItem.status.Stat != curStatus {
+				bChanged = true
+				utility.PrintLog(bcncommon.SystemLogTrace, "workMgrFunc->statusCheck:"+workItem.name, "status changed: "+workItem.status.Stat+" -> "+curStatus)
+
+				if workItem.req.Req == "run" && workItem.status.Stat == "running" && curStatus != "running" {
+					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck", "something happened in ", workItem.name)
+				}
+
+				workItem.status.Stat = curStatus
+			}
+		}
+
+		err := rClient.GetKey(redisReqKeyPrefix+workItem.name, &workItem.req)
+		if err == redis.Nil {
+			//utility.PrintLog(bcncommon.SystemLogTrace, "workMgrFunc->GetKey:"+workItem.name, "no key to launch")
+			continue
+		} else if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->GetKey:"+workItem.name, err)
+			continue
+		}
+
+		if workItem.req.Req == "run" && workItem.status.Stat != "running" {
+			bChanged = true
+
+			if workItem.w == nil {
+				workItem.w, err = workItem.setFunc(w.GetBatch(), workItem.name)
+				if err == nil {
+					workItem.status.Stat = workItem.w.GetStateString()
+				} else {
+					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->setFunc:"+workItem.name, err)
+					workItem.status.Stat = "error"
+				}
+			} else {
+				err = workItem.w.Run()
+				if err != nil {
+					workItem.status.Stat = "error"
+				} else {
+					workItem.status.Stat = workItem.w.GetStateString()
+				}
+			}
+		} else if workItem.req.Req == "stop" && (workItem.status.Stat != "stopped" && workItem.status.Stat != "stopping") {
+			bChanged = true
+
+			if workItem.w == nil {
+				// nothing to do and should not be happened
+				utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck:"+workItem.name, "[FATAL] something went wrong. this should not be happened")
+				continue
+			}
+
+			err = workItem.w.Stop()
+			if err == nil || err == errors.New("wrong state to stop") {
+				workItem.status.Stat = workItem.w.GetStateString()
+			} else {
+				workItem.status.Stat = "error"
+			}
+		}
+
+		if bChanged {
+			workItem.status.TmAtStat = time.Now().Format(timeFormatString)
+			rClient.SetKey(redisStatusKeyPrefix+workItem.name, &workItem.status, 0)
+		}
+	}
+
+	return mgrWorkPeriod, nil
 }
 
 func updateRedis(key string, value interface{}) (err error) { // pass pointer of data for value

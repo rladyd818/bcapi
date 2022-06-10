@@ -41,29 +41,23 @@ type klaytnQueryResult struct {
 	err error
 }
 
-func SetWork4KlaytnNodeSync(b *batch.Batch) error {
-	w, err := b.NewTimerWork(klaytnSyncPeriodFast, klaytnTimerFunc) // use short period at the beginning
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->NewTimerWork", err)
-		return err
-	}
-
+func SetWork4KlaytnNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->RedisInit", "failed to initialize REDIS")
-		return errors.New("failed to initialize REDIS")
+		return nil, errors.New("failed to initialize REDIS")
 	}
 	defer rClient.Close()
 
 	var block klaytnBlockInfo
-	err = rClient.GetKey(klaytnRedisKey, &block)
+	err := rClient.GetKey(klaytnRedisKey, &block)
 	if err == redis.Nil {
-		client := w.MustGet("klaytn").(web3.Client)
+		client := b.MustGet("klaytn").(web3.Client)
 
 		block.BlockNum, err = klaytnsdkservice.GetLatestBlockNumber(client, nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->GetLatestBlockNumber", err)
-			return err
+			return nil, err
 		}
 
 		//block.BlockNum = 92331966 //10400000 //10723785 //10723586
@@ -73,18 +67,23 @@ func SetWork4KlaytnNodeSync(b *batch.Batch) error {
 		err = rClient.SetKey(klaytnRedisKey, &block, 0)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->SetKey", err)
-			return err
+			return nil, err
 		}
 	} else if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->GetKey", err)
-		return err
+		return nil, err
 	}
 
 	arg := klaytnNodeSyncCtx{block.BlockNum, 0, false}
-	w.SetArg(&arg)
-	w.SetTag("KlaytnNodeSyncWork")
 
-	return nil
+	w, err := b.NewTimerWork(klaytnSyncPeriodFast, klaytnTimerFunc, tag) // use short period at the beginning
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->NewTimerWork", err)
+		return nil, err
+	}
+	w.SetArg(&arg)
+
+	return w, nil
 }
 
 func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {

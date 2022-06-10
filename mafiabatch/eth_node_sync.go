@@ -42,24 +42,18 @@ type ethQueryResult struct {
 	err error
 }
 
-func SetWork4EthNodeSync(b *batch.Batch) error {
-	w, err := b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc) // use short period at the beginning
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->NewTimerWork", err)
-		return err
-	}
-
+func SetWork4EthNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->RedisInit", "failed to initialize REDIS")
-		return errors.New("failed to initialize REDIS")
+		return nil, errors.New("failed to initialize REDIS")
 	}
 	defer rClient.Close()
 
 	var block ethBlockInfo
-	err = rClient.GetKey(ethRedisKey, &block)
+	err := rClient.GetKey(ethRedisKey, &block)
 	if err == redis.Nil {
-		client := w.MustGet("eth").(*ethclient.Client)
+		client := b.MustGet("eth").(*ethclient.Client)
 
 		newCtx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
 		defer cancel()
@@ -67,7 +61,7 @@ func SetWork4EthNodeSync(b *batch.Batch) error {
 		block.BlockNum, err = client.BlockNumber(newCtx)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->BlockNumber", err)
-			return err
+			return nil, err
 		}
 
 		//block.BlockNum = 10404500
@@ -77,16 +71,16 @@ func SetWork4EthNodeSync(b *batch.Batch) error {
 		err = rClient.SetKey(ethRedisKey, &block, 0)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->SetKey", err)
-			return err
+			return nil, err
 		}
 	} else if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->GetKey", err)
-		return err
+		return nil, err
 	}
 
 	arg := ethNodeSyncCtx{block.BlockNum, 0, false, nil}
 
-	client := w.MustGet("eth").(*ethclient.Client)
+	client := b.MustGet("eth").(*ethclient.Client)
 
 	newCtx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
 	defer cancel()
@@ -96,13 +90,17 @@ func SetWork4EthNodeSync(b *batch.Batch) error {
 		arg.signer = types.LatestSignerForChainID(chainID)
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->ChainID", err)
-		return err
+		return nil, err
 	}
 
+	w, err := b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc, tag) // use short period at the beginning
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->NewTimerWork", err)
+		return nil, err
+	}
 	w.SetArg(&arg)
-	w.SetTag("EthNodeSyncWork")
 
-	return nil
+	return w, nil
 }
 
 func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
