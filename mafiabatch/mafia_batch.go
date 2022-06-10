@@ -17,8 +17,8 @@ func SetWorks(b *batch.Batch) error {
 		return err
 	}
 
-	//err = ethNodeSyncSetWorks(b)
-	err = SetWork4klaytnNodeSync(b)
+	//err = SetWork4EthNodeSync(b)
+	err = SetWork4KlaytnNodeSync(b)
 	if err != nil {
 		return err
 	}
@@ -26,19 +26,28 @@ func SetWorks(b *batch.Batch) error {
 	return nil
 }
 
-func updateRedis(key string, value interface{}) error { // pass pointer of data for value
+func updateRedis(key string, value interface{}) (err error) { // pass pointer of data for value
+	err = nil
+	defer func(err *error) {
+		r := recover()
+		if r != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "updateRedis->RedisInit", r)
+			*err = errors.New("panic recovered while initializing redis")
+		}
+	}(&err)
+
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "updateRedis->RedisInit", "failed to initialize REDIS")
 		return errors.New("failed to initialize REDIS")
 	}
 
-	err := rClient.SetKey(key, value, 0)
+	err = rClient.SetKey(key, value, 0)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "updateRedis->SetKey", err)
 		return err
 	}
 
 	rClient.Close()
-	return nil
+	return err
 }

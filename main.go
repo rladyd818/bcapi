@@ -297,11 +297,18 @@ func main() {
 		log.Println("MAFI Batch System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
-		// set logger
-		batch.SetLogFunc(utility.PrintLog)
+		// 배치 생성
+		batch.SetLogFunc(utility.PrintLog) // set logger
+		b := batch.NewBatch(nil)           // new batch
 
-		// new batch
-		b := batch.NewBatch(nil)
+		// db 생성
+		db, err := database.Initialize(dbTarget)
+		if err == nil {
+			b.Use("db", db)
+		} else {
+			utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+			// return
+		}
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {

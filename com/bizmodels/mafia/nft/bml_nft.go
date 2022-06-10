@@ -83,3 +83,42 @@ type Klaytnutiltynftinfoinquiryres struct {
 	SmctrtAddr  string `json:"smartcontract_address"` //스마트컨트랙트주소
 	NftTknId    string `json:"nft_token_id"`          //NFT토큰ID
 }
+
+// NFT메인정보조회 - 마피아카드정보
+type MafCrdInfo struct {
+	MafNftCrdNo     string `json:"mafi_nft_card_number"`         //마피아NFT카드번호
+	MafNftCrdNm     string `json:"mafi_nft_card_name"`           //마피아NFT카드명
+	MafNftCrdImgUrl string `json:"mafi_nft_card_img_url"`        //마피아NFT카드이미지URL
+	MafNftCrdDvCd   string `json:"mafi_nft_card_div_code"`       //마피아NFT카드구분코드
+	MafNftCrdGrdCd  string `json:"mafi_nft_card_grade_code"`     //마피아NFT카드등급코드
+	MafNftCrdAfltCd string `json:"mafi_nft_card_affiliate_code"` //마피아NFT카드계열코드
+}
+
+// NFT메인정보조회 - 유틸리티카드목록
+type UtltyCrdList struct {
+	UtltyNftCrdNo     string `json:"utilty_nft_card_number"`  //유틸리티NFT카드번호
+	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url"` //유틸리티NFT카드이미지URL
+}
+
+// NFT메인정보조회 - 보유마피아카드목록
+type HoldMafCrdList struct {
+	NftCrdNo     string `json:"nft_card_number"`         //NFT카드번호
+	NftCrdNm     string `json:"nft_card_name"`           //NFT카드명
+	NftCrdImgUrl string `json:"nft_card_img_url"`        //NFT카드이미지URL
+	NftCrdDvCd   string `json:"nft_card_div_code"`       //NFT카드구분코드
+	NftCrdGrdCd  string `json:"nft_card_grade_code"`     //NFT카드등급코드
+	NftCrdAfltCd string `json:"nft_card_affiliate_code"` //NFT카드계열코드
+	StkYn        string `json:"stakg_fg"`                //스테이킹여부
+}
+
+// NFT메인정보조회 요청
+type NftMainInfoInqReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// NFT메인정보조회 응답
+type NftMainInfoInqReply struct {
+	MafCrdInfo                      //마피아카드정보
+	UtltyCrdList   []UtltyCrdList   `json:"utilty_card_list"`       //유틸리티카드목록
+	HoldMafCrdList []HoldMafCrdList `json:"holding_mafi_card_list"` //보유마피아카드목록
+}

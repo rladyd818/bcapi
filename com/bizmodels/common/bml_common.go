@@ -61,4 +61,7 @@ type WebAppTokenInfo struct {
 	TokenTimeStamp     string    //timestamp
 	TokenTimeGap       time.Time //time gap
 	TokenSessionAESKey string    //세션AES대칭키
+	Token1             string    //앱버전
+	Token2             string    //앱최신여부
+
 }

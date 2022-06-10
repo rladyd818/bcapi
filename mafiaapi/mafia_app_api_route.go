@@ -12,9 +12,9 @@ func init() {
 // ApplyRoutes applies router to gin Router
 func ApplyRoutes(r *gin.Engine) {
 
-	arNFTWebAPI := r.Group("/mafia")
+	arMafiaAppAPI := r.Group("/mafiaa")
 	{
-		MafiaAppAPIApplyRoutes(arNFTWebAPI)
+		MafiaAppAPIApplyRoutes(arMafiaAppAPI)
 	}
 
 	NFTWebAPI := r.Group("nftwebapi")

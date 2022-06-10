@@ -101,7 +101,7 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 	// 지갑 관련
 	wltAPI := r.Group("wlt")
 	{
-		wltAPI.POST("/klaytnaddressinfoinquiry", KlaytnaddressinfoinquiryReq) // klaytn 주소 정보 조회
+		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
 	}
 
 	// NFT 관련
@@ -111,6 +111,7 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
 		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
 		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
+		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
 	}
 
 	// 로그인, 인증
@@ -131,5 +132,10 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 약관목록조회
 		rgAthctnAPIs.POST("/memberstiplist", getListSocCert)
+
+		rgAthctnAPIs.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지 메인
+		rgAthctnAPIs.POST("/memberinfoinquiry", MmbInfoInqReq)         // 회원 정보 조회
+		rgAthctnAPIs.POST("/nftcardlistinquiry", MmbInfoInqReq)        // NFT 카드 목록 조회
 	}
+
 }
