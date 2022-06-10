@@ -5,7 +5,6 @@ import (
 	bizmafianft "bcapi/com/bizmodels/mafia/nft"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
-	"fmt"
 	"strconv"
 
 	"gorm.io/gorm"
@@ -30,46 +29,29 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bizmafianft.Klaytnmafinftdetilinfoinquiryres
 func KlaytnmafinftdetilinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnmafinftdetilinfoinquiry) (bool, string, string, bizmafianft.Klaytnmafinftdetilinfoinquiryres) {
+	var ret bizmafianft.Klaytnmafinftdetilinfoinquiryres
 
 	// 카드 정보
-	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id, mmb_info.nick")
+	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id, mmb_info.nick as ownr_nick")
 	nftCrdTx = nftCrdTx.Table("nft_crd")
 	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
 	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
 	nftCrdTx = nftCrdTx.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", m.NftCrdNo, m.MmbNo)
-	rows, errCrd := nftCrdTx.Rows()
-	if errCrd != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", errCrd.Error())
+	nftCrdTx = nftCrdTx.Scan(&ret.Klaytnmafinftcrddetailinfo)
+	if nftCrdTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", nftCrdTx.Error.Error())
 		return false, "", "", bizmafianft.Klaytnmafinftdetilinfoinquiryres{}
-	}
-
-	var ret bizmafianft.Klaytnmafinftdetilinfoinquiryres
-	for rows.Next() {
-		err := rows.Scan(&ret.NftCrdNm, &ret.NftCrdDestn, &ret.SmctrtAddr, &ret.NftTknId, &ret.OwnrNick)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Scan", err.Error())
-			return false, "", "", bizmafianft.Klaytnmafinftdetilinfoinquiryres{}
-		}
-
-		fmt.Println("nftnft_crd_nmCrd: " + ret.NftCrdNm + "\nnft_crd_destn: " + ret.NftCrdDestn + "\nsmctrt_reg_id: " + ret.SmctrtAddr + "\nnft_tkn_id: " + ret.NftTknId + "\ncur_ownr_mmb_reg_id: " + ret.OwnrNick)
 	}
 
 	// 선물 내역
-	giftTx := db.Order("gft_trddy ASC").Select("gft_trddy, udtk_mmb_reg_id, tnsf_mmb_reg_id, gft_trsc_st_cd").Table("nft_crd_gft_trsc_info").Where("nft_crd_reg_id = ?", m.NftCrdNo).Limit(3)
-	rows, errGft := giftTx.Rows()
-	if errGft != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", errGft.Error())
+	giftTx := db.Order("gft_trddy ASC")
+	giftTx = giftTx.Select("gft_trddy, tnsf_mmb_reg_id, udtk_mmb_reg_id, gft_trsc_st_cd")
+	giftTx = giftTx.Table("nft_crd_gft_trsc_info")
+	giftTx = giftTx.Where("nft_tkn_id = ?", ret.NftTknId).Limit(3)
+	giftTx = giftTx.Scan(&ret.NftCrdGftTrscList)
+	if giftTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", giftTx.Error.Error())
 		return false, "", "", bizmafianft.Klaytnmafinftdetilinfoinquiryres{}
-	}
-
-	for rows.Next() {
-		var nftCrdGft bizmafianft.Intogiftquiry
-		err := rows.Scan(&nftCrdGft.GftDtm, &nftCrdGft.FromNick, &nftCrdGft.ToNick, &nftCrdGft.StNm)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Scan", err.Error())
-			return false, "", "", bizmafianft.Klaytnmafinftdetilinfoinquiryres{}
-		}
-		ret.NftCrdGftTrscList = append(ret.NftCrdGftTrscList, nftCrdGft)
 	}
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdGftTrscList == nil {
@@ -77,21 +59,14 @@ func KlaytnmafinftdetilinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnmafinftd
 	}
 
 	// 입출금 내역
-	crdTrscTx := db.Order("trddy asc").Select("trddy, udtk_mmb_reg_id, nft_trsc_st_cd").Table("nft_crd_trsc_info").Where("nft_crd_reg_id = ?", m.NftCrdNo).Limit(3)
-	rows, errCrdTrsc := crdTrscTx.Rows()
-	if errGft != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", errCrdTrsc.Error())
+	crdTrscTx := db.Order("trddy asc")
+	crdTrscTx = crdTrscTx.Select("trddy, udtk_mmb_reg_id, nft_trsc_st_cd")
+	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
+	crdTrscTx = crdTrscTx.Where("nft_tkn_id = ?", ret.NftTknId).Limit(3)
+	crdTrscTx = crdTrscTx.Scan(&ret.NftCrdTrscList)
+	if crdTrscTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Select", crdTrscTx.Error.Error())
 		return false, "", "", bizmafianft.Klaytnmafinftdetilinfoinquiryres{}
-	}
-
-	for rows.Next() {
-		var nftCrdTrsc bizmafianft.IntoNftquiry
-		err := rows.Scan(&nftCrdTrsc)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "Klaytnmafinftdetilinfoinquiry-->Scan", err.Error())
-			return false, "", "", bizmafianft.Klaytnmafinftdetilinfoinquiryres{}
-		}
-		ret.NftCrdTrscList = append(ret.NftCrdTrscList, nftCrdTrsc)
 	}
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdTrscList == nil {
