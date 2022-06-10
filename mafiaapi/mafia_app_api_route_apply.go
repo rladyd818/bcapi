@@ -25,11 +25,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
 	//}
 	//
-	//// 회원 마이페이지
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
+	// 회원 마이페이지
+	rgAppApi := r.Group("mem")
+	{
+		rgAppApi.POST("/memberinfoinquiry", MpagMainInfoInqReq) // 마이페이지메인정보조회요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 회원정보조회요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // NFT카드목록조회
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+	}
 	//
 	//// 지갑
 	//rgAppApi := r.Group("")
@@ -132,10 +140,6 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 약관목록조회
 		rgAthctnAPIs.POST("/memberstiplist", getListSocCert)
-
-		rgAthctnAPIs.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지 메인
-		rgAthctnAPIs.POST("/memberinfoinquiry", MmbInfoInqReq)         // 회원 정보 조회
-		rgAthctnAPIs.POST("/nftcardlistinquiry", MmbInfoInqReq)        // NFT 카드 목록 조회
 	}
 
 }
