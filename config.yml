@@ -89,6 +89,21 @@ real_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+  auth_config:
+    svc_url: ""
+    prvds:
+      apple:
+        ky:
+        secrt:
+        rdrt_path: "/mafia/auth/apple/callback"
+      google:
+        ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
+        secrt: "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"
+        rdrt_path: "/mafia/auth/google/callback"
+      kakao:
+        ky: "b448cf4c596b6ecc2c3ab61113390e28"
+        secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
+        rdrt_path: "/mafia/auth/kakao/callback"
 dev_service:
   service_name: dev
   service_network:
@@ -170,6 +185,21 @@ dev_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+  auth_config:
+    svc_url: "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081"
+    prvds:
+      apple:
+        ky:
+        secrt:
+        rdrt_path: "/mafia/auth/apple/callback"
+      google:
+        ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
+        secrt: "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"
+        rdrt_path: "/mafia/auth/google/callback"
+      kakao:
+        ky: "b448cf4c596b6ecc2c3ab61113390e28"
+        secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
+        rdrt_path: "/mafia/auth/kakao/callback"
 local_service:
   service_name: local
   service_network:
@@ -251,26 +281,18 @@ local_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
-auth_config:
-  svcs_url:
-    rel:
-    dvlp: "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081"
-    lcl: "http://localhost:8081"
-  openid:
-    ky:
-    secrt:
-    dscvr_url:
-    rdrt_path: "/auth/openid-connect/callback"
-  prvds:
-    apple:
-      ky:
-      secrt:
-      rdrt_path: "/nftwebapi/mem/apple/callback"
-    google:
-      ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
-      secrt: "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"
-      rdrt_path: "/nftwebapi/mem/google/callback"
-    kakao:
-      ky: "b448cf4c596b6ecc2c3ab61113390e28"
-      secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-      rdrt_path: "/nftwebapi/mem/kakao/callback"
+  auth_config:
+    svc_url: "http://localhost:8081"
+    prvds:
+      apple:
+        ky:
+        secrt:
+        rdrt_path: "/mafia/auth/apple/callback"
+      google:
+        ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
+        secrt: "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"
+        rdrt_path: "/mafia/auth/google/callback"
+      kakao:
+        ky: "b448cf4c596b6ecc2c3ab61113390e28"
+        secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
+        rdrt_path: "/mafia/auth/kakao/callback"

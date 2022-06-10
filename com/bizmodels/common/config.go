@@ -79,6 +79,7 @@ type APIConfig struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 			KlaytnServer []string `yaml:"klaytn_server"`
 		} `yaml:"klaytn"`
+		AuthConfig authConfig `yaml:"auth_config"`
 	} `yaml:"real_service"`
 	DevService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -151,6 +152,7 @@ type APIConfig struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 			KlaytnServer []string `yaml:"klaytn_server"`
 		} `yaml:"klaytn"`
+		AuthConfig authConfig `yaml:"auth_config"`
 	} `yaml:"dev_service"`
 	LocalService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -223,6 +225,7 @@ type APIConfig struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 			KlaytnServer []string `yaml:"klaytn_server"`
 		} `yaml:"klaytn"`
+		AuthConfig authConfig `yaml:"auth_config"`
 	} `yaml:"local_service"`
 }
 
@@ -275,25 +278,13 @@ type SysUseConfig struct {
 	EthServer                      []string
 	KlaytnUseYn                    string
 	KlaytnServer                   []string
-}
-
-// 인증 구성정보
-type AuthCnfgrn struct {
-	AuthConfig authConfig `yaml:"auth_config"`
+	AuthConfig                     authConfig
 }
 
 // 인증 구성
 type authConfig struct {
-	SvcsURL   svcsURL   `yaml:"svcs_url"`
-	Openid    openid    `yaml:"openid"`
+	SvcURL    string    `yaml:"svc_url"`
 	AuthPrvds authPrvds `yaml:"prvds"`
-}
-
-// 마피아 서비스 URL
-type svcsURL struct {
-	Rel  string `yaml:"rel"`
-	Dvlp string `yaml:"dvlp"`
-	Lcl  string `yaml:"lcl"`
 }
 
 // SNS인증 공급자
@@ -301,14 +292,6 @@ type authPrvds struct {
 	Apple  prvd `yaml:"apple"`
 	Google prvd `yaml:"google"`
 	Kakao  prvd `yaml:"kakao"`
-}
-
-// openid connect 사용시 설정정보
-type openid struct {
-	Ky       string `yaml:"ky"`
-	Secrt    string `yaml:"secrt"`
-	RdrtPath string `yaml:"rdrt_path"`
-	DscvrURL string `yaml:"dscvr_url"`
 }
 
 // 각 공급자별 연동정보

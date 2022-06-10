@@ -175,6 +175,17 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.EthServer = config.RealService.Eth.EthServer
 		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
 		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
+
+		useConfig.AuthConfig.SvcURL = config.RealService.AuthConfig.SvcURL
+		useConfig.AuthConfig.AuthPrvds.Kakao.Ky = config.RealService.AuthConfig.AuthPrvds.Kakao.Ky
+		useConfig.AuthConfig.AuthPrvds.Kakao.Secrt = config.RealService.AuthConfig.AuthPrvds.Kakao.Secrt
+		useConfig.AuthConfig.AuthPrvds.Kakao.RdrtPath = config.RealService.AuthConfig.AuthPrvds.Kakao.RdrtPath
+		useConfig.AuthConfig.AuthPrvds.Google.Ky = config.RealService.AuthConfig.AuthPrvds.Google.Ky
+		useConfig.AuthConfig.AuthPrvds.Google.Secrt = config.RealService.AuthConfig.AuthPrvds.Google.Secrt
+		useConfig.AuthConfig.AuthPrvds.Google.RdrtPath = config.RealService.AuthConfig.AuthPrvds.Google.RdrtPath
+		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.RealService.AuthConfig.AuthPrvds.Apple.Ky
+		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.RealService.AuthConfig.AuthPrvds.Apple.Secrt
+		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.RealService.AuthConfig.AuthPrvds.Apple.RdrtPath
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisMode = config.DevService.Redis.RedisMode
@@ -219,6 +230,17 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.EthServer = config.DevService.Eth.EthServer
 		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
 		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
+
+		useConfig.AuthConfig.SvcURL = config.DevService.AuthConfig.SvcURL
+		useConfig.AuthConfig.AuthPrvds.Kakao.Ky = config.DevService.AuthConfig.AuthPrvds.Kakao.Ky
+		useConfig.AuthConfig.AuthPrvds.Kakao.Secrt = config.DevService.AuthConfig.AuthPrvds.Kakao.Secrt
+		useConfig.AuthConfig.AuthPrvds.Kakao.RdrtPath = config.DevService.AuthConfig.AuthPrvds.Kakao.RdrtPath
+		useConfig.AuthConfig.AuthPrvds.Google.Ky = config.DevService.AuthConfig.AuthPrvds.Google.Ky
+		useConfig.AuthConfig.AuthPrvds.Google.Secrt = config.DevService.AuthConfig.AuthPrvds.Google.Secrt
+		useConfig.AuthConfig.AuthPrvds.Google.RdrtPath = config.DevService.AuthConfig.AuthPrvds.Google.RdrtPath
+		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.DevService.AuthConfig.AuthPrvds.Apple.Ky
+		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.DevService.AuthConfig.AuthPrvds.Apple.Secrt
+		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.DevService.AuthConfig.AuthPrvds.Apple.RdrtPath
 
 	case bcncommon.SystemModeLocal:
 
@@ -265,53 +287,20 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.EthServer = config.LocalService.Eth.EthServer
 		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
 		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
+
+		useConfig.AuthConfig.SvcURL = config.LocalService.AuthConfig.SvcURL
+		useConfig.AuthConfig.AuthPrvds.Kakao.Ky = config.LocalService.AuthConfig.AuthPrvds.Kakao.Ky
+		useConfig.AuthConfig.AuthPrvds.Kakao.Secrt = config.LocalService.AuthConfig.AuthPrvds.Kakao.Secrt
+		useConfig.AuthConfig.AuthPrvds.Kakao.RdrtPath = config.LocalService.AuthConfig.AuthPrvds.Kakao.RdrtPath
+		useConfig.AuthConfig.AuthPrvds.Google.Ky = config.LocalService.AuthConfig.AuthPrvds.Google.Ky
+		useConfig.AuthConfig.AuthPrvds.Google.Secrt = config.LocalService.AuthConfig.AuthPrvds.Google.Secrt
+		useConfig.AuthConfig.AuthPrvds.Google.RdrtPath = config.LocalService.AuthConfig.AuthPrvds.Google.RdrtPath
+		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.LocalService.AuthConfig.AuthPrvds.Apple.Ky
+		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.LocalService.AuthConfig.AuthPrvds.Apple.Secrt
+		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.LocalService.AuthConfig.AuthPrvds.Apple.RdrtPath
 	default:
 	}
 	return useConfig
-}
-
-func GetAuthCnfgrn() bmlcommon.AuthCnfgrn {
-	var authCnfgrn bmlcommon.AuthCnfgrn
-	yamlFilePath, _ := filepath.Abs("./config.yml")
-	yamlFile, err := ioutil.ReadFile(yamlFilePath)
-	if err != nil {
-		fmt.Println(err)
-		panic(err)
-	}
-
-	err = yaml.Unmarshal(yamlFile, &authCnfgrn)
-	if err != nil {
-		panic(err)
-	}
-	return authCnfgrn
-}
-
-// 시스템로그에 따른 서비스 url 가져오기
-func GetServiceURLAccdgt(systemMode string) string {
-	var authCnfgrn bmlcommon.AuthCnfgrn
-	yamlFilePath, _ := filepath.Abs("./config.yml")
-	yamlFile, err := ioutil.ReadFile(yamlFilePath)
-	if err != nil {
-		fmt.Println(err)
-		panic(err)
-	}
-
-	err = yaml.Unmarshal(yamlFile, &authCnfgrn)
-	if err != nil {
-		panic(err)
-	}
-
-	svcURL := ""
-	switch systemMode {
-	case "REL":
-		svcURL = authCnfgrn.AuthConfig.SvcsURL.Rel
-	case "DEV":
-		svcURL = authCnfgrn.AuthConfig.SvcsURL.Dvlp
-	case "LOC":
-		svcURL = authCnfgrn.AuthConfig.SvcsURL.Lcl
-	}
-
-	return svcURL
 }
 
 // PrintLog :
