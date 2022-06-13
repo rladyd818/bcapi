@@ -2,10 +2,10 @@ package nft
 
 // 선물목록조회 겹치는 부분
 type Intogiftquiry struct {
-	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`        //선물일시
-	FromNick string `json:"from_nickname" gorm:"column:tnsf_mmb_reg_id"` //FROM닉네임
-	ToNick   string `json:"to_nickname" gorm:"column:udtk_mmb_reg_id"`   //TO닉네임
-	StNm     string `json:"state_name" gorm:"column:gft_trsc_st_cd"`     //상태명
+	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`    //선물일시
+	FromNick string `json:"from_nickname" gorm:"column:nick"`        //FROM닉네임
+	ToNick   string `json:"to_nickname" gorm:"column:nick"`          //TO닉네임
+	StNm     string `json:"state_name" gorm:"column:gft_trsc_st_cd"` //상태명
 }
 
 // 선물목록조회 요청
@@ -30,7 +30,7 @@ type Giftlistinquiryres struct {
 type IntoNftquiry struct {
 	DptwdlDtm string `json:"deptwidal_daytime" gorm:"column:trddy"`              //입출금일시
 	TrscId    string `json:"transaction_id,omitempty" gorm:"column:pch_trsn_id"` //거래ID
-	ToNick    string `json:"to_nickname" gorm:"column:udtk_mmb_reg_id"`          //TO닉네임
+	ToNick    string `json:"to_nickname" gorm:"column:nick"`                     //TO닉네임
 	StNm      string `json:"state_name" gorm:"column:nft_trsc_st_cd"`            //상태명
 }
 
