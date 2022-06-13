@@ -34,7 +34,7 @@ type accountWorkCtx struct {
 var mainCtx accountWorkCtx
 
 func setWork4AccountSync(b *batch.Batch, args ...string) error {
-	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1)
+	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, "AccountSync")
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
 		return err
@@ -55,7 +55,6 @@ func setWork4AccountSync(b *batch.Batch, args ...string) error {
 	addNewKlaytnAccounts(list)
 	//*/
 
-	w.SetTag("AccountSyncWork")
 	w.SetArg(&mainCtx)
 
 	return nil

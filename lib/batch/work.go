@@ -40,7 +40,7 @@ type Work struct {
 	routineList *list.List
 }
 
-func newPeriodicWork(b *Batch, period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int) (*Work, error) {
+func newPeriodicWork(b *Batch, period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int, tag string) (*Work, error) {
 	if b == nil || period <= 0 || maxWorks < 0 {
 		return nil, errors.New("wrong params")
 	}
@@ -59,16 +59,17 @@ func newPeriodicWork(b *Batch, period time.Duration, wf WorkFunc, lf ListFunc, m
 		period:   period,
 		maxWorks: maxWorks,
 		state:    stateInited,
+		tag:      tag,
 	}
 	w.routineList = list.New()
 	w.stop = make(chan bool, 1)
 
-	logtf("Work (%p) created! [WorkFunc:%p, ListFunc:%p, period:%d, maxWorks:%d", &w, wf, lf, period, maxWorks)
+	logtf("Work(%p,%s) created! [WorkFunc:%p, ListFunc:%p, period:%d, maxWorks:%d", &w, tag, wf, lf, period, maxWorks)
 
 	return &w, nil
 }
 
-func newTimerWork(b *Batch, delay time.Duration, tf TimerFunc) (*Work, error) {
+func newTimerWork(b *Batch, delay time.Duration, tf TimerFunc, tag string) (*Work, error) {
 	if b == nil || delay <= 0 {
 		return nil, errors.New("wrong params")
 	}
@@ -87,11 +88,12 @@ func newTimerWork(b *Batch, delay time.Duration, tf TimerFunc) (*Work, error) {
 		period:   delay,
 		maxWorks: 0,
 		state:    stateInited,
+		tag:      tag,
 	}
 	w.routineList = list.New()
 	w.stop = make(chan bool, 1)
 
-	logtf("Work (%p) created! [TimerFunc:%p, delay:%d", &w, tf, delay)
+	logtf("Work(%p,%s) created! [TimerFunc:%p, delay:%d", &w, tag, tf, delay)
 
 	return &w, nil
 }
@@ -105,6 +107,7 @@ func (w *Work) GetBatch() *Batch {
 }
 
 func (w *Work) SetTag(tag string) {
+	logwf("Work(%p,%s) tag changed to [%s]", w, w.tag, tag)
 	w.tag = tag
 }
 
@@ -146,18 +149,25 @@ func (w *Work) GetState() int {
 	return w.state
 }
 
-func (w *Work) Run() {
+func (w *Work) GetStateString() string {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+
+	return stateNames[w.state]
+}
+
+func (w *Work) Run() error {
 	w.mu.Lock()
 
 	if w.wf == nil && w.tf == nil {
-		logef("something wrong. this work(%p, %s) is not created properly", w, w.tag)
+		logef("something wrong. this work(%p,%s) is not created properly", w, w.tag)
 		w.mu.Unlock()
-		return
+		return errors.New("this work is not created properly")
 	}
 
 	if w.state != stateInited && w.state != stateStopped {
 		w.mu.Unlock()
-		return
+		return errors.New("wrong state to run")
 	}
 
 	w.ctx, w.cancel = context.WithCancel(w.batch.ctx)
@@ -165,15 +175,15 @@ func (w *Work) Run() {
 
 	w.mu.Unlock()
 
-	logtf("Work (%p, %s) is started!", w, w.tag)
+	logtf("Work(%p,%s) is started!", w, w.tag)
 
 	if w.wf != nil {
 		go w.loop()
-	} else if w.tf != nil {
+	} else { //if w.tf != nil {
 		go w.timer()
-	} else {
-		panic("WorkFunc and TimerFunc are NIL!!")
 	}
+
+	return nil
 }
 
 func (w *Work) Cancel() {
@@ -187,23 +197,25 @@ func (w *Work) Cancel() {
 	w.state = stateStopping
 	w.mu.Unlock()
 
-	logtf("  Canceling WORK(%p)-(tag:%s)... calling cancel function", w, w.tag)
+	logtf("  Canceling work(%p,%s)... calling cancel function", w, w.tag)
 	w.cancel() // call work's cancel function
 }
 
-func (w *Work) Stop() {
+func (w *Work) Stop() error {
 	w.mu.Lock()
 	if w.state != stateRunning {
 		w.mu.Unlock()
 
 		logef("Can't stop work while it's \"%s\")", stateNames[w.state])
-		return
+		return errors.New("wrong state to stop")
 	}
 	w.state = stateStopping
 	w.mu.Unlock()
 
-	logtf("  Stopping WORK(%p)-(tag:%s)...", w, w.tag)
+	logtf("  Stopping work(%p,%s)...", w, w.tag)
 	w.stop <- false // no wait
+
+	return nil
 }
 
 func (w *Work) loop() {
@@ -242,7 +254,7 @@ loop:
 
 			w.setState(stateStopping)
 
-			logtf("Work(%p) received ctx.done (cancel)", w)
+			logtf("Work(%p,%s) received ctx.done (cancel)", w, w.tag)
 
 			// no need to call routines' cancel()... children contexts will be canceled right away
 
@@ -253,7 +265,7 @@ loop:
 		case wait := <-w.stop:
 			ticker.Stop()
 
-			logtf("Work(%p) received \"stop\" command", w)
+			logtf("Work(%p,%s) received \"stop\" command", w, w.tag)
 
 			if wait {
 				w.checkStopped()
@@ -265,7 +277,7 @@ loop:
 		}
 	}
 
-	logtf("Work(%p) LOOP EXITED!", w)
+	logtf("Work(%p,%s) LOOP EXITED!", w, w.tag)
 }
 
 func (w *Work) timer() {
@@ -277,26 +289,26 @@ loop:
 		case <-timer.C:
 			newDelay, err := w.timerLauncher()
 			if err != nil {
-				logef("Work(%p) - TimerFunc got failed (%s)", w, err)
+				logef("Work(%p,%s) - TimerFunc got failed (%s)", w, w.tag, err)
 			}
 
 			if newDelay > 0 {
 				timer = time.NewTimer(newDelay)
 			} else {
-				logtf("Work(%p) timer-loop exiting - no more work from client or client issued stop", w)
+				logtf("Work(%p,%s) timer-loop exiting - no more work from client or client issued stop", w, w.tag)
 				break loop
 			}
 
 		case <-w.ctx.Done():
 			timer.Stop()
 
-			logtf("Work(%p) received ctx.done (cancel) while waiting)", w)
+			logtf("Work(%p,%s) received ctx.done (cancel) while waiting)", w, w.tag)
 			break loop
 
 		case <-w.stop:
 			timer.Stop()
 
-			logtf("Work(%p) received stop command while waiting)", w)
+			logtf("Work(%p,%s) received stop command while waiting)", w, w.tag)
 			break loop
 		}
 	}
@@ -307,7 +319,7 @@ loop:
 	// since wait function runs synchronously, no need to run "checkStopped" function here
 	w.setState(stateStopped)
 
-	logtf("Work(%p) TIMER-LOOP EXITED", w)
+	logtf("Work(%p,%s) TIMER-LOOP EXITED", w, w.tag)
 }
 
 func (w *Work) workLauncher(arg interface{}) {
@@ -373,7 +385,7 @@ func (w *Work) checkStopped( /*waitTimeInSec int*/ ) {
 
 				w.setState(stateStopped)
 
-				logtf(" Work (%p): All routines are done... exiting", w)
+				logtf(" Work(%p,%s): All routines are done... exiting", w, w.tag)
 				return
 			}
 
@@ -397,7 +409,7 @@ func (w *Work) Report() {
 	w.mu.RLock()
 	defer w.mu.RUnlock()
 
-	logif("- Work(%p) has %d routines", w, w.routineList.Len())
+	logif("- Work(%p,%s) has %d routines", w, w.tag, w.routineList.Len())
 
 	for r := w.routineList.Front(); r != nil; r = r.Next() {
 		logif("--- Routine-Context: %p", r.Value.(routineCtx).ctx)
