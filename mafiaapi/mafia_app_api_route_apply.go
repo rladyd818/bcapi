@@ -44,8 +44,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApi.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
 		rgAppApi.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq)     // 공지글알림카르텔목록조회 요청
 		rgAppApi.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
-		rgAppApi.POST("/cartlnoticenotesettuprequest", ComentNotcSettpReq)       // 댓글알림설정/해제 요청
-		rgAppApi.POST("/cartlnoticenotesettuprequest", ActInfoRlseSettpReq)      // 활동정보공개설정/해제 요청
+		rgAppApi.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
+		rgAppApi.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
 	}
 	//
 	//// 지갑
