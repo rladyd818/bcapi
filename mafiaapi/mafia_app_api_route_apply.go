@@ -22,7 +22,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 소셜 인증 요청
 		rgAppMemApib.POST("/loginsocialcertfc", reqSocialCertfc)
 		// 약관목록조회
-		rgAppMemApib.POST("/memberstiplist", getListSocCert)
+		rgAppMemApib.POST("/socialcertfc", reqGetListSocCert)
 	}
 
 	//

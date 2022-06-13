@@ -1,8 +1,7 @@
 package mem
 
-// ResListMmbStpl : 회원약관목록회신
-type ResListMmbStpl struct {
-	StplList    string `json:"stip_list"`       //약관목록
+// ResMmbStpl : 회원약관목록회신
+type ResMmbStpl struct {
 	StplNo      string `json:"stip_number"`     //약관번호
 	StplNm      string `json:"stip_name"`       //약관명
 	MdtyYn      string `json:"mdtry_fg"`        //필수여부

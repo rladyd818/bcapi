@@ -145,3 +145,27 @@ type MmbCncrnSphr struct {
 func (MmbCncrnSphr) TableName() string {
 	return "mmb_cncrn_sphr"
 }
+
+// StplInfo : 회원 약관 정보
+type StplInfo struct {
+	StplRegId string `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"` //약관등록ID
+	//StplNo            string    `json:"stip_number" gorm:"column:stpl_no"`                       //약관번호
+	StplCd            string    `json:"stip_code" gorm:"column:stpl_cd"`                         //약관코드
+	StplVer           string    `json:"stip_version" gorm:"column:stpl_ver"`                     //약관버전
+	MdtyYn            string    `json:"mdtry_fg" gorm:"column:mdty_yn"`                          //필수여부
+	StplOffrCd        string    `json:"stip_offer_code" gorm:"column:stpl_offr_cd"`              //약관제공코드
+	SrtSeq            string    `json:"sort_seqen" gorm:"column:srt_seq"`                        //정렬순서
+	StplStCd          string    `json:"stip_state_code" gorm:"column:stpl_st_cd"`                //약관상태코드
+	StplCtt           string    `json:"stip_contents" gorm:"column:stpl_ctt"`                    //약관내용
+	StplFileLogicPath string    `json:"stip_file_logic_path" gorm:"column:stpl_file_logic_path"` //약관파일논리경로
+	StplFilePhycPath  string    `json:"stip_file_physl_path" gorm:"column:stpl_file_phyc_path"`  //약관파일물리경로
+	Regdt             time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Regr              string    `json:"regusr" gorm:"column:regr"`                               //등록자
+	Moddt             time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
+	Modifr            string    `json:"modusr" gorm:"column:modifr"`                             //수정자
+}
+
+// TableName : mmb_cncrn_sphr
+func (StplInfo) TableName() string {
+	return "stpl_info"
+}

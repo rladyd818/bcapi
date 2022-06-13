@@ -2,7 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	mem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -73,8 +73,8 @@ func reqSocialCertfc(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var socialCertReqInfo mem.ReqSocCertInfo
-		reqInfo := map[string]mem.ReqSocCertInfo{bcncommon.CommonResultD: socialCertReqInfo}
+		var socialCertReqInfo bmlmafiamem.ReqSocCertInfo
+		reqInfo := map[string]bmlmafiamem.ReqSocCertInfo{bcncommon.CommonResultD: socialCertReqInfo}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
@@ -101,10 +101,27 @@ func reqSocialCertfc(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func getListSocCert(c *gin.Context) {
+func reqGetListSocCert(c *gin.Context) {
 	//c.Get(memberSNScode string)
 	//c.Get(kakaoCode string)
 
-	db := c.MustGet("db").(*gorm.DB) // db 연결
-	db.Select("select * from mmb_stpl_agrm")
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+		rsltD := bizmafiaservice.GetListSocCert(c, db)
+
+		c.JSON(http.StatusOK, rsltD)
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
 }
