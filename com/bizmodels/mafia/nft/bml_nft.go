@@ -1,12 +1,18 @@
 package nft
 
+// pagination관련 요청
+type PageInfoReq struct {
+	PageNo     int `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
+}
+
 // pagination관련 응답
 type PageInfo struct {
-	TotRecCnt  string `json:"tot_record_count"` //총레코드수
-	TotPageCnt string `json:"tot_page_count"`   //총페이지수
-	Page       string `json:"page"`             //페이지
-	BefPage    string `json:"before_page"`      //전페이지
-	NextPage   string `json:"next_page"`        //다음페이지
+	TotRecCnt  int `json:"tot_record_count"` //총레코드수
+	TotPageCnt int `json:"tot_page_count"`   //총페이지수
+	Page       int `json:"page"`             //페이지
+	BefPage    int `json:"before_page"`      //전페이지
+	NextPage   int `json:"next_page"`        //다음페이지
 }
 
 // 선물목록조회 겹치는 부분
@@ -19,10 +25,9 @@ type Intogiftquiry struct {
 
 // 선물목록조회 요청
 type Giftlistinquiry struct {
-	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
-	NftCrdNo   string `json:"nft_card_number" binding:"required"` //NFT카드번호
-	PageNo     string `json:"page_number" binding:"required"`     //페이지번호
-	Pagerecnum string `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+	PageInfoReq
 }
 
 // 선물목록조회 응답
@@ -41,10 +46,9 @@ type IntoNftquiry struct {
 
 // NFT거래목록조회 요청
 type Nfttransactionlistinquiry struct {
-	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
-	NftCrdNo   string `json:"nft_card_number" binding:"required"` //NFT카드번호
-	PageNo     string `json:"page_number" binding:"required"`     //페이지번호
-	Pagerecnum string `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+	PageInfoReq
 }
 
 // NFT거래목록조회 응답

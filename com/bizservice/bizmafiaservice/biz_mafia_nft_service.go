@@ -4,7 +4,6 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bizmafianft "bcapi/com/bizmodels/mafia/nft"
 	"bcapi/lib/utility"
-	"strconv"
 
 	"gorm.io/gorm"
 )
@@ -88,21 +87,9 @@ func KlaytnmafinftdetilinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnmafinftd
 func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, string, string, bizmafianft.Giftlistinquiryres) {
 	var ret bizmafianft.Giftlistinquiryres
 
-	pageRecNum, err := strconv.Atoi(m.Pagerecnum)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Giftlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Giftlistinquiryres{}
-	}
+	offset := (m.PageNo - 1) * m.Pagerecnum
 
-	pageNo, err := strconv.Atoi(m.PageNo)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Giftlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Giftlistinquiryres{}
-	}
-
-	offset := (pageNo - 1) * pageRecNum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pageNo, PageSize: pageRecNum, Sort: "gft_trddy ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: m.PageNo, PageSize: m.Pagerecnum, Sort: "gft_trddy ASC"}
 	db.Table("nft_crd_gft_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	subQuery1 := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = tnsf_mmb_reg_id")
@@ -128,11 +115,11 @@ func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, stri
 		return false, "", "", bizmafianft.Giftlistinquiryres{}
 	}
 
-	ret.PageInfo.BefPage = strconv.Itoa(pageInfo.PrevPage)
-	ret.PageInfo.NextPage = strconv.Itoa(pageInfo.NextPage)
-	ret.PageInfo.Page = strconv.Itoa(pageInfo.Page)
-	ret.PageInfo.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
-	ret.PageInfo.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
 
 	return true, "", "", ret
 }
@@ -145,21 +132,9 @@ func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, stri
 func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlistinquiry) (bool, string, string, bizmafianft.Nfttransactionlistinquiryres) {
 	var ret bizmafianft.Nfttransactionlistinquiryres
 
-	pageRecNum, err := strconv.Atoi(m.Pagerecnum)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
-	}
+	offset := (m.PageNo - 1) * m.Pagerecnum
 
-	pageNo, err := strconv.Atoi(m.PageNo)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
-	}
-
-	offset := (pageNo - 1) * pageRecNum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pageNo, PageSize: pageRecNum, Sort: "trddy ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: m.PageNo, PageSize: m.Pagerecnum, Sort: "trddy ASC"}
 	db.Table("nft_crd_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
@@ -184,11 +159,11 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
 	}
 
-	ret.PageInfo.BefPage = strconv.Itoa(pageInfo.PrevPage)
-	ret.PageInfo.NextPage = strconv.Itoa(pageInfo.NextPage)
-	ret.PageInfo.Page = strconv.Itoa(pageInfo.Page)
-	ret.PageInfo.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
-	ret.PageInfo.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
 
 	return true, "", "", ret
 }
