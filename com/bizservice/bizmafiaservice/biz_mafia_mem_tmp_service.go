@@ -1,3 +1,4 @@
+// 향후 인증 개발 완료 후 삭제할 파일
 package bizmafiaservice
 
 import (
@@ -5,6 +6,7 @@ import (
 	"bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
+	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"gorm.io/gorm"
 	"html/template"
@@ -33,9 +35,9 @@ body        { padding-top:70px; }
 <div class="jumbotron text-center text-success">
 <h1><span class="fa fa-lock"></span> Social Authentication</h1>
 <p>Login or Register with:</p>
-<a href="/nftwebapi/mem/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
-<a href="/nftwebapi/mem/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
-<a href="/nftwebapi/mem/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
+<a href="/mafiaa/mem/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
+<a href="/mafiaa/mem/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
+<a href="/mafiaa/mem/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
 </div>
 </div>
 </body>
@@ -83,7 +85,7 @@ func CalbkAuthtcn(c *gin.Context) {
 		log.Println(res, err)
 		return
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH callback", "provider : ", user.Provider,
+	utility.PrintLog(bcncommon.SystemLogDebug, "@@@@@@@@@ AUTH callback", "provider : ", user.Provider,
 		"\nlocation : ", user.Location,
 		"\nfirstname : ", user.FirstName,
 		"\nlastname : ", user.LastName,
@@ -92,7 +94,9 @@ func CalbkAuthtcn(c *gin.Context) {
 		"\naccessToken : ", user.AccessToken,
 		"\nexpiresAt : ", user.ExpiresAt,
 		"\nidToken : ", user.IDToken,
-		"\nrefreshToken : ", user.RefreshToken)
+		"\nrefreshToken : ", user.RefreshToken,
+		"\nstate : ", gothic.GetState(req),
+	)
 	t, _ := template.New("foo").Parse(userTemplate)
 	err = t.Execute(res, user)
 	if err != nil {
@@ -101,6 +105,15 @@ func CalbkAuthtcn(c *gin.Context) {
 	}
 }
 
+// 인증코드를 요청 후 콜백되는 함수
+// 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
+// 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
+func CalbkAuthtcnEmpty(c *gin.Context) {
+	req := c.Request
+	utility.PrintLog(bcncommon.SystemLogDebug, "^^^^^ auth code", req.URL.RawQuery)
+}
+
+// 소셜 인증 로그아웃
 func Logout(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
@@ -151,4 +164,69 @@ func CmpltUsrAuthtctn(db *gorm.DB, c *gin.Context) (bool, string, string) {
 		gothic.BeginAuthHandler(res, req)
 		return true, "", ""
 	}
+}
+
+// GetAuthCode
+// @Summary :
+// @Description : 클라이언트 앱에서 인증코드 받는 것까지의 시뮬레이션 코드
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func GetAuthCode(c *gin.Context) (bool, string, string) {
+	res := c.Writer
+	req := c.Request
+
+	q := req.URL.Query()
+	// 공통코드에서 조회한 소셜 공급자명을 provider에 저장
+	q.Add("provider", "kakao")
+	// 카카오로부터 받은 인증 코드를 code 키에 추가해 줌으로써 gothic.CompleteUserAuth에서 그 코드로 엑세스토큰을 요청함.
+	req.URL.RawQuery = q.Encode()
+
+	authUrl, err := gothic.GetAuthURL(res, req)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "*** authUrl", authUrl)
+
+	providerName, err := gothic.GetProviderName(req)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProviderName", goth.User{}.UserID, err.Error())
+		return true, goth.User{}.UserID, err.Error()
+	}
+
+	provider, err := goth.GetProvider(providerName)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProvider", goth.User{}.UserID, err.Error())
+		return true, goth.User{}.UserID, err.Error()
+	}
+
+	value, err := gothic.GetFromSession(providerName, req)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetFromSession", goth.User{}.UserID, err.Error())
+		return true, goth.User{}.UserID, err.Error()
+	}
+	defer gothic.Logout(res, req)
+	sess, err := provider.UnmarshalSession(value)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.UnmarshalSession", goth.User{}.UserID, err.Error())
+		return true, goth.User{}.UserID, err.Error()
+	}
+
+	/*
+		err = validateState(c, sess)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.validateState", goth.User{}.UserID, err.Error())
+			return true, goth.User{}.UserID, err.Error()
+		}
+	*/
+
+	user, err := provider.FetchUser(sess)
+	if err == nil {
+		// user can be found with existing session data
+		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.FetchUser", user.UserID, err.Error())
+		return true, user.UserID, err.Error()
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode", sess.Marshal())
+	authUrl, err = sess.GetAuthURL()
+	utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode", authUrl)
+
+	return true, "", ""
 }

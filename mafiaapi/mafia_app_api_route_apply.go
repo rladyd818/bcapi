@@ -17,6 +17,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
+	rgAppMemApib := r.Group("/mem")
+	{
+		// 소셜 인증 요청
+		rgAppMemApib.POST("/loginsocialcertfc", reqSocialCertfc)
+		// 약관목록조회
+		rgAppMemApib.POST("/memberstiplist", getListSocCert)
+	}
 
 	//
 	//// 회원 로그인
@@ -117,22 +124,6 @@ func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
 	// 로그인, 인증
 	rgAthctnAPIs := r.Group("/mem")
 	{
-		// 통합 로그인 api 들 - 테스트용
-		rgAthctnAPIs.POST("/:provider/callback", calbkAthtcn)
-		rgAthctnAPIs.POST("/logout/:provider", lgout)
-		rgAthctnAPIs.POST("/:provider", cmpltUsrAthtcn)
-		rgAthctnAPIs.GET("/:provider/callback", calbkAthtcn)
-		rgAthctnAPIs.GET("/logout/:provider", lgout)
-		rgAthctnAPIs.GET("/:provider", cmpltUsrAthtcn)
-		rgAthctnAPIs.GET("/test", reqAuth)
-
-		// 소셜 인증 요청
-		rgAthctnAPIs.POST("/socialcertfc", reqSocialCertfc)
-		rgAthctnAPIs.POST("/loginsocialcertfc", reqSocialCertfc)
-
-		// 약관목록조회
-		rgAthctnAPIs.POST("/memberstiplist", getListSocCert)
-
 		rgAthctnAPIs.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지 메인
 		rgAthctnAPIs.POST("/memberinfoinquiry", MmbInfoInqReq)         // 회원 정보 조회
 		rgAthctnAPIs.POST("/nftcardlistinquiry", MmbInfoInqReq)        // NFT 카드 목록 조회

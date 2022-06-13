@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
+	"errors"
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -11,7 +12,7 @@ import (
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
-	"log"
+	"net/url"
 )
 
 var (
@@ -24,7 +25,7 @@ var (
 )
 
 func init() {
-	initAuthProviders()
+	initAuthProviders() // 소셜 인증 관련 초기화
 }
 
 // function name :
@@ -67,25 +68,34 @@ func initAuthProviders() {
 		google.New(authCnfgrn.AuthConfig.AuthPrvds.Google.Ky, authCnfgrn.AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
 		kakao.New(authCnfgrn.AuthConfig.AuthPrvds.Kakao.Ky, authCnfgrn.AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
+}
 
-	/*
-			// OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
-			// because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
-			// ignore the error for now
-			connect, _ := openidConnect.New(authCnfgrn.AuthConfig.Openid.Ky, authCnfgrn.AuthConfig.Openid.Secrt, authCnfgrn.AuthConfig.Openid.RdrtPath, authCnfgrn.AuthConfig.Openid.DscvrURL)
-			if connect != nil {
-				goth.UseProviders(connect)
-			}
+// 인증상태값 유효성 확인
+// 인증코드발급시의 인증상태값과 엑세스토큰 발급시의 인증상태값이 동일한지의 여부를 확인
+// 디버깅/테스트용도로 남겨둠
+func validateState(c *gin.Context, sess goth.Session) error {
+	req := c.Request
+	rawAuthURL, err := sess.GetAuthURL()
+	if err != nil {
+		return err
+	}
 
-		ProvidersStringMap["apple"] = "Apple"
-		ProvidersStringMap["google"] = "Google"
-		ProvidersStringMap["kakao"] = "Kakao"
+	authURL, err := url.Parse(rawAuthURL)
+	if err != nil {
+		return err
+	}
 
-		for k := range ProvidersStringMap {
-			ProvidersKeyArray = append(ProvidersKeyArray, k)
-		}
-		sort.Strings(ProvidersKeyArray)
-	*/
+	reqState := gothic.GetState(req)
+
+	originalState := authURL.Query().Get("state")
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "originalState", originalState)
+	utility.PrintLog(bcncommon.SystemLogDebug, "reqState", reqState)
+
+	if originalState != "" && (originalState != reqState) {
+		return errors.New("state token mismatch")
+	}
+	return nil
 }
 
 // SocialCertfc
@@ -99,29 +109,93 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo mem.ReqSocCertInfo
 	req := c.Request
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "---------SocialCertfc", "provider", providersName[socCertReqInfo.MmbSocCertCd], "code", socCertReqInfo.SocCertCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "*** RawQuery", req.URL.RawQuery)
+	utility.PrintLog(bcncommon.SystemLogDebug, "*** Path", req.URL.Path)
 
 	q := req.URL.Query()
 	// 공통코드에서 조회한 소셜 공급자명을 provider에 저장
 	q.Add("provider", providersName[socCertReqInfo.MmbSocCertCd])
-	// 카카오로부터 받은 인증 코드를 code 키에 추가해 줌으로써 gothic.CompleteUserAuth에서 그 코드로 엑세스토큰을 요청함.
+	// 카카오로부터 받은 code(인증 코드)
 	q.Add("code", socCertReqInfo.SocCertCd)
+	// 카카오로부터 받은 state
+	q.Add("state", socCertReqInfo.SocCertStateInfo)
 	req.URL.RawQuery = q.Encode()
 
-	user, err := gothic.CompleteUserAuth(res, req)
+	/*
+		authUrl, err := gothic.GetAuthURL(res, req)
+		utility.PrintLog(bcncommon.SystemLogDebug, "*** authUrl", authUrl)
+		user, err := gothic.CompleteUserAuth(res, req)
+		if err != nil {
+			log.Println(res, err)
+			return utility.DfltRspns("", err.Error())
+		}
+	*/
+
+	// goth.provider를 가져오기 위해 공급자명을 추출
+	providerName, err := gothic.GetProviderName(req)
+	utility.PrintLog(bcncommon.SystemLogDebug, "***1 providerName", providerName)
 	if err != nil {
-		log.Println(res, err)
-		return utility.DfltRspns("", err.Error())
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
 	}
+
+	// goth.provider가져오기
+	provider, err := goth.GetProvider(providerName)
+	utility.PrintLog(bcncommon.SystemLogDebug, "***2 provider.name", provider.Name())
+	if err != nil {
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
+	}
+
+	// 세션으로부터 이전에 저장된 공급자 정보값을 검색합니다. 지정된 키에 이전에 값이 저장되지 않은 경우 오류를 반환합니다.
+	value, err := gothic.GetFromSession(providerName, req)
+	utility.PrintLog(bcncommon.SystemLogDebug, "***3 GetFromSession value", value)
+	if err != nil {
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
+	}
+
+	// state를 세션에 설정
+	provider.BeginAuth(socCertReqInfo.SocCertStateInfo)
+
+	// JSON 문자열을 세션으로 비정렬화
+	sess, err := provider.UnmarshalSession(value)
+	utility.PrintLog(bcncommon.SystemLogDebug, "***4 UnmarshalSession sess", sess)
+	if err != nil {
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
+	}
+
+	// 요청의 form 정보를 파라미터에 담기
+	params := req.URL.Query()
+	if params.Encode() == "" && req.Method == "POST" {
+		req.ParseForm()
+		params = req.Form
+	}
+
+	// 신규 엑세스토큰을 발행
+	_, err = sess.Authorize(provider, params)
+	if err != nil {
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
+	}
+
+	// 세션에 정보 업데이트하기
+	err = gothic.StoreInSession(providerName, sess.Marshal(), req, res)
+	if err != nil {
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
+	}
+
+	// 사용자정보 받아오기
+	user, err := provider.FetchUser(sess)
+
 	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH SocialCertfc", "provider : ", user.Provider,
 		"\nlocation : ", user.Location,
 		"\nfirstname : ", user.FirstName,
 		"\nlastname : ", user.LastName,
+		"\nEmail : ", user.Email,
 		"\nname : ", user.Name,
 		"\nnickname : ", user.NickName,
 		"\naccessToken : ", user.AccessToken,
 		"\nexpiresAt : ", user.ExpiresAt,
 		"\nidToken : ", user.IDToken,
-		"\nrefreshToken : ", user.RefreshToken)
+		"\nrefreshToken : ", user.RefreshToken,
+		"\nProvider : ", user.RawData)
 
 	rslt := gin.H{
 		bcncommon.CommonResultD: mem.ResSocCertInfo{

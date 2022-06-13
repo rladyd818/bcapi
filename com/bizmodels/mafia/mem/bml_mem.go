@@ -13,8 +13,9 @@ type ResListMmbStpl struct {
 
 // ReqSocCertInfo : 소셜인증요청정보
 type ReqSocCertInfo struct {
-	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
 }
 
 // ResSocCertInfo : 소셜인증회신정보

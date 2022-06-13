@@ -1,4 +1,4 @@
-# system_run_mode : WEB, IOTAPI, NFTWEBAPI, MAFIABATCH
+# system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIABATCH
 system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
@@ -95,15 +95,15 @@ real_service:
       apple:
         ky:
         secrt:
-        rdrt_path: "/mafia/auth/apple/callback"
+        rdrt_path: "/mafiaa/mem/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
-        rdrt_path: "/mafia/auth/google/callback"
+        rdrt_path: "/mafiaa/mem/google/callback"
       kakao:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-        rdrt_path: "/mafia/auth/kakao/callback"
+        rdrt_path: "/mafiaa/mem/kakao/callback"
 dev_service:
   service_name: dev
   service_network:
@@ -191,15 +191,15 @@ dev_service:
       apple:
         ky:
         secrt:
-        rdrt_path: "/mafia/auth/apple/callback"
+        rdrt_path: "/mafiaa/mem/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
-        rdrt_path: "/mafia/auth/google/callback"
+        rdrt_path: "/mafiaa/mem/google/callback"
       kakao:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-        rdrt_path: "/mafia/auth/kakao/callback"
+        rdrt_path: "/mafiaa/mem/kakao/callback"
 local_service:
   service_name: local
   service_network:
@@ -287,12 +287,12 @@ local_service:
       apple:
         ky:
         secrt:
-        rdrt_path: "/mafia/auth/apple/callback"
+        rdrt_path: "/mafiaa/mem/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
-        rdrt_path: "/mafia/auth/google/callback"
+        rdrt_path: "/mafiaa/mem/google/callback"
       kakao:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-        rdrt_path: "/mafia/auth/kakao/callback"
+        rdrt_path: "/mafiaa/mem/kakao/callback"
