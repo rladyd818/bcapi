@@ -128,11 +128,11 @@ func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, stri
 		return false, "", "", bizmafianft.Giftlistinquiryres{}
 	}
 
-	ret.BefPage = strconv.Itoa(pageInfo.PrevPage)
-	ret.NextPage = strconv.Itoa(pageInfo.NextPage)
-	ret.Page = strconv.Itoa(pageInfo.Page)
-	ret.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
-	ret.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+	ret.PageInfo.BefPage = strconv.Itoa(pageInfo.PrevPage)
+	ret.PageInfo.NextPage = strconv.Itoa(pageInfo.NextPage)
+	ret.PageInfo.Page = strconv.Itoa(pageInfo.Page)
+	ret.PageInfo.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
+	ret.PageInfo.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
 
 	return true, "", "", ret
 }
@@ -184,11 +184,11 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
 	}
 
-	ret.BefPage = strconv.Itoa(pageInfo.PrevPage)
-	ret.NextPage = strconv.Itoa(pageInfo.NextPage)
-	ret.Page = strconv.Itoa(pageInfo.Page)
-	ret.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
-	ret.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+	ret.PageInfo.BefPage = strconv.Itoa(pageInfo.PrevPage)
+	ret.PageInfo.NextPage = strconv.Itoa(pageInfo.NextPage)
+	ret.PageInfo.Page = strconv.Itoa(pageInfo.Page)
+	ret.PageInfo.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
+	ret.PageInfo.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
 
 	return true, "", "", ret
 }
