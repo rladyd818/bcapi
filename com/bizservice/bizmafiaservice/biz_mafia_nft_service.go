@@ -113,6 +113,10 @@ func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, stri
 	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id")
 	giftTx = giftTx.Where("nft_crd_no = ?", m.NftCrdNo)
 	giftTx = giftTx.Scan(&ret.NftCrdGftTrscList)
+	if giftTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Giftlistinquiry-->ReadyForReturn", giftTx.Error.Error())
+		return false, "", "", bizmafianft.Giftlistinquiryres{}
+	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdGftTrscList == nil {
@@ -159,12 +163,16 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 	db.Table("nft_crd_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
-	giftTx := db.Scopes(utility.Paginate(&pageInfo))
-	giftTx = giftTx.Select("trddy, pch_trsn_id, (?) as nick, nft_trsc_st_cd", subQuery)
-	giftTx = giftTx.Table("nft_crd_trsc_info")
-	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
-	giftTx = giftTx.Where("nft_crd_no = ?", m.NftCrdNo)
-	giftTx = giftTx.Scan(&ret.NftCrdTrscList)
+	crdTrscTx := db.Scopes(utility.Paginate(&pageInfo))
+	crdTrscTx = crdTrscTx.Select("trddy, pch_trsn_id, (?) as nick, nft_trsc_st_cd", subQuery)
+	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
+	crdTrscTx = crdTrscTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
+	crdTrscTx = crdTrscTx.Where("nft_crd_no = ?", m.NftCrdNo)
+	crdTrscTx = crdTrscTx.Scan(&ret.NftCrdTrscList)
+	if crdTrscTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->ReadyForReturn", crdTrscTx.Error.Error())
+		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
+	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdTrscList == nil {
