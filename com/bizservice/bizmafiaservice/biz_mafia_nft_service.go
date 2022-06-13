@@ -191,25 +191,17 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bizmafianft.Nfttransactionlistinquiryres
 func KlaytnutiltynftinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnutiltynftinfoinquiry) (bool, string, string, bizmafianft.Klaytnutiltynftinfoinquiryres) {
+	var ret bizmafianft.Klaytnutiltynftinfoinquiryres
 
 	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, mmb_info.nick, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id")
 	nftCrdTx = nftCrdTx.Table("nft_crd")
 	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
 	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
 	nftCrdTx = nftCrdTx.Where("cur_ownr_mmb_reg_id = ? AND nft_crd_no = ?", m.MmbNo, m.NftCrdNo)
-	rows, errGft := nftCrdTx.Rows()
-	if errGft != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlaytnutiltynftinfoinquiryInfo-->Select", errGft.Error())
+	nftCrdTx = nftCrdTx.Scan(&ret)
+	if nftCrdTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlaytnutiltynftinfoinquiryInfo-->Select", nftCrdTx.Error.Error())
 		return false, "", "", bizmafianft.Klaytnutiltynftinfoinquiryres{}
-	}
-
-	var ret bizmafianft.Klaytnutiltynftinfoinquiryres
-	for rows.Next() {
-		err := rows.Scan(&ret.NftCrdNm, &ret.NftCrdDestn, &ret.OwnrNick, &ret.SmctrtAddr, &ret.NftTknId)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlaytnutiltynftinfoinquiryInfo-->Scan", err.Error())
-			return false, "", "", bizmafianft.Klaytnutiltynftinfoinquiryres{}
-		}
 	}
 
 	return true, "", "", ret
