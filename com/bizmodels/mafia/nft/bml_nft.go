@@ -1,5 +1,14 @@
 package nft
 
+// pagination관련 응답
+type PageInfo struct {
+	TotRecCnt  string `json:"tot_record_count"` //총레코드수
+	TotPageCnt string `json:"tot_page_count"`   //총페이지수
+	Page       string `json:"page"`             //페이지
+	BefPage    string `json:"before_page"`      //전페이지
+	NextPage   string `json:"next_page"`        //다음페이지
+}
+
 // 선물목록조회 겹치는 부분
 type Intogiftquiry struct {
 	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`    //선물일시
@@ -19,11 +28,7 @@ type Giftlistinquiry struct {
 // 선물목록조회 응답
 type Giftlistinquiryres struct {
 	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	TotRecCnt         string          `json:"tot_record_count"`               //총레코드수
-	TotPageCnt        string          `json:"tot_page_count"`                 //총페이지수
-	Page              string          `json:"page"`                           //페이지
-	BefPage           string          `json:"before_page"`                    //전페이지
-	NextPage          string          `json:"next_page"`                      //다음페이지
+	PageInfo          PageInfo        `json:"page_info"`                      //페이지정보
 }
 
 // NFT거래목록조회 겹치는 부분
@@ -45,11 +50,7 @@ type Nfttransactionlistinquiry struct {
 // NFT거래목록조회 응답
 type Nfttransactionlistinquiryres struct {
 	NftCrdTrscList []IntoNftquiry `json:"nft_card_transaction_list"` //NFT카드거래목록
-	TotRecCnt      string         `json:"tot_record_count"`          //총레코드수
-	TotPageCnt     string         `json:"tot_page_count"`            //총페이지수
-	Page           string         `json:"page"`                      //페이지
-	BefPage        string         `json:"before_page"`               //전페이지
-	NextPage       string         `json:"next_page"`                 //다음페이지
+	PageInfo       PageInfo       `json:"page_info"`                 //페이지정보
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
