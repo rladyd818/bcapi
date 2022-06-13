@@ -39,6 +39,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
 		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
 		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
+		nftAPI.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)
 	}
 
 	//
