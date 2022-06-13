@@ -25,6 +25,22 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppMemApib.POST("/socialcertfc", reqGetListSocCert)
 	}
 
+	// 지갑 관련
+	wltAPI := r.Group("wlt")
+	{
+		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
+	}
+
+	// NFT 관련
+	nftAPI := r.Group("nft")
+	{
+		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
+		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
+		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
+		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
+		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
+	}
+
 	//
 	//// 회원 로그인
 	//rgAppApi := r.Group("")
@@ -35,15 +51,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 회원 마이페이지
 	rgAppApi := r.Group("mem")
 	{
-		rgAppApi.POST("/memberinfoinquiry", MpagMainInfoInqReq) // 마이페이지메인정보조회요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 회원정보조회요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // NFT카드목록조회
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)                       // 회원정보조회요청
+		rgAppApi.POST("/nftcardlistinquiry", NftCrdListInfoInqReq)               // NFT카드목록조회요청
+		rgAppApi.POST("/profleinfosave", ProfInfoSaveReq)                        // 프로필정보저장요청
+		rgAppApi.POST("/friendlistinquiry", FrndListInqReq)                      // 친구목록조회요청
+		rgAppApi.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq)     // 공지사항알림설정/해제 요청
+		rgAppApi.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
+		rgAppApi.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq)     // 공지글알림카르텔목록조회 요청
+		rgAppApi.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
+		rgAppApi.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
+		rgAppApi.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
 	}
 	//
 	//// 지갑
@@ -108,24 +126,4 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	rgAppApiTest.POST("/get_accounts", GetAccounts)    // eth_accounts
 	//	rgAppApiTest.POST("/get_balance", GetBalance)      // eth_getBalance
 	//}
-}
-
-// NFTWebAPIApplyRoutes : NFT web api applies router to the gin Engine
-func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
-
-	// 지갑 관련
-	wltAPI := r.Group("wlt")
-	{
-		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
-	}
-
-	// NFT 관련
-	nftAPI := r.Group("nft")
-	{
-		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
-		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
-		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
-		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
-		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
-	}
 }

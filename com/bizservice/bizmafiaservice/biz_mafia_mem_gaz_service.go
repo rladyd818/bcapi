@@ -116,32 +116,92 @@ func MmbInfoInq(db *gorm.DB, pMmbInfoInq bizmafiamem.MmbInfoReq) (bool, string, 
 	return true, "", "", mmbInfoReply
 }
 
-//// NftCrdListInfoInqReq : NFT카드 목록 정보 조회 요청
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB,
-//// @Return bool, string, string
-//func NftCrdListInfoInqReq(db *gorm.DB) (bool, string, string) {
-//
-//	return true, "", ""
-//}
-//
-//// ProfSaveInfoInqReq :
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB,
-//// @Return bool, string, string
-//func ProfSaveInfoInqReq(db *gorm.DB) (bool, string, string) {
-//
-//	return true, "", ""
-//}
-//
-//// FrndListInfoInqReq : 친구목록 정보 조회 요청
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB,
-//// @Return bool, string, string
-//func FrndListInfoInqReq(db *gorm.DB) (bool, string, string) {
-//
-//	return true, "", ""
-//}
+// NftCrdListInfoInqReq : NFT카드 목록 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func NftCrdListInfoInq(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// ProfInfoSave : 프로필정보저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func ProfInfoSave(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// FrndListInq : 친구목록조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func FrndListInq(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// NotiMttrNotcSettp : 공지사항알림설정/해제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func NotiMttrNotcSettp(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// StkPtclNotcSettp : 스테이킹내역알림설정/해제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func StkPtclNotcSettp(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// NotiNotcCartListInq : 공지글알림카르텔목록조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func NotiNotcCartListInq(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// NotiAtclNotcSettp : 공지글알림설정/해제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func NotiAtclNotcSettp(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// ComentNotcSettp : 댓글알림설정/해제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func ComentNotcSettp(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// ActInfoRlseSettp : 활동정보공개설정/해제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func ActInfoRlseSettp(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}

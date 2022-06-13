@@ -1,11 +1,20 @@
 package nft
 
+// pagination관련 응답
+type PageInfo struct {
+	TotRecCnt  string `json:"tot_record_count"` //총레코드수
+	TotPageCnt string `json:"tot_page_count"`   //총페이지수
+	Page       string `json:"page"`             //페이지
+	BefPage    string `json:"before_page"`      //전페이지
+	NextPage   string `json:"next_page"`        //다음페이지
+}
+
 // 선물목록조회 겹치는 부분
 type Intogiftquiry struct {
-	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`        //선물일시
-	FromNick string `json:"from_nickname" gorm:"column:tnsf_mmb_reg_id"` //FROM닉네임
-	ToNick   string `json:"to_nickname" gorm:"column:udtk_mmb_reg_id"`   //TO닉네임
-	StNm     string `json:"state_name" gorm:"column:gft_trsc_st_cd"`     //상태명
+	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`    //선물일시
+	FromNick string `json:"from_nickname" gorm:"column:nick"`        //FROM닉네임
+	ToNick   string `json:"to_nickname" gorm:"column:nick"`          //TO닉네임
+	StNm     string `json:"state_name" gorm:"column:gft_trsc_st_cd"` //상태명
 }
 
 // 선물목록조회 요청
@@ -19,18 +28,14 @@ type Giftlistinquiry struct {
 // 선물목록조회 응답
 type Giftlistinquiryres struct {
 	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	TotRecCnt         string          `json:"tot_record_count"`               //총레코드수
-	TotPageCnt        string          `json:"tot_page_count"`                 //총페이지수
-	Page              string          `json:"page"`                           //페이지
-	BefPage           string          `json:"before_page"`                    //전페이지
-	NextPage          string          `json:"next_page"`                      //다음페이지
+	PageInfo          PageInfo        `json:"page_info"`                      //페이지정보
 }
 
 // NFT거래목록조회 겹치는 부분
 type IntoNftquiry struct {
 	DptwdlDtm string `json:"deptwidal_daytime" gorm:"column:trddy"`              //입출금일시
 	TrscId    string `json:"transaction_id,omitempty" gorm:"column:pch_trsn_id"` //거래ID
-	ToNick    string `json:"to_nickname" gorm:"column:udtk_mmb_reg_id"`          //TO닉네임
+	ToNick    string `json:"to_nickname" gorm:"column:nick"`                     //TO닉네임
 	StNm      string `json:"state_name" gorm:"column:nft_trsc_st_cd"`            //상태명
 }
 
@@ -45,11 +50,7 @@ type Nfttransactionlistinquiry struct {
 // NFT거래목록조회 응답
 type Nfttransactionlistinquiryres struct {
 	NftCrdTrscList []IntoNftquiry `json:"nft_card_transaction_list"` //NFT카드거래목록
-	TotRecCnt      string         `json:"tot_record_count"`          //총레코드수
-	TotPageCnt     string         `json:"tot_page_count"`            //총페이지수
-	Page           string         `json:"page"`                      //페이지
-	BefPage        string         `json:"before_page"`               //전페이지
-	NextPage       string         `json:"next_page"`                 //다음페이지
+	PageInfo       PageInfo       `json:"page_info"`                 //페이지정보
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
@@ -82,38 +83,38 @@ type Klaytnutiltynftinfoinquiry struct {
 
 // Klaytn유틸리티NFT정보조회 응답
 type Klaytnutiltynftinfoinquiryres struct {
-	NftCrdNm    string `json:"nft_card_name"`         //NFT카드명
-	NftCrdDestn string `json:"nft_card_desctn"`       //NFT카드설명
-	OwnrNick    string `json:"owner_nickname"`        //소유자닉네임
-	SmctrtAddr  string `json:"smartcontract_address"` //스마트컨트랙트주소
-	NftTknId    string `json:"nft_token_id"`          //NFT토큰ID
+	NftCrdNm    string `json:"nft_card_name" gorm:"column:nft_crd_nm"`          //NFT카드명
+	NftCrdDestn string `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`     //NFT카드설명
+	OwnrNick    string `json:"owner_nickname" gorm:"column:nick"`               //소유자닉네임
+	SmctrtAddr  string `json:"smartcontract_address" gorm:"column:smctrt_addr"` //스마트컨트랙트주소
+	NftTknId    string `json:"nft_token_id" gorm:"column:nft_tkn_id"`           //NFT토큰ID
 }
 
 // NFT메인정보조회 - 마피아카드정보
 type MafCrdInfo struct {
-	MafNftCrdNo     string `json:"mafi_nft_card_number"`         //마피아NFT카드번호
-	MafNftCrdNm     string `json:"mafi_nft_card_name"`           //마피아NFT카드명
-	MafNftCrdImgUrl string `json:"mafi_nft_card_img_url"`        //마피아NFT카드이미지URL
-	MafNftCrdDvCd   string `json:"mafi_nft_card_div_code"`       //마피아NFT카드구분코드
-	MafNftCrdGrdCd  string `json:"mafi_nft_card_grade_code"`     //마피아NFT카드등급코드
-	MafNftCrdAfltCd string `json:"mafi_nft_card_affiliate_code"` //마피아NFT카드계열코드
+	MafNftCrdNo     string `json:"mafi_nft_card_number" gorm:"column:nft_crd_no"`              //마피아NFT카드번호
+	MafNftCrdNm     string `json:"mafi_nft_card_name" gorm:"column:nft_crd_nm"`                //마피아NFT카드명
+	MafNftCrdImgUrl string `json:"mafi_nft_card_img_url" gorm:"column:img_phyc_path"`          //마피아NFT카드이미지URL
+	MafNftCrdDvCd   string `json:"mafi_nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //마피아NFT카드구분코드
+	MafNftCrdGrdCd  string `json:"mafi_nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //마피아NFT카드등급코드
+	MafNftCrdAfltCd string `json:"mafi_nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //마피아NFT카드계열코드
 }
 
 // NFT메인정보조회 - 유틸리티카드목록
 type UtltyCrdList struct {
-	UtltyNftCrdNo     string `json:"utilty_nft_card_number"`  //유틸리티NFT카드번호
-	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url"` //유틸리티NFT카드이미지URL
+	UtltyNftCrdNo     string `json:"utilty_nft_card_number" gorm:"column:nft_crd_no"`     //유틸리티NFT카드번호
+	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url" gorm:"column:img_phyc_path"` //유틸리티NFT카드이미지URL
 }
 
 // NFT메인정보조회 - 보유마피아카드목록
 type HoldMafCrdList struct {
-	NftCrdNo     string `json:"nft_card_number"`         //NFT카드번호
-	NftCrdNm     string `json:"nft_card_name"`           //NFT카드명
-	NftCrdImgUrl string `json:"nft_card_img_url"`        //NFT카드이미지URL
-	NftCrdDvCd   string `json:"nft_card_div_code"`       //NFT카드구분코드
-	NftCrdGrdCd  string `json:"nft_card_grade_code"`     //NFT카드등급코드
-	NftCrdAfltCd string `json:"nft_card_affiliate_code"` //NFT카드계열코드
-	StkYn        string `json:"stakg_fg"`                //스테이킹여부
+	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`              //NFT카드번호
+	NftCrdNm     string `json:"nft_card_name" gorm:"column:nft_crd_nm"`                //NFT카드명
+	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_phyc_path"`          //NFT카드이미지URL
+	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
+	NftCrdGrdCd  string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
+	NftCrdAfltCd string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
+	StkYn        string `json:"stakg_fg" gorm:"column:nft_crd_st_cd"`                  //스테이킹여부
 }
 
 // NFT메인정보조회 요청
