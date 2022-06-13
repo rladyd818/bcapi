@@ -35,15 +35,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 회원 마이페이지
 	rgAppApi := r.Group("mem")
 	{
-		rgAppApi.POST("/memberinfoinquiry", MpagMainInfoInqReq) // 마이페이지메인정보조회요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 회원정보조회요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // NFT카드목록조회
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)      // 프로필정보저장요청
+		rgAppApi.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
+		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)                       // 회원정보조회요청
+		rgAppApi.POST("/nftcardlistinquiry", NftCrdListInfoInqReq)               // NFT카드목록조회요청
+		rgAppApi.POST("/profleinfosave", ProfInfoSaveReq)                        // 프로필정보저장요청
+		rgAppApi.POST("/friendlistinquiry", FrndListInqReq)                      // 친구목록조회요청
+		rgAppApi.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq)     // 공지사항알림설정/해제 요청
+		rgAppApi.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
+		rgAppApi.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq)     // 공지글알림카르텔목록조회 요청
+		rgAppApi.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
+		rgAppApi.POST("/cartlnoticenotesettuprequest", ComentNotcSettpReq)       // 댓글알림설정/해제 요청
+		rgAppApi.POST("/cartlnoticenotesettuprequest", ActInfoRlseSettpReq)      // 활동정보공개설정/해제 요청
 	}
 	//
 	//// 지갑

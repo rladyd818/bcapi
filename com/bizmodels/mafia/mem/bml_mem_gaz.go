@@ -76,10 +76,11 @@ type FrndList struct {
 	Nick             string `json:"nickname"`                //닉네임
 	StMsg            string `json:"state_message"`           //상태메시지
 	NotcYn           string `청son:"note_fg"`                 //알림여부
+	PageInfo
 }
 
-// FrndListInfoReq : 친구목록정보요청
-type FrndListInfoReq struct {
+// FrndListReq : 친구목록정보요청
+type FrndListReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	PageNo     string `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum string `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
