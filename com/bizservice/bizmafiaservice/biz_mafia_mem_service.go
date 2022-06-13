@@ -2,7 +2,8 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"errors"
 	"github.com/gin-gonic/gin"
@@ -70,6 +71,14 @@ func initAuthProviders() {
 	)
 }
 
+// 테스트 코드
+func sampleService(c *gin.Context, db *gorm.DB) gin.H {
+
+	rslt := gin.H{}
+
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
 // 인증상태값 유효성 확인
 // 인증코드발급시의 인증상태값과 엑세스토큰 발급시의 인증상태값이 동일한지의 여부를 확인
 // 디버깅/테스트용도로 남겨둠
@@ -104,7 +113,7 @@ func validateState(c *gin.Context, sess goth.Session) error {
 // @Param db *gorm.DB,
 // @Return bool, string, string
 // 인증 콜백 - 토큰받기
-func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo mem.ReqSocCertInfo) gin.H {
+func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSocCertInfo) gin.H {
 	res := c.Writer
 	req := c.Request
 
@@ -198,12 +207,65 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo mem.ReqSocCertInfo
 		"\nProvider : ", user.RawData)
 
 	rslt := gin.H{
-		bcncommon.CommonResultD: mem.ResSocCertInfo{
+		bcncommon.CommonResultD: bmlmafiamem.ResSocCertInfo{
 			SessTkn:      user.AccessToken,
 			MmbStCd:      "",
 			MmbNtryStMsg: "",
 		},
 	}
+
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+func GetListSocCert(c *gin.Context, db *gorm.DB) gin.H {
+	var (
+		dbmlStplInfos []dbmlmafiamem.StplInfo
+		dbmlStplInfo  dbmlmafiamem.StplInfo
+		resMmbStpls   []bmlmafiamem.ResMmbStpl
+		//resMmbStpl   bmlmafiamem.ResMmbStpl
+		rslt gin.H = nil
+	)
+	dbmlStplInfos = []dbmlmafiamem.StplInfo{}
+	resMmbStpls = []bmlmafiamem.ResMmbStpl{}
+	// 약관 목록 조회
+	tx := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
+	_, err := tx.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "ERROR dbmlStplInfos", err.Error())
+		// 조회한 값이 없을 때, 빈 응답
+		rslt = nil
+	} else {
+		for _, val := range dbmlStplInfos {
+			resMmbStpls = append(resMmbStpls, bmlmafiamem.ResMmbStpl{
+				// TODO : StplNo - DB에 일치하는 값이 없어서 SrtSeq로 대체함. 차후 확인 후 수정요.
+				StplNo:      val.SrtSeq,
+				StplNm:      val.StplOffrCd,
+				MdtyYn:      val.MdtyYn,
+				StplOffrCd:  val.StplOffrCd,
+				StplCtt:     val.StplCtt,
+				StplFileUrl: val.StplFileLogicPath,
+			})
+		}
+		rslt = gin.H{
+			"stip_list": resMmbStpls,
+		}
+	}
+
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// 약관 동의 관련 데이터베이스임
+func SocCert(c *gin.Context, db *gorm.DB) gin.H {
+	var dbmlmafiamem dbmlmafiamem.MmbStplAgrm
+
+	tx := db.Select("*").Table(dbmlmafiamem.TableName())
+	_, err := tx.Scan(&dbmlmafiamem).Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, dbmlmafiamem.TableName()+"select list", err.Error())
+		return utility.DfltRspns("", dbmlmafiamem.TableName()+"select list rows [0]")
+	}
+
+	rslt := gin.H{}
 
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
