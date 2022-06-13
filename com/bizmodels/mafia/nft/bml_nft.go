@@ -132,3 +132,26 @@ type NftMainInfoInqReply struct {
 	UtltyCrdList   []UtltyCrdList   `json:"utilty_card_list"`       //유틸리티카드목록
 	HoldMafCrdList []HoldMafCrdList `json:"holding_mafi_card_list"` //보유마피아카드목록
 }
+
+// 회원유틸리티NFT카드목록
+type UtltyNftCrdList struct {
+	UtltyNftCrdNo     string `json:"utilty_nft_card_number" gorm:"column:nft_crd_no"`       //유틸리티NFT카드번호
+	UtltyNftCrdNm     string `json:"utilty_nft_card_name" gorm:"column:nft_crd_nm"`         //유틸리티NFT카드명
+	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url" gorm:"column:img_phyc_path"`   //유틸리티NFT카드이미지URL
+	NftCrdDvCd        string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
+	NftCrdGrdCd       string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
+	NftCrdAfltCd      string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
+	StkYn             string `json:"stakg_fg" gorm:"column:stk_yn"`                         //스테이킹여부
+}
+
+// 회원유틸리티NFT카드목록조회 요청
+type MmbUtltyNftCrdListInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	PageInfoReq
+}
+
+// 회원유틸리티NFT카드목록조회 응답
+type MmbUtltyNftCrdListInqReply struct {
+	UtltyNftCrdList []UtltyNftCrdList `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
+	PageInfo        PageInfo          `json:"page_info"`            //페이지정보
+}
