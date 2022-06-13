@@ -25,6 +25,22 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppMemApib.POST("/memberstiplist", getListSocCert)
 	}
 
+	// 지갑 관련
+	wltAPI := r.Group("wlt")
+	{
+		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
+	}
+
+	// NFT 관련
+	nftAPI := r.Group("nft")
+	{
+		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
+		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
+		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
+		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
+		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
+	}
+
 	//
 	//// 회원 로그인
 	//rgAppApi := r.Group("")
@@ -110,24 +126,4 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	rgAppApiTest.POST("/get_accounts", GetAccounts)    // eth_accounts
 	//	rgAppApiTest.POST("/get_balance", GetBalance)      // eth_getBalance
 	//}
-}
-
-// NFTWebAPIApplyRoutes : NFT web api applies router to the gin Engine
-func NFTWebAPIApplyRoutes(r *gin.RouterGroup) {
-
-	// 지갑 관련
-	wltAPI := r.Group("wlt")
-	{
-		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
-	}
-
-	// NFT 관련
-	nftAPI := r.Group("nft")
-	{
-		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
-		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
-		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
-		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
-		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
-	}
 }
