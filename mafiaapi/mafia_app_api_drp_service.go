@@ -30,6 +30,15 @@ func drpfunctionname(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
+	// 세션토큰 체크
+	if !tokenCheck {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
