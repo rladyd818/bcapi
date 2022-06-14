@@ -3,9 +3,12 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bizmafianft "bcapi/com/bizmodels/mafia/nft"
+	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
+	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func init() {
@@ -319,4 +322,49 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdListInq)
 	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
 
 	return true, "", "", ret
+}
+
+// function name : UpsertExample
+// @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다(UpsertExample)
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string
+func UpsertExample(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+
+	var nftCrdModel map[string]interface{}
+	// insert를 위한 유틸리티 카드정보 가져옴
+	utilCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", m.UtltyNftCrdNo, m.MmbNo)
+	utilCrdInfo = utilCrdInfo.Find(&nftCrdModel)
+	if utilCrdInfo.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", utilCrdInfo.Error.Error())
+		return false, "", ""
+	}
+
+	crdRegId, ok := nftCrdModel["nft_crd_reg_id"].(string)
+	if !ok {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", "interface to string type assertion error")
+		return false, "", ""
+	}
+
+	nftUtltyCrdSettpInfo := dbmlmafianft.NftUtltyCrdSettpInfo{
+		NftUtltyCrdRegId: crdRegId,
+		NftCrdRegId:      crdRegId,
+		Regdt:            time.Now(),
+		Regr:             "KD",
+	}
+
+	// 회원이 가진 유틸리티 NFT카드를 장착
+	// nft_utlty_crd_settp_info테이블에 insert할 nft_utlty_crd_reg_id가 이미 존재하면 update
+	// 존재하지 않으면 insert
+	utilCrdReg := db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "nft_utlty_crd_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{"regr": "KD_1"}),
+	}).Create(&nftUtltyCrdSettpInfo)
+
+	if utilCrdReg.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", utilCrdReg.Error.Error())
+		return false, "", ""
+	}
+
+	return true, "", ""
 }
