@@ -368,3 +368,36 @@ func UpsertExample(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, strin
 
 	return true, "", ""
 }
+
+// function name : MmbUtltyNftCrdRegReqJob
+// @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다(UpsertExample)
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string
+func MmbUtltyNftCrdRegReqJob(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+
+	// nft_crd 카드구분코드가 유틸리티에 해당하는 것만 상태 변경
+	utilCrdReg := db.Exec(`
+		UPDATE nft_crd
+		SET utlty_crd_mont_yn = CASE 
+			WHEN utlty_crd_mont_yn = 'N' THEN 'Y' 
+			WHEN utlty_crd_mont_yn = 'Y' THEN 'N'
+			END,
+			moddt = ?
+		WHERE nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = ?
+		`, time.Now(), m.UtltyNftCrdNo, m.MmbNo, "NF00100002")
+
+	// 에러
+	if utilCrdReg.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", utilCrdReg.Error.Error())
+		return false, "", ""
+	}
+
+	// 업데이트 조건에 부합하는 데이터가 존재하지 않을 시
+	if utilCrdReg.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "MmbUtltyNftCrdRegReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
+		return false, "", ""
+	}
+
+	return true, "", ""
+}
