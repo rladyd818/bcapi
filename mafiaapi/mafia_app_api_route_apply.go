@@ -57,4 +57,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
 	}
 
+	// 카르텔
+	rgAppApiCart := r.Group("/cart")
+	{
+		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // 카르텔 등록 요청
+	}
 }

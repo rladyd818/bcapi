@@ -13,7 +13,7 @@ import (
 func init() {
 }
 
-// function name :
+// CartRegReq : 카르텔 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -21,7 +21,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func crtfunctionname(c *gin.Context) {
+func CartRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
