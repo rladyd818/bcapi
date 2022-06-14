@@ -155,3 +155,10 @@ type MmbUtltyNftCrdListInqReply struct {
 	UtltyNftCrdList []UtltyNftCrdList `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
 	PageInfo        PageInfo          `json:"page_info"`            //페이지정보
 }
+
+// 회원유틸리티NFT카드등록
+type MmbUtltyNftCrdRegInq struct {
+	MmbNo         string `json:"member_number" binding:"required"`          //회원번호
+	UtltyNftCrdNo string `json:"utilty_nft_card_number" binding:"required"` //유틸리티NFT카드번호
+	RegRlsYn      string `json:"reg_release_fg" binding:"required"`         //등록해제여부
+}
