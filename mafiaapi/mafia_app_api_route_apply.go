@@ -22,8 +22,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiMem := r.Group("/mem")
 	{
 		// 회원가입
-		rgAppApiMem.POST("/loginsocialcertfc", reqSocialCertfc) // 소셜 인증 요청
-		rgAppApiMem.POST("/socialcertfc", reqGetListSocCert)    // 약관목록조회
+		rgAppApiMem.POST("/loginsocialcertfc", reqLoginSocialCertfc) // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/socialcertfc", reqGetListSocCert)         // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/concernspheresave", reqConcernSphereSave) // MEM-04-001 관심분야 저장 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청

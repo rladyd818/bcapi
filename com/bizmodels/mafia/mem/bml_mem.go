@@ -26,8 +26,13 @@ type ResSocCertInfo struct {
 
 // 관심	분야	저장
 type ReqCncrnSphrSave struct {
-	CncrnSphrList string `json:"concern_sphere_list" binding:"required"` //관심분야목록
-	CncrnSphrCd   string `json:"concern_sphere_code" binding:"required"` //관심분야코드
+	// TODO : 세션에 회원번호 추가되면 삭제할 필드
+	MmbNo        string        `json:"member_number"`                          //회원번호
+	CncrnSphrCds []CncrnSphrCd `json:"concern_sphere_list" binding:"required"` //관심분야코드
+}
+
+type CncrnSphrCd struct {
+	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 }
 
 // 로그인	핀번호	확인

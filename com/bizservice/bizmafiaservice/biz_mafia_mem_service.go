@@ -14,6 +14,7 @@ import (
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
 	"net/url"
+	"time"
 )
 
 var (
@@ -217,7 +218,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-func GetListSocCert(c *gin.Context, db *gorm.DB) gin.H {
+func GetListSocCert(db *gorm.DB) gin.H {
 	var (
 		dbmlStplInfos []dbmlmafiamem.StplInfo
 		dbmlStplInfo  dbmlmafiamem.StplInfo
@@ -228,8 +229,8 @@ func GetListSocCert(c *gin.Context, db *gorm.DB) gin.H {
 	dbmlStplInfos = []dbmlmafiamem.StplInfo{}
 	resMmbStpls = []bmlmafiamem.ResMmbStpl{}
 	// 약관 목록 조회
-	tx := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
-	_, err := tx.Rows()
+	d1 := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
+	_, err := d1.Rows()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "ERROR dbmlStplInfos", err.Error())
 		// 조회한 값이 없을 때, 빈 응답
@@ -251,6 +252,55 @@ func GetListSocCert(c *gin.Context, db *gorm.DB) gin.H {
 		}
 	}
 
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// SaveConcernSphere 관심분야목록 저장
+func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave bmlmafiamem.ReqCncrnSphrSave) gin.H {
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	tx.Model(dbmlmafiamem.MmbCncrnSphr{})
+
+	// 대상회원의 관심분야공통코드를 모두 삭제
+	err := tx.Where("mmb_reg_id", reqCncrnSphrSave.MmbNo).Delete(&dbmlmafiamem.MmbCncrnSphr{}).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : Delete MmbCncrnSphr", err.Error())
+		return utility.DfltRspns("", "Delete all concern sphere of member Failed!")
+	}
+	// 대상회원의 관심분야공통코드목록을 모두를 다시 생성
+	for _, v := range reqCncrnSphrSave.CncrnSphrCds {
+		if err = tx.Create(dbmlmafiamem.MmbCncrnSphr{
+			MmbRegId:    reqCncrnSphrSave.MmbNo,
+			CncrnSphrCd: v.CncrnSphrCd,
+			Regdt:       time.Now(),
+		}).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : Create MmbCncrnSphr", err.Error())
+			return utility.DfltRspns(v.CncrnSphrCd, err.Error())
+		}
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
+	}
+
+	var rslt gin.H = nil
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
