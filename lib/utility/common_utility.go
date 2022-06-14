@@ -414,7 +414,7 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	return reDb.SrvrTime, errMessage
 }
 
-// GetMemScrtNoCre: 회원 보안번호 생성
+// GetMemScrtNoCre : 회원 보안번호 생성
 // @Summary
 // @Description
 // @Param db *gorm.DB, pNoLength int

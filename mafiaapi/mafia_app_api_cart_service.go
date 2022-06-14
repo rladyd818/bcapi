@@ -13,7 +13,7 @@ import (
 func init() {
 }
 
-// function name :
+// CartRegReq : 카르텔 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -21,7 +21,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func krtfunctionname(c *gin.Context) {
+func CartRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -30,12 +30,21 @@ func krtfunctionname(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
+	// 세션토큰 체크
+	if !tokenCheck {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		})
+		return
+	}
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.DummyFunction(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, tokenInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

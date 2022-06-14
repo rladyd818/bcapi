@@ -17,112 +17,50 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
-	rgAppMemApib := r.Group("/mem")
+
+	// 회원
+	rgAppApiMem := r.Group("/mem")
 	{
-		rgAppMemApib.POST("/loginsocialcertfc", reqLoginSocialCertfc) // MEM-05-001 로그인 소셜 인증 요청
-		rgAppMemApib.POST("/socialcertfc", reqGetListSocCert)         // MEM-01-001 회원 약관 목록 조회
-		rgAppMemApib.POST("/concernspheresave", reqConcernSphereSave) // MEM-04-001 관심분야 저장 요청
+		// 회원가입
+		rgAppApiMem.POST("/loginsocialcertfc", reqLoginSocialCertfc) // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/socialcertfc", reqGetListSocCert)         // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/concernspheresave", reqConcernSphereSave) // MEM-04-001 관심분야 저장 요청
+
+		// 마이페이지
+		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
+		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq)                       // 회원정보조회요청
+		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInfoInqReq)               // NFT카드목록조회요청
+		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)                        // 프로필정보저장요청
+		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq)                      // 친구목록조회요청
+		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq)     // 공지사항알림설정/해제 요청
+		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
+		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq)     // 공지글알림카르텔목록조회 요청
+		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
+		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
+		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
 	}
 
-	// 지갑 관련
-	wltAPI := r.Group("wlt")
+	// 지갑
+	rgAppApiWlt := r.Group("/wlt")
 	{
-		wltAPI.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
+		rgAppApiWlt.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
 	}
 
-	// NFT 관련
-	nftAPI := r.Group("nft")
+	// NFT
+	rgAppApiNft := r.Group("/nft")
 	{
-		nftAPI.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
-		nftAPI.POST("/giftlistinquiry", GiftlistinquiryReq)
-		nftAPI.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
-		nftAPI.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
-		nftAPI.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
+		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlaytnmafinftdetilinfoinquiryReq) // klaytn 마피아 NFT 상세 정보 조회
+		rgAppApiNft.POST("/giftlistinquiry", GiftlistinquiryReq)
+		rgAppApiNft.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
+		rgAppApiNft.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
+		rgAppApiNft.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
+		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)
+		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
 	}
 
-	//
-	//// 회원 로그인
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	// 회원 마이페이지
-	rgAppApi := r.Group("mem")
+	// 카르텔
+	rgAppApiCart := r.Group("/cart")
 	{
-		rgAppApi.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
-		rgAppApi.POST("/memberinfoinquiry", MmbInfoInqReq)                       // 회원정보조회요청
-		rgAppApi.POST("/nftcardlistinquiry", NftCrdListInfoInqReq)               // NFT카드목록조회요청
-		rgAppApi.POST("/profleinfosave", ProfInfoSaveReq)                        // 프로필정보저장요청
-		rgAppApi.POST("/friendlistinquiry", FrndListInqReq)                      // 친구목록조회요청
-		rgAppApi.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq)     // 공지사항알림설정/해제 요청
-		rgAppApi.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
-		rgAppApi.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq)     // 공지글알림카르텔목록조회 요청
-		rgAppApi.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
-		rgAppApi.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
-		rgAppApi.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
+		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // 카르텔 등록 요청
 	}
-	//
-	//// 지갑
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	//// NFT 카드
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	//// 스테이킹
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	//// DROPS
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	//// 카르텔
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	//// 카르텔 설정
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-	//
-	//// 카르텔 통계
-	//rgAppApi := r.Group("")
-	//{
-	//	rgAppApi.POST("/test", test) // 키스토어 및 키 생성
-	//}
-
-	//// 테스트
-	//rgAppApiTest := r.Group("test")
-	//{
-	//	rgAppApiTest.POST("/create_acc", CreateAccount) // 키스토어 및 키 생성
-	//	// rgAppApiWallet.POST("/deploy", DeployContract)		// 컨트랙트 배포 - 현재 사용 불가
-	//
-	//	/* 컨트랙트의 callmsg류의 함수 호출 (트랜잭션 발생x) */
-	//	rgAppApiTest.POST("/get_price", GetPrice) // 컨트랙트 getPrice호출
-	//	rgAppApiTest.POST("/set_price", SetPrice) // 컨트랙트 setPrice호출
-	//
-	//	/* 컨트랙트의 트랜잭션이 발생하는 함수 호출 */
-	//	rgAppApiTest.POST("/mint", Mint)            // 토큰 mint
-	//	rgAppApiTest.POST("/balance_of", BalanceOf) // 사용자가 가진 모든 토큰 개수
-	//	rgAppApiTest.POST("/owner_of", OwnerOf)     // 토큰id에 해당하는 토큰의 소유권자 확인
-	//
-	//	/* klaytn 네트워크의 callmsg류의 함수 호출 (트랜잭션 발생x) */
-	//	rgAppApiTest.POST("/get_transaction", GetTxByHash) // eth_getTransactionByHash
-	//	rgAppApiTest.POST("/get_accounts", GetAccounts)    // eth_accounts
-	//	rgAppApiTest.POST("/get_balance", GetBalance)      // eth_getBalance
-	//}
 }

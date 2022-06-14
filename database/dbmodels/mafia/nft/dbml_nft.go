@@ -1,8 +1,9 @@
 package nft
 
 import (
-	"github.com/shopspring/decimal"
 	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 // NftCrd : NFT카드

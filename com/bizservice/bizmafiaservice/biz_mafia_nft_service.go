@@ -3,10 +3,12 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bizmafianft "bcapi/com/bizmodels/mafia/nft"
+	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
-	"strconv"
+	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func init() {
@@ -88,21 +90,9 @@ func KlaytnmafinftdetilinfoinquiryInfo(db *gorm.DB, m bizmafianft.Klaytnmafinftd
 func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, string, string, bizmafianft.Giftlistinquiryres) {
 	var ret bizmafianft.Giftlistinquiryres
 
-	pageRecNum, err := strconv.Atoi(m.Pagerecnum)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Giftlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Giftlistinquiryres{}
-	}
+	offset := (m.PageNo - 1) * m.Pagerecnum
 
-	pageNo, err := strconv.Atoi(m.PageNo)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Giftlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Giftlistinquiryres{}
-	}
-
-	offset := (pageNo - 1) * pageRecNum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pageNo, PageSize: pageRecNum, Sort: "gft_trddy ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: m.PageNo, PageSize: m.Pagerecnum, Sort: "gft_trddy ASC"}
 	db.Table("nft_crd_gft_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	subQuery1 := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = tnsf_mmb_reg_id")
@@ -128,11 +118,11 @@ func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, stri
 		return false, "", "", bizmafianft.Giftlistinquiryres{}
 	}
 
-	ret.PageInfo.BefPage = strconv.Itoa(pageInfo.PrevPage)
-	ret.PageInfo.NextPage = strconv.Itoa(pageInfo.NextPage)
-	ret.PageInfo.Page = strconv.Itoa(pageInfo.Page)
-	ret.PageInfo.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
-	ret.PageInfo.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
 
 	return true, "", "", ret
 }
@@ -145,21 +135,9 @@ func GiftlistinquiryInfo(db *gorm.DB, m bizmafianft.Giftlistinquiry) (bool, stri
 func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlistinquiry) (bool, string, string, bizmafianft.Nfttransactionlistinquiryres) {
 	var ret bizmafianft.Nfttransactionlistinquiryres
 
-	pageRecNum, err := strconv.Atoi(m.Pagerecnum)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
-	}
+	offset := (m.PageNo - 1) * m.Pagerecnum
 
-	pageNo, err := strconv.Atoi(m.PageNo)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->Atoi", err.Error())
-		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
-	}
-
-	offset := (pageNo - 1) * pageRecNum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pageNo, PageSize: pageRecNum, Sort: "trddy ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: m.PageNo, PageSize: m.Pagerecnum, Sort: "trddy ASC"}
 	db.Table("nft_crd_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
@@ -184,11 +162,11 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
 	}
 
-	ret.PageInfo.BefPage = strconv.Itoa(pageInfo.PrevPage)
-	ret.PageInfo.NextPage = strconv.Itoa(pageInfo.NextPage)
-	ret.PageInfo.Page = strconv.Itoa(pageInfo.Page)
-	ret.PageInfo.TotPageCnt = strconv.Itoa(pageInfo.TotalPages)
-	ret.PageInfo.TotRecCnt = strconv.Itoa(int(pageInfo.TotalRows))
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
 
 	return true, "", "", ret
 }
@@ -260,8 +238,14 @@ func NftmaininfoinquiryInfo(db *gorm.DB, m bizmafianft.NftMainInfoInqReq) (bool,
 		nft_crd.nft_crd_grd_cd, 
 		nft_crd.nft_crd_aflt_cd,
 		(CASE nft_crd.nft_crd_st_cd 
-			WHEN 'NF00300004' THEN '보유중' 
-			WHEN 'NF00300005' THEN '스테이킹중' 
+			WHEN 'NF00300001' THEN '등록'
+			WHEN 'NF00300002' THEN '발행'
+			WHEN 'NF00300003' THEN '판매'
+		 	WHEN 'NF00300004' THEN '보유중'
+		 	WHEN 'NF00300005' THEN '스테이킹중'
+			WHEN 'NF00300006' THEN '폐기'
+			WHEN 'NF00300007' THEN '거래중지'
+			ELSE '상태누락' 
 		END) AS nft_crd_st_cd`)
 	mafCrdInfoTx = mafCrdInfoTx.Table("nft_crd")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
@@ -278,4 +262,142 @@ func NftmaininfoinquiryInfo(db *gorm.DB, m bizmafianft.NftMainInfoInqReq) (bool,
 	}
 
 	return true, "", "", ret
+}
+
+// function name : MmbUtltyNftCrdListInqInfo
+// @Summary : db에서 회원번호에 해당하는 유틸리티 NFT 카드목록 데이터를 가져온다
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string, bizmafianft.MmbUtltyNftCrdListInqReply
+func MmbUtltyNftCrdListInqInfo(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdListInq) (bool, string, string, bizmafianft.MmbUtltyNftCrdListInqReply) {
+	var ret bizmafianft.MmbUtltyNftCrdListInqReply
+
+	offset := (m.PageNo - 1) * m.Pagerecnum
+
+	pageInfo := utility.Pagination{Offset: offset, Page: m.PageNo, PageSize: m.Pagerecnum, Sort: "nft_tkn_id ASC"}
+	db.Table("nft_crd").Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id").Where("cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = ?", m.MmbNo, "NF00100002").Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
+
+	// 회원이 가진 유틸리티 NFT카드 목록
+	utilCrdInfoTx := db.Scopes(utility.Paginate(&pageInfo))
+	utilCrdInfoTx = utilCrdInfoTx.Select(`
+		nft_crd.nft_crd_no, 
+		nft_crd.nft_crd_nm, 
+		nft_crd_img.img_phyc_path,
+		nft_crd.nft_crd_dv_cd,
+		nft_crd.nft_crd_grd_cd, 
+		nft_crd.nft_crd_aflt_cd,
+		(CASE nft_crd.nft_crd_st_cd
+			WHEN 'NF00300001' THEN '등록'
+			WHEN 'NF00300002' THEN '발행'
+			WHEN 'NF00300003' THEN '판매'
+		 	WHEN 'NF00300004' THEN '보유중'
+		 	WHEN 'NF00300005' THEN '스테이킹중'
+			WHEN 'NF00300006' THEN '폐기'
+			WHEN 'NF00300007' THEN '거래중지'
+			ELSE '상태누락'
+		END) AS stk_yn`)
+	utilCrdInfoTx = utilCrdInfoTx.Table("nft_crd")
+	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
+	utilCrdInfoTx = utilCrdInfoTx.Where("cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = ?", m.MmbNo, "NF00100002")
+	utilCrdInfoTx = utilCrdInfoTx.Scan(&ret.UtltyNftCrdList)
+	if utilCrdInfoTx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdListInqInfo-->Select", utilCrdInfoTx.Error.Error())
+		return false, "", "", bizmafianft.MmbUtltyNftCrdListInqReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if ret.UtltyNftCrdList == nil {
+		ret.UtltyNftCrdList = make([]bizmafianft.UtltyNftCrdList, 0)
+	}
+
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->ReadyForReturn", err.Error())
+		return false, "", "", bizmafianft.MmbUtltyNftCrdListInqReply{}
+	}
+
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
+
+	return true, "", "", ret
+}
+
+// function name : UpsertExample
+// @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다(UpsertExample)
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string
+func UpsertExample(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+
+	var nftCrdModel map[string]interface{}
+	// insert를 위한 유틸리티 카드정보 가져옴
+	utilCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", m.UtltyNftCrdNo, m.MmbNo)
+	utilCrdInfo = utilCrdInfo.Find(&nftCrdModel)
+	if utilCrdInfo.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", utilCrdInfo.Error.Error())
+		return false, "", ""
+	}
+
+	crdRegId, ok := nftCrdModel["nft_crd_reg_id"].(string)
+	if !ok {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", "interface to string type assertion error")
+		return false, "", ""
+	}
+
+	nftUtltyCrdSettpInfo := dbmlmafianft.NftUtltyCrdSettpInfo{
+		NftUtltyCrdRegId: crdRegId,
+		NftCrdRegId:      crdRegId,
+		Regdt:            time.Now(),
+		Regr:             "KD",
+	}
+
+	// 회원이 가진 유틸리티 NFT카드를 장착
+	// nft_utlty_crd_settp_info테이블에 insert할 nft_utlty_crd_reg_id가 이미 존재하면 update
+	// 존재하지 않으면 insert
+	utilCrdReg := db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "nft_utlty_crd_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{"regr": "KD_1"}),
+	}).Create(&nftUtltyCrdSettpInfo)
+
+	if utilCrdReg.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", utilCrdReg.Error.Error())
+		return false, "", ""
+	}
+
+	return true, "", ""
+}
+
+// function name : MmbUtltyNftCrdRegReqJob
+// @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다(UpsertExample)
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string
+func MmbUtltyNftCrdRegReqJob(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+
+	// nft_crd 카드구분코드가 유틸리티에 해당하는 것만 상태 변경
+	utilCrdReg := db.Exec(`
+		UPDATE nft_crd
+		SET utlty_crd_mont_yn = CASE 
+			WHEN utlty_crd_mont_yn = 'N' THEN 'Y' 
+			WHEN utlty_crd_mont_yn = 'Y' THEN 'N'
+			END,
+			moddt = ?
+		WHERE nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = ?
+		`, time.Now(), m.UtltyNftCrdNo, m.MmbNo, "NF00100002")
+
+	// 에러
+	if utilCrdReg.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", utilCrdReg.Error.Error())
+		return false, "", ""
+	}
+
+	// 업데이트 조건에 부합하는 데이터가 존재하지 않을 시
+	if utilCrdReg.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "MmbUtltyNftCrdRegReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
+		return false, "", ""
+	}
+
+	return true, "", ""
 }
