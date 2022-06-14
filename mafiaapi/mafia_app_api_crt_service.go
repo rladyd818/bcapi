@@ -21,7 +21,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func krtfunctionname(c *gin.Context) {
+func crtfunctionname(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
