@@ -44,7 +44,7 @@ func CartRegReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.DummyFunction(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, tokenInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
