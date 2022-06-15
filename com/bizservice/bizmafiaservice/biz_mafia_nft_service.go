@@ -123,7 +123,7 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq bizmafianft.GftListInq) (bool, s
 	ret.PageInfo.NextPage = pageInfo.NextPage
 	ret.PageInfo.Page = pageInfo.Page
 	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
+	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -167,7 +167,7 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq bizmafianft.NftTrscListI
 	ret.PageInfo.NextPage = pageInfo.NextPage
 	ret.PageInfo.Page = pageInfo.Page
 	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
+	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -320,7 +320,7 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq bizmafianft.M
 	ret.PageInfo.NextPage = pageInfo.NextPage
 	ret.PageInfo.Page = pageInfo.Page
 	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = int(pageInfo.TotalRows)
+	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
