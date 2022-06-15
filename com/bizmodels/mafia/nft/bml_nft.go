@@ -80,13 +80,13 @@ type KlytMafNftDtlsInfoInqReply struct {
 }
 
 // Klaytn유틸리티NFT정보조회 요청
-type Klaytnutiltynftinfoinquiry struct {
+type KlytUtltyNftDtlsInfoInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 }
 
 // Klaytn유틸리티NFT정보조회 응답
-type Klaytnutiltynftinfoinquiryres struct {
+type KlytUtltyNftDtlsInfoInqReply struct {
 	NftCrdNm    string `json:"nft_card_name" gorm:"column:nft_crd_nm"`          //NFT카드명
 	NftCrdDestn string `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`     //NFT카드설명
 	OwnrNick    string `json:"owner_nickname" gorm:"column:nick"`               //소유자닉네임
