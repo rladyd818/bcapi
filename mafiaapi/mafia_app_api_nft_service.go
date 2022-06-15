@@ -60,7 +60,7 @@ func nftfunctionname(c *gin.Context) {
 	}
 }
 
-// function name : KlaytnmafinftdetilinfoinquiryReq
+// function name : KlytMafNftDtlsInfoInqReq
 // @Summary : Klaytn 마피아 NFT 상세 정보 조회
 // @Description
 // @Accept  json
@@ -68,7 +68,7 @@ func nftfunctionname(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlaytnmafinftdetilinfoinquiryReq(c *gin.Context) {
+func KlytMafNftDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -81,15 +81,15 @@ func KlaytnmafinftdetilinfoinquiryReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var klaytnmafinftdetilinfoinquiry nft.Klaytnmafinftdetilinfoinquiry
-		reqInfo := map[string]nft.Klaytnmafinftdetilinfoinquiry{"d": klaytnmafinftdetilinfoinquiry}
+		var klytMafNftDtlsInfo nft.KlytMafNftDtlsInfo
+		reqInfo := map[string]nft.KlytMafNftDtlsInfo{"d": klytMafNftDtlsInfo}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlaytnmafinftdetilinfoinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytMafNftDtlsInfoInqReqInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -113,7 +113,7 @@ func KlaytnmafinftdetilinfoinquiryReq(c *gin.Context) {
 	}
 }
 
-// function name : GiftlistinquiryReq
+// function name : GftListInqReq
 // @Summary : 선물 목록 조회
 // @Description
 // @Accept  json
@@ -121,7 +121,7 @@ func KlaytnmafinftdetilinfoinquiryReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func GiftlistinquiryReq(c *gin.Context) {
+func GftListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -134,15 +134,15 @@ func GiftlistinquiryReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var giftlistinquiry nft.Giftlistinquiry
-		reqInfo := map[string]nft.Giftlistinquiry{"d": giftlistinquiry}
+		var gftListInq nft.GftListInq
+		reqInfo := map[string]nft.GftListInq{"d": gftListInq}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.GiftlistinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.GftListInqReqInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -166,7 +166,7 @@ func GiftlistinquiryReq(c *gin.Context) {
 	}
 }
 
-// function name : NfttransactionlistinquiryReq
+// function name : NftTrscListInqReq
 // @Summary : NFT 거래 목록 조회
 // @Description
 // @Accept  json
@@ -174,7 +174,7 @@ func GiftlistinquiryReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func NfttransactionlistinquiryReq(c *gin.Context) {
+func NftTrscListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -187,15 +187,15 @@ func NfttransactionlistinquiryReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var trsclistinquiry nft.Nfttransactionlistinquiry
-		reqInfo := map[string]nft.Nfttransactionlistinquiry{"d": trsclistinquiry}
+		var nftTrscListInq nft.NftTrscListInq
+		reqInfo := map[string]nft.NftTrscListInq{"d": nftTrscListInq}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.NfttransactionlistinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscListInqReqInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -219,7 +219,7 @@ func NfttransactionlistinquiryReq(c *gin.Context) {
 	}
 }
 
-// function name : KlaytnutiltynftinfoinquiryReq
+// function name : KlytUtltyNftDtlsInfoInqReq
 // @Summary : Klaytn 유틸리티 NFT 상세 정보 조회
 // @Description
 // @Accept  json
@@ -227,7 +227,7 @@ func NfttransactionlistinquiryReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlaytnutiltynftinfoinquiryReq(c *gin.Context) {
+func KlytUtltyNftDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -240,15 +240,15 @@ func KlaytnutiltynftinfoinquiryReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var utilityInfo nft.Klaytnutiltynftinfoinquiry
-		reqInfo := map[string]nft.Klaytnutiltynftinfoinquiry{"d": utilityInfo}
+		var klytUtltyNftDtlsInfoInq nft.KlytUtltyNftDtlsInfoInq
+		reqInfo := map[string]nft.KlytUtltyNftDtlsInfoInq{"d": klytUtltyNftDtlsInfoInq}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlaytnutiltynftinfoinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftDtlsInfoInqReqInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -272,7 +272,7 @@ func KlaytnutiltynftinfoinquiryReq(c *gin.Context) {
 	}
 }
 
-// function name : NftmaininfoinquiryReq
+// function name : NftMainInfoInqReq
 // @Summary : NFT 메인 정보 조회
 // @Description
 // @Accept  json
@@ -280,7 +280,7 @@ func KlaytnutiltynftinfoinquiryReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func NftmaininfoinquiryReq(c *gin.Context) {
+func NftMainInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -293,15 +293,15 @@ func NftmaininfoinquiryReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var nftMainInfo nft.NftMainInfoInqReq
-		reqInfo := map[string]nft.NftMainInfoInqReq{"d": nftMainInfo}
+		var nftMainInfoInq nft.NftMainInfoInq
+		reqInfo := map[string]nft.NftMainInfoInq{"d": nftMainInfoInq}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftmaininfoinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftMainInfoInqReqInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -408,6 +408,58 @@ func MmbUtltyNftCrdRegReq(c *gin.Context) {
 		}
 
 		resultFlag, errCd, errMsg := bizmafiaservice.MmbUtltyNftCrdRegReqJob(db, reqInfo["d"])
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : KlytGftReq
+// @Summary : klaytn 선물 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func KlytGftReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		var giftReqInfo nft.KlytGftReq
+		reqInfo := map[string]nft.KlytGftReq{"d": giftReqInfo}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg := bizmafiaservice.KlytGftReqJob(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

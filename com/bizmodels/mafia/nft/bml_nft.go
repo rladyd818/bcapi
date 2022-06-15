@@ -1,22 +1,17 @@
 package nft
 
+import (
+	bizcommon "bcapi/com/bizmodels/common"
+)
+
 // pagination관련 요청
 type PageInfoReq struct {
-	PageNo     int `json:"page_number" binding:"required"` //페이지번호
-	Pagerecnum int `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
-}
-
-// pagination관련 응답
-type PageInfo struct {
-	TotRecCnt  int `json:"tot_record_count"` //총레코드수
-	TotPageCnt int `json:"tot_page_count"`   //총페이지수
-	Page       int `json:"page"`             //페이지
-	BefPage    int `json:"before_page"`      //전페이지
-	NextPage   int `json:"next_page"`        //다음페이지
+	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
 }
 
 // 선물목록조회 겹치는 부분
-type Intogiftquiry struct {
+type NftCrdGftTrscList struct {
 	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`    //선물일시
 	FromNick string `json:"from_nickname" gorm:"column:nick"`        //FROM닉네임
 	ToNick   string `json:"to_nickname" gorm:"column:nick"`          //TO닉네임
@@ -24,20 +19,20 @@ type Intogiftquiry struct {
 }
 
 // 선물목록조회 요청
-type Giftlistinquiry struct {
+type GftListInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 	PageInfoReq
 }
 
 // 선물목록조회 응답
-type Giftlistinquiryres struct {
-	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	PageInfo          PageInfo        `json:"page_info"`                      //페이지정보
+type GftListInqReqInfoReply struct {
+	NftCrdGftTrscList []NftCrdGftTrscList    `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	PageInfo          bizcommon.PageDtlsInfo `json:"page_info"`                      //페이지정보
 }
 
 // NFT거래목록조회 겹치는 부분
-type IntoNftquiry struct {
+type NftCrdTrscList struct {
 	DptwdlDtm string `json:"deptwidal_daytime" gorm:"column:trddy"`              //입출금일시
 	TrscId    string `json:"transaction_id,omitempty" gorm:"column:pch_trsn_id"` //거래ID
 	ToNick    string `json:"to_nickname" gorm:"column:nick"`                     //TO닉네임
@@ -45,26 +40,26 @@ type IntoNftquiry struct {
 }
 
 // NFT거래목록조회 요청
-type Nfttransactionlistinquiry struct {
+type NftTrscListInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 	PageInfoReq
 }
 
 // NFT거래목록조회 응답
-type Nfttransactionlistinquiryres struct {
-	NftCrdTrscList []IntoNftquiry `json:"nft_card_transaction_list"` //NFT카드거래목록
-	PageInfo       PageInfo       `json:"page_info"`                 //페이지정보
+type NftTrscListInqReply struct {
+	NftCrdTrscList []NftCrdTrscList       `json:"nft_card_transaction_list"` //NFT카드거래목록
+	PageInfo       bizcommon.PageDtlsInfo `json:"page_info"`                 //페이지정보
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
-type Klaytnmafinftdetilinfoinquiry struct {
+type KlytMafNftDtlsInfo struct {
 	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
 }
 
 // 클레이튼마피아NFT상세정보조회의 카드정보부분
-type Klaytnmafinftcrddetailinfo struct {
+type KlytMafNftCrdInfo struct {
 	NftCrdNm    string `json:"nft_card_name"`         //NFT카드명
 	NftCrdDestn string `json:"nft_card_desctn"`       //NFT카드설명
 	OwnrNick    string `json:"owner_nickname"`        //소유자닉네임
@@ -73,20 +68,20 @@ type Klaytnmafinftcrddetailinfo struct {
 }
 
 // 클레이튼마피아NFT상세정보조회 응답
-type Klaytnmafinftdetilinfoinquiryres struct {
-	Klaytnmafinftcrddetailinfo
-	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	NftCrdTrscList    []IntoNftquiry  `json:"nft_card_transaction_list"`      //NFT카드거래목록
+type KlytMafNftDtlsInfoInqReply struct {
+	KlytMafNftCrdInfo
+	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
 }
 
 // Klaytn유틸리티NFT정보조회 요청
-type Klaytnutiltynftinfoinquiry struct {
+type KlytUtltyNftDtlsInfoInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 }
 
 // Klaytn유틸리티NFT정보조회 응답
-type Klaytnutiltynftinfoinquiryres struct {
+type KlytUtltyNftDtlsInfoInqReply struct {
 	NftCrdNm    string `json:"nft_card_name" gorm:"column:nft_crd_nm"`          //NFT카드명
 	NftCrdDestn string `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`     //NFT카드설명
 	OwnrNick    string `json:"owner_nickname" gorm:"column:nick"`               //소유자닉네임
@@ -122,7 +117,7 @@ type HoldMafCrdList struct {
 }
 
 // NFT메인정보조회 요청
-type NftMainInfoInqReq struct {
+type NftMainInfoInq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
@@ -152,8 +147,8 @@ type MmbUtltyNftCrdListInq struct {
 
 // 회원유틸리티NFT카드목록조회 응답
 type MmbUtltyNftCrdListInqReply struct {
-	UtltyNftCrdList []UtltyNftCrdList `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
-	PageInfo        PageInfo          `json:"page_info"`            //페이지정보
+	UtltyNftCrdList []UtltyNftCrdList      `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
+	PageInfo        bizcommon.PageDtlsInfo `json:"page_info"`            //페이지정보
 }
 
 // 회원유틸리티NFT카드등록
@@ -161,4 +156,11 @@ type MmbUtltyNftCrdRegInq struct {
 	MmbNo         string `json:"member_number" binding:"required"`          //회원번호
 	UtltyNftCrdNo string `json:"utilty_nft_card_number" binding:"required"` //유틸리티NFT카드번호
 	RegRlsYn      string `json:"reg_release_fg" binding:"required"`         //등록해제여부
+}
+
+// 클레이튼선물요청
+type KlytGftReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
+	GftMmbNo string `json:"gift_member_number" binding:"required"` //선물회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"`    //NFT카드번호
 }

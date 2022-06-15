@@ -1,7 +1,7 @@
 package bizmafiaservice
 
 import (
-	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"gorm.io/gorm"
 )
 
@@ -13,6 +13,6 @@ func init() {
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CartReg(db *gorm.DB, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
+func CartReg(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo) (bool, string, string) {
 	return true, "", ""
 }
