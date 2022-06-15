@@ -22,9 +22,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiMem := r.Group("/mem")
 	{
 		// 회원가입
-		rgAppApiMem.POST("/loginsocialcertfc", reqLoginSocialCertfc) // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/socialcertfc", reqGetListSocCert)         // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/concernspheresave", reqConcernSphereSave) // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/memberstiplist", reqMembersTipList)                                   // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/socialcertfc", reqSocialCertfc)                                       // MEM-02-001 소셜 인증 요청
+		rgAppApiMem.POST("/smsselfcertfcinfo", reqSmsSelfCertfcInfo)                             // MEM-03-001 SMS 본인인증 정보 요청
+		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", reqSmsSelfCertfcResultConfirmation) // MEM-03-003 SMS 본인인증 결과 확인 요청
+		rgAppApiMem.POST("/concernspheresave", reqConcernSphereSave)                             // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/nicknamesave", reqNicknameSave)                                       // MEM-04-002 닉네임 저장 요청
+		rgAppApiMem.POST("/pinnumbersave", reqPinNumberSave)                                     // MEM-04-003 핀번호 저장 요청
+		rgAppApiMem.POST("/loginsocialcertfc", reqLoginSocialCertfc)                             // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/loginpinnumberconfirmation", reqLoginPinNumberConfirmation)           // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
@@ -62,5 +68,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCart := r.Group("/cart")
 	{
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // 카르텔 등록 요청
+
 	}
 }

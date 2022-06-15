@@ -30,17 +30,7 @@ func init() {
 	initAuthProviders() // 소셜 인증 관련 초기화
 }
 
-// function name :
-// @Summary :
-// @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
-func memfunctionname(db *gorm.DB) (bool, string, string) {
-
-	return true, "", ""
-}
-
-// 인증을 위한 초기화
+// 소셜 인증을 위한 초기화
 func initAuthProviders() {
 	/*
 		key := "Secret-session-key" // Replace with your SESSION_SECRET or similar
@@ -72,40 +62,42 @@ func initAuthProviders() {
 	)
 }
 
-// 테스트 코드
-func sampleService(c *gin.Context, db *gorm.DB) gin.H {
-
-	rslt := gin.H{}
+// MembersTipList 회원 약관 목록 조회
+func MembersTipList(db *gorm.DB) gin.H {
+	var (
+		dbmlStplInfos []dbmlmafiamem.StplInfo
+		dbmlStplInfo  dbmlmafiamem.StplInfo
+		resMmbStpls   []bmlmafiamem.ResMmbStpl
+		//resMmbStpl   bmlmafiamem.ResMmbStpl
+		rslt gin.H = nil
+	)
+	dbmlStplInfos = []dbmlmafiamem.StplInfo{}
+	resMmbStpls = []bmlmafiamem.ResMmbStpl{}
+	// 약관 목록 조회
+	d1 := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
+	_, err := d1.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "ERROR dbmlStplInfos", err.Error())
+		// 조회한 값이 없을 때, 빈 응답
+		rslt = nil
+	} else {
+		for _, val := range dbmlStplInfos {
+			resMmbStpls = append(resMmbStpls, bmlmafiamem.ResMmbStpl{
+				// TODO : StplNo - DB에 일치하는 값이 없어서 SrtSeq로 대체함. 차후 확인 후 수정요.
+				StplNo:      val.SrtSeq,
+				StplNm:      val.StplOffrCd,
+				MdtyYn:      val.MdtyYn,
+				StplOffrCd:  val.StplOffrCd,
+				StplCtt:     val.StplCtt,
+				StplFileUrl: val.StplFileLogicPath,
+			})
+		}
+		rslt = gin.H{
+			"stip_list": resMmbStpls,
+		}
+	}
 
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
-}
-
-// 인증상태값 유효성 확인
-// 인증코드발급시의 인증상태값과 엑세스토큰 발급시의 인증상태값이 동일한지의 여부를 확인
-// 디버깅/테스트용도로 남겨둠
-func validateState(c *gin.Context, sess goth.Session) error {
-	req := c.Request
-	rawAuthURL, err := sess.GetAuthURL()
-	if err != nil {
-		return err
-	}
-
-	authURL, err := url.Parse(rawAuthURL)
-	if err != nil {
-		return err
-	}
-
-	reqState := gothic.GetState(req)
-
-	originalState := authURL.Query().Get("state")
-
-	utility.PrintLog(bcncommon.SystemLogDebug, "originalState", originalState)
-	utility.PrintLog(bcncommon.SystemLogDebug, "reqState", reqState)
-
-	if originalState != "" && (originalState != reqState) {
-		return errors.New("state token mismatch")
-	}
-	return nil
 }
 
 // SocialCertfc
@@ -115,6 +107,10 @@ func validateState(c *gin.Context, sess goth.Session) error {
 // @Return bool, string, string
 // 인증 콜백 - 토큰받기
 func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSocCertInfo) gin.H {
+
+	// ---------------------------------------------------------
+	// SNS 인증 후 유저정보 및 엑세스 토큰 가져오기. 통합 인증 패키지 사용 : https://github.com/markbates/goth
+	// ---------------------------------------------------------
 	res := c.Writer
 	req := c.Request
 
@@ -163,10 +159,13 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 	}
 
 	// state를 세션에 설정
-	provider.BeginAuth(socCertReqInfo.SocCertStateInfo)
+	sess, err := provider.BeginAuth(socCertReqInfo.SocCertStateInfo)
+	if err != nil {
+		return utility.DfltRspns(goth.User{}.UserID, err.Error())
+	}
 
 	// JSON 문자열을 세션으로 비정렬화
-	sess, err := provider.UnmarshalSession(value)
+	sess, err = provider.UnmarshalSession(value)
 	utility.PrintLog(bcncommon.SystemLogDebug, "***4 UnmarshalSession sess", sess)
 	if err != nil {
 		return utility.DfltRspns(goth.User{}.UserID, err.Error())
@@ -193,7 +192,6 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 
 	// 사용자정보 받아오기
 	user, err := provider.FetchUser(sess)
-
 	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH SocialCertfc", "provider : ", user.Provider,
 		"\nlocation : ", user.Location,
 		"\nfirstname : ", user.FirstName,
@@ -207,6 +205,26 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 		"\nrefreshToken : ", user.RefreshToken,
 		"\nProvider : ", user.RawData)
 
+	// ---------------------------------------------------------
+	// 회원정보 등록
+	// ---------------------------------------------------------
+	// 1. 회원정보조회 - 소셜인증코드, 회원번호, 회원상태코드(MB00500005) 등
+	// 기 가입 회원인 경우
+	// 2. 회원탈퇴 7일 체크 : 회원상태코드(MB00500007) -> 탈퇴 7일 이상 경과시 회원상태코드 ""(빈값) 처리
+	// 3. 회원 정지, 휴면 안내 : 회원상태코드 MB00500006,MB00500008
+	// 4. 회원 가입 진행 중 처리 : 회원상태코드 == MB00500002~4
+	// 5. 회원가입상태메시지 설정
+	// 미가입
+	// 2. 회원 미가입, 재 가입 시 처리 : 회원상태코드  == ""
+	// 3. 회원등록ID, 회원번호 생성
+	// 4. 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
+	// 5. 회원 소셜 연동 정보 저장(회원등록ID, 회원소셜인증코드 : MB00400001, 소셜연동키)
+	// 6. 디바이스 정보 수정(세션토큰->UDID, 회원등록ID)
+	// 7. 소셜인증세션토큰 생성
+	// 8. 소셜인증세션토큰 저장
+	// 9. 세션 토큰 삭제
+	// 10. 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
+
 	rslt := gin.H{
 		bcncommon.CommonResultD: bmlmafiamem.ResSocCertInfo{
 			SessTkn:      user.AccessToken,
@@ -218,44 +236,21 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-func GetListSocCert(db *gorm.DB) gin.H {
-	var (
-		dbmlStplInfos []dbmlmafiamem.StplInfo
-		dbmlStplInfo  dbmlmafiamem.StplInfo
-		resMmbStpls   []bmlmafiamem.ResMmbStpl
-		//resMmbStpl   bmlmafiamem.ResMmbStpl
-		rslt gin.H = nil
-	)
-	dbmlStplInfos = []dbmlmafiamem.StplInfo{}
-	resMmbStpls = []bmlmafiamem.ResMmbStpl{}
-	// 약관 목록 조회
-	d1 := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
-	_, err := d1.Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "ERROR dbmlStplInfos", err.Error())
-		// 조회한 값이 없을 때, 빈 응답
-		rslt = nil
-	} else {
-		for _, val := range dbmlStplInfos {
-			resMmbStpls = append(resMmbStpls, bmlmafiamem.ResMmbStpl{
-				// TODO : StplNo - DB에 일치하는 값이 없어서 SrtSeq로 대체함. 차후 확인 후 수정요.
-				StplNo:      val.SrtSeq,
-				StplNm:      val.StplOffrCd,
-				MdtyYn:      val.MdtyYn,
-				StplOffrCd:  val.StplOffrCd,
-				StplCtt:     val.StplCtt,
-				StplFileUrl: val.StplFileLogicPath,
-			})
-		}
-		rslt = gin.H{
-			"stip_list": resMmbStpls,
-		}
-	}
+// SmsSelfCertfcInfo SMS 본인인증 정보 요청
+func SmsSelfCertfcInfo(db *gorm.DB, reqNicknameSave bmlmafiamem.ReqSmsSelfCertfcInfo) gin.H {
 
+	var rslt gin.H = nil
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// SaveConcernSphere 관심분야목록 저장
+// SmsSelfCertfcResultConfirmation MEM-03-003 SMS 본인인증 결과 확인 요청
+func SmsSelfCertfcResultConfirmation(db *gorm.DB, reqNicknameSave bmlmafiamem.ReqSmsSelfCertfcResultConfirmation) gin.H {
+
+	var rslt gin.H = nil
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// SaveConcernSphere MEM-04-001 관심분야 저장 요청
 func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave bmlmafiamem.ReqCncrnSphrSave) gin.H {
 	tx := db.Begin()
 	defer func() {
@@ -304,7 +299,60 @@ func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave bmlmafiamem.ReqCncrnSphrSav
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// 약관 동의 관련 데이터베이스임
+// NicknameSave MEM-04-002 닉네임 저장 요청
+func NicknameSave(db *gorm.DB, reqNicknameSave bmlmafiamem.ReqNicknameSave) gin.H {
+	err := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqNicknameSave.MmbNo).Update("nick", reqNicknameSave.Nick).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	var rslt gin.H = nil
+	return utility.ApndH(utility.DfltRspns("", "OK"), rslt)
+}
+
+// PinNumberSave MEM-04-003 핀번호 저장 요청
+func PinNumberSave(db *gorm.DB, reqPinNumberSave bmlmafiamem.ReqPinNumberSave) gin.H {
+	err := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqPinNumberSave.MmbNo).Update("nick", reqPinNumberSave.Pin_No).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	var rslt gin.H = nil
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// LoginSocialCertfc MEM-05-001 로그인 소셜 인증 요청
+func LoginSocialCertfc(c *gin.Context, db *gorm.DB, reqNicknameSave bmlmafiamem.ReqLoginSocialCertfc) gin.H {
+
+	var rslt gin.H = nil
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// LoginPinNumberConfirmation MEM-05-002 로그인 핀번호 확인 요청
+func LoginPinNumberConfirmation(db *gorm.DB, reqNicknameSave bmlmafiamem.ReqLoginPinNumberConfirmation) gin.H {
+
+	var rslt gin.H = nil
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// ---------------------------------------------------------
+// service code sample
+// ---------------------------------------------------------
+
+// defaultServiceFormat 서비스 기본 포맷
+func defaultServiceFormat(db *gorm.DB, reqNicknameSave bmlmafiamem.ReqNicknameSave) gin.H {
+
+	var rslt gin.H = nil
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// ---------------------------------------------------------
+// service code sample
+// ---------------------------------------------------------
+
+// SocCert 약관 동의 관련 데이터베이스임
 func SocCert(c *gin.Context, db *gorm.DB) gin.H {
 	var dbmlmafiamem dbmlmafiamem.MmbStplAgrm
 
@@ -318,4 +366,32 @@ func SocCert(c *gin.Context, db *gorm.DB) gin.H {
 	rslt := gin.H{}
 
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// validateState 인증상태값 유효성 확인
+// 인증코드발급시의 인증상태값과 엑세스토큰 발급시의 인증상태값이 동일한지의 여부를 확인
+// 디버깅/테스트용도로 남겨둠
+func validateState(c *gin.Context, sess goth.Session) error {
+	req := c.Request
+	rawAuthURL, err := sess.GetAuthURL()
+	if err != nil {
+		return err
+	}
+
+	authURL, err := url.Parse(rawAuthURL)
+	if err != nil {
+		return err
+	}
+
+	reqState := gothic.GetState(req)
+
+	originalState := authURL.Query().Get("state")
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "originalState", originalState)
+	utility.PrintLog(bcncommon.SystemLogDebug, "reqState", reqState)
+
+	if originalState != "" && (originalState != reqState) {
+		return errors.New("state token mismatch")
+	}
+	return nil
 }
