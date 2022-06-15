@@ -27,5 +27,11 @@ type ComResultDetailInfo struct {
 	ResultCD      string `json:"result_cd"`
 }
 
-type AwsPsFileInfo struct {
+// PageInfo : 페이징 정보
+type PageInfo struct {
+	TotRecCnt  string `json:"tot_record_count"` //총레코드수
+	TotPageCnt string `json:"tot_page_count"`   //총페이지수
+	Page       string `json:"page"`             //페이지
+	BefPage    string `json:"before_page"`      //전페이지
+	NextPage   string `json:"next_page"`        //다음페이지
 }
