@@ -162,3 +162,10 @@ type MmbUtltyNftCrdRegInq struct {
 	UtltyNftCrdNo string `json:"utilty_nft_card_number" binding:"required"` //유틸리티NFT카드번호
 	RegRlsYn      string `json:"reg_release_fg" binding:"required"`         //등록해제여부
 }
+
+// 클레이튼선물요청
+type KlytGftReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
+	GftMmbNo string `json:"gift_member_number" binding:"required"` //선물회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"`    //NFT카드번호
+}
