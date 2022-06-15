@@ -6,6 +6,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
 	"fmt"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -377,16 +378,19 @@ func UpsertExample(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, strin
 // @Return bool, string, string, string
 func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq bizmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
 
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pMmbUtltyNftCrdRegInq.RegRlsYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", "'reg_release_fg' is not Y or N")
+		return false, "", ""
+	}
+
 	// nft_crd 카드구분코드가 유틸리티에 해당하는 것만 상태 변경
-	utilCrdReg := db.Exec(`
-		UPDATE nft_crd
-		SET utlty_crd_mont_yn = CASE 
-			WHEN utlty_crd_mont_yn = 'N' THEN 'Y' 
-			WHEN utlty_crd_mont_yn = 'Y' THEN 'N'
-			END,
-			moddt = ?
-		WHERE nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = ?
-		`, time.Now(), pMmbUtltyNftCrdRegInq.UtltyNftCrdNo, pMmbUtltyNftCrdRegInq.MmbNo, "NF00100002")
+	utilCrdReg := db.Model(&dbmlmafianft.NftCrd{})
+	utilCrdReg = utilCrdReg.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = ?", pMmbUtltyNftCrdRegInq.UtltyNftCrdNo, pMmbUtltyNftCrdRegInq.MmbNo, "NF00100002")
+	utilCrdReg = utilCrdReg.Updates(map[string]interface{}{"utlty_crd_mont_yn": regRlsYn, "moddt": time.Now()})
 
 	// 에러
 	if utilCrdReg.Error != nil {
