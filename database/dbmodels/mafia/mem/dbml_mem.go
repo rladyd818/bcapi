@@ -47,6 +47,7 @@ type MmbInfo struct {
 	Eml             string    `json:"email" gorm:"column:eml"`                                  //이메일
 	CphoneCntyNo    string    `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`       //휴대폰국가번호
 	CphoneNo        string    `json:"mphone_number" gorm:"column:cphone_no"`                    //휴대폰번호
+	Ci              string    `json:"ci" gorm:"column:ci"`                                      //ci
 	PinNo           string    `json:"pin_number" gorm:"column:pin_no"`                          //핀번호
 	MmbGrdCd        string    `json:"member_grade_code" gorm:"column:mmb_grd_cd"`               //회원등급코드
 	ProfNftCrdRegId string    `json:"profle_nft_card_reg_id" gorm:"column:prof_nft_crd_reg_id"` //프로필NFT카드등록ID

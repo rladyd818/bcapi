@@ -71,6 +71,7 @@ func (FaqInfo) TableName() string {
 // NotiMttr : 공지사항
 type NotiMttr struct {
 	NotiMttrRegId string    `json:"notice_mttrs_reg_id" gorm:"primary_key; column:noti_mttr_reg_id"` //공지사항등록ID
+	NotiNo        int64     `json:"notice_number" gorm:"column:noti_no"`                             //공지번호
 	NotiTitle     string    `json:"notice_title" gorm:"column:noti_title"`                           //공지제목
 	NotiCtt       string    `json:"notice_contents" gorm:"column:noti_ctt"`                          //공지내용
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                  //등록일
