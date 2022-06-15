@@ -29,9 +29,14 @@ type ComResultDetailInfo struct {
 
 // PageInfo : 페이징 정보
 type PageInfo struct {
-	TotRecCnt  string `json:"tot_record_count"` //총레코드수
-	TotPageCnt string `json:"tot_page_count"`   //총페이지수
-	Page       string `json:"page"`             //페이지
-	BefPage    string `json:"before_page"`      //전페이지
-	NextPage   string `json:"next_page"`        //다음페이지
+	PageInfoDtls PageInfoDtls `json:"page_info"` //페이지상세정보
+}
+
+// PageInfoDtls : 페이징 상세 정보
+type PageInfoDtls struct {
+	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
+	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
+	Page       int64 `json:"page"`             //페이지
+	BefPage    int64 `json:"before_page"`      //전페이지
+	NextPage   int64 `json:"next_page"`        //다음페이지
 }
