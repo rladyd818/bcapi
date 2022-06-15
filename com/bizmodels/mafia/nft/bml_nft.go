@@ -16,7 +16,7 @@ type PageInfo struct {
 }
 
 // 선물목록조회 겹치는 부분
-type Intogiftquiry struct {
+type NftCrdGftTrscList struct {
 	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`    //선물일시
 	FromNick string `json:"from_nickname" gorm:"column:nick"`        //FROM닉네임
 	ToNick   string `json:"to_nickname" gorm:"column:nick"`          //TO닉네임
@@ -24,20 +24,20 @@ type Intogiftquiry struct {
 }
 
 // 선물목록조회 요청
-type Giftlistinquiry struct {
+type GftListInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 	PageInfoReq
 }
 
 // 선물목록조회 응답
-type Giftlistinquiryres struct {
-	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	PageInfo          PageInfo        `json:"page_info"`                      //페이지정보
+type GftListInqReqInfoReply struct {
+	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	PageInfo          PageInfo            `json:"page_info"`                      //페이지정보
 }
 
 // NFT거래목록조회 겹치는 부분
-type IntoNftquiry struct {
+type NftCrdTrscList struct {
 	DptwdlDtm string `json:"deptwidal_daytime" gorm:"column:trddy"`              //입출금일시
 	TrscId    string `json:"transaction_id,omitempty" gorm:"column:pch_trsn_id"` //거래ID
 	ToNick    string `json:"to_nickname" gorm:"column:nick"`                     //TO닉네임
@@ -53,8 +53,8 @@ type Nfttransactionlistinquiry struct {
 
 // NFT거래목록조회 응답
 type Nfttransactionlistinquiryres struct {
-	NftCrdTrscList []IntoNftquiry `json:"nft_card_transaction_list"` //NFT카드거래목록
-	PageInfo       PageInfo       `json:"page_info"`                 //페이지정보
+	NftCrdTrscList []NftCrdTrscList `json:"nft_card_transaction_list"` //NFT카드거래목록
+	PageInfo       PageInfo         `json:"page_info"`                 //페이지정보
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
@@ -75,8 +75,8 @@ type KlytMafNftCrdInfo struct {
 // 클레이튼마피아NFT상세정보조회 응답
 type KlytMafNftDtlsInfoInqReply struct {
 	KlytMafNftCrdInfo
-	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	NftCrdTrscList    []IntoNftquiry  `json:"nft_card_transaction_list"`      //NFT카드거래목록
+	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
 }
 
 // Klaytn유틸리티NFT정보조회 요청
