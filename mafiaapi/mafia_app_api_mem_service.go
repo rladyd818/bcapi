@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcomm "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -67,16 +68,14 @@ func reqSocialCertfc(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var socialCertReqInfo bmlmafiamem.ReqSocCertInfo
-		reqInfo := map[string]bmlmafiamem.ReqSocCertInfo{bcncommon.CommonResultD: socialCertReqInfo}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqSocCertInfo)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.SocialCertfc(c, db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.SocialCertfc(c, db, reqInfo.D.(*bmlmafiamem.ReqSocCertInfo))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -108,16 +107,14 @@ func reqSmsSelfCertfcInfo(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqSmsSelfCertfcInfo bmlmafiamem.ReqSmsSelfCertfcInfo
-		reqInfo := map[string]bmlmafiamem.ReqSmsSelfCertfcInfo{bcncommon.CommonResultD: reqSmsSelfCertfcInfo}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqSmsSelfCertfcInfo)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.SmsSelfCertfcInfo(db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.SmsSelfCertfcInfo(db, reqInfo.D.(bmlmafiamem.ReqSmsSelfCertfcInfo))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -149,16 +146,14 @@ func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqSmsSelfCertfcResultConfirmation bmlmafiamem.ReqSmsSelfCertfcResultConfirmation
-		reqInfo := map[string]bmlmafiamem.ReqSmsSelfCertfcResultConfirmation{bcncommon.CommonResultD: reqSmsSelfCertfcResultConfirmation}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqSmsSelfCertfcResultConfirmation)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.SmsSelfCertfcResultConfirmation(db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.SmsSelfCertfcResultConfirmation(db, reqInfo.D.(bmlmafiamem.ReqSmsSelfCertfcResultConfirmation))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -190,18 +185,16 @@ func reqConcernSphereSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqCncrnSphrSave bmlmafiamem.ReqCncrnSphrSave
-		reqInfo := map[string]bmlmafiamem.ReqCncrnSphrSave{bcncommon.CommonResultD: reqCncrnSphrSave}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqCncrnSphrSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.SaveConcernSphere(db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.SaveConcernSphere(db, reqInfo.D.(bmlmafiamem.ReqCncrnSphrSave))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -233,18 +226,16 @@ func reqNicknameSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqNicknameSave bmlmafiamem.ReqNicknameSave
-		reqInfo := map[string]bmlmafiamem.ReqNicknameSave{bcncommon.CommonResultD: reqNicknameSave}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqNicknameSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.NicknameSave(db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.NicknameSave(db, reqInfo.D.(bmlmafiamem.ReqNicknameSave))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -276,18 +267,16 @@ func reqPinNumberSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqPinNumberSave bmlmafiamem.ReqPinNumberSave
-		reqInfo := map[string]bmlmafiamem.ReqPinNumberSave{bcncommon.CommonResultD: reqPinNumberSave}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqPinNumberSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.PinNumberSave(db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.PinNumberSave(db, reqInfo.D.(bmlmafiamem.ReqPinNumberSave))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -319,16 +308,14 @@ func reqLoginSocialCertfc(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqLoginSocialCertfc bmlmafiamem.ReqLoginSocialCertfc
-		reqInfo := map[string]bmlmafiamem.ReqLoginSocialCertfc{bcncommon.CommonResultD: reqLoginSocialCertfc}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqLoginSocialCertfc)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginSocialCertfc(c, db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.LoginSocialCertfc(c, db, reqInfo.D.(bmlmafiamem.ReqLoginSocialCertfc))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -360,16 +347,14 @@ func reqLoginPinNumberConfirmation(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var reqLoginPinNumberConfirmation bmlmafiamem.ReqLoginPinNumberConfirmation
-		reqInfo := map[string]bmlmafiamem.ReqLoginPinNumberConfirmation{bcncommon.CommonResultD: reqLoginPinNumberConfirmation}
-
+		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqLoginPinNumberConfirmation)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "ERROR 400")
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginPinNumberConfirmation(db, reqInfo[bcncommon.CommonResultD])
+		rsltD := bizmafiaservice.LoginPinNumberConfirmation(db, reqInfo.D.(bmlmafiamem.ReqLoginPinNumberConfirmation))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:

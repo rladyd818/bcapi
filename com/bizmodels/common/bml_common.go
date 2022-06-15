@@ -3,6 +3,11 @@ package common
 // JSON alias type
 type JSON = map[string]interface{}
 
+// WrapRequestD : JsonBind를 위하여 요청의 구조체를 "d"로 랩핑. JsonBind시 binding validation 체크를 위함. map인 경우 체크가 안되기 때문에 구조체로 바인딩해야 함.
+type WrapRequestD struct {
+	D interface{} `json:"d" binding:"required"`
+}
+
 // DbTimeTerm : 날짜와 날짜사이 차이 계산
 type DbTimeTerm struct {
 	TermSecond  int

@@ -26,6 +26,24 @@ var (
 	}
 )
 
+// 회원 상태 코드
+type status string
+
+const (
+	socialcertfccompl     = status("MB00500001") //socialcertfccompl	소셜인증완료
+	smscertfccompl        = status("MB00500002") //smscertfccompl	sms인증완료
+	concernsphereregcompl = status("MB00500003") //concernsphereregcompl	관심분야등록완료
+	nicknameregcompl      = status("MB00500004") //nicknameregcompl	닉네임등록완료
+	pinnumbersettupcompl  = status("MB00500005") //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
+	memberstatestop       = status("MB00500006") //memberstatestop	회원상태정지
+	memberstatewithddt    = status("MB00500007") //memberstatewithddt	회원상태탈퇴
+	memberstateinatvt     = status("MB00500008") //memberstateinatvt	회원상태휴면
+)
+
+type mmbSt struct {
+	mmbStCd string
+}
+
 func init() {
 	initAuthProviders() // 소셜 인증 관련 초기화
 }
@@ -106,7 +124,7 @@ func MembersTipList(db *gorm.DB) gin.H {
 // @Param db *gorm.DB,
 // @Return bool, string, string
 // 인증 콜백 - 토큰받기
-func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSocCertInfo) gin.H {
+func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo *bmlmafiamem.ReqSocCertInfo) gin.H {
 
 	// ---------------------------------------------------------
 	// SNS 인증 후 유저정보 및 엑세스 토큰 가져오기. 통합 인증 패키지 사용 : https://github.com/markbates/goth
@@ -193,6 +211,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 	// 사용자정보 받아오기
 	user, err := provider.FetchUser(sess)
 	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH SocialCertfc", "provider : ", user.Provider,
+		"\nuserID : ", user.UserID,
 		"\nlocation : ", user.Location,
 		"\nfirstname : ", user.FirstName,
 		"\nlastname : ", user.LastName,
@@ -208,13 +227,31 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo bmlmafiamem.ReqSoc
 	// ---------------------------------------------------------
 	// 회원정보 등록
 	// ---------------------------------------------------------
+	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
+	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
 	// 1. 회원정보조회 - 소셜인증코드, 회원번호, 회원상태코드(MB00500005) 등
-	// 기 가입 회원인 경우
+	/*
+		err = db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqNicknameSave.MmbNo).Update("nick", reqNicknameSave.Nick).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
+			return utility.DfltRspns("", err.Error())
+		}
+	*/
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 상태코드 확인 - 회원 등록이 완료된 회원에 한해 조회, 맴버 상태코드와 소셜인증키(엑세스토큰)의 조건으로 검색. 회원번호는 애플은 없기 때문에 제외
+	err = db.Model(&mmbInfo).Where("mmb_st_cd = ?", pinnumbersettupcompl).Association("MmbSocGearInfos").Find(&mmbInfo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "1. 회원정보조회", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "1. 회원정보조회 mmbInfo", mmbInfo.MmbRegId, mmbInfo.Nick)
+
+	// === 기 가입 회원인 경우
 	// 2. 회원탈퇴 7일 체크 : 회원상태코드(MB00500007) -> 탈퇴 7일 이상 경과시 회원상태코드 ""(빈값) 처리
 	// 3. 회원 정지, 휴면 안내 : 회원상태코드 MB00500006,MB00500008
 	// 4. 회원 가입 진행 중 처리 : 회원상태코드 == MB00500002~4
 	// 5. 회원가입상태메시지 설정
-	// 미가입
+	// === 미가입
 	// 2. 회원 미가입, 재 가입 시 처리 : 회원상태코드  == ""
 	// 3. 회원등록ID, 회원번호 생성
 	// 4. 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
