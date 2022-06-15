@@ -166,7 +166,7 @@ func GftListInqReq(c *gin.Context) {
 	}
 }
 
-// function name : NfttransactionlistinquiryReq
+// function name : NftTrscListInqReq
 // @Summary : NFT 거래 목록 조회
 // @Description
 // @Accept  json
@@ -174,7 +174,7 @@ func GftListInqReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func NfttransactionlistinquiryReq(c *gin.Context) {
+func NftTrscListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
@@ -187,15 +187,15 @@ func NfttransactionlistinquiryReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var trsclistinquiry nft.Nfttransactionlistinquiry
-		reqInfo := map[string]nft.Nfttransactionlistinquiry{"d": trsclistinquiry}
+		var nftTrscListInq nft.NftTrscListInq
+		reqInfo := map[string]nft.NftTrscListInq{"d": nftTrscListInq}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.NfttransactionlistinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscListInqReqInfo(db, reqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

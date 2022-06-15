@@ -51,7 +51,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq) // klaytn 마피아 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)
-		rgAppApiNft.POST("/nfttransactionlistinquiry", NfttransactionlistinquiryReq)
+		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)
 		rgAppApiNft.POST("/klaytnutiltynftinfoinquiry", KlaytnutiltynftinfoinquiryReq)
 		rgAppApiNft.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)

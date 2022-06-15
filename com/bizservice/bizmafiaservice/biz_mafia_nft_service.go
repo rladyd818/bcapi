@@ -128,29 +128,29 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq bizmafianft.GftListInq) (bool, s
 	return true, "", "", ret
 }
 
-// function name : NfttransactionlistinquiryInfo
+// function name : NftTrscListInqReqInfo
 // @Summary : db에서 NFT카드번호에 해당하는 카드거래목록 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
-// @Return bool, string, string, string, bizmafianft.Nfttransactionlistinquiryres
-func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlistinquiry) (bool, string, string, bizmafianft.Nfttransactionlistinquiryres) {
-	var ret bizmafianft.Nfttransactionlistinquiryres
+// @Return bool, string, string, string, bizmafianft.NftTrscListInqReply
+func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq bizmafianft.NftTrscListInq) (bool, string, string, bizmafianft.NftTrscListInqReply) {
+	var ret bizmafianft.NftTrscListInqReply
 
-	offset := (m.PageNo - 1) * m.Pagerecnum
+	offset := (pNftTrscListInq.PageNo - 1) * pNftTrscListInq.Pagerecnum
 
-	pageInfo := utility.Pagination{Offset: offset, Page: m.PageNo, PageSize: m.Pagerecnum, Sort: "trddy ASC"}
-	db.Table("nft_crd_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", m.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
+	pageInfo := utility.Pagination{Offset: offset, Page: pNftTrscListInq.PageNo, PageSize: pNftTrscListInq.Pagerecnum, Sort: "trddy ASC"}
+	db.Table("nft_crd_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id").Where("nft_crd_no = ?", pNftTrscListInq.NftCrdNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
 	crdTrscTx := db.Scopes(utility.Paginate(&pageInfo))
 	crdTrscTx = crdTrscTx.Select("trddy, pch_trsn_id, (?) as nick, nft_trsc_st_cd", subQuery)
 	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
 	crdTrscTx = crdTrscTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
-	crdTrscTx = crdTrscTx.Where("nft_crd_no = ?", m.NftCrdNo)
+	crdTrscTx = crdTrscTx.Where("nft_crd_no = ?", pNftTrscListInq.NftCrdNo)
 	crdTrscTx = crdTrscTx.Scan(&ret.NftCrdTrscList)
 	if crdTrscTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->ReadyForReturn", crdTrscTx.Error.Error())
-		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
+		return false, "", "", bizmafianft.NftTrscListInqReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -160,7 +160,7 @@ func NfttransactionlistinquiryInfo(db *gorm.DB, m bizmafianft.Nfttransactionlist
 
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "Nfttransactionlistinquiry-->ReadyForReturn", err.Error())
-		return false, "", "", bizmafianft.Nfttransactionlistinquiryres{}
+		return false, "", "", bizmafianft.NftTrscListInqReply{}
 	}
 
 	ret.PageInfo.BefPage = pageInfo.PrevPage

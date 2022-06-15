@@ -45,14 +45,14 @@ type NftCrdTrscList struct {
 }
 
 // NFT거래목록조회 요청
-type Nfttransactionlistinquiry struct {
+type NftTrscListInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 	PageInfoReq
 }
 
 // NFT거래목록조회 응답
-type Nfttransactionlistinquiryres struct {
+type NftTrscListInqReply struct {
 	NftCrdTrscList []NftCrdTrscList `json:"nft_card_transaction_list"` //NFT카드거래목록
 	PageInfo       PageInfo         `json:"page_info"`                 //페이지정보
 }
