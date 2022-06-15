@@ -122,7 +122,7 @@ type HoldMafCrdList struct {
 }
 
 // NFT메인정보조회 요청
-type NftMainInfoInqReq struct {
+type NftMainInfoInq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 

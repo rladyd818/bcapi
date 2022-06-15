@@ -53,7 +53,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)
 		rgAppApiNft.POST("/klaytnutiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)
-		rgAppApiNft.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
+		rgAppApiNft.POST("/nftmaininfoinquiry", NftMainInfoInqReq)
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
 		rgAppApiNft.POST("/giftrequest", KlytGftReq)
