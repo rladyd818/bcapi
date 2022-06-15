@@ -58,13 +58,13 @@ type Nfttransactionlistinquiryres struct {
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
-type Klaytnmafinftdetilinfoinquiry struct {
+type KlytMafNftDtlsInfo struct {
 	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
 }
 
 // 클레이튼마피아NFT상세정보조회의 카드정보부분
-type Klaytnmafinftcrddetailinfo struct {
+type KlytMafNftCrdInfo struct {
 	NftCrdNm    string `json:"nft_card_name"`         //NFT카드명
 	NftCrdDestn string `json:"nft_card_desctn"`       //NFT카드설명
 	OwnrNick    string `json:"owner_nickname"`        //소유자닉네임
@@ -73,8 +73,8 @@ type Klaytnmafinftcrddetailinfo struct {
 }
 
 // 클레이튼마피아NFT상세정보조회 응답
-type Klaytnmafinftdetilinfoinquiryres struct {
-	Klaytnmafinftcrddetailinfo
+type KlytMafNftDtlsInfoInqReply struct {
+	KlytMafNftCrdInfo
 	NftCrdGftTrscList []Intogiftquiry `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
 	NftCrdTrscList    []IntoNftquiry  `json:"nft_card_transaction_list"`      //NFT카드거래목록
 }
