@@ -33,17 +33,25 @@ type RedisTokenInfo struct {
 }
 
 // WebAppTokenInfo : 토큰 정보
+// 토큰 구성 : 토큰타입코드[0]+접속구분코드[1]+회원소셜인증코드[2]+회원번호[3]+회원등록ID[4]+회원접속IP[5]+앱UDID[6]+timestamp[7]
 // 토큰타입 : Public(B),Private(P),Security(S)
+// 접속구분코드 : CM00500001	APP, CM00500002	Web, CM00500003	Mobile Web
+// 회원소셜인증코드 :
+// 회원번호 :
+// 회원등록ID :
+// 회원상태코드 : 미인증(STNC,MB00700001),가입완료(STCC, MB00700002),회원탈퇴(STMR, MB00700003),휴면회원(STIM, MB00700004),정지회원(STSM, MB00700005
+// 회원접속IP :
+// 앱UDID :
+// timestamp : application system datetime
 type WebAppTokenInfo struct {
-	TokenType          string        //토큰타입
-	TokenCntnDvCd      string        //접속구분코드
-	TokenMmbSocCertCd  string        //회원소셜인증코드
-	TokenMmbNo         string        //회원번호
-	TokenMmbRegID      string        //회원등록ID
-	TokenMmbStCd       string        //회원상태코드
-	TokenMmbCntnIP     string        //회원접속IP
-	TokenAplFprnt      string        //어플리케이션 지문 : 앱UDID, 웹브라우져지문등
-	TokenTimeStamp     string        //timestamp
-	TokenTimeGap       time.Duration //time gap
-	TokenSessionAESKey string        //세션AES대칭키
+	TokenType         string        //토큰타입
+	TokenCntnDvCd     string        //접속구분코드
+	TokenMmbSocCertCd string        //회원소셜인증코드
+	TokenMmbNo        string        //회원번호
+	TokenMmbRegID     string        //회원등록ID
+	TokenMmbStCd      string        //회원상태코드
+	TokenMmbCntnIP    string        //회원접속IP
+	TokenUDID         string        //앱UDID
+	TokenTimeStamp    string        //timestamp
+	TokenTimeGap      time.Duration //time gap
 }

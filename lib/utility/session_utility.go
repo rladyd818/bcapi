@@ -2,15 +2,26 @@ package utility
 
 import (
 	"bytes"
+	"strings"
+	"time"
 
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 )
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID)
-func MakeToken(db *gorm.DB, pTknType string, pCntnDvCd string, pMmbSocCertCd string, pMmbNo string, pMmbRegID string, pMmbCntnIP string, pUDID string) (string, string, bool, string, string) {
+func MakeToken(
+	db *gorm.DB,
+	pTknType string,
+	pCntnDvCd string,
+	pMmbSocCertCd string,
+	pMmbNo string,
+	pMmbRegID string,
+	pMmbCntnIP string,
+	pUDID string) (string, string, bool, string, string) {
 
 	var (
 		tokenSource string = ""
@@ -48,7 +59,7 @@ func MakeToken(db *gorm.DB, pTknType string, pCntnDvCd string, pMmbSocCertCd str
 	byteBuff.WriteString("||")
 	tokenSource = byteBuff.String()
 	byteBuff.Reset()
-	encToken = pTknType + Ase256cbcEnc(tokenSource, bcncommon.AesKey)
+	encToken = pTknType + Ase256cbcEnc(tokenSource, bcnmafiacommon.AesKey)
 
 	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->tokenSource", tokenSource)
 	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->encToken", encToken)
@@ -57,17 +68,62 @@ func MakeToken(db *gorm.DB, pTknType string, pCntnDvCd string, pMmbSocCertCd str
 }
 
 // WebAppTokenCheck :
-func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlcommon.WebAppTokenInfo, bool, string, string) {
+func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
 	var (
-		tokenInfo bmlcommon.WebAppTokenInfo
-		// resultFlag bool   = false
-		// errCd      string = ""
-		// errMsg     string = ""
+		tokenInfo bmlmafiacommon.WebAppTokenInfo
 	)
 
 	if len(pTkn) > 0 {
+		// 값이 존재하면 복호화
+		aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
+		if strings.Compare(aesErr, "err") == 0 {
+			return tokenInfo, false, "", ""
+		}
+
+		// 보안토큰 문자열 구조체 변환
+		tokenInfo, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
+		if !resultFlag {
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
+			return tokenInfo, false, errCd, errMsg
+		}
+
+		// Redis 보안토큰 조회
+		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
+		redisTokenInfoData := &redisTokenInfo
+		rClient := RedisInit()
+		defer rClient.Close()
+		err := rClient.GetKey(pTkn, redisTokenInfoData)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			return tokenInfo, false, "", ""
+		}
+
 		return tokenInfo, true, "", ""
+
 	} else {
 		return tokenInfo, false, "", ""
 	}
+}
+
+// TokenInfoSplit : 토큰 split 처리하여 구조체로 리턴
+func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
+	var tokenInfo bmlmafiacommon.WebAppTokenInfo
+
+	spltVal := strings.Split(pToken, "||")
+	tokenInfo.TokenType = strings.TrimSpace(spltVal[0])
+	tokenInfo.TokenCntnDvCd = strings.TrimSpace(spltVal[1])
+	tokenInfo.TokenMmbSocCertCd = strings.TrimSpace(spltVal[3])
+	tokenInfo.TokenMmbNo = strings.TrimSpace(spltVal[4])
+	tokenInfo.TokenMmbRegID = strings.TrimSpace(spltVal[5])
+	tokenInfo.TokenUDID = strings.TrimSpace(spltVal[6])
+	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[7])
+	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
+	if err != nil {
+		return tokenInfo, false, "", err.Error()
+	}
+	tokenInfo.TokenTimeGap = tokenTime.Sub(time.Now())
+
+	return tokenInfo, true, "", ""
 }
