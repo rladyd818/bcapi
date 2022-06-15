@@ -56,6 +56,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/nftmaininfoinquiry", NftmaininfoinquiryReq)
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
+		rgAppApiNft.POST("/giftrequest", KlytGftReq)
 	}
 
 	// 카르텔

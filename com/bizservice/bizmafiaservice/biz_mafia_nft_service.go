@@ -5,6 +5,7 @@ import (
 	bizmafianft "bcapi/com/bizmodels/mafia/nft"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
+	"fmt"
 	"time"
 
 	"gorm.io/gorm"
@@ -370,7 +371,7 @@ func UpsertExample(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (bool, strin
 }
 
 // function name : MmbUtltyNftCrdRegReqJob
-// @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다(UpsertExample)
+// @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
@@ -396,6 +397,77 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, m bizmafianft.MmbUtltyNftCrdRegInq) (b
 	// 업데이트 조건에 부합하는 데이터가 존재하지 않을 시
 	if utilCrdReg.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbUtltyNftCrdRegReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
+		return false, "", ""
+	}
+
+	return true, "", ""
+}
+
+// function name : KlytGftReqJob
+// @Summary : 다른 이용자에게 NFT를 선물한다.
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string
+func KlytGftReqJob(db *gorm.DB, pKlytGftReq bizmafianft.KlytGftReq) (bool, string, string) {
+
+	nowTime := time.Now()
+
+	// 선물하려는 카드를 가지고 있는 회원이 db상에서 실제로 카드를 가지고 있는지 확인
+	dbGiftReqTx := db.Begin()
+	nftCrdUpdateQuery := fmt.Sprintf(`
+		UPDATE nft_crd
+		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
+		SET nft_crd.cur_ownr_mmb_reg_id = '%s', nft_crd.moddt = '%s'
+		WHERE nft_crd_no = '%s' AND cur_ownr_mmb_reg_id = '%s' AND utlty_crd_mont_yn = 'N' AND prof_nft_crd_reg_id != nft_crd_reg_id
+	`, pKlytGftReq.GftMmbNo, nowTime.Format("2006-01-02 15:04:05.000"), pKlytGftReq.NftCrdNo, pKlytGftReq.MmbNo)
+
+	// 에러 여부 및 조건에 부합하는 데이터가 실제 업데이트 되었는지 확인
+	if tx := dbGiftReqTx.Exec(nftCrdUpdateQuery); tx.Error != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->Exec", tx.Error.Error())
+		return false, "", ""
+	} else if tx.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
+		return false, "", ""
+	}
+
+	// 위에서 해당 카드의 원래 소유주를 변경했으므로 선물받을 등록번호로 nft를 찾음
+	var nftCrdInfo dbmlmafianft.NftCrd
+
+	giftChainingTx := dbGiftReqTx.Select("nft_crd_reg_id", "nft_tkn_id")
+	giftChainingTx.Table("nft_crd")
+	giftChainingTx.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", pKlytGftReq.NftCrdNo, pKlytGftReq.GftMmbNo)
+
+	if tx := giftChainingTx.Scan(&nftCrdInfo); tx.Error != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Scan", tx.Error.Error())
+		return false, "", ""
+	} else if tx.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Scan result", "선택 조건에 부합하는 데이터 없음")
+		return false, "", ""
+	}
+
+	// nft_crd_gft_trsc_info테이블에 선물거래정보 데이터 삽입
+	giftTrscData := dbmlmafianft.NftCrdGftTrscInfo{
+		GftTrscRegId: "trsc101",
+		NftCrdRegId:  nftCrdInfo.NftCrdRegId,
+		TnsfMmbRegId: pKlytGftReq.MmbNo,
+		UdtkMmbRegId: pKlytGftReq.GftMmbNo,
+		GftTrddy:     nowTime,
+		GftTrscStCd:  "완료",
+		NftTknId:     nftCrdInfo.NftTknId,
+		GftTrscNo:    "101",
+	}
+
+	if tx := dbGiftReqTx.Create(&giftTrscData); tx.Error != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Create", tx.Error.Error())
+		return false, "", ""
+	}
+
+	// 모든 과정에서 문제가 없으므로 커밋
+	if err := dbGiftReqTx.Commit().Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Commit", err.Error())
 		return false, "", ""
 	}
 
