@@ -1,11 +1,20 @@
 package mem
 
+import bmlcommon "bcapi/com/bizmodels/common"
+
+// pagination관련 요청
+type PageInfoReq struct {
+	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
+}
+
+// pagination관련 응답
 type PageInfo struct {
-	TotRecCnt  string `json:"tot_record_count"` //총레코드수
-	TotPageCnt string `json:"tot_page_count"`   //총페이지수
-	Page       string `json:"page"`             //페이지
-	BefPage    string `json:"before_page"`      //전페이지
-	NextPage   string `json:"next_page"`        //다음페이지
+	TotRecCnt  int `json:"tot_record_count"` //총레코드수
+	TotPageCnt int `json:"tot_page_count"`   //총페이지수
+	Page       int `json:"page"`             //페이지
+	BefPage    int `json:"before_page"`      //전페이지
+	NextPage   int `json:"next_page"`        //다음페이지
 }
 
 // MpagMainInfoReq : 마이페이지 메인 정보 요청
@@ -69,53 +78,65 @@ type ProfInfoSaveReq struct {
 	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"`
 }
 
-// FrndList - 친구 목록
+// 친구목록정보회신 - 친구목록
 type FrndList struct {
-	FrndMmbNo        string `json:"friend_member_number"`    //친구회원번호
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname"`                //닉네임
-	StMsg            string `json:"state_message"`           //상태메시지
-	NotcYn           string `청son:"note_fg"`                 //알림여부
-	PageInfo
+	FrndMmbNo        string `json:"friend_member_number" gorm:"column:mmb_no"`            //친구회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
+	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
+	NotcYn           string `json:"note_fg" gorm:"notc_yn"`                               //알림여부
 }
 
 // FrndListReq : 친구목록정보요청
 type FrndListReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	PageNo     string `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum string `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	PageInfoReq
 }
 
-// FrndListInfoReply : 친구목록정보회신
-type FrndListInfoReply struct {
-	FrndList []FrndList `json:"friend_list"` //친구목록
-	PageInfo
+// FrndListReply : 친구목록정보회신
+type FrndListReply struct {
+	FrndList []FrndList             `json:"friend_list"` //친구목록
+	PageInfo bmlcommon.PageDtlsInfo `json:"page_info"`
 }
 
-// NotiMttrNotcSettpReq : 공지사항 알림설정/해제 요청
-type NotiMttrNotcSettpReq struct {
-	MmbNo      string `json:"member_number" gorm:"column:mmb_no"`        //회원번호
-	NotiNotcYn string `json:"notice_note_fg" gorm:"column:noti_notc_yn"` //공지알림여부
+// NotiMttrNotcReq : 공지사항 알림 요청
+type NotiMttrNotcReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`  //회원번호
+	NotiNotcYn string `json:"notice_note_fg" binding:"required"` //공지알림여부
 }
 
-// StkPtclNotcSettpReq : 스테이킹 알림설정/해제 요청
-type StkPtclNotcSettpReq struct {
-	MmbNo     string `json:"member_number" gorm:"column:mmb_no"`      //회원번호
-	StkNotcYn string `json:"stakg_note_fg" gorm:"column:stk_notc_yn"` //스테이킹알림여부
+// StkPtclNotcReq : 스테이킹 알림 요청
+type StkPtclNotcReq struct {
+	MmbNo     string `json:"member_number" binding:"required"` //회원번호
+	StkNotcYn string `json:"stakg_note_fg" binding:"required"` //스테이킹알림여부
 }
 
-// NotiNotcCartListReq - 공지 알림 각 카르텔 목록 수정요
-type NotiNotcCartListInqReq struct {
-	CartNo     string `json:"cartl_number" gorm:"column:cart_no"`        //카르텔번호
+// NotiNotcCartListReq : 공지글알림카르텔목록 요청
+type NotiNotcCartListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 공지글알림카르텔목록조회회신 - 카르텔목록
+type CartList struct {
+	CartNo     int64  `json:"cartl_number" gorm:"column:cart_no"`        //카르텔번호
 	CartNm     string `json:"cartl_name" gorm:"column:cart_nm"`          //카르텔명
 	NotiNotcYn string `json:"notice_note_fg" gorm:"column:noti_notc_yn"` //공지알림여부
 }
 
-// NotiNotcCartListInqInfoReq : 공지알림 카르텔목록 정보요청
-type NotiNotcCartListInqInfoReq struct {
-	MmbNo string `json:"member_number" gorm:"column:mmb_no"` //회원번호
+// NotiNotcCartListReply : 공지글알림카르텔목록조회회신
+type NotiNotcCartListReply struct {
+	CartList []CartList `json:"cartl_list"` //카르텔목록
 }
 
-// NotiNotcCartListInqInfoReply : 공지알림 카르텔목록 회신 수정가능성
-type NotiNotcCartListInqInfoReply struct {
+// NotiAtclNotcReq : 공지글알림요청
+type NotiAtclNotcReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`  //회원번호
+	CartNo     int64  `json:"cartl_number" binding:"required"`   //카르텔번호
+	NotiNotcYn string `json:"notice_note_fg" binding:"required"` //공지알림여부
+}
+
+// ComentNotcReq : 댓글알림요청
+type ComentNotcReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`       //회원번호
+	AllComentNotcYn string `json:"all_comment_note_fg" binding:"required"` //전체댓글알림여부
 }
