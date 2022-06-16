@@ -4,7 +4,6 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
-	"bcapi/database/dbmodels/mafia/wlt"
 	"path/filepath"
 	"time"
 
@@ -12,7 +11,6 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
-	"strings"
 
 	"gorm.io/gorm"
 )
@@ -34,42 +32,48 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : KlaytnaddressinfoinquiryInfo
+// function name : KlytAddrInfoInqReqInfo
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
 // @Description :
 // @Param db *gorm.DB,
-// @Return bool, string, string, string, string
-func KlaytnaddressinfoinquiryInfo(db *gorm.DB, m bmlmafiawlt.Klaytnaddressinfoinquiry) (bool, string, string, string) {
-	var mmbWlt wlt.MmbWlt
+// @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
+func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq) (bool, string, string, bmlmafiawlt.KlytAddrInfoInqReply) {
+
+	var mmbInfoModel dbmlmafiamem.MmbInfo
+	dbMmbInfo := db.Model(&dbmlmafiamem.MmbInfo{})
+	dbMmbInfo = dbMmbInfo.Select("mmb_reg_id")
+	dbMmbInfo = dbMmbInfo.Where("mmb_no = ?", pKlytAddrInfoInq.MmbNo)
+	if tx := dbMmbInfo.Find(&mmbInfoModel); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
+		return false, "", "", bmlmafiawlt.KlytAddrInfoInqReply{}
+	} else if tx.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find result", "cannot found mmb_reg_id")
+		return false, "", "", bmlmafiawlt.KlytAddrInfoInqReply{}
+	}
 
 	// 회원등록id로 비밀번호를 생성함
-	password, errMsg := klaytnsdkutility.GetPassword(m.MmbNo)
+	regId := mmbInfoModel.MmbRegId
+	password, errMsg := klaytnsdkutility.GetPassword(regId)
 	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "WltAddr-->GetPassword", errMsg)
-		return false, "", "", ""
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
+		return false, "", "", bmlmafiawlt.KlytAddrInfoInqReply{}
 	}
 
-	tx := db.Select("wlt_addr").Table("mmb_wlt").Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, m.MmbNo, m.BlkchnDvCd, m.CoinTknCd, "WL00100001", password)
-	rows, err := tx.Scan(&mmbWlt).Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "WltAddr-->Select", err.Error())
-		return false, "", "", ""
+	var ret bmlmafiawlt.KlytAddrInfoInqReply
+	dbWltAddrtx := db.Select("wlt_addr")
+	dbWltAddrtx = dbWltAddrtx.Table("mmb_wlt")
+	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, regId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001", password)
+	if tx := dbWltAddrtx.Find(&ret); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
+		return false, "", "", bmlmafiawlt.KlytAddrInfoInqReply{}
+	} else if tx.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find result", "cannot found wlt_addr")
+		return false, "", "", bmlmafiawlt.KlytAddrInfoInqReply{}
 	}
 
-	var wltID string
-	for rows.Next() {
-		rows.Scan(&wltID)
-		if !strings.HasPrefix("0x", wltID) {
-			wltID = "0x" + wltID
-		}
-	}
+	ret.WltAddr = "0x" + ret.WltAddr
 
-	// 쿼리결과가 없을 때
-	if wltID == "" {
-		return false, "", "", ""
-	}
-
-	return true, "", "", wltID
+	return true, "", "", ret
 }
 
 // function name : KlytWltCreReqInfo
@@ -107,6 +111,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	}
 
 	// mmb_wlt 테이블에 생성될 데이터셋
+	// 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
 	mmbWltData := dbmlmafiawlt.MmbWlt{
 		MmbRegId:       regId,
 		WltRegSeq:      3,
