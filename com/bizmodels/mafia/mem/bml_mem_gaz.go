@@ -95,8 +95,8 @@ type FrndListReq struct {
 
 // FrndListReply : 친구목록정보회신
 type FrndListReply struct {
-	FrndList []FrndList             `json:"friend_list"` //친구목록
-	PageInfo bmlcommon.PageDtlsInfo `json:"page_info"`
+	FrndList []FrndList `json:"friend_list"` //친구목록
+	bmlcommon.PageInfo
 }
 
 // NotiMttrNotcReq : 공지사항 알림 요청
@@ -139,4 +139,11 @@ type NotiAtclNotcReq struct {
 type ComentNotcReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`       //회원번호
 	AllComentNotcYn string `json:"all_comment_note_fg" binding:"required"` //전체댓글알림여부
+}
+
+// ActInfoRlseReq : 활동정보공개요청
+type ActInfoRlseReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`            //회원번호
+	AllComentNotcYn string `json:"all_comment_note_fg" binding:"required"`      //전체댓글알림여부
+	ActInfoRlseYn   string `json:"activity_info_release_fg" binding:"required"` //활동정보공개여부
 }

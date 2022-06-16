@@ -142,7 +142,7 @@ func ProfInfoSave(db *gorm.DB) (bool, string, string) {
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func FrndListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pFrndListReq bmlmafiamem.FrndListReq) (bool, string, string, bmlmafiamem.FrndListReply) {
+func FrndListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pFrndListReq *bmlmafiamem.FrndListReq) (bool, string, string, bmlmafiamem.FrndListReply) {
 
 	var ret bmlmafiamem.FrndListReply
 
@@ -170,11 +170,11 @@ func FrndListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 		return false, "", "", bmlmafiamem.FrndListReply{}
 	}
 
-	ret.PageInfo.BefPage = pageInfo.PrevPage
-	ret.PageInfo.NextPage = pageInfo.NextPage
-	ret.PageInfo.Page = pageInfo.Page
-	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
+	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
+	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
+	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -184,7 +184,7 @@ func FrndListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq bmlmafiamem.NotiMttrNotcReq) (bool, string, string) {
+func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcReq) (bool, string, string) {
 
 	dbNotiSett := db.Exec(`
 		UPDATE mmb_info mi
@@ -206,7 +206,7 @@ func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq bmlmafiamem.NotiMttrNotcReq
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func StkPtclNotcSettp(db *gorm.DB, pStkPtclNotcReq bmlmafiamem.StkPtclNotcReq) (bool, string, string) {
+func StkPtclNotcSettp(db *gorm.DB, pStkPtclNotcReq *bmlmafiamem.StkPtclNotcReq) (bool, string, string) {
 
 	dbStkSett := db.Exec(`
 		UPDATE mmb_info mi
@@ -227,9 +227,9 @@ func StkPtclNotcSettp(db *gorm.DB, pStkPtclNotcReq bmlmafiamem.StkPtclNotcReq) (
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
+func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
 
-	var ret bmlmafiamem.NotiNotcCartListReply
+	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
 
 	dbNotiNotcCartList := db.Select(`
 	c.cart_no, c.cart_nm, mnc.noti_notc_yn	
@@ -238,18 +238,18 @@ func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq bmlmafiamem.NotiNotcC
 	dbNotiNotcCartList = dbNotiNotcCartList.Joins(`LEFT OUTER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id`)
 	dbNotiNotcCartList = dbNotiNotcCartList.Joins(`LEFT OUTER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id`)
 	dbNotiNotcCartList = dbNotiNotcCartList.Where(`mi.mmb_no = ? and mnc.cart_ntry_st_cd = 'CA00300004'`, pNotiNotcCartListReq.MmbNo)
-	dbNotiNotcCartList = dbNotiNotcCartList.Scan(&ret.CartList)
+	dbNotiNotcCartList = dbNotiNotcCartList.Scan(&notiNotcCartListReply.CartList)
 	if dbNotiNotcCartList.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiNotcCartList-->ReadyForReturn", dbNotiNotcCartList.Error.Error())
 		return false, "", "", bmlmafiamem.NotiNotcCartListReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if ret.CartList == nil {
-		ret.CartList = make([]bmlmafiamem.CartList, 0)
+	if notiNotcCartListReply.CartList == nil {
+		notiNotcCartListReply.CartList = make([]bmlmafiamem.CartList, 0)
 	}
 
-	return true, "", "", ret
+	return true, "", "", notiNotcCartListReply
 }
 
 // NotiAtclNotcSettp : 공지글알림설정/해제
@@ -257,7 +257,7 @@ func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq bmlmafiamem.NotiNotcC
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
+func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
 
 	dbNotiAtclNotc := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
@@ -281,7 +281,7 @@ func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq bmlmafiamem.NotiAtclN
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func ComentNotcSettp(db *gorm.DB, pComentNotcReq bmlmafiamem.ComentNotcReq) (bool, string, string) {
+func ComentNotcSettp(db *gorm.DB, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
 
 	dbComentNotc := db.Exec(`
 		UPDATE mmb_info mi
