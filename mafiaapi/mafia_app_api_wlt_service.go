@@ -82,24 +82,21 @@ func KlytAddrInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var klaytnaddressinfoinquiry bmlmafiawlt.Klaytnaddressinfoinquiry
-		reqInfo := map[string]bmlmafiawlt.Klaytnaddressinfoinquiry{"d": klaytnaddressinfoinquiry}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiawlt.KlytAddrInfoInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, addr := bizmafiaservice.KlaytnaddressinfoinquiryInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, addr := bizmafiaservice.KlytAddrInfoInqReqInfo(db, reqInfo.D.(*bmlmafiawlt.KlytAddrInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD: map[string]interface{}{
-					"wallet_address": addr,
-				},
+				bcncommon.CommonResultD:   addr,
 			})
 			return
 		} else {

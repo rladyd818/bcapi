@@ -2,7 +2,8 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizmodels/mafia/nft"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafianft "bcapi/com/bizmodels/mafia/nft"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -81,15 +82,14 @@ func KlytMafNftDtlsInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var klytMafNftDtlsInfo nft.KlytMafNftDtlsInfo
-		reqInfo := map[string]nft.KlytMafNftDtlsInfo{"d": klytMafNftDtlsInfo}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.KlytMafNftDtlsInfo)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytMafNftDtlsInfoInqReqInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytMafNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytMafNftDtlsInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -134,15 +134,14 @@ func GftListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var gftListInq nft.GftListInq
-		reqInfo := map[string]nft.GftListInq{"d": gftListInq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.GftListInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.GftListInqReqInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.GftListInqReqInfo(db, reqInfo.D.(*bmlmafianft.GftListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -187,15 +186,14 @@ func NftTrscListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var nftTrscListInq nft.NftTrscListInq
-		reqInfo := map[string]nft.NftTrscListInq{"d": nftTrscListInq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.NftTrscListInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscListInqReqInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscListInqReqInfo(db, reqInfo.D.(*bmlmafianft.NftTrscListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -240,15 +238,14 @@ func KlytUtltyNftDtlsInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var klytUtltyNftDtlsInfoInq nft.KlytUtltyNftDtlsInfoInq
-		reqInfo := map[string]nft.KlytUtltyNftDtlsInfoInq{"d": klytUtltyNftDtlsInfoInq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.KlytUtltyNftDtlsInfoInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftDtlsInfoInqReqInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytUtltyNftDtlsInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -293,15 +290,14 @@ func NftMainInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var nftMainInfoInq nft.NftMainInfoInq
-		reqInfo := map[string]nft.NftMainInfoInq{"d": nftMainInfoInq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.NftMainInfoInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftMainInfoInqReqInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftMainInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.NftMainInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -346,15 +342,14 @@ func MmbUtltyNftCrdListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var mmbUtilInfo nft.MmbUtltyNftCrdListInq
-		reqInfo := map[string]nft.MmbUtltyNftCrdListInq{"d": mmbUtilInfo}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.MmbUtltyNftCrdListInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbUtltyNftCrdListInqInfo(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbUtltyNftCrdListInqInfo(db, reqInfo.D.(*bmlmafianft.MmbUtltyNftCrdListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -399,15 +394,14 @@ func MmbUtltyNftCrdRegReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var mmbUtilRegInfo nft.MmbUtltyNftCrdRegInq
-		reqInfo := map[string]nft.MmbUtltyNftCrdRegInq{"d": mmbUtilRegInfo}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.MmbUtltyNftCrdRegInq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbUtltyNftCrdRegReqJob(db, reqInfo["d"])
+		resultFlag, errCd, errMsg := bizmafiaservice.MmbUtltyNftCrdRegReqJob(db, reqInfo.D.(*bmlmafianft.MmbUtltyNftCrdRegInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -451,15 +445,14 @@ func KlytGftReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var giftReqInfo nft.KlytGftReq
-		reqInfo := map[string]nft.KlytGftReq{"d": giftReqInfo}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.KlytGftReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg := bizmafiaservice.KlytGftReqJob(db, reqInfo["d"])
+		resultFlag, errCd, errMsg := bizmafiaservice.KlytGftReqJob(db, reqInfo.D.(*bmlmafianft.KlytGftReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

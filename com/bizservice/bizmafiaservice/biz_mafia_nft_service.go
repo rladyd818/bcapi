@@ -31,7 +31,7 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.KlytMafNftDtlsInfoInqReply
-func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo bmlmafianft.KlytMafNftDtlsInfo) (bool, string, string, bmlmafianft.KlytMafNftDtlsInfoInqReply) {
+func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.KlytMafNftDtlsInfo) (bool, string, string, bmlmafianft.KlytMafNftDtlsInfoInqReply) {
 	var ret bmlmafianft.KlytMafNftDtlsInfoInqReply
 
 	// 카드 정보
@@ -89,7 +89,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo bmlmafianft.K
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.GftListInqReqInfoReply
-func GftListInqReqInfo(db *gorm.DB, pGftListInq bmlmafianft.GftListInq) (bool, string, string, bmlmafianft.GftListInqReqInfoReply) {
+func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, string, string, bmlmafianft.GftListInqReqInfoReply) {
 	var ret bmlmafianft.GftListInqReqInfoReply
 
 	offset := (pGftListInq.PageNo - 1) * pGftListInq.Pagerecnum
@@ -134,7 +134,7 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq bmlmafianft.GftListInq) (bool, s
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.NftTrscListInqReply
-func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq bmlmafianft.NftTrscListInq) (bool, string, string, bmlmafianft.NftTrscListInqReply) {
+func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscListInq) (bool, string, string, bmlmafianft.NftTrscListInqReply) {
 	var ret bmlmafianft.NftTrscListInqReply
 
 	offset := (pNftTrscListInq.PageNo - 1) * pNftTrscListInq.Pagerecnum
@@ -178,7 +178,7 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq bmlmafianft.NftTrscListI
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.KlytUtltyNftDtlsInfoInqReply
-func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq bmlmafianft.KlytUtltyNftDtlsInfoInq) (bool, string, string, bmlmafianft.KlytUtltyNftDtlsInfoInqReply) {
+func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.KlytUtltyNftDtlsInfoInq) (bool, string, string, bmlmafianft.KlytUtltyNftDtlsInfoInqReply) {
 	var ret bmlmafianft.KlytUtltyNftDtlsInfoInqReply
 
 	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, mmb_info.nick, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id")
@@ -200,7 +200,7 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq bmlmaf
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.NftMainInfoInqReply
-func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq bmlmafianft.NftMainInfoInq) (bool, string, string, bmlmafianft.NftMainInfoInqReply) {
+func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.NftMainInfoInq) (bool, string, string, bmlmafianft.NftMainInfoInqReply) {
 	var ret bmlmafianft.NftMainInfoInqReply
 
 	// 프로필로 사용한 NFT카드 정보
@@ -271,7 +271,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq bmlmafianft.Nft
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.MmbUtltyNftCrdListInqReply
-func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq bmlmafianft.MmbUtltyNftCrdListInq) (bool, string, string, bmlmafianft.MmbUtltyNftCrdListInqReply) {
+func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.MmbUtltyNftCrdListInq) (bool, string, string, bmlmafianft.MmbUtltyNftCrdListInqReply) {
 	var ret bmlmafianft.MmbUtltyNftCrdListInqReply
 
 	offset := (pMmbUtltyNftCrdListInq.PageNo - 1) * pMmbUtltyNftCrdListInq.Pagerecnum
@@ -331,11 +331,11 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq bmlmafianft.M
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
-func UpsertExample(db *gorm.DB, m bmlmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+func UpsertExample(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
 
 	var nftCrdModel map[string]interface{}
 	// insert를 위한 유틸리티 카드정보 가져옴
-	utilCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", m.UtltyNftCrdNo, m.MmbNo)
+	utilCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ?", pMmbUtltyNftCrdRegInq.UtltyNftCrdNo, pMmbUtltyNftCrdRegInq.MmbNo)
 	utilCrdInfo = utilCrdInfo.Find(&nftCrdModel)
 	if utilCrdInfo.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Find", utilCrdInfo.Error.Error())
@@ -376,7 +376,7 @@ func UpsertExample(db *gorm.DB, m bmlmafianft.MmbUtltyNftCrdRegInq) (bool, strin
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
-func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq bmlmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pMmbUtltyNftCrdRegInq.RegRlsYn)
@@ -412,7 +412,7 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq bmlmafianft.MmbU
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
-func KlytGftReqJob(db *gorm.DB, pKlytGftReq bmlmafianft.KlytGftReq) (bool, string, string) {
+func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, string, string) {
 
 	nowTime := time.Now()
 
