@@ -236,15 +236,18 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, socCertReqInfo *bmlmafiamem.ReqSo
 			utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
 			return utility.DfltRspns("", err.Error())
 		}
+
+		//
+
+		mmbInfo := dbmlmafiamem.MmbInfo{}
+		// 상태코드 확인 - 회원 등록이 완료된 회원에 한해 조회, 맴버 상태코드와 소셜인증키(엑세스토큰)의 조건으로 검색. 회원번호는 애플은 없기 때문에 제외
+		err = db.Model(&mmbInfo).Where("mmb_st_cd = ?", pinnumbersettupcompl).Association("MmbSocGearInfos").Find(&mmbInfo)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "1. 회원정보조회", err.Error())
+			return utility.DfltRspns("", err.Error())
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "1. 회원정보조회 mmbInfo", mmbInfo.MmbRegId, mmbInfo.Nick)
 	*/
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// 상태코드 확인 - 회원 등록이 완료된 회원에 한해 조회, 맴버 상태코드와 소셜인증키(엑세스토큰)의 조건으로 검색. 회원번호는 애플은 없기 때문에 제외
-	err = db.Model(&mmbInfo).Where("mmb_st_cd = ?", pinnumbersettupcompl).Association("MmbSocGearInfos").Find(&mmbInfo)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "1. 회원정보조회", err.Error())
-		return utility.DfltRspns("", err.Error())
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "1. 회원정보조회 mmbInfo", mmbInfo.MmbRegId, mmbInfo.Nick)
 
 	// === 기 가입 회원인 경우
 	// 2. 회원탈퇴 7일 체크 : 회원상태코드(MB00500007) -> 탈퇴 7일 이상 경과시 회원상태코드 ""(빈값) 처리
