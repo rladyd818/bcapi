@@ -8,15 +8,6 @@ type PageInfoReq struct {
 	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
 }
 
-// pagination관련 응답
-type PageInfo struct {
-	TotRecCnt  int `json:"tot_record_count"` //총레코드수
-	TotPageCnt int `json:"tot_page_count"`   //총페이지수
-	Page       int `json:"page"`             //페이지
-	BefPage    int `json:"before_page"`      //전페이지
-	NextPage   int `json:"next_page"`        //다음페이지
-}
-
 // MpagMainInfoReq : 마이페이지 메인 정보 요청
 type MpagMainInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -143,7 +134,32 @@ type ComentNotcReq struct {
 
 // ActInfoRlseReq : 활동정보공개요청
 type ActInfoRlseReq struct {
-	MmbNo           string `json:"member_number" binding:"required"`            //회원번호
-	AllComentNotcYn string `json:"all_comment_note_fg" binding:"required"`      //전체댓글알림여부
-	ActInfoRlseYn   string `json:"activity_info_release_fg" binding:"required"` //활동정보공개여부
+	MmbNo         string `json:"member_number" binding:"required"`            //회원번호
+	ActInfoRlseYn string `json:"activity_info_release_fg" binding:"required"` //활동정보공개여부
+}
+
+// BlkMmbListReq : 차단회원목록요청
+type BlkMmbListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	PageInfoReq
+}
+
+// 차단회원목록회신 : 차단회원목록
+type BlkMmbList struct {
+	BlkMmbNo         string `json:"blok_member_number" gorm:"column:mmb_no"`              //차단회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필nft카드이미지url
+	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
+	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
+}
+
+// BlkMmbListReply : 차단회원목록회신
+type BlkMmbListReply struct {
+	BlkMmbList []BlkMmbList `json:"blok_member_list"`
+	bmlcommon.PageInfo
+}
+
+// BlkMmbSettpReq : 차단회원설정요청
+type BlkMmbSettpReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
+	BlkMmbNo string `json:"blok_member_number" binding:"required"` //차단회원번호
 }

@@ -44,6 +44,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
 		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
 		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
+		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)                // 차단회원목록조회 요청
+		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq)         // 차단회원설정/해제 요청
 	}
 
 	// 지갑
