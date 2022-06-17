@@ -309,7 +309,7 @@ func ActInfoRlseSettp(db *gorm.DB, pActInfoRlseReq *bmlmafiamem.ActInfoRlseReq) 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func BlkMmbListInq(db *gorm.DB, pBlkMmbListReq *bmlmafiamem.BlkMmbListReq) (bool, string, string, bmlmafiamem.BlkMmbListReply) {
+func BlkMmbListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pBlkMmbListReq *bmlmafiamem.BlkMmbListReq) (bool, string, string, bmlmafiamem.BlkMmbListReply) {
 
 	var blkMmbListReply bmlmafiamem.BlkMmbListReply
 
@@ -324,7 +324,7 @@ func BlkMmbListInq(db *gorm.DB, pBlkMmbListReq *bmlmafiamem.BlkMmbListReq) (bool
 	dbNblkMmbList = dbNblkMmbList.Table("(?) as cc1", subQuery)
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
 	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
-	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = cc1.mmb_reg_id AND mb.mmb_reg_id = '001'") //AND 이후는 토큰에서 따올거임)
+	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = cc1.mmb_reg_id AND mb.mmb_reg_id = '?'", pWebAppTokenInfo.TokenMmbRegID) //AND 이후는 토큰에서 따올거임)
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005'", pBlkMmbListReq.MmbNo)
 	dbNblkMmbList = dbNblkMmbList.Scan(&blkMmbListReply.BlkMmbList)
 	if dbNblkMmbList.Error != nil {
@@ -366,6 +366,19 @@ func BlkMmbSettp(db *gorm.DB, pNotiNotcCartListReq *bmlmafiamem.BlkMmbSettpReq) 
 		utility.PrintLog(bcncommon.SystemLogError, "BlkMmbSettp-->Update", dbBlkMmb.Error.Error())
 		return false, "", ""
 	}
+
+	//SELECT 회원등록ID, 차단회원등록ID
+	//FROM mmb_blk mb
+	//INNER JOIN mmb_info mi ON mb.mmb_reg_id = mi.mmb_reg_id
+	//INNER JOIN mmb_info mi2 ON mb.blk_mmb_reg_id = mi2.mmb_reg_id
+	//WHERE mi.mmb_no = ? AND mi2.mmb_no = ?
+	//`, pNotiNotcCartListReq.MmbNo, pNotiNotcCartListReq.BlkMmbNo)
+	//
+	////err := db.Table("mmb_blk").Where("mmb_no = ?", 회원등록id).Where("blk_mmb_reg_id = ?", 차단회원등록id).Delete(&dbmlmafiamem.MmbFrnd{}).Error
+	////if err != nil {
+	////	utility.PrintLog(bcncommon.SystemLogInfo, "BlkMmbSettp-->Delete", err)
+	////	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	////}
 
 	return true, "", ""
 }

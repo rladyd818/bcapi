@@ -690,7 +690,8 @@ func BlkMmbListInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
+		tokenInfo.TokenMmbRegID = "001"
+		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
