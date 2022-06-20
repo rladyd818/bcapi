@@ -1,7 +1,6 @@
 package utility
 
 import (
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bytes"
 	"github.com/gin-gonic/gin"
 	"strings"
@@ -100,86 +99,86 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		tokenInfo bmlmafiacommon.WebAppTokenInfo
 	)
 
-	if len(pTkn) > 0 {
-		// 값이 존재하면 복호화
-		aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
-		if strings.Compare(aesErr, "err") == 0 {
-			return tokenInfo, false, "", ""
-		}
-
-		// 보안토큰 문자열 구조체 변환
-		tokenInfo, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
-		if !resultFlag {
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
-			return tokenInfo, false, errCd, errMsg
-		}
-
-		// Redis 보안토큰 조회
-		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
-		redisTokenInfoData := &redisTokenInfo
-		rClient := RedisInit()
-		defer rClient.Close()
-		err := rClient.GetKey(pTkn, redisTokenInfoData)
-		if err != nil {
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-			return tokenInfo, false, "", ""
-		}
-
-		// 회원정보 조회
-		if len(tokenInfo.TokenMmbRegID) > 20 {
-
-			var mmbInfo bmlmafiamem.MmbInfo
-
-			d1 := db.Select(`
-					mmb_reg_id,
-					mmb_st_cd,
-					cc1.com_cd_nm as mmb_st_nm,
-					mmb_no,
-					nick,
-					st_msg,
-					korn_nm,
-					eng_nm,
-					birthdt,
-					gndr_cd,
-					cc2.com_cd_nm as gndr_nm,
-					eml,
-					cphone_cnty_no,
-					cphone_no,
-					pin_no,
-					mmb_grd_cd,
-					cc3.com_cd_nm as mmb_grd_nm,
-					prof_nft_crd_reg_id,
-					act_info_rlse_yn,
-					ntrydt,
-					wtddt,
-					inactdt,
-					moddt,
-					modifr,
-					sys_noti_notc,
-					stk_notc,
-					all_coment_notc
-				`)
-			d1 = d1.Table("mmb_info mi")
-			d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
-			d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
-			d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
-			d1 = d1.Where("mi.mmb_reg_id = ?", "M20210525010203aBc1d")
-			//d1 = d1.Where("mi.mmb_reg_id = ?", tokenInfo.TokenMmbRegID)
-
-			// 정보 검색
-			if err := d1.Find(&mmbInfo).Error; err != nil {
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->mmbInfo", err.Error())
-				return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-		}
-
-		return tokenInfo, true, "", ""
-
-	} else {
-		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
+	//if len(pTkn) > 0 {
+	//	// 값이 존재하면 복호화
+	//	aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
+	//	if strings.Compare(aesErr, "err") == 0 {
+	//		return tokenInfo, false, "", ""
+	//	}
+	//
+	//	// 보안토큰 문자열 구조체 변환
+	//	tokenInfo, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
+	//	if !resultFlag {
+	//		PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
+	//		PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
+	//		PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
+	//		return tokenInfo, false, errCd, errMsg
+	//	}
+	//
+	//	// Redis 보안토큰 조회
+	//	var redisTokenInfo bmlmafiacommon.RedisTokenInfo
+	//	redisTokenInfoData := &redisTokenInfo
+	//	rClient := RedisInit()
+	//	defer rClient.Close()
+	//	err := rClient.GetKey(pTkn, redisTokenInfoData)
+	//	if err != nil {
+	//		PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+	//		return tokenInfo, false, "", ""
+	//	}
+	//
+	//	// 회원정보 조회
+	//	if len(tokenInfo.TokenMmbRegID) > 20 {
+	//
+	//		var mmbInfo bmlmafiamem.MmbInfo
+	//
+	//		d1 := db.Select(`
+	//				mmb_reg_id,
+	//				mmb_st_cd,
+	//				cc1.com_cd_nm as mmb_st_nm,
+	//				mmb_no,
+	//				nick,
+	//				st_msg,
+	//				korn_nm,
+	//				eng_nm,
+	//				birthdt,
+	//				gndr_cd,
+	//				cc2.com_cd_nm as gndr_nm,
+	//				eml,
+	//				cphone_cnty_no,
+	//				cphone_no,
+	//				pin_no,
+	//				mmb_grd_cd,
+	//				cc3.com_cd_nm as mmb_grd_nm,
+	//				prof_nft_crd_reg_id,
+	//				act_info_rlse_yn,
+	//				ntrydt,
+	//				wtddt,
+	//				inactdt,
+	//				moddt,
+	//				modifr,
+	//				sys_noti_notc,
+	//				stk_notc,
+	//				all_coment_notc
+	//			`)
+	//		d1 = d1.Table("mmb_info mi")
+	//		d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
+	//		d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
+	//		d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
+	//		d1 = d1.Where("mi.mmb_reg_id = ?", "M20210525010203aBc1d")
+	//		//d1 = d1.Where("mi.mmb_reg_id = ?", tokenInfo.TokenMmbRegID)
+	//
+	//		// 정보 검색
+	//		if err := d1.Find(&mmbInfo).Error; err != nil {
+	//			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->mmbInfo", err.Error())
+	//			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//		}
+	//	}
+	//
+	//	return tokenInfo, true, "", ""
+	//
+	//} else {
+	//	return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
 
 	return tokenInfo, true, "", ""
 }
