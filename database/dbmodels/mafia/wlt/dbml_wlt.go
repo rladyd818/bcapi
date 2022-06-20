@@ -1,6 +1,9 @@
 package wlt
 
-import "time"
+import (
+	"github.com/shopspring/decimal"
+	"time"
+)
 
 // MmbWlt : 회원지갑
 type MmbWlt struct {
@@ -26,21 +29,21 @@ func (MmbWlt) TableName() string {
 
 // MmbWltTrscInfo : 회원지갑거래정보
 type MmbWltTrscInfo struct {
-	TrscRegId    string    `json:"transaction_reg_id" gorm:"primary_key; column:trsc_reg_id"` //거래등록ID
-	InoutDvCd    string    `json:"insouts_div_code" gorm:"column:inout_dv_cd"`                //내외부구분코드
-	BlkchnDvCd   string    `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`            //블록체인구분코드
-	CoinTknCd    string    `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                 //코인토큰코드
-	TrmsDvCd     string    `json:"tranmsn_div_code" gorm:"column:trms_dv_cd"`                 //전송구분코드
-	TrmsStCd     string    `json:"tranmsn_state_code" gorm:"column:trms_st_cd"`               //전송상태코드
-	WdrwMmbRegId string    `json:"withdrawal_member_reg_id" gorm:"column:wdrw_mmb_reg_id"`    //출금회원등록ID
-	WdrwWltAddr  string    `json:"withdrawal_wallet_address" gorm:"column:wdrw_wlt_addr"`     //출금지갑주소
-	RcvMmbRegId  string    `json:"receive_member_reg_id" gorm:"column:rcv_mmb_reg_id"`        //입금회원등록ID
-	RcvWltAddr   string    `json:"receive_wallet_address" gorm:"column:rcv_wlt_addr"`         //입금지갑주소
-	SmctrtAddr   string    `json:"smartcontract_address" gorm:"column:smctrt_addr"`           //스마트컨트랙트주소
-	TrmsCoin     string    `json:"tranmsn_coin" gorm:"column:trms_coin"`                      //전송코인
-	TrmsCoinComm string    `json:"tranmsn_coin_commis" gorm:"column:trms_coin_comm"`          //전송코인수수료
-	TrsnId       string    `json:"transaction_id" gorm:"column:trsn_id"`                      //트랜잭션ID
-	Trmsdt       time.Time `json:"tranmsndt" gorm:"column:trmsdt"`                            //전송일
+	TrscRegId    string          `json:"transaction_reg_id" gorm:"primary_key; column:trsc_reg_id"` //거래등록ID
+	InoutDvCd    string          `json:"insouts_div_code" gorm:"column:inout_dv_cd"`                //내외부구분코드
+	BlkchnDvCd   string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`            //블록체인구분코드
+	CoinTknCd    string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                 //코인토큰코드
+	TrmsDvCd     string          `json:"tranmsn_div_code" gorm:"column:trms_dv_cd"`                 //전송구분코드
+	TrmsStCd     string          `json:"tranmsn_state_code" gorm:"column:trms_st_cd"`               //전송상태코드
+	WdrwMmbRegId string          `json:"withdrawal_member_reg_id" gorm:"column:wdrw_mmb_reg_id"`    //출금회원등록ID
+	WdrwWltAddr  string          `json:"withdrawal_wallet_address" gorm:"column:wdrw_wlt_addr"`     //출금지갑주소
+	RcvMmbRegId  string          `json:"receive_member_reg_id" gorm:"column:rcv_mmb_reg_id"`        //입금회원등록ID
+	RcvWltAddr   string          `json:"receive_wallet_address" gorm:"column:rcv_wlt_addr"`         //입금지갑주소
+	SmctrtAddr   string          `json:"smartcontract_address" gorm:"column:smctrt_addr"`           //스마트컨트랙트주소
+	TrmsCoin     decimal.Decimal `json:"tranmsn_coin" gorm:"column:trms_coin"`                      //전송코인
+	TrmsCoinComm decimal.Decimal `json:"tranmsn_coin_commis" gorm:"column:trms_coin_comm"`          //전송코인수수료
+	TrsnId       string          `json:"transaction_id" gorm:"column:trsn_id"`                      //트랜잭션ID
+	Trmsdt       time.Time       `json:"tranmsndt" gorm:"column:trmsdt"`                            //전송일
 }
 
 // TableName : mmb_wlt_trsc_info
