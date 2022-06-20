@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -30,22 +31,20 @@ func AppSessTknCreReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		var appSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo // 요청정보
-		reqInfo := map[string]bmlmafiacommon.AppSessTknReqInfo{"d": appSessTknReqInfo}
+		// 요청정보
+		appSessTknReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.AppSessTknReqInfo)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&reqInfo); err != nil {
-			// 회신
+		if err := c.BindJSON(&appSessTknReqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
 		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 5)
-
 		utility.PrintLog(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, reqInfo["d"])
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo.D.(*bmlmafiacommon.AppSessTknReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

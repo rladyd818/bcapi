@@ -52,7 +52,7 @@ func CartRegReq(c *gin.Context) {
 			return
 		}
 
-		// 앱세션토큰 생성
+		// 카르텔 등록
 		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, tokenInfo, cartRegReq.D.(*bmlmafiacart.CartRegReq))
 
 		// 정상 처리 및 오류 정보 회신

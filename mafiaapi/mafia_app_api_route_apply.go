@@ -76,4 +76,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // 카르텔 등록 요청
 
 	}
+
+	// 앱 세션 토큰 발행
+	rgAppApiTest := r.Group("/test")
+	{
+		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
+	}
 }
