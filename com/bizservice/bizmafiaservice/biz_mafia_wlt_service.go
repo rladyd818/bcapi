@@ -165,7 +165,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 	} else if tx.RowsAffected == 0 {
 		// 지갑이 존재하지 않는게 에러는 아니므로 로그를 남기고 true반환
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltListInqReqInfo-->Scan", "회원이 가진 지갑이 없음")
-		return true, "", "", bmlmafiawlt.MmbWltListInqReply{}
+		return true, "", "", bmlmafiawlt.MmbWltListInqReply{WltList: make([]bmlmafiawlt.WltList, 0)}
 	}
 
 	var ret bmlmafiawlt.MmbWltListInqReply
@@ -246,6 +246,46 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 
 		ret.WltList = append(ret.WltList, wlt)
 	}
+
+	return true, "", "", ret
+}
+
+// function name : MmbWltDptwdlListInqReqInfo
+// @Summary : 회원에 해당하는 지갑 입출금 목록을 가져온다
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply
+func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq) (bool, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply) {
+	var ret bmlmafiawlt.MmbWltDptwdlListInqReply
+
+	offset := (mMmbWltDptwdlListInq.PageNo - 1) * mMmbWltDptwdlListInq.Pagerecnum
+
+	pageInfo := utility.Pagination{Offset: offset, Page: mMmbWltDptwdlListInq.PageNo, PageSize: mMmbWltDptwdlListInq.Pagerecnum, Sort: "trmsdt ASC"}
+	db.Table("mmb_wlt_trsc_info").Joins("JOIN mmb_wlt ON mmb_wlt.coin_tkn_cd = mmb_wlt_trsc_info.coin_tkn_cd and mmb_wlt.wlt_addr = mmb_wlt_trsc_info.wdrw_wlt_addr or mmb_wlt.wlt_addr = mmb_wlt_trsc_info.rcv_wlt_addr").Where("mmb_wlt_trsc_info.coin_tkn_cd = ? and mmb_reg_id = (select mmb_reg_id from mmb_info where mmb_no = ?)", mMmbWltDptwdlListInq.CoinTknCd, mMmbWltDptwdlListInq.MmbNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
+
+	dbWltTrscInfo := db.Select("trmsdt, trsn_id, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND com_cd = trms_st_cd) as trms_st_nm")
+	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt ON mmb_wlt.coin_tkn_cd = mmb_wlt_trsc_info.coin_tkn_cd and mmb_wlt.wlt_addr = mmb_wlt_trsc_info.wdrw_wlt_addr or mmb_wlt.wlt_addr = mmb_wlt_trsc_info.rcv_wlt_addr")
+	dbWltTrscInfo = dbWltTrscInfo.Where("mmb_wlt_trsc_info.coin_tkn_cd = ? and mmb_reg_id = (select mmb_reg_id from mmb_info where mmb_no = ?)", mMmbWltDptwdlListInq.CoinTknCd, mMmbWltDptwdlListInq.MmbNo)
+
+	if tx := dbWltTrscInfo.Scan(&ret.DptwdlList); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->Scan", tx.Error.Error())
+		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{}
+	} else if tx.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltDptwdlListInqReqInfo-->Scan result", "회원 지갑 입출금 목록 없음")
+		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{DptwdlList: make([]bmlmafiawlt.DptwdlList, 0)}
+	}
+
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->ReadyForReturn", err.Error())
+		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{}
+	}
+
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
