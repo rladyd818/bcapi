@@ -82,7 +82,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 카르텔 메인
 		rgAppApiCart.POST("/cartlmaininfoinquiry", reqCartlMainInfoInquiry)   // 카르텔 메인 정보 조회
 		rgAppApiCart.POST("/recomcartllistinquiry", reqRecomCartlListInquiry) // 추천 카르텔 목록 조회
-		rgAppApiCart.POST("/cartlentryrequest", reqCartlEntryRequest)         // 카르텔 가입 요청
+		rgAppApiCart.POST("/cartlmainentryrequest", reqCartlMainEntryRequest) // 카르텔 가입 요청
 
 		// 카르텔 정보
 		rgAppApiCart.POST("/cartlinfoinquiry", reqCartlInfoInquiry)                               // 카르텔 정보 조회

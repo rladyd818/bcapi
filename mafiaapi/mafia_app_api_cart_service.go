@@ -231,7 +231,7 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlEntryRequest : 카르텔 가입 요청
+// reqCartlMainEntryRequest : 카르텔 가입 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -239,7 +239,7 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlEntryRequest(c *gin.Context) {
+func reqCartlMainEntryRequest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -488,6 +488,37 @@ func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func reqPostSearchListInquiry(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// 세션토큰 체크
+	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
+	if !webAppTokenInfo.TokenCheck {
+		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
+		return
+	}
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+		rsltD := bizmafiaservice.PostSearchListInquiry(db)
+
+		c.JSON(http.StatusOK, rsltD)
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// reqCartlEntryRequest : 카르텔 가입 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func reqCartlEntryRequest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
