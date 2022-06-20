@@ -4,7 +4,12 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
+	"context"
+	"math/big"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
@@ -12,6 +17,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 
+	"github.com/gochain/web3"
 	"gorm.io/gorm"
 )
 
@@ -138,4 +144,108 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	}
 
 	return true, "", ""
+}
+
+// function name : MmbWltListInqReqInfo
+// @Summary : 회원에 해당하는 지갑 목록을 가져온다.
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string, bmlmafiawlt.MmbWltListInqReply
+func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client) (bool, string, string, bmlmafiawlt.MmbWltListInqReply) {
+
+	// 회원이 가진 지갑을 모두 가져옴
+	var mmbWltInfo []dbmlmafiawlt.MmbWlt
+	dbWltInfo := db.Model(dbmlmafiawlt.MmbWlt{})
+	dbWltInfo = dbWltInfo.Select("coin_tkn_cd, wlt_addr, prvkey_file_path, wlt_psw")
+	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mMmbWltListInq.MmbNo)
+	if tx := dbWltInfo.Scan(&mmbWltInfo); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", tx.Error.Error())
+		return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+	} else if tx.RowsAffected == 0 {
+		// 지갑이 존재하지 않는게 에러는 아니므로 로그를 남기고 true반환
+		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltListInqReqInfo-->Scan", "회원이 가진 지갑이 없음")
+		return true, "", "", bmlmafiawlt.MmbWltListInqReply{}
+	}
+
+	var ret bmlmafiawlt.MmbWltListInqReply
+	for _, mmbWlt := range mmbWltInfo {
+
+		var (
+			coinTknNm, imgUrl, prtsComCd, smctrtAddr string
+			wlt                                      bmlmafiawlt.WltList
+		)
+
+		dbComCdInfo := db.Select("com_cd_info.com_cd_nm as coin_tkn_nm, refn_value_1 as coin_tkn_img_url, prts_com_cd, smctrt_addr")
+		dbComCdInfo = dbComCdInfo.Table("com_cd_info")
+		dbComCdInfo = dbComCdInfo.Joins("JOIN com_cd_grp ON com_cd_grp.com_cd_grp_id = com_cd_info.com_cd_grp_id")
+		dbComCdInfo = dbComCdInfo.Joins("JOIN smctrt_info ON smctrt_info.blkchn_dv_cd = com_cd_info.prts_com_cd")
+		dbComCdInfo = dbComCdInfo.Where("com_cd_info.use_yn = 'y' AND com_cd_grp.use_yn = 'y' AND com_cd_info.com_cd_grp_id = 'BC002' AND com_cd = ? AND smctrt_st_cd = 'BC00400001'", mmbWlt.CoinTknCd)
+		row := dbComCdInfo.Row()
+		if err := row.Err(); err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Row", err.Error())
+			return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+		}
+
+		err := row.Scan(&coinTknNm, &imgUrl, &prtsComCd, &smctrtAddr)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", err.Error())
+			return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+		}
+
+		wlt.CoinTknCd = mmbWlt.CoinTknCd
+		wlt.CoinTknImgUrl = imgUrl
+		wlt.CoinTknNm = coinTknNm
+
+		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+			Account: "0x" + mmbWlt.WltAddr,
+			To:      smctrtAddr,
+		}
+
+		// 블록체인 코드에 따라서 balance확인
+		switch prtsComCd {
+		case "BC00100001":
+			// Mafi
+			if strings.ToLower(coinTknNm) == "mafi" {
+				holdCoinQnt, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, client)
+				if errMsg != "" {
+					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->BalanceOf", errMsg)
+					return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+				}
+				wlt.HoldCoinQnt = holdCoinQnt
+				break
+			}
+
+			// Klaytn
+			if strings.ToLower(coinTknNm) == "klaytn" {
+				balance, err := client.GetBalance(context.Background(), balanceOfForm.Account, nil)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetBalance", err.Error())
+					return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+				}
+				wei := new(big.Int)
+				wei.SetString(balance.String(), 10)
+				ret := klaytnsdkutility.ToDecimal(wei, 18).String()
+
+				holdCoinQntFloat, err := strconv.ParseFloat(ret, 64)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->ParseInt", err.Error())
+					return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+				}
+				wlt.HoldCoinQnt = int64(holdCoinQntFloat)
+				break
+			}
+		case "BC00100002":
+			// ETH
+			// do something...
+
+		default:
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->prtsComCd", "해당하는 블록체인 코드가 없음")
+			return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+		}
+
+		ret.WltList = append(ret.WltList, wlt)
+	}
+
+	return true, "", "", ret
 }

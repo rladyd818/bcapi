@@ -53,6 +53,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApiWlt.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)
+		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)
 	}
 
 	// NFT
