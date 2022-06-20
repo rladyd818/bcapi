@@ -127,13 +127,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 			// 카르텔 언더보스 해임 요청
 		*/
 
-		// 게시판 관리
-		rgAppApiCart.POST("/boardlistinquiry", reqCartlBoardListInquiry) // 게시판 목록 조회
-		// 게시판 등록
-		rgAppApiCart.POST("/boardauthoritylistinquiry", reqCartlBoardAuthorityListInquiry) // 게시판 권한 목록 조회
-		rgAppApiCart.POST("/boardregrequest", reqCartlBoardRegRequest)                     // 게시판 등록 요청
-		rgAppApiCart.POST("/boardchangerequest", reqCartlBoardChangeRequest)               // 게시판 수정 오청
-		rgAppApiCart.POST("/boarddeleterequest", reqCartlBoardDeleteRequest)               // 게시판 삭제 요청
+		// 카르텔 게시판 관리
+		rgAppApiCart.POST("/boardlistinquiry", reqCartlBoardListInquiry) // 카르텔 게시판 목록 조회
+		// 카르텔 게시판 등록
+		rgAppApiCart.POST("/boardauthoritylistinquiry", reqCartlBoardAuthorityListInquiry) // 카르텔 게시판 권한 목록 조회
+		rgAppApiCart.POST("/boardregrequest", reqCartlBoardRegRequest)                     // 카르텔 게시판 등록 요청
+		rgAppApiCart.POST("/boardchangerequest", reqCartlBoardChangeRequest)               // 카르텔 게시판 수정 오청
+		rgAppApiCart.POST("/boarddeleterequest", reqCartlBoardDeleteRequest)               // 카르텔 게시판 삭제 요청
 	}
 
 	// 공지사항

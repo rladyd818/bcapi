@@ -27,16 +27,25 @@ func init() {
 func reqBossListInquiry(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	// 세션토큰 체크
+	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
+	if !webAppTokenInfo.TokenCheck {
+		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
+		return
+	}
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BossListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqBossListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BossListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqBossListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -67,7 +76,15 @@ func reqCartlConcernListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlConcernListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlConcernListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlConcernListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlConcernListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -159,7 +176,15 @@ func reqCartlOpenApprovalProcess(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlOpenApprovalProcess(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlOpenApprovalProcess)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlOpenApprovalProcess(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlOpenApprovalProcess))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -190,7 +215,15 @@ func reqCartlMainInfoInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlMainInfoInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMainInfoInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlMainInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMainInfoInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -221,7 +254,15 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.RecomCartlListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqRecomCartlListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.RecomCartlListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqRecomCartlListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -252,7 +293,15 @@ func reqCartlMainEntryRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlEntryRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMainEntryRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlMainEntryRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMainEntryRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -283,7 +332,15 @@ func reqCartlInfoInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlInfoInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlInfoInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlInfoInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -314,7 +371,15 @@ func reqPostListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.PostListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqPostListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.PostListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqPostListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -345,7 +410,15 @@ func reqCommentListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CommentListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCommentListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CommentListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCommentListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -376,7 +449,15 @@ func reqCartlMenuInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlMenuInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMenuInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlMenuInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMenuInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -407,7 +488,15 @@ func reqCartlMenuBookmarkRegRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlMenuBookmarkRegRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMenuBookmarkRegRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlMenuBookmarkRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMenuBookmarkRegRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -438,7 +527,15 @@ func reqCartlMenuBookmarkReleaseRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlMenuBookmarkReleaseRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMenuBookmarkReleaseRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlMenuBookmarkReleaseRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMenuBookmarkReleaseRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -469,7 +566,15 @@ func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlDetilMainSearchInfoInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlDetilMainSearchInfoInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlDetilMainSearchInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlDetilMainSearchInfoInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -500,7 +605,15 @@ func reqPostSearchListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.PostSearchListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqPostSearchListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.PostSearchListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqPostSearchListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -531,7 +644,15 @@ func reqCartlEntryRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.PostSearchListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlEntryRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlEntryRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlEntryRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -562,7 +683,15 @@ func reqCartlInvitationMemberListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlInvitationMemberListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlInvitationMemberListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlInvitationMemberListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlInvitationMemberListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -593,7 +722,15 @@ func reqCartlInvitationRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlInvitationRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlInvitationRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlInvitationRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlInvitationRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -624,7 +761,15 @@ func reqCartlBoardListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlBoardListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlBoardListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -655,7 +800,15 @@ func reqCartlBoardAuthorityListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlBoardAuthorityListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardAuthorityListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlBoardAuthorityListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardAuthorityListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -686,7 +839,15 @@ func reqCartlBoardRegRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlBoardRegRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardRegRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlBoardRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardRegRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -717,7 +878,15 @@ func reqCartlBoardChangeRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlBoardChangeRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardChangeRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlBoardChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardChangeRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -748,7 +917,15 @@ func reqCartlBoardDeleteRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.CartlBoardDeleteRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardDeleteRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlBoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardDeleteRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:

@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
@@ -8,7 +9,6 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 )
@@ -21,7 +21,7 @@ func init() {
 // @Description :
 // @Param
 // @Return
-func BossListInquiry(db *gorm.DB) gin.H {
+func BossListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqBossListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -31,7 +31,7 @@ func BossListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlConcernListInquiry(db *gorm.DB) gin.H {
+func CartlConcernListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlConcernListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -195,7 +195,7 @@ func CartReg(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCart
 // @Description :
 // @Param
 // @Return
-func CartlOpenApprovalProcess(db *gorm.DB) gin.H {
+func CartlOpenApprovalProcess(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlOpenApprovalProcess) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -205,7 +205,7 @@ func CartlOpenApprovalProcess(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlMainInfoInquiry(db *gorm.DB) gin.H {
+func CartlMainInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlMainInfoInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -215,17 +215,17 @@ func CartlMainInfoInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func RecomCartlListInquiry(db *gorm.DB) gin.H {
+func RecomCartlListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqRecomCartlListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// CartlEntryRequest : 카르텔 가입 요청
+// CartlMainEntryRequest : 카르텔 가입 요청
 // @Summary :
 // @Description :
 // @Param
 // @Return
-func CartlEntryRequest(db *gorm.DB) gin.H {
+func CartlMainEntryRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlMainEntryRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -235,7 +235,7 @@ func CartlEntryRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlInfoInquiry(db *gorm.DB) gin.H {
+func CartlInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlInfoInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -245,7 +245,7 @@ func CartlInfoInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func PostListInquiry(db *gorm.DB) gin.H {
+func PostListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqPostListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -255,7 +255,7 @@ func PostListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CommentListInquiry(db *gorm.DB) gin.H {
+func CommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCommentListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -265,7 +265,7 @@ func CommentListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlMenuInquiry(db *gorm.DB) gin.H {
+func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlMenuInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -275,7 +275,7 @@ func CartlMenuInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlMenuBookmarkRegRequest(db *gorm.DB) gin.H {
+func CartlMenuBookmarkRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlMenuBookmarkRegRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -285,7 +285,7 @@ func CartlMenuBookmarkRegRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlMenuBookmarkReleaseRequest(db *gorm.DB) gin.H {
+func CartlMenuBookmarkReleaseRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlMenuBookmarkReleaseRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -295,7 +295,7 @@ func CartlMenuBookmarkReleaseRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlDetilMainSearchInfoInquiry(db *gorm.DB) gin.H {
+func CartlDetilMainSearchInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlDetilMainSearchInfoInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -305,7 +305,17 @@ func CartlDetilMainSearchInfoInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func PostSearchListInquiry(db *gorm.DB) gin.H {
+func PostSearchListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqPostSearchListInquiry) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlEntryRequest : 카르텔 가입 요청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlEntryRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlEntryRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -315,7 +325,7 @@ func PostSearchListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlInvitationMemberListInquiry(db *gorm.DB) gin.H {
+func CartlInvitationMemberListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlInvitationMemberListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -325,7 +335,7 @@ func CartlInvitationMemberListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlInvitationRequest(db *gorm.DB) gin.H {
+func CartlInvitationRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlInvitationRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -335,7 +345,7 @@ func CartlInvitationRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlBoardListInquiry(db *gorm.DB) gin.H {
+func CartlBoardListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlBoardListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -345,7 +355,7 @@ func CartlBoardListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlBoardAuthorityListInquiry(db *gorm.DB) gin.H {
+func CartlBoardAuthorityListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlBoardAuthorityListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -355,7 +365,7 @@ func CartlBoardAuthorityListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlBoardRegRequest(db *gorm.DB) gin.H {
+func CartlBoardRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlBoardRegRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -365,7 +375,7 @@ func CartlBoardRegRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlBoardChangeRequest(db *gorm.DB) gin.H {
+func CartlBoardChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlBoardChangeRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -375,7 +385,7 @@ func CartlBoardChangeRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func CartlBoardDeleteRequest(db *gorm.DB) gin.H {
+func CartlBoardDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiacart.ReqCartlBoardDeleteRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }

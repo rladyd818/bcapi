@@ -2,7 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcomm "bcapi/com/bizmodels/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -70,7 +70,7 @@ func reqSocialCertfc(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqSocCertInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqSocCertInfo)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -110,7 +110,7 @@ func reqSmsSelfCertfcInfo(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqSmsSelfCertfcInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqSmsSelfCertfcInfo)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -150,7 +150,7 @@ func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqSmsSelfCertfcResultConfirmation)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqSmsSelfCertfcResultConfirmation)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -190,7 +190,7 @@ func reqConcernSphereSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqCncrnSphrSave)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqCncrnSphrSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -232,7 +232,7 @@ func reqNicknameSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqNicknameSave)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqNicknameSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -274,7 +274,7 @@ func reqPinNumberSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqPinNumberSave)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqPinNumberSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -316,7 +316,7 @@ func reqLoginSocialCertfc(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqLoginSocialCertfc)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqLoginSocialCertfc)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
@@ -356,7 +356,7 @@ func reqLoginPinNumberConfirmation(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcomm.WrapRequestD{D: new(bmlmafiamem.ReqLoginPinNumberConfirmation)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ReqLoginPinNumberConfirmation)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
