@@ -75,7 +75,7 @@ func reqSocialCertfc(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.SocialCertfc(c, db, reqInfo.D.(*bmlmafiamem.ReqSocCertInfo))
+		rsltD := bizmafiaservice.SocialCertfc(c, db, tokenInfo, reqInfo.D.(*bmlmafiamem.ReqSocCertInfo))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -114,7 +114,7 @@ func reqSmsSelfCertfcInfo(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.SmsSelfCertfcInfo(db, reqInfo.D.(bmlmafiamem.ReqSmsSelfCertfcInfo))
+		rsltD := bizmafiaservice.SmsSelfCertfcInfo(db, reqInfo.D.(*bmlmafiamem.ReqSmsSelfCertfcInfo))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -153,7 +153,7 @@ func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.SmsSelfCertfcResultConfirmation(db, reqInfo.D.(bmlmafiamem.ReqSmsSelfCertfcResultConfirmation))
+		rsltD := bizmafiaservice.SmsSelfCertfcResultConfirmation(db, reqInfo.D.(*bmlmafiamem.ReqSmsSelfCertfcResultConfirmation))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -194,7 +194,7 @@ func reqConcernSphereSave(c *gin.Context) {
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.SaveConcernSphere(db, reqInfo.D.(bmlmafiamem.ReqCncrnSphrSave))
+		rsltD := bizmafiaservice.SaveConcernSphere(db, reqInfo.D.(*bmlmafiamem.ReqCncrnSphrSave))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -235,7 +235,7 @@ func reqNicknameSave(c *gin.Context) {
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.NicknameSave(db, reqInfo.D.(bmlmafiamem.ReqNicknameSave))
+		rsltD := bizmafiaservice.NicknameSave(db, reqInfo.D.(*bmlmafiamem.ReqNicknameSave))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -276,7 +276,7 @@ func reqPinNumberSave(c *gin.Context) {
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.PinNumberSave(db, reqInfo.D.(bmlmafiamem.ReqPinNumberSave))
+		rsltD := bizmafiaservice.PinNumberSave(db, reqInfo.D.(*bmlmafiamem.ReqPinNumberSave))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -315,7 +315,7 @@ func reqLoginSocialCertfc(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginSocialCertfc(c, db, reqInfo.D.(bmlmafiamem.ReqLoginSocialCertfc))
+		rsltD := bizmafiaservice.LoginSocialCertfc(c, db, tokenInfo, reqInfo.D.(*bmlmafiamem.ReqLoginSocialCertfc))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -354,7 +354,7 @@ func reqLoginPinNumberConfirmation(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginPinNumberConfirmation(db, reqInfo.D.(bmlmafiamem.ReqLoginPinNumberConfirmation))
+		rsltD := bizmafiaservice.LoginPinNumberConfirmation(db, reqInfo.D.(*bmlmafiamem.ReqLoginPinNumberConfirmation))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:

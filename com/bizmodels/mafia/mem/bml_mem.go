@@ -1,5 +1,7 @@
 package mem
 
+import "time"
+
 // ResMmbStpl
 //---------------------------------------------------------------
 // MEM-01-001 회원 약관 목록 조회
@@ -21,11 +23,24 @@ type ReqSocCertInfo struct {
 	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
+	SocialUserID     string `json:"social_user_id"`
+	SocialUserEmail  string `json:"social_user_eml"`
+	SocialAcsTkn     string `json:"social_acs_tkn"`
+	SocialPrvd       string `json:"social_prvd"`
 }
 type ResSocCertInfo struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
+}
+
+// MmbStWithSocial 맴버 등록 및 로그인을 위한의 소셜정보와 상태코드
+type MmbStWithSocial struct {
+	MmbSocCertCd string    //회원소셜인증코드(엑세스토큰)
+	SocGearKy    string    //소셜연동키(소셜 회원번호)
+	MmbStCd      string    //회원상태코드
+	MmbNtryStMsg string    //회원상태메시지
+	WithdrawalDt time.Time //회원탈퇴일
 }
 
 // ReqSmsSelfCertfcInfo
@@ -88,11 +103,7 @@ type ResPinNumberSave struct {
 //---------------------------------------------------------------
 // MEM-05-001 로그인 소셜 인증 요청
 //---------------------------------------------------------------
-type ReqLoginSocialCertfc struct {
-	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
-}
+type ReqLoginSocialCertfc = ReqSocCertInfo
 type ResLoginSocialCertfc struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
