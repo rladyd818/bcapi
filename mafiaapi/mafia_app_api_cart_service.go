@@ -1,13 +1,16 @@
 package mafiaapi
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizservice/bizmafiaservice"
-	"bcapi/lib/utility"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	"bcapi/com/bizservice/bizmafiaservice"
+	"bcapi/lib/utility"
 )
 
 func init() {
@@ -43,8 +46,14 @@ func CartRegReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		cartRegReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartRegReq)}
+		if err := c.BindJSON(&cartRegReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, tokenInfo)
+		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, tokenInfo, cartRegReq.D.(*bmlmafiacart.CartRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

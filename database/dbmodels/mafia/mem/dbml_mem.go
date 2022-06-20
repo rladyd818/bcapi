@@ -98,11 +98,11 @@ func (MmbSmsSefCertReqInfo) TableName() string {
 
 // MmbLgnHist : 회원 로그인 이력
 type MmbLgnHist struct {
-	MmbRegId string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	LgnDtm   time.Time `json:"login_daytime" gorm:"column:lgn_dtm"`                 //로그인일시
-	LgnDvCd  string    `json:"login_div_code" gorm:"column:lgn_dv_cd"`              //로그인구분코드
-	LgnIp    string    `json:"login_ip" gorm:"column:lgn_ip"`                       //로그인IP
-	LgnStCd  string    `json:"login_state_code" gorm:"column:lgn_st_cd"`            //로그인상태코드
+	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	LgnDtm       time.Time `json:"login_daytime" gorm:"primary_key; column:lgn_dtm"`        //로그인일시
+	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	LgnIp        string    `json:"login_ip" gorm:"column:lgn_ip"`                           //로그인IP
+	LgnStCd      string    `json:"login_state_code" gorm:"column:lgn_st_cd"`                //로그인상태코드
 }
 
 // TableName : mmb_lgn_hist
