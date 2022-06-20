@@ -3,6 +3,7 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcomm "bcapi/com/bizmodels/common"
+	bmlmafiacomm "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -58,11 +59,13 @@ func reqMembersTipList(c *gin.Context) {
 func reqSocialCertfc(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	//tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	//utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	//utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	//utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	//utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	tokenInfo := bmlmafiacomm.WebAppTokenInfo{}
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -298,11 +301,13 @@ func reqPinNumberSave(c *gin.Context) {
 func reqLoginSocialCertfc(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	//tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	//utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	//utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	//utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	//utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	tokenInfo := bmlmafiacomm.WebAppTokenInfo{}
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {

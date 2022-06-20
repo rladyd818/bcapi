@@ -352,7 +352,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacomm.WebAppToke
 		mmbInfo.MmbRegId = utility.MakeBizID("M", 5)
 
 		// TODO 디버깅 코드 - 세션토큰에 맴버 등록 아이디가 없어서 임의로 넣음
-		//tokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
+		tokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
 
 		// TODO 회원등록아이디 규칙에 맞춰서 재작성 필요
 		mmbInfo.MmbNo = utility.MakeBizID("MN", 4)
@@ -386,7 +386,6 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacomm.WebAppToke
 		mmbDvic.MmbRegId = tokenInfo.TokenMmbRegID
 		mmbDvic.Udid = tokenInfo.TokenUDID
 		mmbDvic.Regdt = time.Now()
-		mmbDvic.Moddt = time.Now()
 		//err = tx.Model(&mmbDvic).Where("mmb_reg_id = ?", msgi.MmbRegId).Update("udid", tokenInfo.TokenUDID).Error
 		// TODO : 디바이스 정보는 세션토큰에서 생성되므로 업데이트 되어야 하지만, 현재 세션토큰에서 구현되지 않았기에 생성하는 것으로 대체함
 		err = tx.Model(&mmbDvic).Create(&mmbDvic).Error
@@ -620,7 +619,8 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacomm.WebAp
 		MmbRegId: tokenInfo.TokenMmbRegID,
 		LgnDtm:   time.Now(),
 		// 로그인 구분코드
-		LgnDvCd: providerLoginDvCd[user.Provider],
+		//LgnDvCd: providerLoginDvCd[user.Provider],
+		MmbSocCertCd: user.AccessToken,
 		// 소셜인증 성공 실패
 		LgnStCd: lgnStCd,
 		LgnIp:   "ip",
