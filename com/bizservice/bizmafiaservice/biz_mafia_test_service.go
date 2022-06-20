@@ -1,10 +1,17 @@
 package bizmafiaservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
+	"bcapi/lib/utility"
 	"context"
+	"gorm.io/gorm"
 	"math/big"
 	"net/http"
 
@@ -293,4 +300,161 @@ func GetBalance(c *gin.Context) {
 		"result": "ok",
 		"data":   ret,
 	})
+}
+
+// TestAppSessTknCre : 테스트용 앱 세션 토큰 생성
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo
+// @Return bool, string, string
+func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSessTknReqInfo) (bool, string, string, bmlmafiacommon.AppSessTknReplyInfo) {
+	var (
+		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
+		appVerInfo          dbmlmafiacommon.AppVerInfo
+		mmbDvic             dbmlmafiamem.MmbDvic
+		mmbDvicCnt          int64 = 0
+	)
+
+	// 회원 디바이스 정보 존재 체크
+	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
+
+	// 회원 디바이스 정보 등록
+	if mmbDvicCnt == 0 {
+		newMmbDvic := dbmlmafiamem.MmbDvic{
+			MmbRegId: pAppSessTknReqInfo.MmbRegId,
+			Udid:     pAppSessTknReqInfo.Udid,
+			MbleOsCd: pAppSessTknReqInfo.MbleOsCd,
+			OsVer:    pAppSessTknReqInfo.OsVer,
+			DvicStCd: "DV00200001",
+			PushId:   pAppSessTknReqInfo.PushId,
+		}
+
+		if err := db.Create(&newMmbDvic).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		}
+	} else {
+		// 회원 디바이스 정보 조회
+		d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
+		if err := d1.Find(&mmbDvic).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		}
+	}
+
+	// 앱 버전 정보 조회
+	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
+	d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
+	if err := d2.Find(&appVerInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+	}
+
+	// 회원 정보 조회
+	var mmbInfo bmlmafiamem.MmbInfo
+
+	dMmbInfo := db.Select(`
+					mi.mmb_reg_id,
+					mi.mmb_st_cd,
+					cc1.com_cd_nm as mmb_st_nm,
+					mi.mmb_no,
+					mi.nick,
+					mi.st_msg,
+					mi.korn_nm,
+					mi.eng_nm,
+					mi.birthdt,
+					mi.gndr_cd,
+					cc2.com_cd_nm as gndr_nm,
+					mi.eml,
+					mi.cphone_cnty_no,
+					mi.cphone_no,
+					mi.pin_no,
+					mi.mmb_grd_cd,
+					cc3.com_cd_nm as mmb_grd_nm,
+					mi.prof_nft_crd_reg_id,
+					mi.act_info_rlse_yn,
+					mi.ntrydt,
+					mi.wtddt,
+					mi.inactdt,
+					mi.moddt,
+					mi.modifr,
+					mi.sys_noti_notc_yn,
+					mi.stk_notc_yn,
+					mi.all_coment_notc_yn
+				`)
+	dMmbInfo = dMmbInfo.Table(`(SELECT
+					mmb_reg_id,
+					mmb_st_cd,
+					mmb_no,
+					nick,
+					st_msg,
+					korn_nm,
+					eng_nm,
+					birthdt,
+					gndr_cd,
+					eml,
+					cphone_cnty_no,
+					cphone_no,
+					pin_no,
+					mmb_grd_cd,
+					prof_nft_crd_reg_id,
+					act_info_rlse_yn,
+					ntrydt,
+					wtddt,
+					inactdt,
+					moddt,
+					modifr,
+					sys_noti_notc_yn,
+					stk_notc_yn,
+					all_coment_notc_yn
+	FROM mmb_info
+	WHERE mmb_reg_id = ?) mi`, pAppSessTknReqInfo.MmbRegId)
+	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
+	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
+	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
+
+	// 회원 정보 검색
+	if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "TestAppSessTknCre-->mmbInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+	}
+
+	// 토큰 생성
+	// pTknType(토큰타입), --> Public(B) : 최초 접속,  Private(P) : 로그인, Security(S) : 보안 적용
+	// pCntnDvCd(접속구분코드), -->
+	// pLgnDvCd(로그인구분코드), -->
+	// pMmbNo(회원번호), -->
+	// pMmbRegID(회원등록ID), -->
+	// pMmbCntnIP(회원접속IP), -->
+	// pUDID(앱UDID) -->
+	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "P", pAppSessTknReqInfo.CntnDvCd, "", mmbInfo.MmbNo, mmbInfo.MmbRegId, pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+
+	// 토큰 저장
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:       token,
+		RsaPrivateKey:   "",
+		RsaPublicKey:    "",
+		AppRsaPublicKey: "",
+		SessionAesKey:   "",
+	}
+	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	if err != nil {
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+	}
+
+	appSessTknReplyInfo.SessTkn = encToken
+	appSessTknReplyInfo.UpdateCd = "AP00300001"
+	appSessTknReplyInfo.LnkCd = ""
+	appSessTknReplyInfo.LnkScrnCd = ""
+	appSessTknReplyInfo.NotcCtt = ""
+	appSessTknReplyInfo.LnkUrl = ""
+
+	return true, "", "", appSessTknReplyInfo
 }

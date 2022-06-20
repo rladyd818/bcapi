@@ -44,12 +44,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
 		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
 		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
+		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)                // 차단회원목록조회 요청
+		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq)         // 차단회원설정/해제 요청
 	}
 
 	// 지갑
 	rgAppApiWlt := r.Group("/wlt")
 	{
 		rgAppApiWlt.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
+		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)
+		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)
+		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq)
 	}
 
 	// NFT
@@ -70,5 +75,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // 카르텔 등록 요청
 
+	}
+
+	// 앱 세션 토큰 발행
+	rgAppApiTest := r.Group("/test")
+	{
+		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 }

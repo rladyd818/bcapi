@@ -1,8 +1,60 @@
 package wlt
 
+import (
+	bmlcommon "bcapi/com/bizmodels/common"
+)
+
 // 클레이튼주소정보조회 요청
-type Klaytnaddressinfoinquiry struct {
+type KlytAddrInfoInq struct {
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
-	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+}
+
+// 클레이튼주소정보조회 응답
+type KlytAddrInfoInqReply struct {
+	WltAddr string `json:"wallet_address"` //지갑주소
+}
+
+// 클레이튼지갑생성 요청
+type KlytWltCre struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 회원지갑목록조회 지갑목록
+type WltList struct {
+	CoinTknCd     string `json:"coin_token_code"`       //코인토큰코드
+	CoinTknNm     string `json:"coin_token_name"`       //코인토큰명
+	CoinTknImgUrl string `json:"coin_token_img_url"`    //코인토큰이미지url
+	HoldCoinQnt   int64  `json:"holding_coin_quantity"` //보유코인수량
+}
+
+// 회원지갑목록조회 요청
+type MmbWltListInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 회원지갑목록조회 응답
+type MmbWltListInqReply struct {
+	WltList []WltList `json:"wallet_list"` //지갑목록
+}
+
+// 입출금목록
+type DptwdlList struct {
+	Trmsdt   string `json:"tranmsndt" gorm:"column:trmsdt"`              //전송일
+	TrsnId   string `json:"transaction_id" gorm:"column:trsn_id"`        //트랜잭션ID
+	TrmsStNm string `json:"tranmsn_state_name" gorm:"column:trms_st_nm"` //전송상태명
+}
+
+// 회원지갑입출금목록조회 요청
+type MmbWltDptwdlListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
+	CoinTknCd  string `json:"coin_token_code" binding:"required"` //코인토큰코드
+	PageNo     int64  `json:"page_number" binding:"required"`     //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
+}
+
+// 회원지갑입출금목록조회 응답
+type MmbWltDptwdlListInqReply struct {
+	DptwdlList []DptwdlList           `json:"deptwidal_list"` //입출금목록
+	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`      //페이지정보
 }

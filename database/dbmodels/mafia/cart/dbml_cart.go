@@ -1,4 +1,4 @@
-package crt
+package cart
 
 import "time"
 
@@ -114,7 +114,7 @@ type Cart struct {
 	CartNm      string    `json:"cartl_name" gorm:"column:cart_nm"`                    //카르텔명
 	CartStCd    string    `json:"cartl_state_code" gorm:"column:cart_st_cd"`           //카르텔상태코드
 	CartCredt   time.Time `json:"cartl_creatdate" gorm:"column:cart_credt"`            //카르텔생성일
-	CurMmbCnt   string    `json:"current_member_count" gorm:"column:cur_mmb_cnt"`      //현재회원수
+	CurMmbCnt   int64     `json:"current_member_count" gorm:"column:cur_mmb_cnt"`      //현재회원수
 	CartDestn   string    `json:"cartl_desctn" gorm:"column:cart_destn"`               //카르텔설명
 	CncrnSphrCd string    `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`     //관심분야코드
 	CartLvlCd   string    `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`          //카르텔레벨코드
@@ -290,6 +290,7 @@ func (PostFile) TableName() string {
 // PostComent : 게시물댓글
 type PostComent struct {
 	ComentRegId     string    `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
+	ComentNo        string    `json:"comment_number" gorm:"primary_key; column:coment_no"`     //댓글번호
 	PrtsComentRegId string    `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
 	CartPostRegId   string    `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`        //카르텔게시물등록ID
 	ComentLvl       string    `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨

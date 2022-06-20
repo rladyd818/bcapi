@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -288,18 +289,17 @@ func FrndListInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		var frndListReq bmlmafiamem.FrndListReq
-		ReqFrndList := map[string]bmlmafiamem.FrndListReq{"d": frndListReq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.FrndListReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&ReqFrndList); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, frndList := bizmafiaservice.FrndListInq(db, tokenInfo, ReqFrndList["d"])
+		resultFlag, errCd, errMsg, frndList := bizmafiaservice.FrndListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.FrndListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -345,18 +345,17 @@ func NotiMttrNotcSettpReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		var notiMttrNotcReq bmlmafiamem.NotiMttrNotcReq
-		ReqNotiMttrNotc := map[string]bmlmafiamem.NotiMttrNotcReq{"d": notiMttrNotcReq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NotiMttrNotcReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&ReqNotiMttrNotc); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.NotiMttrNotcSettp(db, ReqNotiMttrNotc["d"])
+		resultFlag, errCd, errMsg := bizmafiaservice.NotiMttrNotcSettp(db, reqInfo.D.(*bmlmafiamem.NotiMttrNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -402,17 +401,16 @@ func StkPtclNotcSettpReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		var stkPtclNotcReq bmlmafiamem.StkPtclNotcReq
-		ReqstkPtclNotc := map[string]bmlmafiamem.StkPtclNotcReq{"d": stkPtclNotcReq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.StkPtclNotcReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&ReqstkPtclNotc); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.StkPtclNotcSettp(db, ReqstkPtclNotc["d"])
+		resultFlag, errCd, errMsg := bizmafiaservice.StkPtclNotcSettp(db, reqInfo.D.(*bmlmafiamem.StkPtclNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -458,18 +456,17 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		var notiNotcCartListReq bmlmafiamem.NotiNotcCartListReq
-		ReqNotiNotcCartList := map[string]bmlmafiamem.NotiNotcCartListReq{"d": notiNotcCartListReq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NotiNotcCartListReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&ReqNotiNotcCartList); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, notiNotcCartList := bizmafiaservice.NotiNotcCartListInq(db, ReqNotiNotcCartList["d"])
+		resultFlag, errCd, errMsg, notiNotcCartList := bizmafiaservice.NotiNotcCartListInq(db, reqInfo.D.(*bmlmafiamem.NotiNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -515,18 +512,17 @@ func NotiAtclNotcSettpReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		var notiAtclNotcReq bmlmafiamem.NotiAtclNotcReq
-		ReqNotiAtclNotc := map[string]bmlmafiamem.NotiAtclNotcReq{"d": notiAtclNotcReq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NotiAtclNotcReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&ReqNotiAtclNotc); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.NotiAtclNotcSettp(db, ReqNotiAtclNotc["d"])
+		resultFlag, errCd, errMsg := bizmafiaservice.NotiAtclNotcSettp(db, reqInfo.D.(*bmlmafiamem.NotiAtclNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -572,18 +568,17 @@ func ComentNotcSettpReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		var comentNotcReq bmlmafiamem.ComentNotcReq
-		ReqComentNotc := map[string]bmlmafiamem.ComentNotcReq{"d": comentNotcReq}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ComentNotcReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&ReqComentNotc); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.ComentNotcSettp(db, ReqComentNotc["d"])
+		resultFlag, errCd, errMsg := bizmafiaservice.ComentNotcSettp(db, reqInfo.D.(*bmlmafiamem.ComentNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -628,8 +623,131 @@ func ActInfoRlseSettpReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ActInfoRlseReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.ActInfoRlseSettp(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.ActInfoRlseSettp(db, reqInfo.D.(*bmlmafiamem.ActInfoRlseReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+//BlkMmbListInqReq : 차단회원목록조회요청
+//@Summary :
+//@Description
+//@Accept  json
+//@Produce  json
+//@Param db *gorm.DB,
+//@Success 200 {object}
+//@Failure 400 {string}
+func BlkMmbListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.BlkMmbListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 앱세션토큰 생성
+		tokenInfo.TokenMmbRegID = "001"
+		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   blkMmbList,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+//BlkMmbSettpReq : 차단회원설정/해제 요청
+//@Summary :
+//@Description
+//@Accept  json
+//@Produce  json
+//@Param db *gorm.DB,
+//@Success 200 {object}
+//@Failure 400 {string}
+func BlkMmbSettpReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.BlkMmbSettpReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 앱세션토큰 생성
+		resultFlag, errCd, errMsg := bizmafiaservice.BlkMmbSettp(db, reqInfo.D.(*bmlmafiamem.BlkMmbSettpReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

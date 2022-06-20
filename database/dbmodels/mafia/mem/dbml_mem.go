@@ -1,19 +1,20 @@
 package mem
 
 import (
+	"database/sql"
 	"time"
 )
 
 // MmbDvic : 회원디바이스
 type MmbDvic struct {
-	MmbRegId string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	Udid     string    `json:"uniq_device_id" gorm:"primary_key; column:udid"`      //UDID
-	MbleOsCd string    `json:"mobile_opsys_code" gorm:"column:mble_os_cd"`          //모바일OS코드
-	OsVer    string    `json:"opsys_version" gorm:"column:os_ver"`                  //OS버전
-	DvicStCd string    `json:"device_state_code" gorm:"column:dvic_st_cd"`          //디바이스상태코드
-	PushId   string    `json:"push_id" gorm:"column:push_id"`                       //PUSHID
-	Regdt    time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
-	Moddt    time.Time `json:"moddate" gorm:"column:moddt"`                         //수정일
+	MmbRegId string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	Udid     string       `json:"uniq_device_id" gorm:"primary_key; column:udid"`      //UDID
+	MbleOsCd string       `json:"mobile_opsys_code" gorm:"column:mble_os_cd"`          //모바일OS코드
+	OsVer    string       `json:"opsys_version" gorm:"column:os_ver"`                  //OS버전
+	DvicStCd string       `json:"device_state_code" gorm:"column:dvic_st_cd"`          //디바이스상태코드
+	PushId   string       `json:"push_id" gorm:"column:push_id"`                       //PUSHID
+	Regdt    time.Time    `json:"registdate" gorm:"autoCreateTime:nano; column:regdt"` //등록일
+	Moddt    sql.NullTime `json:"moddate" gorm:"column:moddt"`                         //수정일
 }
 
 // TableName : mmb_dvic
@@ -98,11 +99,11 @@ func (MmbSmsSefCertReqInfo) TableName() string {
 
 // MmbLgnHist : 회원 로그인 이력
 type MmbLgnHist struct {
-	MmbRegId string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	LgnDtm   time.Time `json:"login_daytime" gorm:"column:lgn_dtm"`                 //로그인일시
-	LgnDvCd  string    `json:"login_div_code" gorm:"column:lgn_dv_cd"`              //로그인구분코드
-	LgnIp    string    `json:"login_ip" gorm:"column:lgn_ip"`                       //로그인IP
-	LgnStCd  string    `json:"login_state_code" gorm:"column:lgn_st_cd"`            //로그인상태코드
+	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	LgnDtm       time.Time `json:"login_daytime" gorm:"primary_key; column:lgn_dtm"`        //로그인일시
+	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	LgnIp        string    `json:"login_ip" gorm:"column:lgn_ip"`                           //로그인IP
+	LgnStCd      string    `json:"login_state_code" gorm:"column:lgn_st_cd"`                //로그인상태코드
 }
 
 // TableName : mmb_lgn_hist
