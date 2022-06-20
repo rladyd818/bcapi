@@ -428,21 +428,66 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacomm.WebAppToke
 }
 
 // SmsSelfCertfcInfo SMS 본인인증 정보 요청
-func SmsSelfCertfcInfo(db *gorm.DB, reqNicknameSave *bmlmafiamem.ReqSmsSelfCertfcInfo) gin.H {
+func SmsSelfCertfcInfo(db *gorm.DB, tokenInfo bmlmafiacomm.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqSmsSelfCertfcInfo) gin.H {
+
+	// 1. 인증요청키 생성 : SHA512 HASH(소셜인증세션토큰->회원등록ID + 소셜인증세션토큰->소셜연동키)
+	// 2. 인증요청키  저장
 
 	var rslt gin.H = nil
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
 // SmsSelfCertfcResultConfirmation MEM-03-003 SMS 본인인증 결과 확인 요청
-func SmsSelfCertfcResultConfirmation(db *gorm.DB, reqNicknameSave *bmlmafiamem.ReqSmsSelfCertfcResultConfirmation) gin.H {
+func SmsSelfCertfcResultConfirmation(db *gorm.DB, tokenInfo bmlmafiacomm.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqSmsSelfCertfcResultConfirmation) gin.H {
+
+	// 1. 회원상태 변경
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
+	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", tokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	if mmbInfo.MmbStCd != string(socialcertfccompl) {
+		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
+		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
+	}
+
+	tx := db.Begin()
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", smscertfccompl).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
+	}
 
 	var rslt gin.H = nil
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
 // SaveConcernSphere MEM-04-001 관심분야 저장 요청
-func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave *bmlmafiamem.ReqCncrnSphrSave) gin.H {
+func SaveConcernSphere(db *gorm.DB, tokenInfo bmlmafiacomm.WebAppTokenInfo, reqCncrnSphrSave *bmlmafiamem.ReqCncrnSphrSave) gin.H {
+
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
+	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", tokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	if mmbInfo.MmbStCd != string(smscertfccompl) {
+		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
+		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
+	}
+
 	tx := db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
@@ -459,7 +504,7 @@ func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave *bmlmafiamem.ReqCncrnSphrSa
 	tx.Model(dbmlmafiamem.MmbCncrnSphr{})
 
 	// 대상회원의 관심분야공통코드를 모두 삭제
-	err := tx.Where("mmb_reg_id", reqCncrnSphrSave.MmbNo).Delete(&dbmlmafiamem.MmbCncrnSphr{}).Error
+	err = tx.Where("mmb_reg_id", reqCncrnSphrSave.MmbNo).Delete(&dbmlmafiamem.MmbCncrnSphr{}).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : Delete MmbCncrnSphr", err.Error())
@@ -478,6 +523,15 @@ func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave *bmlmafiamem.ReqCncrnSphrSa
 		}
 	}
 
+	// 회원상태 변경
+	mmbInfo = dbmlmafiamem.MmbInfo{}
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", concernsphereregcompl).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
@@ -491,11 +545,42 @@ func SaveConcernSphere(db *gorm.DB, reqCncrnSphrSave *bmlmafiamem.ReqCncrnSphrSa
 }
 
 // NicknameSave MEM-04-002 닉네임 저장 요청
-func NicknameSave(db *gorm.DB, reqNicknameSave *bmlmafiamem.ReqNicknameSave) gin.H {
-	err := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqNicknameSave.MmbNo).Update("nick", reqNicknameSave.Nick).Error
+func NicknameSave(db *gorm.DB, tokenInfo bmlmafiacomm.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqNicknameSave) gin.H {
+
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
+	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", tokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	if mmbInfo.MmbStCd != string(concernsphereregcompl) {
+		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
+		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
+	}
+
+	tx := db.Begin()
+	err = tx.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqNicknameSave.MmbNo).Update("nick", reqNicknameSave.Nick).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
 		return utility.DfltRspns("", err.Error())
+	}
+
+	// 회원상태 변경
+	mmbInfo = dbmlmafiamem.MmbInfo{}
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", nicknameregcompl).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
 	}
 
 	var rslt gin.H = nil
@@ -503,11 +588,43 @@ func NicknameSave(db *gorm.DB, reqNicknameSave *bmlmafiamem.ReqNicknameSave) gin
 }
 
 // PinNumberSave MEM-04-003 핀번호 저장 요청
-func PinNumberSave(db *gorm.DB, reqPinNumberSave *bmlmafiamem.ReqPinNumberSave) gin.H {
-	err := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqPinNumberSave.MmbNo).Update("nick", reqPinNumberSave.Pin_No).Error
+func PinNumberSave(db *gorm.DB, tokenInfo bmlmafiacomm.WebAppTokenInfo, reqPinNumberSave *bmlmafiamem.ReqPinNumberSave) gin.H {
+
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
+	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", tokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	if mmbInfo.MmbStCd != string(nicknameregcompl) {
+		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
+		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
+	}
+
+	tx := db.Begin()
+	// TODO : 핀번호 hash 변환
+	err = tx.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", reqPinNumberSave.MmbNo).Update("nick", reqPinNumberSave.Pin_No).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
 		return utility.DfltRspns("", err.Error())
+	}
+
+	// 회원상태 변경
+	mmbInfo = dbmlmafiamem.MmbInfo{}
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", pinnumbersettupcompl).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
 	}
 
 	var rslt gin.H = nil
@@ -636,7 +753,19 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacomm.WebAp
 }
 
 // LoginPinNumberConfirmation MEM-05-002 로그인 핀번호 확인 요청
-func LoginPinNumberConfirmation(db *gorm.DB, reqNicknameSave *bmlmafiamem.ReqLoginPinNumberConfirmation) gin.H {
+func LoginPinNumberConfirmation(db *gorm.DB, tokenInfo bmlmafiacomm.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqLoginPinNumberConfirmation) gin.H {
+
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
+	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", tokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	if mmbInfo.MmbStCd != string(nicknameregcompl) {
+		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
+		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
+	}
 
 	var rslt gin.H = nil
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
