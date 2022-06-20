@@ -1,6 +1,9 @@
 package common
 
-import "time"
+import (
+	"github.com/gin-gonic/gin"
+	"time"
+)
 
 // TestAppSessTknReqInfo : 테스트용 앱세션토큰 요청 정보
 type TestAppSessTknReqInfo struct {
@@ -66,4 +69,10 @@ type WebAppTokenInfo struct {
 	TokenUDID         string        //앱UDID
 	TokenTimeStamp    string        //timestamp
 	TokenTimeGap      time.Duration //time gap
+}
+
+type GetAndCheckWebAppTokenInfo struct {
+	TokenInfo  WebAppTokenInfo
+	TokenCheck bool  // 토큰 체크 결과
+	ResultH    gin.H // 결과
 }

@@ -3,6 +3,7 @@ package utility
 import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bytes"
+	"github.com/gin-gonic/gin"
 	"strings"
 	"time"
 
@@ -66,6 +67,31 @@ func MakeToken(
 	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->encToken", encToken)
 
 	return tokenSource, encToken, true, "", ""
+}
+
+// GetAndCheckWebAppToken - WebAppTokenCheck wrapper
+func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppTokenInfo {
+	db := c.MustGet("db").(*gorm.DB)
+	var resultH gin.H
+
+	tokenInfo, tokenCheck, errCd, errMsg := WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// 세션토큰 체크
+	if !tokenCheck {
+		// 오류 회신
+		resultH = DfltRspns(errCd, errMsg)
+	}
+	resultH = DfltRspns("", "")
+
+	return bmlmafiacommon.GetAndCheckWebAppTokenInfo{
+		TokenCheck: tokenCheck,
+		ResultH:    resultH,
+		TokenInfo:  tokenInfo,
+	}
 }
 
 // WebAppTokenCheck :

@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -13,6 +14,26 @@ import (
 )
 
 func init() {
+}
+
+// BossListInquiry : 보스 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func BossListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlConcernListInquiry : 카르텔 관심사 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlConcernListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
 // CartReg : 카르텔 등록
@@ -167,4 +188,194 @@ func CartReg(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCart
 	}
 
 	return true, "", ""
+}
+
+// CartlOpenApprovalProcess : 카르텔 개설 승인 처리
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlOpenApprovalProcess(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlMainInfoInquiry : 카르텔 메인 정보 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlMainInfoInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// RecomCartlListInquiry : 추천 카르텔 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func RecomCartlListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlEntryRequest : 카르텔 가입 요청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlEntryRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlInfoInquiry : 카르텔 정보 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlInfoInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// PostListInquiry : 게시글 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func PostListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CommentListInquiry : 댓글 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CommentListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlMenuInquiry : 카르텔 메뉴 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlMenuInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlMenuBookmarkRegRequest : 카르텔 메뉴 즐겨찾기 등록 요청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlMenuBookmarkRegRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlMenuBookmarkReleaseRequest : 카르텔 메뉴 즐겨찾기 해제 요청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlMenuBookmarkReleaseRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlDetilMainSearchInfoInquiry : 카르텔 상세 메인 검색 정보 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlDetilMainSearchInfoInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// PostSearchListInquiry : 게시글 검색 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func PostSearchListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlInvitationMemberListInquiry : 카르텔 초대 맴버 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlInvitationMemberListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlInvitationRequest : 카르텔 초대 요청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlInvitationRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlBoardListInquiry : 게시판 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlBoardListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlBoardAuthorityListInquiry : 게시판 권한 목록 조회
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlBoardAuthorityListInquiry(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlBoardRegRequest : 게시판 등록 요청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlBoardRegRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlBoardChangeRequest : 게시판 수정 오청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlBoardChangeRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// CartlBoardDeleteRequest : 게시판 삭제 오청
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func CartlBoardDeleteRequest(db *gorm.DB) gin.H {
+	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
