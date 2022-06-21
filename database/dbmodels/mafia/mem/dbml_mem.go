@@ -25,8 +25,8 @@ func (MmbDvic) TableName() string {
 // MmbSocGearInfo : 회원 소셜 연동 정보
 type MmbSocGearInfo struct {
 	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
-	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드(엑세스토큰)
-	SocGearKy    string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키(소셜 회원번호)
+	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	SocGearKy    string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
 	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
 	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
 }
