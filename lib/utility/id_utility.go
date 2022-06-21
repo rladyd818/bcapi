@@ -21,7 +21,6 @@ func MakeBizNumber(pHeaderID string, pLastIDLength int) string {
 	var returnID string = ""
 	var byteBuff bytes.Buffer
 	byteBuff.WriteString(pHeaderID)
-	byteBuff.WriteString(GetCurTime("20060102150405"))
 	byteBuff.WriteString(MakeNumRandom(pLastIDLength))
 	returnID = byteBuff.String()
 	byteBuff.Reset()
