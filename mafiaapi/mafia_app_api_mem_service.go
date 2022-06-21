@@ -16,7 +16,7 @@ func init() {
 }
 
 // MEM-01-001 회원 약관 목록 조회
-// reqMembersTipList
+// membersTipListReq
 // @Summary :
 // @Description DB에 있는 회원 약관을 조회. 약관 텍스트는 파일로 저장되어 있음.
 // @Accept  json
@@ -24,7 +24,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqMembersTipList(c *gin.Context) {
+func membersTipListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -47,7 +47,7 @@ func reqMembersTipList(c *gin.Context) {
 }
 
 // MEM-02-001 소셜 인증 요청
-// reqSocialCertfc
+// socialCertfcReq
 // @Summary :
 // @Description 회원가입시 소셜 인증 요청. 소셜 인증 후 회원을 등록(DB insert)
 // @Accept  json
@@ -55,7 +55,7 @@ func reqMembersTipList(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqSocialCertfc(c *gin.Context) {
+func socialCertfcReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -86,7 +86,7 @@ func reqSocialCertfc(c *gin.Context) {
 }
 
 // MEM-03-001 SMS 본인인증 정보 요청
-// reqSmsSelfCertfcInfo
+// smsSelfCertfcInfoReq
 // @Summary :
 // @Description
 // @Accept  json
@@ -94,7 +94,7 @@ func reqSocialCertfc(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqSmsSelfCertfcInfo(c *gin.Context) {
+func smsSelfCertfcInfoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -125,7 +125,7 @@ func reqSmsSelfCertfcInfo(c *gin.Context) {
 }
 
 // MEM-03-003 SMS 본인인증 결과 확인 요청
-// reqSmsSelfCertfcResultConfirmation
+// smsSelfCertfcResultConfirmationReq
 // @Summary :
 // @Description
 // @Accept  json
@@ -133,7 +133,7 @@ func reqSmsSelfCertfcInfo(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
+func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -164,7 +164,7 @@ func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
 }
 
 // MEM-04-001 관심분야 저장 요청
-// reqConcernSphereSave
+// concernSphereSaveReq
 // @Summary :
 // @Description 회원 가입시 설정하는 관심분야를 저장하도록 요청
 // @Accept  json
@@ -172,7 +172,7 @@ func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqConcernSphereSave(c *gin.Context) {
+func concernSphereSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -205,7 +205,7 @@ func reqConcernSphereSave(c *gin.Context) {
 }
 
 // MEM-04-002 닉네임 저장 요청
-// reqNicknameSave
+// nicknameSaveReq
 // @Summary :
 // @Description 회원 가입시 닉네임을 저장
 // @Accept  json
@@ -213,7 +213,7 @@ func reqConcernSphereSave(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqNicknameSave(c *gin.Context) {
+func nicknameSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -246,7 +246,7 @@ func reqNicknameSave(c *gin.Context) {
 }
 
 // MEM-04-003 핀번호 저장 요청
-// reqPinNumberSave
+// pinNumberSaveReq
 // @Summary :
 // @Description 회원 가입시 핀번호를 저장
 // @Accept  json
@@ -254,7 +254,7 @@ func reqNicknameSave(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqPinNumberSave(c *gin.Context) {
+func pinNumberSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -287,7 +287,7 @@ func reqPinNumberSave(c *gin.Context) {
 }
 
 // MEM-05-001 로그인 소셜 인증 요청
-// reqLoginSocialCertfc
+// loginSocialCertfcReq
 // @Summary :
 // @Description 기가입회원의 로그인. 소셜 인증 요청.
 // @Accept  json
@@ -295,7 +295,7 @@ func reqPinNumberSave(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqLoginSocialCertfc(c *gin.Context) {
+func loginSocialCertfcReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -326,7 +326,7 @@ func reqLoginSocialCertfc(c *gin.Context) {
 }
 
 // MEM-05-002 로그인 핀번호 확인 요청
-// reqLoginPinNumberConfirmation
+// loginPinNumberConfirmationReq
 // @Summary :
 // @Description
 // @Accept  json
@@ -334,7 +334,7 @@ func reqLoginSocialCertfc(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqLoginPinNumberConfirmation(c *gin.Context) {
+func loginPinNumberConfirmationReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크

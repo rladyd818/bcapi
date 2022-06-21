@@ -16,7 +16,7 @@ import (
 func init() {
 }
 
-// reqBossListInquiry : 보스 목록 조회
+// bossListInquiryReq : 보스 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -24,7 +24,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBossListInquiry(c *gin.Context) {
+func bossListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -54,7 +54,7 @@ func reqBossListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlConcernListInquiry : 카르텔 관심사 목록 조회
+// cartlConcernListInquiryReq : 카르텔 관심사 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -62,7 +62,7 @@ func reqBossListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlConcernListInquiry(c *gin.Context) {
+func cartlConcernListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -153,7 +153,7 @@ func CartRegReq(c *gin.Context) {
 	}
 }
 
-// reqCartlOpenApprovalProcess : 카르텔 개설 승인 처리
+// cartlOpenApprovalProcessReq : 카르텔 개설 승인 처리
 // @Summary :
 // @Description
 // @Accept  json
@@ -161,7 +161,7 @@ func CartRegReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlOpenApprovalProcess(c *gin.Context) {
+func cartlOpenApprovalProcessReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -191,7 +191,7 @@ func reqCartlOpenApprovalProcess(c *gin.Context) {
 	}
 }
 
-// reqCartlMainInfoInquiry : 카르텔 메인 정보 조회
+// cartlMainInfoInquiryReq : 카르텔 메인 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -199,7 +199,7 @@ func reqCartlOpenApprovalProcess(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlMainInfoInquiry(c *gin.Context) {
+func cartlMainInfoInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -229,7 +229,7 @@ func reqCartlMainInfoInquiry(c *gin.Context) {
 	}
 }
 
-// reqRecomCartlListInquiry : 추천 카르텔 목록 조회
+// recomCartlListInquiryReq : 추천 카르텔 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -237,7 +237,7 @@ func reqCartlMainInfoInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqRecomCartlListInquiry(c *gin.Context) {
+func recomCartlListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -267,7 +267,7 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlMainEntryRequest : 카르텔 가입 요청
+// cartlMainEntryRequestReq : 카르텔 가입 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -275,7 +275,7 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlMainEntryRequest(c *gin.Context) {
+func cartlMainEntryRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -305,7 +305,7 @@ func reqCartlMainEntryRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlInfoInquiry : 카르텔 정보 조회
+// cartlInfoInquiryReq : 카르텔 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -313,7 +313,7 @@ func reqCartlMainEntryRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlInfoInquiry(c *gin.Context) {
+func cartlInfoInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -343,7 +343,7 @@ func reqCartlInfoInquiry(c *gin.Context) {
 	}
 }
 
-// reqPostListInquiry : 게시글 목록 조회
+// postListInquiryReq : 게시글 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -351,7 +351,7 @@ func reqCartlInfoInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqPostListInquiry(c *gin.Context) {
+func postListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -381,7 +381,7 @@ func reqPostListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCommentListInquiry : 댓글 목록 조회
+// commentListInquiryReq : 댓글 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -389,7 +389,7 @@ func reqPostListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCommentListInquiry(c *gin.Context) {
+func commentListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -419,7 +419,7 @@ func reqCommentListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlMenuInquiry : 카르텔 메뉴 조회
+// cartlMenuInquiryReq : 카르텔 메뉴 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -427,7 +427,7 @@ func reqCommentListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlMenuInquiry(c *gin.Context) {
+func cartlMenuInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -457,7 +457,7 @@ func reqCartlMenuInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlMenuBookmarkRegRequest : 카르텔 메뉴 즐겨찾기 등록 요청
+// cartlMenuBookmarkRegRequestReq : 카르텔 메뉴 즐겨찾기 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -465,7 +465,7 @@ func reqCartlMenuInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlMenuBookmarkRegRequest(c *gin.Context) {
+func cartlMenuBookmarkRegRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -495,7 +495,7 @@ func reqCartlMenuBookmarkRegRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlMenuBookmarkReleaseRequest : 카르텔 메뉴 즐겨찾기 해제 요청
+// cartlMenuBookmarkReleaseRequestReq : 카르텔 메뉴 즐겨찾기 해제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -503,7 +503,7 @@ func reqCartlMenuBookmarkRegRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlMenuBookmarkReleaseRequest(c *gin.Context) {
+func cartlMenuBookmarkReleaseRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -533,7 +533,7 @@ func reqCartlMenuBookmarkReleaseRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlDetilMainSearchInfoInquiry : 카르텔 상세 메인 검색 정보 조회
+// cartlDetilMainSearchInfoInquiryReq : 카르텔 상세 메인 검색 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -541,7 +541,7 @@ func reqCartlMenuBookmarkReleaseRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
+func cartlDetilMainSearchInfoInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -571,7 +571,7 @@ func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
 	}
 }
 
-// reqPostSearchListInquiry : 게시글 검색 목록 조회
+// postSearchListInquiryReq : 게시글 검색 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -579,7 +579,7 @@ func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqPostSearchListInquiry(c *gin.Context) {
+func postSearchListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -609,7 +609,7 @@ func reqPostSearchListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlEntryRequest : 카르텔 가입 요청
+// cartlEntryRequestReq : 카르텔 가입 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -617,7 +617,7 @@ func reqPostSearchListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlEntryRequest(c *gin.Context) {
+func cartlEntryRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -647,7 +647,7 @@ func reqCartlEntryRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlInvitationMemberListInquiry : 카르텔 초대 맴버 목록 조회
+// cartlInvitationMemberListInquiryReq : 카르텔 초대 맴버 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -655,7 +655,7 @@ func reqCartlEntryRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlInvitationMemberListInquiry(c *gin.Context) {
+func cartlInvitationMemberListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -685,7 +685,7 @@ func reqCartlInvitationMemberListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlInvitationRequest : 카르텔 초대 요청
+// cartlInvitationRequestReq : 카르텔 초대 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -693,7 +693,7 @@ func reqCartlInvitationMemberListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlInvitationRequest(c *gin.Context) {
+func cartlInvitationRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -723,7 +723,7 @@ func reqCartlInvitationRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlBoardListInquiry : 게시판 목록 조회
+// cartlBoardListInquiryReq : 게시판 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -731,7 +731,7 @@ func reqCartlInvitationRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlBoardListInquiry(c *gin.Context) {
+func cartlBoardListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -761,7 +761,7 @@ func reqCartlBoardListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlBoardAuthorityListInquiry : 게시판 권한 목록 조회
+// cartlBoardAuthorityListInquiryReq : 게시판 권한 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -769,7 +769,7 @@ func reqCartlBoardListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlBoardAuthorityListInquiry(c *gin.Context) {
+func cartlBoardAuthorityListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -799,7 +799,7 @@ func reqCartlBoardAuthorityListInquiry(c *gin.Context) {
 	}
 }
 
-// reqCartlBoardRegRequest : 게시판 등록 요청
+// cartlBoardRegRequestReq : 게시판 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -807,7 +807,7 @@ func reqCartlBoardAuthorityListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlBoardRegRequest(c *gin.Context) {
+func cartlBoardRegRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -837,7 +837,7 @@ func reqCartlBoardRegRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlBoardChangeRequest : 게시판 수정 오청
+// cartlBoardChangeRequestReq : 게시판 수정 오청
 // @Summary :
 // @Description
 // @Accept  json
@@ -845,7 +845,7 @@ func reqCartlBoardRegRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlBoardChangeRequest(c *gin.Context) {
+func cartlBoardChangeRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -875,7 +875,7 @@ func reqCartlBoardChangeRequest(c *gin.Context) {
 	}
 }
 
-// reqCartlBoardDeleteRequest : 게시판 삭제 오청
+// cartlBoardDeleteRequestReq : 게시판 삭제 오청
 // @Summary :
 // @Description
 // @Accept  json
@@ -883,7 +883,7 @@ func reqCartlBoardChangeRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqCartlBoardDeleteRequest(c *gin.Context) {
+func cartlBoardDeleteRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크

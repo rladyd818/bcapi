@@ -16,7 +16,7 @@ import (
 func init() {
 }
 
-// reqBoardInfoInquiry : 정보 조회
+// boardInfoInquiryReq : 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -24,7 +24,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardInfoInquiry(c *gin.Context) {
+func boardInfoInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -54,7 +54,7 @@ func reqBoardInfoInquiry(c *gin.Context) {
 	}
 }
 
-// reqBoardCommentListInquiry : 댓글 목록 조회
+// boardCommentListInquiryReq : 댓글 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -62,7 +62,7 @@ func reqBoardInfoInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardCommentListInquiry(c *gin.Context) {
+func boardCommentListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -92,7 +92,7 @@ func reqBoardCommentListInquiry(c *gin.Context) {
 	}
 }
 
-// reqBoardTypeInfoInquiry : 유형 정보 조회
+// boardTypeInfoInquiryReq : 유형 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -100,7 +100,7 @@ func reqBoardCommentListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardTypeInfoInquiry(c *gin.Context) {
+func boardTypeInfoInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -130,7 +130,7 @@ func reqBoardTypeInfoInquiry(c *gin.Context) {
 	}
 }
 
-// reqBoardRegRequest : 등록 요청
+// boardRegRequestReq : 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -138,7 +138,7 @@ func reqBoardTypeInfoInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardRegRequest(c *gin.Context) {
+func boardRegRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -168,7 +168,7 @@ func reqBoardRegRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardChangeRequest : 수정 요청
+// boardChangeRequestReq : 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -176,7 +176,7 @@ func reqBoardRegRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardChangeRequest(c *gin.Context) {
+func boardChangeRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -206,7 +206,7 @@ func reqBoardChangeRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardDeleteRequest : 삭제 요청
+// boardDeleteRequestReq : 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -214,7 +214,7 @@ func reqBoardChangeRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardDeleteRequest(c *gin.Context) {
+func boardDeleteRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -244,7 +244,7 @@ func reqBoardDeleteRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardCommentRegRequest : 댓글 등록 요청
+// boardCommentRegRequestReq : 댓글 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -252,7 +252,7 @@ func reqBoardDeleteRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardCommentRegRequest(c *gin.Context) {
+func boardCommentRegRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -282,7 +282,7 @@ func reqBoardCommentRegRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardCommentChangeRequest : 댓글 수정 요청
+// boardCommentChangeRequestReq : 댓글 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -290,7 +290,7 @@ func reqBoardCommentRegRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardCommentChangeRequest(c *gin.Context) {
+func boardCommentChangeRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -320,7 +320,7 @@ func reqBoardCommentChangeRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardCommentDeleteRequest : 댓글 삭제 요청
+// boardCommentDeleteRequestReq : 댓글 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -328,7 +328,7 @@ func reqBoardCommentChangeRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardCommentDeleteRequest(c *gin.Context) {
+func boardCommentDeleteRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -358,7 +358,7 @@ func reqBoardCommentDeleteRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardCommentDeclarationReasonListInquiry : 댓글 신고 사유 목록 조회
+// boardCommentDeclarationReasonListInquiryReq : 댓글 신고 사유 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -366,7 +366,7 @@ func reqBoardCommentDeleteRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardCommentDeclarationReasonListInquiry(c *gin.Context) {
+func boardCommentDeclarationReasonListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -396,7 +396,7 @@ func reqBoardCommentDeclarationReasonListInquiry(c *gin.Context) {
 	}
 }
 
-// reqBoardCommentDeclarationRequest : 댓글 신고 요청
+// boardCommentDeclarationRequestReq : 댓글 신고 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -404,7 +404,7 @@ func reqBoardCommentDeclarationReasonListInquiry(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardCommentDeclarationRequest(c *gin.Context) {
+func boardCommentDeclarationRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -434,7 +434,7 @@ func reqBoardCommentDeclarationRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardVoteInfoRegRequest : 투표 정보 등록 요청
+// boardVoteInfoRegRequestReq : 투표 정보 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -442,7 +442,7 @@ func reqBoardCommentDeclarationRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardVoteInfoRegRequest(c *gin.Context) {
+func boardVoteInfoRegRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -472,7 +472,7 @@ func reqBoardVoteInfoRegRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardVoteInfoChangeRequest : 투표 정보 수정 요청
+// boardVoteInfoChangeRequestReq : 투표 정보 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -480,7 +480,7 @@ func reqBoardVoteInfoRegRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardVoteInfoChangeRequest(c *gin.Context) {
+func boardVoteInfoChangeRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -510,7 +510,7 @@ func reqBoardVoteInfoChangeRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardVoteItemInfoChangeRequest : 투표 항목 정보 수정 요청
+// boardVoteItemInfoChangeRequestReq : 투표 항목 정보 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -518,7 +518,7 @@ func reqBoardVoteInfoChangeRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardVoteItemInfoChangeRequest(c *gin.Context) {
+func boardVoteItemInfoChangeRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -548,7 +548,7 @@ func reqBoardVoteItemInfoChangeRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardVoteInfoDeleteRequest : 투표 정보 삭제 요청
+// boardVoteInfoDeleteRequestReq : 투표 정보 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -556,7 +556,7 @@ func reqBoardVoteItemInfoChangeRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardVoteInfoDeleteRequest(c *gin.Context) {
+func boardVoteInfoDeleteRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -586,7 +586,7 @@ func reqBoardVoteInfoDeleteRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardVoteInfoInquiry : 투표 정보 조회
+// boardVoteInfoInquiryReq : 투표 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -594,7 +594,7 @@ func reqBoardVoteInfoDeleteRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardVoteInfoInquiry(c *gin.Context) {
+func boardVoteInfoInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -662,7 +662,7 @@ func reqBoardSympatyRegRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardSympatyDeleteRequest : 공감 삭제 요청
+// boardSympatyDeleteRequestReq : 공감 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -670,7 +670,7 @@ func reqBoardSympatyRegRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardSympatyDeleteRequest(c *gin.Context) {
+func boardSympatyDeleteRequestReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크
@@ -700,7 +700,7 @@ func reqBoardSympatyDeleteRequest(c *gin.Context) {
 	}
 }
 
-// reqBoardSympatyListInquiry : 공감 목록 조회
+// boardSympatyListInquiryReq : 공감 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -708,7 +708,7 @@ func reqBoardSympatyDeleteRequest(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func reqBoardSympatyListInquiry(c *gin.Context) {
+func boardSympatyListInquiryReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// 세션토큰 체크

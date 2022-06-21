@@ -28,15 +28,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiMem := r.Group("/mem")
 	{
 		// 회원가입
-		rgAppApiMem.POST("/memberstiplist", reqMembersTipList)                                   // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/socialcertfc", reqSocialCertfc)                                       // MEM-02-001 소셜 인증 요청
-		rgAppApiMem.POST("/smsselfcertfcinfo", reqSmsSelfCertfcInfo)                             // MEM-03-001 SMS 본인인증 정보 요청
-		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", reqSmsSelfCertfcResultConfirmation) // MEM-03-003 SMS 본인인증 결과 확인 요청
-		rgAppApiMem.POST("/concernspheresave", reqConcernSphereSave)                             // MEM-04-001 관심분야 저장 요청
-		rgAppApiMem.POST("/nicknamesave", reqNicknameSave)                                       // MEM-04-002 닉네임 저장 요청
-		rgAppApiMem.POST("/pinnumbersave", reqPinNumberSave)                                     // MEM-04-003 핀번호 저장 요청
-		rgAppApiMem.POST("/loginsocialcertfc", reqLoginSocialCertfc)                             // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/loginpinnumberconfirmation", reqLoginPinNumberConfirmation)           // MEM-05-002 로그인 핀번호 확인 요청
+		rgAppApiMem.POST("/memberstiplist", membersTipListReq)                                   // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/socialcertfc", socialCertfcReq)                                       // MEM-02-001 소셜 인증 요청
+		rgAppApiMem.POST("/smsselfcertfcinfo", smsSelfCertfcInfoReq)                             // MEM-03-001 SMS 본인인증 정보 요청
+		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", smsSelfCertfcResultConfirmationReq) // MEM-03-003 SMS 본인인증 결과 확인 요청
+		rgAppApiMem.POST("/concernspheresave", concernSphereSaveReq)                             // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/nicknamesave", nicknameSaveReq)                                       // MEM-04-002 닉네임 저장 요청
+		rgAppApiMem.POST("/pinnumbersave", pinNumberSaveReq)                                     // MEM-04-003 핀번호 저장 요청
+		rgAppApiMem.POST("/loginsocialcertfc", loginSocialCertfcReq)                             // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq)           // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
@@ -86,33 +86,33 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCart := r.Group("/cart")
 	{
 		// 카르텔 개설
-		rgAppApiCart.POST("/bosslistinquiry", reqBossListInquiry)                   // 보스 목록 조회
-		rgAppApiCart.POST("/cartlconcernlistinquiry", reqCartlConcernListInquiry)   // 카르텔 관심사 목록 조회
+		rgAppApiCart.POST("/bosslistinquiry", bossListInquiryReq)                   // 보스 목록 조회
+		rgAppApiCart.POST("/cartlconcernlistinquiry", cartlConcernListInquiryReq)   // 카르텔 관심사 목록 조회
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq)                           // 카르텔 등록 요청
-		rgAppApiCart.POST("/cartlopenapprovalprocess", reqCartlOpenApprovalProcess) // 카르텔 개설 승인 처리
+		rgAppApiCart.POST("/cartlopenapprovalprocess", cartlOpenApprovalProcessReq) // 카르텔 개설 승인 처리
 
 		// 카르텔 메인
-		rgAppApiCart.POST("/cartlmaininfoinquiry", reqCartlMainInfoInquiry)   // 카르텔 메인 정보 조회
-		rgAppApiCart.POST("/recomcartllistinquiry", reqRecomCartlListInquiry) // 추천 카르텔 목록 조회
-		rgAppApiCart.POST("/cartlmainentryrequest", reqCartlMainEntryRequest) // 카르텔 가입 요청
+		rgAppApiCart.POST("/cartlmaininfoinquiry", cartlMainInfoInquiryReq)   // 카르텔 메인 정보 조회
+		rgAppApiCart.POST("/recomcartllistinquiry", recomCartlListInquiryReq) // 추천 카르텔 목록 조회
+		rgAppApiCart.POST("/cartlmainentryrequest", cartlMainEntryRequestReq) // 카르텔 가입 요청
 
 		// 카르텔 정보
-		rgAppApiCart.POST("/cartlinfoinquiry", reqCartlInfoInquiry)                               // 카르텔 정보 조회
-		rgAppApiCart.POST("/postlistinquiry", reqPostListInquiry)                                 // 게시글 목록 조회
-		rgAppApiCart.POST("/commentlistinquiry", reqCommentListInquiry)                           // 댓글 목록 조회
-		rgAppApiCart.POST("/cartlmenuinquiry", reqCartlMenuInquiry)                               // 카르텔 메뉴 조회
-		rgAppApiCart.POST("/cartlmenubookmarkregrequest", reqCartlMenuBookmarkRegRequest)         // 카르텔 메뉴 즐겨찾기 등록 요청
-		rgAppApiCart.POST("/cartlmenubookmarkreleaserequest", reqCartlMenuBookmarkReleaseRequest) // 카르텔 메뉴 즐겨찾기 해제 요청
+		rgAppApiCart.POST("/cartlinfoinquiry", cartlInfoInquiryReq)                               // 카르텔 정보 조회
+		rgAppApiCart.POST("/postlistinquiry", postListInquiryReq)                                 // 게시글 목록 조회
+		rgAppApiCart.POST("/commentlistinquiry", commentListInquiryReq)                           // 댓글 목록 조회
+		rgAppApiCart.POST("/cartlmenuinquiry", cartlMenuInquiryReq)                               // 카르텔 메뉴 조회
+		rgAppApiCart.POST("/cartlmenubookmarkregrequest", cartlMenuBookmarkRegRequestReq)         // 카르텔 메뉴 즐겨찾기 등록 요청
+		rgAppApiCart.POST("/cartlmenubookmarkreleaserequest", cartlMenuBookmarkReleaseRequestReq) // 카르텔 메뉴 즐겨찾기 해제 요청
 
 		// 카르텔 상세 메인 검색
-		rgAppApiCart.POST("/cartldetilmainsearchinfoinquiry", reqCartlDetilMainSearchInfoInquiry) // 카르텔 상세 메인 검색 정보 조회
-		rgAppApiCart.POST("/postsearchlistinquiry", reqPostSearchListInquiry)                     // 게시글 검색 목록 조회
+		rgAppApiCart.POST("/cartldetilmainsearchinfoinquiry", cartlDetilMainSearchInfoInquiryReq) // 카르텔 상세 메인 검색 정보 조회
+		rgAppApiCart.POST("/postsearchlistinquiry", postSearchListInquiryReq)                     // 게시글 검색 목록 조회
 
-		rgAppApiCart.POST("/cartlentryrequest", reqCartlEntryRequest) // 카르텔 가입 요청
+		rgAppApiCart.POST("/cartlentryrequest", cartlEntryRequestReq) // 카르텔 가입 요청
 
 		// 카르텔 맴버 초대
-		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", reqCartlInvitationMemberListInquiry) // 카르텔 초대 맴버 목록 조회
-		rgAppApiCart.POST("/cartlinvitationrequest", reqCartlInvitationRequest)                     // 카르텔 초대 요청
+		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartlInvitationMemberListInquiryReq) // 카르텔 초대 맴버 목록 조회
+		rgAppApiCart.POST("/cartlinvitationrequest", cartlInvitationRequestReq)                     // 카르텔 초대 요청
 
 		/*
 			// 카르텔 설정
@@ -140,57 +140,57 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		*/
 
 		// 카르텔 게시판 관리
-		rgAppApiCart.POST("/boardlistinquiry", reqCartlBoardListInquiry) // 카르텔 게시판 목록 조회
+		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq) // 카르텔 게시판 목록 조회
 		// 카르텔 게시판 등록
-		rgAppApiCart.POST("/boardauthoritylistinquiry", reqCartlBoardAuthorityListInquiry) // 카르텔 게시판 권한 목록 조회
-		rgAppApiCart.POST("/boardregrequest", reqCartlBoardRegRequest)                     // 카르텔 게시판 등록 요청
-		rgAppApiCart.POST("/boardchangerequest", reqCartlBoardChangeRequest)               // 카르텔 게시판 수정 오청
-		rgAppApiCart.POST("/boarddeleterequest", reqCartlBoardDeleteRequest)               // 카르텔 게시판 삭제 요청
+		rgAppApiCart.POST("/boardauthoritylistinquiry", cartlBoardAuthorityListInquiryReq) // 카르텔 게시판 권한 목록 조회
+		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                     // 카르텔 게시판 등록 요청
+		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)               // 카르텔 게시판 수정 오청
+		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)               // 카르텔 게시판 삭제 요청
 	}
 
 	// 공지사항
 	rgAppApiNotice := r.Group("/notice")
 	{
-		rgAppApiNotice.POST("/noticemttrsinfoinquiry", reqNoticemttrsInfoInquiry)                             // 정보 조회
-		rgAppApiNotice.POST("/noticemttrscommentlistinquiry", reqNoticemttrsCommentListInquiry)               // 댓글 목록 조회
-		rgAppApiNotice.POST("/noticemttrsregrequest", reqNoticemttrsRegRequest)                               // 등록 요청
-		rgAppApiNotice.POST("/noticemttrschangerequest", reqNoticemttrsChangeRequest)                         // 수정 요청
+		rgAppApiNotice.POST("/noticemttrsinfoinquiry", noticemttrsInfoInquiryReq)                             // 정보 조회
+		rgAppApiNotice.POST("/noticemttrscommentlistinquiry", noticemttrsCommentListInquiryReq)               // 댓글 목록 조회
+		rgAppApiNotice.POST("/noticemttrsregrequest", noticemttrsRegRequestReq)                               // 등록 요청
+		rgAppApiNotice.POST("/noticemttrschangerequest", noticemttrsChangeRequestReq)                         // 수정 요청
 		rgAppApiNotice.POST("/noticemttrsdeleterequest", reqNoticemttrsDeleteRequest)                         // 삭제 요청
-		rgAppApiNotice.POST("/noticemttrscommentregrequest", reqNoticemttrsCommentRegRequest)                 // 댓글 등록 요청
-		rgAppApiNotice.POST("/noticemttrscommentchangerequest", reqNoticemttrsCommentChangeRequest)           // 댓글 수정 요청
-		rgAppApiNotice.POST("/noticemttrscommentdeleterequest", reqNoticemttrsCommentDeleteRequest)           // 댓글 삭제 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinforegrequest", reqNoticemttrsVoteInfoRegRequest)               // 투표 정보 등록 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinfochangerequest", reqNoticemttrsVoteInfoChangeRequest)         // 투표 정보 수정 요청
-		rgAppApiNotice.POST("/noticemttrsvoteiteminfochangerequest", reqNoticemttrsVoteItemInfoChangeRequest) // 투표 항목 정보 수정 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinfodeleterequest", reqNoticemttrsVoteInfoDeleteRequest)         // 투표 정보 삭제 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinfoinquiry", reqNoticemttrsVoteInfoInquiry)                     // 투표 정보 조회
-		rgAppApiNotice.POST("/noticemttrssympatyregrequest", reqNoticemttrsSympatyRegRequest)                 // 공감 등록 요청
-		rgAppApiNotice.POST("/noticemttrssympatydeleterequest", reqNoticemttrsSympatyDeleteRequest)           // 공감 삭제 요청
-		rgAppApiNotice.POST("/noticemttrssympatylistinquiry", reqNoticemttrsSympatyListInquiry)               // 공감 목록 조회
+		rgAppApiNotice.POST("/noticemttrscommentregrequest", noticemttrsCommentRegRequestReq)                 // 댓글 등록 요청
+		rgAppApiNotice.POST("/noticemttrscommentchangerequest", noticemttrsCommentChangeRequestReq)           // 댓글 수정 요청
+		rgAppApiNotice.POST("/noticemttrscommentdeleterequest", noticemttrsCommentDeleteRequestReq)           // 댓글 삭제 요청
+		rgAppApiNotice.POST("/noticemttrsvoteinforegrequest", noticemttrsVoteInfoRegRequestReq)               // 투표 정보 등록 요청
+		rgAppApiNotice.POST("/noticemttrsvoteinfochangerequest", noticemttrsVoteInfoChangeRequestReq)         // 투표 정보 수정 요청
+		rgAppApiNotice.POST("/noticemttrsvoteiteminfochangerequest", noticemttrsVoteItemInfoChangeRequestReq) // 투표 항목 정보 수정 요청
+		rgAppApiNotice.POST("/noticemttrsvoteinfodeleterequest", noticemttrsVoteInfoDeleteRequestReq)         // 투표 정보 삭제 요청
+		rgAppApiNotice.POST("/noticemttrsvoteinfoinquiry", noticemttrsVoteInfoInquiryReq)                     // 투표 정보 조회
+		rgAppApiNotice.POST("/noticemttrssympatyregrequest", noticemttrsSympatyRegRequestReq)                 // 공감 등록 요청
+		rgAppApiNotice.POST("/noticemttrssympatydeleterequest", noticemttrsSympatyDeleteRequestReq)           // 공감 삭제 요청
+		rgAppApiNotice.POST("/noticemttrssympatylistinquiry", noticemttrsSympatyListInquiryReq)               // 공감 목록 조회
 	}
 
 	// 게시판
 	rgAppApiBoard := r.Group("/board")
 	{
-		rgAppApiBoard.POST("/boardinfoinquiry", reqBoardInfoInquiry)                                                 // 정보 조회
-		rgAppApiBoard.POST("/boardcommentlistinquiry", reqBoardCommentListInquiry)                                   // 댓글 목록 조회
-		rgAppApiBoard.POST("/boardtypeinfoinquiry", reqBoardTypeInfoInquiry)                                         // 유형 정보 조회
-		rgAppApiBoard.POST("/boardregrequest", reqBoardRegRequest)                                                   // 등록 요청
-		rgAppApiBoard.POST("/boardchangerequest", reqBoardChangeRequest)                                             // 수정 요청
-		rgAppApiBoard.POST("/boarddeleterequest", reqBoardDeleteRequest)                                             // 삭제 요청
-		rgAppApiBoard.POST("/boardcommentregrequest", reqBoardCommentRegRequest)                                     // 댓글 등록 요청
-		rgAppApiBoard.POST("/boardcommentchangerequest", reqBoardCommentChangeRequest)                               // 댓글 수정 요청
-		rgAppApiBoard.POST("/boardcommentdeleterequest", reqBoardCommentDeleteRequest)                               // 댓글 삭제 요청
-		rgAppApiBoard.POST("/boardcommentdeclarationreasonlistinquiry", reqBoardCommentDeclarationReasonListInquiry) // 댓글 신고 사유 목록 조회
-		rgAppApiBoard.POST("/boardcommentdeclarationrequest", reqBoardCommentDeclarationRequest)                     // 댓글 신고 요청
-		rgAppApiBoard.POST("/boardvoteinforegrequest", reqBoardVoteInfoRegRequest)                                   // 투표 정보 등록 요청
-		rgAppApiBoard.POST("/boardvoteinfochangerequest", reqBoardVoteInfoChangeRequest)                             // 투표 정보 수정 요청
-		rgAppApiBoard.POST("/boardvoteiteminfochangerequest", reqBoardVoteItemInfoChangeRequest)                     // 투표 항목 정보 수정 요청
-		rgAppApiBoard.POST("/boardvoteinfodeleterequest", reqBoardVoteInfoDeleteRequest)                             // 투표 정보 삭제 요청
-		rgAppApiBoard.POST("/boardvoteinfoinquiry", reqBoardVoteInfoInquiry)                                         // 투표 정보 조회
+		rgAppApiBoard.POST("/boardinfoinquiry", boardInfoInquiryReq)                                                 // 정보 조회
+		rgAppApiBoard.POST("/boardcommentlistinquiry", boardCommentListInquiryReq)                                   // 댓글 목록 조회
+		rgAppApiBoard.POST("/boardtypeinfoinquiry", boardTypeInfoInquiryReq)                                         // 유형 정보 조회
+		rgAppApiBoard.POST("/boardregrequest", boardRegRequestReq)                                                   // 등록 요청
+		rgAppApiBoard.POST("/boardchangerequest", boardChangeRequestReq)                                             // 수정 요청
+		rgAppApiBoard.POST("/boarddeleterequest", boardDeleteRequestReq)                                             // 삭제 요청
+		rgAppApiBoard.POST("/boardcommentregrequest", boardCommentRegRequestReq)                                     // 댓글 등록 요청
+		rgAppApiBoard.POST("/boardcommentchangerequest", boardCommentChangeRequestReq)                               // 댓글 수정 요청
+		rgAppApiBoard.POST("/boardcommentdeleterequest", boardCommentDeleteRequestReq)                               // 댓글 삭제 요청
+		rgAppApiBoard.POST("/boardcommentdeclarationreasonlistinquiry", boardCommentDeclarationReasonListInquiryReq) // 댓글 신고 사유 목록 조회
+		rgAppApiBoard.POST("/boardcommentdeclarationrequest", boardCommentDeclarationRequestReq)                     // 댓글 신고 요청
+		rgAppApiBoard.POST("/boardvoteinforegrequest", boardVoteInfoRegRequestReq)                                   // 투표 정보 등록 요청
+		rgAppApiBoard.POST("/boardvoteinfochangerequest", boardVoteInfoChangeRequestReq)                             // 투표 정보 수정 요청
+		rgAppApiBoard.POST("/boardvoteiteminfochangerequest", boardVoteItemInfoChangeRequestReq)                     // 투표 항목 정보 수정 요청
+		rgAppApiBoard.POST("/boardvoteinfodeleterequest", boardVoteInfoDeleteRequestReq)                             // 투표 정보 삭제 요청
+		rgAppApiBoard.POST("/boardvoteinfoinquiry", boardVoteInfoInquiryReq)                                         // 투표 정보 조회
 		rgAppApiBoard.POST("/boardsympatyregrequest", reqBoardSympatyRegRequest)                                     // 공감 등록 요청
-		rgAppApiBoard.POST("/boardsympatydeleterequest", reqBoardSympatyDeleteRequest)                               // 공감 삭제 요청
-		rgAppApiBoard.POST("/boardsympatylistinquiry", reqBoardSympatyListInquiry)                                   // 공감 목록 조회
+		rgAppApiBoard.POST("/boardsympatydeleterequest", boardSympatyDeleteRequestReq)                               // 공감 삭제 요청
+		rgAppApiBoard.POST("/boardsympatylistinquiry", boardSympatyListInquiryReq)                                   // 공감 목록 조회
 	}
 
 	// 앱 세션 토큰 발행
