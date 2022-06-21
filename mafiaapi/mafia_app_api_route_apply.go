@@ -18,6 +18,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
+	// 공통
+	rgAppApiCom := r.Group("/com")
+	{
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInq) // COM-05-001 공통코드조회
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem")
 	{

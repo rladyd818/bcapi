@@ -1,8 +1,9 @@
 package common
 
 import (
-	"github.com/gin-gonic/gin"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 // TestAppSessTknReqInfo : 테스트용 앱세션토큰 요청 정보
@@ -72,8 +73,25 @@ type WebAppTokenInfo struct {
 	TokenTimeGap      time.Duration //time gap
 }
 
+// 앱웹토큰 체크 정보
 type GetAndCheckWebAppTokenInfo struct {
 	TokenInfo  WebAppTokenInfo
 	TokenCheck bool  // 토큰 체크 결과
 	ResultH    gin.H // 결과
+}
+
+// ComCdInqReq : 공통코드 조회 요청
+type ComCdInqReq struct {
+	ComCdGrpId string `json:"common_code_group_id" binding:"required"` //공통코드그룹ID
+}
+
+// ComCdInqReply : 공통코드 조회 회신
+type ComCdInqReply struct {
+	ComCdList []ComCdInfo `json:"common_code_list"` //공통코드목록
+}
+
+// ComCdInfo : 공통코드 정보
+type ComCdInfo struct {
+	ComCd   string `json:"common_code"`      //공통코드
+	ComCdNm string `json:"common_code_name"` //공통코드명
 }
