@@ -30,7 +30,6 @@ func reqBossListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
