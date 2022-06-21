@@ -320,6 +320,21 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 	}
 }
 
+func SprintfLog(pLogMode string, format string, a ...any) {
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
+			switch useConfig.SystemLogPrintMode {
+			case "F":
+				logrus.Println("")
+				fmt.Println("")
+			case "P":
+				fmt.Sprintf(format, a)
+			default:
+			}
+		}
+	}
+}
+
 // ReSetConfigInfo :
 func ReSetConfigInfo(pConfig *bmlcommon.APIConfig) *bmlcommon.APIConfig {
 	if len(GetOSArgInfo(1)) > 0 {
