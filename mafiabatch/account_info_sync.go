@@ -8,170 +8,401 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"reflect"
+	"gorm.io/gorm"
 	"strings"
 	"sync"
 	"time"
-	"unsafe"
 )
 
-type blkchnAddr [20]byte
+const accountSyncPeriod = 10 * time.Second
+const (
+	blkchn_Klaytn = "BC00100001"
+	blkchn_Eth    = "BC00100002"
+
+	coinTkn_Eth    = "BC00200001"
+	coinTkn_Klaytn = "BC00200002"
+	coinTkn_Mafi   = "BC00200003"
+	//coinTkn_NFT    = "BC00200004"
+
+	smctrt_ERC20   = "BC00300001"
+	smctrt_ERC721  = "BC00300002"
+	smctrt_ERC1155 = "BC00300003"
+
+	trmsDv_Coin  = "WL00200001"
+	trmsDv_ERC20 = "WL00200002"
+
+	//trmsSt_Pen  = "WL00300001"
+	trmsSt_Done = "WL00300002"
+	trmsSt_Fail = "WL00300003"
+)
 
 const blkchnAddrLen = 20
 
-const accountSyncPeriod = 10 * time.Second
+type blkchnAddr [20]byte
 
-var ethAccountList map[blkchnAddr]byte
+var ethAccountList map[blkchnAddr]string
 var ethMutex sync.RWMutex
 
-var klaytnAccountList map[blkchnAddr]byte
+var klaytnAccountList map[blkchnAddr]string
 var klaytnMutex sync.RWMutex
+
+var klaytnSmctrtList map[blkchnAddr]string
+var klaytnSmctrtMutex sync.RWMutex
 
 type accountWorkCtx struct {
 	lastSyncTime time.Time
 }
 
-var mainCtx accountWorkCtx
+// temp
+var mainWltAddr blkchnAddr
 
-func setWork4AccountSync(b *batch.Batch, args ...string) error {
+func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
+	// temp
+	if stringToAddress(&mainWltAddr, "6982337985DA55034636e240B1baf42a4954CbFd") != nil {
+		return nil, errors.New("failed set main wallet address")
+	}
+
+	db := b.MustGet("db").(*gorm.DB)
+
+	arg := accountWorkCtx{}
+
+	ethAccountList = make(map[blkchnAddr]string)
+
+	klaytnAccountList = make(map[blkchnAddr]string)
+	klaytnSmctrtList = make(map[blkchnAddr]string)
+
+	// get current time
+	var curdt time.Time
+	tx := db.Raw("select now(3)").Scan(&curdt)
+	if tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Raw", tx.Error)
+		return nil, tx.Error
+	}
+
+	// get member account list
+	d := db.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd")
+	d = d.Table("mmb_wlt")
+	d = d.Where("wlt_st_cd = \"WL00100001\" AND ((blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?))", blkchn_Eth, coinTkn_Eth, blkchn_Klaytn, coinTkn_Klaytn)
+	//d = d.Where("wlt_st_cd = \"WL00100001\" AND (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchn_Klaytn, coinTkn_Klaytn)
+	d = d.Where("regdt < ? OR moddt < ?", curdt, curdt)
+	rows, err := d.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
+		return nil, err
+	}
+
+	var wltAddr, blkchnDvCd, mmbRegId string
+	for rows.Next() {
+		err = rows.Scan(&mmbRegId, &wltAddr, &blkchnDvCd)
+		insertAccount(wltAddr, blkchnDvCd, mmbRegId)
+	}
+
+	// get smart contract list
+	d = db.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd")
+	d = d.Table("smctrt_info")
+	d = d.Where("smctrt_st_cd = \"BC00400001\"")
+	d = d.Where("regdt < ? OR moddt < ?", curdt, curdt)
+	rows, err = d.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
+		return nil, err
+	}
+
+	var smctrtRegId, smctrtAddr, smctrtCd string
+	for rows.Next() {
+		err = rows.Scan(&smctrtRegId, &smctrtAddr, &blkchnDvCd, &smctrtCd)
+		insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd)
+	}
+
 	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, "AccountSync")
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
-		return err
+		return nil, err
 	}
 
-	ethAccountList = make(map[blkchnAddr]byte)
-	klaytnAccountList = make(map[blkchnAddr]byte)
+	arg.lastSyncTime = curdt
+	w.SetArg(&arg)
 
-	mainCtx.lastSyncTime = time.Now()
-
-	/*
-		// must do the first sync here using mainCtx.lastSyncTime
-	/*/
-	list := make([]string, 2)
-	list[0] = "0x061644dc67374bbf8f1cb0ffe5cfdf1c1c452ee3"
-	list[1] = "0x4113ccd05d440f9580d55b2b34c92d6cc82eab3c"
-
-	addNewKlaytnAccounts(list)
-	//*/
-
-	w.SetArg(&mainCtx)
-
-	return nil
+	return w, nil
 }
 
 func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error {
-	if arg != nil {
+	if arg != nil || ctx == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "Something went WRONG! arg parameter should be nil since this batch.work doesn't have listFunc.")
 	}
 
 	workCtx := w.GetArg().(*accountWorkCtx)
-	if workCtx != &mainCtx {
-		return errors.New("[FATAL] Wrong context. (probably old work")
+	db := w.MustGet("db").(*gorm.DB)
+
+	// query current time
+	var curdt time.Time
+	tx := db.Raw("select now(3)").Scan(&curdt)
+	if tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "db.Raw", tx.Error)
+		return tx.Error
 	}
 
-	mainCtx.lastSyncTime = time.Now()
+	// get member account list
+	d := db.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
+	d = d.Table("mmb_wlt")
+	d = d.Where("(blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchn_Eth, coinTkn_Eth, blkchn_Klaytn, coinTkn_Klaytn)
+	//d = d.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ?", blkchn_Klaytn, coinTkn_Klaytn)
+	d = d.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSyncTime, curdt, workCtx.lastSyncTime, curdt)
+	rows, err := d.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "db.Rows", err)
+		return err
+	}
 
-	// get DB: w.MustGet("DB").()
-	// query with mainCtx.lastSyncTime
-	// put addr list to mainCtx list with mutex.Lock()
+	var wltAddr, blkchnDvCd, mmbRegId, wltStCd string
+	for rows.Next() {
+		err = rows.Scan(&mmbRegId, &wltAddr, &blkchnDvCd, &wltStCd)
+		updateAccount(wltAddr, blkchnDvCd, mmbRegId, wltStCd)
+	}
+
+	// get smart contract list
+	d = db.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd, smctrt_st_cd")
+	d = d.Table("smctrt_info")
+	d = d.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSyncTime, curdt, workCtx.lastSyncTime, curdt)
+	rows, err = d.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
+		return err
+	}
+
+	var smctrtRegId, smctrtAddr, smctrtCd, smctrtStCd string
+	for rows.Next() {
+		err = rows.Scan(&smctrtRegId, &smctrtAddr, &blkchnDvCd, &smctrtCd, &smctrtStCd)
+		updateSmctrt(smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd)
+	}
+
+	workCtx.lastSyncTime = curdt
 
 	return nil
 }
 
-func stringToAddress(s string) (blkchnAddr, error) {
+func stringToAddress(hexAddr *blkchnAddr, s string) error {
 	s = strings.ToLower(s)
-	if s[0:2] == "0x" {
+	if len(s) > 2 && s[0:2] == "0x" {
 		s = s[2:]
 	}
 
-	var addr blkchnAddr
-
 	if len(s) > blkchnAddrLen*2 {
-		return addr, errors.New("too long address")
+		return errors.New("too long address")
 	}
 
 	if len(s) < blkchnAddrLen*2 {
 		s = fmt.Sprintf("%040s", s) // blkchnAddrLen*2 = 40
 	}
 
-	size := len(addr)
-	p := uintptr(unsafe.Pointer(&addr))
+	//size := len(addr)
+	//p := uintptr(unsafe.Pointer(&addr))
+	//
+	//var sliceAddr []byte
+	//sh := (*reflect.SliceHeader)(unsafe.Pointer(&sliceAddr))
+	//sh.Data = p
+	//sh.Len = size
+	//sh.Cap = size
 
-	var sliceAddr []byte
-	sh := (*reflect.SliceHeader)(unsafe.Pointer(&sliceAddr))
-	sh.Data = p
-	sh.Len = size
-	sh.Cap = size
-
+	sliceAddr := make([]byte, blkchnAddrLen)
 	decLen, err := hex.Decode(sliceAddr, []byte(s))
 	if err != nil {
-		return addr, err
+		return err
 	}
 
 	if decLen != blkchnAddrLen {
-		return addr, errors.New("wrong decoded length (unknown symbol?)")
+		return errors.New("wrong decoded length (unknown symbol?)")
 	}
 
-	return addr, nil
+	for idx := 0; idx < blkchnAddrLen; idx++ {
+		hexAddr[idx] = sliceAddr[idx]
+	}
+
+	return nil
 }
 
-// Ethereum
-func addNewEthAccounts(accounts []string) {
-	for _, account := range accounts {
-		hexAddr, err := stringToAddress(account)
-		if err == nil {
-			if _, exist := ethAccountList[hexAddr]; exist {
-				utility.PrintLog(bcncommon.SystemLogWarn, "addNewEthAccounts", "duplicate account info:0x"+account)
-			} else {
-				ethMutex.Lock()
-				ethAccountList[hexAddr] = 1
-				ethMutex.Unlock()
+func insertAccount(wltAddr, blkchnDvCd, mmbRegId string) {
+	var hexAddr blkchnAddr
+	err := stringToAddress(&hexAddr, wltAddr)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Wrong \"wltAddr\":"+wltAddr)
+		return
+	}
 
-				utility.PrintLog(bcncommon.SystemLogInfo, "addNewEthAccounts", "added new account:0x"+account)
+	switch blkchnDvCd {
+	case blkchn_Klaytn:
+		klaytnMutex.Lock()
+		if val, exist := klaytnAccountList[hexAddr]; exist {
+			if val == mmbRegId {
+				// same value... ignore it
+			} else {
+				utility.PrintLog(bcncommon.SystemLogWarn, "insertAccount", "duplicate klaytn account info:0x"+wltAddr)
 			}
 		}
+		klaytnAccountList[hexAddr] = mmbRegId
+		klaytnMutex.Unlock()
+
+		utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
+
+	case blkchn_Eth:
+		ethMutex.Lock()
+		if val, exist := ethAccountList[hexAddr]; exist {
+			if val == mmbRegId {
+				// same value... ignore it
+			} else {
+				utility.PrintLog(bcncommon.SystemLogWarn, "insertAccount", "duplicate eth account info:0x"+wltAddr)
+			}
+		}
+		ethAccountList[hexAddr] = mmbRegId
+		ethMutex.Unlock()
+
+		utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new eth account:0x"+wltAddr)
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 
-func haveEthAccount(account *blkchnAddr) (result bool, isSmctrt bool) {
+func updateAccount(wltAddr, blkchnDvCd, mmbRegId, wltStCd string) {
+	if wltStCd != "WL00100001" { // if it's not "using" status
+		removeAccount(wltAddr, blkchnDvCd)
+		return
+	}
+
+	// currently, no policy to update any specific info... just insert modified account info and ignore duplicate warning
+	insertAccount(wltAddr, blkchnDvCd, mmbRegId)
+}
+
+func removeAccount(wltAddr, blkchnDvCd string) {
+	var hexAddr blkchnAddr
+	err := stringToAddress(&hexAddr, wltAddr)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Wrong \"wltAddr\":"+wltAddr)
+		return
+	}
+
+	switch blkchnDvCd {
+	case blkchn_Klaytn:
+		klaytnMutex.Lock()
+		delete(klaytnAccountList, hexAddr)
+		klaytnMutex.Unlock()
+
+		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Removed klaytn account:"+wltAddr)
+
+	case blkchn_Eth:
+		ethMutex.Lock()
+		delete(ethAccountList, hexAddr)
+		ethMutex.Unlock()
+
+		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Removed eth account:"+wltAddr)
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Unknown blockchain code:", blkchnDvCd)
+	}
+}
+
+func haveEthAccount(account *blkchnAddr) (result bool, mmbRegId string) {
 	ethMutex.RLock()
 	defer ethMutex.RUnlock()
 
-	if _, exist := ethAccountList[*account]; exist {
-		return true, false
+	if val, exist := ethAccountList[*account]; exist {
+		return true, val
 	} else {
-		// if smctrt list has it, return true, true
-		return false, false
+		return false, ""
 	}
 }
 
-// Klaytn
-func addNewKlaytnAccounts(accounts []string) {
-	for _, account := range accounts {
-		hexAddr, err := stringToAddress(account)
-		if err == nil {
-			if _, exist := klaytnAccountList[hexAddr]; exist {
-				utility.PrintLog(bcncommon.SystemLogWarn, "addNewKlaytnAccounts", "duplicate account info:0x"+account)
-			} else {
-				klaytnMutex.Lock()
-				klaytnAccountList[hexAddr] = 1
-				klaytnMutex.Unlock()
-
-				utility.PrintLog(bcncommon.SystemLogInfo, "addNewKlaytnAccounts", "added new account:0x"+account)
-			}
-		}
-	}
-}
-
-func haveKlaytnAccount(account *blkchnAddr) (result bool, isSmctrt bool) {
+func haveKlaytnAccount(account *blkchnAddr) (result bool, mmbRegId string) {
 	klaytnMutex.RLock()
 	defer klaytnMutex.RUnlock()
 
-	if _, exist := klaytnAccountList[*account]; exist {
-		return true, false
+	if val, exist := klaytnAccountList[*account]; exist {
+		return true, val
 	} else {
-		// if smctrt list has it, return true, true
-		return false, false
+		return false, ""
 	}
+}
+
+func insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd string) {
+	var hexAddr blkchnAddr
+	err := stringToAddress(&hexAddr, smctrtAddr)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "insertSmctrt", "Wrong \"smctrtAddr\":"+smctrtAddr)
+		return
+	}
+
+	switch blkchnDvCd {
+	case blkchn_Klaytn:
+		klaytnSmctrtMutex.Lock()
+		if val, exist := klaytnSmctrtList[hexAddr]; exist {
+			if val == smctrtCd {
+				// same value... ignore it
+			} else {
+				utility.PrintLog(bcncommon.SystemLogWarn, "insertSmctrt", "duplicate klaytn smart contract info:0x"+smctrtAddr)
+			}
+		}
+		klaytnSmctrtList[hexAddr] = smctrtCd
+		klaytnSmctrtMutex.Unlock()
+
+		utility.PrintLog(bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "insertSmctrt", "Unknown blockchain code:", blkchnDvCd)
+	}
+}
+
+func updateSmctrt(smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd string) {
+	if smctrtStCd != "BC00400001" { // if it's not "using" status
+		removeSmctrt(smctrtAddr, blkchnDvCd)
+		return
+	}
+
+	// currently, no policy to update any specific info... just insert modified smart contract info and ignore duplicate warning
+	insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd)
+}
+
+func removeSmctrt(smctrtAddr, blkchnDvCd string) {
+	var hexAddr blkchnAddr
+	err := stringToAddress(&hexAddr, smctrtAddr)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Wrong \"smctrtAddr\":"+smctrtAddr)
+		return
+	}
+
+	switch blkchnDvCd {
+	case blkchn_Klaytn:
+		klaytnSmctrtMutex.Lock()
+		delete(klaytnSmctrtList, hexAddr)
+		klaytnSmctrtMutex.Unlock()
+
+		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Removed klaytn smart contract:"+smctrtAddr)
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Unknown blockchain code:", blkchnDvCd)
+	}
+}
+
+func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtCd string) {
+	klaytnSmctrtMutex.RLock()
+	defer klaytnSmctrtMutex.RUnlock()
+
+	if val, exist := klaytnSmctrtList[*account]; exist {
+		return true, val
+	} else {
+		return false, ""
+	}
+}
+
+func isMainWltAddr(account *blkchnAddr) bool {
+	if len(mainWltAddr) != len(account) {
+		return false
+	}
+
+	for idx := 0; idx < blkchnAddrLen; idx++ {
+		if mainWltAddr[idx] != account[idx] {
+			return false
+		}
+	}
+
+	return true
 }

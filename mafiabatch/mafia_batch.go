@@ -52,7 +52,7 @@ func SetWorks(b *batch.Batch) error {
 	}
 
 	// sync member/account list, then run node sync function!!
-	err = setWork4AccountSync(b)
+	_, err = setWork4AccountSync(b)
 	if err != nil {
 		return err
 	}
@@ -83,14 +83,13 @@ func workMgrFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 		if workItem.w != nil {
 			curStatus := workItem.w.GetStateString()
 			if workItem.status.Stat != curStatus {
-				bChanged = true
 				utility.PrintLog(bcncommon.SystemLogTrace, "workMgrFunc->statusCheck:"+workItem.name, "status changed: "+workItem.status.Stat+" -> "+curStatus)
-
 				if workItem.req.Req == "run" && workItem.status.Stat == "running" && curStatus != "running" {
 					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck", "something happened in ", workItem.name)
 				}
 
 				workItem.status.Stat = curStatus
+				bChanged = true
 			}
 		}
 

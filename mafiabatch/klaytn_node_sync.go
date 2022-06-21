@@ -2,14 +2,19 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	"bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/batch"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
+	"encoding/hex"
 	"errors"
 	"github.com/go-redis/redis"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"math/big"
 	"time"
 )
@@ -19,6 +24,7 @@ const klaytnSyncPeriodFast = 20 * time.Millisecond
 const klaytnSyncPeriodError = 3 * time.Second
 
 const klaytnMaxBlockNum2Process = 100
+const klaytnBufferBlockNum = 10
 const klaytnMaxNodeQueryNum = 8
 const klaytnMaxRetryNum = uint8(3)
 
@@ -60,7 +66,9 @@ func SetWork4KlaytnNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
 			return nil, err
 		}
 
-		//block.BlockNum = 92331966 //10400000 //10723785 //10723586
+		// make some buffer to prevent a timing issue between batch server and api server (which runs smart contract)
+		block.BlockNum -= klaytnBufferBlockNum
+
 		block.Time = time.Now()
 		block.CumErrNum = 0
 
@@ -124,6 +132,9 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 		return klaytnSyncPeriodError, err
 	}
 
+	// make some buffer to prevent a timing issue between batch server and api server (which runs smart contract)
+	latestBlockNum -= klaytnBufferBlockNum
+
 	if latestBlockNum < workCtx.blockNum {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
 		return klaytnSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
@@ -146,7 +157,7 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 		if err == nil {
 			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
 
-			err = klaytnProcessTransactions(ctx, client, pBlock.TxDetails)
+			err = klaytnProcessTransactions(w, ctx, client, pBlock.TxDetails, pBlock.Timestamp)
 			if err == nil {
 				workCtx.blockNum++
 				workCtx.bcNodeCumErrNum = 0
@@ -175,12 +186,12 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 		}
 	}
 
-	//w.SetArg(workCtx) // no need to set the "pointer"
+	//w.SetArg(workCtx) // no need to set the "pointer" which is the same with the old one
 
 	return delay, nil
 }
 
-func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList []*web3.Transaction) error {
+func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.Client, txList []*web3.Transaction, timestamp time.Time) error {
 	txLen := len(txList)
 	if txLen < 1 {
 		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
@@ -194,11 +205,11 @@ func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList [
 
 	if txLen >= klaytnMaxNodeQueryNum {
 		for ; idx < klaytnMaxNodeQueryNum; idx++ {
-			go klaytnProcessTx(ctx, chDone, client, txList[idx])
+			go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
 		}
 	} else {
 		for ; idx < txLen; idx++ {
-			go klaytnProcessTx(ctx, chDone, client, txList[idx])
+			go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
 		}
 	}
 
@@ -210,7 +221,7 @@ func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList [
 				if doneNum >= txLen {
 					return nil
 				} else if idx < txLen {
-					go klaytnProcessTx(ctx, chDone, client, txList[idx])
+					go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
 					idx++
 				}
 			} else {
@@ -218,7 +229,7 @@ func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList [
 					return errors.New("klaytnMaxRetryNum exceeded")
 				} else {
 					errNum++
-					go klaytnProcessTx(ctx, chDone, client, doneMsg.tx)
+					go klaytnProcessTx(w, ctx, chDone, client, doneMsg.tx, timestamp)
 				}
 			}
 
@@ -227,54 +238,87 @@ func klaytnProcessTransactions(ctx context.Context, client web3.Client, txList [
 			return errors.New("canceled")
 		}
 	}
-	/*/
+	/*/ // for test purpose (no goroutine)
 	chDone := make(chan klaytnQueryResult, 256)
 
 	for idx := 0; idx < txLen; idx++ {
-		klaytnProcessTx(ctx, chDone, client, txList[idx])
+		klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
 	}
 
 	return nil
 	//*/
 }
 
-func klaytnProcessTx(ctx context.Context, chDone chan klaytnQueryResult, client web3.Client, tx *web3.Transaction) {
+func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQueryResult, client web3.Client, tx *web3.Transaction, timestamp time.Time) {
 	hash := tx.Hash
 	to := tx.To
 	from := tx.From
 
-	var update bool
+	var bSuc bool
 	var err error
+	var gasUsed uint64
 	if to == nil {
-		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
+		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation", "From:"+from.Hex())
 	} else {
-		isToKnown, _ := haveKlaytnAccount((*blkchnAddr)(to))
-		isFromKnown, _ := haveKlaytnAccount((*blkchnAddr)(&from))
-
-		if isToKnown || isFromKnown {
-			if len(tx.Input) > 0 {
-				// smart contract execution
+		if len(tx.Input) > 0 { // smart contract
+			// we only concern known smart contract!
+			isKnownSmctrt, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(to))
+			if isKnownSmctrt {
 				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value.String())
 
-				// need to check whether 'to' is known/own contract
-				// and from, tx.Input
-				// if yes, need to call klaytnUpdateDB
-				if true {
-					update, err = klaytnCheckReceipt(ctx, client, hash)
-					if err == nil && update {
-						err = klaytnUpdateDB(hash, &from, to, tx.Value)
+				// need to check whether this txID is tracked by tx-batch
+				// possibly, 'from' can tell it by checking whether 'from' is our main wallet or not
+				// ... should check this after our smart contract develop. is done
+				if isMainWltAddr((*blkchnAddr)(&from)) {
+					// this tx should be tracked by tx-batch... no more work here
+				} else {
+					// need to parse input data to figure out the method, from, and to
+					// then make tx log and insert it to db
+					if len(tx.Input) >= 4 {
+						// parse method, from, and to, val here!
+						// and get from's mmbRegId and to's mmbRegId
+						// when from or to is known, insert tx info into the db
+
+						var coinTknCd string
+						if smctrtCd == smctrt_ERC20 {
+							coinTknCd = coinTkn_Mafi
+						} else if smctrtCd == smctrt_ERC721 || smctrtCd == smctrt_ERC1155 {
+							coinTknCd = smctrt_ERC20 //coinTkn_NFT
+						} else {
+							utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "[FATAL] Unknown smart contract code:"+smctrtCd)
+							coinTknCd = smctrt_ERC20 //coinTkn_NFT
+						}
+
+						bSuc, gasUsed, err = klaytnCheckReceipt(ctx, client, hash)
+						if err == nil {
+							fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
+							if bSuc {
+								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Done, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
+							} else {
+								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Fail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
+							}
+						}
+					} else {
+						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "[FATAL] CORNER CASE: len(tx.Input) is less than 4... can't handle this case yet")
 					}
 				}
-			} else {
-				// no contract
-				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
+			}
+		} else {
+			// we only concern "unknown 'from' and known 'to'" case
+			isKnownTo, toMmbRegId := haveKlaytnAccount((*blkchnAddr)(to))
+			if isKnownTo {
+				isKnownFrom, _ := haveKlaytnAccount((*blkchnAddr)(&from))
+				if !isKnownFrom {
+					utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
 
-				// need to check whether 'to' is members' account
-				// if yes, need to call updateDB
-				if true {
-					update, err = klaytnCheckReceipt(ctx, client, hash)
-					if err == nil && update {
-						err = klaytnUpdateDB(hash, &from, to, tx.Value)
+					bSuc, gasUsed, err = klaytnCheckReceipt(ctx, client, hash)
+					if err == nil {
+						fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
+						if bSuc {
+							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Done, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
+						} else {
+							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Fail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
+						}
 					}
 				}
 			}
@@ -284,26 +328,65 @@ func klaytnProcessTx(ctx context.Context, chDone chan klaytnQueryResult, client 
 	chDone <- klaytnQueryResult{tx, err}
 }
 
-func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, error) { // (needUpdateDB bool, err error)
-	newCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, uint64, error) { // (bSuc bool, gasUsed uint64, err error)
+	newCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
 	receipt, err := klaytnsdkservice.GetTransactionReceipt(client, txHash.Hex(), newCtx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "checkReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
-		return false, err
+		return false, 0, err
 	}
 
-	if receipt.Status == 0 {
-		utility.PrintLog(bcncommon.SystemLogTrace, "checkReceipt", "TX:"+txHash.Hex(), "- receipt status is FAILED... ignoring")
-		return false, nil
+	if receipt.Status > 0 {
+		return true, receipt.GasUsed, nil
+	} else {
+		return false, receipt.GasUsed, nil
 	}
-
-	return true, nil
 }
 
-func klaytnUpdateDB(txHash common.Hash, from *common.Address, to *common.Address, value *big.Int) error {
-	//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnUpdateDB", "[DB] Tx:"+txHash.Hex(), "From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+value.String())
+func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrwMmbRegId, fromHex, rcvMmbRegId, toHex, smctrtAddr string, value, fee *big.Int, txHash common.Hash, timestamp time.Time) error {
+	db := w.MustGet("db").(*gorm.DB)
 
-	return nil
+	trscRegId := utility.MakeBizID("T", 5)
+
+	trsnId := make([]byte, len(txHash)*2)
+	hex.Encode(trsnId, txHash[:])
+	/*
+		wei := big.NewFloat(1000000000000000000)
+		klayVal := new(big.Float).Quo(new(big.Float).SetInt(value), wei)
+		klayFee := new(big.Float).Quo(new(big.Float).SetInt(fee), wei)
+		var dcVal decimal.Decimal
+	*/
+	klayVal := klaytnsdkutility.ToDecimal(value, 18)
+	klayFee := klaytnsdkutility.ToDecimal(fee, 18)
+
+	newTrsc := wlt.MmbWltTrscInfo{
+		trscRegId,
+		"CM00600002",
+		blkchnDvCd,
+		coinTknCd,
+		trmsDvCd,
+		trmsStCd,
+		wdrwMmbRegId,
+		fromHex,
+		rcvMmbRegId,
+		toHex,
+		smctrtAddr,
+		klayVal,
+		klayFee,
+		string(trsnId),
+		timestamp,
+	}
+
+	result := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}, UpdateAll: true}).Create(&newTrsc)
+	if result.Error == nil {
+		if result.RowsAffected != 1 {
+			utility.PrintLog(bcncommon.SystemLogWarn, "insertTxInfo", "[DB] Duplicate on mmb_wlt_trsc_info.trsn_id:0x"+string(trsnId))
+		}
+		return nil
+	} else {
+		utility.PrintLog(bcncommon.SystemLogError, "insertTxInfo", "[DB] Tx:"+txHash.Hex(), "Failed to insert into mmb_wlt_trsc_info with trsn_id:0x"+string(trsnId))
+		return result.Error
+	}
 }
