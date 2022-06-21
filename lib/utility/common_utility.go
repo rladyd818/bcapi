@@ -419,7 +419,9 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	var reDb dummy
 	var errMessage string
 
-	row := db.Select("NOW() srvr_time").Table("dummy")
+	//row := db.Select("NOW() srvr_time").Table("dummy")
+	// dummy 테이블로 인식되는 오류로 아래와 같이 수정함.
+	row := db.Raw("select now() srvr_time")
 
 	if err := row.Take(&reDb).Error; err != nil {
 		PrintLog(bcncommon.SystemLogInfo, "Error", err.Error())
