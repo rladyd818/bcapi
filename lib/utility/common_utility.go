@@ -3,6 +3,7 @@ package utility
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"io/ioutil"
 	"log"
 	"math/rand"
@@ -328,7 +329,8 @@ func SprintfLog(pLogMode string, format string, a ...any) {
 				logrus.Println("")
 				fmt.Println("")
 			case "P":
-				fmt.Sprintf(format, a)
+				s := fmt.Sprintf(format+"\n", a)
+				io.WriteString(os.Stdout, s)
 			default:
 			}
 		}
