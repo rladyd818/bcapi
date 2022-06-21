@@ -2,26 +2,6 @@ package common
 
 import "time"
 
-// SearchComCdGrp : 공통코드 그룹 정보
-type SearchComCdGrp struct {
-	ComCdGrpCd string `gorm:"column:com_cd_grp_id"`
-	ComCdGrpNm string `gorm:"column:com_cd_grp_nm"`
-}
-
-// SearchComCdInfo : 공통코드 정보
-type SearchComCdInfo struct {
-	ComCd      string `json:"com_cd" gorm:"column:com_cd"`
-	ComCdNm    string `json:"com_cd_nm" gorm:"column:com_cd_nm"`
-	ComCdDestn string `json:"com_cd_desctn" gorm:"column:com_cd_destn"`
-}
-
-// SearchComGrpCdList : 공통코드 그룹별 코드 정보
-type SearchComGrpCdList struct {
-	ComCdGrpCd string            `json:"com_cd_grp_id"`
-	ComCdGrpNm string            `json:"com_cd_grp_nm"`
-	ComCdList  []SearchComCdInfo `json:"com_cd_list"`
-}
-
 // ComCdGrp : 공통코드 그룹 정보
 type ComCdGrp struct {
 	ComCdGrpCd string       `json:"com_cd_grp_id" gorm:"primary_key; column:com_cd_grp_id"`

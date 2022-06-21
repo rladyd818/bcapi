@@ -45,3 +45,39 @@ type PageDtlsInfo struct {
 	BefPage    int64 `json:"before_page"`      //전페이지
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
+
+// ComCdInqReq : 공통코드 조회 요청
+type ComCdInqReq struct {
+	ComCdGrpId string `json:"common_code_group_id" binding:"required"` //공통코드그룹ID
+}
+
+// ComCdInqReply : 공통코드 조회 회신
+type ComCdInqReply struct {
+	ComCdList []ComCdInfo `json:"common_code_list"` //공통코드목록
+}
+
+// ComCdGrp : 공통코드 그룹 정보
+type ComCdGrp struct {
+	ComCdGrpCd string `gorm:"column:common_code_group_id"`
+	ComCdGrpNm string `gorm:"column:common_code_group_name"`
+}
+
+// ComCdInfo : 공통코드 정보
+type ComCdInfo struct {
+	ComCd   string `json:"common_code" gorm:"column:com_cd"`         //공통코드
+	ComCdNm string `json:"common_code_name" gorm:"column:com_cd_nm"` //공통코드명
+}
+
+// ComCdList : 공통코드 목록
+type ComCdList struct {
+	ComCdGrpCd string      `json:"com_cd_grp_id"`
+	ComCdGrpNm string      `json:"com_cd_grp_nm"`
+	ComCdList  []ComCdInfo `json:"com_cd_list"`
+}
+
+// ComGrpCdList : 공통코드 그룹별 코드 목록
+type ComGrpCdList struct {
+	ComCdGrpCd string      `json:"com_cd_grp_id"`
+	ComCdGrpNm string      `json:"com_cd_grp_nm"`
+	ComCdList  []ComCdInfo `json:"com_cd_list"`
+}

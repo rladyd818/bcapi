@@ -18,6 +18,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
+	// 공통
+	rgAppApiCom := r.Group("/com")
+	{
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq) // COM-05-001 공통코드조회 요청
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem")
 	{
@@ -35,7 +41,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
 		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq)                       // 회원정보조회요청
-		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInfoInqReq)               // NFT카드목록조회요청
+		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq)                   // NFT카드목록조회요청
 		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)                        // 프로필정보저장요청
 		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq)                      // 친구목록조회요청
 		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq)     // 공지사항알림설정/해제 요청
@@ -46,6 +52,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
 		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)                // 차단회원목록조회 요청
 		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq)         // 차단회원설정/해제 요청
+		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq)             // 공지사항목록조회 요청
+		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq)             // 공지사항정보조회 요청
+		rgAppApiMem.POST("/catgylistinquiry", CtgrListInqReq)                       // 카테고리목록조회 요청
+		rgAppApiMem.POST("/faqcatgylistinquiry", FaqCtgrListInqReq)                 // 카테고리별FAQ목록조회 요청
+		rgAppApiMem.POST("/faqcatgyinfoinquiry", FaqCtgrInfoInqReq)                 // 카테고리별FAQ정보조회 요청
+
 	}
 
 	// 지갑
