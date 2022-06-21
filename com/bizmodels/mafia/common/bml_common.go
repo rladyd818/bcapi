@@ -7,14 +7,15 @@ import (
 
 // TestAppSessTknReqInfo : 테스트용 앱세션토큰 요청 정보
 type TestAppSessTknReqInfo struct {
-	MmbRegId string `json:"member_reg_id" binding:"required"`     //회원등록ID
-	CntnDvCd string `json:"conn_div_code" binding:"required"`     //접속구분코드
-	Udid     string `json:"uniq_device_id" binding:"required"`    //UDID
-	MbleOsCd string `json:"mobile_opsys_code" binding:"required"` //모바일OS코드
-	OsVer    string `json:"opsys_version" binding:"omitempty"`    //OS버전
-	PushId   string `json:"push_id" binding:"required"`           //PUSHID
-	AppVer   string `json:"app_version" binding:"required"`       //앱버전
-	CntnIp   string `json:"conn_ip" binding:"required"`           //접속IP
+	MmbRegId     string `json:"member_reg_id" binding:"required"`             //회원등록ID
+	CntnDvCd     string `json:"conn_div_code" binding:"required"`             //접속구분코드
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	Udid         string `json:"uniq_device_id" binding:"required"`            //UDID
+	MbleOsCd     string `json:"mobile_opsys_code" binding:"required"`         //모바일OS코드
+	OsVer        string `json:"opsys_version" binding:"omitempty"`            //OS버전
+	PushId       string `json:"push_id" binding:"required"`                   //PUSHID
+	AppVer       string `json:"app_version" binding:"required"`               //앱버전
+	CntnIp       string `json:"conn_ip" binding:"required"`                   //접속IP
 }
 
 // AppSessTknReqInfo : 앱세션토큰 요청 정보
