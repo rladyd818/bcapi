@@ -21,7 +21,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com")
 	{
-		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq) // COM-05-001 공통코드조회
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq) // COM-05-001 공통코드조회 요청
 	}
 
 	// 회원
