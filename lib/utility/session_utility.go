@@ -81,14 +81,17 @@ func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppToke
 	PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
+	//tokenInfo := bmlmafiacommon.WebAppTokenInfo{}
+	//tokenCheck := false
+	//errCd := ""
+	//errMsg := ""
+
 	// 세션토큰 체크
 	if !tokenCheck {
 		// 오류 회신
 		resultH = DfltRspns(errCd, errMsg)
+		c.JSON(http.StatusOK, resultH)
 	}
-	resultH = DfltRspns("", "")
-
-	c.JSON(http.StatusOK, resultH)
 
 	return bmlmafiacommon.GetAndCheckWebAppTokenInfo{
 		TokenCheck: tokenCheck,
