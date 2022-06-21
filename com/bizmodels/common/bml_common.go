@@ -64,8 +64,8 @@ type ComCdGrp struct {
 
 // ComCdInfo : 공통코드 정보
 type ComCdInfo struct {
-	ComCd   string `json:"common_code"`      //공통코드
-	ComCdNm string `json:"common_code_name"` //공통코드명
+	ComCd   string `json:"common_code" gorm:"column:com_cd"`         //공통코드
+	ComCdNm string `json:"common_code_name" gorm:"column:com_cd_nm"` //공통코드명
 }
 
 // ComCdList : 공통코드 목록
