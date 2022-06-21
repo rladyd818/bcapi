@@ -21,6 +21,7 @@ type SocCertInfoReq struct {
 	SocialUserEmail  string `json:"social_user_eml"`
 	SocialAcsTkn     string `json:"social_acs_tkn"`
 	SocialPrvd       string `json:"social_prvd"`
+	SocialFake       string `json:"social_fake"`
 }
 type SocCertInfoReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰

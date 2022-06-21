@@ -112,7 +112,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 }
 
 // MakeAndSaveAppToken 앱토큰을 생성하고 레디스에 저장
-func MakeAndSaveAppToken(rClient *utility.RedisClient, db *gorm.DB, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo) (bmlmafiacommon.RedisTokenInfo, error) {
+func MakeAndSaveAppToken(rClient *utility.RedisClient, db *gorm.DB, webAppTokenInfo *bmlmafiacommon.WebAppTokenInfo) (bmlmafiacommon.RedisTokenInfo, error) {
 	pTknType := "b"
 	pCntnDvCd := webAppTokenInfo.TokenCntnDvCd
 	pMmbSocCertCd := webAppTokenInfo.TokenMmbSocCertCd
@@ -139,7 +139,6 @@ func MakeAndSaveAppToken(rClient *utility.RedisClient, db *gorm.DB, webAppTokenI
 	if rClient == nil {
 		rClient = utility.RedisInit()
 	}
-	defer rClient.Close()
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
 		TokenInfo:       token,
 		RsaPrivateKey:   "",
