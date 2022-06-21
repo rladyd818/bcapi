@@ -72,6 +72,7 @@ type WebAppTokenInfo struct {
 	TokenTimeGap      time.Duration //time gap
 }
 
+// GetAndCheckWebAppTokenInfo 앱세션토큰
 type GetAndCheckWebAppTokenInfo struct {
 	TokenInfo  WebAppTokenInfo
 	TokenCheck bool  // 토큰 체크 결과

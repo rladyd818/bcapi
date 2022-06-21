@@ -111,6 +111,46 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	return true, "", "", appSessTknReplyInfo
 }
 
+// MakeAndSaveAppToken 앱토큰을 생성하고 레디스에 저장
+func MakeAndSaveAppToken(rClient *utility.RedisClient, db *gorm.DB, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo) (bmlmafiacommon.RedisTokenInfo, error) {
+	pTknType := "b"
+	pCntnDvCd := webAppTokenInfo.TokenCntnDvCd
+	pMmbSocCertCd := webAppTokenInfo.TokenMmbSocCertCd
+	pMmbNo := webAppTokenInfo.TokenMmbStCd
+	pMmbRegID := webAppTokenInfo.TokenMmbRegID
+	pMmbCntnIP := webAppTokenInfo.TokenMmbCntnIP
+	pUDID := webAppTokenInfo.TokenUDID
+	// 토큰 생성
+	// pTknType(토큰타입), --> Public(b) : 최초 접속,  Private(p) : 로그인, Security(s) : 보안 적용
+	// pCntnDvCd(접속구분코드), -->
+	// pLgnDvCd(로그인구분코드), -->
+	// pMmbNo(회원번호), -->
+	// pMmbRegID(회원등록ID), -->
+	// pMmbCntnIP(회원접속IP), -->
+	// pUDID(앱UDID) -->
+	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, pTknType, pCntnDvCd, pMmbSocCertCd, pMmbNo, pMmbRegID, pMmbCntnIP, pUDID)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+
+	// 토큰 저장
+	if rClient == nil {
+		rClient = utility.RedisInit()
+	}
+	defer rClient.Close()
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:       token,
+		RsaPrivateKey:   "",
+		RsaPublicKey:    "",
+		AppRsaPublicKey: "",
+		SessionAesKey:   "",
+	}
+	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	return newRedisTokenInfo, err
+}
+
 // GetMmbInfo : 회원 정보 조회
 // @Summary :
 // @Description :

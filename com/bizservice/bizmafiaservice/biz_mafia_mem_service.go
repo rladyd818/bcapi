@@ -1,3 +1,57 @@
+// Package bizmafiaservice
+//클라이언트 : 마피아 앱
+//마피아 서버 : 마피아 API 서버
+//공급자 : 카카오, 구글, 애플 등
+//회원가입 프로세스
+//1. [클라이언트 -> 마피아 서버] 클라이언트에서 소셜 로그인/가입 후 소셜 공급자에게 상태값(state)을 전달하고 인증코드(authentication)을 요청하여 인증코드를 발급받음
+//2. [클라이언트 -> 마피아 서버] 클라이언트는 마피아 서버에 state, authenticate code를 전달하면서 인가(authorization)와 엑세스토큰(access token)을 요청함
+//3. [마피아 서버] 소셜 공급사에 엑세스토큰을 요청하여 받은 후 마피아 회원가입 처리(회원 가입은 되었지만 회원상태가 가입완료가 아님에 주의)
+//3-1. 앱세션토큰을 검사
+//3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
+//3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
+//3-4. 엑세스토큰으로 회원정보를 조회
+//3-5. 회원상태코드에 따라 수행
+//3-5-1. 회원탈퇴 : 7일 경과 유무 확인. 경과시 가입처리. 미경과시 상태메시지 반환
+//3-5-2. 회원정지, 휴면 : 상태메시지 반환
+//3-5-3. 기타 상태 메시지 반환
+//3-6. 회원 등록절차
+//3-6-1. [DB] 회원등록
+//3-6-2. [DB] 회원소셜정보등록
+//3-6-3. [DB] 디바이스정보등록 또는 수정
+//3-6-4. [Redis] 기존 앱세션토큰 삭제
+//3-6-5. [Redis] 앱세션토큰 저장
+//3-6-6. 회원상태값 변경 - 소셜인증완료
+//3-6-7. [DB] 회원로그인 이력 저장
+//3-6-8. 소셜 엑세스트큰 반환
+//4. [클라이언트 -> 마피아 서버] SMS 본인인증 정보 요청 및 인증요청키 반환
+//4-1. .....
+//5. [클라이언트 -> 마피아 서버] SMS 본인인증
+//5-1. 세션토큰 검사
+//5-2. .....
+//6. [클라이언트 -> 마피아 서버] 관심분야 등록
+//6-1. 관심분야 저장 및 회원상태값 변경
+//7. [클라이언트 -> 마피아 서버] 닉네임 저장
+//7-1. 닉네임 저장 및 회원상태값 변경
+//8. [클라이언트 -> 마피아 서버] 핀번호 저장 --> 회원가입 완료
+//8-1. 핀번호 저장 및 회원상태값 "" 빈 값 처리
+//9. [마피아 서버 -> 클라이언트] 엑세스 토큰 반환
+//회원로그인 프로세스
+//1. [클라이언트 -> 마피아 서버] 클라이언트에서 소셜 로그인/가입 후 소셜 공급자에게 상태값(state)을 전달하고 인증코드(authentication)을 요청하여 인증코드를 발급받음
+//2. [클라이언트 -> 마피아 서버] 클라이언트는 마피아 서버에 state, authenticate code를 전달하면서 인가(authorization)와 엑세스토큰(access token)을 요청함
+//3. [마피아 서버] 소셜 공급사에 엑세스토큰을 요청하여 받은 후 마피아 회원 로그인 처리
+//3-1. 앱세션토큰을 검사
+//3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
+//3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
+//3-4. 엑세스토큰으로 회원정보를 조회
+//3-5. 회원상태코드에 따라 수행
+//3-5-1. 회원탈퇴 : 7일 경과 유무 확인. 경과시 탈퇴 7일 경과 메시지 반환. 미경과시 탈퇴상태메시지 반환
+//3-5-2. 회원정지, 휴면 : 상태메시지 반환
+//3-5-3. 기타 상태 메시지 반환
+//3-6. [DB] 로그인 이력 저장
+//3-7. [DB] 디바이스정보 일치 여부확인 후 수정
+//3-8. [Redis] 기존 앱세션토큰 삭제
+//3-9. [Redis] 앱세션토큰 저장
+//4. [마피아 서버 -> 클라이언트] 엑세스 토큰 반환
 package bizmafiaservice
 
 import (
@@ -16,6 +70,7 @@ import (
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"net/url"
 )
 
@@ -268,27 +323,39 @@ func takeSocialToken(c *gin.Context, socCertReqInfo *bmlmafiamem.ReqSocCertInfo)
 // @Return bool, string, string
 // 인증 콜백 - 토큰받기
 func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiamem.ReqSocCertInfo) gin.H {
-	// 소셜 인증 및 소셜 유저정보 가져오기
+	// 응답 구조체가 담길 결과
+	var rslt gin.H
+
+	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
+	// -------------3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
 	user, err := takeSocialToken(c, reqSocCertInfo)
-	user.Email = reqSocCertInfo.SocialUserEmail
-	user.UserID = reqSocCertInfo.SocialUserID
-	user.AccessToken = reqSocCertInfo.SocialAcsTkn
-	user.Provider = reqSocCertInfo.SocialPrvd
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "take access token failed", err.Error())
 		return utility.DfltRspns("", err.Error())
 	}
 
-	// ---------------------------------------------------------
-	// 회원정보 등록
-	// ---------------------------------------------------------
+	// 임시 데이터
+	user.Email = reqSocCertInfo.SocialUserEmail
+	user.UserID = reqSocCertInfo.SocialUserID
+	user.AccessToken = reqSocCertInfo.SocialAcsTkn
+	user.Provider = reqSocCertInfo.SocialPrvd
+
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
-	// 1. 회원정보조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
+	// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
+	// 맴버 스키마
 	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 맴버 소셜 스키마
 	msgi := dbmlmafiamem.MmbSocGearInfo{}
+	// 맴버 디바이스 스키마
 	mmbDvic := dbmlmafiamem.MmbDvic{}
+	// 공통코드 스키마
+	comCdInfo := dbmlcommon.ComCdInfo{}
+	// 맴버의 소셜 정보 및 상태값 등의 DTO
 	memberStatusWithSocial := bmlmafiamem.MmbStWithSocial{}
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
 	err = db.Model(&mmbInfo).
 		Select(`mmb_soc_gear_info.mmb_soc_cert_cd AS MmbSocCertCd
 						, mmb_soc_gear_info.soc_gear_ky AS SocGearKy
@@ -299,108 +366,148 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 		// Where("mmb_soc_gear_info.soc_gear_ky=?"+user.UserID).
 		// TODO 이메일 주소 정상적으로 받았는지 확인 필요
 		Where("mmb_info.eml = ? and mmb_soc_gear_info.soc_gear_ky = ?", user.Email, user.UserID).
+		// TODO 소셜 로그인 후의 엑세스 토큰은 회원가입, 로그인시마다 새로 발급되므로 항상 바뀜
+		//Where("mmb_soc_gear_info.mmb_soc_cert_cd = ?", user.AccessToken).
 		Joins(fmt.Sprintf(`JOIN ` + msgi.TableName() +
 			` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)).
 		Find(&memberStatusWithSocial).Error
-	utility.PrintLog(bcncommon.SystemLogDebug, "회원가입 전 기존 회원여부 확인을 위한 맴버조회 후 회원상태코드", memberStatusWithSocial.MmbStCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "회원가입 전 기존 회원여부 확인을 위한 맴버를 조회한 회원상태코드", memberStatusWithSocial.MmbStCd)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo select", err.Error())
 		return utility.DfltRspns("", err.Error())
 	}
-	var rslt gin.H
-	// 2. 회원탈퇴 7일 체크 : 회원상태코드(MB00500007) -> 탈퇴 7일 이상 경과시 회원상태코드 ""(빈값) 처리
-	// 3. 회원 정지, 휴면 안내 : 회원상태코드 MB00500006,MB00500008
-	// 4. 회원 가입 진행 중 처리 : 회원상태코드 == MB00500002~4
+
+	// -------------3-5. 회원상태코드에 따라 수행
 	utility.SprintfLog(bcncommon.SystemLogDebug, stMsgMmb[memberStatusWithSocial.MmbStCd]+" 회원소셜인증코드(엑세스토큰)=?, 소셜연동키(소셜 회원번호)=?", memberStatusWithSocial.MmbSocCertCd, memberStatusWithSocial.SocGearKy)
 	switch memberStatusWithSocial.MmbStCd {
-	case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl), string(nicknameregcompl), string(pinnumbersettupcompl):
-	case string(memberstatewithddt): //회원상태탈퇴 - 탈퇴된 회원입니다 7일 이후 재가입 가능합니다
+	case string(memberstatewithddt): //회원상태탈퇴
+		// -------------3-5-1. 회원탈퇴 : 7일 경과 유무 확인. 경과시 가입처리. 미경과시 상태메시지 반환
 		// 탈퇴일로부터 7일을 더한 날짜
 		destDt := memberStatusWithSocial.WithdrawalDt.AddDate(0, 0, +7).Format("2000-01-01 01:01:01")
 		// DB 시간 조회
 		srvrTime, _ := utility.GetSrvrTime(db)
 		// 현재
 		nowDt := srvrTime.Format("2000-01-01 01:01:01")
-		if destDt > nowDt {
+		if nowDt > destDt {
+			// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
 			memberStatusWithSocial.MmbStCd = ""
 		}
-	case string(memberstateinatvt): //회원상태휴면 - 휴면 회원입니다 휴면 회원 해제 신청을 하십시요
-		return utility.DfltRspns("", "회원 휴면 상태")
+	case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl), string(nicknameregcompl), string(pinnumbersettupcompl), string(memberstateinatvt):
+		// -------------3-5-2. 회원정지, 휴면 : 상태메시지 반환
 	}
-	// 5. 회원가입상태메시지 설정
-	comCdInfo := dbmlcommon.ComCdInfo{}
+
 	if memberStatusWithSocial.MmbStCd != "" {
-		// 5-1. 회원 상태코드가 없는 경우는 이미 등록된 회원임
+		// -------------3-5-3. 기타 상태 메시지 반환
 		err := db.Model(&comCdInfo).Where("com_cd=?", memberStatusWithSocial.MmbStCd).Find(&comCdInfo).Error
-		// 참조값에서 응답 메시지 가져오기
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", memberStatusWithSocial.MmbStCd)
 			return utility.DfltRspns("", err.Error())
 		}
+		// 참조값에서 응답 메시지 반환
+		return utility.DfltRspns("", comCdInfo.RefnValue1)
 	} else {
-		// 5-2. 회원 상태코드가 없는 경우(미가입, 탈퇴7일 이상) 회원 등록
-		// 회원 미가입, 재 가입 시 처리 : 회원상태코드  == ""
-		// 결과 상태코드는 소셜 인증 완료 상태임
-		memberStatusWithSocial.MmbStCd = string(socialcertfccompl) // 소셜인증완료
-		// 3. 회원등록ID, 회원번호 생성
-		// 4. 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
-		mmbInfo = dbmlmafiamem.MmbInfo{}
-		mmbInfo.MmbRegId = utility.MakeBizID("M", 5)
+		// -------------3-6. 회원 등록절차
+		// 회원 상태코드가 없는 경우(미가입, 탈퇴7일 이상) 회원 등록
 
 		// TODO 디버깅 코드 - 세션토큰에 맴버 등록 아이디가 없어서 임의로 넣음
-		//tokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
+		tokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
 
-		mmbInfo.MmbNo = utility.MakeBizNumber("M", 19)
-		mmbInfo.MmbStCd = memberStatusWithSocial.MmbStCd
-		// TODO check correct email
-		mmbInfo.Eml = user.Email
-		// DB 시간 조회
-		srvrTime, _ := utility.GetSrvrTime(db)
-		mmbInfo.Ntrydt = srvrTime
 		utility.SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = ?, 회원등록번호 = ?", mmbInfo.MmbRegId, mmbInfo.MmbNo)
+
 		// DB 트랜잭션 시작
 		tx := db.Begin()
+		// -------------3-6-1. [DB] 회원등록 - 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
+		// 회원정보 초기화
+		mmbInfo = dbmlmafiamem.MmbInfo{
+			MmbRegId: utility.MakeBizID("M", 5),      // 회원등록ID
+			MmbNo:    utility.MakeBizNumber("M", 19), // 회원번호
+			MmbStCd:  memberStatusWithSocial.MmbStCd, // 회원상태
+			Eml:      user.Email,                     // TODO check correct email
+			Ntrydt:   srvrTime,
+		}
 		err = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "eml", "ntrydt").Create(&mmbInfo).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "create member info", err.Error())
 			return utility.DfltRspns("", err.Error())
 		}
-		// 5. 회원 소셜 연동 정보 저장(회원등록ID, 회원소셜인증코드 : MB00400001, 소셜연동키)
-		msgi.MmbRegId = mmbInfo.MmbRegId
-		msgi.MmbSocCertCd = user.AccessToken
-		msgi.SocGearKy = user.UserID
-		msgi.Regdt = srvrTime
-		msgi.Moddt = srvrTime
+
+		// -------------3-6-2. [DB] 회원소셜정보등록 - 회원 소셜 연동 정보 저장(회원등록ID, 회원소셜인증코드 : MB00400001, 소셜연동키)
+		msgi = dbmlmafiamem.MmbSocGearInfo{
+			MmbRegId:     mmbInfo.MmbRegId,
+			MmbSocCertCd: user.AccessToken,
+			SocGearKy:    user.UserID,
+			Regdt:        srvrTime,
+			Moddt:        srvrTime,
+		}
 		err = tx.Model(&msgi).Create(&msgi).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "create member social gear", err.Error())
 			return utility.DfltRspns("", err.Error())
 		}
-		// 6. 디바이스 정보 수정(세션토큰->UDID, 회원등록ID)
-		mmbDvic = dbmlmafiamem.MmbDvic{}
-		mmbDvic.MmbRegId = tokenInfo.TokenMmbRegID
-		mmbDvic.Udid = tokenInfo.TokenUDID
-		mmbDvic.Regdt = srvrTime
-		//err = tx.Model(&mmbDvic).Where("mmb_reg_id = ?", msgi.MmbRegId).Update("udid", tokenInfo.TokenUDID).Error
-		// TODO : 디바이스 정보는 세션토큰에서 생성되므로 업데이트 되어야 하지만, 현재 세션토큰에서 구현되지 않았기에 생성하는 것으로 대체함
-		err = tx.Model(&mmbDvic).Create(&mmbDvic).Error
+
+		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
+		mmbDvic = dbmlmafiamem.MmbDvic{
+			MmbRegId: tokenInfo.TokenMmbRegID,
+			Udid:     tokenInfo.TokenUDID,
+			Regdt:    srvrTime,
+		}
+		// 디바이스 정보 조회 후 없을 시 생성
+		err := tx.Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "mmb_reg_id"}},
+			DoUpdates: clause.AssignmentColumns([]string{"udid"}),
+		}).Create(mmbDvic).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "error update Udid", err.Error())
 			return utility.DfltRspns("", err.Error())
 		}
-		// 7. 소셜인증세션토큰(엑세스토큰) 저장(redis)
+
 		rClient := utility.RedisInit()
+		// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
+		err = rClient.DelKey(tokenInfo.TokenMmbRegID)
 		defer rClient.Close()
-		err := rClient.SetKey(msgi.MmbRegId, user.AccessToken, 0)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis accessToken", err.Error())
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
 			return utility.DfltRspns("", err.Error())
 		}
-		// 8. 세션 토큰 삭제(redis)
-		// TODO 세션 토큰 삭제 함수 제공 요청해야 함.
+
+		// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
+		webAppTokenInfo := bmlmafiacommon.WebAppTokenInfo{
+			TokenType:         "b",
+			TokenCntnDvCd:     tokenInfo.TokenCntnDvCd,
+			TokenMmbSocCertCd: user.AccessToken,
+			TokenMmbNo:        mmbInfo.MmbNo,
+			TokenMmbRegID:     mmbInfo.MmbRegId,
+			TokenMmbStCd:      mmbInfo.MmbStCd,
+			TokenMmbCntnIP:    tokenInfo.TokenMmbCntnIP,
+			TokenUDID:         tokenInfo.TokenUDID,
+			TokenTimeStamp:    tokenInfo.TokenTimeStamp,
+			TokenTimeGap:      tokenInfo.TokenTimeGap,
+		}
+		_, err = MakeAndSaveAppToken(rClient, db, webAppTokenInfo)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
+			return utility.DfltRspns("", err.Error())
+		}
+
+		// -------------3-6-5. [DB] 회원로그인 이력 저장
+		// 로그인 이력 갱신 - 성공이든 실패든 모두 기록
+		mmbLgnHist := dbmlmafiamem.MmbLgnHist{
+			MmbRegId:     tokenInfo.TokenMmbRegID,
+			LgnDtm:       srvrTime,
+			MmbSocCertCd: user.AccessToken,
+			LgnStCd:      stLoginSocial["Y"],
+			LgnIp:        tokenInfo.TokenMmbCntnIP,
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "reg id = ?, st cd = ?", mmbLgnHist.MmbRegId, mmbLgnHist.LgnStCd)
+		err = tx.Model(&mmbLgnHist).Create(&mmbLgnHist).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "create login history failed", err.Error())
+			return utility.DfltRspns("", err.Error())
+		}
 
 		// 트랜잭션 COMMIT and 오류시 Rollback
 		txErr := tx.Commit().Error
@@ -408,10 +515,14 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 			utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
 			tx.Rollback()
 			return utility.DfltRspns("", txErr.Error())
+		} else {
+			// -------------3-6-8. 소셜 엑세스트큰 반환 - 소셜인증완료
+			// 결과 상태코드는 소셜 인증 완료 상태임
+			memberStatusWithSocial.MmbStCd = string(socialcertfccompl) // 소셜인증완료
 		}
 	}
 
-	// 9. 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
+	// -------------3-6-6. 소셜 엑세스트큰 반환 - 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
 	utility.PrintLog(bcncommon.SystemLogDebug, "mmbNtryStMsg", comCdInfo.RefnValue1)
 	rslt = gin.H{
 		bcncommon.CommonResultD: bmlmafiamem.ResLoginSocialCertfc{
