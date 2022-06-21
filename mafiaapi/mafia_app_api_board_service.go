@@ -1,6 +1,8 @@
 package mafiaapi
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiaboard "bcapi/com/bizmodels/mafia/board"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -35,7 +37,15 @@ func reqBoardInfoInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardInfoInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardInfoInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardInfoInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -66,7 +76,15 @@ func reqBoardCommentListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardCommentListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardCommentListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -97,7 +115,15 @@ func reqBoardTypeInfoInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardTypeInfoInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardTypeInfoInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardTypeInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardTypeInfoInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -128,7 +154,15 @@ func reqBoardRegRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardRegRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardRegRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardRegRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -159,7 +193,15 @@ func reqBoardChangeRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardChangeRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardChangeRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardChangeRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -190,7 +232,15 @@ func reqBoardDeleteRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardDeleteRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardDeleteRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardDeleteRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -221,7 +271,15 @@ func reqBoardCommentRegRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardCommentRegRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentRegRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardCommentRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentRegRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -252,7 +310,15 @@ func reqBoardCommentChangeRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardCommentChangeRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentChangeRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardCommentChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentChangeRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -283,7 +349,15 @@ func reqBoardCommentDeleteRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardCommentDeleteRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentDeleteRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardCommentDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentDeleteRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -314,7 +388,15 @@ func reqBoardCommentDeclarationReasonListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardCommentDeclarationReasonListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentDeclarationReasonListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardCommentDeclarationReasonListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentDeclarationReasonListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -345,7 +427,15 @@ func reqBoardCommentDeclarationRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardCommentDeclarationRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentDeclarationRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardCommentDeclarationRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentDeclarationRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -376,7 +466,15 @@ func reqBoardVoteInfoRegRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardVoteInfoRegRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoRegRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardVoteInfoRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoRegRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -407,7 +505,15 @@ func reqBoardVoteInfoChangeRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardVoteInfoChangeRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoChangeRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardVoteInfoChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoChangeRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -438,7 +544,15 @@ func reqBoardVoteItemInfoChangeRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardVoteItemInfoChangeRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteItemInfoChangeRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardVoteItemInfoChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteItemInfoChangeRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -469,7 +583,15 @@ func reqBoardVoteInfoDeleteRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardVoteInfoDeleteRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoDeleteRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardVoteInfoDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoDeleteRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -500,7 +622,15 @@ func reqBoardVoteInfoInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardVoteInfoInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardVoteInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -531,7 +661,15 @@ func reqBoardSympatyRegRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardSympatyRegRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardSympatyRegRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardSympatyRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardSympatyRegRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -562,7 +700,15 @@ func reqBoardSympatyDeleteRequest(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardSympatyDeleteRequest(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardSympatyDeleteRequest)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardSympatyDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardSympatyDeleteRequest))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -593,7 +739,15 @@ func reqBoardSympatyListInquiry(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.BoardSympatyListInquiry(db)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardSympatyListInquiry)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.BoardSympatyListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardSympatyListInquiry))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
