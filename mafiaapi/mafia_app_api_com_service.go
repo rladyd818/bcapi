@@ -9,6 +9,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	"bcapi/com/bizservice/bizcomservice"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 )
@@ -69,7 +70,7 @@ func AppSessTknCreReq(c *gin.Context) {
 	}
 }
 
-// ComCdInq : 공통코드 조회 요청
+// ComCdInqReq : 공통코드 조회 요청
 // @Summary
 // @Description
 // @Accept  json
@@ -77,7 +78,7 @@ func AppSessTknCreReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func ComCdInq(c *gin.Context) {
+func ComCdInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -85,19 +86,16 @@ func ComCdInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		appSessTknReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.AppSessTknReqInfo)}
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&appSessTknReqInfo); err != nil {
+		if err := c.BindJSON(&comCdInqReq); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 5)
-		utility.PrintLog(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo.D.(*bmlmafiacommon.AppSessTknReqInfo))
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
