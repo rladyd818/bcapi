@@ -329,7 +329,7 @@ func SprintfLog(pLogMode string, format string, a ...any) {
 				logrus.Println("")
 				fmt.Println("")
 			case "P":
-				s := fmt.Sprintf(format+"\n", a)
+				s := fmt.Sprintf(format+"\n", a...)
 				io.WriteString(os.Stdout, s)
 			default:
 			}
