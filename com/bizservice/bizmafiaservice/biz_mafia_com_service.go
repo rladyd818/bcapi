@@ -5,6 +5,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
@@ -108,4 +109,218 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	appSessTknReplyInfo.LnkUrl = ""
 
 	return true, "", "", appSessTknReplyInfo
+}
+
+// GetMmbInfo : 회원 정보 조회
+// @Summary :
+// @Description :
+// @Paramdb *gorm.DB, pTokenMmbRegID string, pMmbNo string
+// @Return bool, string, string, bmlmafiamem.MmbInfo
+func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
+	var (
+		mmbInfo bmlmafiamem.MmbInfo
+	)
+
+	if len(pTokenMmbRegID) > 0 && len(pMmbNo) > 0 {
+		dMmbInfo := db.Select(`
+					mi.mmb_reg_id,
+					mi.mmb_st_cd,
+					cc1.com_cd_nm as mmb_st_nm,
+					mi.mmb_no,
+					mi.nick,
+					mi.st_msg,
+					mi.korn_nm,
+					mi.eng_nm,
+					mi.birthdt,
+					mi.gndr_cd,
+					cc2.com_cd_nm as gndr_nm,
+					mi.eml,
+					mi.cphone_cnty_no,
+					mi.cphone_no,
+					mi.pin_no,
+					mi.mmb_grd_cd,
+					cc3.com_cd_nm as mmb_grd_nm,
+					mi.prof_nft_crd_reg_id,
+					mi.act_info_rlse_yn,
+					mi.ntrydt,
+					mi.wtddt,
+					mi.inactdt,
+					mi.moddt,
+					mi.modifr,
+					mi.sys_noti_notc_yn,
+					mi.stk_notc_yn,
+					mi.all_coment_notc_yn
+				`)
+		dMmbInfo = dMmbInfo.Table(`(SELECT
+					mmb_reg_id,
+					mmb_st_cd,
+					mmb_no,
+					nick,
+					st_msg,
+					korn_nm,
+					eng_nm,
+					birthdt,
+					gndr_cd,
+					eml,
+					cphone_cnty_no,
+					cphone_no,
+					pin_no,
+					mmb_grd_cd,
+					prof_nft_crd_reg_id,
+					act_info_rlse_yn,
+					ntrydt,
+					wtddt,
+					inactdt,
+					moddt,
+					modifr,
+					sys_noti_notc_yn,
+					stk_notc_yn,
+					all_coment_notc_yn
+		FROM mmb_info
+		WHERE mmb_reg_id = ?) mi`, pTokenMmbRegID)
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
+		dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pMmbNo)
+
+		// 회원 정보 검색
+		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+		}
+	} else if len(pTokenMmbRegID) > 0 && len(pMmbNo) == 0 {
+		dMmbInfo := db.Select(`
+					mi.mmb_reg_id,
+					mi.mmb_st_cd,
+					cc1.com_cd_nm as mmb_st_nm,
+					mi.mmb_no,
+					mi.nick,
+					mi.st_msg,
+					mi.korn_nm,
+					mi.eng_nm,
+					mi.birthdt,
+					mi.gndr_cd,
+					cc2.com_cd_nm as gndr_nm,
+					mi.eml,
+					mi.cphone_cnty_no,
+					mi.cphone_no,
+					mi.pin_no,
+					mi.mmb_grd_cd,
+					cc3.com_cd_nm as mmb_grd_nm,
+					mi.prof_nft_crd_reg_id,
+					mi.act_info_rlse_yn,
+					mi.ntrydt,
+					mi.wtddt,
+					mi.inactdt,
+					mi.moddt,
+					mi.modifr,
+					mi.sys_noti_notc_yn,
+					mi.stk_notc_yn,
+					mi.all_coment_notc_yn
+				`)
+		dMmbInfo = dMmbInfo.Table(`(SELECT
+					mmb_reg_id,
+					mmb_st_cd,
+					mmb_no,
+					nick,
+					st_msg,
+					korn_nm,
+					eng_nm,
+					birthdt,
+					gndr_cd,
+					eml,
+					cphone_cnty_no,
+					cphone_no,
+					pin_no,
+					mmb_grd_cd,
+					prof_nft_crd_reg_id,
+					act_info_rlse_yn,
+					ntrydt,
+					wtddt,
+					inactdt,
+					moddt,
+					modifr,
+					sys_noti_notc_yn,
+					stk_notc_yn,
+					all_coment_notc_yn
+		FROM mmb_info
+		WHERE mmb_reg_id = ?) mi`, pTokenMmbRegID)
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
+
+		// 회원 정보 검색
+		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+		}
+	} else if len(pTokenMmbRegID) == 0 && len(pMmbNo) > 0 {
+		dMmbInfo := db.Select(`
+					mi.mmb_reg_id,
+					mi.mmb_st_cd,
+					cc1.com_cd_nm as mmb_st_nm,
+					mi.mmb_no,
+					mi.nick,
+					mi.st_msg,
+					mi.korn_nm,
+					mi.eng_nm,
+					mi.birthdt,
+					mi.gndr_cd,
+					cc2.com_cd_nm as gndr_nm,
+					mi.eml,
+					mi.cphone_cnty_no,
+					mi.cphone_no,
+					mi.pin_no,
+					mi.mmb_grd_cd,
+					cc3.com_cd_nm as mmb_grd_nm,
+					mi.prof_nft_crd_reg_id,
+					mi.act_info_rlse_yn,
+					mi.ntrydt,
+					mi.wtddt,
+					mi.inactdt,
+					mi.moddt,
+					mi.modifr,
+					mi.sys_noti_notc_yn,
+					mi.stk_notc_yn,
+					mi.all_coment_notc_yn
+				`)
+		dMmbInfo = dMmbInfo.Table(`(SELECT
+					mmb_reg_id,
+					mmb_st_cd,
+					mmb_no,
+					nick,
+					st_msg,
+					korn_nm,
+					eng_nm,
+					birthdt,
+					gndr_cd,
+					eml,
+					cphone_cnty_no,
+					cphone_no,
+					pin_no,
+					mmb_grd_cd,
+					prof_nft_crd_reg_id,
+					act_info_rlse_yn,
+					ntrydt,
+					wtddt,
+					inactdt,
+					moddt,
+					modifr,
+					sys_noti_notc_yn,
+					stk_notc_yn,
+					all_coment_notc_yn
+		FROM mmb_info
+		WHERE mmb_no = ?) mi`, pMmbNo)
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
+		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
+
+		// 회원 정보 검색
+		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+		}
+	}
+
+	return true, "", "", mmbInfo
 }

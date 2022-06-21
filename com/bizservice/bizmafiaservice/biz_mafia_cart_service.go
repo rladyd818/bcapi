@@ -1,7 +1,6 @@
 package bizmafiaservice
 
 import (
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
@@ -48,78 +47,12 @@ func CartReg(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCart
 	)
 
 	// 회원 정보 조회
-	var mmbInfo bmlmafiamem.MmbInfo
-
-	dMmbInfo := db.Select(`
-					mi.mmb_reg_id,
-					mi.mmb_st_cd,
-					cc1.com_cd_nm as mmb_st_nm,
-					mi.mmb_no,
-					mi.nick,
-					mi.st_msg,
-					mi.korn_nm,
-					mi.eng_nm,
-					mi.birthdt,
-					mi.gndr_cd,
-					cc2.com_cd_nm as gndr_nm,
-					mi.eml,
-					mi.cphone_cnty_no,
-					mi.cphone_no,
-					mi.pin_no,
-					mi.mmb_grd_cd,
-					cc3.com_cd_nm as mmb_grd_nm,
-					mi.prof_nft_crd_reg_id,
-					mi.act_info_rlse_yn,
-					mi.ntrydt,
-					mi.wtddt,
-					mi.inactdt,
-					mi.moddt,
-					mi.modifr,
-					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn,
-					mi.all_coment_notc_yn
-				`)
-	dMmbInfo = dMmbInfo.Table(`(SELECT
-					mmb_reg_id,
-					mmb_st_cd,
-					mmb_no,
-					nick,
-					st_msg,
-					korn_nm,
-					eng_nm,
-					birthdt,
-					gndr_cd,
-					eml,
-					cphone_cnty_no,
-					cphone_no,
-					pin_no,
-					mmb_grd_cd,
-					prof_nft_crd_reg_id,
-					act_info_rlse_yn,
-					ntrydt,
-					wtddt,
-					inactdt,
-					moddt,
-					modifr,
-					sys_noti_notc_yn,
-					stk_notc_yn,
-					all_coment_notc_yn
-	FROM mmb_info
-	WHERE mmb_reg_id = ?) mi`, pWebAppTokenInfo.TokenMmbRegID)
-	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
-	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
-	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
-	//dMmbInfo = dMmbInfo.Where("mi.mmb_reg_id = ?", pWebAppTokenInfo.TokenMmbRegID)
-	dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pCartRegReq.MmbNo)
-
-	// 회원 정보 검색
-	if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
+	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pCartRegReq.MmbNo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
 
 	// 회원 정보가 있으면 카르텔 생성
-	if len(mmbInfo.MmbRegId) > 0 {
+	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
 		// 카르텔 개설 조건 체크
 		// Star카드 보유 여부 체크
 		db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100001'").Where("nft_crd_grd_cd = 'NF00200002'").Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").Count(&nftStarCrdCnt)
