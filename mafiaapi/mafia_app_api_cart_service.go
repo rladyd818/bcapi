@@ -30,7 +30,6 @@ func reqBossListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -69,7 +68,6 @@ func reqCartlConcernListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -169,7 +167,6 @@ func reqCartlOpenApprovalProcess(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -208,7 +205,6 @@ func reqCartlMainInfoInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -247,7 +243,6 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -286,7 +281,6 @@ func reqCartlMainEntryRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -325,7 +319,6 @@ func reqCartlInfoInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -364,7 +357,6 @@ func reqPostListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -403,7 +395,6 @@ func reqCommentListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -442,7 +433,6 @@ func reqCartlMenuInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -481,7 +471,6 @@ func reqCartlMenuBookmarkRegRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -520,7 +509,6 @@ func reqCartlMenuBookmarkReleaseRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -559,7 +547,6 @@ func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -598,7 +585,6 @@ func reqPostSearchListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -637,7 +623,6 @@ func reqCartlEntryRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -676,7 +661,6 @@ func reqCartlInvitationMemberListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -715,7 +699,6 @@ func reqCartlInvitationRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -754,7 +737,6 @@ func reqCartlBoardListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -793,7 +775,6 @@ func reqCartlBoardAuthorityListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -832,7 +813,6 @@ func reqCartlBoardRegRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -871,7 +851,6 @@ func reqCartlBoardChangeRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -910,7 +889,6 @@ func reqCartlBoardDeleteRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 

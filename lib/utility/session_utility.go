@@ -4,6 +4,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bytes"
 	"github.com/gin-gonic/gin"
+	"net/http"
 	"strings"
 	"time"
 
@@ -80,12 +81,17 @@ func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppToke
 	PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
+	//tokenInfo := bmlmafiacommon.WebAppTokenInfo{}
+	//tokenCheck := false
+	//errCd := ""
+	//errMsg := ""
+
 	// 세션토큰 체크
 	if !tokenCheck {
 		// 오류 회신
 		resultH = DfltRspns(errCd, errMsg)
+		c.JSON(http.StatusOK, resultH)
 	}
-	resultH = DfltRspns("", "")
 
 	return bmlmafiacommon.GetAndCheckWebAppTokenInfo{
 		TokenCheck: tokenCheck,

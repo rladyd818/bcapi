@@ -30,7 +30,6 @@ func reqNoticemttrsInfoInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -69,7 +68,6 @@ func reqNoticemttrsCommentListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -108,7 +106,6 @@ func reqNoticemttrsRegRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -147,7 +144,6 @@ func reqNoticemttrsChangeRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -186,7 +182,6 @@ func reqNoticemttrsDeleteRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -225,7 +220,6 @@ func reqNoticemttrsCommentRegRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -264,7 +258,6 @@ func reqNoticemttrsCommentChangeRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -303,7 +296,6 @@ func reqNoticemttrsCommentDeleteRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -342,7 +334,6 @@ func reqNoticemttrsVoteInfoRegRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -381,7 +372,6 @@ func reqNoticemttrsVoteInfoChangeRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -420,7 +410,6 @@ func reqNoticemttrsVoteItemInfoChangeRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -459,7 +448,6 @@ func reqNoticemttrsVoteInfoDeleteRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -498,7 +486,6 @@ func reqNoticemttrsVoteInfoInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -537,7 +524,6 @@ func reqNoticemttrsSympatyRegRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -576,7 +562,6 @@ func reqNoticemttrsSympatyDeleteRequest(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -615,7 +600,6 @@ func reqNoticemttrsSympatyListInquiry(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 

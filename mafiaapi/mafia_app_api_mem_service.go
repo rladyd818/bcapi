@@ -30,7 +30,6 @@ func reqMembersTipList(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -62,7 +61,6 @@ func reqSocialCertfc(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -102,7 +100,6 @@ func reqSmsSelfCertfcInfo(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -142,7 +139,6 @@ func reqSmsSelfCertfcResultConfirmation(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -182,7 +178,6 @@ func reqConcernSphereSave(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -224,7 +219,6 @@ func reqNicknameSave(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -266,7 +260,6 @@ func reqPinNumberSave(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -308,7 +301,6 @@ func reqLoginSocialCertfc(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
@@ -348,7 +340,6 @@ func reqLoginPinNumberConfirmation(c *gin.Context) {
 	// 세션토큰 체크
 	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
 	if !webAppTokenInfo.TokenCheck {
-		c.JSON(http.StatusOK, webAppTokenInfo.ResultH)
 		return
 	}
 
