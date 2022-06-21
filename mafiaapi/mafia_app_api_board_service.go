@@ -37,14 +37,14 @@ func reqBoardInfoInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardInfoInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardInfoInquiry))
+		rsltD := bizmafiaservice.BoardInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardInfoInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -75,14 +75,14 @@ func reqBoardCommentListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardCommentListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardCommentListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentListInquiry))
+		rsltD := bizmafiaservice.BoardCommentListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardCommentListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -113,14 +113,14 @@ func reqBoardTypeInfoInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardTypeInfoInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardTypeInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardTypeInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardTypeInfoInquiry))
+		rsltD := bizmafiaservice.BoardTypeInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardTypeInfoInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -151,14 +151,14 @@ func reqBoardRegRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardRegRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardRegRequest))
+		rsltD := bizmafiaservice.BoardRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -189,14 +189,14 @@ func reqBoardChangeRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardChangeRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardChangeRequest))
+		rsltD := bizmafiaservice.BoardChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardChangeRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -227,14 +227,14 @@ func reqBoardDeleteRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardDeleteRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardDeleteRequest))
+		rsltD := bizmafiaservice.BoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardDeleteRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -265,14 +265,14 @@ func reqBoardCommentRegRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentRegRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardCommentRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardCommentRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentRegRequest))
+		rsltD := bizmafiaservice.BoardCommentRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardCommentRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -303,14 +303,14 @@ func reqBoardCommentChangeRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentChangeRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardCommentChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardCommentChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentChangeRequest))
+		rsltD := bizmafiaservice.BoardCommentChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardCommentChangeRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -341,14 +341,14 @@ func reqBoardCommentDeleteRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentDeleteRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardCommentDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardCommentDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentDeleteRequest))
+		rsltD := bizmafiaservice.BoardCommentDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardCommentDeleteRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -379,14 +379,14 @@ func reqBoardCommentDeclarationReasonListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentDeclarationReasonListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardCommentDeclarationReasonListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardCommentDeclarationReasonListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentDeclarationReasonListInquiry))
+		rsltD := bizmafiaservice.BoardCommentDeclarationReasonListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardCommentDeclarationReasonListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -417,14 +417,14 @@ func reqBoardCommentDeclarationRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardCommentDeclarationRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardCommentDeclarationRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardCommentDeclarationRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardCommentDeclarationRequest))
+		rsltD := bizmafiaservice.BoardCommentDeclarationRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardCommentDeclarationRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -455,14 +455,14 @@ func reqBoardVoteInfoRegRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoRegRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardVoteInfoRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardVoteInfoRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoRegRequest))
+		rsltD := bizmafiaservice.BoardVoteInfoRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardVoteInfoRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -493,14 +493,14 @@ func reqBoardVoteInfoChangeRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoChangeRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardVoteInfoChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardVoteInfoChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoChangeRequest))
+		rsltD := bizmafiaservice.BoardVoteInfoChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardVoteInfoChangeRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -531,14 +531,14 @@ func reqBoardVoteItemInfoChangeRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteItemInfoChangeRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardVoteItemInfoChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardVoteItemInfoChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteItemInfoChangeRequest))
+		rsltD := bizmafiaservice.BoardVoteItemInfoChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardVoteItemInfoChangeRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -569,14 +569,14 @@ func reqBoardVoteInfoDeleteRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoDeleteRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardVoteInfoDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardVoteInfoDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoDeleteRequest))
+		rsltD := bizmafiaservice.BoardVoteInfoDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardVoteInfoDeleteRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -607,14 +607,14 @@ func reqBoardVoteInfoInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardVoteInfoInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardVoteInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardVoteInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardVoteInfoInquiry))
+		rsltD := bizmafiaservice.BoardVoteInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardVoteInfoInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -645,14 +645,14 @@ func reqBoardSympatyRegRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardSympatyRegRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardSympatyRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardSympatyRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardSympatyRegRequest))
+		rsltD := bizmafiaservice.BoardSympatyRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardSympatyRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -683,14 +683,14 @@ func reqBoardSympatyDeleteRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardSympatyDeleteRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardSympatyDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardSympatyDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardSympatyDeleteRequest))
+		rsltD := bizmafiaservice.BoardSympatyDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardSympatyDeleteRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -721,14 +721,14 @@ func reqBoardSympatyListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.ReqBoardSympatyListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaboard.BoardSympatyListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BoardSympatyListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.ReqBoardSympatyListInquiry))
+		rsltD := bizmafiaservice.BoardSympatyListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiaboard.BoardSympatyListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:

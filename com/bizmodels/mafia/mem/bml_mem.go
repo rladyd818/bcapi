@@ -2,8 +2,8 @@ package mem
 
 import "time"
 
-// ResMmbStpl MEM-01-001 회원 약관 목록 조회
-type ResMmbStpl struct {
+// MmbStplReq MEM-01-001 회원 약관 목록 조회
+type MmbStplReq struct {
 	StplNo      string `json:"stip_number"`     //약관번호
 	StplNm      string `json:"stip_name"`       //약관명
 	MdtyYn      string `json:"mdtry_fg"`        //필수여부
@@ -12,8 +12,8 @@ type ResMmbStpl struct {
 	StplFileUrl string `json:"stip_file_url"`   //약관파일URL
 }
 
-// ReqSocCertInfo MEM-02-001 소셜 인증 요청
-type ReqSocCertInfo struct {
+// SocCertInfoReq MEM-02-001 소셜 인증 요청
+type SocCertInfoReq struct {
 	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
@@ -22,7 +22,7 @@ type ReqSocCertInfo struct {
 	SocialAcsTkn     string `json:"social_acs_tkn"`
 	SocialPrvd       string `json:"social_prvd"`
 }
-type ResSocCertInfo struct {
+type SocCertInfoReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
@@ -37,20 +37,20 @@ type MmbStWithSocial struct {
 	WithdrawalDt time.Time //회원탈퇴일
 }
 
-// ReqSmsSelfCertfcInfo MEM-03-001 SMS 본인인증 정보 요청
-type ReqSmsSelfCertfcInfo struct {
+// SmsSelfCertfcInfoReq MEM-03-001 SMS 본인인증 정보 요청
+type SmsSelfCertfcInfoReq struct {
 }
-type ResSmsSelfCertfcInfo struct {
-}
-
-// ReqSmsSelfCertfcResultConfirmation MEM-03-003 SMS 본인인증 결과 확인 요청
-type ReqSmsSelfCertfcResultConfirmation struct {
-}
-type ResSmsSelfCertfcResultConfirmation struct {
+type SmsSelfCertfcInfoReply struct {
 }
 
-// ReqCncrnSphrSave MEM-04-001 관심분야 저장 요청
-type ReqCncrnSphrSave struct {
+// SmsSelfCertfcResultConfirmationReq MEM-03-003 SMS 본인인증 결과 확인 요청
+type SmsSelfCertfcResultConfirmationReq struct {
+}
+type SmsSelfCertfcResultConfirmationReply struct {
+}
+
+// CncrnSphrSaveReq MEM-04-001 관심분야 저장 요청
+type CncrnSphrSaveReq struct {
 	MmbNo        string        `json:"member_number"`                          //회원번호
 	CncrnSphrCds []CncrnSphrCd `json:"concern_sphere_list" binding:"required"` //관심분야코드목록
 }
@@ -58,41 +58,41 @@ type CncrnSphrCd struct {
 	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 }
 
-// ReqNicknameSave MEM-04-002 닉네임 저장 요청
-type ReqNicknameSave struct {
+// NicknameSaveReq MEM-04-002 닉네임 저장 요청
+type NicknameSaveReq struct {
 	MmbNo string `json:"member_number"`               //회원번호
 	Nick  string `json:"nickname" binding:"required"` //닉네임
 }
-type ResNicknameSave struct {
+type NicknameSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// ReqPinNumberSave MEM-04-003 핀번호 저장 요청
-type ReqPinNumberSave struct {
+// PinNumberSaveReq MEM-04-003 핀번호 저장 요청
+type PinNumberSaveReq struct {
 	MmbNo  string `json:"member_number"`                //회원번호
 	Pin_No int64  `json:"pinnumber" binding:"required"` //핀번호
 }
-type ResPinNumberSave struct {
+type PinNumberSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// ReqLoginSocialCertfc MEM-05-001 로그인 소셜 인증 요청
-type ReqLoginSocialCertfc = ReqSocCertInfo
-type ResLoginSocialCertfc struct {
+// LoginSocialCertfcReq MEM-05-001 로그인 소셜 인증 요청
+type LoginSocialCertfcReq = SocCertInfoReq
+type LoginSocialCertfcReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
 }
 
-// ReqLoginPinNumberConfirmation MEM-05-002 로그인 핀번호 확인 요청
-type ReqLoginPinNumberConfirmation struct {
+// LoginPinNumberConfirmationReq MEM-05-002 로그인 핀번호 확인 요청
+type LoginPinNumberConfirmationReq struct {
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	KkoCertCd    string `json:"kako_certfc_code" binding:"required"`          //카카오인증코드
 	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
 }
-type ResLoginPinNumberConfirmation struct {
+type LoginPinNumberConfirmationReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 	MmbNo   string `json:"member_number"` //회원번호
 }

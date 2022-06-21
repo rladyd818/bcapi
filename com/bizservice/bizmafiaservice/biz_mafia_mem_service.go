@@ -166,12 +166,12 @@ func MembersTipList(db *gorm.DB) gin.H {
 	var (
 		dbmlStplInfos []dbmlmafiamem.StplInfo
 		dbmlStplInfo  dbmlmafiamem.StplInfo
-		resMmbStpls   []bmlmafiamem.ResMmbStpl
-		//resMmbStpl   bmlmafiamem.ResMmbStpl
+		resMmbStpls   []bmlmafiamem.MmbStplReq
+		//resMmbStpl   bmlmafiamem.MmbStplReq
 		rslt gin.H = nil
 	)
 	dbmlStplInfos = []dbmlmafiamem.StplInfo{}
-	resMmbStpls = []bmlmafiamem.ResMmbStpl{}
+	resMmbStpls = []bmlmafiamem.MmbStplReq{}
 	// 약관 목록 조회
 	d1 := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
 	_, err := d1.Rows()
@@ -181,7 +181,7 @@ func MembersTipList(db *gorm.DB) gin.H {
 		rslt = nil
 	} else {
 		for _, val := range dbmlStplInfos {
-			resMmbStpls = append(resMmbStpls, bmlmafiamem.ResMmbStpl{
+			resMmbStpls = append(resMmbStpls, bmlmafiamem.MmbStplReq{
 				// TODO : StplNo - DB에 일치하는 값이 없어서 SrtSeq로 대체함. 차후 확인 후 수정요.
 				StplNo:      val.SrtSeq,
 				StplNm:      val.StplOffrCd,
@@ -200,7 +200,7 @@ func MembersTipList(db *gorm.DB) gin.H {
 }
 
 // 소셜 로그인 후 엑세스토큰 및 기타 유저정보 가져오기
-func takeSocialToken(c *gin.Context, socCertReqInfo *bmlmafiamem.ReqSocCertInfo) (goth.User, error) {
+func takeSocialToken(c *gin.Context, socCertReqInfo *bmlmafiamem.SocCertInfoReq) (goth.User, error) {
 
 	user := goth.User{}
 	return user, nil
@@ -329,7 +329,7 @@ func takeSocialToken(c *gin.Context, socCertReqInfo *bmlmafiamem.ReqSocCertInfo)
 //"social_user_eml": "test3@gmail.com",
 //"social_acs_tkn": "qwert12345",
 //"social_prvd": "kakao"
-func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiamem.ReqSocCertInfo) gin.H {
+func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiamem.SocCertInfoReq) gin.H {
 	var rslt gin.H
 
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
@@ -535,7 +535,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 	// -------------3-6-6. 소셜 엑세스트큰 반환 - 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
 	utility.PrintLog(bcncommon.SystemLogDebug, "mmbNtryStMsg", comCdInfo.RefnValue1)
 	rslt = gin.H{
-		bcncommon.CommonResultD: bmlmafiamem.ResLoginSocialCertfc{
+		bcncommon.CommonResultD: bmlmafiamem.LoginSocialCertfcReply{
 			SessTkn:      user.AccessToken,
 			MmbStCd:      memberStatusWithSocial.MmbStCd,
 			MmbNtryStMsg: comCdInfo.RefnValue1, // 회원상태메시지 - 반환할 값
@@ -546,7 +546,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 }
 
 // SmsSelfCertfcInfo SMS 본인인증 정보 요청
-func SmsSelfCertfcInfo(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqSmsSelfCertfcInfo) gin.H {
+func SmsSelfCertfcInfo(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.SmsSelfCertfcInfoReq) gin.H {
 
 	// 1. 인증요청키 생성 : SHA512 HASH(소셜인증세션토큰->회원등록ID + 소셜인증세션토큰->소셜연동키)
 	// 2. 인증요청키  저장
@@ -556,7 +556,7 @@ func SmsSelfCertfcInfo(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, re
 }
 
 // SmsSelfCertfcResultConfirmation MEM-03-003 SMS 본인인증 결과 확인 요청
-func SmsSelfCertfcResultConfirmation(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqSmsSelfCertfcResultConfirmation) gin.H {
+func SmsSelfCertfcResultConfirmation(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.SmsSelfCertfcResultConfirmationReq) gin.H {
 
 	// 1. 회원상태 변경
 	mmbInfo := dbmlmafiamem.MmbInfo{}
@@ -592,7 +592,7 @@ func SmsSelfCertfcResultConfirmation(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 }
 
 // SaveConcernSphere MEM-04-001 관심분야 저장 요청
-func SaveConcernSphere(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqCncrnSphrSave *bmlmafiamem.ReqCncrnSphrSave) gin.H {
+func SaveConcernSphere(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq) gin.H {
 
 	mmbInfo := dbmlmafiamem.MmbInfo{}
 	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
@@ -665,7 +665,7 @@ func SaveConcernSphere(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, re
 }
 
 // NicknameSave MEM-04-002 닉네임 저장 요청
-func NicknameSave(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqNicknameSave) gin.H {
+func NicknameSave(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.NicknameSaveReq) gin.H {
 
 	mmbInfo := dbmlmafiamem.MmbInfo{}
 	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
@@ -708,7 +708,7 @@ func NicknameSave(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNick
 }
 
 // PinNumberSave MEM-04-003 핀번호 저장 요청
-func PinNumberSave(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqPinNumberSave *bmlmafiamem.ReqPinNumberSave) gin.H {
+func PinNumberSave(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqPinNumberSave *bmlmafiamem.PinNumberSaveReq) gin.H {
 
 	mmbInfo := dbmlmafiamem.MmbInfo{}
 	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
@@ -752,7 +752,7 @@ func PinNumberSave(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqPin
 }
 
 // LoginSocialCertfc MEM-05-001 로그인 소셜 인증 요청
-func LoginSocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqLoginSocialCertfc *bmlmafiamem.ReqLoginSocialCertfc) gin.H {
+func LoginSocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqLoginSocialCertfc *bmlmafiamem.LoginSocialCertfcReq) gin.H {
 	var rslt gin.H = nil
 	// 소셜로그인 성공여부
 	lgnStCd := stLoginSocial["N"]
@@ -843,7 +843,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.Web
 			}
 		}
 		rslt = gin.H{
-			bcncommon.CommonResultD: bmlmafiamem.ResLoginSocialCertfc{
+			bcncommon.CommonResultD: bmlmafiamem.LoginSocialCertfcReply{
 				SessTkn:      user.AccessToken,
 				MmbStCd:      mmbInfo.MmbStCd,
 				MmbNtryStMsg: comCdInfo.RefnValue1, // 회원상태메시지 - 반환할 값
@@ -875,7 +875,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, tokenInfo bmlmafiacommon.Web
 }
 
 // LoginPinNumberConfirmation MEM-05-002 로그인 핀번호 확인 요청
-func LoginPinNumberConfirmation(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.ReqLoginPinNumberConfirmation) gin.H {
+func LoginPinNumberConfirmation(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqNicknameSave *bmlmafiamem.LoginPinNumberConfirmationReq) gin.H {
 
 	mmbInfo := dbmlmafiamem.MmbInfo{}
 	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
@@ -898,7 +898,7 @@ func LoginPinNumberConfirmation(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToke
 // ---------------------------------------------------------
 
 // defaultServiceFormat 서비스 기본 포맷
-func defaultServiceFormat(db *gorm.DB, reqNicknameSave *bmlmafiamem.ReqNicknameSave) gin.H {
+func defaultServiceFormat(db *gorm.DB, reqNicknameSave *bmlmafiamem.NicknameSaveReq) gin.H {
 
 	var rslt gin.H = nil
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)

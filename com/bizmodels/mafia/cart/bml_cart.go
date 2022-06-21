@@ -15,134 +15,134 @@ type MaxCartNoInfo struct {
 	MaxCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
 }
 
-// ReqBossListInquiry 보스 목록 조회
-type ReqBossListInquiry struct {
+// BossListInquiryReq 보스 목록 조회
+type BossListInquiryReq struct {
 }
-type ResBossListInquiry struct {
-}
-
-// ReqCartlConcernListInquiry 카르텔 관심사 목록 조회
-type ReqCartlConcernListInquiry struct {
-}
-type ResCartlConcernListInquiry struct {
+type BossListInquiryReply struct {
 }
 
-// ReqCartlOpenApprovalProcess 카르텔 개설 승인 처리
-type ReqCartlOpenApprovalProcess struct {
+// CartlConcernListInquiryReq 카르텔 관심사 목록 조회
+type CartlConcernListInquiryReq struct {
 }
-type ResCartlOpenApprovalProcess struct {
-}
-
-// ReqCartlMainInfoInquiry 카르텔 메인 정보 조회
-type ReqCartlMainInfoInquiry struct {
-}
-type ResCartlMainInfoInquiry struct {
+type CartlConcernListInquiryReply struct {
 }
 
-// ReqRecomCartlListInquiry 추천 카르텔 목록 조회
-type ReqRecomCartlListInquiry struct {
+// CartlOpenApprovalProcessReq 카르텔 개설 승인 처리
+type CartlOpenApprovalProcessReq struct {
 }
-type ResRecomCartlListInquiry struct {
-}
-
-// ReqCartlMainEntryRequest 카르텔 가입 요청
-type ReqCartlMainEntryRequest struct {
-}
-type ResCartlMainEntryRequest struct {
+type CartlOpenApprovalProcessReply struct {
 }
 
-// ReqCartlInfoInquiry 카르텔 정보 조회
-type ReqCartlInfoInquiry struct {
+// CartlMainInfoInquiryReq 카르텔 메인 정보 조회
+type CartlMainInfoInquiryReq struct {
 }
-type ResCartlInfoInquiry struct {
-}
-
-// ReqPostListInquiry 게시글 목록 조회
-type ReqPostListInquiry struct {
-}
-type ResPostListInquiry struct {
+type CartlMainInfoInquiryReply struct {
 }
 
-// ReqCommentListInquiry 댓글 목록 조회
-type ReqCommentListInquiry struct {
+// RecomCartlListInquiryReq 추천 카르텔 목록 조회
+type RecomCartlListInquiryReq struct {
 }
-type ResCommentListInquiry struct {
-}
-
-// ReqCartlMenuInquiry 카르텔 메뉴 조회
-type ReqCartlMenuInquiry struct {
-}
-type ResCartlMenuInquiry struct {
+type RecomCartlListInquiryReply struct {
 }
 
-// ReqCartlMenuBookmarkRegRequest 카르텔 메뉴 즐겨찾기 등록 요청
-type ReqCartlMenuBookmarkRegRequest struct {
+// CartlMainEntryRequestReq 카르텔 가입 요청
+type CartlMainEntryRequestReq struct {
 }
-type ResCartlMenuBookmarkRegRequest struct {
-}
-
-// ReqCartlMenuBookmarkReleaseRequest 카르텔 메뉴 즐겨찾기 해제 요청
-type ReqCartlMenuBookmarkReleaseRequest struct {
-}
-type ResCartlMenuBookmarkReleaseRequest struct {
+type CartlMainEntryRequestReply struct {
 }
 
-// ReqCartlDetilMainSearchInfoInquiry 카르텔 상세 메인 검색 정보 조회
-type ReqCartlDetilMainSearchInfoInquiry struct {
+// CartlInfoInquiryReq 카르텔 정보 조회
+type CartlInfoInquiryReq struct {
 }
-type ResCartlDetilMainSearchInfoInquiry struct {
-}
-
-// ReqPostSearchListInquiry 게시글 검색 목록 조회
-type ReqPostSearchListInquiry struct {
-}
-type ResPostSearchListInquiry struct {
+type CartlInfoInquiryReply struct {
 }
 
-// ReqCartlEntryRequest 카르텔 가입 요청
-type ReqCartlEntryRequest struct {
+// PostListInquiryReq 게시글 목록 조회
+type PostListInquiryReq struct {
 }
-type ResCartlEntryRequest struct {
-}
-
-// ReqCartlInvitationMemberListInquiry 카르텔 초대 맴버 목록 조회
-type ReqCartlInvitationMemberListInquiry struct {
-}
-type ResCartlInvitationMemberListInquiry struct {
+type PostListInquiryReply struct {
 }
 
-// ReqCartlInvitationRequest 카르텔 초대 요청
-type ReqCartlInvitationRequest struct {
+// CommentListInquiryReq 댓글 목록 조회
+type CommentListInquiryReq struct {
 }
-type ResCartlInvitationRequest struct {
-}
-
-// ReqCartlBoardListInquiry 카르텔 게시판 목록 조회
-type ReqCartlBoardListInquiry struct {
-}
-type ResCartlBoardListInquiry struct {
+type CommentListInquiryReply struct {
 }
 
-// ReqCartlBoardAuthorityListInquiry 카르텔 게시판 권한 목록 조회
-type ReqCartlBoardAuthorityListInquiry struct {
+// CartlMenuInquiryReq 카르텔 메뉴 조회
+type CartlMenuInquiryReq struct {
 }
-type ResCartlBoardAuthorityListInquiry struct {
-}
-
-// ReqCartlBoardRegRequest 카르텔 게시판 등록 요청
-type ReqCartlBoardRegRequest struct {
-}
-type ResCartlBoardRegRequest struct {
+type CartlMenuInquiryReply struct {
 }
 
-// ReqCartlBoardChangeRequest 카르텔 게시판 수정 오청
-type ReqCartlBoardChangeRequest struct {
+// CartlMenuBookmarkRegRequestReq 카르텔 메뉴 즐겨찾기 등록 요청
+type CartlMenuBookmarkRegRequestReq struct {
 }
-type ResCartlBoardChangeRequest struct {
+type CartlMenuBookmarkRegRequestReply struct {
 }
 
-// ReqCartlBoardDeleteRequest 카르텔 게시판 삭제 요청
-type ReqCartlBoardDeleteRequest struct {
+// CartlMenuBookmarkReleaseRequestReq 카르텔 메뉴 즐겨찾기 해제 요청
+type CartlMenuBookmarkReleaseRequestReq struct {
 }
-type ResCartlBoardDeleteRequest struct {
+type CartlMenuBookmarkReleaseRequestRes struct {
+}
+
+// CartlDetilMainSearchInfoInquiryReq 카르텔 상세 메인 검색 정보 조회
+type CartlDetilMainSearchInfoInquiryReq struct {
+}
+type CartlDetilMainSearchInfoInquiryReply struct {
+}
+
+// PostSearchListInquiryReq 게시글 검색 목록 조회
+type PostSearchListInquiryReq struct {
+}
+type PostSearchListInquiryReply struct {
+}
+
+// CartlEntryRequestReq 카르텔 가입 요청
+type CartlEntryRequestReq struct {
+}
+type CartlEntryRequestReply struct {
+}
+
+// CartlInvitationMemberListInquiryReq 카르텔 초대 맴버 목록 조회
+type CartlInvitationMemberListInquiryReq struct {
+}
+type CartlInvitationMemberListInquiryReply struct {
+}
+
+// CartlInvitationRequestReq 카르텔 초대 요청
+type CartlInvitationRequestReq struct {
+}
+type CartlInvitationRequestReply struct {
+}
+
+// CartlBoardListInquiryReq 카르텔 게시판 목록 조회
+type CartlBoardListInquiryReq struct {
+}
+type CartlBoardListInquiryReply struct {
+}
+
+// CartlBoardAuthorityListInquiryReq 카르텔 게시판 권한 목록 조회
+type CartlBoardAuthorityListInquiryReq struct {
+}
+type CartlBoardAuthorityListInquiryReply struct {
+}
+
+// CartlBoardRegRequestReq 카르텔 게시판 등록 요청
+type CartlBoardRegRequestReq struct {
+}
+type CartlBoardRegRequestReply struct {
+}
+
+// CartlBoardChangeRequestReq 카르텔 게시판 수정 오청
+type CartlBoardChangeRequestReq struct {
+}
+type CartlBoardChangeRequestReply struct {
+}
+
+// CartlBoardDeleteRequestReq 카르텔 게시판 삭제 요청
+type CartlBoardDeleteRequestReq struct {
+}
+type CartlBoardDeleteRequestReply struct {
 }

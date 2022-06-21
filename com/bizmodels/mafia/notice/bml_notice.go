@@ -1,97 +1,97 @@
 package notice
 
-// ReqNoticemttrsInfoInquiry 정보 조회
-type ReqNoticemttrsInfoInquiry struct {
+// NoticemttrsInfoInquiryReq 정보 조회
+type NoticemttrsInfoInquiryReq struct {
 }
-type ResNoticemttrsInfoInquiry struct {
-}
-
-// ReqNoticemttrsCommentListInquiry 댓글 목록 조회
-type ReqNoticemttrsCommentListInquiry struct {
-}
-type ResNoticemttrsCommentListInquiry struct {
+type NoticemttrsInfoInquiryReply struct {
 }
 
-// ReqNoticemttrsRegRequest 등록 요청
-type ReqNoticemttrsRegRequest struct {
+// NoticemttrsCommentListInquiryReq 댓글 목록 조회
+type NoticemttrsCommentListInquiryReq struct {
 }
-type ResNoticemttrsRegRequest struct {
-}
-
-// ReqNoticemttrsChangeRequest 수정 요청
-type ReqNoticemttrsChangeRequest struct {
-}
-type ResNoticemttrsChangeRequest struct {
+type NoticemttrsCommentListInquiryReply struct {
 }
 
-// ReqNoticemttrsDeleteRequest 삭제 요청
-type ReqNoticemttrsDeleteRequest struct {
+// NoticemttrsRegRequestReq 등록 요청
+type NoticemttrsRegRequestReq struct {
 }
-type ResNoticemttrsDeleteRequest struct {
-}
-
-// ReqNoticemttrsCommentRegRequest 댓글 등록 요청
-type ReqNoticemttrsCommentRegRequest struct {
-}
-type ResNoticemttrsCommentRegRequest struct {
+type NoticemttrsRegRequestReply struct {
 }
 
-// ReqNoticemttrsCommentChangeRequest 댓글 수정 요청
-type ReqNoticemttrsCommentChangeRequest struct {
+// NoticemttrsChangeRequestReq 수정 요청
+type NoticemttrsChangeRequestReq struct {
 }
-type ResNoticemttrsCommentChangeRequest struct {
-}
-
-// ReqNoticemttrsCommentDeleteRequest 댓글 삭제 요청
-type ReqNoticemttrsCommentDeleteRequest struct {
-}
-type ResNoticemttrsCommentDeleteRequest struct {
+type NoticemttrsChangeRequestReply struct {
 }
 
-// ReqNoticemttrsVoteInfoRegRequest 투표 정보 등록 요청
-type ReqNoticemttrsVoteInfoRegRequest struct {
+// NoticemttrsDeleteRequestReq 삭제 요청
+type NoticemttrsDeleteRequestReq struct {
 }
-type ResNoticemttrsVoteInfoRegRequest struct {
-}
-
-// ReqNoticemttrsVoteInfoChangeRequest 투표 정보 수정 요청
-type ReqNoticemttrsVoteInfoChangeRequest struct {
-}
-type ResNoticemttrsVoteInfoChangeRequest struct {
+type NoticemttrsDeleteRequestReply struct {
 }
 
-// ReqNoticemttrsVoteItemInfoChangeRequest 투표 항목 정보 수정 요청
-type ReqNoticemttrsVoteItemInfoChangeRequest struct {
+// NoticemttrsCommentRegRequestReq 댓글 등록 요청
+type NoticemttrsCommentRegRequestReq struct {
 }
-type ResNoticemttrsVoteItemInfoChangeRequest struct {
-}
-
-// ReqNoticemttrsVoteInfoDeleteRequest 투표 정보 삭제 요청
-type ReqNoticemttrsVoteInfoDeleteRequest struct {
-}
-type ResNoticemttrsVoteInfoDeleteRequest struct {
+type NoticemttrsCommentRegRequestReply struct {
 }
 
-// ReqNoticemttrsVoteInfoInquiry 투표 정보 조회
-type ReqNoticemttrsVoteInfoInquiry struct {
+// NoticemttrsCommentChangeRequestReq 댓글 수정 요청
+type NoticemttrsCommentChangeRequestReq struct {
 }
-type ResNoticemttrsVoteInfoInquiry struct {
-}
-
-// ReqNoticemttrsSympatyRegRequest 공감 등록 요청
-type ReqNoticemttrsSympatyRegRequest struct {
-}
-type ResNoticemttrsSympatyRegRequest struct {
+type NoticemttrsCommentChangeRequestReply struct {
 }
 
-// ReqNoticemttrsSympatyDeleteRequest 공감 삭제 요청
-type ReqNoticemttrsSympatyDeleteRequest struct {
+// NoticemttrsCommentDeleteRequestReq 댓글 삭제 요청
+type NoticemttrsCommentDeleteRequestReq struct {
 }
-type ResNoticemttrsSympatyDeleteRequest struct {
+type NoticemttrsCommentDeleteRequestRes struct {
 }
 
-// ReqNoticemttrsSympatyListInquiry 공감 목록 조회
-type ReqNoticemttrsSympatyListInquiry struct {
+// NoticemttrsVoteInfoRegRequestReq 투표 정보 등록 요청
+type NoticemttrsVoteInfoRegRequestReq struct {
 }
-type ResNoticemttrsSympatyListInquiry struct {
+type NoticemttrsVoteInfoRegRequestRes struct {
+}
+
+// NoticemttrsVoteInfoChangeRequestReq 투표 정보 수정 요청
+type NoticemttrsVoteInfoChangeRequestReq struct {
+}
+type NoticemttrsVoteInfoChangeRequestReply struct {
+}
+
+// NoticemttrsVoteItemInfoChangeRequestReq 투표 항목 정보 수정 요청
+type NoticemttrsVoteItemInfoChangeRequestReq struct {
+}
+type NoticemttrsVoteItemInfoChangeRequestReply struct {
+}
+
+// NoticemttrsVoteInfoDeleteRequestReq 투표 정보 삭제 요청
+type NoticemttrsVoteInfoDeleteRequestReq struct {
+}
+type NoticemttrsVoteInfoDeleteRequestReply struct {
+}
+
+// NoticemttrsVoteInfoInquiryReq 투표 정보 조회
+type NoticemttrsVoteInfoInquiryReq struct {
+}
+type NoticemttrsVoteInfoInquiryReply struct {
+}
+
+// NoticemttrsSympatyRegRequestReq 공감 등록 요청
+type NoticemttrsSympatyRegRequestReq struct {
+}
+type NoticemttrsSympatyRegRequestRes struct {
+}
+
+// NoticemttrsSympatyDeleteRequestReq 공감 삭제 요청
+type NoticemttrsSympatyDeleteRequestReq struct {
+}
+type NoticemttrsSympatyDeleteRequestReply struct {
+}
+
+// NoticemttrsSympatyListInquiryReq 공감 목록 조회
+type NoticemttrsSympatyListInquiryReq struct {
+}
+type NoticemttrsSympatyListInquiryReply struct {
 }

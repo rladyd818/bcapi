@@ -37,14 +37,14 @@ func reqBossListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqBossListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BossListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.BossListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqBossListInquiry))
+		rsltD := bizmafiaservice.BossListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.BossListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -75,14 +75,14 @@ func reqCartlConcernListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlConcernListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlConcernListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlConcernListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlConcernListInquiry))
+		rsltD := bizmafiaservice.CartlConcernListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlConcernListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -174,14 +174,14 @@ func reqCartlOpenApprovalProcess(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlOpenApprovalProcess)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlOpenApprovalProcessReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlOpenApprovalProcess(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlOpenApprovalProcess))
+		rsltD := bizmafiaservice.CartlOpenApprovalProcess(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlOpenApprovalProcessReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -212,14 +212,14 @@ func reqCartlMainInfoInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMainInfoInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMainInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlMainInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMainInfoInquiry))
+		rsltD := bizmafiaservice.CartlMainInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlMainInfoInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -250,14 +250,14 @@ func reqRecomCartlListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqRecomCartlListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.RecomCartlListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.RecomCartlListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqRecomCartlListInquiry))
+		rsltD := bizmafiaservice.RecomCartlListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.RecomCartlListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -288,14 +288,14 @@ func reqCartlMainEntryRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMainEntryRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMainEntryRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlMainEntryRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMainEntryRequest))
+		rsltD := bizmafiaservice.CartlMainEntryRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlMainEntryRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -326,14 +326,14 @@ func reqCartlInfoInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlInfoInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlInfoInquiry))
+		rsltD := bizmafiaservice.CartlInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlInfoInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -364,14 +364,14 @@ func reqPostListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqPostListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.PostListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqPostListInquiry))
+		rsltD := bizmafiaservice.PostListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.PostListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -402,14 +402,14 @@ func reqCommentListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCommentListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CommentListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCommentListInquiry))
+		rsltD := bizmafiaservice.CommentListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CommentListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -440,14 +440,14 @@ func reqCartlMenuInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMenuInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlMenuInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMenuInquiry))
+		rsltD := bizmafiaservice.CartlMenuInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlMenuInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -478,14 +478,14 @@ func reqCartlMenuBookmarkRegRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMenuBookmarkRegRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuBookmarkRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlMenuBookmarkRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMenuBookmarkRegRequest))
+		rsltD := bizmafiaservice.CartlMenuBookmarkRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlMenuBookmarkRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -516,14 +516,14 @@ func reqCartlMenuBookmarkReleaseRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlMenuBookmarkReleaseRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuBookmarkReleaseRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlMenuBookmarkReleaseRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlMenuBookmarkReleaseRequest))
+		rsltD := bizmafiaservice.CartlMenuBookmarkReleaseRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlMenuBookmarkReleaseRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -554,14 +554,14 @@ func reqCartlDetilMainSearchInfoInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlDetilMainSearchInfoInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlDetilMainSearchInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlDetilMainSearchInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlDetilMainSearchInfoInquiry))
+		rsltD := bizmafiaservice.CartlDetilMainSearchInfoInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlDetilMainSearchInfoInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -592,14 +592,14 @@ func reqPostSearchListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqPostSearchListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostSearchListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.PostSearchListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqPostSearchListInquiry))
+		rsltD := bizmafiaservice.PostSearchListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.PostSearchListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -630,14 +630,14 @@ func reqCartlEntryRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlEntryRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlEntryRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlEntryRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlEntryRequest))
+		rsltD := bizmafiaservice.CartlEntryRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlEntryRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -668,14 +668,14 @@ func reqCartlInvitationMemberListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlInvitationMemberListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInvitationMemberListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlInvitationMemberListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlInvitationMemberListInquiry))
+		rsltD := bizmafiaservice.CartlInvitationMemberListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlInvitationMemberListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -706,14 +706,14 @@ func reqCartlInvitationRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlInvitationRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInvitationRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlInvitationRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlInvitationRequest))
+		rsltD := bizmafiaservice.CartlInvitationRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlInvitationRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -744,14 +744,14 @@ func reqCartlBoardListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlBoardListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardListInquiry))
+		rsltD := bizmafiaservice.CartlBoardListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -782,14 +782,14 @@ func reqCartlBoardAuthorityListInquiry(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardAuthorityListInquiry)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardAuthorityListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlBoardAuthorityListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardAuthorityListInquiry))
+		rsltD := bizmafiaservice.CartlBoardAuthorityListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardAuthorityListInquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -820,14 +820,14 @@ func reqCartlBoardRegRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardRegRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlBoardRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardRegRequest))
+		rsltD := bizmafiaservice.CartlBoardRegRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -858,14 +858,14 @@ func reqCartlBoardChangeRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardChangeRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlBoardChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardChangeRequest))
+		rsltD := bizmafiaservice.CartlBoardChangeRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardChangeRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
@@ -896,14 +896,14 @@ func reqCartlBoardDeleteRequest(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ReqCartlBoardDeleteRequest)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlBoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.ReqCartlBoardDeleteRequest))
+		rsltD := bizmafiaservice.CartlBoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardDeleteRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:

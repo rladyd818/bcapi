@@ -1,115 +1,115 @@
 package board
 
-// ReqBoardInfoInquiry 정보 조회
-type ReqBoardInfoInquiry struct {
+// BoardInfoInquiryReq 정보 조회
+type BoardInfoInquiryReq struct {
 }
-type ResBoardInfoInquiry struct {
-}
-
-// ReqBoardCommentListInquiry 댓글 목록 조회
-type ReqBoardCommentListInquiry struct {
-}
-type ResBoardCommentListInquiry struct {
+type BoardInfoInquiryReply struct {
 }
 
-// ReqBoardTypeInfoInquiry 유형 정보 조회
-type ReqBoardTypeInfoInquiry struct {
+// BoardCommentListInquiryReq 댓글 목록 조회
+type BoardCommentListInquiryReq struct {
 }
-type ResBoardTypeInfoInquiry struct {
-}
-
-// ReqBoardRegRequest 등록 요청
-type ReqBoardRegRequest struct {
-}
-type ResBoardRegRequest struct {
+type BoardCommentListInquiryReply struct {
 }
 
-// ReqBoardChangeRequest 수정 요청
-type ReqBoardChangeRequest struct {
+// BoardTypeInfoInquiryReq 유형 정보 조회
+type BoardTypeInfoInquiryReq struct {
 }
-type ResBoardChangeRequest struct {
-}
-
-// ReqBoardDeleteRequest 삭제 요청
-type ReqBoardDeleteRequest struct {
-}
-type ResBoardDeleteRequest struct {
+type BoardTypeInfoInquiryReply struct {
 }
 
-// ReqBoardCommentRegRequest 댓글 등록 요청
-type ReqBoardCommentRegRequest struct {
+// BoardRegRequestReq 등록 요청
+type BoardRegRequestReq struct {
 }
-type ResBoardCommentRegRequest struct {
-}
-
-// ReqBoardCommentChangeRequest 댓글 수정 요청
-type ReqBoardCommentChangeRequest struct {
-}
-type ResBoardCommentChangeRequest struct {
+type BoardRegRequestReply struct {
 }
 
-// ReqBoardCommentDeleteRequest 댓글 삭제 요청
-type ReqBoardCommentDeleteRequest struct {
+// BoardChangeRequestReq 수정 요청
+type BoardChangeRequestReq struct {
 }
-type ResBoardCommentDeleteRequest struct {
-}
-
-// ReqBoardCommentDeclarationReasonListInquiry 댓글 신고 사유 목록 조회
-type ReqBoardCommentDeclarationReasonListInquiry struct {
-}
-type ResBoardCommentDeclarationReasonListInquiry struct {
+type BoardChangeRequestReply struct {
 }
 
-// ReqBoardCommentDeclarationRequest 댓글 신고 요청
-type ReqBoardCommentDeclarationRequest struct {
+// BoardDeleteRequestReq 삭제 요청
+type BoardDeleteRequestReq struct {
 }
-type ResBoardCommentDeclarationRequest struct {
-}
-
-// ReqBoardVoteInfoRegRequest 투표 정보 등록 요청
-type ReqBoardVoteInfoRegRequest struct {
-}
-type ResBoardVoteInfoRegRequest struct {
+type BoardDeleteRequestReply struct {
 }
 
-// ReqBoardVoteInfoChangeRequest 투표 정보 수정 요청
-type ReqBoardVoteInfoChangeRequest struct {
+// BoardCommentRegRequestReq 댓글 등록 요청
+type BoardCommentRegRequestReq struct {
 }
-type ResBoardVoteInfoChangeRequest struct {
-}
-
-// ReqBoardVoteItemInfoChangeRequest 투표 항목 정보 수정 요청
-type ReqBoardVoteItemInfoChangeRequest struct {
-}
-type ResBoardVoteItemInfoChangeRequest struct {
+type BoardCommentRegRequestReply struct {
 }
 
-// ReqBoardVoteInfoDeleteRequest 투표 정보 삭제 요청
-type ReqBoardVoteInfoDeleteRequest struct {
+// BoardCommentChangeRequestReq 댓글 수정 요청
+type BoardCommentChangeRequestReq struct {
 }
-type ResBoardVoteInfoDeleteRequest struct {
-}
-
-// ReqBoardVoteInfoInquiry 투표 정보 조회
-type ReqBoardVoteInfoInquiry struct {
-}
-type ResBoardVoteInfoInquiry struct {
+type BoardCommentChangeRequestReply struct {
 }
 
-// ReqBoardSympatyRegRequest 공감 등록 요청
-type ReqBoardSympatyRegRequest struct {
+// BoardCommentDeleteRequestReq 댓글 삭제 요청
+type BoardCommentDeleteRequestReq struct {
 }
-type ResBoardSympatyRegRequest struct {
-}
-
-// ReqBoardSympatyDeleteRequest 공감 삭제 요청
-type ReqBoardSympatyDeleteRequest struct {
-}
-type ResBoardSympatyDeleteRequest struct {
+type BoardCommentDeleteRequestReply struct {
 }
 
-// ReqBoardSympatyListInquiry 공감 목록 조회
-type ReqBoardSympatyListInquiry struct {
+// BoardCommentDeclarationReasonListInquiryReq 댓글 신고 사유 목록 조회
+type BoardCommentDeclarationReasonListInquiryReq struct {
 }
-type ResBoardSympatyListInquiry struct {
+type BoardCommentDeclarationReasonListInquiryReply struct {
+}
+
+// BoardCommentDeclarationRequestReq 댓글 신고 요청
+type BoardCommentDeclarationRequestReq struct {
+}
+type BoardCommentDeclarationRequestReply struct {
+}
+
+// BoardVoteInfoRegRequestReq 투표 정보 등록 요청
+type BoardVoteInfoRegRequestReq struct {
+}
+type BoardVoteInfoRegRequestReply struct {
+}
+
+// BoardVoteInfoChangeRequestReq 투표 정보 수정 요청
+type BoardVoteInfoChangeRequestReq struct {
+}
+type BoardVoteInfoChangeRequestReply struct {
+}
+
+// BoardVoteItemInfoChangeRequestReq 투표 항목 정보 수정 요청
+type BoardVoteItemInfoChangeRequestReq struct {
+}
+type BoardVoteItemInfoChangeRequestReply struct {
+}
+
+// BoardVoteInfoDeleteRequestReq 투표 정보 삭제 요청
+type BoardVoteInfoDeleteRequestReq struct {
+}
+type BoardVoteInfoDeleteRequestReply struct {
+}
+
+// BoardVoteInfoInquiryReq 투표 정보 조회
+type BoardVoteInfoInquiryReq struct {
+}
+type BoardVoteInfoInquiryReply struct {
+}
+
+// BoardSympatyRegRequestReq 공감 등록 요청
+type BoardSympatyRegRequestReq struct {
+}
+type BoardSympatyRegRequestReply struct {
+}
+
+// BoardSympatyDeleteRequestReq 공감 삭제 요청
+type BoardSympatyDeleteRequestReq struct {
+}
+type BoardSympatyDeleteRequestReply struct {
+}
+
+// BoardSympatyListInquiryReq 공감 목록 조회
+type BoardSympatyListInquiryReq struct {
+}
+type BoardSympatyListInquiryReply struct {
 }
