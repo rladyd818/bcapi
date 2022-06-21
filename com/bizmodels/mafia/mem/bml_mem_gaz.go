@@ -14,13 +14,18 @@ type MpagMainInfoReq struct {
 	AppVer string `json:"app_version" binding:"required"`   //앱버전
 }
 
+// 마이페이지메인정보회신 - 관심분야목록
+type MyCncrnSphrList struct {
+	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"refn_value_1"` //관심분야이미지URL
+}
+
 // MpagMainInfoReply : 마이페이지 메인 정보 회신
 type MpagMainInfoReply struct {
-	ProfNftCrdImgUrl string          `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
-	Nick             string          `json:"nickname"`                                             //닉네임
-	StMsg            string          `json:"state_message"`                                        //상태메시지
-	CncrnSphrList    []CncrnSphrList `json:"concern_sphere_list"`                                  //관심분야목록
-	VerInfo          string          `json:"version_info"`                                         //버전정보
+	ProfNftCrdImgUrl string            `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
+	Nick             string            `json:"nickname" gorm:"column:nick"'`                         //닉네임
+	StMsg            string            `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
+	MyCncrnSphrList  []MyCncrnSphrList `json:"concern_sphere_list"`                                  //관심분야목록
+	VerInfo          string            `json:"version_info" gorm:"column:app_ver"`                   //버전정보
 }
 
 //	MmbInfoReq : 회원 정보 요청
@@ -28,7 +33,7 @@ type MmbInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-// CncrnSphrList - 관심분야목록
+// 회원정보회신 - 관심분야목록
 type CncrnSphrList struct {
 	CncrnSphrCd string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
 	//CncrnSphrNm     string `json:"concern_sphere_name" gorm:"column:cncrn_sphr_nm"`         //관심분야명
@@ -43,21 +48,22 @@ type MmbInfoReply struct {
 	CncrnSphrList    []CncrnSphrList `json:"concern_sphere_list"`     //관심분야목록
 }
 
-// NftCrdListInfoReq : NFT카드목록정보요청
-type NftCrdListInfoReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	PageNo     string `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum string `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+// NftCrdListReq : NFT카드목록요청
+type NftCrdListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	PageInfoReq
 }
 
-//
+// NFT카드목록회신 - NFT카드목록
 type NftCrdList struct {
-	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`       //nft카드번호
-	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:nft_crd_img_url"` //nft카드이미지url
+	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //nft카드번호
+	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_logic_path"` //nft카드이미지url
 }
 
-type NftCrdListInfoReply struct {
+// NftCrdListReply : NFT카드목록회신
+type NftCrdListReply struct {
 	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
+	bmlcommon.PageInfo
 }
 
 // ProfInfoSaveReq : 프로필정보 저장요청
@@ -154,7 +160,7 @@ type BlkMmbList struct {
 
 // BlkMmbListReply : 차단회원목록회신
 type BlkMmbListReply struct {
-	BlkMmbList []BlkMmbList `json:"blok_member_list"`
+	BlkMmbList []BlkMmbList `json:"blok_member_list"` //차단회원목록
 	bmlcommon.PageInfo
 }
 
@@ -162,4 +168,70 @@ type BlkMmbListReply struct {
 type BlkMmbSettpReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
 	BlkMmbNo string `json:"blok_member_number" binding:"required"` //차단회원번호
+}
+
+// NotiMttrListReq : 공지사항목록요청
+type NotiMttrListReq struct {
+	PageInfoReq
+}
+
+// 공지사항목록회신 : 공지사항목록
+type NotiMttrList struct {
+	NotiNo    string `json:"notice_number"` //공지번호
+	NotiTitle string `json:"notice_title"`  //공지제목
+	Regdt     string `json:"registdate"`    //등록일
+	NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
+}
+
+// NotiMttrListReply : 공지사항목록회신
+type NotiMttrListReply struct {
+	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
+	bmlcommon.PageInfo
+}
+
+// NotiMttrInfoReq : 공지사항정보요청
+type NotiMttrInfoReq struct {
+	NotiNo string `json:"notice_number" binding:"required"` //공지번호
+}
+
+// NotiMttrInfoReply : 공지사항정보회신
+type NotiMttrInfoReply struct {
+	NotiCtt string `json:"notice_contents"` //공지내용
+}
+
+// FAQ카테고리목록회신 : FAQ카테고리목록
+type FaqCtgrList struct {
+	FaqNo    string `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
+	FaqTitle string `json:"faq_title" gorm:"column:title"`   //FAQ제목
+}
+
+// CtgrListReply : FAQ카테고리목록회신 - 요청없음
+type CtgrListReply struct {
+	FaqCtgrList []FaqCtgrList `json:"faq_catgy_list"` //FAQ카테고리목록
+}
+
+// FaqCtgrListReq : FAQ카테고리별FAQ목록요청
+type FaqCtgrListReq struct {
+	FaqNo string `json:"faq_number" binding:"required"` //FAQ번호
+}
+
+// FAQ카테고리별FAQ정보회신 : FAQ목록
+type FaqList struct {
+	FaqNo    string `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
+	FaqTitle string `json:"faq_title" gorm:"column:title"`   //FAQ제목
+}
+
+// FaqCtgrListReply : FAQ카테고리별FAQ목록회신
+type FaqCtgrListReply struct {
+	FaqList []FaqList `json:"faq_list"` //FAQ목록
+}
+
+// FaqCtgrInfoReq : FAQ카테고리별FAQ정보요청
+type FaqCtgrInfoReq struct {
+	FaqNo string `json:"faq_number" binding:"required"` //FAQ번호
+}
+
+// FaqCtgrInfoReply : FAQ카테고리별FAQ정보회신
+type FaqCtgrInfoReply struct {
+	FaqCtt string `json:"faq_contents" gorm:"column:ctt"` //FAQ내용
 }
