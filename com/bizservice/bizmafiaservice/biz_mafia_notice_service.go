@@ -16,7 +16,7 @@ func init() {
 // @Description :
 // @Param
 // @Return
-func NoticemttrsInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsInfoInquiryReq) gin.H {
+func NoticemttrsInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsInfoInquiryReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -26,7 +26,7 @@ func NoticemttrsInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInf
 // @Description :
 // @Param
 // @Return
-func NoticemttrsCommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsCommentListInquiryReq) gin.H {
+func NoticemttrsCommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsCommentListInquiryReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -36,7 +36,7 @@ func NoticemttrsCommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppT
 // @Description :
 // @Param
 // @Return
-func NoticemttrsRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsRegRequestReq) gin.H {
+func NoticemttrsRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsRegRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -46,7 +46,7 @@ func NoticemttrsRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 // @Description :
 // @Param
 // @Return
-func NoticemttrsChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsChangeRequestReq) gin.H {
+func NoticemttrsChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsChangeRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -56,7 +56,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenI
 // @Description :
 // @Param
 // @Return
-func NoticemttrsDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsDeleteRequestReq) gin.H {
+func NoticemttrsDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsDeleteRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -66,7 +66,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenI
 // @Description :
 // @Param
 // @Return
-func NoticemttrsCommentRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsCommentRegRequestReq) gin.H {
+func NoticemttrsCommentRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsCommentRegRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -76,7 +76,7 @@ func NoticemttrsCommentRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 // @Description :
 // @Param
 // @Return
-func NoticemttrsCommentChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsCommentChangeRequestReq) gin.H {
+func NoticemttrsCommentChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsCommentChangeRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -86,7 +86,7 @@ func NoticemttrsCommentChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 // @Description :
 // @Param
 // @Return
-func NoticemttrsCommentDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsCommentDeleteRequestReq) gin.H {
+func NoticemttrsCommentDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsCommentDeleteRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -96,7 +96,7 @@ func NoticemttrsCommentDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 // @Description :
 // @Param
 // @Return
-func NoticemttrsVoteInfoRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoRegRequestReq) gin.H {
+func NoticemttrsVoteInfoRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoRegRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -106,7 +106,7 @@ func NoticemttrsVoteInfoRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppT
 // @Description :
 // @Param
 // @Return
-func NoticemttrsVoteInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoChangeRequestReq) gin.H {
+func NoticemttrsVoteInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoChangeRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -116,7 +116,7 @@ func NoticemttrsVoteInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebA
 // @Description :
 // @Param
 // @Return
-func NoticemttrsVoteItemInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsVoteItemInfoChangeRequestReq) gin.H {
+func NoticemttrsVoteItemInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsVoteItemInfoChangeRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -126,7 +126,7 @@ func NoticemttrsVoteItemInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.
 // @Description :
 // @Param
 // @Return
-func NoticemttrsVoteInfoDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoDeleteRequestReq) gin.H {
+func NoticemttrsVoteInfoDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoDeleteRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -136,7 +136,7 @@ func NoticemttrsVoteInfoDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebA
 // @Description :
 // @Param
 // @Return
-func NoticemttrsVoteInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoInquiryReq) gin.H {
+func NoticemttrsVoteInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsVoteInfoInquiryReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -146,7 +146,7 @@ func NoticemttrsVoteInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToke
 // @Description :
 // @Param
 // @Return
-func NoticemttrsSympatyRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsSympatyRegRequestReq) gin.H {
+func NoticemttrsSympatyRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsSympatyRegRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -156,7 +156,7 @@ func NoticemttrsSympatyRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 // @Description :
 // @Param
 // @Return
-func NoticemttrsSympatyDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsSympatyDeleteRequestReq) gin.H {
+func NoticemttrsSympatyDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsSympatyDeleteRequestReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -166,7 +166,7 @@ func NoticemttrsSympatyDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 // @Description :
 // @Param
 // @Return
-func NoticemttrsSympatyListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafianotice.NoticemttrsSympatyListInquiryReq) gin.H {
+func NoticemttrsSympatyListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafianotice.NoticemttrsSympatyListInquiryReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
