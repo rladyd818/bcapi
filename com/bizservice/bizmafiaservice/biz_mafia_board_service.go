@@ -1,6 +1,8 @@
 package bizmafiaservice
 
 import (
+	bmlmafiaboard "bcapi/com/bizmodels/mafia/board"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
@@ -15,7 +17,7 @@ func init() {
 // @Description :
 // @Param
 // @Return
-func BoardInfoInquiry(db *gorm.DB) gin.H {
+func BoardInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardInfoInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -25,7 +27,7 @@ func BoardInfoInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardCommentListInquiry(db *gorm.DB) gin.H {
+func BoardCommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardCommentListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -35,7 +37,7 @@ func BoardCommentListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardTypeInfoInquiry(db *gorm.DB) gin.H {
+func BoardTypeInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardTypeInfoInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -45,7 +47,7 @@ func BoardTypeInfoInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardRegRequest(db *gorm.DB) gin.H {
+func BoardRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardRegRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -55,7 +57,7 @@ func BoardRegRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardChangeRequest(db *gorm.DB) gin.H {
+func BoardChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardChangeRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -65,7 +67,7 @@ func BoardChangeRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardDeleteRequest(db *gorm.DB) gin.H {
+func BoardDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardDeleteRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -75,7 +77,7 @@ func BoardDeleteRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardCommentRegRequest(db *gorm.DB) gin.H {
+func BoardCommentRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardCommentRegRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -85,7 +87,7 @@ func BoardCommentRegRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardCommentChangeRequest(db *gorm.DB) gin.H {
+func BoardCommentChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardCommentChangeRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -95,7 +97,7 @@ func BoardCommentChangeRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardCommentDeleteRequest(db *gorm.DB) gin.H {
+func BoardCommentDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardCommentDeleteRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -105,7 +107,7 @@ func BoardCommentDeleteRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardCommentDeclarationReasonListInquiry(db *gorm.DB) gin.H {
+func BoardCommentDeclarationReasonListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardCommentDeclarationReasonListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -115,7 +117,7 @@ func BoardCommentDeclarationReasonListInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardCommentDeclarationRequest(db *gorm.DB) gin.H {
+func BoardCommentDeclarationRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardCommentDeclarationRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -125,7 +127,7 @@ func BoardCommentDeclarationRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardVoteInfoRegRequest(db *gorm.DB) gin.H {
+func BoardVoteInfoRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardVoteInfoRegRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -135,7 +137,7 @@ func BoardVoteInfoRegRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardVoteInfoChangeRequest(db *gorm.DB) gin.H {
+func BoardVoteInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardVoteInfoChangeRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -145,7 +147,7 @@ func BoardVoteInfoChangeRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardVoteItemInfoChangeRequest(db *gorm.DB) gin.H {
+func BoardVoteItemInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardVoteItemInfoChangeRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -155,7 +157,7 @@ func BoardVoteItemInfoChangeRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardVoteInfoDeleteRequest(db *gorm.DB) gin.H {
+func BoardVoteInfoDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardVoteInfoDeleteRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -165,7 +167,7 @@ func BoardVoteInfoDeleteRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardVoteInfoInquiry(db *gorm.DB) gin.H {
+func BoardVoteInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardVoteInfoInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -175,7 +177,7 @@ func BoardVoteInfoInquiry(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardSympatyRegRequest(db *gorm.DB) gin.H {
+func BoardSympatyRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardSympatyRegRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -185,7 +187,7 @@ func BoardSympatyRegRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardSympatyDeleteRequest(db *gorm.DB) gin.H {
+func BoardSympatyDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardSympatyDeleteRequest) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -195,7 +197,7 @@ func BoardSympatyDeleteRequest(db *gorm.DB) gin.H {
 // @Description :
 // @Param
 // @Return
-func BoardSympatyListInquiry(db *gorm.DB) gin.H {
+func BoardSympatyListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, reqSocCertInfo *bmlmafiaboard.ReqBoardSympatyListInquiry) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
