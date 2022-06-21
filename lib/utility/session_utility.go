@@ -81,6 +81,8 @@ func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppToke
 	PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
+	//if db.Error != nil {
+	//}
 	//tokenInfo := bmlmafiacommon.WebAppTokenInfo{}
 	//tokenCheck := false
 	//errCd := ""
