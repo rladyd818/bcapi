@@ -8,7 +8,6 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
-	"bcapi/com/bizservice/bizmafiaservice"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 )
@@ -48,7 +47,7 @@ func CartReg(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCart
 	)
 
 	// 회원 정보 조회
-	resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pCartRegReq.MmbNo)
+	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pCartRegReq.MmbNo)
 	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
 	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
 
