@@ -63,7 +63,7 @@ type NftCrdList struct {
 // NftCrdListReply : NFT카드목록회신
 type NftCrdListReply struct {
 	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
-	bmlcommon.PageInfo
+	PageInfo   bmlcommon.PageDtlsInfo
 }
 
 // ProfInfoSaveReq : 프로필정보 저장요청
@@ -81,7 +81,7 @@ type FrndList struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
 	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
-	NotcYn           string `json:"note_fg" gorm:"notc_yn"`                               //알림여부
+	NotcYn           string `json:"note_fg" gorm:"cloumn:notc_yn"`                        //알림여부
 }
 
 // FrndListReq : 친구목록정보요청
@@ -93,7 +93,7 @@ type FrndListReq struct {
 // FrndListReply : 친구목록정보회신
 type FrndListReply struct {
 	FrndList []FrndList `json:"friend_list"` //친구목록
-	bmlcommon.PageInfo
+	PageInfo bmlcommon.PageDtlsInfo
 }
 
 // NotiMttrNotcReq : 공지사항 알림 요청
@@ -161,7 +161,7 @@ type BlkMmbList struct {
 // BlkMmbListReply : 차단회원목록회신
 type BlkMmbListReply struct {
 	BlkMmbList []BlkMmbList `json:"blok_member_list"` //차단회원목록
-	bmlcommon.PageInfo
+	PageInfo   bmlcommon.PageDtlsInfo
 }
 
 // BlkMmbSettpReq : 차단회원설정요청
@@ -177,16 +177,16 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    int64  `json:"notice_number"` //공지번호
-	NotiTitle string `json:"notice_title"`  //공지제목
-	Regdt     string `json:"registdate"`    //등록일
-	NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
+	NotiNo    int64  `json:"notice_number" gorm:"column:noti_no"` //공지번호
+	NotiTitle string `json:"notice_title" gorm:"column:noti_ctt"` //공지제목
+	Regdt     string `json:"registdate" gorm:"column:regdt"`      //등록일
+	//NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
 }
 
 // NotiMttrListReply : 공지사항목록회신
 type NotiMttrListReply struct {
 	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
-	bmlcommon.PageInfo
+	PageInfo     bmlcommon.PageDtlsInfo
 }
 
 // NotiMttrInfoReq : 공지사항정보요청

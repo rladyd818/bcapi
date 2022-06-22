@@ -39,25 +39,52 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq)           // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
-		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq)               // 마이페이지메인정보조회요청
-		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq)                       // 회원정보조회요청
-		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq)                   // NFT카드목록조회요청
-		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)                        // 프로필정보저장요청
-		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq)                      // 친구목록조회요청
-		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq)     // 공지사항알림설정/해제 요청
-		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
-		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq)     // 공지글알림카르텔목록조회 요청
-		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq)     // 공지글알림설정/해제 요청
-		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq)           // 댓글알림설정/해제 요청
-		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq)  // 활동정보공개설정/해제 요청
-		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)                // 차단회원목록조회 요청
-		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq)         // 차단회원설정/해제 요청
-		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq)             // 공지사항목록조회 요청
-		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq)             // 공지사항정보조회 요청
-		rgAppApiMem.POST("/catgylistinquiry", CtgrListInqReq)                       // 카테고리목록조회 요청
-		rgAppApiMem.POST("/faqcatgylistinquiry", FaqCtgrListInqReq)                 // 카테고리별FAQ목록조회 요청
-		rgAppApiMem.POST("/faqcatgyinfoinquiry", FaqCtgrInfoInqReq)                 // 카테고리별FAQ정보조회 요청
+		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지메인정보조회요청
 
+		// 프로필 변경
+		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq)     // 회원정보조회요청
+		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq) // NFT카드목록조회요청
+		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)      // 프로필정보저장요청
+
+		// 친구
+		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // 친구목록조회요청
+
+		// 공지사항 알림
+		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq) // 공지사항알림설정/해제 요청
+
+		// 스테이킹 내역 알림
+		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
+
+		// 공지글 알림
+		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq) // 공지글알림카르텔목록조회 요청
+		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq) // 공지글알림설정/해제 요청
+
+		// 댓글 알림
+		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq) // 댓글알림설정/해제 요청
+
+		// 활동정보 공개
+		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq) // 활동정보공개설정/해제 요청
+
+		// 차단된 회원
+		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)        // 차단회원목록조회 요청
+		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq) // 차단회원설정/해제 요청
+
+		// 공지 사항
+		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq) // 공지사항목록조회 요청
+		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq) // 공지사항정보조회 요청
+
+		// FAQ
+		rgAppApiMem.POST("/faqcatgylistinquiry", CtgrListInqReq) // 카테고리목록조회 요청
+		rgAppApiMem.POST("/faqlistinquiry", FaqCtgrListInqReq)   // FAQ카테고리별FAQ목록조회 요청
+		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq)   // FAQ카테고리별FAQ정보조회 요청
+
+		// 회원 핀 번호 변경
+		// SMS 본인인증 정보 요청
+		// SMS 본인인증 결과 통보
+		// SMS 본인인증 결과 확인 요청
+		// 핀 번호 저장
+		// 회원 로그아웃
+		// 회원 탈퇴
 	}
 
 	// 지갑
@@ -114,30 +141,28 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartlInvitationMemberListInquiryReq) // 카르텔 초대 맴버 목록 조회
 		rgAppApiCart.POST("/cartlinvitationrequest", cartlInvitationRequestReq)                     // 카르텔 초대 요청
 
-		/*
-			// 카르텔 설정
-			// 활동정보 공개 설정/해제 요청
+		// 카르텔 설정
+		// 활동정보 공개 설정/해제 요청 -- 이거 이슈확인후 진행
 
-			// 카르텔 알림
-			// 공지글 알림 설정
-			// 댓글 알림
-
-			// 카르텔 맴버 보기
-			// 카르텔 맴버 검색 목록 조회
-
-			// 카르텔 탈퇴
-			// 카르텔 탈퇴 요청
-
-			// 카르텔 폐쇄
-			// 카르텔 폐쇄 요청
-
-			// 카르텔 언더보스 관리
-			// 카르텔 언더보스 정보 조회
-			// 카르텔 언더보스 대상자 목록 조회
-			// 카르텔 언더보스 권한 정책 조회
-			// 카르텔 언더보스 등록 요청
-			// 카르텔 언더보스 해임 요청
-		*/
+		// 카르텔 알림
+		//rgAppApiCart.POST("") // 공지글 알림 설정
+		//rgAppApiCart.POST("") // 댓글 알림
+		//
+		//// 카르텔 맴버 보기
+		//rgAppApiCart.POST("") // 카르텔 맴버 검색 목록 조회
+		//
+		//// 카르텔 탈퇴
+		//rgAppApiCart.POST("") // 카르텔 탈퇴 요청
+		//
+		//// 카르텔 폐쇄
+		//rgAppApiCart.POST("") // 카르텔 폐쇄 요청
+		//
+		//// 카르텔 언더보스 관리
+		//rgAppApiCart.POST("") // 카르텔 언더보스 정보 조회
+		//rgAppApiCart.POST("") // 카르텔 언더보스 대상자 목록 조회
+		//rgAppApiCart.POST("") // 카르텔 언더보스 권한 정책 조회
+		//rgAppApiCart.POST("") // 카르텔 언더보스 등록 요청
+		//rgAppApiCart.POST("") // 카르텔 언더보스 해임 요청
 
 		// 카르텔 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq) // 카르텔 게시판 목록 조회
@@ -146,6 +171,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                     // 카르텔 게시판 등록 요청
 		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)               // 카르텔 게시판 수정 오청
 		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)               // 카르텔 게시판 삭제 요청
+
 	}
 
 	// 공지사항
