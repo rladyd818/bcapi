@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -321,6 +322,8 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 	}
 }
 
+// SprintfLog example:
+// SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode string, format string, a ...any) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
@@ -335,6 +338,42 @@ func SprintfLog(pLogMode string, format string, a ...any) {
 			}
 		}
 	}
+}
+
+// FatalWithPrintLog example:
+// FatalWithPrintLog(errors.New("db timezone must be UTC"))
+func FatalWithPrintLog(pLogMode string, err error) error {
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
+			pc, fn, line, _ := runtime.Caller(1)
+			switch useConfig.SystemLogPrintMode {
+			case "F":
+				log.Fatalf("[FATAL] %s\n  - [%s:%d]", err, fn, line)
+			case "P":
+				log.Fatalf("[FATAL] %s\n  - [%s:%s:%d]", err, runtime.FuncForPC(pc).Name(), fn, line)
+			default:
+			}
+		}
+	}
+	return err
+}
+
+// ErrWithPrintLog example:
+// ErrWithPrintLog(errors.Errorf("Invalid timezone %s", timezone))
+func ErrWithPrintLog(pLogMode string, err error) error {
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
+			pc, fn, line, _ := runtime.Caller(1)
+			switch useConfig.SystemLogPrintMode {
+			case "F":
+				log.Printf("[ERROR] %s\n  - [%s:%d]", err, fn, line)
+			case "P":
+				log.Printf("[ERROR] %s\n  - [%s:%s:%d]", err, runtime.FuncForPC(pc).Name(), fn, line)
+			default:
+			}
+		}
+	}
+	return err
 }
 
 // ReSetConfigInfo :
