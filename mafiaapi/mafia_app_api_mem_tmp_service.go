@@ -3,7 +3,9 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
@@ -165,4 +167,34 @@ func reqAuth(c *gin.Context) {
 }
 func getAuthCode(c *gin.Context) {
 	bizmafiaservice.CalbkAuthtcnEmpty(c)
+}
+
+func delMbrReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// 세션토큰 체크
+	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
+	if !webAppTokenInfo.TokenCheck {
+		return
+	}
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.DelMbrInfoReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.DelMbrReq(db, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
+
+		c.JSON(http.StatusOK, rsltD)
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
 }

@@ -4,7 +4,11 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+	"errors"
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -229,4 +233,101 @@ func GetAuthCode(c *gin.Context) (bool, string, string) {
 	utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode", authUrl)
 
 	return true, "", ""
+}
+
+func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) gin.H {
+	var err error
+	// 회원정보 스키마
+	mmbInfos := []dbmlmafiamem.MmbInfo{}
+	// 맴버 스키마
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 맴버 소셜 스키마
+	msgi := dbmlmafiamem.MmbSocGearInfo{}
+	// 맴버 디바이스 스키마
+	mmbDvic := dbmlmafiamem.MmbDvic{}
+	// redis client
+	rClient := *utility.RedisInit()
+	defer rClient.Close()
+	// 회원조회
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	tx1 := tx.Model(&mmbInfo)
+	switch {
+	case pDelMbrInfoReq.MmbRegID != "" && pDelMbrInfoReq.SocialUserEmail == "" && pDelMbrInfoReq.SocialPrvd == "":
+		// 조건1 회원등록아이디로만 삭제
+		tx1 = tx1.Where("mmb_info.mmb_reg_id=?", pDelMbrInfoReq.MmbRegID)
+	case pDelMbrInfoReq.MmbRegID != "" && pDelMbrInfoReq.SocialUserEmail != "" && pDelMbrInfoReq.SocialPrvd != "":
+		// 조건2 회원등록아이디, 이메일, 소셜공급자로 삭제
+		tx1 = tx1.Joins(fmt.Sprintf(`JOIN ` + msgi.TableName() + ` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`))
+		tx1 = tx1.Where("mmb_info.mmb_reg_id=? and mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pDelMbrInfoReq.MmbRegID, pDelMbrInfoReq.SocialUserEmail, providerLoginDvCd[pDelMbrInfoReq.SocialPrvd])
+	case pDelMbrInfoReq.MmbRegID == "" && pDelMbrInfoReq.SocialUserEmail != "" && pDelMbrInfoReq.SocialPrvd == "":
+		// 조건3 이메일로만 삭제
+		tx1 = tx1.Where("mmb_info.eml=?", pDelMbrInfoReq.SocialUserEmail)
+	case pDelMbrInfoReq.MmbRegID == "" && pDelMbrInfoReq.SocialUserEmail != "" && pDelMbrInfoReq.SocialPrvd != "":
+		// 조건4 이메일, 소셜공급자로만 삭제
+		tx1 = tx1.Joins(fmt.Sprintf(`JOIN ` + msgi.TableName() + ` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`))
+		tx1 = tx1.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pDelMbrInfoReq.SocialUserEmail, providerLoginDvCd[pDelMbrInfoReq.SocialPrvd])
+	default:
+		return utility.DfltRspns("", utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("삭제조건 불충분으로 오류 발생")).Error())
+	}
+	err = tx1.Find(&mmbInfos).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "[]mmbInfo select", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	// 반복하며 삭제
+	for _, mmbInfo = range mmbInfos {
+		// 디바이스정보 삭제
+		if mmbInfo.MmbRegId != "" {
+			err = tx.Model(&mmbDvic).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&mmbDvic).Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
+				return utility.DfltRspns("", err.Error())
+			}
+			// 소셜연동정보 삭제
+			err = tx.Model(&msgi).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&msgi).Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
+				return utility.DfltRspns("", err.Error())
+			}
+			// 회원정보 삭제
+			err = tx.Model(&mmbInfo).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&mmbInfo).Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
+				return utility.DfltRspns("", err.Error())
+			}
+			// 앱세션토큰삭제 레디스
+			err = rClient.DelKey(mmbInfo.MmbRegId)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
+			}
+		}
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
+	}
+
+	rslt := gin.H{
+		bcncommon.CommonResultD: mmbInfo,
+	}
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
