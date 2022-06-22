@@ -309,7 +309,6 @@ func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtcl
 		WHERE mi.mmb_no = ? AND c.cart_no = ?
 		`, pNotiNtcCartListInqReq.NotiNotcYn, pNotiNtcCartListInqReq.MmbNo, pNotiNtcCartListInqReq.CartNo)
 
-	// 에러
 	if dbNotiAtclNotc.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiAtclNotcSettp-->Exec", dbNotiAtclNotc.Error.Error())
 		return false, "", ""
@@ -479,7 +478,7 @@ func CtgrListInq(db *gorm.DB) (bool, string, string, bmlmafiamem.CtgrListReply) 
 
 	var ctgrListReply bmlmafiamem.CtgrListReply
 
-	dbCtgrList := db.Select("fi.faq_no, fi.title").Table("faq_info fi")
+	dbCtgrList := db.Select("fi.faq_no, fi.title").Table("faq_info fi").Where("fi.faq_dv_cd = 'CR00100001'").Order("fi.srt_seq asc")
 	dbCtgrList = dbCtgrList.Scan(&ctgrListReply.FaqCtgrList)
 
 	if dbCtgrList.Error != nil {
@@ -499,7 +498,8 @@ func FaqCtgrListInq(db *gorm.DB, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (b
 
 	var faqCtgrListReply bmlmafiamem.FaqCtgrListReply
 
-	dbFaqCtgrList := db.Select("fi.faq_no, fi.title").Table("faq_info fi").Where("fi.faq_no = ?", pFaqCtgrListReq.FaqNo)
+	dbFaqCtgrList := db.Select("fi.faq_no, fi.title").Table("faq_info fi")
+	dbFaqCtgrList = dbFaqCtgrList.Where("fi.prts_faq_reg_id = (SELECT faq_reg_id FROM faq_info WHERE faq_no = ?) AND fi.faq_dv_cd = 'CR00100002'", pFaqCtgrListReq.FaqNo).Order("fi.srt_seq asc")
 	dbFaqCtgrList = dbFaqCtgrList.Scan(&faqCtgrListReply.FaqList)
 
 	if dbFaqCtgrList.Error != nil {

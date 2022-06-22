@@ -177,7 +177,7 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    string `json:"notice_number"` //공지번호
+	NotiNo    int64  `json:"notice_number"` //공지번호
 	NotiTitle string `json:"notice_title"`  //공지제목
 	Regdt     string `json:"registdate"`    //등록일
 	NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
@@ -191,7 +191,7 @@ type NotiMttrListReply struct {
 
 // NotiMttrInfoReq : 공지사항정보요청
 type NotiMttrInfoReq struct {
-	NotiNo string `json:"notice_number" binding:"required"` //공지번호
+	NotiNo int64 `json:"notice_number" binding:"required"` //공지번호
 }
 
 // NotiMttrInfoReply : 공지사항정보회신
@@ -201,7 +201,7 @@ type NotiMttrInfoReply struct {
 
 // FAQ카테고리목록회신 : FAQ카테고리목록
 type FaqCtgrList struct {
-	FaqNo    string `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
+	FaqNo    int64  `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
 	FaqTitle string `json:"faq_title" gorm:"column:title"`   //FAQ제목
 }
 
@@ -212,12 +212,12 @@ type CtgrListReply struct {
 
 // FaqCtgrListReq : FAQ카테고리별FAQ목록요청
 type FaqCtgrListReq struct {
-	FaqNo string `json:"faq_number" binding:"required"` //FAQ번호
+	FaqNo int64 `json:"faq_number" binding:"required"` //FAQ번호
 }
 
 // FAQ카테고리별FAQ정보회신 : FAQ목록
 type FaqList struct {
-	FaqNo    string `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
+	FaqNo    int64  `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
 	FaqTitle string `json:"faq_title" gorm:"column:title"`   //FAQ제목
 }
 
@@ -228,7 +228,7 @@ type FaqCtgrListReply struct {
 
 // FaqCtgrInfoReq : FAQ카테고리별FAQ정보요청
 type FaqCtgrInfoReq struct {
-	FaqNo string `json:"faq_number" binding:"required"` //FAQ번호
+	FaqNo int64 `json:"faq_number" binding:"required"` //FAQ번호
 }
 
 // FaqCtgrInfoReply : FAQ카테고리별FAQ정보회신
