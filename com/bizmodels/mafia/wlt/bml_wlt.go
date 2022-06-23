@@ -58,3 +58,18 @@ type MmbWltDptwdlListInqReply struct {
 	DptwdlList []DptwdlList           `json:"deptwidal_list"` //입출금목록
 	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`      //페이지정보
 }
+
+// 클레이튼지갑출금요청 요청
+type KlytWltWdrwReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`        //코인토큰코드
+	RcvWltAddr string `json:"receive_wallet_address" binding:"required"` //입금지갑주소
+	RcvAmt     string `json:"receive_amount" binding:"required"`         //입금금액
+	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+}
+
+// 클레이튼지갑출금요청 응답
+type KlytWltWdrwReqReply struct {
+	TrmsStCd string `json:"tranmsn_state_code"` //전송상태코드
+	TrmsStNm string `json:"tranmsn_state_name"` //전송상태명
+}

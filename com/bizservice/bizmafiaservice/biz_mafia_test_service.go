@@ -11,9 +11,10 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
-	"gorm.io/gorm"
 	"math/big"
 	"net/http"
+
+	"gorm.io/gorm"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gochain/gochain/v3/common"
@@ -172,7 +173,7 @@ func BalanceOf(c *gin.Context) {
 	clients := c.MustGet("client").([]web3.Client)
 	client := clients[0]
 
-	ret, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, client)
+	ret, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC721", client)
 	if errMsg != "" {
 		c.JSON(http.StatusOK, gin.H{
 			"result": errMsg,

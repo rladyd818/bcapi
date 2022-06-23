@@ -94,6 +94,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq)
+		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)
+		// rgAppApiWlt.POST("estimategas", EstimateGas)
 	}
 
 	// NFT

@@ -4,11 +4,13 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"encoding/json"
-	"gorm.io/gorm"
 	"io/ioutil"
+	"math/big"
 	"net/http"
 	"strconv"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 // 코인 수신 정보
@@ -137,4 +139,27 @@ func CoinReg(db *gorm.DB) (bool, string, string) {
 	}
 
 	return true, "", ""
+}
+
+// function name : FloatStrToBigInt
+// @Summary : "0.00001"과 같이 string타입으로 전달된 float형 데이터를 코인 exponent로 계산하여 반환한다.
+// @Description :
+// @Param floatStr string
+// @Return *big.Int
+func FloatStrToBigInt(floatStr string) *big.Int {
+	var finalStr string
+
+	numberArray := strings.Split(floatStr, ".")
+	if len(numberArray) == 2 {
+		prefix := numberArray[0] + numberArray[1][:18]
+		finalStr = prefix
+		loopNum := len(numberArray[0]) + 18 // loop횟수
+		for i := len(prefix); i < loopNum; i++ {
+			finalStr += "0"
+		}
+	}
+	ret := new(big.Int)
+	ret.SetString(finalStr, 10)
+
+	return ret
 }
