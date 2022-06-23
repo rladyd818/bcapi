@@ -2,8 +2,9 @@ package common
 
 import (
 	"crypto/ecdsa"
-	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"math/big"
+
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
@@ -82,4 +83,12 @@ type S3Info struct {
 	AwsSetProfileName string
 	BucketName        string
 	S3Client          *s3.Client
+}
+
+type ExecTxInfo struct {
+	Account      string
+	To           string
+	RegID        string
+	FuncName     string
+	ContractType string
 }
