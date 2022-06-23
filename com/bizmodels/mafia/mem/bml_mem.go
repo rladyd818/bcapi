@@ -43,12 +43,19 @@ type MmbStWithSocial struct {
 type SmsSelfCertfcInfoReq struct {
 }
 type SmsSelfCertfcInfoReply struct {
+	SmsCertfcRequestKey string `json:"certfc_request_key"` // sms 인증 요청키
 }
 
 // SmsSelfCertfcResultConfirmationReq MEM-03-003 SMS 본인인증 결과 확인 요청
 type SmsSelfCertfcResultConfirmationReq struct {
+	SmsCertfcRequestKey    string `json:"certfc_request_key"`         // sms 인증 요청키
+	SmsSelfCertfcResultKey string `json:"sms_self_certfc_result_key"` // sms 본인인증 결과키
+	AgreeStipList          []struct {
+		StplNo string `json:"stip_number"` //약관번호
+	} `json:"agree_stip_list"`
 }
 type SmsSelfCertfcResultConfirmationReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
 }
 
 // CncrnSphrSaveReq MEM-04-001 관심분야 저장 요청
@@ -66,8 +73,6 @@ type NicknameSaveReq struct {
 	Nick  string `json:"nickname" binding:"required"` //닉네임
 }
 type NicknameSaveReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
-	MmbNo   string `json:"member_number"` //회원번호
 }
 
 // PinNumberSaveReq MEM-04-003 핀번호 저장 요청
