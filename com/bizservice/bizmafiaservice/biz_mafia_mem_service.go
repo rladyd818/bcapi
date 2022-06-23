@@ -832,7 +832,7 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 	}
 
 	// TODO : 회원정보(성명, 생년월일, 성별, 이메일, 휴대폰번호, CI, 회원상태코드) 업데이트
-	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", smscertfccompl).Error
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd", smscertfccompl).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
@@ -917,8 +917,7 @@ func SaveConcernSphere(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 	}
 
 	// 회원상태 변경
-	mmbInfo = dbmlmafiamem.MmbInfo{}
-	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", concernsphereregcompl).Error
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd", concernsphereregcompl).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
@@ -973,7 +972,7 @@ func NicknameSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pNickn
 
 	// 회원상태 변경
 	mmbInfo = dbmlmafiamem.MmbInfo{}
-	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", nicknameregcompl).Error
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd", nicknameregcompl).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
@@ -1057,7 +1056,7 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 
 	// -------------4. 회원상태 변경 저장
 	mmbInfo = dbmlmafiamem.MmbInfo{}
-	err = tx.Model(&mmbInfo).Update("mmb_st_cd = ?", pinnumbersettupcompl).Error
+	err = tx.Model(&mmbInfo).Update("mmb_st_cd", pinnumbersettupcompl).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
@@ -1140,67 +1139,67 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 		return utility.DfltRspns("", err.Error())
 	}
 
-	// -------------3-5. 회원상태코드에 따라 수행
-	utility.SprintfLog(bcncommon.SystemLogDebug, stMsgMmb[memberStatusWithSocial.MmbStCd]+" 회원소셜인증코드(공급자) = %s, 소셜연동키(엑세스코드) = %s", memberStatusWithSocial.MmbSocCertCd, memberStatusWithSocial.SocGearKy)
-	switch memberStatusWithSocial.MmbStCd {
-	case string(memberstatewithddt): //회원상태탈퇴
-		// -------------3-5-1. 회원탈퇴 : 7일 경과 유무 확인. 경과시 가입처리. 미경과시 상태메시지 반환
-		// 탈퇴일로부터 7일을 더한 날짜
-		destDt := memberStatusWithSocial.WithdrawalDt.AddDate(0, 0, +7).Format("2000-01-01 01:01:01")
-		// DB 시간 조회
-		srvrTime, _ := utility.GetSrvrTime(db)
-		// 현재
-		nowDt := srvrTime.Format("2000-01-01 01:01:01")
-		if nowDt > destDt {
-			// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
-			memberStatusWithSocial.MmbStCd = string(nothing)
+	//// -------------3-5. 회원상태코드에 따라 수행
+	//utility.SprintfLog(bcncommon.SystemLogDebug, stMsgMmb[memberStatusWithSocial.MmbStCd]+" 회원소셜인증코드(공급자) = %s, 소셜연동키(엑세스코드) = %s", memberStatusWithSocial.MmbSocCertCd, memberStatusWithSocial.SocGearKy)
+	//switch memberStatusWithSocial.MmbStCd {
+	//case string(memberstatewithddt): //회원상태탈퇴
+	//	// -------------3-5-1. 회원탈퇴 : 7일 경과 유무 확인. 경과시 가입처리. 미경과시 상태메시지 반환
+	//	// 탈퇴일로부터 7일을 더한 날짜
+	//	destDt := memberStatusWithSocial.WithdrawalDt.AddDate(0, 0, +7).Format("2000-01-01 01:01:01")
+	//	// DB 시간 조회
+	//	srvrTime, _ := utility.GetSrvrTime(db)
+	//	// 현재
+	//	nowDt := srvrTime.Format("2000-01-01 01:01:01")
+	//	if nowDt > destDt {
+	//		// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
+	//		memberStatusWithSocial.MmbStCd = string(nothing)
+	//	}
+	//case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl), string(nicknameregcompl), string(pinnumbersettupcompl), string(memberstateinatvt):
+	//	// -------------3-5-2. 회원정지, 휴면 : 상태메시지 반환
+	//}
+
+	//if memberStatusWithSocial.MmbStCd == string(nothing) {
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
+
+	// DB 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
-	case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl), string(nicknameregcompl), string(pinnumbersettupcompl), string(memberstateinatvt):
-		// -------------3-5-2. 회원정지, 휴면 : 상태메시지 반환
+	}()
+
+	if err := tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
 
-	if memberStatusWithSocial.MmbStCd == string(nothing) {
-
-		utility.SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
-
-		// DB 트랜잭션 시작
-		tx := db.Begin()
-		defer func() {
-			if r := recover(); r != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-			}
-		}()
-
-		if err := tx.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-			return utility.DfltRspns("", err.Error())
-		}
-
-		// -------------3-6. [DB] 로그인 이력 저장
-		err = saveMmbLgnHist(tx, err, pTokenInfo, srvrTime, &mmbInfo, &msgi)
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "create login history failed", err.Error())
-			return utility.DfltRspns("", err.Error())
-		}
-		// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-		// -------------3-9. [Redis] 앱세션토큰 저장
-		sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, pTokenInfo, &mmbInfo, &msgi)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
-			tx.Rollback()
-			return utility.DfltRspns("", err.Error())
-		}
-
-		// 트랜잭션 COMMIT and 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
-			tx.Rollback()
-			return utility.DfltRspns("", txErr.Error())
-		}
+	// -------------3-6. [DB] 로그인 이력 저장
+	err = saveMmbLgnHist(tx, err, pTokenInfo, srvrTime, &mmbInfo, &msgi)
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "create login history failed", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
+	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+	// -------------3-9. [Redis] 앱세션토큰 저장
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, pTokenInfo, &mmbInfo, &msgi)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
+	}
+	//}
 	// -------------4. [마피아 서버 -> 클라이언트] 엑세스 토큰 반환
 	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {
