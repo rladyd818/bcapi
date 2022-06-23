@@ -376,16 +376,17 @@ func saveMmbInfo(tx *gorm.DB, err error, srvrTime time.Time, user *goth.User, mm
 	mmbInfo.Eml = user.Email
 	mmbInfo.Ntrydt = srvrTime
 
-	// 동일회원 존재여부 확인
-	mmbInfoTmp := dbmlmafiamem.MmbInfo{}
-	err = tx.Model(&mmbInfoTmp).Joins(fmt.Sprintf(`JOIN `+msgi.TableName()+` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)).
-		Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", mmbInfo.Eml, msgi.MmbSocCertCd).Find(&mmbInfoTmp).Error
-	if err != nil {
-		return err
-	}
-	if mmbInfoTmp.MmbRegId != "" {
-		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("이미 가입된 회원이므로 회원등록을 할 수 없습입니다. 소셜정보와 회원정보 조회시 조회되지 않는 로직 오류가 있으니 확인 필요."))
-	}
+	// 이전에 회원조회를 했기때문에 여기서는 제외시킴
+	//// 동일회원 존재여부 확인
+	//mmbInfoTmp := dbmlmafiamem.MmbInfo{}
+	//err = tx.Model(&mmbInfoTmp).Joins(fmt.Sprintf(`JOIN `+msgi.TableName()+` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)).
+	//	Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", mmbInfo.Eml, msgi.MmbSocCertCd).Find(&mmbInfoTmp).Error
+	//if err != nil {
+	//	return err
+	//}
+	//if mmbInfoTmp.MmbRegId != "" {
+	//	return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("이미 가입된 회원이므로 회원등록을 할 수 없습입니다. 소셜정보와 회원정보 조회시 조회되지 않는 로직 오류가 있으니 확인 필요."))
+	//}
 
 	sY, sM, sD := srvrTime.Date()
 	nY, nM, nD := time.Now().Date()
@@ -494,8 +495,9 @@ func deleteAppSessionToken(db *gorm.DB, rClient *utility.RedisClient, err error,
 		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("서버 오류가 발생하였습니다. (UDID 누락)"))
 	case webAppTokenInfo.TokenTimeStamp == "":
 		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("서버 오류가 발생하였습니다. (TokenTimeStamp 누락)"))
-	case webAppTokenInfo.TokenTimeGap.Seconds() < 0:
-		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("서버 오류가 발생하였습니다. (TokenTimeGap error)"))
+		// 값의 범위를 알 수 없어 체크 제외
+		//case webAppTokenInfo.TokenTimeGap.Seconds() < 0:
+		//	return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("서버 오류가 발생하였습니다. (TokenTimeGap error)"))
 	}
 	redisTokenInfo, err := MakeAndSaveAppToken(rClient, db, webAppTokenInfo)
 	err = rClient.SetKey(redisTokenInfo.RsaPublicKey, redisTokenInfo, 0)
