@@ -325,35 +325,44 @@ func takeSocialToken(c *gin.Context, pSocCertInfo *bmlmafiamem.SocCertInfoReq) (
 	return user, err
 }
 
-// getSocialGearInfoWithMmbStCd MmbStWithSocial 정보 가져오기(소셜연동정보 및 회원상태정보)
-func getSocialGearInfoWithMmbStCd(db *gorm.DB, err error, user *goth.User, msgi *dbmlmafiamem.MmbSocGearInfo, mmbInfo *dbmlmafiamem.MmbInfo, memberStatusWithSocial *bmlmafiamem.MmbStWithSocial) error {
+// getMmbInfoAndSocialGearInfo MmbStWithSocial 정보 가져오기(소셜연동정보 및 회원상태정보)
+func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, user *goth.User, msgi *dbmlmafiamem.MmbSocGearInfo, mmbInfo *dbmlmafiamem.MmbInfo, memberStatusWithSocial *bmlmafiamem.MmbStWithSocial) error {
 	err = db.Model(&mmbInfo).
-		Select(`mmb_soc_gear_info.mmb_soc_cert_cd AS mmb_soc_cert_cd
-						, mmb_soc_gear_info.soc_gear_ky AS soc_gear_ky
-						, mmb_info.mmb_st_cd AS mmb_st_cd
-						, mmb_info.wtddt AS withdrawal_dt
-				`).
-		// 소셜 로그인 후 회원번호가 없을 경우(애플 지원안함)가 있으므로 체크 필요하므로 조건에서 배제함
-		// Where("mmb_soc_gear_info.soc_gear_ky=?"+user.UserID).
-		// TODO 이메일 주소 정상적으로 받았는지 확인 필요
-		//Where("mmb_info.eml = ? and mmb_soc_gear_info.soc_gear_ky = ?", user.Email, user.AccessToken).
-		Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", user.Email, providerLoginDvCd[user.Provider]).
-		// TODO 소셜 로그인 후의 엑세스 토큰은 회원가입, 로그인시마다 새로 발급되므로 항상 바뀜
-		//Where("mmb_soc_gear_info.mmb_soc_cert_cd = ?", user.AccessToken).
+		Select(`mmb_info.mmb_reg_id AS mmb_reg_id
+							, mmb_soc_gear_info.mmb_soc_cert_cd AS mmb_soc_cert_cd
+							, mmb_soc_gear_info.soc_gear_ky AS soc_gear_ky
+							, mmb_info.mmb_st_cd AS mmb_st_cd
+							, mmb_info.wtddt AS withdrawal_dt
+					`).
+		// 소셜연동키 = 사용자 이메일 주소
+		Where("mmb_soc_gear_info.soc_gear_ky=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", user.Email, providerLoginDvCd[user.Provider]).
 		Joins(fmt.Sprintf(`JOIN ` + msgi.TableName() +
 			` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)).
 		Find(&memberStatusWithSocial).Error
 	utility.SprintfLog(bcncommon.SystemLogDebug, "user.AccessToken=%s, session's provider code=%s", user.AccessToken, providerLoginDvCd[user.Provider])
 	utility.SprintfLog(bcncommon.SystemLogDebug, "회원가입 전 기존 회원여부 확인을 위한 맴버를 조회\n"+
-		" MmbSocCertCd(회원소셜인증코드)=%s\n SocGearKy(소셜연동키)=%s\n MmbStCd(회원상태코드)=%s\n MmbNtryStMsg(회원상태메시지)=%s\n WithdrawalDt(회원탈퇴일)=%s",
+		" MmbRegId(회원등록아이디)=%s\n MmbSocCertCd(회원소셜인증코드)=%s\n SocGearKy(소셜연동키)=%s\n MmbStCd(회원상태코드)=%s\n MmbNtryStMsg(회원상태메시지)=%s\n WithdrawalDt(회원탈퇴일)=%s",
+		memberStatusWithSocial.MmbRegId,
 		memberStatusWithSocial.MmbSocCertCd,
 		memberStatusWithSocial.SocGearKy,
 		memberStatusWithSocial.MmbStCd,
 		memberStatusWithSocial.MmbNtryStMsg,
 		memberStatusWithSocial.WithdrawalDt)
 
-	msgi.MmbSocCertCd = memberStatusWithSocial.MmbSocCertCd
-	msgi.SocGearKy = memberStatusWithSocial.SocGearKy
+	if memberStatusWithSocial.MmbRegId != "" {
+		// 등록된 사용자 정보 조회
+		err = db.Model(&mmbInfo).Where("mmb_reg_id = ?", memberStatusWithSocial.MmbRegId).Find(&mmbInfo).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+			return err
+		}
+		// 등록된 사용자의 소셜연동정보 조회
+		err = db.Model(&msgi).Where("mmb_reg_id = ?", memberStatusWithSocial.MmbRegId).Find(&msgi).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+			return err
+		}
+	}
 
 	return err
 }
@@ -399,7 +408,8 @@ func saveSocGearInfo(tx *gorm.DB, err error, srvrTime time.Time, msgi *dbmlmafia
 	// 회원소셜연동정보
 	msgi.MmbRegId = mmbInfo.MmbRegId
 	msgi.MmbSocCertCd = providerLoginDvCd[user.Provider]
-	msgi.SocGearKy = user.AccessToken
+	// 소셜연동키 = 사용자 이메일 주소
+	msgi.SocGearKy = user.Email
 	msgi.Regdt = srvrTime
 	msgi.Moddt = srvrTime
 
@@ -571,7 +581,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
 	// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
-	err = getSocialGearInfoWithMmbStCd(db, err, &user, &msgi, &mmbInfo, &memberStatusWithSocial)
+	err = getMmbInfoAndSocialGearInfo(db, err, &user, &msgi, &mmbInfo, &memberStatusWithSocial)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo select", err.Error())
 		return utility.DfltRspns("", err.Error())
@@ -597,6 +607,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 		// -------------3-5-2. 회원정지, 휴면 : 상태메시지 반환
 	}
 
+	// 회원정보가 없거나 회원정보가 있지만, 탈퇴된지 7일 이상이면 신규생성(탈퇴 회원은 신규로 회원등록아이디를 재발급함.기존 회원등록아이디는 사용하지 않음)
 	if memberStatusWithSocial.MmbStCd == string(nothing) {
 
 		// -------------3-6-8. 소셜 엑세스트큰 반환 - 소셜인증완료
@@ -1011,16 +1022,9 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
 	// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
-	err = getSocialGearInfoWithMmbStCd(db, err, &user, &msgi, &mmbInfo, &memberStatusWithSocial)
+	err = getMmbInfoAndSocialGearInfo(db, err, &user, &msgi, &mmbInfo, &memberStatusWithSocial)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo select", err.Error())
-		return utility.DfltRspns("", err.Error())
-	}
-
-	// 등록된 사용자 정보 조회
-	err = db.Model(&mmbInfo).Where("mmb_reg_id = ?", pTokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 		return utility.DfltRspns("", err.Error())
 	}
 

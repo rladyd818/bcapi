@@ -31,6 +31,7 @@ type SocCertInfoReply struct {
 
 // MmbStWithSocial 맴버 등록 및 로그인을 위한의 소셜정보와 상태코드
 type MmbStWithSocial struct {
+	MmbRegId     string    //회원등록ID
 	MmbSocCertCd string    //회원소셜인증코드
 	SocGearKy    string    //소셜연동키
 	MmbStCd      string    //회원상태코드
