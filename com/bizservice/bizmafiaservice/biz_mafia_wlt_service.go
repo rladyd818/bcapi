@@ -103,35 +103,48 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 		return false, "", ""
 	}
 
-	// 회원등록ID로 지갑 암호 생성
 	regId := mmbInfoModel.MmbRegId
+
+	// 회원등록ID로 지갑 암호 생성
 	password, errMsg := klaytnsdkutility.GetPassword(regId)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetPassword", errMsg)
 		return false, "", ""
 	}
 
-	// 회원등록ID로 지갑 생성
-	wlt, ok := klaytnsdkservice.CreateAccount(regId)
-	if !ok {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount", wlt)
-		return false, "", ""
-	}
+	var mmbWltData []dbmlmafiawlt.MmbWlt
+	for i := 0; i < 2; i++ {
+		// 회원등록ID로 지갑 생성
+		wlt, ok := klaytnsdkservice.CreateAccount(regId)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount", wlt)
+			return false, "", ""
+		}
 
-	// mmb_wlt 테이블에 생성될 데이터셋
-	// 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
-	mmbWltData := dbmlmafiawlt.MmbWlt{
-		MmbRegId:       regId,
-		WltRegSeq:      3,
-		BlkchnDvCd:     "BC00100001",
-		CoinTknCd:      "BC00200002",
-		WltNm:          "Klaytn",
-		WltStCd:        "WL00100001",
-		PrvkeyFilePath: filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), regId, wlt+".json"),
-		WltAddr:        wlt[2:],
-		WltPsw:         password,
-		Regdt:          time.Now(),
-		Regr:           "kd",
+		var wltNm, coinTknCd string
+		switch i {
+		case 0:
+			wltNm = "Klaytn"
+			coinTknCd = "BC00200002"
+		case 1:
+			wltNm = "Mafi"
+			coinTknCd = "BC00200003"
+		}
+
+		// mmb_wlt 테이블에 생성될 데이터셋
+		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
+			MmbRegId:       regId,
+			WltRegSeq:      10 + int64(i), // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
+			BlkchnDvCd:     "BC00100001",
+			CoinTknCd:      coinTknCd,
+			WltNm:          wltNm,
+			WltStCd:        "WL00100001",
+			PrvkeyFilePath: filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), regId, wlt+".json"),
+			WltAddr:        wlt[2:],
+			WltPsw:         password,
+			Regdt:          time.Now(),
+			Regr:           "kd",
+		})
 	}
 
 	// 생성한 지갑을 mmb_wlt 테이블에 삽입
