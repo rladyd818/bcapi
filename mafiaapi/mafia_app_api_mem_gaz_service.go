@@ -309,7 +309,6 @@ func FrndListInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		tokenInfo.TokenMmbNo = "001"
 		resultFlag, errCd, errMsg, frndList := bizmafiaservice.FrndListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.FrndListReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -701,7 +700,6 @@ func BlkMmbListInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		tokenInfo.TokenMmbRegID = "001"
 		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
 
 		// 정상 처리 및 오류 정보 회신
