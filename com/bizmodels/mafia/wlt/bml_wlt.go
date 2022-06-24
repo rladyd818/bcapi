@@ -73,3 +73,22 @@ type KlytWltWdrwReqReply struct {
 	TrmsStCd string `json:"tranmsn_state_code"` //전송상태코드
 	TrmsStNm string `json:"tranmsn_state_name"` //전송상태명
 }
+
+// 마피아NFT카드판매정보조회 거래정보목록
+type TrscInfoList struct {
+	CoinTknCd string `json:"coin_token_code"` //코인토큰코드
+	// HoldCoinTknQnt  float64 `json:"holding_coin_token_quantity"`      //보유코인토큰수량
+	HoldCoinTknQnt  string `json:"holding_coin_token_quantity"`      //보유코인토큰수량
+	TrscCoinQnt     int64  `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt int64  `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+}
+
+// 마피아NFT카드판매정보조회 요청
+type MafNftCrdSaleInfoInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 마피아NFT카드판매정보조회 요청
+type MafNftCrdSaleInfoInqReply struct {
+	TrscInfoList []TrscInfoList `json:"transaction_info_list"` //거래정보목록
+}
