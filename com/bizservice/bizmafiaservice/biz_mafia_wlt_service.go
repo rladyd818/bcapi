@@ -553,7 +553,9 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt
 			To:      smctrtAddr,
 		}
 
-		var coinTknBalance *big.Float
+		// var coinTknBalance *big.Float
+		var coinTknBalance string
+
 		switch coinTknCd {
 		case "BC00200002":
 			balance, err := client.GetBalance(context.Background(), wltAddr, nil)
@@ -566,13 +568,14 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt
 			base := balanceStr[:len(balanceStr)-18]
 			back := balanceStr[len(base):]
 
-			combined, ok := new(big.Float).SetString(base + "." + back)
-			if !ok {
-				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->SetString", "balance 변환 실패")
-				return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
-			}
+			coinTknBalance = base + "." + back
+			// combined, ok := new(big.Float).SetString(base + "." + back)
+			// if !ok {
+			// 	utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->SetString", "balance 변환 실패")
+			// 	return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
+			// }
 
-			coinTknBalance = combined
+			// coinTknBalance = combined
 
 			// balance2 := new(big.Float)
 			// balance2.SetString(balance.String())
@@ -588,9 +591,10 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt
 				return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
 			}
 
-			balance := new(big.Float)
-			balance.SetInt64(holdTkn)
-			coinTknBalance = balance
+			// balance := new(big.Float)
+			// balance.SetInt64(holdTkn)
+
+			coinTknBalance = strconv.FormatInt(holdTkn, 10)
 		}
 
 		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiawlt.TrscInfoList{
