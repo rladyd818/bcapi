@@ -209,7 +209,7 @@ func takeSocialToken(c *gin.Context, pSocCertInfo *bmlmafiamem.SocCertInfoReq) (
 	user := goth.User{}
 
 	// 임의로 소셜인증을 건너뛸 때
-	if pSocCertInfo.SocialFake != "N" {
+	if pSocCertInfo.SocialFake == "Y" {
 		user.Email = pSocCertInfo.SocialUserEmail
 		user.UserID = pSocCertInfo.SocialUserID
 		user.AccessToken = pSocCertInfo.SocialAcsTkn
