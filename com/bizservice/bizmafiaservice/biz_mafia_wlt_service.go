@@ -516,3 +516,90 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 	return true, "", "", ret
 }
+
+// MafNftCrdSaleInfoInqReq
+// function name : MafNftCrdSaleInfoInqReqInfo
+// @Summary : 회원 Klaytn 지갑의 출금처리를 한다
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply
+func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt.MafNftCrdSaleInfoInq, client web3.Client) (bool, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply) {
+	var ret bmlmafiawlt.MafNftCrdSaleInfoInqReply
+
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+	dbWltInfo := db.Select("mmb_wlt.mmb_reg_id, wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
+	dbWltInfo = dbWltInfo.Table("mmb_wlt")
+	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mMafNftCrdSaleInfoInq.MmbNo)
+	rows, err := dbWltInfo.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Rows", err.Error())
+		return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var wltAddr, smctrtAddr, regId, coinTknCd string
+		err := rows.Scan(&regId, &wltAddr, &coinTknCd, &smctrtAddr)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan", err.Error())
+			return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
+		}
+
+		wltAddr = "0x" + wltAddr
+
+		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+			Account: wltAddr,
+			To:      smctrtAddr,
+		}
+
+		var coinTknBalance *big.Float
+		switch coinTknCd {
+		case "BC00200002":
+			balance, err := client.GetBalance(context.Background(), wltAddr, nil)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->GetBalance", err.Error())
+				return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
+			}
+
+			balanceStr := balance.String()
+			base := balanceStr[:len(balanceStr)-18]
+			back := balanceStr[len(base):]
+
+			combined, ok := new(big.Float).SetString(base + "." + back)
+			if !ok {
+				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->SetString", "balance 변환 실패")
+				return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
+			}
+
+			coinTknBalance = combined
+
+			// balance2 := new(big.Float)
+			// balance2.SetString(balance.String())
+			// balance2.Mul(balance2, big.NewFloat(0.000000000000000001))
+
+			// coinTknBalance = balance2
+
+		case "BC00200003":
+			// Mafi
+			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
+			if errMsg != "" {
+				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->BalanceOf", errMsg)
+				return false, "", "", bmlmafiawlt.MafNftCrdSaleInfoInqReply{}
+			}
+
+			balance := new(big.Float)
+			balance.SetInt64(holdTkn)
+			coinTknBalance = balance
+		}
+
+		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiawlt.TrscInfoList{
+			CoinTknCd:       coinTknCd,
+			HoldCoinTknQnt:  coinTknBalance,
+			TrscCoinQnt:     1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+			TrscCommCoinQnt: 1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+		})
+	}
+
+	return true, "", "", ret
+}
