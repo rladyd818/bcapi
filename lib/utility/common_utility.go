@@ -2,6 +2,7 @@ package utility
 
 import (
 	"bytes"
+	"crypto/sha512"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/gochain/gochain/v3/common/hexutil"
 	logrus "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
 	"gorm.io/gorm"
@@ -730,4 +732,11 @@ func ApndH(org gin.H, h gin.H) gin.H {
 // DfltRspns : 기본 응답
 func DfltRspns(errCd string, errMsg string) gin.H {
 	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
+}
+
+// MakeHashForSignup target string to hash with member reg id
+func MakeHashForSignup(mmbRegId string, target string) string {
+	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
+	pinHash := sha512.Sum512([]byte(mmbRegId + target))
+	return hexutil.Encode(pinHash[:])[2:]
 }

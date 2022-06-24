@@ -91,7 +91,7 @@ func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppToke
 	// 세션토큰 체크
 	if !tokenCheck {
 		// 오류 회신
-		resultH = DfltRspns(errCd, errMsg)
+		resultH = DfltRspns(errCd, errMsg+" - 옳바르지 않은 토큰입니다.")
 		c.JSON(http.StatusOK, resultH)
 	}
 

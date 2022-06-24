@@ -354,11 +354,15 @@ func getMmbStatusWithSocial(db *gorm.DB, err error, user *goth.User, msgi *dbmlm
 	if memberStatusWithSocial.MmbRegId != "" {
 		// 등록된 사용자 정보, 소셜연동정보 조회
 		err = getMmbInfoAndSocialGearInfo(db, err, memberStatusWithSocial.MmbRegId, mmbInfo, msgi)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : getMmbInfoAndSocialGearInfo", err.Error())
+		}
 	}
 
 	return err
 }
 
+// getMmbInfoAndSocialGearInfo 회원정보 및 회원소셜연동 정보를 조회
 func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo) error {
 	// 등록된 사용자 정보 조회
 	err = db.Model(&mmbInfo).Where("mmb_reg_id = ?", mmbRegId).Find(&mmbInfo).Error
@@ -563,7 +567,59 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 	return err
 }
 
-// 현재 시간이 targetT 시간보다 rangeDt 날짜만큼 이후인지 확인
+// checkSignUpProcessStep 회원가입 단계 수행 중 회원정보를 조회하여 회원상태보다 이전 이전단계를 요청했을 때 예외처리
+// nowStep 기수행 조건임 - 이 단계를 완료해야지만 진행할 수 있으므로 이 단계가 아닌 경우 예외처리됨.
+func checkSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep status, withdrawalDt time.Time) error {
+	var err error = nil
+	utility.PrintLog(bcncommon.SystemLogDebug, "checkSignUpProcessStep", mmbStCd)
+	switch mmbStCd {
+	case string(memberstatestop): // 회원상태정지
+		err = errors.New("회원이 정지 상태입니다. 관리자에게 문의 바랍니다.")
+	case string(memberstatewithddt): // 회원상태탈퇴
+		// 탈퇴 후 7일 경과되지 않은 회원의 경우에만 안내
+		if !isAfterDate(db, withdrawalDt, 7) {
+			err = errors.New("회원이 탈퇴 7일이 경과되지 않은 상태입니다. 탈퇴 7일 경과 후 회원가입을 진행해 주시기 바랍니다.")
+		}
+	case string(memberstateinatvt): // 회원상태휴면
+		err = errors.New("회원이 휴면 상태입니다. 관리자에게 문의 바랍니다.")
+	default:
+		if mmbStCd != string(conditionStep) {
+			switch status(mmbStCd) {
+			case nothing: // 비회원
+				// 비회원이면 단계 확인 필요 없음
+			case socialcertfccompl: // 소셜인증완료
+				err = errors.New("회원가입이 완료되지 않았습니다. SMS본인인증을 진행하시기 바랍니다.")
+			case smscertfccompl: // sms인증완료
+				err = errors.New("회원가입이 완료되지 않았습니다. 관심분야등록을 진행하시기 바랍니다.")
+			case concernsphereregcompl: // 관심분야등록완료
+				err = errors.New("회원가입이 완료되지 않았습니다. 닉네임등록을 진행하시기 바랍니다.")
+			case nicknameregcompl: // 닉네임등록완료
+				err = errors.New("회원가입이 완료되지 않았습니다. 핀번호설정을 진행하시기 바랍니다.")
+			case pinnumbersettupcompl: // 핀번호설정완료(회원등록완료)
+			}
+
+		}
+	}
+	return err
+}
+
+// checkSetpAndGetMmbInfoAndGetSocialGearInfo 회원정보와 소셜연동정보를 조회하여 가입 단계를 체크
+func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo, conditionStep status) error {
+	// 회원정보와 소셜연동정보를 조회
+	err = getMmbInfoAndSocialGearInfo(db, err, mmbRegId, mmbInfo, msgi)
+	if err != nil {
+		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> getMmbInfoAndSocialGearInfo"))
+	}
+	// 가입 단계를 체크
+	err = checkSignUpProcessStep(db, mmbInfo.MmbStCd, conditionStep, mmbInfo.Wtddt)
+	if err != nil {
+		utility.ErrWithPrintLog(bcncommon.SystemLogDebug,
+			errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> checkSignUpProcessStep MmbStCd["+mmbInfo.MmbStCd+"], nowStep["+string(conditionStep)+"]"))
+	}
+	return err
+}
+
+// isAfterDate 현재 시간이 targetT 시간보다 rangeDt 날짜만큼 이후인지 확인
 func isAfterDate(db *gorm.DB, targetT time.Time, rangeDt int) bool {
 	var rtlBool bool = false
 
@@ -622,6 +678,20 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 	srvrTime, _ := utility.GetSrvrTime(db)
 	utility.PrintLog(bcncommon.SystemLogDebug, "서버 시간", srvrTime)
 
+	// DB 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
 	// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
@@ -666,20 +736,6 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 
 		utility.SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 
-		// DB 트랜잭션 시작
-		tx := db.Begin()
-		defer func() {
-			if r := recover(); r != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-			}
-		}()
-
-		if err := tx.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-			return utility.DfltRspns("", err.Error())
-		}
-
 		// -------------3-6-1. [DB] 회원등록 - 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
 		err = saveMmbInfo(tx, err, srvrTime, &user, &mmbInfo, &memberStatusWithSocial, &msgi)
 		if err != nil {
@@ -706,30 +762,31 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 			utility.PrintLog(bcncommon.SystemLogDebug, "error update Udid", err.Error())
 			return utility.DfltRspns("", err.Error())
 		}
+	}
 
-		// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
-		// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-		sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeB, pTokenInfo, &mmbInfo, &msgi)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
-			tx.Rollback()
-			return utility.DfltRspns("", err.Error())
-		}
-
-		// 트랜잭션 COMMIT and 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
-			tx.Rollback()
-			return utility.DfltRspns("", txErr.Error())
-		}
+	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
+	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeB, pTokenInfo, &mmbInfo, &msgi)
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
 
 	// -------------3-5-3. 기타 상태 메시지 반환
 	err = db.Model(&comCdInfo).Where("com_cd=?", memberStatusWithSocial.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", memberStatusWithSocial.MmbStCd)
 		return utility.DfltRspns("", err.Error())
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		return utility.DfltRspns("", txErr.Error())
 	}
 
 	// -------------3-6-6. 소셜 엑세스트큰 반환 - 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
@@ -762,8 +819,7 @@ func SmsSelfCertfcInfo(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 	}
 
 	// 1. 인증요청키 생성 : SHA512 HASH(소셜인증세션토큰->회원등록ID + 소셜인증세션토큰->소셜연동키)
-	authReqKey := sha512.Sum512([]byte(mmbInfo.MmbRegId + msgi.SocGearKy))
-	authReqKeyStr := hexutil.Encode(authReqKey[:])[2:]
+	authReqKeyStr := utility.MakeHashForSignup(mmbInfo.MmbRegId, msgi.SocGearKy)
 
 	// 2. 인증요청키  저장
 	// redis client
@@ -792,16 +848,10 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 
 	var err error
 
-	// 회원 정보 및 소셜연동정보 조회
-	err = getMmbInfoAndSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
+	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
+	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, socialcertfccompl)
 	if err != nil {
-		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
 		return utility.DfltRspns("", err.Error())
-	}
-	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
-	if mmbInfo.MmbStCd != string(socialcertfccompl) {
-		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
-		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
 	}
 
 	// 1. 인증요청키 생성 : SHA512 HASH(소셜인증세션토큰->회원등록ID + 소셜인증세션토큰->소셜연동키)
@@ -866,17 +916,19 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 
 // SaveConcernSphere MEM-04-001 관심분야 저장 요청
 func SaveConcernSphere(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq) gin.H {
-
+	// 맴버 스키마
 	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
-	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", pTokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	// 맴버 소셜 스키마
+	msgi := dbmlmafiamem.MmbSocGearInfo{}
+	// 회원관심분야 스키마
+	mcs := dbmlmafiamem.MmbCncrnSphr{}
+
+	var err error
+
+	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
+	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, smscertfccompl)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 		return utility.DfltRspns("", err.Error())
-	}
-	if mmbInfo.MmbStCd != string(smscertfccompl) {
-		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
-		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
 	}
 
 	tx := db.Begin()
@@ -892,10 +944,10 @@ func SaveConcernSphere(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 		return utility.DfltRspns("", err.Error())
 	}
 
-	tx.Model(dbmlmafiamem.MmbCncrnSphr{})
+	tx.Model(&mcs)
 
 	// 대상회원의 관심분야공통코드를 모두 삭제
-	err = tx.Where("mmb_reg_id", pCncrnSphrSave.MmbNo).Delete(&dbmlmafiamem.MmbCncrnSphr{}).Error
+	err = tx.Where("mmb_reg_id", mmbInfo.MmbRegId).Delete(&mcs).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : Delete MmbCncrnSphr", err.Error())
@@ -938,17 +990,17 @@ func SaveConcernSphere(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 
 // NicknameSave MEM-04-002 닉네임 저장 요청
 func NicknameSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pNicknameSave *bmlmafiamem.NicknameSaveReq) gin.H {
-
+	// 맴버 스키마
 	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
-	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", pTokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	// 맴버 소셜 스키마
+	msgi := dbmlmafiamem.MmbSocGearInfo{}
+
+	var err error
+
+	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
+	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, concernsphereregcompl)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 		return utility.DfltRspns("", err.Error())
-	}
-	if mmbInfo.MmbStCd != string(concernsphereregcompl) {
-		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
-		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
 	}
 
 	tx := db.Begin()
@@ -964,14 +1016,13 @@ func NicknameSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pNickn
 		return utility.DfltRspns("", err.Error())
 	}
 
-	err = tx.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", pNicknameSave.MmbNo).Update("nick", pNicknameSave.Nick).Error
+	err = tx.Model(&mmbInfo).Update("nick", pNicknameSave.Nick).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
 		return utility.DfltRspns("", err.Error())
 	}
 
 	// 회원상태 변경
-	mmbInfo = dbmlmafiamem.MmbInfo{}
 	err = tx.Model(&mmbInfo).Update("mmb_st_cd", nicknameregcompl).Error
 	if err != nil {
 		tx.Rollback()
@@ -1004,31 +1055,22 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 
 	// 응답할 세션토큰
 	var sessTkn string
-	// 맴버 소셜 스키마
-	msgi := dbmlmafiamem.MmbSocGearInfo{}
-	// 회원정보 스키마
-	mmbInfo := dbmlmafiamem.MmbInfo{}
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
 	// redis client
 	rClient := *utility.RedisInit()
 	defer rClient.Close()
 
+	// 맴버 스키마
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// 맴버 소셜 스키마
+	msgi := dbmlmafiamem.MmbSocGearInfo{}
+
+	var err error
+
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
-	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
-	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", pTokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, nicknameregcompl)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
-		return utility.DfltRspns("", err.Error())
-	}
-	if mmbInfo.MmbStCd != string(nicknameregcompl) {
-		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
-		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
-	}
-	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
-	err = db.Model(&msgi).Where("mmb_reg_id = ?", pTokenInfo.TokenMmbRegID).Find(&msgi).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 		return utility.DfltRspns("", err.Error())
 	}
 
@@ -1046,16 +1088,17 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 	}
 
 	// -------------2. 핀번호 해시 변환
-	// TODO : 핀번호 hash 변환
+	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
+	pinHash := sha512.Sum512([]byte(mmbInfo.MmbRegId + string(pPinNumberSave.Pin_No)))
+	pinHashStr := hexutil.Encode(pinHash[:])[2:]
 	// -------------3. 핀번호 저장
-	err = tx.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id", pPinNumberSave.MmbNo).Update("nick", pPinNumberSave.Pin_No).Error
+	err = tx.Model(&mmbInfo).Update("pin_no", pinHashStr).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", err.Error())
 		return utility.DfltRspns("", err.Error())
 	}
 
 	// -------------4. 회원상태 변경 저장
-	mmbInfo = dbmlmafiamem.MmbInfo{}
 	err = tx.Model(&mmbInfo).Update("mmb_st_cd", pinnumbersettupcompl).Error
 	if err != nil {
 		tx.Rollback()
@@ -1200,14 +1243,14 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 		return utility.DfltRspns("", txErr.Error())
 	}
 	//}
-	// -------------4. [마피아 서버 -> 클라이언트] 엑세스 토큰 반환
+	// 상태코드 메시지
 	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", mmbInfo.MmbStCd)
 		return utility.DfltRspns("", err.Error())
 	}
 
-	// -------------4-1. 소셜 엑세스트큰 반환 - 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
+	// -------------4. 소셜 엑세스트큰 반환 - 응답(세션토큰(소셜인증세션토큰), 회원상태코드, 회원가입상태메시지)
 	utility.PrintLog(bcncommon.SystemLogDebug, "mmbNtryStMsg", comCdInfo.RefnValue1)
 	rslt = gin.H{
 		bcncommon.CommonResultD: bmlmafiamem.LoginSocialCertfcReply{
@@ -1221,21 +1264,85 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 }
 
 // LoginPinNumberConfirmation MEM-05-002 로그인 핀번호 확인 요청
-func LoginPinNumberConfirmation(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pNicknameSave *bmlmafiamem.LoginPinNumberConfirmationReq) gin.H {
+func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pLoginPinNumberConfirmationReq *bmlmafiamem.LoginPinNumberConfirmationReq) gin.H {
+	var (
+		err     error
+		rslt    gin.H  // 반환할 응답 객체
+		sessTkn string // 반환할 세션 토큰
+	)
 
+	// 맴버 스키마
 	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// 회원의 이전 상태가 socialcertfccompl 소셜 인증이 완료 되었는지 확인
-	err := db.Model(&mmbInfo).Where("mmb_reg_id = ?", pTokenInfo.TokenMmbRegID).Find(&mmbInfo).Error
+	// 맴버 소셜 스키마
+	msgi := dbmlmafiamem.MmbSocGearInfo{}
+	// 공통코드 스키마
+	comCdInfo := dbmlcommon.ComCdInfo{}
+
+	// redis client
+	rClient := *utility.RedisInit()
+	defer rClient.Close()
+
+	// 회원 정보 및 소셜연동정보 조회
+	err = getMmbInfoAndSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
 		return utility.DfltRspns("", err.Error())
 	}
-	if mmbInfo.MmbStCd != string(nicknameregcompl) {
-		utility.PrintLog(bcncommon.SystemLogDebug, "member status code", mmbInfo.MmbStCd)
-		return utility.DfltRspns("", "이전 단계를 수행하지 않아 실행할 수 없음.")
+
+	// DB 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
 
-	var rslt gin.H = nil
+	// -------------2. 핀번호 해시 변환
+	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
+	pinHashStr := utility.MakeHashForSignup(mmbInfo.MmbRegId, string(pLoginPinNumberConfirmationReq.Pin_No))
+
+	if mmbInfo.PinNo != pinHashStr {
+		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("mmbInfo.PinNo["+mmbInfo.PinNo+"] pinHashStr["+pinHashStr+"]"))
+		return utility.DfltRspns("", "핀넙호 불일치")
+	}
+
+	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+	// -------------3-9. [Redis] 앱세션토큰 저장
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, pTokenInfo, &mmbInfo, &msgi)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.DfltRspns("", txErr.Error())
+	}
+
+	// 상태코드 메시지
+	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", mmbInfo.MmbStCd)
+		return utility.DfltRspns("", err.Error())
+	}
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: bmlmafiamem.LoginPinNumberConfirmationReply{
+			SessTkn:      sessTkn,
+			MmbStCd:      mmbInfo.MmbStCd,
+			MmbNtryStMsg: comCdInfo.RefnValue1, // 회원상태메시지 - 반환할 값
+		},
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 

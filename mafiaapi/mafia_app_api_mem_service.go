@@ -274,8 +274,6 @@ func pinNumberSaveReq(c *gin.Context) {
 			return
 		}
 
-		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
-
 		rsltD := bizmafiaservice.PinNumberSave(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
 
 		c.JSON(http.StatusOK, rsltD)
@@ -354,7 +352,7 @@ func loginPinNumberConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginPinNumberConfirmation(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
+		rsltD := bizmafiaservice.LoginPinNumberConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:

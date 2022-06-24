@@ -97,11 +97,13 @@ type LoginSocialCertfcReply struct {
 type LoginPinNumberConfirmationReq struct {
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	KkoCertCd    string `json:"kako_certfc_code" binding:"required"`          //카카오인증코드
-	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
+	Pin_No       int64  `json:"pinnumber" binding:"required"`                 //핀번호
 }
 type LoginPinNumberConfirmationReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
-	MmbNo   string `json:"member_number"` //회원번호
+	SessTkn      string `json:"session_token"`              //세션토큰
+	MmbStCd      string `json:"member_state_code"`          //회원상태코드
+	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
+
 }
 
 // ProviderIndex : 인증 공급자
