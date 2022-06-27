@@ -64,8 +64,9 @@ type KlytWltWdrwReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`        //코인토큰코드
 	RcvWltAddr string `json:"receive_wallet_address" binding:"required"` //입금지갑주소
-	RcvAmt     string `json:"receive_amount" binding:"required"`         //입금금액
-	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+	RcvCoinQnt string `json:"receive_coin_quantity" binding:"required"`  //입금코인수량
+	TrmsComm   string `json:"tranmsn_commis" binding:"required"`         //전송수수료
+	Pin_No     int64  `json:"pinnumber" binding:"required"`              //핀번호
 }
 
 // 클레이튼지갑출금요청 응답
@@ -91,4 +92,24 @@ type MafNftCrdSaleInfoInq struct {
 // 마피아NFT카드판매정보조회 요청
 type MafNftCrdSaleInfoInqReply struct {
 	TrscInfoList []TrscInfoList `json:"transaction_info_list"` //거래정보목록
+}
+
+// 마피아NFT카드구매요청 요청
+type KlytMafNftCrdPchReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`                    //회원번호
+	Pin_No          int64  `json:"pinnumber" binding:"required"`                        //핀번호
+	CoinTknCd       string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
+	TrscCoinQnt     string `json:"transaction_coin_quantity" binding:"required"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity" binding:"required"` //거래수수료코인수량
+}
+
+// 마피아NFT카드구매요청 회신
+type KlytMafNftCrdPchReqReply struct {
+	MafNftCrdNo     string `json:"mafi_nft_card_number"`         //마피아NFT카드번호
+	MafNftCrdNm     string `json:"mafi_nft_card_name"`           //마피아NFT카드명
+	MafNftCrdDestn  string `json:"mafi_nft_card_desctn"`         //마피아NFT카드설명
+	MafNftCrdImgUrl string `json:"mafi_nft_card_img_url"`        //마피아NFT카드이미지URL
+	MafNftCrdDvCd   string `json:"mafi_nft_card_div_code"`       //마피아NFT카드구분코드
+	MafNftCrdGrdCd  string `json:"mafi_nft_card_grade_code"`     //마피아NFT카드등급코드
+	MafNftCrdAfltCd string `json:"mafi_nft_card_affiliate_code"` //마피아NFT카드계열코드
 }
