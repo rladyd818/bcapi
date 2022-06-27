@@ -1,6 +1,11 @@
 package bizmafiaservice
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
+	dbmlcommon "bcapi/database/dbmodels/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
@@ -8,7 +13,6 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
-	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 )
 
@@ -20,7 +24,7 @@ func init() {
 // @Description :
 // @Param
 // @Return
-func BossListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.BossListInquiryReq) gin.H {
+func BossListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pBossListInquiryReq *bmlmafiacart.BossListInquiryReq) gin.H {
 	var rslt gin.H
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
@@ -144,7 +148,45 @@ func CartlOpenApprovalProcess(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenI
 // @Param
 // @Return
 func CartlMainInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlMainInfoInquiryReq) gin.H {
-	var rslt gin.H
+
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
+	cart := dbmlmafiacart.Cart{}
+	comCdInfo := dbmlcommon.ComCdInfo{}
+	//mmbNtryCarts := []dbmlmafiacart.MmbNtryCart{}
+	// 카르텔 메인 정보 조회 응답
+	cartlMainInfoInquiryReply := bmlmafiacart.CartlMainInfoInquiryReply{
+		RcmdCartSummaryList: []bmlmafiacart.RcmdCartSummaryList{},
+		MmbCartList:         []bmlmafiacart.MmbCartList{},
+	}
+	mmbCartLists := []bmlmafiacart.MmbCartList{}
+	//mmbCartList := bmlmafiacart.MmbCartList{}
+	// TODO 추천카르텔 목록 조회 - 추천카르텔 DB 조회방법 설계상 확인 필요
+	// 회원카르텔 목록
+	err = db.Select(fmt.Sprintf(`*, ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd AS cartl_entry_state_code
+		, (SELECT com_cd_nm FROM ` + comCdInfo.TableName() + ` WHERE com_cd = ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd) AS cart_ntry_st_nm`)).
+		Model(&mmbNtryCart).
+		Joins(fmt.Sprintf(`JOIN 
+				(SELECT * FROM ` + mmbInfo.TableName() + ` WHERE mmb_no = "` + pSocCertInfo.MmbNo + `") mmb_info
+				ON ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbNtryCart.TableName() + `.mmb_reg_id
+		`)).
+		Joins(fmt.Sprintf(`JOIN ` + cart.TableName() + `
+				ON ` + mmbNtryCart.TableName() + `.cart_reg_id = cart.cart_reg_id
+		`)).
+		Scan(&mmbCartLists).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart", err.Error())
+	}
+	cartlMainInfoInquiryReply.MmbCartList = mmbCartLists
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: cartlMainInfoInquiryReply,
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
@@ -164,7 +206,34 @@ func RecomCartlListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 // @Param
 // @Return
 func CartlMainEntryRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlMainEntryRequestReq) gin.H {
-	var rslt gin.H
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
+	cart := dbmlmafiacart.Cart{}
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	err = db.Model(&mmbNtryCart).
+		Where(fmt.Sprintf(`mmb_reg_id = (select mmb_reg_id from `+mmbInfo.TableName()+` where mmb_no = "`+pSocCertInfo.MmbNo+`")`)).
+		Where(fmt.Sprintf(`cart_reg_id = (select cart_reg_id from `+cart.TableName()+` where cart_no = "`+pSocCertInfo.CartNo+`")`)).
+		Update("ntry_reqdt", srvrTime).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Update", err.Error())
+	}
+
+	cartlMainEntryRequestReply := bmlmafiacart.CartlMainEntryRequestReply{}
+	err = db.Model(&mmbNtryCart).Find(&cartlMainEntryRequestReply).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Select", err.Error())
+	}
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: cartlMainEntryRequestReply,
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
@@ -325,5 +394,48 @@ func CartlBoardChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenIn
 // @Return
 func CartlBoardDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlBoardDeleteRequestReq) gin.H {
 	var rslt gin.H
+	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// simplepagination_sample
+// {
+//    "d": {
+//        "page_number": 6,
+//        "pagerecnum": 3
+//    }
+//}
+func simplepagination_sample(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pBossListInquiryReq *bmlmafiacart.BossListInquiryReq) gin.H {
+
+	// 보스 목록 조회 DTO
+	bossListInquiryReply := bmlmafiacart.BossListInquiryReply{}
+
+	var (
+		err error
+	)
+
+	pagination := utility.InitSimplePagination(bmlcommon.PageInfoReq{
+		PageNo:     pBossListInquiryReq.PageNo,
+		Pagerecnum: pBossListInquiryReq.Pagerecnum,
+	}, "mmb_info.korn_nm", "asc")
+
+	var mmbInfos []dbmlmafiamem.MmbInfo
+	err = db.Scopes(utility.SimplePaginate(&mmbInfos, &pagination, db)).Model(&mmbInfos).Scan(&mmbInfos).Error
+	pi := utility.SetPageInfo(pagination)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
+	}
+
+	bossListInquiryReply.BosList = []bmlmafiacart.BossInfo{}
+	for _, v := range mmbInfos {
+		bossListInquiryReply.BosList = append(bossListInquiryReply.BosList, bmlmafiacart.BossInfo{
+			MmbNo: v.MmbNo,
+			MmbNm: v.KornNm,
+		})
+	}
+	bossListInquiryReply.PageInfo = pi
+
+	rslt := gin.H{
+		bcncommon.CommonResultD: bossListInquiryReply,
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
