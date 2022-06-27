@@ -72,6 +72,7 @@ type NftCrdTrscInfo struct {
 	NftTrscRegId    string          `json:"nft_transaction_reg_id" gorm:"primary_key; column:nft_trsc_reg_id"` //NFT거래등록ID
 	NftCrdRegId     string          `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                      //NFT카드등록ID
 	InoutDvCd       string          `json:"insouts_div_code" gorm:"column:inout_dv_cd"`                        //내외부구분코드
+	TrscDvCd        string          `json:"transaction_div_code" gorm:"column:trsc_dv_cd"`                     //거래구분코드
 	TnsfMmbRegId    string          `json:"transfer_member_reg_id" gorm:"column:tnsf_mmb_reg_id"`              //양도회원등록ID
 	TnsfWltAddr     string          `json:"transfer_wallet_address" gorm:"column:tnsf_wlt_addr"`               //양도지갑주소
 	UdtkMmbRegId    string          `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`             //양수회원등록ID

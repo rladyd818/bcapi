@@ -473,14 +473,14 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 
 	// nft_crd_gft_trsc_info테이블에 선물거래정보 데이터 삽입
 	giftTrscData := dbmlmafianft.NftCrdGftTrscInfo{
-		GftTrscRegId: "trsc101",
+		GftTrscRegId: utility.MakeBizID("G", 5),
 		NftCrdRegId:  nftCrdRegId,
 		TnsfMmbRegId: mmbRegId,
 		UdtkMmbRegId: giftMmbRegId,
 		GftTrddy:     nowTime,
 		GftTrscStCd:  "완료",
 		NftTknId:     nftTknId,
-		GftTrscNo:    "101",
+		GftTrscNo:    utility.MakeBizNumber("P", 19),
 	}
 
 	if tx := dbGiftReqTx.Create(&giftTrscData); tx.Error != nil {

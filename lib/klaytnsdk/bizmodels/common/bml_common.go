@@ -92,3 +92,10 @@ type ExecTxInfo struct {
 	FuncName     string
 	ContractType string
 }
+
+type SendCoinInfo struct {
+	Account string
+	To      string
+	RegID   string
+	Value   string
+}
