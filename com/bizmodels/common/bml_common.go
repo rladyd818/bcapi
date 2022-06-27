@@ -37,6 +37,12 @@ type PageInfo struct {
 	PageInfoDtls PageDtlsInfo `json:"page_info"` //페이지상세정보
 }
 
+// PageInfoReq pagination 관련 요청
+type PageInfoReq struct {
+	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
+}
+
 // PageDtlsInfo : 페이징 상세 정보
 type PageDtlsInfo struct {
 	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
