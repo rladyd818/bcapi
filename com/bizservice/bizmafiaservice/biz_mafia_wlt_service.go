@@ -44,7 +44,7 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 // function name : KlytAddrInfoInqReqInfo
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
 // @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
 func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq) (bool, string, string, bmlmafiawlt.KlytAddrInfoInqReply) {
 
@@ -88,7 +88,7 @@ func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrI
 // function name : KlytWltCreReqInfo
 // @Summary : 회원에 해당하는 Klaytn 지갑을 생성한다
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre
 // @Return bool, string, string, string
 func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, string, string) {
 
@@ -165,7 +165,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 // function name : MmbWltListInqReqInfo
 // @Summary : 회원에 해당하는 지갑 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MmbWltListInqReply
 func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client) (bool, string, string, bmlmafiawlt.MmbWltListInqReply) {
 
@@ -269,7 +269,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 // function name : MmbWltDptwdlListInqReqInfo
 // @Summary : 회원에 해당하는 지갑 입출금 목록을 가져온다
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq
 // @Return bool, string, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply
 func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq) (bool, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply) {
 	var ret bmlmafiawlt.MmbWltDptwdlListInqReply
@@ -309,7 +309,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.M
 // function name : EstimateGas
 // @Summary : 가스수수료를 예측한다(미완)
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, client web3.Client
 // @Return bool, string, string, string
 func EstimateGas(db *gorm.DB, client web3.Client) (bool, string, string, string) {
 
@@ -325,7 +325,7 @@ func EstimateGas(db *gorm.DB, client web3.Client) (bool, string, string, string)
 // function name : KlytWltWdrwReqJob
 // @Summary : 회원 Klaytn 지갑의 출금처리를 한다
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.KlytWltWdrwReqReply
 func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, client web3.Client) (bool, string, string, bmlmafiawlt.KlytWltWdrwReqReply) {
 	var ret bmlmafiawlt.KlytWltWdrwReqReply
@@ -488,11 +488,10 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	return true, "", "", ret
 }
 
-// MafNftCrdSaleInfoInqReq
 // function name : MafNftCrdSaleInfoInqReqInfo
-// @Summary : 회원 Klaytn 지갑의 출금처리를 한다
+// @Summary : Drops에서 판매하는 마피아 NFT 카드 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt.MafNftCrdSaleInfoInq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply
 func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt.MafNftCrdSaleInfoInq, client web3.Client) (bool, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply) {
 	var ret bmlmafiawlt.MafNftCrdSaleInfoInqReply
@@ -568,6 +567,11 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt
 			coinTknBalance = strconv.FormatInt(holdTkn, 10)
 		}
 
+		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함
+		// dbNftCrdInfo := db.Select("sale_coin_qnt, sale_comm_coin_qnt")
+		// dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
+		// dbNftCrdInfo = dbNftCrdInfo.Where("")
+
 		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiawlt.TrscInfoList{
 			CoinTknCd:       coinTknCd,
 			HoldCoinTknQnt:  coinTknBalance,
@@ -580,9 +584,9 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt
 }
 
 // function name : MafNftCrdSaleInfoInqReqJob
-// @Summary : 회원 Klaytn 지갑의 출금처리를 한다
+// @Summary : Drops에서 판매하는 카드에 대한 구매요청을 처리한다.
 // @Description :
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiawlt.KlytMafNftCrdPchReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply
 func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiawlt.KlytMafNftCrdPchReq, client web3.Client) (bool, string, string, bmlmafiawlt.KlytMafNftCrdPchReqReply) {
 	var ret bmlmafiawlt.KlytMafNftCrdPchReqReply
@@ -627,7 +631,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiawlt.K
 	dbNftCrdInfo := db.Select("nft_crd.nft_crd_reg_id, nft_crd_no, nft_crd_nm, nft_crd_destn, img_phyc_path, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN nft_crd_img ON nft_crd_img.nft_crd_reg_id = nft_crd.nft_crd_reg_id")
-	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_st_cd = 'NF00300003'")
+	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_st_cd = 'NF00300003' AND nft_crd_dv_cd = 'NF00100001'")
 	dbNftCrdInfo = dbNftCrdInfo.Order("RAND()").Limit(1)
 	crdInfoRow := dbNftCrdInfo.Row()
 	if err := crdInfoRow.Err(); err != nil {
@@ -653,7 +657,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiawlt.K
 		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: regId, Value: mKlytMafNftCrdPchReq.TrscCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
-			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->SendKlaytnCoin", sendCoinTknErrMsg)
+			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->SendCoin", sendCoinTknErrMsg)
 			return false, "", "", bmlmafiawlt.KlytMafNftCrdPchReqReply{}
 		}
 
@@ -763,6 +767,84 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiawlt.K
 	return true, "", "", ret
 }
 
+// function name : UtltyNftCrdSaleInfoInqReqInfo
+// @Summary : Drops에서 판매하는 유틸리티 NFT 카드 정보를 조회한다.
+// @Description :
+// @Param db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiawlt.UtltyNftCrdSaleInfoInq, client web3.Client
+// @Return bool, string, string, string, bmlmafiawlt.UtltyNftCrdSaleInfoInqReply
+func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiawlt.UtltyNftCrdSaleInfoInq, client web3.Client) (bool, string, string, bmlmafiawlt.UtltyNftCrdSaleInfoInqReply) {
+	var ret bmlmafiawlt.UtltyNftCrdSaleInfoInqReply
+
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+	dbWltInfo := db.Select("mmb_wlt.mmb_reg_id, wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
+	dbWltInfo = dbWltInfo.Table("mmb_wlt")
+	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mUtltyNftCrdSaleInfoInq.MmbNo)
+	rows, err := dbWltInfo.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Rows", err.Error())
+		return false, "", "", bmlmafiawlt.UtltyNftCrdSaleInfoInqReply{}
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var wltAddr, smctrtAddr, regId, coinTknCd string
+		err := rows.Scan(&regId, &wltAddr, &coinTknCd, &smctrtAddr)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan", err.Error())
+			return false, "", "", bmlmafiawlt.UtltyNftCrdSaleInfoInqReply{}
+		}
+
+		wltAddr = "0x" + wltAddr
+
+		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+			Account: wltAddr,
+			To:      smctrtAddr,
+		}
+
+		var coinTknBalance string
+
+		switch coinTknCd {
+		case "BC00200002":
+			balance, err := client.GetBalance(context.Background(), wltAddr, nil)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->GetBalance", err.Error())
+				return false, "", "", bmlmafiawlt.UtltyNftCrdSaleInfoInqReply{}
+			}
+
+			balanceStr := balance.String()
+			base := balanceStr[:len(balanceStr)-18]
+			back := balanceStr[len(base):]
+
+			coinTknBalance = base + "." + back
+
+		case "BC00200003":
+			// Mafi
+			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
+			if errMsg != "" {
+				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->BalanceOf", errMsg)
+				return false, "", "", bmlmafiawlt.UtltyNftCrdSaleInfoInqReply{}
+			}
+
+			coinTknBalance = strconv.FormatInt(holdTkn, 10)
+		}
+
+		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함
+		// dbNftCrdInfo := db.Select("sale_coin_qnt, sale_comm_coin_qnt")
+		// dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
+		// dbNftCrdInfo = dbNftCrdInfo.Where("")
+
+		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiawlt.TrscInfoList{
+			CoinTknCd:       coinTknCd,
+			HoldCoinTknQnt:  coinTknBalance,
+			TrscCoinQnt:     1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+			TrscCommCoinQnt: 1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+		})
+	}
+
+	return true, "", "", ret
+}
+
 // SendCoin 코인전송
 func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
 	balance, err := client.GetBalance(context.Background(), sendCoinInfo.Account, nil)
@@ -833,16 +915,16 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 		txByHash, err := client.GetTransactionByHash(context.Background(), tx.Hash)
 		switch err {
 		case web3.NotFoundErr:
-			utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionByHash", "block not created yet")
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "block not created yet")
 			continue
 		case nil:
 			if txByHash == nil {
-				utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionByHash", "txByHash is nil")
+				utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "txByHash is nil")
 			} else if txByHash.BlockNumber == nil {
-				utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionByHash", "transaction '"+tx.Hash.String()+"' is nil")
+				utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "transaction '"+tx.Hash.String()+"' is nil")
 			}
 		default:
-			utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionByHash", err.Error())
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", err.Error())
 		}
 
 		// notFoundErr는 아직 receipt가 생성되지 않은 상태
@@ -850,11 +932,11 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 		receipt, err := client.GetTransactionReceipt(context.Background(), tx.Hash)
 		switch err {
 		case web3.NotFoundErr:
-			utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionReceipt", "receipt not created yet")
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "receipt not created yet")
 			continue
 		case nil:
 			if receipt == nil {
-				utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionReceipt", "transaction "+tx.Hash.String()+"'s receipt is nil")
+				utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "transaction "+tx.Hash.String()+"'s receipt is nil")
 				continue
 			}
 			if receipt.Status == 0 {
@@ -865,7 +947,7 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 				break
 			}
 		default:
-			utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->GetTransactionReceipt", err.Error())
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", err.Error())
 			continue
 		}
 	}
