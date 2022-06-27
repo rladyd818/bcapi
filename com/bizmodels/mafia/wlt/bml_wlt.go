@@ -113,3 +113,13 @@ type KlytMafNftCrdPchReqReply struct {
 	MafNftCrdGrdCd  string `json:"mafi_nft_card_grade_code"`     //마피아NFT카드등급코드
 	MafNftCrdAfltCd string `json:"mafi_nft_card_affiliate_code"` //마피아NFT카드계열코드
 }
+
+// 유틸리티NFT카드판매정보조회 요청
+type UtltyNftCrdSaleInfoInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 유틸리티NFT카드판매정보조회 회신
+type UtltyNftCrdSaleInfoInqReply struct {
+	TrscInfoList []TrscInfoList `json:"transaction_info_list"` //거래정보목록
+}
