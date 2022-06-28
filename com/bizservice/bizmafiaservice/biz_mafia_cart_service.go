@@ -6,6 +6,7 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
@@ -444,7 +445,66 @@ func CommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, p
 // @Param
 // @Return
 func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlMenuInquiryReq) gin.H {
-	var rslt gin.H
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	// member schema
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	// member entry cartel schema
+	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
+	// nft card schema
+	nftCrd := dbmlmafianft.NftCrd{}
+	// nft card image schema
+	nftCrdImg := dbmlmafianft.NftCrdImg{}
+	cartlMenuInquiryReply := bmlmafiacart.CartlMenuInquiryReply{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 회원의 카르텔 회원 등급, 닉네임, 프로필 카드 이미지
+	err = db.Model(&mmbInfo).
+		Where("mmb_no", pSocCertInfo.MmbNo).
+		Joins(fmt.Sprintf(`join (select cart_reg_id, mmb_reg_id, cart_mmb_grd_cd from ` + mmbNtryCart.TableName() + `) ` + mmbNtryCart.TableName() + `
+    		on ` + mmbNtryCart.TableName() + `.mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
+		Joins(fmt.Sprintf(`join ` + nftCrd.TableName() + `
+    		on ` + nftCrd.TableName() + `.nft_crd_reg_id = ` + mmbInfo.TableName() + `.prof_nft_crd_reg_id
+    		and ` + nftCrd.TableName() + `.cur_ownr_mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
+		Joins(fmt.Sprintf(`join ` + nftCrdImg.TableName() + `
+    		on ` + nftCrdImg.TableName() + `.nft_crd_reg_id = ` + nftCrd.TableName() + `.nft_crd_reg_id`)).
+		Scan(&cartlMenuInquiryReply).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartlMenuInquiryReply", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 카르텔의 게시판 목록
+	err = db.Model(&cartBrd).
+		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pSocCertInfo.CartNo + `"/*카르텔 번호*/) cart
+			on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
+		Scan(&cartBrd).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartBrd", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+	//cartlMenuInquiryReply.BrdList = bmlmafiacart.BrdList(cartBrd)
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: cartlMenuInquiryReply,
+	}
+	rslt1 := gin.H{
+		bcncommon.CommonResultD: cartBrd,
+	}
+	utility.ApndH(rslt, rslt1)
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
