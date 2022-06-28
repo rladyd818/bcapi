@@ -21,6 +21,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/gochain/gochain/v3/common/hexutil"
+	"github.com/imdario/mergo"
 	logrus "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
 	"gorm.io/gorm"
@@ -722,9 +723,7 @@ func PackByteArgs(paras [][]byte) [][]byte {
 // ApndD : D의 암호화를 포함한 H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
 func ApndD(org gin.H, d gin.H) gin.H {
 	if d != nil {
-		for k, v := range d {
-			org[k] = v
-		}
+		mergo.Merge(&org, d)
 		if val, ok := d[bcncommon.CommonResultD]; ok {
 			// TODO val("d") 암호화
 			PrintLog(bcncommon.SystemLogDebug, "encode d", val)
@@ -736,9 +735,7 @@ func ApndD(org gin.H, d gin.H) gin.H {
 // ApndH : H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
 func ApndH(org gin.H, d gin.H) gin.H {
 	if d != nil {
-		for k, v := range d {
-			org[k] = v
-		}
+		mergo.Merge(&org, d)
 	}
 	return org
 }
