@@ -3,9 +3,11 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -571,6 +573,9 @@ func KlytUtltyNftCrdPchReq(c *gin.Context) {
 
 		clients := c.MustGet("client").([]web3.Client)
 		client := clients[0]
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		fmt.Println(mmbInfo)
 
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftCrdPchReqInfo(db, reqInfo.D.(*bmlmafiawlt.KlytUtltyNftCrdPchReq), client)
 
