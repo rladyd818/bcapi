@@ -98,6 +98,16 @@ func (pClient *RedisClient) DelKey(key string) error {
 	return nil
 }
 
+//Keys search keys with the given pattern
+func (pClient *RedisClient) Keys(pattern string) ([]string, error) {
+	return pClient.c.Keys(pattern).Result()
+}
+
+//Rename rename key
+func (pClient *RedisClient) Rename(key string, newKey string) error {
+	return pClient.c.Rename(key, newKey).Err()
+}
+
 //Close :
 func (pClient *RedisClient) Close() {
 	pClient.c.Close()
@@ -155,6 +165,16 @@ func (pClient *RedisClusterClient) DelKey(key string) error {
 		return err
 	}
 	return nil
+}
+
+//Keys search keys with the given pattern
+func (pClient *RedisClusterClient) Keys(pattern string) ([]string, error) {
+	return pClient.c.Keys(pattern).Result()
+}
+
+//Rename rename key
+func (pClient *RedisClusterClient) Rename(key string, newKey string) error {
+	return pClient.c.Rename(key, newKey).Err()
 }
 
 //Close :
