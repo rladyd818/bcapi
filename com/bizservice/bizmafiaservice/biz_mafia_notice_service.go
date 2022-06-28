@@ -11,7 +11,7 @@ import (
 func init() {
 }
 
-// NoticemttrsInfoInquiry : 정보 조회
+// NoticemttrsInfoInquiry : CART-19-001 정보 조회
 // @Summary :
 // @Description :
 // @Param
@@ -21,7 +21,7 @@ func NoticemttrsInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInf
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsCommentListInquiry : 댓글 목록 조회
+// NoticemttrsCommentListInquiry : CART-19-002 댓글 목록 조회
 // @Summary :
 // @Description :
 // @Param
@@ -31,7 +31,7 @@ func NoticemttrsCommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppT
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsRegRequest : 등록 요청
+// NoticemttrsRegRequest : CART-19-003 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -41,7 +41,7 @@ func NoticemttrsRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsChangeRequest : 수정 요청
+// NoticemttrsChangeRequest : CART-19-004 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -51,7 +51,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenI
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsDeleteRequest : 삭제 요청
+// NoticemttrsDeleteRequest : CART-19-005 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -61,7 +61,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenI
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsCommentRegRequest : 댓글 등록 요청
+// NoticemttrsCommentRegRequest : CART-19-006 댓글 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -71,7 +71,7 @@ func NoticemttrsCommentRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsCommentChangeRequest : 댓글 수정 요청
+// NoticemttrsCommentChangeRequest : CART-19-007 댓글 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -81,7 +81,7 @@ func NoticemttrsCommentChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsCommentDeleteRequest : 댓글 삭제 요청
+// NoticemttrsCommentDeleteRequest : CART-19-008 댓글 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -91,7 +91,7 @@ func NoticemttrsCommentDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsVoteInfoRegRequest : 투표 정보 등록 요청
+// NoticemttrsVoteInfoRegRequest : CART-19-009 투표 정보 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -101,7 +101,7 @@ func NoticemttrsVoteInfoRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppT
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsVoteInfoChangeRequest : 투표 정보 수정 요청
+// NoticemttrsVoteInfoChangeRequest : CART-19-010 투표 정보 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -111,7 +111,7 @@ func NoticemttrsVoteInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebA
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsVoteItemInfoChangeRequest : 투표 항목 정보 수정 요청
+// NoticemttrsVoteItemInfoChangeRequest : CART-19-011 투표 항목 정보 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -121,7 +121,7 @@ func NoticemttrsVoteItemInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsVoteInfoDeleteRequest : 투표 정보 삭제 요청
+// NoticemttrsVoteInfoDeleteRequest : CART-19-012 투표 정보 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -131,7 +131,7 @@ func NoticemttrsVoteInfoDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebA
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsVoteInfoInquiry : 투표 정보 조회
+// NoticemttrsVoteInfoInquiry : CART-19-013 투표 정보 조회
 // @Summary :
 // @Description :
 // @Param
@@ -141,7 +141,7 @@ func NoticemttrsVoteInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToke
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsSympatyRegRequest : 공감 등록 요청
+// NoticemttrsSympatyRegRequest : CART-19-014 공감 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -151,7 +151,7 @@ func NoticemttrsSympatyRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTo
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsSympatyDeleteRequest : 공감 삭제 요청
+// NoticemttrsSympatyDeleteRequest : CART-19-015 공감 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -161,7 +161,7 @@ func NoticemttrsSympatyDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAp
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// NoticemttrsSympatyListInquiry : 공감 목록 조회
+// NoticemttrsSympatyListInquiry : CART-19-016 공감 목록 조회
 // @Summary :
 // @Description :
 // @Param

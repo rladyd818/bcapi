@@ -32,18 +32,6 @@ type BossInfo struct {
 	MmbNm string `json:"member_name"`   //회원명
 }
 
-// CartlConcernListInquiryReq 카르텔 관심사 목록 조회
-type CartlConcernListInquiryReq struct {
-}
-type CartlConcernListInquiryReply struct {
-}
-
-// CartlOpenApprovalProcessReq 카르텔 개설 승인 처리
-type CartlOpenApprovalProcessReq struct {
-}
-type CartlOpenApprovalProcessReply struct {
-}
-
 // CartlMainInfoInquiryReq 카르텔 메인 정보 조회
 type CartlMainInfoInquiryReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -178,7 +166,7 @@ type BrdList struct {
 	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 }
 
-// CartlMenuBookmarkRegRequestReq 카르텔 메뉴 즐겨찾기 등록 요청
+// CartlMenuBookmarkRegRequestReq 카르텔 메뉴 즐겨찾기 등록/해제 요청
 type CartlMenuBookmarkRegRequestReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
 	CartNo    string `json:"cartl_number" binding:"required"`      //카르텔번호
@@ -189,38 +177,11 @@ type CartlMenuBookmarkRegRequestReply struct {
 	// 응답 데이터가 없음
 }
 
-// CartlMenuBookmarkReleaseRequestReq 카르텔 메뉴 즐겨찾기 해제 요청
-type CartlMenuBookmarkReleaseRequestReq struct {
-	PostListInquiryReq
-}
-type CartlMenuBookmarkReleaseRequestReply struct {
-	MmbList                `json:"member_list"` //회원목록
-	bmlcommon.PageDtlsInfo `json:"page_info"`   //페이지정보
-}
-
 // MmbList 회원목록
 type MmbList struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	IvtnPosbYn       string `json:"invitation_possible_fg"`  //초대가능여부
-}
-
-// CartlDetilMainSearchInfoInquiryReq 카르텔 상세 메인 검색 정보 조회
-type CartlDetilMainSearchInfoInquiryReq struct {
-}
-type CartlDetilMainSearchInfoInquiryReply struct {
-}
-
-// PostSearchListInquiryReq 게시글 검색 목록 조회
-type PostSearchListInquiryReq struct {
-}
-type PostSearchListInquiryReply struct {
-}
-
-// CartlEntryRequestReq 카르텔 가입 요청
-type CartlEntryRequestReq struct {
-}
-type CartlEntryRequestReply struct {
 }
 
 // CartlInvitationMemberListInquiryReq 카르텔 초대 맴버 목록 조회

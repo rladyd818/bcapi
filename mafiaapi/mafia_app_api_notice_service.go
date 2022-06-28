@@ -16,7 +16,7 @@ import (
 func init() {
 }
 
-// noticemttrsInfoInquiryReq : 정보 조회
+// noticemttrsInfoInquiryReq : CART-19-001 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -54,7 +54,7 @@ func noticemttrsInfoInquiryReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsCommentListInquiryReq : 댓글 목록 조회
+// noticemttrsCommentListInquiryReq : CART-19-002 댓글 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -92,7 +92,7 @@ func noticemttrsCommentListInquiryReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsRegRequestReq : 등록 요청
+// noticemttrsRegRequestReq : CART-19-003 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -130,7 +130,7 @@ func noticemttrsRegRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsChangeRequestReq : 수정 요청
+// noticemttrsChangeRequestReq : CART-19-004 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -168,7 +168,7 @@ func noticemttrsChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// reqNoticemttrsDeleteRequest : 삭제 요청
+// reqNoticemttrsDeleteRequest : CART-19-005 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -206,7 +206,7 @@ func reqNoticemttrsDeleteRequest(c *gin.Context) {
 	}
 }
 
-// noticemttrsCommentRegRequestReq : 댓글 등록 요청
+// noticemttrsCommentRegRequestReq : CART-19-006 댓글 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -244,7 +244,7 @@ func noticemttrsCommentRegRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsCommentChangeRequestReq : 댓글 수정 요청
+// noticemttrsCommentChangeRequestReq : CART-19-007 댓글 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -282,7 +282,7 @@ func noticemttrsCommentChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsCommentDeleteRequestReq : 댓글 삭제 요청
+// noticemttrsCommentDeleteRequestReq : CART-19-008 댓글 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -320,7 +320,7 @@ func noticemttrsCommentDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsVoteInfoRegRequestReq : 투표 정보 등록 요청
+// noticemttrsVoteInfoRegRequestReq : CART-19-009 투표 정보 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -358,7 +358,7 @@ func noticemttrsVoteInfoRegRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsVoteInfoChangeRequestReq : 투표 정보 수정 요청
+// noticemttrsVoteInfoChangeRequestReq : CART-19-010 투표 정보 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -396,7 +396,7 @@ func noticemttrsVoteInfoChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsVoteItemInfoChangeRequestReq : 투표 항목 정보 수정 요청
+// noticemttrsVoteItemInfoChangeRequestReq : CART-19-011 투표 항목 정보 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -434,7 +434,7 @@ func noticemttrsVoteItemInfoChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsVoteInfoDeleteRequestReq : 투표 정보 삭제 요청
+// noticemttrsVoteInfoDeleteRequestReq : CART-19-012 투표 정보 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -472,7 +472,7 @@ func noticemttrsVoteInfoDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsVoteInfoInquiryReq : 투표 정보 조회
+// noticemttrsVoteInfoInquiryReq : CART-19-013 투표 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -510,7 +510,7 @@ func noticemttrsVoteInfoInquiryReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsSympatyRegRequestReq : 공감 등록 요청
+// noticemttrsSympatyRegRequestReq : CART-19-014 공감 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -548,7 +548,7 @@ func noticemttrsSympatyRegRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsSympatyDeleteRequestReq : 공감 삭제 요청
+// noticemttrsSympatyDeleteRequestReq : CART-19-015 공감 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -586,7 +586,7 @@ func noticemttrsSympatyDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// noticemttrsSympatyListInquiryReq : 공감 목록 조회
+// noticemttrsSympatyListInquiryReq : CART-19-016 공감 목록 조회
 // @Summary :
 // @Description
 // @Accept  json

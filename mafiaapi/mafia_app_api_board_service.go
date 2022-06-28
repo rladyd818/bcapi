@@ -16,7 +16,7 @@ import (
 func init() {
 }
 
-// boardInfoInquiryReq : 정보 조회
+// boardInfoInquiryReq : CART-20-001 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -54,7 +54,7 @@ func boardInfoInquiryReq(c *gin.Context) {
 	}
 }
 
-// boardCommentListInquiryReq : 댓글 목록 조회
+// boardCommentListInquiryReq : CART-20-002 댓글 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -92,7 +92,7 @@ func boardCommentListInquiryReq(c *gin.Context) {
 	}
 }
 
-// boardTypeInfoInquiryReq : 유형 정보 조회
+// boardTypeInfoInquiryReq : CART-20-003 유형 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -130,7 +130,7 @@ func boardTypeInfoInquiryReq(c *gin.Context) {
 	}
 }
 
-// boardRegRequestReq : 등록 요청
+// boardRegRequestReq : CART-20-004 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -168,7 +168,7 @@ func boardRegRequestReq(c *gin.Context) {
 	}
 }
 
-// boardChangeRequestReq : 수정 요청
+// boardChangeRequestReq : CART-20-005 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -206,7 +206,7 @@ func boardChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// boardDeleteRequestReq : 삭제 요청
+// boardDeleteRequestReq : CART-20-006 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -244,7 +244,7 @@ func boardDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// boardCommentRegRequestReq : 댓글 등록 요청
+// boardCommentRegRequestReq : CART-20-007 댓글 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -282,7 +282,7 @@ func boardCommentRegRequestReq(c *gin.Context) {
 	}
 }
 
-// boardCommentChangeRequestReq : 댓글 수정 요청
+// boardCommentChangeRequestReq : CART-20-008 댓글 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -320,7 +320,7 @@ func boardCommentChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// boardCommentDeleteRequestReq : 댓글 삭제 요청
+// boardCommentDeleteRequestReq : CART-20-009 댓글 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -358,7 +358,7 @@ func boardCommentDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// boardCommentDeclarationReasonListInquiryReq : 댓글 신고 사유 목록 조회
+// boardCommentDeclarationReasonListInquiryReq : CART-20-010 댓글 신고 사유 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -396,7 +396,7 @@ func boardCommentDeclarationReasonListInquiryReq(c *gin.Context) {
 	}
 }
 
-// boardCommentDeclarationRequestReq : 댓글 신고 요청
+// boardCommentDeclarationRequestReq : CART-20-011 댓글 신고 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -434,7 +434,7 @@ func boardCommentDeclarationRequestReq(c *gin.Context) {
 	}
 }
 
-// boardVoteInfoRegRequestReq : 투표 정보 등록 요청
+// boardVoteInfoRegRequestReq : CART-20-012 투표 정보 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -472,7 +472,7 @@ func boardVoteInfoRegRequestReq(c *gin.Context) {
 	}
 }
 
-// boardVoteInfoChangeRequestReq : 투표 정보 수정 요청
+// boardVoteInfoChangeRequestReq : CART-20-013 투표 정보 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -510,7 +510,7 @@ func boardVoteInfoChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// boardVoteItemInfoChangeRequestReq : 투표 항목 정보 수정 요청
+// boardVoteItemInfoChangeRequestReq : CART-20-014 투표 항목 정보 수정 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -548,7 +548,7 @@ func boardVoteItemInfoChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// boardVoteInfoDeleteRequestReq : 투표 정보 삭제 요청
+// boardVoteInfoDeleteRequestReq : CART-20-015 투표 정보 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -586,7 +586,7 @@ func boardVoteInfoDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// boardVoteInfoInquiryReq : 투표 정보 조회
+// boardVoteInfoInquiryReq : CART-20-016 투표 정보 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -624,7 +624,7 @@ func boardVoteInfoInquiryReq(c *gin.Context) {
 	}
 }
 
-// reqBoardSympatyRegRequest : 공감 등록 요청
+// reqBoardSympatyRegRequest : CART-20-017 공감 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -662,7 +662,7 @@ func reqBoardSympatyRegRequest(c *gin.Context) {
 	}
 }
 
-// boardSympatyDeleteRequestReq : 공감 삭제 요청
+// boardSympatyDeleteRequestReq : CART-20-018 공감 삭제 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -700,7 +700,7 @@ func boardSympatyDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-// boardSympatyListInquiryReq : 공감 목록 조회
+// boardSympatyListInquiryReq : CART-20-019 공감 목록 조회
 // @Summary :
 // @Description
 // @Accept  json

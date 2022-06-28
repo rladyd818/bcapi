@@ -12,7 +12,7 @@ import (
 func init() {
 }
 
-// BoardInfoInquiry : 정보 조회
+// BoardInfoInquiry : CART-20-001 정보 조회
 // @Summary :
 // @Description :
 // @Param
@@ -22,7 +22,7 @@ func BoardInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardCommentListInquiry : 댓글 목록 조회
+// BoardCommentListInquiry : CART-20-002 댓글 목록 조회
 // @Summary :
 // @Description :
 // @Param
@@ -32,7 +32,7 @@ func BoardCommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenIn
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardTypeInfoInquiry : 유형 정보 조회
+// BoardTypeInfoInquiry : CART-20-003 유형 정보 조회
 // @Summary :
 // @Description :
 // @Param
@@ -42,7 +42,7 @@ func BoardTypeInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardRegRequest : 등록 요청
+// BoardRegRequest : CART-20-004 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -52,7 +52,7 @@ func BoardRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSoc
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardChangeRequest : 수정 요청
+// BoardChangeRequest : CART-20-005 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -62,7 +62,7 @@ func BoardChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, p
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardDeleteRequest : 삭제 요청
+// BoardDeleteRequest : CART-20-006 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -72,7 +72,7 @@ func BoardDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, p
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardCommentRegRequest : 댓글 등록 요청
+// BoardCommentRegRequest : CART-20-007 댓글 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -82,7 +82,7 @@ func BoardCommentRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInf
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardCommentChangeRequest : 댓글 수정 요청
+// BoardCommentChangeRequest : CART-20-008 댓글 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -92,7 +92,7 @@ func BoardCommentChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToken
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardCommentDeleteRequest : 댓글 삭제 요청
+// BoardCommentDeleteRequest : CART-20-009 댓글 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -102,7 +102,7 @@ func BoardCommentDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToken
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardCommentDeclarationReasonListInquiry : 댓글 신고 사유 목록 조회
+// BoardCommentDeclarationReasonListInquiry : CART-20-010 댓글 신고 사유 목록 조회
 // @Summary :
 // @Description :
 // @Param
@@ -112,7 +112,7 @@ func BoardCommentDeclarationReasonListInquiry(db *gorm.DB, tokenInfo bmlmafiacom
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardCommentDeclarationRequest : 댓글 신고 요청
+// BoardCommentDeclarationRequest : CART-20-011 댓글 신고 요청
 // @Summary :
 // @Description :
 // @Param
@@ -122,7 +122,7 @@ func BoardCommentDeclarationRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebApp
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardVoteInfoRegRequest : 투표 정보 등록 요청
+// BoardVoteInfoRegRequest : CART-20-012 투표 정보 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -132,7 +132,7 @@ func BoardVoteInfoRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenIn
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardVoteInfoChangeRequest : 투표 정보 수정 요청
+// BoardVoteInfoChangeRequest : CART-20-013 투표 정보 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -142,7 +142,7 @@ func BoardVoteInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToke
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardVoteItemInfoChangeRequest : 투표 항목 정보 수정 요청
+// BoardVoteItemInfoChangeRequest : CART-20-014 투표 항목 정보 수정 요청
 // @Summary :
 // @Description :
 // @Param
@@ -152,7 +152,7 @@ func BoardVoteItemInfoChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebApp
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardVoteInfoDeleteRequest : 투표 정보 삭제 요청
+// BoardVoteInfoDeleteRequest : CART-20-015 투표 정보 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -162,7 +162,7 @@ func BoardVoteInfoDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToke
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardVoteInfoInquiry : 투표 정보 조회
+// BoardVoteInfoInquiry : CART-20-016 투표 정보 조회
 // @Summary :
 // @Description :
 // @Param
@@ -172,7 +172,7 @@ func BoardVoteInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardSympatyRegRequest : 공감 등록 요청
+// BoardSympatyRegRequest : CART-20-017 공감 등록 요청
 // @Summary :
 // @Description :
 // @Param
@@ -182,7 +182,7 @@ func BoardSympatyRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInf
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardSympatyDeleteRequest : 공감 삭제 요청
+// BoardSympatyDeleteRequest : CART-20-018 공감 삭제 요청
 // @Summary :
 // @Description :
 // @Param
@@ -192,7 +192,7 @@ func BoardSympatyDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppToken
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
-// BoardSympatyListInquiry : 공감 목록 조회
+// BoardSympatyListInquiry : CART-20-019 공감 목록 조회
 // @Summary :
 // @Description :
 // @Param
