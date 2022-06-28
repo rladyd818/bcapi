@@ -71,7 +71,7 @@ func socialCertfcReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertInfoReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -110,7 +110,7 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SmsSelfCertfcInfoReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -149,7 +149,7 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SmsSelfCertfcResultConfirmationReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -188,7 +188,7 @@ func concernSphereSaveReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CncrnSphrSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -229,7 +229,7 @@ func nicknameSaveReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NicknameSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -270,7 +270,7 @@ func pinNumberSaveReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNumberSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -309,7 +309,7 @@ func loginSocialCertfcReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LoginSocialCertfcReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -348,7 +348,7 @@ func loginPinNumberConfirmationReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LoginPinNumberConfirmationReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 

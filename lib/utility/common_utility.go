@@ -719,18 +719,32 @@ func PackByteArgs(paras [][]byte) [][]byte {
 	return args
 }
 
+// ApndD : D의 암호화를 포함한 H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
+func ApndD(org gin.H, d gin.H) gin.H {
+	if d != nil {
+		for k, v := range d {
+			org[k] = v
+		}
+		if val, ok := d[bcncommon.CommonResultD]; ok {
+			// TODO val("d") 암호화
+			PrintLog(bcncommon.SystemLogDebug, "encode d", val)
+		}
+	}
+	return org
+}
+
 // ApndH : H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
-func ApndH(org gin.H, h gin.H) gin.H {
-	if h != nil {
-		for k, v := range h {
+func ApndH(org gin.H, d gin.H) gin.H {
+	if d != nil {
+		for k, v := range d {
 			org[k] = v
 		}
 	}
 	return org
 }
 
-// DfltRspns : 기본 응답
-func DfltRspns(errCd string, errMsg string) gin.H {
+// MakeHResultInfo : 기본 응답
+func MakeHResultInfo(errCd string, errMsg string) gin.H {
 	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
 }
 

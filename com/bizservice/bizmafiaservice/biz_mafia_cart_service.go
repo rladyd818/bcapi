@@ -29,7 +29,7 @@ func init() {
 // @Return
 func BossListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pBossListInquiryReq *bmlmafiacart.BossListInquiryReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartReg : 카르텔 등록
@@ -164,14 +164,14 @@ func CartlMainInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 		Scan(&mmbCartLists).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 	cartlMainInfoInquiryReply.MmbCartList = mmbCartLists
 
 	rslt = gin.H{
 		bcncommon.CommonResultD: cartlMainInfoInquiryReply,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // RecomCartlListInquiry : CART-02-002 추천 카르텔 목록 조회
@@ -181,7 +181,7 @@ func CartlMainInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 // @Return
 func RecomCartlListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.RecomCartlListInquiryReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlMainEntryRequest : CART-02-003 카르텔 가입 요청
@@ -207,20 +207,20 @@ func CartlMainEntryRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 		Update("ntry_reqdt", srvrTime).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Update", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	cartlMainEntryRequestReply := bmlmafiacart.CartlMainEntryRequestReply{}
 	err = db.Model(&mmbNtryCart).Find(&cartlMainEntryRequestReply).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Select", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	rslt = gin.H{
 		bcncommon.CommonResultD: cartlMainEntryRequestReply,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlInfoInquiry :  CART-03-001 카르텔 정보 조회
@@ -248,7 +248,7 @@ func CartlInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	err = db.Model(&cartPost).
@@ -260,13 +260,13 @@ func CartlInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 		Scan(&notiAndPostWithFileList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	rslt = gin.H{
 		bcncommon.CommonResultD: notiAndPostWithFileList,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // checkUseAuthCartl 카르텔 이용 가능 여부 체크
@@ -352,7 +352,7 @@ func PostListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSoc
 	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	err = db.Model(&cartPost).
@@ -364,13 +364,13 @@ func PostListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSoc
 		Scan(&notiAndPostWithFileList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	rslt = gin.H{
 		bcncommon.CommonResultD: notiAndPostWithFileList,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CommentListInquiry : CART-03-003 댓글 목록 조회
@@ -397,7 +397,7 @@ func CommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, p
 	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	err = db.Model(&postComent).
@@ -410,13 +410,13 @@ func CommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, p
 		Scan(&postComent).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentListInquiry postComent", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	rslt = gin.H{
 		bcncommon.CommonResultD: postComent,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlMenuInquiry : CART-03-004 카르텔 메뉴 조회
@@ -448,7 +448,7 @@ func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	// 회원의 카르텔 회원 등급, 닉네임, 프로필 카드 이미지
@@ -464,7 +464,7 @@ func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 		Scan(&cartlMenuInquiryReply).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartlMenuInquiryReply", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	// 카르텔의 게시판 목록
@@ -474,7 +474,7 @@ func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 		Scan(&cartBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartBrd", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 	//cartlMenuInquiryReply.BrdList = bmlmafiacart.BrdList(cartBrd)
 
@@ -484,8 +484,8 @@ func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 	rslt1 := gin.H{
 		bcncommon.CommonResultD: cartBrd,
 	}
-	utility.ApndH(rslt, rslt1)
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	utility.ApndD(rslt, rslt1)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlMenuBookmarkRegRequest : CART-03-005 카르텔 메뉴 즐겨찾기 등록/해제 요청
@@ -514,7 +514,7 @@ func CartlMenuBookmarkRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTok
 	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	// 해당 게시판 즐겨찾기 조회
@@ -534,13 +534,13 @@ func CartlMenuBookmarkRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTok
 		err = db.Find(&mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
-			return utility.DfltRspns("", err.Error())
+			return utility.MakeHResultInfo("", err.Error())
 		}
 		// 즐겨찾기 삭제
 		//err = db.Delete(&mmbCartBrdBkmk).Error
 		//if err != nil {
 		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Delete mmbCartBrdBkmk", err.Error())
-		//	return utility.DfltRspns("", err.Error())
+		//	return utility.MakeHResultInfo("", err.Error())
 		//}
 	} else {
 		// 즐겨찾기 추가
@@ -548,18 +548,18 @@ func CartlMenuBookmarkRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTok
 		err = db.Find(&mmbCartBrdBkmk).Create(&mmbCartBrdBkmk).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
-			return utility.DfltRspns("", err.Error())
+			return utility.MakeHResultInfo("", err.Error())
 		}
 		// 즐겨찾기 추가
 		//err = db.Create(&mmbCartBrdBkmk).Error
 		//if err != nil {
 		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Create mmbCartBrdBkmk", err.Error())
-		//	return utility.DfltRspns("", err.Error())
+		//	return utility.MakeHResultInfo("", err.Error())
 		//}
 	}
 	// 카르텔 번호로 게시판을 찾고 게시판의 등록 아이디로 즐겨찾기에서 중복이 있는지 확인 후 있으면 동일한 등록아이디를 업데이트하고 없다면 생성
 
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlInvitationMemberListInquiry :  CART-04-001  카르텔 초대 회원 목록 조회
@@ -569,7 +569,7 @@ func CartlMenuBookmarkRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTok
 // @Return
 func CartlInvitationMemberListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlInvitationMemberListInquiryReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlInvitationRequest : CART-04-002 카르텔 초대 요청
@@ -579,7 +579,7 @@ func CartlInvitationMemberListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebA
 // @Return
 func CartlInvitationRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlInvitationRequestReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlBoardListInquiry : CART-11-001 게시판 목록 조회
@@ -589,7 +589,7 @@ func CartlInvitationRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInf
 // @Return
 func CartlBoardListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlBoardListInquiryReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlBoardAuthorityListInquiry : CART-12-001 게시판 권한 목록 조회
@@ -599,7 +599,7 @@ func CartlBoardListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 // @Return
 func CartlBoardAuthorityListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlBoardAuthorityListInquiryReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlBoardRegRequest : CART-12-002 게시판 등록 요청
@@ -609,7 +609,7 @@ func CartlBoardAuthorityListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebApp
 // @Return
 func CartlBoardRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlBoardRegRequestReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlBoardChangeRequest : CART-13-001 게시판 수정 오청
@@ -619,7 +619,7 @@ func CartlBoardRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 // @Return
 func CartlBoardChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlBoardChangeRequestReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // CartlBoardDeleteRequest : CART-13-002 게시판 삭제 오청
@@ -629,7 +629,7 @@ func CartlBoardChangeRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenIn
 // @Return
 func CartlBoardDeleteRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlBoardDeleteRequestReq) gin.H {
 	var rslt gin.H
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
 // simplepagination_sample
@@ -672,5 +672,5 @@ func simplepagination_sample(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenIn
 	rslt := gin.H{
 		bcncommon.CommonResultD: bossListInquiryReply,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }

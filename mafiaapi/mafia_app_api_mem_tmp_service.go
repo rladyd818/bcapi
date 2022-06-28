@@ -185,7 +185,7 @@ func delMbrReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.DelMbrInfoReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 

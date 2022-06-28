@@ -259,7 +259,7 @@ func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) gin.H {
 
 	if err = tx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 
 	tx1 := tx.Model(&mmbInfo)
@@ -279,12 +279,12 @@ func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) gin.H {
 		tx1 = tx1.Joins(fmt.Sprintf(`JOIN ` + msgi.TableName() + ` ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`))
 		tx1 = tx1.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pDelMbrInfoReq.SocialUserEmail, providerLoginDvCd[pDelMbrInfoReq.SocialPrvd])
 	default:
-		return utility.DfltRspns("", utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("삭제조건 불충분으로 오류 발생")).Error())
+		return utility.MakeHResultInfo("", utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("삭제조건 불충분으로 오류 발생")).Error())
 	}
 	err = tx1.Find(&mmbInfos).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "[]mmbInfo select", err.Error())
-		return utility.DfltRspns("", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
 	// 반복하며 삭제
 	for _, mmbInfo = range mmbInfos {
@@ -294,21 +294,21 @@ func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) gin.H {
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
-				return utility.DfltRspns("", err.Error())
+				return utility.MakeHResultInfo("", err.Error())
 			}
 			// 소셜연동정보 삭제
 			err = tx.Model(&msgi).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&msgi).Error
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
-				return utility.DfltRspns("", err.Error())
+				return utility.MakeHResultInfo("", err.Error())
 			}
 			// 회원정보 삭제
 			err = tx.Model(&mmbInfo).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&mmbInfo).Error
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
-				return utility.DfltRspns("", err.Error())
+				return utility.MakeHResultInfo("", err.Error())
 			}
 			// 앱세션토큰삭제 레디스
 			err = rClient.DelKey(mmbInfo.MmbRegId)
@@ -323,11 +323,11 @@ func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) gin.H {
 	if txErr != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
 		tx.Rollback()
-		return utility.DfltRspns("", txErr.Error())
+		return utility.MakeHResultInfo("", txErr.Error())
 	}
 
 	rslt := gin.H{
 		bcncommon.CommonResultD: mmbInfo,
 	}
-	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }

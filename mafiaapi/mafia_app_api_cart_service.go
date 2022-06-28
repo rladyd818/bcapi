@@ -40,7 +40,7 @@ func bossListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BossListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -139,7 +139,7 @@ func cartlMainInfoInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMainInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -177,7 +177,7 @@ func recomCartlListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.RecomCartlListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -215,7 +215,7 @@ func cartlMainEntryRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMainEntryRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -253,7 +253,7 @@ func cartlInfoInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -291,7 +291,7 @@ func postListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -329,7 +329,7 @@ func commentListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -367,7 +367,7 @@ func cartlMenuInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -405,7 +405,7 @@ func cartlMenuBookmarkRegRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuBookmarkRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -443,7 +443,7 @@ func cartlInvitationMemberListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInvitationMemberListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -481,7 +481,7 @@ func cartlInvitationRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInvitationRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -519,7 +519,7 @@ func cartlBoardListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -557,7 +557,7 @@ func cartlBoardAuthorityListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardAuthorityListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -595,7 +595,7 @@ func cartlBoardRegRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -633,7 +633,7 @@ func cartlBoardChangeRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -671,7 +671,7 @@ func cartlBoardDeleteRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 

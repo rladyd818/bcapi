@@ -40,7 +40,7 @@ func noticemttrsInfoInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -78,7 +78,7 @@ func noticemttrsCommentListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsCommentListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -116,7 +116,7 @@ func noticemttrsRegRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -154,7 +154,7 @@ func noticemttrsChangeRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -192,7 +192,7 @@ func reqNoticemttrsDeleteRequest(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -230,7 +230,7 @@ func noticemttrsCommentRegRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsCommentRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -268,7 +268,7 @@ func noticemttrsCommentChangeRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsCommentChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -306,7 +306,7 @@ func noticemttrsCommentDeleteRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsCommentDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -344,7 +344,7 @@ func noticemttrsVoteInfoRegRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsVoteInfoRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -382,7 +382,7 @@ func noticemttrsVoteInfoChangeRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsVoteInfoChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -420,7 +420,7 @@ func noticemttrsVoteItemInfoChangeRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsVoteItemInfoChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -458,7 +458,7 @@ func noticemttrsVoteInfoDeleteRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsVoteInfoDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -496,7 +496,7 @@ func noticemttrsVoteInfoInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsVoteInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -534,7 +534,7 @@ func noticemttrsSympatyRegRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsSympatyRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -572,7 +572,7 @@ func noticemttrsSympatyDeleteRequestReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsSympatyDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
@@ -610,7 +610,7 @@ func noticemttrsSympatyListInquiryReq(c *gin.Context) {
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianotice.NoticemttrsSympatyListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.DfltRspns("", err.Error()))
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
