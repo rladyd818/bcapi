@@ -35,9 +35,10 @@ type workStatus struct {
 
 //////////////////////////////////////////////////////////////////////
 // REGISTER WORKS HERE!!!
-var workList = [2]workContext{
+var workList = [3]workContext{
 	{name: "EthNodeSync", setFunc: SetWork4EthNodeSync},
 	{name: "KlaytnNodeSync", setFunc: SetWork4KlaytnNodeSync},
+	{name: "KlaytnTrsnMonitor", setFunc: SetWork4KlaytnTrsnMoni},
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -131,7 +132,7 @@ func workMgrFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 			}
 
 			err = workItem.w.Stop()
-			if err == nil || err == errors.New("wrong state to stop") {
+			if err == nil || err.Error() == "wrong state to stop" {
 				workItem.status.Stat = workItem.w.GetStateString()
 			} else {
 				workItem.status.Stat = "error"
