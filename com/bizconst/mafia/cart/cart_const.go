@@ -21,4 +21,42 @@ const (
 	NftCrdStStaking      = "NF00300005" //	스테이킹중
 	NftCrdStDiscard      = "NF00300006" //	폐기
 	NftCrdStStop         = "NF00300007" //	거래중지
+
+	// 카르텔 상태코드
+	CartReg     = "CA00100001" // 등록
+	CartUsing   = "CA00100002" // 운영중
+	CartSuspend = "CA00100003" // 중단
+	CartLockOut = "CA00100004" // 폐쇄
+
+	// 카르텔 가입상태코드
+	CartNtryStJoinReq    = "CA00300001" //가입신청
+	CartNtryStJoinReview = "CA00300002" //가입심사중
+	CartNtryStJoinReject = "CA00300003" //가입불가
+	CartNtryStJoined     = "CA00300004" //참여중
+	CartNtryStSuspended  = "CA00300005" //정지
+	CartNtryStWithdrawal = "CA00300006" //탈퇴
+	CartNtryStBanned     = "CA00300007" //강제탈퇴
+
+	// 카르텔 회원등급코드
+	CartMmbLvBoss     = "CA00400001" //	보스
+	CartMmbLvUnder    = "CA00400002" //	언더보스
+	CartMmbLvCapo     = "CA00400003" //	카포
+	CartMmbLvGangster = "CA00400004" //	갱스터
+	CartMmbLvCommon   = "CA00400005" //	시민
+
+	// 게시판 유형코드
+	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
+	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
+	CartBrdTypeNormal      = "CA00700003" // 일반
+
+	// 게시판 상태코드
+	CartBrdReg    = "CA00800001" // 등록
+	CartBrdUsing  = "CA00800002" // 사용
+	CartBrdUnused = "CA00800003" // 미사용
+
+	// 게시물 상태코드
+	CartPostTempSave = "CA00900001" // 임시저장
+	CartPosting      = "CA00900002" // 게시중
+	CartPostDeleted  = "CA00900003" // 삭제
+
 )

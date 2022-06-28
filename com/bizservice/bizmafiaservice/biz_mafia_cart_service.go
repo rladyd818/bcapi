@@ -1,10 +1,12 @@
 package bizmafiaservice
 
 import (
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -181,6 +183,7 @@ func CartlMainInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 		Scan(&mmbCartLists).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
 	cartlMainInfoInquiryReply.MmbCartList = mmbCartLists
 
@@ -223,12 +226,14 @@ func CartlMainEntryRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 		Update("ntry_reqdt", srvrTime).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Update", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
 
 	cartlMainEntryRequestReply := bmlmafiacart.CartlMainEntryRequestReply{}
 	err = db.Model(&mmbNtryCart).Find(&cartlMainEntryRequestReply).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Select", err.Error())
+		return utility.DfltRspns("", err.Error())
 	}
 
 	rslt = gin.H{
@@ -243,8 +248,102 @@ func CartlMainEntryRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 // @Param
 // @Return
 func CartlInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlInfoInquiryReq) gin.H {
-	var rslt gin.H
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	// cartel post schema
+	cartPost := dbmlmafiacart.CartPost{}
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	// cartel post file schema
+	cartPostFile := dbmlmafiacart.PostFile{}
+	notiAndPostWithFileList := bmlmafiacart.NotiAndPostWithFileList{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	err = db.Model(&cartPost).
+		Joins(fmt.Sprintf(`join ` + cartBrd.TableName() + ` on ` + cartPost.TableName() + `.cart_brd_reg_id = ` + cartBrd.TableName() + `.cart_brd_reg_id
+    		and ` + cartBrd.TableName() + `.brd_typ_cd = "` + bcnmafiacart.CartBrdTypeNoticemttrs + `" or ` + cartBrd.TableName() + `.brd_typ_cd = "` + bcnmafiacart.CartBrdTypeNormal + `"`)).
+		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pSocCertInfo.CartNo + `") ` + cart.TableName() + `
+    		on ` + cartBrd.TableName() + `.cart_reg_id = ` + cart.TableName() + `.cart_reg_id`)).
+		Joins(fmt.Sprintf(`right outer join ` + cartPostFile.TableName() + ` on ` + cartPost.TableName() + `.cart_post_reg_id = ` + cartPostFile.TableName() + `.cart_post_reg_id`)).
+		Scan(&notiAndPostWithFileList).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: notiAndPostWithFileList,
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
+}
+
+// checkUseAuthCartl 카르텔 이용 가능 여부 체크
+func checkUseAuthCartl(db *gorm.DB, mmbNo string, cartNo string) error {
+	var (
+		err error
+	)
+
+	// member schema
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// member entry cartel schema
+	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = db.Model(&mmbNtryCart).
+		Joins(fmt.Sprintf(`join ` + cart.TableName() + ` on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id
+			and ` + cart.TableName() + `.cart_no = "` + cartNo + `"`)).
+		Joins(fmt.Sprintf(`join (select * from ` + mmbInfo.TableName() + ` where mmb_no = "` + mmbNo + `") mmb_info
+			 on ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbNtryCart.TableName() + `.mmb_reg_id`)).
+		Find(&mmbNtryCart).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry mmbNtryCart", err.Error())
+		return err
+	}
+	// 카르텔 가입 상태가 참여중인지 여부 확인
+	checkMsgNtry := getMsgNoServiceOfCartNtrySt(mmbNtryCart.CartNtryStCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "checkMsgNtry", checkMsgNtry)
+	if checkMsgNtry != "ok" {
+		return errors.New(checkMsgNtry)
+	}
+
+	return err
+}
+
+// 카르텔 가입 상태에 따른 서비스 이용 불가 메시지
+func getMsgNoServiceOfCartNtrySt(stCd string) string {
+	var rtMsg string
+	switch stCd {
+	case bcnmafiacart.CartNtryStJoinReq: //가입신청
+		rtMsg = "가입신청이 완료되었지만, 가입심사 후 이용 가능합니다. 가입심사를 기다려 주시기 바랍니다."
+	case bcnmafiacart.CartNtryStJoinReview: //가입심사중
+		rtMsg = "가입심사가 진행중입니다. 가입심사 완료 후 이용 가능합니다. 가입심사결과를 기다려 주시기 바랍니다."
+	case bcnmafiacart.CartNtryStJoinReject: //가입불가
+		rtMsg = "가입이 불가합니다. 가입을 원하시는 경우 고객센터에 문의 바랍니다."
+	case bcnmafiacart.CartNtryStJoined: //참여중
+		rtMsg = "ok"
+	case bcnmafiacart.CartNtryStSuspended: //정지
+		rtMsg = "카르텔 회원 활동이 정지된 상태입니다."
+	case bcnmafiacart.CartNtryStWithdrawal: //탈퇴
+		rtMsg = "탈퇴한 카르텔은 가입조건을 확인 후 재가입하여 이용하시기 바랍니다."
+	case bcnmafiacart.CartNtryStBanned: //강제탈퇴
+		rtMsg = "카르텔에서 강제탈퇴 되어 이용하실 수 없습니다."
+	case "": // 미가입 카르텔
+		rtMsg = "미가입 카르텔은 이용하실 수 없습니다."
+	}
+	return rtMsg
 }
 
 // PostListInquiry : 게시글 목록 조회
@@ -253,7 +352,43 @@ func CartlInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 // @Param
 // @Return
 func PostListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.PostListInquiryReq) gin.H {
-	var rslt gin.H
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	// cartel post schema
+	cartPost := dbmlmafiacart.CartPost{}
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	// cartel post file schema
+	cartPostFile := dbmlmafiacart.PostFile{}
+	notiAndPostWithFileList := bmlmafiacart.NotiAndPostWithFileList{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	err = db.Model(&cartPost).
+		Joins(fmt.Sprintf(`join ` + cartBrd.TableName() + ` on ` + cartPost.TableName() + `.cart_brd_reg_id = ` + cartBrd.TableName() + `.cart_brd_reg_id
+    		and ` + cartBrd.TableName() + `.brd_typ_cd = "` + bcnmafiacart.CartBrdTypeNormal + `"`)).
+		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pSocCertInfo.CartNo + `") ` + cart.TableName() + `
+    		on ` + cartBrd.TableName() + `.cart_reg_id = ` + cart.TableName() + `.cart_reg_id`)).
+		Joins(fmt.Sprintf(`right outer join ` + cartPostFile.TableName() + ` on ` + cartPost.TableName() + `.cart_post_reg_id = ` + cartPostFile.TableName() + `.cart_post_reg_id`)).
+		Scan(&notiAndPostWithFileList).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: notiAndPostWithFileList,
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 
@@ -263,7 +398,43 @@ func PostListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSoc
 // @Param
 // @Return
 func CommentListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CommentListInquiryReq) gin.H {
-	var rslt gin.H
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	// cartel post schema
+	cartPost := dbmlmafiacart.CartPost{}
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	// cartel post comment schema
+	postComent := dbmlmafiacart.PostComent{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	err = db.Model(&postComent).
+		Joins(fmt.Sprintf(`join (select * from ` + cartPost.TableName() + ` where bltn_no = "` + pSocCertInfo.BltnNo + `"/*게시번호*/) cart_post
+ 			on ` + cartPost.TableName() + `.cart_post_reg_id = ` + postComent.TableName() + `.cart_post_reg_id`)).
+		Joins(fmt.Sprintf(`join ` + cartBrd.TableName() + `
+    		on ` + cartBrd.TableName() + `.cart_brd_reg_id = ` + cartPost.TableName() + `.cart_brd_reg_id`)).
+		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pSocCertInfo.CartNo + `"/*카르텔 번호*/) cart
+			on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
+		Scan(&postComent).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentListInquiry postComent", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	rslt = gin.H{
+		bcncommon.CommonResultD: postComent,
+	}
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 

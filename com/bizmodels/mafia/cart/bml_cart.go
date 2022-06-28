@@ -93,25 +93,38 @@ type CartlInfoInquiryReq struct {
 	CartlMainEntryRequestReq
 }
 type CartlInfoInquiryReply struct {
-	NotiMttrList `json:"notice_mttrs_list" binding:"omitempty"` //공지사항목록
-	PostList     `json:"post_list" binding:"omitempty"`         //게시물목록
-	PostFileList `json:"post_file_list" binding:"omitempty"`    //게시물파일목록
+	NotiMttrList []NotiMttrList `json:"notice_mttrs_list" binding:"omitempty"` //공지사항목록
+	PostList     []PostList     `json:"post_list" binding:"omitempty"`         //게시물목록
 }
 
 // NotiMttrList 공지사항목록
 type NotiMttrList struct {
-	MmbImgUrl string `json:"member_img_url" binding:"required"`  //회원이미지URL
-	BltnNo    string `json:"bulletin_number" binding:"required"` //게시번호
-	Title     string `json:"title" binding:"required"`           //제목
+	MmbImgUrl    string         `json:"member_img_url" binding:"required"`  //회원이미지URL
+	BltnNo       string         `json:"bulletin_number" binding:"required"` //게시번호
+	Title        string         `json:"title" binding:"required"`           //제목
+	PostFileList []PostFileList `json:"post_file_list" binding:"omitempty"` //게시물파일목록
 }
 
 // PostList 게시물목록
 type PostList struct {
-	BltnNo    string `json:"bulletin_number" binding:"required"` //게시번호
-	Title     string `json:"title" binding:"required"`           //제목
-	SymptyCnt string `json:"sympaty_count" binding:"required"`   //공감수
-	ComentCnt string `json:"comment_count" binding:"required"`   //댓글수
-	Regdt     string `json:"registdate" binding:"required"`      //등록일
+	BltnNo       string         `json:"bulletin_number" binding:"required"` //게시번호
+	Title        string         `json:"title" binding:"required"`           //제목
+	SymptyCnt    string         `json:"sympaty_count" binding:"required"`   //공감수
+	ComentCnt    string         `json:"comment_count" binding:"required"`   //댓글수
+	Regdt        string         `json:"registdate" binding:"required"`      //등록일
+	PostFileList []PostFileList `json:"post_file_list" binding:"omitempty"` //게시물파일목록
+}
+
+// 공지사항, 게시물과 그 하위의 첨부파일
+type NotiAndPostWithFileList struct {
+	brdTypCd     string `json:"brd_typ_cd" binding:"required"`      // 게시판종류
+	MmbImgUrl    string `json:"member_img_url" binding:"required"`  //회원이미지URL
+	BltnNo       string `json:"bulletin_number" binding:"required"` //게시번호
+	Title        string `json:"title" binding:"required"`           //제목
+	SymptyCnt    string `json:"sympaty_count" binding:"required"`   //공감수
+	ComentCnt    string `json:"comment_count" binding:"required"`   //댓글수
+	Regdt        string `json:"registdate" binding:"required"`      //등록일
+	PostFileList        //게시물파일목록
 }
 
 // PostFileList 게시물파일목록
