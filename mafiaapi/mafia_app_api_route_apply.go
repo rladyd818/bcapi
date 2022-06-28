@@ -147,7 +147,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlinvitationrequest", cartlInvitationRequestReq)                     // 카르텔 초대 요청
 
 		// 카르텔 설정
-		// 활동정보 공개 설정/해제 요청 -- 이거 이슈확인후 진행
 
 		// 카르텔 알림
 		//rgAppApiCart.POST("") // 공지글 알림 설정

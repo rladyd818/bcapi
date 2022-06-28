@@ -94,7 +94,7 @@ func MpagMainInfoInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, mpagMain := bizmafiaservice.MpagMainInfoInq(db, ReqMpagMainInfo["d"])
+		resultFlag, errCd, errMsg, mpagMain := bizmafiaservice.MpagMainInfoInq(db, tokenInfo, ReqMpagMainInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -151,7 +151,7 @@ func MmbInfoInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.MmbInfoInq(db, mmbReqInfo["d"])
+		resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.MmbInfoInq(db, tokenInfo, mmbReqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -207,7 +207,7 @@ func NftCrdListInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
+		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -252,8 +252,18 @@ func ProfInfoSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ProfInfoSaveReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSave(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSave(db, tokenInfo, reqInfo.D.(*bmlmafiamem.ProfInfoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

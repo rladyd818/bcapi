@@ -16,7 +16,7 @@ type MpagMainInfoReq struct {
 
 // 마이페이지메인정보회신 - 관심분야목록
 type MyCncrnSphrList struct {
-	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"refn_value_1"` //관심분야이미지URL
+	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"` //관심분야이미지URL
 }
 
 // MpagMainInfoReply : 마이페이지 메인 정보 회신
@@ -35,17 +35,21 @@ type MmbInfoReq struct {
 
 // 회원정보회신 - 관심분야목록
 type CncrnSphrList struct {
-	CncrnSphrCd string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
-	//CncrnSphrNm     string `json:"concern_sphere_name" gorm:"column:cncrn_sphr_nm"`         //관심분야명
-	//CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:cncrn_sphr_img_url"` //관심분야이미지url
+	CncrnSphrCd     string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
+	CncrnSphrNm     string `json:"concern_sphere_name" gorm:"column:com_cd_nm"`     //관심분야명
+	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지url
 }
 
 // MmbInfoReply: 회원 정보 회신
 type MmbInfoReply struct {
-	ProfNftCrdImgUrl string          `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string          `json:"nickname"`                //닉네임
-	StMsg            string          `json:"state_message"`           //상태메시지
-	CncrnSphrList    []CncrnSphrList `json:"concern_sphere_list"`     //관심분야목록
+	ProfNftCrdImgUrl string          `json:"profle_nft_card_img_url"`  //프로필NFT카드이미지URL
+	Nick             string          `json:"nickname"`                 //닉네임
+	StMsg            string          `json:"state_message"`            //상태메시지
+	NotiNotcYn       string          `json:"notice_note_fg"`           //공지알림여부
+	StkNotcYn        string          `json:"stakg_note_fg"`            //스테이킹알림여부
+	AllComentNotcYn  string          `json:"all_comment_note_fg"`      //전체댓글알림여부
+	ActInfoRlseYn    string          `json:"activity_info_release_fg"` //활동정보공개여부
+	CncrnSphrList    []CncrnSphrList `json:"concern_sphere_list"`      //관심분야목록
 }
 
 // NftCrdListReq : NFT카드목록요청
@@ -66,13 +70,18 @@ type NftCrdListReply struct {
 	PageInfo   bmlcommon.PageDtlsInfo
 }
 
+// 프로필정보 저장요청 - 관심분야목록
+type PrCncrnSphrList struct {
+	CncrnSphrCd string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`
+}
+
 // ProfInfoSaveReq : 프로필정보 저장요청
 type ProfInfoSaveReq struct {
-	MmbNo         string          `json:"member_number" binding:"required"`   //회원번호
-	NftCrdNo      string          `json:"nft_card_number" binding:"required"` //NFT카드번호
-	Nick          string          `json:"nickname" binding:"required"`        //닉네임
-	StMsg         string          `json:"state_message" binding:"omitempty"`  //상태메시지
-	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"`
+	MmbNo           string            `json:"member_number" binding:"required"`   //회원번호
+	NftCrdNo        string            `json:"nft_card_number" binding:"required"` //NFT카드번호
+	Nick            string            `json:"nickname" binding:"required"`        //닉네임
+	StMsg           string            `json:"state_message" binding:"omitempty"`  //상태메시지
+	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`
 }
 
 // 친구목록정보회신 - 친구목록
@@ -180,7 +189,7 @@ type NotiMttrList struct {
 	NotiNo    int64  `json:"notice_number" gorm:"column:noti_no"` //공지번호
 	NotiTitle string `json:"notice_title" gorm:"column:noti_ctt"` //공지제목
 	Regdt     string `json:"registdate" gorm:"column:regdt"`      //등록일
-	//NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
+	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`    //신규등록여부
 }
 
 // NotiMttrListReply : 공지사항목록회신

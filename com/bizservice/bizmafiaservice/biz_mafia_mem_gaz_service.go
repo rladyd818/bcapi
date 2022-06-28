@@ -4,9 +4,10 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	"bcapi/database/dbmodels/mafia/mem"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
+	"time"
 )
 
 func init() {
@@ -27,47 +28,70 @@ func init() {
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MpagMainInfoInq(db *gorm.DB, pMpagMainReq bmlmafiamem.MpagMainInfoReq) (bool, string, string, bmlmafiamem.MpagMainInfoReply) {
+func MpagMainInfoInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMpagMainReq bmlmafiamem.MpagMainInfoReq) (bool, string, string, bmlmafiamem.MpagMainInfoReply) {
 
 	var mpagMainInfoReply bmlmafiamem.MpagMainInfoReply
-	//var AppCount int64
-	//db.Table("app_ver_info avi").Where("avi.mble_os_cd = 'AP00100001' AND avi.app_ver_st_cd = 'AP00200002 AND avi.app_ver > '?'", pMpagMainReq.AppVer).Count(&AppCount)
 
-	//if AppCount == 0 {
-	subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
-	subQuery2 := db.Select("CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN 'Y' ELSE 'N' END AS set_fg, CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN mcs.cncrn_sphr_cd ELSE cc.com_cd END AS cncrn_sphr_cd, case WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url").Table("(?) as cc", subQuery1)
-	subQuery2 = subQuery2.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON cc.com_cd = mcs.cncrn_sphr_cd")
-	subQuery3 := db.Select("max(avi.app_ver)").Table("app_ver_info avi").Where("avi.mble_os_cd = 'AP00100001' and app_ver_st_cd = 'AP00200002'")
-	dbMpagMainInfo := db.Select("distinct nci.img_logic_path, mi.nick, mi.st_msg, img_url, (?)", subQuery3)
-	dbMpagMainInfo = dbMpagMainInfo.Table("(?) as cc2", subQuery2)
-	dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs2 ON mcs2.cncrn_sphr_cd = cc2.cncrn_sphr_cd")
-	dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mcs2.mmb_reg_id")
-	dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
-	dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
-	dbMpagMainInfo = dbMpagMainInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
+	// 회원 정보 조회
+	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pMpagMainReq.MmbNo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
 
-	if err := dbMpagMainInfo.Find(&mpagMainInfoReply).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "mpagMainInfoInq --> select", err.Error())
-		return false, "CM00000001", bcncommon.E000100001Msg, mpagMainInfoReply
-		//}
+	// 회원 정보가 있으면 마이페이지 조회
+	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
+		//var AppCount int64
+		//db.Table("app_ver_info avi").Where("avi.mble_os_cd = 'AP00100001' AND avi.app_ver_st_cd = 'AP00200002 AND avi.app_ver > '?'", pMpagMainReq.AppVer).Count(&AppCount)
+
+		//if AppCount == 0 {
+		// 회원 프로필이미지, 닉네임, 상태메시지 정보
+		dbMmbInfo := db.Select(`
+						nci.img_logic_path,
+						mi.nick, 
+						mi.st_msg
+					`)
+		dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
+		dbMmbInfo = dbMmbInfo.Joins("LEFT JOIN nft_crd_img nci on mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
+		dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
+		rows, errMmbInfo := dbMmbInfo.Rows()
+		if errMmbInfo != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
+			return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+		}
+
+		for rows.Next() {
+			err := rows.Scan(&mpagMainInfoReply.ProfNftCrdImgUrl, &mpagMainInfoReply.Nick, &mpagMainInfoReply.StMsg)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+				return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+			}
+		}
+
+		// 관심분야 목록 - 선택한 것만
+		var myCncrnSphrList bmlmafiamem.MyCncrnSphrList
+
+		subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
+		dbMyCncrnSphr := db.Select(`
+								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
+		dbMyCncrnSphr = dbMyCncrnSphr.Table("(?) as cc", subQuery1)
+		dbMyCncrnSphr = dbMyCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON cc.com_cd = mcs.cncrn_sphr_cd and mcs.mmb_reg_id = ?", pWebAppTokenInfo.TokenMmbRegID)
+		dbMyCncrnSphr = dbMyCncrnSphr.Joins("LEFT OUTER JOIN mmb_info mi ON mcs.mmb_reg_id = mi.mmb_reg_id")
+		dbMyCncrnSphr = dbMyCncrnSphr.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
+		rows, errdbCncrnSphrInfo := dbMyCncrnSphr.Rows()
+		if errdbCncrnSphrInfo != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errdbCncrnSphrInfo.Error())
+			return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+		}
+
+		for rows.Next() {
+			err := rows.Scan(&myCncrnSphrList.CncrnSphrImgUrl)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+				return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+			}
+			mpagMainInfoReply.MyCncrnSphrList = append(mpagMainInfoReply.MyCncrnSphrList, myCncrnSphrList)
+		}
+
 	}
-
-	//subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
-	//subQuery2 := db.Select("CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN 'Y' ELSE 'N' END AS set_fg, CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN mcs.cncrn_sphr_cd ELSE cc.com_cd END AS cncrn_sphr_cd, case WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url").Table("(?) as cc", subQuery1)
-	//subQuery2 = subQuery2.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON cc.com_cd = mcs.cncrn_sphr_cd")
-	//dbMpagMainInfo := db.Select("nci.img_logic_path, mi.nick, mi.st_msg, cc2.cncrn_sphr_cd, set_fg, img_url, mi.prof_nft_crd_reg_id")
-	//dbMpagMainInfo = dbMpagMainInfo.Table("(?) as cc2", subQuery2)
-	//dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs2 ON mcs2.cncrn_sphr_cd = cc2.cncrn_sphr_cd")
-	//dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mcs2.mmb_reg_id")
-	//dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
-	//dbMpagMainInfo = dbMpagMainInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
-	//dbMpagMainInfo = dbMpagMainInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
-	//
-	//if err := dbMpagMainInfo.Find(&mpagMainInfoReply).Error; err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "mpagMainInfoInq --> select", err.Error())
-	//	return false, "CM00000001", bcncommon.E000100001Msg, mpagMainInfoReply
-	//}
-
 	return true, "", "", mpagMainInfoReply
 }
 
@@ -76,65 +100,74 @@ func MpagMainInfoInq(db *gorm.DB, pMpagMainReq bmlmafiamem.MpagMainInfoReq) (boo
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbInfoInq(db *gorm.DB, pMmbInfoInq bmlmafiamem.MmbInfoReq) (bool, string, string, bmlmafiamem.MmbInfoReply) {
+func MmbInfoInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfoInq bmlmafiamem.MmbInfoReq) (bool, string, string, bmlmafiamem.MmbInfoReply) {
 
 	var mmbInfoReply bmlmafiamem.MmbInfoReply
 
-	// 회원 프로필이미지, 닉네임, 상태메시지 정보
-	mmbInfo := db.Select(`
-	nci.img_logic_path,
-	mi.nick, 
-	mi.st_msg
-	`)
-	mmbInfo = mmbInfo.Table("mmb_info mi")
-	mmbInfo = mmbInfo.Joins("LEFT JOIN nft_crd_img nci on mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
-	mmbInfo = mmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
-	rows, errMmbInfo := mmbInfo.Rows()
-	if errMmbInfo != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
-		return false, "", "", bmlmafiamem.MmbInfoReply{}
-	}
+	// 회원 정보 조회
+	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pMmbInfoInq.MmbNo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
 
-	for rows.Next() {
-		err := rows.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+	// 회원 정보가 있으면 회원정보 탐색
+	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
+
+		// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 댓글알림, 활동정보 알림
+		dbMmbInfo := db.Select(`
+			nci.img_logic_path,
+			mi.nick, 
+			mi.st_msg,
+			mi.sys_noti_notc_yn,
+			mi.stk_notc_yn,
+			mi.all_coment_notc_yn,
+			mi.act_info_rlse_yn 
+		`)
+		dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
+		dbMmbInfo = dbMmbInfo.Joins("LEFT JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
+		dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
+		rows, errMmbInfo := dbMmbInfo.Rows()
+		if errMmbInfo != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
 			return false, "", "", bmlmafiamem.MmbInfoReply{}
 		}
-	}
-	//if err := mmbInfo.Find(&mmbInfoReply).Error; err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "mmbInfoInq --> Scan", err.Error())
-	//	return false, "CM00000001", bcncommon.E000100001Msg, bizmafiamem.MmbInfoReply{}
-	//}
 
-	// 관심분야 목록
-	var cncrnSphrList bmlmafiamem.CncrnSphrList
+		for rows.Next() {
+			err := rows.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg, &mmbInfoReply.NotiNotcYn, &mmbInfoReply.StkNotcYn, &mmbInfoReply.AllComentNotcYn, &mmbInfoReply.ActInfoRlseYn)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+				return false, "", "", bmlmafiamem.MmbInfoReply{}
+			}
+		}
 
-	CncrnSphr := db.Select(`
-	mcs.cncrn_sphr_cd
-	`)
-	CncrnSphr = CncrnSphr.Table("mmb_info mi")
-	CncrnSphr = CncrnSphr.Joins("LEFT JOIN mmb_cncrn_sphr mcs on mi.mmb_reg_id = mcs.mmb_reg_id")
-	CncrnSphr = CncrnSphr.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
-	rows, errCncrnSphrInfo := CncrnSphr.Rows()
-	if errCncrnSphrInfo != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errCncrnSphrInfo.Error())
-		return false, "", "", bmlmafiamem.MmbInfoReply{}
-	}
+		// 관심분야 목록 - 선택한 것, 선택하지 않은 것 별개 이미지
+		var cncrnSphrList bmlmafiamem.CncrnSphrList
 
-	for rows.Next() {
-		err := rows.Scan(&cncrnSphrList.CncrnSphrCd)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+		subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
+		dbCncrnSphr := db.Select(`cc.com_cd_nm,
+								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN mcs.cncrn_sphr_cd ELSE cc.com_cd END AS cncrn_sphr_cd,
+								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
+		dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery1)
+		dbCncrnSphr = dbCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = ?", pWebAppTokenInfo.TokenMmbRegID)
+		rows, errCncrnSphrInfo := dbCncrnSphr.Rows()
+		if errCncrnSphrInfo != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errCncrnSphrInfo.Error())
 			return false, "", "", bmlmafiamem.MmbInfoReply{}
 		}
-		mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
-	}
 
-	if mmbInfoReply.CncrnSphrList == nil {
-		mmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
-	}
+		for rows.Next() {
+			err := rows.Scan(&cncrnSphrList.CncrnSphrNm, &cncrnSphrList.CncrnSphrCd, &cncrnSphrList.CncrnSphrImgUrl)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+				return false, "", "", bmlmafiamem.MmbInfoReply{}
+			}
+			mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
+		}
 
+		if mmbInfoReply.CncrnSphrList == nil {
+			mmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
+		}
+
+	}
 	return true, "", "", mmbInfoReply
 }
 
@@ -143,38 +176,46 @@ func MmbInfoInq(db *gorm.DB, pMmbInfoInq bmlmafiamem.MmbInfoReq) (bool, string, 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NftCrdListInq(db *gorm.DB, pNftCrdListReq *bmlmafiamem.NftCrdListReq) (bool, string, string, bmlmafiamem.NftCrdListReply) {
+func NftCrdListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReq) (bool, string, string, bmlmafiamem.NftCrdListReply) {
 
 	var nftCrdListReply bmlmafiamem.NftCrdListReply
 
-	offset := (pNftCrdListReq.PageNo - 1) * pNftCrdListReq.Pagerecnum
+	// 회원 정보 조회
+	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pNftCrdListReq.MmbNo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
 
-	pageInfo := utility.Pagination{Offset: offset, Page: pNftCrdListReq.PageNo, PageSize: pNftCrdListReq.Pagerecnum, Sort: "nc.nft_crd_grd_cd ASC"}
-	db.Select("nc.nft_crd_no").Table("nft_crd nc").Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo).Count(&pageInfo.TotalRows) // 회원보유의 nft카드 카운팅
+	// 회원 정보가 있으면 보유한 NFT카드목록 조회
+	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
+		offset := (pNftCrdListReq.PageNo - 1) * pNftCrdListReq.Pagerecnum
 
-	dbNftCrdList := db.Scopes(utility.Paginate(&pageInfo))
-	dbNftCrdList = dbNftCrdList.Select("nc.nft_crd_no, nci.img_logic_path").Table("nft_crd nc")
-	dbNftCrdList = dbNftCrdList.Joins("INNER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
-	dbNftCrdList = dbNftCrdList.Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-	dbNftCrdList = dbNftCrdList.Where("mi.mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo)
-	dbNftCrdList = dbNftCrdList.Scan(&nftCrdListReply.NftCrdList)
+		pageInfo := utility.Pagination{Offset: offset, Page: pNftCrdListReq.PageNo, PageSize: pNftCrdListReq.Pagerecnum, Sort: "nc.nft_crd_grd_cd ASC"}
+		db.Select("nc.nft_crd_no").Table("nft_crd nc").Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo).Count(&pageInfo.TotalRows) // 회원보유의 nft카드 카운팅
 
-	if dbNftCrdList.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", dbNftCrdList.Error.Error())
-		return false, "", "", bmlmafiamem.NftCrdListReply{}
+		dbNftCrdList := db.Scopes(utility.Paginate(&pageInfo))
+		dbNftCrdList = dbNftCrdList.Select("nc.nft_crd_no, nci.img_logic_path").Table("nft_crd nc")
+		dbNftCrdList = dbNftCrdList.Joins("INNER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
+		dbNftCrdList = dbNftCrdList.Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
+		dbNftCrdList = dbNftCrdList.Where("mi.mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo)
+		dbNftCrdList = dbNftCrdList.Scan(&nftCrdListReply.NftCrdList)
+
+		if dbNftCrdList.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", dbNftCrdList.Error.Error())
+			return false, "", "", bmlmafiamem.NftCrdListReply{}
+		}
+
+		if err := pageInfo.ReadyForReturn(); err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+			return false, "", "", bmlmafiamem.NftCrdListReply{}
+		}
+
+		nftCrdListReply.PageInfo.BefPage = pageInfo.PrevPage
+		nftCrdListReply.PageInfo.NextPage = pageInfo.NextPage
+		nftCrdListReply.PageInfo.Page = pageInfo.Page
+		nftCrdListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
+		nftCrdListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	}
-
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
-		return false, "", "", bmlmafiamem.NftCrdListReply{}
-	}
-
-	nftCrdListReply.PageInfo.BefPage = pageInfo.PrevPage
-	nftCrdListReply.PageInfo.NextPage = pageInfo.NextPage
-	nftCrdListReply.PageInfo.Page = pageInfo.Page
-	nftCrdListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	nftCrdListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
-
 	return true, "", "", nftCrdListReply
 }
 
@@ -183,7 +224,65 @@ func NftCrdListInq(db *gorm.DB, pNftCrdListReq *bmlmafiamem.NftCrdListReq) (bool
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func ProfInfoSave(db *gorm.DB) (bool, string, string) {
+func ProfInfoSave(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReq) (bool, string, string) {
+
+	// 회원 정보 조회
+	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pProfInfoSaveReq.MmbNo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
+
+	// 회원 정보가 있으면 보유한 프로필 정보 업데이트
+	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		// 프로필nft카드 img, 닉네임, 상태메시지 변경
+		dbProfUpdt := tx.Exec(`
+			UPDATE mmb_info mi
+			LEFT OUTER JOIN nft_crd cd on mi.prof_nft_crd_reg_id = cd.nft_crd_reg_id
+			SET 
+			mi.prof_nft_crd_reg_id = (SELECT nc2.nft_crd_reg_id FROM nft_crd nc2 WHERE nc2.nft_crd_no = ? AND nc2.cur_ownr_mmb_reg_id = ? AND nc2.nft_crd_dv_cd = 'NF00100001' AND nc2.nft_crd_st_cd = 'NF00300004'),
+			mi.nick = ?,
+			mi.st_msg = ?
+			`, pProfInfoSaveReq.NftCrdNo, pWebAppTokenInfo.TokenMmbRegID, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg)
+		if dbProfUpdt.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->Exec", dbProfUpdt.Error.Error())
+			return false, "", ""
+		}
+
+		// 관심분야 초기화
+		dbCncrnDel := tx.Where("mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pProfInfoSaveReq.MmbNo)
+		dbCncrnDel = dbCncrnDel.Delete(dbmlmafiamem.MmbCncrnSphr{})
+
+		//에러
+		if dbCncrnDel.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CncrnDel-->Delete", dbCncrnDel.Error.Error())
+			return false, "", ""
+		}
+
+		var mmbCncrnSphr []dbmlmafiamem.MmbCncrnSphr
+		now := time.Now()
+		mmbCncrnSphr = make([]dbmlmafiamem.MmbCncrnSphr, len(pProfInfoSaveReq.PrCncrnSphrList))
+		for idx, value := range pProfInfoSaveReq.PrCncrnSphrList {
+			mmbCncrnSphr[idx].MmbRegId = mmbInfo.MmbRegId
+			mmbCncrnSphr[idx].CncrnSphrCd = value.CncrnSphrCd
+			mmbCncrnSphr[idx].Regdt = now
+		}
+
+		// 관심분야 재설정
+		dbCncrnUpdt := tx.Create(&mmbCncrnSphr)
+		if dbCncrnUpdt.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CncrnDel-->Create", dbCncrnUpdt.Error.Error())
+			return false, "", ""
+		}
+
+	}
 
 	return true, "", ""
 }
@@ -226,6 +325,11 @@ func FrndListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 		if err := pageInfo.ReadyForReturn(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", err.Error())
 			return false, "", "", bmlmafiamem.FrndListReply{}
+		}
+
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if frndListReply.FrndList == nil {
+			frndListReply.FrndList = make([]bmlmafiamem.FrndList, 0)
 		}
 
 		frndListReply.PageInfo.BefPage = pageInfo.PrevPage
@@ -389,6 +493,11 @@ func BlkMmbListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 		return false, "", "", bmlmafiamem.BlkMmbListReply{}
 	}
 
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", err.Error())
+		return false, "", "", bmlmafiamem.BlkMmbListReply{}
+	}
+
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if blkMmbListReply.BlkMmbList == nil {
 		blkMmbListReply.BlkMmbList = make([]bmlmafiamem.BlkMmbList, 0)
@@ -412,7 +521,7 @@ func BlkMmbSettp(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 
 	subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pNotiNotcCartListReq.MmbNo)
 	subQuery2 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pNotiNotcCartListReq.BlkMmbNo)
-	dbBlkMmb := db.Where("mmb_reg_id = (?) AND blk_mmb_reg_id = (?)", subQuery1, subQuery2).Delete(mem.MmbBlk{})
+	dbBlkMmb := db.Where("mmb_reg_id = (?) AND blk_mmb_reg_id = (?)", subQuery1, subQuery2).Delete(dbmlmafiamem.MmbBlk{})
 
 	//에러
 	if dbBlkMmb.Error != nil {
@@ -434,11 +543,11 @@ func NotiMttrListInq(db *gorm.DB, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq)
 
 	offset := (pNotiMttrListReq.PageNo - 1) * pNotiMttrListReq.Pagerecnum
 
-	pageInfo := utility.Pagination{Offset: offset, Page: pNotiMttrListReq.PageNo, PageSize: pNotiMttrListReq.Pagerecnum, Sort: "noti_no ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: pNotiMttrListReq.PageNo, PageSize: pNotiMttrListReq.Pagerecnum, Sort: "nm.regdt DESC"}
 	db.Table("noti_mttr nm").Count(&pageInfo.TotalRows)
 
 	dbNotiMttrList := db.Scopes(utility.Paginate(&pageInfo))
-	dbNotiMttrList = dbNotiMttrList.Select("nm.noti_no, nm.noti_ctt, regdt").Table("noti_mttr nm").Order("nm.noti_no asc")
+	dbNotiMttrList = dbNotiMttrList.Select("nm.noti_no, nm.noti_ctt, nm.regdt, IF(DATEDIFF(NOW(), nm.regdt) <= 3, 'Y', 'N') as 'newNoti'").Table("noti_mttr nm")
 	dbNotiMttrList = dbNotiMttrList.Scan(&notiMttrListReply.NotiMttrList)
 	if dbNotiMttrList.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "dbNotiMttrList-->ReadyForReturn", dbNotiMttrList.Error.Error())
