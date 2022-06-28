@@ -514,7 +514,71 @@ func CartlMenuInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSo
 // @Param
 // @Return
 func CartlMenuBookmarkRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pSocCertInfo *bmlmafiacart.CartlMenuBookmarkRegRequestReq) gin.H {
-	var rslt gin.H
+	var (
+		rslt gin.H
+		err  error
+	)
+
+	// member schema
+	mmbInfo := dbmlmafiamem.MmbInfo{}
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	// member entry cartel schema
+	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
+	// 카르텔 게시판 즐겨찾기 스키마
+	mmbCartBrdBkmk := dbmlmafiacart.MmbCartBrdBkmk{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pSocCertInfo.MmbNo, pSocCertInfo.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return utility.DfltRspns("", err.Error())
+	}
+
+	// 해당 게시판 즐겨찾기 조회
+	db = db.Model(&mmbCartBrdBkmk).
+		Joins(fmt.Sprintf(`join (select * from ` + mmbInfo.TableName() + ` where mmb_no = "` + pSocCertInfo.MmbNo + `"/*회원번호*/) mmb_info
+			on ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbCartBrdBkmk.TableName() + `.mmb_reg_id`)).
+		Joins(fmt.Sprintf(`join ` + mmbNtryCart.TableName() + ` on ` + mmbNtryCart.TableName() + `.mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
+		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pSocCertInfo.CartNo + `"/*카르텔번호*/) ` + cart.TableName() + `
+    		on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
+		Joins(fmt.Sprintf(`join (select * from ` + cartBrd.TableName() + ` where brd_no = "` + pSocCertInfo.BrdNo + `"/*게시판번호*/) ` + cartBrd.TableName() + `
+			on ` + cartBrd.TableName() + `.cart_reg_id = ` + cart.TableName() + `.cart_reg_id`))
+
+	//게시판즐겨찾기여부에 따라 삭제할지 추가할지 여부가 결정됨
+	if pSocCertInfo.BrdBkmkYn != bcnmafiacart.FlagY {
+		// 즐겨찾기 조회 삭제
+		// TODO 조회한 것을 한 트랜젝션에 가능한지 확인 필요
+		err = db.Find(&mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
+			return utility.DfltRspns("", err.Error())
+		}
+		// 즐겨찾기 삭제
+		//err = db.Delete(&mmbCartBrdBkmk).Error
+		//if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Delete mmbCartBrdBkmk", err.Error())
+		//	return utility.DfltRspns("", err.Error())
+		//}
+	} else {
+		// 즐겨찾기 추가
+		// TODO 조회한 것을 한 트랜젝션에 가능한지 확인 필요
+		err = db.Find(&mmbCartBrdBkmk).Create(&mmbCartBrdBkmk).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
+			return utility.DfltRspns("", err.Error())
+		}
+		// 즐겨찾기 추가
+		//err = db.Create(&mmbCartBrdBkmk).Error
+		//if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Create mmbCartBrdBkmk", err.Error())
+		//	return utility.DfltRspns("", err.Error())
+		//}
+	}
+	// 카르텔 번호로 게시판을 찾고 게시판의 등록 아이디로 즐겨찾기에서 중복이 있는지 확인 후 있으면 동일한 등록아이디를 업데이트하고 없다면 생성
+
 	return utility.ApndH(utility.DfltRspns("", ""), rslt)
 }
 

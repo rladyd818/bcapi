@@ -2,6 +2,10 @@ package cart
 
 // 공통코드
 const (
+	// YN flag
+	FlagY = "Y"
+	FlagN = "N"
+
 	// NFT 카드구분
 	NftCrdDvMafia   = "NF00100001" // NFT 마피아 카드
 	NftCrdDvUtility = "NF00100002" // NFT 마피아 유틸리티 카드

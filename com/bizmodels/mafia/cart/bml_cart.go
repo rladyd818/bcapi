@@ -193,7 +193,7 @@ type CartlMenuBookmarkRegRequestReply struct {
 type CartlMenuBookmarkReleaseRequestReq struct {
 	PostListInquiryReq
 }
-type CartlMenuBookmarkReleaseRequestRes struct {
+type CartlMenuBookmarkReleaseRequestReply struct {
 	MmbList                `json:"member_list"` //회원목록
 	bmlcommon.PageDtlsInfo `json:"page_info"`   //페이지정보
 }

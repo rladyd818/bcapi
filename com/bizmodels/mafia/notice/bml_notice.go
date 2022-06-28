@@ -45,13 +45,13 @@ type NoticemttrsCommentChangeRequestReply struct {
 // NoticemttrsCommentDeleteRequestReq 댓글 삭제 요청
 type NoticemttrsCommentDeleteRequestReq struct {
 }
-type NoticemttrsCommentDeleteRequestRes struct {
+type NoticemttrsCommentDeleteRequestReply struct {
 }
 
 // NoticemttrsVoteInfoRegRequestReq 투표 정보 등록 요청
 type NoticemttrsVoteInfoRegRequestReq struct {
 }
-type NoticemttrsVoteInfoRegRequestRes struct {
+type NoticemttrsVoteInfoRegRequestReply struct {
 }
 
 // NoticemttrsVoteInfoChangeRequestReq 투표 정보 수정 요청
@@ -81,7 +81,7 @@ type NoticemttrsVoteInfoInquiryReply struct {
 // NoticemttrsSympatyRegRequestReq 공감 등록 요청
 type NoticemttrsSympatyRegRequestReq struct {
 }
-type NoticemttrsSympatyRegRequestRes struct {
+type NoticemttrsSympatyRegRequestReply struct {
 }
 
 // NoticemttrsSympatyDeleteRequestReq 공감 삭제 요청
