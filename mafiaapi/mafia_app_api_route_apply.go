@@ -432,10 +432,20 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 카르텔 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq) // CART-11-001 카르텔 게시판 목록 조회
 		// 카르텔 게시판 등록
-		rgAppApiCart.POST("/boardauthoritylistinquiry", cartlBoardAuthorityListInquiryReq) // CART-12-001 카르텔 게시판 권한 목록 조회
-		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                     // CART-12-002 카르텔 게시판 등록 요청
-		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)               // CART-13-001 카르텔 게시판 수정 오청
-		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)               // CART-13-002 카르텔 게시판 삭제 요청
+		rgAppApiCart.POST("/boardauthoritylistinquiry", cartlBoardAuthorityListInquiryReq) // 카르텔 게시판 권한 목록 조회
+		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                     // 카르텔 게시판 등록 요청
+		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)               // 카르텔 게시판 수정 오청
+		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)               // 카르텔 게시판 삭제 요청
+
+		//회원관리
+		// 회원 승인
+		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 승인 대기 회원 목록 조회 요청
+		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 목록 조회 요청(카르텔)
+		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 승인 요청
+		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 승인 삭제 요청
+		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 정지 기간 정책 조회 요청
+		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 정지 요청
+		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 강제탈퇴 요청
 
 	}
 
