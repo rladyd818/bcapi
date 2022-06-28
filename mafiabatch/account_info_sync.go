@@ -53,15 +53,7 @@ type accountWorkCtx struct {
 	lastSyncTime time.Time
 }
 
-// temp
-var mainWltAddr blkchnAddr
-
 func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
-	// temp
-	if stringToAddress(&mainWltAddr, "6982337985DA55034636e240B1baf42a4954CbFd") != nil {
-		return nil, errors.New("failed set main wallet address")
-	}
-
 	db := b.MustGet("db").(*gorm.DB)
 
 	arg := accountWorkCtx{}
@@ -391,18 +383,4 @@ func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtCd string) {
 	} else {
 		return false, ""
 	}
-}
-
-func isMainWltAddr(account *blkchnAddr) bool {
-	if len(mainWltAddr) != len(account) {
-		return false
-	}
-
-	for idx := 0; idx < blkchnAddrLen; idx++ {
-		if mainWltAddr[idx] != account[idx] {
-			return false
-		}
-	}
-
-	return true
 }

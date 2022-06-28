@@ -267,9 +267,8 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 				utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value.String())
 
 				// need to check whether this txID is tracked by tx-batch
-				// possibly, 'from' can tell it by checking whether 'from' is our main wallet or not
-				// ... should check this after our smart contract develop. is done
-				if isMainWltAddr((*blkchnAddr)(&from)) {
+				// possibly, 'from' can tell it by checking whether 'from' is known/member account or not
+				if isKnown, _ := haveKlaytnAccount((*blkchnAddr)(&from)); isKnown {
 					// this tx should be tracked by tx-batch... no more work here
 				} else {
 					// need to parse input data to figure out the method, from, and to
@@ -305,10 +304,8 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 			}
 		} else {
 			// we only concern "unknown 'from' and known 'to'" case
-			isKnownTo, toMmbRegId := haveKlaytnAccount((*blkchnAddr)(to))
-			if isKnownTo {
-				isKnownFrom, _ := haveKlaytnAccount((*blkchnAddr)(&from))
-				if !isKnownFrom {
+			if isKnownTo, toMmbRegId := haveKlaytnAccount((*blkchnAddr)(to)); isKnownTo {
+				if isKnownFrom, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom {
 					utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
 
 					bSuc, gasUsed, err = klaytnCheckReceipt(ctx, client, hash)
@@ -352,31 +349,26 @@ func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrw
 
 	trsnId := make([]byte, len(txHash)*2)
 	hex.Encode(trsnId, txHash[:])
-	/*
-		wei := big.NewFloat(1000000000000000000)
-		klayVal := new(big.Float).Quo(new(big.Float).SetInt(value), wei)
-		klayFee := new(big.Float).Quo(new(big.Float).SetInt(fee), wei)
-		var dcVal decimal.Decimal
-	*/
-	klayVal := klaytnsdkutility.ToDecimal(value, 18)
-	klayFee := klaytnsdkutility.ToDecimal(fee, 18)
+
+	klaytnVal := klaytnsdkutility.ToDecimal(value, 18)
+	klaytnFee := klaytnsdkutility.ToDecimal(fee, 18)
 
 	newTrsc := wlt.MmbWltTrscInfo{
-		trscRegId,
-		"CM00600002",
-		blkchnDvCd,
-		coinTknCd,
-		trmsDvCd,
-		trmsStCd,
-		wdrwMmbRegId,
-		fromHex,
-		rcvMmbRegId,
-		toHex,
-		smctrtAddr,
-		klayVal,
-		klayFee,
-		string(trsnId),
-		timestamp,
+		TrscRegId:    trscRegId,
+		InoutDvCd:    "CM00600002",
+		BlkchnDvCd:   blkchnDvCd,
+		CoinTknCd:    coinTknCd,
+		TrmsDvCd:     trmsDvCd,
+		TrmsStCd:     trmsStCd,
+		WdrwMmbRegId: wdrwMmbRegId,
+		WdrwWltAddr:  fromHex,
+		RcvMmbRegId:  rcvMmbRegId,
+		RcvWltAddr:   toHex,
+		SmctrtAddr:   smctrtAddr,
+		TrmsCoin:     klaytnVal,
+		TrmsCoinComm: klaytnFee,
+		TrsnId:       string(trsnId),
+		Trmsdt:       timestamp,
 	}
 
 	result := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}, UpdateAll: true}).Create(&newTrsc)
