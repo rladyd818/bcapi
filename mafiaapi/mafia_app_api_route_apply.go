@@ -255,7 +255,11 @@ func Validator() gin.HandlerFunc {
 		}
 
 		var wrapedD WrapedD
-		json.Unmarshal(ByteBody, &wrapedD)
+		err := json.Unmarshal(ByteBody, &wrapedD)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->Unmarshal", err.Error())
+			// c.AbortWithStatus(400)
+		}
 
 		resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", wrapedD.D.MemberNumber)
 		if !resultFlag || mmbInfo.MmbRegId == "" {
@@ -344,10 +348,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq)   // FAQ카테고리별FAQ정보조회 요청
 
 		// 회원 핀 번호 변경
-		rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq) // SMS 본인인증 정보 요청
+		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq) // SMS 본인인증 정보 요청
 		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)  // SMS 본인인증 결과 통보
-		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", SmsSefCertRsltCnfmReq) // SMS 본인인증 결과 확인 요청
-		rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
+		//rgAppApiMem.POST("/smsselfcertfcresultconfirmation", SmsSefCertRsltCnfmReq) // SMS 본인인증 결과 확인 요청
+		//rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
 		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)                // 회원 로그아웃
 		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)                // 회원 탈퇴
 	}
