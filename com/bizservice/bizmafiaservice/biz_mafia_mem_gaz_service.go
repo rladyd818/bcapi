@@ -647,3 +647,33 @@ func FaqCtgrInfoInq(db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (
 
 	return true, "", "", faqCtgrInfoReply
 }
+
+// SmsSefCertInfo : SMS본인인증정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func SmsSefCertInfo(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// SmsSefCertRsltCnfm : SMS본인인증결과확인
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func SmsSefCertRsltCnfm(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}
+
+// PinNoSave : 핀번호저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func PinNoSave(db *gorm.DB) (bool, string, string) {
+
+	return true, "", ""
+}

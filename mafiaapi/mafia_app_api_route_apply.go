@@ -79,12 +79,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq)   // FAQ카테고리별FAQ정보조회 요청
 
 		// 회원 핀 번호 변경
-		// SMS 본인인증 정보 요청
-		// SMS 본인인증 결과 통보
-		// SMS 본인인증 결과 확인 요청
-		// 핀 번호 저장
-		// 회원 로그아웃
-		// 회원 탈퇴
+		rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq) // SMS 본인인증 정보 요청
+		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)  // SMS 본인인증 결과 통보
+		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", SmsSefCertRsltCnfmReq) // SMS 본인인증 결과 확인 요청
+		rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
+		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)                // 회원 로그아웃
+		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)                // 회원 탈퇴
 	}
 
 	// 지갑
