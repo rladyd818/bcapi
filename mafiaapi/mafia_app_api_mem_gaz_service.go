@@ -94,7 +94,7 @@ func MpagMainInfoInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, mpagMain := bizmafiaservice.MpagMainInfoInq(db, ReqMpagMainInfo["d"])
+		resultFlag, errCd, errMsg, mpagMain := bizmafiaservice.MpagMainInfoInq(db, tokenInfo, ReqMpagMainInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -151,7 +151,7 @@ func MmbInfoInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.MmbInfoInq(db, mmbReqInfo["d"])
+		resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.MmbInfoInq(db, tokenInfo, mmbReqInfo["d"])
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -207,7 +207,7 @@ func NftCrdListInqReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
+		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -252,8 +252,18 @@ func ProfInfoSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ProfInfoSaveReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSave(db)
+		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSave(db, tokenInfo, reqInfo.D.(*bmlmafiamem.ProfInfoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1035,6 +1045,144 @@ func FaqCtgrInfoInqReq(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 				bcncommon.CommonResultD:   faqCtgrInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SmsSefCertInfoReq : SMS본인인증정보요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func SmsSefCertInfoReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 앱세션토큰 생성
+		resultFlag, errCd, errMsg := bizmafiaservice.SmsSefCertInfo(db)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SmsSefCertRsltCnfmReq : SMS본인인증결과확인요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func SmsSefCertRsltCnfmReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 앱세션토큰 생성
+		resultFlag, errCd, errMsg := bizmafiaservice.SmsSefCertRsltCnfm(db)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// PinNoSaveReq : 핀번호저장요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func PinNoSaveReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 앱세션토큰 생성
+		resultFlag, errCd, errMsg := bizmafiaservice.PinNoSave(db)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
