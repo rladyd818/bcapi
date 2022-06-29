@@ -430,12 +430,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiCart.POST("") // 카르텔 언더보스 해임 요청
 
 		// 카르텔 게시판 관리
-		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq) // CART-11-001 카르텔 게시판 목록 조회
-		// 카르텔 게시판 등록
-		rgAppApiCart.POST("/boardauthoritylistinquiry", cartlBoardAuthorityListInquiryReq) // CART-12-001 카르텔 게시판 권한 목록 조회
-		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                     // CART-12-002 카르텔 게시판 등록 요청
-		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)               // CART-13-001 카르텔 게시판 수정 오청
-		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)               // CART-13-002 카르텔 게시판 삭제 요청
+		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq)                       // CART-11-001 카르텔 게시판 목록 조회
+		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                         // CART-11-002 카르텔 게시판 등록 요청
+		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)                   // CART-11-003 카르텔 게시판 수정 오청
+		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)                   // CART-11-004 카르텔 게시판 삭제 요청
+		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-11-005 게시판 권한 정책 조회
 
 	}
 

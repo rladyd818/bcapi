@@ -533,45 +533,7 @@ func cartlBoardListInquiryReq(c *gin.Context) {
 	}
 }
 
-// cartlBoardAuthorityListInquiryReq : CART-12-001 게시판 권한 목록 조회
-// @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
-func cartlBoardAuthorityListInquiryReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardAuthorityListInquiryReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			return
-		}
-
-		rsltD := bizmafiaservice.CartlBoardAuthorityListInquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardAuthorityListInquiryReq))
-
-		c.JSON(http.StatusOK, rsltD)
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// cartlBoardRegRequestReq : CART-12-002 게시판 등록 요청
+// cartlBoardRegRequestReq : CART-11-002 게시판 등록 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -609,7 +571,7 @@ func cartlBoardRegRequestReq(c *gin.Context) {
 	}
 }
 
-// cartlBoardChangeRequestReq : CART-13-001 게시판 수정 오청
+// cartlBoardChangeRequestReq : CART-11-003 게시판 수정 오청
 // @Summary :
 // @Description
 // @Accept  json
@@ -647,7 +609,7 @@ func cartlBoardChangeRequestReq(c *gin.Context) {
 	}
 }
 
-// cartlBoardDeleteRequestReq : CART-13-002 게시판 삭제 오청
+// cartlBoardDeleteRequestReq : CART-11-004 게시판 삭제 오청
 // @Summary :
 // @Description
 // @Accept  json
@@ -676,6 +638,44 @@ func cartlBoardDeleteRequestReq(c *gin.Context) {
 		}
 
 		rsltD := bizmafiaservice.CartlBoardDeleteRequest(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardDeleteRequestReq))
+
+		c.JSON(http.StatusOK, rsltD)
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// cartlBoardauthoritypolicyinquiryReq : CART-11-005 게시판 권한 정책 조회
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func cartlBoardauthoritypolicyinquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// 세션토큰 체크
+	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
+	if !webAppTokenInfo.TokenCheck {
+		return
+	}
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardauthoritypolicyinquiryReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		rsltD := bizmafiaservice.CartlBoardauthoritypolicyinquiry(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiacart.CartlBoardauthoritypolicyinquiryReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
