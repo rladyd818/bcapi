@@ -287,7 +287,7 @@ retryLoop:
 				toHex = result.to[idx].Hex()[2:]
 			}
 
-			err = insertTxInfo(w, blkchn_Klaytn, result.coinTkn, result.trmsDv, trmsSt, fromRegId, fromHex, toRegId, toHex, result.smctrt, result.value[idx], result.fee, common.HexToHash(trsnId), result.timestamp)
+			err = insertTxInfo(w, blkchn_Klaytn, result.coinTkn, result.trmsDv, trmsSt, fromRegId, fromHex, toRegId, toHex, result.smctrt, result.value[idx], result.fee, common.HexToHash(trsnId), result.timestamp, false)
 			if err != nil {
 				status = status_Err
 			}
