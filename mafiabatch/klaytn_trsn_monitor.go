@@ -94,7 +94,7 @@ func SetWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err erro
 		arg.pendingList = append(arg.pendingList, &newItem)
 	}
 
-	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniWorkFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, tag)
+	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniPeriodicFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, tag)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnTrsnMoni->NewPeriodicWork", err)
 		return nil, err
@@ -235,7 +235,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 	return argList, err
 }
 
-func klaytnTrsnMoniWorkFunc(w *batch.Work, ctx context.Context, arg interface{}) error {
+func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}) error {
 	client := w.MustGet("klaytn").(web3.Client)
 	trsn := arg.(*trsnItem)
 
