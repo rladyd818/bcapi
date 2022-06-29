@@ -237,12 +237,12 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 	// 프로필nft카드 img, 닉네임, 상태메시지 변경
 	dbProfUpdt := tx.Exec(`
 			UPDATE mmb_info mi
-			LEFT OUTER JOIN nft_crd cd on mi.prof_nft_crd_reg_id = cd.nft_crd_reg_id
 			SET 
 			mi.prof_nft_crd_reg_id = (SELECT nc2.nft_crd_reg_id FROM nft_crd nc2 WHERE nc2.nft_crd_no = ? AND nc2.cur_ownr_mmb_reg_id = ? AND nc2.nft_crd_dv_cd = 'NF00100001' AND nc2.nft_crd_st_cd = 'NF00300004'),
 			mi.nick = ?,
 			mi.st_msg = ?
-			`, pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg)
+			WHERE mi.mmb_no = ?
+			`, pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg, pProfInfoSaveReq.MmbNo)
 	if dbProfUpdt.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->Exec", dbProfUpdt.Error.Error())
 		return false, "", ""
@@ -681,7 +681,7 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 	dbApvWatgMmbList = dbApvWatgMmbList.Table("(?) as cc1", subQuery)
 	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
 	dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
-	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300001' AND mnc.cart_mmb_grd_cd = 'CA00400005'")
+	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300001'")
 	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
 	dbApvWatgMmbList = dbApvWatgMmbList.Where("cc1.mmb_no = ? AND c.cart_no = ?", pApvWatgMmbListReq.MmbNo, pApvWatgMmbListReq.CartNo)
 	dbApvWatgMmbList = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbList)
