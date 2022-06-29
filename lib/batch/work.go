@@ -19,52 +19,52 @@ type routineCtx struct {
 type Work struct {
 	batch *Batch
 
-	//-> not protected by mutex... DO NOT USE in WorkFunc!
+	//-> not protected by mutex... DO NOT USE in PeriodicFunc/TimerFunc!
 	tag string
 	arg interface{}
-	//<- not protected by mutex... DO NOT USE in WorkFunc!
+	//<- not protected by mutex... DO NOT USE in PeriodicFunc/TimerFunc!
 
 	ctx    context.Context
 	cancel context.CancelFunc
 	stop   chan bool
 
-	wf WorkFunc
+	pf PeriodicFunc
 	lf ListFunc
 	tf TimerFunc
 
-	mu       sync.RWMutex
-	period   time.Duration
-	maxWorks int
-	state    int
+	mu          sync.RWMutex
+	period      time.Duration
+	maxRoutines int
+	state       int
 
 	routineList *list.List
 }
 
-func newPeriodicWork(b *Batch, period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int, tag string) (*Work, error) {
-	if b == nil || period <= 0 || maxWorks < 0 {
+func newPeriodicWork(b *Batch, period time.Duration, pf PeriodicFunc, lf ListFunc, maxRoutines int, tag string) (*Work, error) {
+	if b == nil || period <= 0 || maxRoutines < 0 {
 		return nil, errors.New("wrong params")
 	}
 
-	if wf == nil {
-		return nil, errors.New("WorkFunc SHOULD NOT be nil")
+	if pf == nil {
+		return nil, errors.New("PeriodicFunc SHOULD NOT be nil")
 	}
 
 	w := Work{
-		batch:    b,
-		ctx:      nil,
-		cancel:   nil,
-		wf:       wf,
-		lf:       lf,
-		tf:       nil,
-		period:   period,
-		maxWorks: maxWorks,
-		state:    stateInited,
-		tag:      tag,
+		batch:       b,
+		ctx:         nil,
+		cancel:      nil,
+		pf:          pf,
+		lf:          lf,
+		tf:          nil,
+		period:      period,
+		maxRoutines: maxRoutines,
+		state:       stateInited,
+		tag:         tag,
 	}
 	w.routineList = list.New()
 	w.stop = make(chan bool, 1)
 
-	logtf("Work(%p,%s) created! [WorkFunc:%p, ListFunc:%p, period:%d, maxWorks:%d", &w, tag, wf, lf, period, maxWorks)
+	logtf("Work(%p,%s) created! [PeriodicFunc:%p, ListFunc:%p, period:%d, maxRoutines:%d", &w, tag, pf, lf, period, maxRoutines)
 
 	return &w, nil
 }
@@ -79,16 +79,16 @@ func newTimerWork(b *Batch, delay time.Duration, tf TimerFunc, tag string) (*Wor
 	}
 
 	w := Work{
-		batch:    b,
-		ctx:      nil,
-		cancel:   nil,
-		wf:       nil,
-		lf:       nil,
-		tf:       tf,
-		period:   delay,
-		maxWorks: 0,
-		state:    stateInited,
-		tag:      tag,
+		batch:       b,
+		ctx:         nil,
+		cancel:      nil,
+		pf:          nil,
+		lf:          nil,
+		tf:          tf,
+		period:      delay,
+		maxRoutines: 0,
+		state:       stateInited,
+		tag:         tag,
 	}
 	w.routineList = list.New()
 	w.stop = make(chan bool, 1)
@@ -159,7 +159,7 @@ func (w *Work) GetStateString() string {
 func (w *Work) Run() error {
 	w.mu.Lock()
 
-	if w.wf == nil && w.tf == nil {
+	if w.pf == nil && w.tf == nil {
 		logef("something wrong. this work(%p,%s) is not created properly", w, w.tag)
 		w.mu.Unlock()
 		return errors.New("this work is not created properly")
@@ -177,7 +177,7 @@ func (w *Work) Run() error {
 
 	logtf("Work(%p,%s) is started!", w, w.tag)
 
-	if w.wf != nil {
+	if w.pf != nil {
 		go w.loop()
 	} else { //if w.tf != nil {
 		go w.timer()
@@ -225,16 +225,20 @@ loop:
 	for {
 		select {
 		case <-ticker.C:
-			if w.lf == nil {
-				go w.workLauncher(nil) // "no ListFunc" means there is no arg from ListFunc to pass to WorkFunc
-			} else {
-				avail := -1
-				if w.maxWorks > 0 {
-					w.mu.RLock()
-					avail = w.maxWorks - w.routineList.Len()
-					w.mu.RUnlock()
-				}
+			avail := -1
+			if w.maxRoutines > 0 {
+				w.mu.RLock()
+				avail = w.maxRoutines - w.routineList.Len()
+				w.mu.RUnlock()
+			}
 
+			if w.lf == nil {
+				if avail == -1 || avail > 0 {
+					go w.workLauncher(nil) // "no ListFunc" means there is no arg from ListFunc to PeriodicFunc
+				} else {
+					logwf("Work(%p,%s): new work-launch is blocked due to maxRoutines limit (%d)", w, w.tag, w.maxRoutines)
+				}
+			} else {
 				argList, err := w.lf(w, avail)
 				if err == nil {
 					for _, arg := range argList {
@@ -243,7 +247,9 @@ loop:
 				} else if err == io.EOF {
 					ticker.Stop()
 
-					w.Stop()
+					if err = w.Stop(); err != nil {
+						logef("Failed stop work at EOF: %s", err)
+					}
 				} else {
 					logef("ListFunc returned error(%s)", err)
 				}
@@ -334,9 +340,9 @@ func (w *Work) workLauncher(arg interface{}) {
 	elem := w.routineList.PushBack(newRtn)
 	w.mu.Unlock()
 
-	err := w.wf(w, newRtn.ctx, arg)
+	err := w.pf(w, newRtn.ctx, arg)
 	if err != nil {
-		logef("WorkFunc FAILED! (%s)", err)
+		logef("PeriodicFunc FAILED! (%s)", err)
 	}
 
 	w.mu.Lock()

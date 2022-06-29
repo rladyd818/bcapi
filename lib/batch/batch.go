@@ -17,9 +17,9 @@ const (
 
 var stateNames = [stateMax]string{"inited", "running", "stopping", "stopped"}
 
-type WorkFunc func(w *Work, ctx context.Context, arg interface{}) error  // error
-type ListFunc func(w *Work, availNum int) ([]interface{}, error)         // arg list, error
-type TimerFunc func(w *Work, ctx context.Context) (time.Duration, error) // delay 2 next call (0 to stop), error
+type PeriodicFunc func(w *Work, ctx context.Context, arg interface{}) error // error
+type ListFunc func(w *Work, availNum int) ([]interface{}, error)            // arg list, error
+type TimerFunc func(w *Work, ctx context.Context) (time.Duration, error)    // delay 2 next call (0 to stop), error
 
 type Batch struct {
 	parent context.Context
@@ -54,22 +54,22 @@ func NewBatch(parent context.Context) *Batch {
 	return &b
 }
 
-func (b *Batch) NewPeriodicWork(period time.Duration, wf WorkFunc, lf ListFunc, maxWorks int, tag string) (*Work, error) {
+func (b *Batch) NewPeriodicWork(period time.Duration, pf PeriodicFunc, lf ListFunc, maxRoutines int, tag string) (*Work, error) {
 	b.mu.RLock()
 	if b.state == stateStopping {
 		b.mu.RUnlock()
-		return nil, errors.New("can't add new work while it's \"stopping\" state")
+		return nil, errors.New("can't add new work while batch is stopping")
 	}
 	b.mu.RUnlock()
 
-	work, err := newPeriodicWork(b, period, wf, lf, maxWorks, tag)
+	work, err := newPeriodicWork(b, period, pf, lf, maxRoutines, tag)
 	if err == nil {
 		b.mu.Lock()
 
 		b.works = append(b.works, work)
 
 		if b.state == stateRunning {
-			work.Run()
+			err = work.Run()
 		}
 
 		b.mu.Unlock()
@@ -82,7 +82,7 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Wo
 	b.mu.RLock()
 	if b.state == stateStopping {
 		b.mu.RUnlock()
-		return nil, errors.New("can't add new work while it's \"stopping\" state")
+		return nil, errors.New("can't add new work while batch is stopping")
 	}
 	b.mu.RUnlock()
 
@@ -94,9 +94,6 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Wo
 
 		if b.state == stateRunning {
 			err = work.Run()
-			if err != nil {
-				return work, err
-			}
 		}
 
 		b.mu.Unlock()
@@ -145,7 +142,10 @@ func (b *Batch) Run() {
 	b.state = stateRunning
 
 	for _, work := range b.works {
-		work.Run()
+		err := work.Run()
+		if err != nil {
+			logwf("Failed to run Work(%p,%s). error:%s", work, work.tag, err)
+		}
 	}
 
 	b.mu.Unlock()
@@ -209,7 +209,10 @@ func (b *Batch) Stop() {
 	logt("Stopping BATCH...")
 
 	for _, work := range b.works {
-		work.Stop()
+		err := work.Stop()
+		if err != nil {
+			logwf("Failed to stop Work(%p,%s). error:%s", work, work.tag, err)
+		}
 	}
 
 	b.stop <- false // no wait
@@ -223,7 +226,7 @@ func (b *Batch) Report() {
 	b.mu.RUnlock()
 
 	for i, work := range b.works {
-		logif(" [%d] WORK(%p)", i, work)
+		logif(" [%d] WORK(%p,%s)", i, work, work.tag)
 		work.Report()
 	}
 
