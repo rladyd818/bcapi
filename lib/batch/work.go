@@ -225,16 +225,20 @@ loop:
 	for {
 		select {
 		case <-ticker.C:
-			if w.lf == nil {
-				go w.workLauncher(nil) // "no ListFunc" means there is no arg from ListFunc to pass to WorkFunc
-			} else {
-				avail := -1
-				if w.maxWorks > 0 {
-					w.mu.RLock()
-					avail = w.maxWorks - w.routineList.Len()
-					w.mu.RUnlock()
-				}
+			avail := -1
+			if w.maxWorks > 0 {
+				w.mu.RLock()
+				avail = w.maxWorks - w.routineList.Len()
+				w.mu.RUnlock()
+			}
 
+			if w.lf == nil {
+				if avail == -1 || avail > 0 {
+					go w.workLauncher(nil) // "no ListFunc" means there is no arg from ListFunc to WorkFunc
+				} else {
+					logwf("Work(%p,%s): new work-launch is blocked due to maxWorks limit (%d)", w, w.tag, w.maxWorks)
+				}
+			} else {
 				argList, err := w.lf(w, avail)
 				if err == nil {
 					for _, arg := range argList {
