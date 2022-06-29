@@ -244,3 +244,25 @@ type FaqCtgrInfoReq struct {
 type FaqCtgrInfoReply struct {
 	FaqCtt string `json:"faq_contents" gorm:"column:ctt"` //FAQ내용
 }
+
+// ApvWatgMmbListReq : 승인대기회원목록요청
+type ApvWatgMmbListReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw  string `json:"srchtext" binding:"required"`      //검색어
+	PageInfoReq
+}
+
+// 승인대기회원목록회신 : 승인대기회원목록
+type ApvWatgCartMmbList struct {
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                   //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
+	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
+}
+
+// ApvWatgMmbListReply : 승인대기회원목록회신
+type ApvWatgMmbListReply struct {
+	ApvWatgCartMmbList []ApvWatgCartMmbList `json:"approval_waiting_cartl_member_list"` //승인대기카르텔회원목록
+	PageInfo           bmlcommon.PageDtlsInfo
+}
