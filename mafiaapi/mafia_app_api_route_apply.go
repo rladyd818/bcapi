@@ -391,6 +391,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)
 	}
 
+	rgAppApiStk := r.Group("/stk").Use(Validator())
+	{
+		rgAppApiStk.POST("stakgrequest", KlytStkReq)
+	}
+
 	// 카르텔
 	rgAppApiCart := r.Group("/cart").Use(Validator())
 	{

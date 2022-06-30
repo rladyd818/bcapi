@@ -2,11 +2,15 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiastk "bcapi/com/bizmodels/mafia/stk"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gochain/web3"
 	"gorm.io/gorm"
 )
 
@@ -52,6 +56,56 @@ func stkfunctionname(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : KlytStkReq
+// @Summary : klaytn 스테이킹 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func KlytStkReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiastk.KlytStkReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		clients := c.MustGet("client").([]web3.Client)
+		client := clients[0]
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg := bizmafiaservice.KlytStkReqJob(db, reqInfo.D.(*bmlmafiastk.KlytStkReq), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 			})
 			return
 		} else {
