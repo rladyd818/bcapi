@@ -72,7 +72,7 @@ type NftCrdListReply struct {
 
 // 프로필정보 저장요청 - 관심분야목록
 type PrCncrnSphrList struct {
-	CncrnSphrCd string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`
+	CncrnSphrCd string `json:"concern_sphere_code" binding:"omitempty"` //관심분야코드
 }
 
 // ProfInfoSaveReq : 프로필정보 저장요청
@@ -81,7 +81,7 @@ type ProfInfoSaveReq struct {
 	NftCrdNo        string            `json:"nft_card_number" binding:"required"` //NFT카드번호
 	Nick            string            `json:"nickname" binding:"required"`        //닉네임
 	StMsg           string            `json:"state_message" binding:"omitempty"`  //상태메시지
-	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`
+	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                //관심분야목록
 }
 
 // 친구목록정보회신 - 친구목록
@@ -288,4 +288,32 @@ type CartMmblist struct {
 type CartMmbListReply struct {
 	CartMmbList []CartMmblist `json:"cartl_member_list"` //카르텔회원목록
 	PageInfo    bmlcommon.PageDtlsInfo
+}
+
+// MmbApvInfoReq : 회원승인정보요청
+type MmbApvInfoReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`          //회원번호
+	CartNo   int64  `json:"cartl_number" binding:"required"`           //카르텔번호
+	ApvMmbNo string `json:"approval_member_number" binding:"required"` //승인회원번호
+}
+
+// MmbApvDelInfoReq : 회원승인삭제정보요청
+type MmbApvDelInfoReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`          //회원번호
+	CartNo   int64  `json:"cartl_number" binding:"required"`           //카르텔번호
+	ApvMmbNo string `json:"approval_member_number" binding:"required"` //승인회원번호
+}
+
+// MmbStopInfoReq : 회원정지정보요청
+type MmbStopInfoReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
+	CartNo    int64  `json:"cartl_number" binding:"required"`       //카르텔번호
+	StopMmbNo string `json:"stop_member_number" binding:"required"` //정지회원번호
+}
+
+// MmbCmplsWtddtInfoReq : 회원강제탈퇴정보요청
+type MmbCmplsWtddtInfoReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
+	CartNo     int64  `json:"cartl_number" binding:"required"`          //카르텔번호
+	WtddtMmbNo string `json:"withddt_member_number" binding:"required"` //탈퇴회원번호
 }

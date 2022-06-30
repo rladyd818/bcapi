@@ -437,14 +437,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-11-005 게시판 권한 정책 조회
 
 		//회원관리
+
 		// 회원 승인
 		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 승인 대기 회원 목록 조회 요청
 		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 카르텔 회원 목록 조회 요청
-		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 승인 요청
-		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 승인 삭제 요청
-		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 정지 기간 정책 조회 요청
-		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 정지 요청
-		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 강제탈퇴 요청
+		rgAppApiCart.POST("/memberapprovalrequest", MmbApvReq)                   // 회원 승인 요청
+		rgAppApiCart.POST("/memberapprovaldeleterequest", MmbApvDelReq)          // 회원 승인 삭제 요청
+		//rgAppApiCart.POST("/boarddeleterequest", kkkkkk) // 회원 정지 기간 정책 조회 요청
+		rgAppApiCart.POST("/memberstoprequest", MmbStopReq)                    // 회원 정지 요청
+		rgAppApiCart.POST("/membercompulsorywithddtrequest", MmbCmplsWtddtReq) // 회원 강제탈퇴 요청
+
+		// 회원 정지
+		//rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 정지 회원 목록 조회 요청
+		//rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 정지 해제 요청
 
 	}
 
