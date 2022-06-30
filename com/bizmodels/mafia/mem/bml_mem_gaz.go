@@ -266,3 +266,26 @@ type ApvWatgMmbListReply struct {
 	ApvWatgCartMmbList []ApvWatgCartMmbList `json:"approval_waiting_cartl_member_list"` //승인대기카르텔회원목록
 	PageInfo           bmlcommon.PageDtlsInfo
 }
+
+// CartMmbListReq : 카르텔회원목록요청
+type CartMmbListReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw  string `json:"srchtext" binding:"required"`      //검색어
+	PageInfoReq
+}
+
+// 카르텔회원목록회신 - 카르텔회원목록
+type CartMmblist struct {
+	MmbNo            string `json:"member_number"`           //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                //닉네임
+	StMsg            string `json:"state_message"`           //상태메시지
+	CartNtryStCd     string `json:"cartl_entry_state_code"`  //카르텔가입상태코드
+}
+
+// CartMmbListReply : 카르텔회원목록회신
+type CartMmbListReply struct {
+	CartMmbList []CartMmblist `json:"cartl_member_list"` //카르텔회원목록
+	PageInfo    bmlcommon.PageDtlsInfo
+}

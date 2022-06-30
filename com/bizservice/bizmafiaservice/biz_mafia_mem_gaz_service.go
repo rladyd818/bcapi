@@ -708,3 +708,60 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 
 	return true, "", "", apvWatgMmbListReply
 }
+
+// CartMmbListInq : 카르텔회원목록조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiamem.CartMmbListReq) (bool, string, string, bmlmafiamem.CartMmbListReply) {
+
+	var cartMmbListReply bmlmafiamem.CartMmbListReply
+
+	offset := (pCartMmbListReq.PageNo - 1) * pCartMmbListReq.Pagerecnum
+
+	pageInfo := utility.Pagination{Offset: offset, Page: pCartMmbListReq.PageNo, PageSize: pCartMmbListReq.Pagerecnum, Sort: "mnc.mmb_reg_id ASC"}
+	db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("LEFT OUTER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("c.cart_no = ?", pCartMmbListReq.CartNo).Count(&pageInfo.TotalRows)
+
+	subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
+	dbCartMmbList := db.Scopes(utility.Paginate(&pageInfo))
+	dbCartMmbList = dbCartMmbList.Select("cc1.mmb_no, nci.img_logic_path, cc1.nick, cc1.st_msg")
+	dbCartMmbList = dbCartMmbList.Table("(?) as cc1", subQuery)
+	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
+	dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
+	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
+	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbListReq.CartNo)
+	dbCartMmbList = dbCartMmbList.Scan(&cartMmbListReply.CartMmbList)
+	if dbCartMmbList.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartMmbListinquiry-->ReadyForReturn", dbCartMmbList.Error.Error())
+		return false, "", "", bmlmafiamem.CartMmbListReply{}
+	}
+
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartMmbListinquiry-->ReadyForReturn", err.Error())
+		return false, "", "", bmlmafiamem.CartMmbListReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if cartMmbListReply.CartMmbList == nil {
+		cartMmbListReply.CartMmbList = make([]bmlmafiamem.CartMmblist, 0)
+	}
+
+	cartMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
+	cartMmbListReply.PageInfo.NextPage = pageInfo.NextPage
+	cartMmbListReply.PageInfo.Page = pageInfo.Page
+	cartMmbListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	cartMmbListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
+	return true, "", "", cartMmbListReply
+}
+
+// function name :
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+//func memfunctionname(db *gorm.DB) (bool, string, string) {
+//
+//	return true, "", ""
+//}

@@ -439,7 +439,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//회원관리
 		// 회원 승인
 		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 승인 대기 회원 목록 조회 요청
-		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 목록 조회 요청(카르텔)
+		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 카르텔 회원 목록 조회 요청
 		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 승인 요청
 		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 승인 삭제 요청
 		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 정지 기간 정책 조회 요청
