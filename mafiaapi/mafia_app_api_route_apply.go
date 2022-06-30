@@ -232,6 +232,11 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
 
+		// b토큰을 담아서 요청이 왔을 때는
+		if c.Request.Header.Get("b") != "" {
+			c.Next()
+		}
+
 		tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 		utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
 		utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
@@ -239,7 +244,8 @@ func Validator() gin.HandlerFunc {
 		utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 		if !tokenCheck {
-			// c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+			c.AbortWithStatus(400)
 		}
 
 		// c.Request.Body 복사
@@ -258,7 +264,7 @@ func Validator() gin.HandlerFunc {
 		err := json.Unmarshal(ByteBody, &wrapedD)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->Unmarshal", err.Error())
-			// c.AbortWithStatus(400)
+			c.AbortWithStatus(400)
 		}
 
 		resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", wrapedD.D.MemberNumber)
@@ -267,10 +273,10 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo errCd", errCd)
 			utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo errMsg", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo mmbInfo", mmbInfo)
-			// c.AbortWithStatus(400)
+			c.AbortWithStatus(400)
 		} else if mmbInfo.MmbRegId == "" {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo", "요청에 들어온 mmb_no('"+wrapedD.D.MemberNumber+"')에 해당하는 mmb_reg_id를 찾을 수 없습니다.")
-			// c.AbortWithStatus(400)
+			c.AbortWithStatus(400)
 		}
 
 		c.Set("mmbInfo", mmbInfo)
@@ -382,6 +388,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
 		rgAppApiNft.POST("/giftrequest", KlytGftReq)
+		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)
 	}
 
 	// 카르텔

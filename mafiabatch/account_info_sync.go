@@ -15,6 +15,8 @@ import (
 )
 
 const accountSyncPeriod = 10 * time.Second
+const contractSyncPeriod = 10 * time.Minute
+
 const (
 	blkchn_Klaytn = "BC00100001"
 	blkchn_Eth    = "BC00100002"
@@ -50,7 +52,8 @@ var klaytnSmctrtList map[blkchnAddr]string
 var klaytnSmctrtMutex sync.RWMutex
 
 type accountWorkCtx struct {
-	lastSyncTime time.Time
+	lastSyncTime       time.Time
+	lastSmctrtSyncTime time.Time
 }
 
 func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
@@ -64,11 +67,10 @@ func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
 	klaytnSmctrtList = make(map[blkchnAddr]string)
 
 	// get current time
-	var curdt time.Time
-	tx := db.Raw("select now(3)").Scan(&curdt)
-	if tx.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Raw", tx.Error)
-		return nil, tx.Error
+	curdt, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
+		return nil, errors.New(errMsg)
 	}
 
 	// get member account list
@@ -113,6 +115,7 @@ func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
 	}
 
 	arg.lastSyncTime = curdt
+	arg.lastSmctrtSyncTime = curdt
 	w.SetArg(&arg)
 
 	return w, nil
@@ -127,11 +130,10 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	db := w.MustGet("db").(*gorm.DB)
 
 	// query current time
-	var curdt time.Time
-	tx := db.Raw("select now(3)").Scan(&curdt)
-	if tx.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "db.Raw", tx.Error)
-		return tx.Error
+	curdt, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
+		return errors.New(errMsg)
 	}
 
 	// get member account list
@@ -153,19 +155,23 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	}
 
 	// get smart contract list
-	d = db.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd, smctrt_st_cd")
-	d = d.Table("smctrt_info")
-	d = d.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSyncTime, curdt, workCtx.lastSyncTime, curdt)
-	rows, err = d.Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
-		return err
-	}
+	if curdt.After(workCtx.lastSmctrtSyncTime.Add(contractSyncPeriod)) {
+		d = db.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd, smctrt_st_cd")
+		d = d.Table("smctrt_info")
+		d = d.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSmctrtSyncTime, curdt, workCtx.lastSmctrtSyncTime, curdt)
+		rows, err = d.Rows()
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
+			return err
+		}
 
-	var smctrtRegId, smctrtAddr, smctrtCd, smctrtStCd string
-	for rows.Next() {
-		err = rows.Scan(&smctrtRegId, &smctrtAddr, &blkchnDvCd, &smctrtCd, &smctrtStCd)
-		updateSmctrt(smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd)
+		var smctrtRegId, smctrtAddr, smctrtCd, smctrtStCd string
+		for rows.Next() {
+			err = rows.Scan(&smctrtRegId, &smctrtAddr, &blkchnDvCd, &smctrtCd, &smctrtStCd)
+			updateSmctrt(smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd)
+		}
+
+		workCtx.lastSmctrtSyncTime = curdt
 	}
 
 	workCtx.lastSyncTime = curdt

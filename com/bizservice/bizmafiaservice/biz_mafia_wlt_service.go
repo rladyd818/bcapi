@@ -1134,6 +1134,11 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", err.Error())
 			continue
 		}
+
+		// 성공 혹은 실패일 때는 루프 탈출
+		if txStatus != "WL00300001" {
+			break
+		}
 	}
 
 	return txStatus
