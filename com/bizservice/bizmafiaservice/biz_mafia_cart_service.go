@@ -176,10 +176,11 @@ func CartlMainInfoInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo,
 
 // RecomCartlListInquiry : CART-02-002 추천 카르텔 목록 조회
 // @Summary :
-// @Description :
+// @Description : @휴버트(관리자에서 지정하거나 회원수 많은 카르텔 조건입니다. 지금은 회원수 많은 카르텔로 10개 조회해주세요
 // @Param
 // @Return
 func RecomCartlListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiacart.RecomCartlListInquiryReq) gin.H {
+	// TODO 회원수 많은 카르텔로 10개 조회
 	var rslt gin.H
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
@@ -679,7 +680,45 @@ func CartlBoardListInquiry(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo
 // @Return
 func CartlBoardRegRequest(db *gorm.DB, tokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiacart.CartlBoardRegRequestReq) gin.H {
 	// TODO 게시판을 등록하고 승인을 기다려야 하는지의 유무 확인 필요
-	var rslt gin.H
+	var (
+		rslt      gin.H
+		err       error
+		cartBrdNo int
+	)
+
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	cartBrds := []dbmlmafiacart.CartBrd{}
+	// 0. 회원의 카르텔 가입 여부 확인
+	// 1. 게시판 등록 아이디 생성
+	// 2. 카르텔의 게시판 목록 조회
+	err = db.Model(&cartBrd).
+		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + string(pRequest.CartNo) + `"/*카르텔번호*/) ` + cart.TableName() + `
+    		on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
+		Scan(&cartBrds).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBrds", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
+	}
+	// 3. 게시판 번호 증가(게시판 목록 +1) - 게시판의 상태는 확인할 필요 없이 증가시킴. 해당 번호는 화면상에 노출되지 않으므로...
+	cartBrdNo = len(cartBrds) + 1
+	// 4. 게시판 등록
+	cartBrd = dbmlmafiacart.CartBrd{
+		CartBrdRegId:     "",                //카르텔게시판등록ID
+		CartRegId:        "",                //카르텔등록ID
+		BrdTypCd:         "",                //게시판유형코드
+		BrdNm:            string(cartBrdNo), //게시판명
+		BrdStCd:          "",                //게시판상태코드
+		ApndImgFileCnt:   "",                //첨부이미지파일수
+		ApndVideoFileCnt: "",                //첨부동영상파일수
+		SrtSeq:           "",                //정렬순서
+		RlseYn:           "",                //공개여부
+
+	}
+	//err = db.Model(&cartBrd)
+	// 5. 게시판 권한 등록
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 

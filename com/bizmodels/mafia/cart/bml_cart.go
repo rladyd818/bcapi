@@ -57,8 +57,8 @@ type RecomCartlListInquiryReq struct {
 	bmlcommon.PageInfoReq
 }
 type RecomCartlListInquiryReply struct {
-	RcmdCartList           `json:"recom_cartl_list"` //추천카르텔목록
-	bmlcommon.PageDtlsInfo `json:"page_info"`        //페이지정보
+	RcmdCartList           []RcmdCartList     `json:"recom_cartl_list"` //추천카르텔목록
+	bmlcommon.PageDtlsInfo `json:"page_info"` //페이지정보
 }
 type RcmdCartList struct {
 	RcmdCartSummaryList
@@ -223,18 +223,13 @@ type CartBrdList struct {
 
 // CartlBoardRegRequestReq 카르텔 게시판 등록 요청
 type CartlBoardRegRequestReq struct {
-	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
-	CartNo    int64  `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNm     string `json:"board_name" binding:"required"`       //게시판명
-	BrdRlseYn string `json:"board_release_fg" binding:"required"` //게시판공개여부
-	AllWritYn string `json:"all_write_fg" binding:"required"`     //전체쓰기여부
-	AllRdYn   string `json:"all_read_fg" binding:"required"`      //전체읽기여부
-	//BrdAuth      `json:"board_authority" binding:"omitempty"` //게시판권한
-	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"required"` //카르텔회원등급코드
-	RdYn         string `json:"read_fg" binding:"required"`                 //읽기여부
-	WritYn       string `json:"write_fg" binding:"required"`                //쓰기여부
-	ChgYn        string `json:"change_fg" binding:"required"`               //수정여부
-	DelYn        string `json:"delete_fg" binding:"required"`               //삭제여부
+	MmbNo     string       `json:"member_number" binding:"required"`    //회원번호
+	CartNo    int64        `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNm     string       `json:"board_name" binding:"required"`       //게시판명
+	BrdRlseYn string       `json:"board_release_fg" binding:"required"` //게시판공개여부
+	AllWritYn string       `json:"all_write_fg" binding:"required"`     //전체쓰기여부
+	AllRdYn   string       `json:"all_read_fg" binding:"required"`      //전체읽기여부
+	BrdAuth   CartlBrdAuth `json:"board_authority" binding:"omitempty"` //게시판권한
 }
 type CartlBoardRegRequestReply struct {
 	// nothing
@@ -242,20 +237,14 @@ type CartlBoardRegRequestReply struct {
 
 // CartlBoardChangeRequestReq 카르텔 게시판 수정 오청
 type CartlBoardChangeRequestReq struct {
-	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
-	CartNo    int64  `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNo     int64  `json:"board_number" binding:"required"`     //게시판번호
-	BrdNm     string `json:"board_name" binding:"required"`       //게시판명
-	BrdRlseYn string `json:"board_release_fg" binding:"required"` //게시판공개여부
-	AllWritYn string `json:"all_write_fg" binding:"required"`     //전체쓰기여부
-	AllRdYn   string `json:"all_read_fg" binding:"required"`      //전체읽기여부
-	//BrdAuth  `json:"board_authority" binding:"omitempty"` //게시판권한
-	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"required"` //카르텔회원등급코드
-	AllYn        string `json:"all_fg" binding:"required"`                  //전체여부
-	RdYn         string `json:"read_fg" binding:"required"`                 //읽기여부
-	WritYn       string `json:"write_fg" binding:"required"`                //쓰기여부
-	ChgYn        string `json:"change_fg" binding:"required"`               //수정여부
-	DelYn        string `json:"delete_fg" binding:"required"`               //삭제여부
+	MmbNo     string       `json:"member_number" binding:"required"`    //회원번호
+	CartNo    int64        `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo     int64        `json:"board_number" binding:"required"`     //게시판번호
+	BrdNm     string       `json:"board_name" binding:"required"`       //게시판명
+	BrdRlseYn string       `json:"board_release_fg" binding:"required"` //게시판공개여부
+	AllWritYn string       `json:"all_write_fg" binding:"required"`     //전체쓰기여부
+	AllRdYn   string       `json:"all_read_fg" binding:"required"`      //전체읽기여부
+	BrdAuth   CartlBrdAuth `json:"board_authority" binding:"omitempty"` //게시판권한
 }
 type CartlBoardChangeRequestReply struct {
 	// nothing
@@ -278,7 +267,10 @@ type CartlBoardauthoritypolicyinquiryReq struct {
 	BrdNo  int64  `json:"board_number" binding:"required"`  //게시판번호
 }
 type CartlBoardauthoritypolicyinquiryReply struct {
-	//BrdAuth      `json:"board_authority"` //게시판권한
+	BrdAuth CartlBrdAuth `json:"board_authority"` //게시판권한
+}
+
+type CartlBrdAuth struct {
 	CartMmbGrdCd string `json:"cartl_member_grade_code"` //카르텔회원등급코드
 	AllYn        string `json:"all_fg"`                  //전체여부
 	RdYn         string `json:"read_fg"`                 //읽기여부
