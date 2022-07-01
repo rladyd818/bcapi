@@ -1373,3 +1373,5 @@ func validateState(c *gin.Context, sess goth.Session) error {
 	}
 	return nil
 }
+
+// TODO 소셜 로그아웃 기능 개발 - 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃
