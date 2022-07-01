@@ -124,7 +124,7 @@ type NotiNotcCartListReq struct {
 
 // 공지글알림카르텔목록조회회신 - 카르텔목록
 type CartList struct {
-	CartNo     int64  `json:"cartl_number" gorm:"column:cart_no"`        //카르텔번호
+	CartNo     string `json:"cartl_number" gorm:"column:cart_no"`        //카르텔번호
 	CartNm     string `json:"cartl_name" gorm:"column:cart_nm"`          //카르텔명
 	NotiNotcYn string `json:"notice_note_fg" gorm:"column:noti_notc_yn"` //공지알림여부
 }
@@ -137,7 +137,7 @@ type NotiNotcCartListReply struct {
 // NotiAtclNotcReq : 공지글알림요청
 type NotiAtclNotcReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`  //회원번호
-	CartNo     int64  `json:"cartl_number" binding:"required"`   //카르텔번호
+	CartNo     string `json:"cartl_number" binding:"required"`   //카르텔번호
 	NotiNotcYn string `json:"notice_note_fg" binding:"required"` //공지알림여부
 }
 
@@ -248,7 +248,7 @@ type FaqCtgrInfoReply struct {
 // ApvWatgMmbListReq : 승인대기회원목록요청
 type ApvWatgMmbListReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
 	Srchw  string `json:"srchtext" binding:"required"`      //검색어
 	PageInfoReq
 }

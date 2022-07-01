@@ -153,6 +153,7 @@ type CartBrd struct {
 	CartRegId        string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                        //카르텔등록ID
 	BrdTypCd         string `json:"board_type_code" gorm:"column:brd_typ_cd"`                      //게시판유형코드
 	BrdNm            string `json:"board_name" gorm:"column:brd_nm"`                               //게시판명
+	BrdNo            string `json:"board_number" gorm:"column:brd_no"`                             //게시판번호
 	BrdStCd          string `json:"board_state_code" gorm:"column:brd_st_cd"`                      //게시판상태코드
 	ApndImgFileCnt   string `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`       //첨부이미지파일수
 	ApndVideoFileCnt string `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`   //첨부동영상파일수

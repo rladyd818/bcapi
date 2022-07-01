@@ -1,22 +1,21 @@
 package bizmafiaservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
+	"bcapi/lib/utility"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-
-	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
-	"bcapi/lib/utility"
 )
 
 func init() {
@@ -725,44 +724,93 @@ func CartlBoardListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardListInq
 func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegRequestReq) gin.H {
 	// TODO 게시판을 등록하고 승인을 기다려야 하는지의 유무 확인 필요
 	var (
-		rslt      gin.H
-		err       error
-		cartBrdNo int
+		rslt gin.H
+		err  error
 	)
 
 	// cartel schema
 	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-	cartBrds := []dbmlmafiacart.CartBrd{}
-	// 0. 회원의 카르텔 가입 여부 확인
-	// 1. 게시판 등록 아이디 생성
-	// 2. 카르텔의 게시판 목록 조회
-	err = db.Model(&cartBrd).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + string(pRequest.CartNo) + `"/*카르텔번호*/) ` + cart.TableName() + `
-    		on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
-		Scan(&cartBrds).Error
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBrds", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest checkUseAuthCartl", err.Error())
 		return utility.MakeHResultInfo("", err.Error())
 	}
-	// 3. 게시판 번호 증가(게시판 목록 +1) - 게시판의 상태는 확인할 필요 없이 증가시킴. 해당 번호는 화면상에 노출되지 않으므로...
-	cartBrdNo = len(cartBrds) + 1
-	// 4. 게시판 등록
-	cartBrd = dbmlmafiacart.CartBrd{
-		CartBrdRegId:     "",                //카르텔게시판등록ID
-		CartRegId:        "",                //카르텔등록ID
-		BrdTypCd:         "",                //게시판유형코드
-		BrdNm:            string(cartBrdNo), //게시판명
-		BrdStCd:          "",                //게시판상태코드
-		ApndImgFileCnt:   "",                //첨부이미지파일수
-		ApndVideoFileCnt: "",                //첨부동영상파일수
-		SrtSeq:           "",                //정렬순서
-		RlseYn:           "",                //공개여부
 
+	// 카르텔 번호로 등록아이디 찾기
+	err = db.Model(&cart).Where("cart_no", pRequest.CartNo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
 	}
-	//err = db.Model(&cartBrd)
-	// 5. 게시판 권한 등록
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", cart.CartNo, ", reg = ", cart.CartRegId)
+
+	// 게시판 정보
+	cartBrd := dbmlmafiacart.CartBrd{
+		CartBrdRegId: utility.MakeBizID("CB", 4),     //카르텔게시판등록ID
+		CartRegId:    cart.CartRegId,                 //카르텔등록ID
+		BrdTypCd:     bcnmafiacart.CartBrdTypeNormal, //게시판유형코드
+		BrdNm:        pRequest.BrdNm,                 //게시판명
+		// TODO 번호 명명 규칙에 따른 수정 필요
+		BrdNo:            utility.MakeBizID("CBN", 3), //게시판번호
+		BrdStCd:          bcnmafiacart.CartBrdReg,     //게시판상태코드
+		ApndImgFileCnt:   "",                          //첨부이미지파일수
+		ApndVideoFileCnt: "",                          //첨부동영상파일수
+		SrtSeq:           "",                          //정렬순서
+		RlseYn:           pRequest.BrdRlseYn,          //공개여부
+	}
+
+	// 게시판 및 권한 등록
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
+	}
+
+	// 카르텔 보드 생성
+	err = tx.Model(&cartBrd).Create(&cartBrd).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
+		return utility.MakeHResultInfo("", err.Error())
+	}
+
+	for _, reqBrdAuth := range pRequest.BrdAuth {
+		// 게시판 권한
+		cartBrdAuth := dbmlmafiacart.CartBrdAuth{
+			CartBrdRegId: cartBrd.CartBrdRegId,    //카르텔게시판등록ID
+			CartMmbGrdCd: reqBrdAuth.CartMmbGrdCd, //카르텔회원등급코드
+			Reg:          reqBrdAuth.WritYn,       //등록
+			Inq:          reqBrdAuth.RdYn,         //조회
+			Chg:          reqBrdAuth.ChgYn,        //수정
+			Del:          reqBrdAuth.DelYn,        //삭제
+			Mvg:          reqBrdAuth.WritYn,       //이동
+		}
+
+		// 게시판 생성
+		err = tx.Model(&cartBrdAuth).Create(&cartBrdAuth).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
+			return utility.MakeHResultInfo("", err.Error())
+		}
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		tx.Rollback()
+		return utility.MakeHResultInfo("", txErr.Error())
+	}
+
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
