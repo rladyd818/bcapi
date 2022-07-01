@@ -233,11 +233,11 @@ func CartlMainInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMainInfoInqui
 	//mmbNtryCarts := []dbmlmafiacart.MmbNtryCart{}
 	// 카르텔 메인 정보 조회 응답
 	cartlMainInfoInquiryReply := bmlmafiacart.CartlMainInfoInquiryReply{
-		RcmdCartSummaryList: []bmlmafiacart.RcmdCartSummaryList{},
-		MmbCartList:         []bmlmafiacart.MmbCartList{},
+		RcmdCartSummaryList: []bmlmafiacart.RcmdCartSummary{},
+		MmbCartList:         []bmlmafiacart.MmbCart{},
 	}
-	mmbCartLists := []bmlmafiacart.MmbCartList{}
-	//mmbCartList := bmlmafiacart.MmbCartList{}
+	mmbCartLists := []bmlmafiacart.MmbCart{}
+	//mmbCartList := bmlmafiacart.MmbCart{}
 	// TODO 추천카르텔 목록 조회 - 추천카르텔 DB 조회방법 설계상 확인 필요
 	// 회원카르텔 목록
 	err = db.Select(fmt.Sprintf(`*, ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd AS cartl_entry_state_code
@@ -520,7 +520,7 @@ func CartlMenuInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMenuInquiryReq) g
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartBrd", err.Error())
 		return utility.MakeHResultInfo("", err.Error())
 	}
-	//cartlMenuInquiryReply.BrdList = bmlmafiacart.BrdList(cartBrd)
+	//cartlMenuInquiryReply.Brd = bmlmafiacart.Brd(cartBrd)
 
 	rslt = gin.H{
 		bcncommon.CommonResultD: cartlMenuInquiryReply,
@@ -613,8 +613,9 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB, pRequest *bmlmafiacart.Cart
 // @Return
 func CartlInvitationMemberListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlInvitationMemberListInquiryReq) gin.H {
 	var (
-		rslt gin.H
-		err  error
+		rslt    gin.H
+		err     error
+		mmbList []bmlmafiacart.Mmb
 	)
 
 	// member schema
@@ -625,7 +626,6 @@ func CartlInvitationMemberListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlI
 	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
 	// 회원 카르텔 친구 초대 스키마
 	mmbCartFrndIvtn := dbmlmafiacart.MmbCartFrndIvtn{}
-	mmbList := []bmlmafiacart.MmbList{}
 
 	err = db.Model(&mmbCartFrndIvtn).
 		Joins(fmt.Sprintf(`join (select * from ` + mmbInfo.TableName() + ` where mmb_no = "` + pRequest.MmbNo + `"/*회원번호*/) ` + mmbInfo.TableName() + `
@@ -1213,9 +1213,9 @@ func simplepagination_sample(db *gorm.DB, pBossListInquiryReq *bmlmafiacart.Boss
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 	}
 
-	bossListInquiryReply.BosList = []bmlmafiacart.BossInfo{}
+	bossListInquiryReply.BosList = []bmlmafiacart.Boss{}
 	for _, v := range mmbInfos {
-		bossListInquiryReply.BosList = append(bossListInquiryReply.BosList, bmlmafiacart.BossInfo{
+		bossListInquiryReply.BosList = append(bossListInquiryReply.BosList, bmlmafiacart.Boss{
 			MmbNo: v.MmbNo,
 			MmbNm: v.KornNm,
 		})
