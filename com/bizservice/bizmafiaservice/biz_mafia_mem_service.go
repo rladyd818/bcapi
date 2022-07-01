@@ -73,6 +73,7 @@ import (
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"net/http"
 	"net/url"
 	"time"
 )
@@ -1346,6 +1347,17 @@ func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafia
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
+// SocialLogout 소셜 로그아웃 - 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃
+func SocialLogout(c *gin.Context) {
+	res := c.Writer
+	req := c.Request
+
+	gothic.Logout(res, req)
+	// Temporary Redirect 처리
+	res.Header().Set("Location", "/")
+	res.WriteHeader(http.StatusTemporaryRedirect)
+}
+
 // validateState 인증상태값 유효성 확인
 // 인증코드발급시의 인증상태값과 엑세스토큰 발급시의 인증상태값이 동일한지의 여부를 확인
 // 디버깅/테스트용도로 남겨둠
@@ -1373,5 +1385,3 @@ func validateState(c *gin.Context, sess goth.Session) error {
 	}
 	return nil
 }
-
-// TODO 소셜 로그아웃 기능 개발 - 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃
