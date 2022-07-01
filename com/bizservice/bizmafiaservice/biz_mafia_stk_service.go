@@ -123,3 +123,16 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 
 	return true, "", ""
 }
+
+// function name : StkMainInfoInqReqInfo
+// @Summary : 카드번호에 해당하는 스테이킹중인 카드의 스테이킹관련 정보를 반환한다
+// @Description :
+// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkMainInfoInq
+// @Return bool, string, string, string, bmlmafiastk.StkMainInfoInqReply
+func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiastk.StkMainInfoInqReply) {
+	var ret bmlmafiastk.StkMainInfoInqReply
+
+	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
+
+	return true, "", "", ret
+}
