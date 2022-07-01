@@ -398,50 +398,59 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/bosslistinquiry", bossListInquiryReq) // CART-21-001 보스 목록 조회
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq)         // CART-21-003 카르텔 등록 요청
 
+		// 카르텔  메인  검색
+		rgAppApiCart.POST("/cartlmainunifysearch", cartlMainUnifySearchReq) // CART-01-001	카르텔  메인  통합  검색
+		rgAppApiCart.POST("/allmemberlistsearch", allMemberListSearchReq)   // CART-01-002	전체  회원  목록  검색
+		rgAppApiCart.POST("/allcartllistinquiry", allCartlListInquiryReq)   // CART-01-003	전체  카르텔  목록  조회
+		// 카르텔  검색
+		rgAppApiCart.POST("/cartlunifysearch", cartlUnifySearchReq)   // CART-02-001	카르텔  통합  검색
+		rgAppApiCart.POST("/cartlmembersearch", cartlMemberSearchReq) // CART-02-002	카르텔  회원  검색
+		rgAppApiCart.POST("/cartlpostsearch", cartlPostSearchReq)     // CART-02-003	카르텔  게시물  검색
 		// 카르텔 메인
-		rgAppApiCart.POST("/cartlmaininfoinquiry", cartlMainInfoInquiryReq)   // CART-02-001 카르텔 메인 정보 조회
-		rgAppApiCart.POST("/recomcartllistinquiry", recomCartlListInquiryReq) // CART-02-002 추천 카르텔 목록 조회
-		rgAppApiCart.POST("/cartlmainentryrequest", cartlMainEntryRequestReq) // CART-02-003 카르텔 가입 요청
-
+		rgAppApiCart.POST("/cartlmaininfoinquiry", cartlMainInfoInquiryReq)   // CART-03-001	카르텔  메인  정보  조회
+		rgAppApiCart.POST("/recomcartllistinquiry", recomCartlListInquiryReq) // CART-03-002	추천  카르텔  목록  조회
+		rgAppApiCart.POST("/cartlentryrequest", cartlEntryRequestReq)         // CART-03-003	카르텔  가입  요청
 		// 카르텔 정보
-		rgAppApiCart.POST("/cartlinfoinquiry", cartlInfoInquiryReq)                       // CART-03-001 카르텔 정보 조회
-		rgAppApiCart.POST("/postlistinquiry", postListInquiryReq)                         // CART-03-002 게시글 목록 조회
-		rgAppApiCart.POST("/commentlistinquiry", commentListInquiryReq)                   // CART-03-003 댓글 목록 조회
-		rgAppApiCart.POST("/cartlmenuinquiry", cartlMenuInquiryReq)                       // CART-03-004 카르텔 메뉴 조회
-		rgAppApiCart.POST("/cartlmenubookmarkregrequest", cartlMenuBookmarkRegRequestReq) // CART-03-005 카르텔 메뉴 즐겨찾기 등록제/해제 요청
-
+		rgAppApiCart.POST("/cartlinfoinquiry", cartlInfoInquiryReq)                                     // CART-04-001	카르텔  정보  조회
+		rgAppApiCart.POST("/postlistinquiry", postListInquiryReq)                                       // CART-04-002	게시물  목록  조회
+		rgAppApiCart.POST("/cartlmenuinquiry", cartlMenuInquiryReq)                                     // CART-04-003	카르텔  메뉴  조회
+		rgAppApiCart.POST("/cartlmenubookmarkregreleaserequest", cartlMenuBookmarkRegReleaseRequestReq) // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
 		// 카르텔 회원 초대
-		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartlInvitationMemberListInquiryReq) // CART-04-001 카르텔 초대 회원 목록 조회
-		rgAppApiCart.POST("/cartlinvitationrequest", cartlInvitationRequestReq)                     // CART-04-002 카르텔 초대 요청
-
+		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartlInvitationMemberListInquiryReq) // CART-05-001	카르텔  초대  회원  목록  조회
+		rgAppApiCart.POST("/cartlinvitationrequest", cartlInvitationRequestReq)                     // CART-05-002	카르텔  초대  요청
 		// 카르텔 설정
-
-		// 카르텔 알림
-		//rgAppApiCart.POST("") // 공지글 알림 설정
-		//rgAppApiCart.POST("") // 댓글 알림
-		//
-		//// 카르텔 맴버 보기
-		//rgAppApiCart.POST("") // 카르텔 맴버 검색 목록 조회
-		//
-		//// 카르텔 탈퇴
-		//rgAppApiCart.POST("") // 카르텔 탈퇴 요청
-		//
-		//// 카르텔 폐쇄
-		//rgAppApiCart.POST("") // 카르텔 폐쇄 요청
-		//
-		//// 카르텔 언더보스 관리
-		//rgAppApiCart.POST("") // 카르텔 언더보스 정보 조회
-		//rgAppApiCart.POST("") // 카르텔 언더보스 대상자 목록 조회
-		//rgAppApiCart.POST("") // 카르텔 언더보스 권한 정책 조회
-		//rgAppApiCart.POST("") // 카르텔 언더보스 등록 요청
-		//rgAppApiCart.POST("") // 카르텔 언더보스 해임 요청
-
-		// 카르텔 게시판 관리
-		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq)                       // CART-11-001 카르텔 게시판 목록 조회
-		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                         // CART-11-002 카르텔 게시판 등록 요청
-		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)                   // CART-11-003 카르텔 게시판 수정 오청
-		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)                   // CART-11-004 카르텔 게시판 삭제 요청
-		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-11-005 게시판 권한 정책 조회
+		//rgAppApiCart.POST("/commentnote", commentNoteReq) // CART-06-001	댓글  알림
+		//rgAppApiCart.POST("/cartlwithddtrequest", cartlWithddtRequestReq) // CART-07-001	카르텔  탈퇴  요청
+		//rgAppApiCart.POST("/cartlcloserequest", cartlCloseRequestReq) // CART-08-001	카르텔  폐쇄  요청
+		// 카르텔 언더보스 관리
+		//rgAppApiCart.POST("/cartlundrbostargeterinquiry", cartlUndrbosTargeterInquiryReq) // CART-09-001	카르텔  언더보스  대상자  조회
+		//rgAppApiCart.POST("/cartlundrbosregrequest", cartlUndrbosRegRequestReq) // CART-09-002	카르텔  언더보스  등록  요청
+		//rgAppApiCart.POST("/cartlundrbosdismsalrequest", cartlUndrbosDismsalRequestReq) // CART-09-003	카르텔  언더보스  해임  요청
+		//rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", cartlUndrbosAuthorityPolicyInquiryReq) // CART-09-004	카르텔  언더보스  권한  정책 조회
+		//rgAppApiCart.POST("/cartlundrbosauthoritysave", cartlUndrbosAuthoritySaveReq) // CART-09-005	카르텔  언더보스  권한  저장
+		// 게시판 관리
+		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq)                       // CART-10-001	게시판  목록  조회
+		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                         // CART-10-002	게시판  등록  요청
+		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)                   // CART-10-003	게시판  수정  요청
+		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)                   // CART-10-004	게시판  삭제  요청
+		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-10-005	게시판  권한  정책  조회
+		// 게시판  공통
+		// 댓글
+		rgAppApiCart.POST("/commentlistinquiry", commentListInquiryReq)               // CART-15-001	댓글  목록  조회
+		rgAppApiCart.POST("/commentregrequest", commentRegRequestReq)                 // CART-15-002	댓글  등록  요청
+		rgAppApiCart.POST("/commentchangerequest", commentChangeRequestReq)           // CART-15-003	댓글  수정  요청
+		rgAppApiCart.POST("/commentdeleterequest", commentDeleteRequestReq)           // CART-15-004	댓글  삭제  요청
+		rgAppApiCart.POST("/commentdeclarationrequest", commentDeclarationRequestReq) // CART-15-005	댓글  신고  요청
+		// 공감
+		rgAppApiCart.POST("/sympatyregchangerequest", sympatyRegChangeRequestReq) // CART-16-001	공감  등록/수정  요청
+		rgAppApiCart.POST("/sympatylistinquiry", sympatyListInquiryReq)           // CART-16-002	공감  목록  조회
+		// 게시판
+		rgAppApiCart.POST("/regexclusiveuseboardlistinquiry", regExclusiveUseBoardListInquiryReq) // CART-17-001	등록용  게시판  목록  조회
+		rgAppApiCart.POST("/postinfoinquiry", postInfoInquiryReq)                                 // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/postregrequest", postRegRequestReq)                                   // CART-17-003	게시물  등록  요청
+		rgAppApiCart.POST("/postchangerequest", postChangeRequestReq)                             // CART-17-004	게시물  수정  요청
+		rgAppApiCart.POST("/postdeleterequest", postDeleteRequestReq)                             // CART-17-005	게시물  삭제  요청
+		rgAppApiCart.POST("/postmovingrequest", postMovingRequestReq)                             // CART-17-006	게시물  이동  요청
 
 		//회원관리
 		// 회원 승인
@@ -453,51 +462,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 정지 요청
 		//rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq) // 회원 강제탈퇴 요청
 
-	}
+		// 공지사항
+		rgAppApiCart.POST("/noticemttrslistinquiry", noticemttrsListInquiryReq)     // CART-19-001	공지사항  목록  조회
+		rgAppApiCart.POST("/noticemttrsinfoinquiry", noticemttrsInfoInquiryReq)     // CART-19-002	공지사항  정보  조회
+		rgAppApiCart.POST("/noticemttrsregrequest", noticemttrsRegRequestReq)       // CART-19-003	공지사항  등록  요청
+		rgAppApiCart.POST("/noticemttrschangerequest", noticemttrsChangeRequestReq) // CART-19-004	공지사항  수정  요청
+		rgAppApiCart.POST("/noticemttrsdeleterequest", noticemttrsDeleteRequestReq) // CART-19-005	공지사항  삭제  요청
 
-	// 공지사항
-	rgAppApiNotice := r.Group("/notice").Use(Validator())
-	{
-		rgAppApiNotice.POST("/noticemttrsinfoinquiry", noticemttrsInfoInquiryReq)                             // CART-19-001 정보 조회
-		rgAppApiNotice.POST("/noticemttrscommentlistinquiry", noticemttrsCommentListInquiryReq)               // CART-19-002 댓글 목록 조회
-		rgAppApiNotice.POST("/noticemttrsregrequest", noticemttrsRegRequestReq)                               // CART-19-003 등록 요청
-		rgAppApiNotice.POST("/noticemttrschangerequest", noticemttrsChangeRequestReq)                         // CART-19-004 수정 요청
-		rgAppApiNotice.POST("/noticemttrsdeleterequest", reqNoticemttrsDeleteRequest)                         // CART-19-005 삭제 요청
-		rgAppApiNotice.POST("/noticemttrscommentregrequest", noticemttrsCommentRegRequestReq)                 // CART-19-006 댓글 등록 요청
-		rgAppApiNotice.POST("/noticemttrscommentchangerequest", noticemttrsCommentChangeRequestReq)           // CART-19-007 댓글 수정 요청
-		rgAppApiNotice.POST("/noticemttrscommentdeleterequest", noticemttrsCommentDeleteRequestReq)           // CART-19-008 댓글 삭제 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinforegrequest", noticemttrsVoteInfoRegRequestReq)               // CART-19-009 투표 정보 등록 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinfochangerequest", noticemttrsVoteInfoChangeRequestReq)         // CART-19-010 투표 정보 수정 요청
-		rgAppApiNotice.POST("/noticemttrsvoteiteminfochangerequest", noticemttrsVoteItemInfoChangeRequestReq) // CART-19-011 투표 항목 정보 수정 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinfodeleterequest", noticemttrsVoteInfoDeleteRequestReq)         // CART-19-012 투표 정보 삭제 요청
-		rgAppApiNotice.POST("/noticemttrsvoteinfoinquiry", noticemttrsVoteInfoInquiryReq)                     // CART-19-013 투표 정보 조회
-		rgAppApiNotice.POST("/noticemttrssympatyregrequest", noticemttrsSympatyRegRequestReq)                 // CART-19-014 공감 등록 요청
-		rgAppApiNotice.POST("/noticemttrssympatydeleterequest", noticemttrsSympatyDeleteRequestReq)           // CART-19-015 공감 삭제 요청
-		rgAppApiNotice.POST("/noticemttrssympatylistinquiry", noticemttrsSympatyListInquiryReq)               // CART-19-016 공감 목록 조회
-	}
-
-	// 게시판
-	rgAppApiBoard := r.Group("/board").Use(Validator())
-	{
-		rgAppApiBoard.POST("/boardinfoinquiry", boardInfoInquiryReq)                                                 // CART-20-001 정보 조회
-		rgAppApiBoard.POST("/boardcommentlistinquiry", boardCommentListInquiryReq)                                   // CART-20-002 댓글 목록 조회
-		rgAppApiBoard.POST("/boardtypeinfoinquiry", boardTypeInfoInquiryReq)                                         // CART-20-003 유형 정보 조회
-		rgAppApiBoard.POST("/boardregrequest", boardRegRequestReq)                                                   // CART-20-004 등록 요청
-		rgAppApiBoard.POST("/boardchangerequest", boardChangeRequestReq)                                             // CART-20-005 수정 요청
-		rgAppApiBoard.POST("/boarddeleterequest", boardDeleteRequestReq)                                             // CART-20-006 삭제 요청
-		rgAppApiBoard.POST("/boardcommentregrequest", boardCommentRegRequestReq)                                     // CART-20-007 댓글 등록 요청
-		rgAppApiBoard.POST("/boardcommentchangerequest", boardCommentChangeRequestReq)                               // CART-20-008 댓글 수정 요청
-		rgAppApiBoard.POST("/boardcommentdeleterequest", boardCommentDeleteRequestReq)                               // CART-20-009 댓글 삭제 요청
-		rgAppApiBoard.POST("/boardcommentdeclarationreasonlistinquiry", boardCommentDeclarationReasonListInquiryReq) // CART-20-010 댓글 신고 사유 목록 조회
-		rgAppApiBoard.POST("/boardcommentdeclarationrequest", boardCommentDeclarationRequestReq)                     // CART-20-011 댓글 신고 요청
-		rgAppApiBoard.POST("/boardvoteinforegrequest", boardVoteInfoRegRequestReq)                                   // CART-20-012 투표 정보 등록 요청
-		rgAppApiBoard.POST("/boardvoteinfochangerequest", boardVoteInfoChangeRequestReq)                             // CART-20-013 투표 정보 수정 요청
-		rgAppApiBoard.POST("/boardvoteiteminfochangerequest", boardVoteItemInfoChangeRequestReq)                     // CART-20-014 투표 항목 정보 수정 요청
-		rgAppApiBoard.POST("/boardvoteinfodeleterequest", boardVoteInfoDeleteRequestReq)                             // CART-20-015 투표 정보 삭제 요청
-		rgAppApiBoard.POST("/boardvoteinfoinquiry", boardVoteInfoInquiryReq)                                         // CART-20-016 투표 정보 조회
-		rgAppApiBoard.POST("/boardsympatyregrequest", reqBoardSympatyRegRequest)                                     // CART-20-017 공감 등록 요청
-		rgAppApiBoard.POST("/boardsympatydeleterequest", boardSympatyDeleteRequestReq)                               // CART-20-018 공감 삭제 요청
-		rgAppApiBoard.POST("/boardsympatylistinquiry", boardSympatyListInquiryReq)                                   // CART-20-019 공감 목록 조회
+		// 한줄응원
+		rgAppApiCart.POST("/l1chrlistinquiry", l1chrListInquiryReq)     // CART-20-001	한줄응원  목록  조회
+		rgAppApiCart.POST("/l1chrinfoinquiry", l1chrInfoInquiryReq)     // CART-20-002	한줄응원  정보  조회
+		rgAppApiCart.POST("/l1chrregrequest", l1chrRegRequestReq)       // CART-20-003	한줄응원  등록  요청
+		rgAppApiCart.POST("/l1chrchangerequest", l1chrChangeRequestReq) // CART-20-004	한줄응원  수정  요청
+		rgAppApiCart.POST("/l1chrdeleterequest", l1chrDeleteRequestReq) // CART-20-005	한줄응원  삭제  요청
 	}
 
 	// 앱 세션 토큰 발행

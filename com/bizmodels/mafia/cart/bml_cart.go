@@ -32,6 +32,42 @@ type BossInfo struct {
 	MmbNm string `json:"member_name"`   //회원명
 }
 
+// CartlMainUnifySearchReq 카르텔  메인  통합  검색
+type CartlMainUnifySearchReq struct {
+}
+type CartlMainUnifySearchReply struct {
+}
+
+// AllMemberListSearchReq 전체  회원  목록  검색
+type AllMemberListSearchReq struct {
+}
+type AllMemberListSearchReply struct {
+}
+
+// AllCartlListInquiryReq 전체  카르텔  목록  조회
+type AllCartlListInquiryReq struct {
+}
+type AllCartlListInquiryReply struct {
+}
+
+// CartlUnifySearchReq 카르텔  통합  검색
+type CartlUnifySearchReq struct {
+}
+type CartlUnifySearchReply struct {
+}
+
+// CartlMemberSearchReq 카르텔  회원  검색
+type CartlMemberSearchReq struct {
+}
+type CartlMemberSearchReply struct {
+}
+
+// CartlPostSearchReq 카르텔  게시물  검색
+type CartlPostSearchReq struct {
+}
+type CartlPostSearchReply struct {
+}
+
 // CartlMainInfoInquiryReq 카르텔 메인 정보 조회
 type CartlMainInfoInquiryReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -67,18 +103,18 @@ type RcmdCartList struct {
 	NtryApvYn  string `json:"entry_approval_fg"`  //가입승인여부
 }
 
-// CartlMainEntryRequestReq 카르텔 가입 요청
-type CartlMainEntryRequestReq struct {
+// CartlEntryRequestReq 카르텔 가입 요청
+type CartlEntryRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
 }
-type CartlMainEntryRequestReply struct {
+type CartlEntryRequestReply struct {
 	NtryApvYn string `json:"entry_approval_fg"` //가입승인여부
 }
 
 // CartlInfoInquiryReq 카르텔 정보 조회
 type CartlInfoInquiryReq struct {
-	CartlMainEntryRequestReq
+	CartlEntryRequestReq
 }
 type CartlInfoInquiryReply struct {
 	NotiMttrList []NotiMttrList `json:"notice_mttrs_list" binding:"omitempty"` //공지사항목록
@@ -123,7 +159,7 @@ type PostFileList struct {
 
 // PostListInquiryReq 게시글 목록 조회
 type PostListInquiryReq struct {
-	CartlMainEntryRequestReq
+	CartlEntryRequestReq
 	bmlcommon.PageInfoReq
 }
 type PostListInquiryReply struct {
@@ -132,25 +168,9 @@ type PostListInquiryReply struct {
 	bmlcommon.PageDtlsInfo `json:"page_info"`      //페이지정보
 }
 
-// CommentListInquiryReq 댓글 목록 조회
-type CommentListInquiryReq struct {
-	PostListInquiryReq
-	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
-}
-type CommentListInquiryReply struct {
-	ComentList             `json:"comment_list"` //댓글목록
-	bmlcommon.PageDtlsInfo `json:"page_info"`    //페이지정보
-}
-
-// ComentList 댓글목록
-type ComentList struct {
-	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
-	FileUrl      string `json:"file_url"`               //파일URL
-}
-
 // CartlMenuInquiryReq 카르텔 메뉴 조회
 type CartlMenuInquiryReq struct {
-	CartlMainEntryRequestReq
+	CartlEntryRequestReq
 }
 type CartlMenuInquiryReply struct {
 	ProfNftCrdImgUrl string              `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
@@ -166,14 +186,14 @@ type BrdList struct {
 	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 }
 
-// CartlMenuBookmarkRegRequestReq 카르텔 메뉴 즐겨찾기 등록/해제 요청
-type CartlMenuBookmarkRegRequestReq struct {
+// CartlMenuBookmarkRegReleaseRequestReq 카르텔 메뉴 즐겨찾기 등록/해제 요청
+type CartlMenuBookmarkRegReleaseRequestReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
 	CartNo    string `json:"cartl_number" binding:"required"`      //카르텔번호
 	BrdNo     string `json:"board_number" binding:"required"`      //게시판번호
 	BrdBkmkYn string `json:"board_bookmark_fg" binding:"required"` //게시판즐겨찾기여부
 }
-type CartlMenuBookmarkRegRequestReply struct {
+type CartlMenuBookmarkRegReleaseRequestReply struct {
 	// 응답 데이터가 없음
 }
 
@@ -277,4 +297,152 @@ type CartlBrdAuth struct {
 	WritYn       string `json:"write_fg"`                //쓰기여부
 	ChgYn        string `json:"change_fg"`               //수정여부
 	DelYn        string `json:"delete_fg"`               //삭제여부
+}
+
+// CommentListInquiryReq 댓글 목록 조회
+type CommentListInquiryReq struct {
+	PostListInquiryReq
+	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
+}
+type CommentListInquiryReply struct {
+	ComentList             `json:"comment_list"` //댓글목록
+	bmlcommon.PageDtlsInfo `json:"page_info"`    //페이지정보
+}
+
+// ComentList 댓글목록
+type ComentList struct {
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+}
+
+// CommentRegRequestReq 댓글  등록  요청
+type CommentRegRequestReq struct {
+}
+type CommentRegRequestReply struct {
+}
+
+// CommentChangeRequestReq 댓글  수정  요청
+type CommentChangeRequestReq struct {
+}
+type CommentChangeRequestReply struct {
+}
+
+// CommentDeleteRequestReq 댓글  삭제  요청
+type CommentDeleteRequestReq struct {
+}
+type CommentDeleteRequestReply struct {
+}
+
+// CommentDeclarationRequestReq 댓글  신고  요청
+type CommentDeclarationRequestReq struct {
+}
+type CommentDeclarationRequestReply struct {
+}
+
+// SympatyRegChangeRequestReq 공감  등록/수정  요청
+type SympatyRegChangeRequestReq struct {
+}
+type SympatyRegChangeRequestReply struct {
+}
+
+// SympatyListInquiryReq 공감  목록  조회
+type SympatyListInquiryReq struct {
+}
+type SympatyListInquiryReply struct {
+}
+
+// RegExclusiveUseBoardListInquiryReq 등록용  게시판  목록  조회
+type RegExclusiveUseBoardListInquiryReq struct {
+}
+type RegExclusiveUseBoardListInquiryReply struct {
+}
+
+// PostInfoInquiryReq 게시물  정보  조회
+type PostInfoInquiryReq struct {
+}
+type PostInfoInquiryReply struct {
+}
+
+// PostRegRequestReq 게시물  등록  요청
+type PostRegRequestReq struct {
+}
+type PostRegRequestReply struct {
+}
+
+// PostChangeRequestReq 게시물  수정  요청
+type PostChangeRequestReq struct {
+}
+type PostChangeRequestReply struct {
+}
+
+// PostDeleteRequestReq 게시물  삭제  요청
+type PostDeleteRequestReq struct {
+}
+type PostDeleteRequestReply struct {
+}
+
+// PostMovingRequestReq 게시물  이동  요청
+type PostMovingRequestReq struct {
+}
+type PostMovingRequestReply struct {
+}
+
+// NoticemttrsListInquiryReq 공지사항  목록  조회
+type NoticemttrsListInquiryReq struct {
+}
+type NoticemttrsListInquiryReply struct {
+}
+
+// NoticemttrsInfoInquiryReq 공지사항  정보 조회
+type NoticemttrsInfoInquiryReq struct {
+}
+type NoticemttrsInfoInquiryReply struct {
+}
+
+// NoticemttrsRegRequestReq 공지사항  등록 요청
+type NoticemttrsRegRequestReq struct {
+}
+type NoticemttrsRegRequestReply struct {
+}
+
+// NoticemttrsChangeRequestReq 공지사항  수정 요청
+type NoticemttrsChangeRequestReq struct {
+}
+type NoticemttrsChangeRequestReply struct {
+}
+
+// NoticemttrsDeleteRequestReq 공지사항  삭제 요청
+type NoticemttrsDeleteRequestReq struct {
+}
+type NoticemttrsDeleteRequestReply struct {
+}
+
+// L1chrListInquiryReq 한줄응원  목록  조회
+type L1chrListInquiryReq struct {
+}
+type L1chrListInquiryReply struct {
+}
+
+// L1chrInfoInquiryReq 한줄응원  정보  조회
+type L1chrInfoInquiryReq struct {
+}
+type L1chrInfoInquiryReply struct {
+}
+
+// L1chrRegRequestReq 한줄응원  등록  요청
+type L1chrRegRequestReq struct {
+}
+type L1chrRegRequestReply struct {
+}
+
+// L1chrChangeRequestReq 한줄응원  수정  요청
+type L1chrChangeRequestReq struct {
+}
+type L1chrChangeRequestReply struct {
+}
+
+// L1chrDeleteRequestReq 한줄응원  삭제 요청
+type L1chrDeleteRequestReq struct {
+}
+type L1chrDeleteRequestReply struct {
 }
