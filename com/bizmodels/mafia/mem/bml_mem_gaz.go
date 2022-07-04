@@ -2,12 +2,6 @@ package mem
 
 import bmlcommon "bcapi/com/bizmodels/common"
 
-// pagination관련 요청
-type PageInfoReq struct {
-	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
-	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
-}
-
 // MpagMainInfoReq : 마이페이지 메인 정보 요청
 type MpagMainInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -61,7 +55,7 @@ type MmbInfoReply struct {
 // NftCrdListReq : NFT카드목록요청
 type NftCrdListReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	PageInfoReq
+	bmlcommon.PageInfoReq
 }
 
 // NFT카드목록회신 - NFT카드목록
@@ -102,7 +96,7 @@ type FrndList struct {
 // FrndListReq : 친구목록정보요청
 type FrndListReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	PageInfoReq
+	bmlcommon.PageInfoReq
 }
 
 // FrndListReply : 친구목록정보회신
@@ -162,7 +156,7 @@ type ActInfoRlseReq struct {
 // BlkMmbListReq : 차단회원목록요청
 type BlkMmbListReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	PageInfoReq
+	bmlcommon.PageInfoReq
 }
 
 // 차단회원목록회신 : 차단회원목록
@@ -187,7 +181,7 @@ type BlkMmbSettpReq struct {
 
 // NotiMttrListReq : 공지사항목록요청
 type NotiMttrListReq struct {
-	PageInfoReq
+	bmlcommon.PageInfoReq
 }
 
 // 공지사항목록회신 : 공지사항목록
@@ -256,7 +250,7 @@ type ApvWatgMmbListReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
 	Srchw  string `json:"srchtext" binding:"omitempty"`     //검색어
-	PageInfoReq
+	bmlcommon.PageInfoReq
 }
 
 // 승인대기회원목록회신 : 승인대기회원목록
@@ -278,7 +272,7 @@ type CartMmbListReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
 	Srchw  string `json:"srchtext" binding:"omitempty"`     //검색어
-	PageInfoReq
+	bmlcommon.PageInfoReq
 }
 
 // 카르텔회원목록회신 - 카르텔회원목록
