@@ -398,6 +398,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiStk.POST("stakgrequest", KlytStkReq)
 		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)
 		rgAppApiStk.POST("stakgmaininfoinquiry", StkMainInfoInqReq)
+		rgAppApiStk.POST("stakgnftlistinquiry", StkNftListInq)
 	}
 
 	// 카르텔
