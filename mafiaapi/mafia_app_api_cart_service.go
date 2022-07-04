@@ -1517,7 +1517,7 @@ func ApvWatgMmbListInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ApvWatgMmbListReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ApvWatgMmbListReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1529,7 +1529,7 @@ func ApvWatgMmbListInqReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, apvWatgMmbList := bizmafiaservice.ApvWatgMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ApvWatgMmbListReq))
+		resultFlag, errCd, errMsg, apvWatgMmbList := bizmafiaservice.ApvWatgMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.ApvWatgMmbListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1569,7 +1569,7 @@ func CartMmbListInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CartMmbListReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartMmbListReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1581,7 +1581,7 @@ func CartMmbListInqReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, cartMmbList := bizmafiaservice.CartMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CartMmbListReq))
+		resultFlag, errCd, errMsg, cartMmbList := bizmafiaservice.CartMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1605,7 +1605,7 @@ func CartMmbListInqReq(c *gin.Context) {
 	}
 }
 
-// MmbApvReq : 회원승인요청
+// CartMmbApvReq : 카르텔회원승인요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -1613,7 +1613,7 @@ func CartMmbListInqReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbApvReq(c *gin.Context) {
+func CartMmbApvReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -1621,7 +1621,7 @@ func MmbApvReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbApvInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.MmbApvInfoReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1633,7 +1633,7 @@ func MmbApvReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbApv(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbApvInfoReq))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartMmbApv(db, mmbInfo, reqInfo.D.(*bmlmafiacart.MmbApvInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1657,7 +1657,7 @@ func MmbApvReq(c *gin.Context) {
 	}
 }
 
-// MmbApvDelReq : 회원승인삭제요청
+// CartMmbApvDelReq : 카르텔회원승인삭제요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -1665,7 +1665,7 @@ func MmbApvReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbApvDelReq(c *gin.Context) {
+func CartMmbApvDelReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -1673,7 +1673,7 @@ func MmbApvDelReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbApvDelInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.MmbApvDelInfoReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1685,7 +1685,7 @@ func MmbApvDelReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbApvDel(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbApvDelInfoReq))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartMmbApvDel(db, mmbInfo, reqInfo.D.(*bmlmafiacart.MmbApvDelInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1709,7 +1709,7 @@ func MmbApvDelReq(c *gin.Context) {
 	}
 }
 
-// MmbStopReq : 회원정지요청
+// CartMmbStopReq : 카르텔회원정지요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -1717,7 +1717,7 @@ func MmbApvDelReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbStopReq(c *gin.Context) {
+func CartMmbStopReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -1725,7 +1725,7 @@ func MmbStopReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbStopInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.MmbStopInfoReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1737,7 +1737,7 @@ func MmbStopReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbStop(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbStopInfoReq))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartMmbStop(db, mmbInfo, reqInfo.D.(*bmlmafiacart.MmbStopInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1761,7 +1761,7 @@ func MmbStopReq(c *gin.Context) {
 	}
 }
 
-// MmbCmplsWtddtReq : 회원강제탈퇴요청
+// CartMmbCmplsWtddtReq : 카르텔회원강제탈퇴요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -1769,7 +1769,7 @@ func MmbStopReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbCmplsWtddtReq(c *gin.Context) {
+func CartMmbCmplsWtddtReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -1777,7 +1777,7 @@ func MmbCmplsWtddtReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbCmplsWtddtInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.MmbCmplsWtddtInfoReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1789,7 +1789,7 @@ func MmbCmplsWtddtReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbCmplsWtddt(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbCmplsWtddtInfoReq))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartMmbCmplsWtddt(db, mmbInfo, reqInfo.D.(*bmlmafiacart.MmbCmplsWtddtInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
