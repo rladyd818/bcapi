@@ -758,7 +758,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 		mmbInfo.MmbNo = utility.MakeBizNumber("M", 19)
 		mmbInfo.MmbStCd = memberStatusWithSocial.MmbStCd
 		mmbInfo.Eml = user.Email
-		mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCitizen
+		mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
 		mmbInfo.Ntrydt = srvrTime
 		// 회원등록
 		err = saveMmbInfo(tx, err, &mmbInfo, &msgi)

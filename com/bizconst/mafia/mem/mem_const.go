@@ -4,5 +4,5 @@ package mem
 const (
 	MmbGrdCapo     = "MB00700001" //	카포
 	MmbGrdGangster = "MB00700002" //	갱스터
-	MmbGrdCitizen  = "MB00700003" //	시민
+	MmbGrdCommon   = "MB00700003" //	시민
 )
