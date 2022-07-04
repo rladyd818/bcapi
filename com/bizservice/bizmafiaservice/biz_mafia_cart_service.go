@@ -280,33 +280,51 @@ func RecomCartlListInquiry(db *gorm.DB, pRequest *bmlmafiacart.RecomCartlListInq
 // @Description :
 // @Param
 // @Return
-func CartlEntryRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlEntryRequestReq) gin.H {
+func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlEntryRequestReq) gin.H {
 	var (
 		rslt gin.H
 		err  error
 	)
 
-	mmbInfo := dbmlmafiamem.MmbInfo{}
 	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
 	cart := dbmlmafiacart.Cart{}
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	err = db.Model(&mmbNtryCart).
-		Where(fmt.Sprintf(`mmb_reg_id = (select mmb_reg_id from `+mmbInfo.TableName()+` where mmb_no = "`+pRequest.MmbNo+`")`)).
-		Where(fmt.Sprintf(`cart_reg_id = (select cart_reg_id from `+cart.TableName()+` where cart_no = "`+pRequest.CartNo+`")`)).
-		Update("ntry_reqdt", srvrTime).Error
+	// 카르텔 번호로 카르텔 조회
+	cart.CartNo = pRequest.CartNo
+	err = db.Model(&cart).Find(&cart).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Update", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
 		return utility.MakeHResultInfo("", err.Error())
 	}
+	if cart.CartRegId != "" {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", "이미 가입된 회원. 카르텔명 : "+cart.CartNm)
+		//return utility.MakeHResultInfo("", "이미 가입된 회원입니다.")
+	} else {
+		// 카르텔에 가입되어 있지 않을 때
+		mmbNtryCart.MmbRegId = bmlmmbInfo.MmbRegId                // 회원 등록 ID
+		mmbNtryCart.CartRegId = cart.CartRegId                    // 카르텔 등록 ID
+		mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드
+		mmbNtryCart.NtryReqdt = srvrTime                          // 가입 요청일
+		mmbNtryCart.CartAcqsScor = string(0)                      // 카르텔 취득점수 TODO 값의 기준은?
+		mmbNtryCart.ActInfoRlseYn = "Y"                           // 활동 정보 공개 여부 TODO 값의 기준은?
+		mmbNtryCart.NotiNotcYn = "Y"                              // 공지글 알림 여부 TODO 값의 기준은?
+		mmbNtryCart.ComentNotcYn = "Y"                            // 댓글 알림 여부 TODO 값의 기준은?
+		mmbNtryCart.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon   // 카르텔 회원 등급 코드 TODO 판단 기준 로직 필요
 
-	// TODO 회원가입카르텔 테이블에 카르텔 회원 등급 코드를 갱신 - 공통코드 회원등급코드 참고
-
+		err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
+			return utility.MakeHResultInfo("", err.Error())
+		}
+	}
+	// 가입승인여부 반환
+	// TODO 가입 요청하자마자 가입승인여부를 반환하는 이유는? 어떤 기준으로 여부를 판단하는가?
 	cartlEntryRequestReply := bmlmafiacart.CartlEntryRequestReply{}
 	err = db.Model(&mmbNtryCart).Find(&cartlEntryRequestReply).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart Select", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cartlEntryRequestReply Select", err.Error())
 		return utility.MakeHResultInfo("", err.Error())
 	}
 

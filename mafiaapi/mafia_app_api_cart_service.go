@@ -403,7 +403,8 @@ func cartlEntryRequestReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.CartlEntryRequest(db, reqInfo.D.(*bmlmafiacart.CartlEntryRequestReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		rsltD := bizmafiaservice.CartlEntryRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlEntryRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
