@@ -586,9 +586,9 @@ type CartNBrdNEnty struct {
 	BrdNm             string    `json:"board_name" gorm:"column:brd_nm"`                                 //게시판명
 	BrdNo             string    `json:"board_number" gorm:"column:brd_no"`                               //게시판번호
 	BrdStCd           string    `json:"board_state_code" gorm:"column:brd_st_cd"`                        //게시판상태코드
-	ApndImgFileCnt    string    `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`         //첨부이미지파일수
-	ApndVideoFileCnt  string    `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`     //첨부동영상파일수
-	SrtSeq            string    `json:"sort_seqen" gorm:"column:srt_seq"`                                //정렬순서
+	ApndImgFileCnt    int64     `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`         //첨부이미지파일수
+	ApndVideoFileCnt  int64     `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`     //첨부동영상파일수
+	SrtSeq            int64     `json:"sort_seqen" gorm:"column:srt_seq"`                                //정렬순서
 	RlseYn            string    `json:"release_fg" gorm:"column:rlse_yn"`                                //공개여부
 	MmbRegId          string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             //회원등록ID
 	CartNtryStCd      string    `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`            //카르텔가입상태코드

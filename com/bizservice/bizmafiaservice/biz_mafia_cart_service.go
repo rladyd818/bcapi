@@ -753,12 +753,12 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 		BrdTypCd:     bcnmafiacart.CartBrdTypeNormal, //게시판유형코드
 		BrdNm:        pRequest.BrdNm,                 //게시판명
 		// TODO 번호 명명 규칙에 따른 수정 필요
-		BrdNo:   utility.MakeBizID("CBN", 3), //게시판번호
-		BrdStCd: bcnmafiacart.CartBrdReg,     //게시판상태코드
-		//		ApndImgFileCnt:   "",                          //첨부이미지파일수
-		//		ApndVideoFileCnt: "",                          //첨부동영상파일수
-		//		SrtSeq:           "",                          //정렬순서
-		RlseYn: pRequest.BrdRlseYn, //공개여부
+		BrdNo:            utility.MakeBizID("CBN", 3), //게시판번호
+		BrdStCd:          bcnmafiacart.CartBrdReg,     //게시판상태코드
+		ApndImgFileCnt:   0,                           //첨부이미지파일수
+		ApndVideoFileCnt: 0,                           //첨부동영상파일수
+		SrtSeq:           0,                           //정렬순서
+		RlseYn:           pRequest.BrdRlseYn,          //공개여부
 	}
 
 	// 게시판 및 권한 등록
