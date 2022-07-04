@@ -46,3 +46,22 @@ type StkNftListInqReply struct {
 	StkNftCrdList []StkNftCrdList        `json:"stakg_nft_card_list"` //스테이킹NFT카드목록
 	PageInfo      bmlcommon.PageDtlsInfo `json:"page_info"`
 }
+
+// 스테이킹이력목록조회 - 스테이킹NFT카드보상목록
+type StkNftCrdRwrdList struct {
+	RwrdDtm    string `json:"reward_daytime" gorm:"column:regdt"`                //보상일시
+	RwrdTknQnt string `json:"reward_token_quantity" gorm:"column:rwrd_coin_qnt"` //보상토큰수량
+}
+
+// 스테이킹이력목록조회 요청
+type StkHistListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 스테이킹이력목록조회 응답
+type StkHistListInqReply struct {
+	StkNftCrdRwrdList []StkNftCrdRwrdList    `json:"stakg_nft_card_reward_list"` //스테이킹NFT카드보상목록
+	PageInfo          bmlcommon.PageDtlsInfo `json:"page_info"`
+}
