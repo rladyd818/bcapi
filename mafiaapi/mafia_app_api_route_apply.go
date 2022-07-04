@@ -284,6 +284,20 @@ func Validator() gin.HandlerFunc {
 	}
 }
 
+// getAndCheckWebAppToken : 앱토큰을 체크하고, 그 결과를 컨텍스트에 추가
+func getAndCheckWebAppToken() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// 세션토큰 체크
+		webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
+		if !webAppTokenInfo.TokenCheck {
+			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "웹앱토큰 체크에 실패하였습니다."))
+			return
+		}
+		c.Set("webAppTokenInfo", webAppTokenInfo)
+		c.Next()
+	}
+}
+
 // MafiaAppAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
@@ -300,58 +314,58 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 회원
-	rgAppApiMem := r.Group("/mem").Use(Validator())
+	rgAppApiMem := r.Group("/mem")
 	{
 		// 회원가입
-		rgAppApiMem.POST("/memberstiplist", membersTipListReq)                                   // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/socialcertfc", socialCertfcReq)                                       // MEM-02-001 소셜 인증 요청
-		rgAppApiMem.POST("/smsselfcertfcinfo", smsSelfCertfcInfoReq)                             // MEM-03-001 SMS 본인인증 정보 요청
-		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", smsSelfCertfcResultConfirmationReq) // MEM-03-003 SMS 본인인증 결과 확인 요청
-		rgAppApiMem.POST("/concernspheresave", concernSphereSaveReq)                             // MEM-04-001 관심분야 저장 요청
-		rgAppApiMem.POST("/nicknamesave", nicknameSaveReq)                                       // MEM-04-002 닉네임 저장 요청
-		rgAppApiMem.POST("/pinnumbersave", pinNumberSaveReq)                                     // MEM-04-003 핀번호 저장 요청
-		rgAppApiMem.POST("/loginsocialcertfc", loginSocialCertfcReq)                             // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq)           // MEM-05-002 로그인 핀번호 확인 요청
+		rgAppApiMem.POST("/memberstiplist", membersTipListReq).Use(getAndCheckWebAppToken())                                   // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/socialcertfc", socialCertfcReq).Use(getAndCheckWebAppToken())                                       // MEM-02-001 소셜 인증 요청
+		rgAppApiMem.POST("/smsselfcertfcinfo", smsSelfCertfcInfoReq).Use(getAndCheckWebAppToken())                             // MEM-03-001 SMS 본인인증 정보 요청
+		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", smsSelfCertfcResultConfirmationReq).Use(getAndCheckWebAppToken()) // MEM-03-003 SMS 본인인증 결과 확인 요청
+		rgAppApiMem.POST("/concernspheresave", concernSphereSaveReq).Use(getAndCheckWebAppToken())                             // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/nicknamesave", nicknameSaveReq).Use(getAndCheckWebAppToken())                                       // MEM-04-002 닉네임 저장 요청
+		rgAppApiMem.POST("/pinnumbersave", pinNumberSaveReq).Use(getAndCheckWebAppToken())                                     // MEM-04-003 핀번호 저장 요청
+		rgAppApiMem.POST("/loginsocialcertfc", loginSocialCertfcReq).Use(getAndCheckWebAppToken())                             // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq).Use(getAndCheckWebAppToken())           // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
-		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지메인정보조회요청
+		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq).Use(Validator()) // 마이페이지메인정보조회요청
 
 		// 프로필 변경
-		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq)     // 회원정보조회요청
-		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq) // NFT카드목록조회요청
-		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)      // 프로필정보저장요청
+		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq).Use(Validator())     // 회원정보조회요청
+		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq).Use(Validator()) // NFT카드목록조회요청
+		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq).Use(Validator())      // 프로필정보저장요청
 
 		// 친구
-		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // 친구목록조회요청
+		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq).Use(Validator()) // 친구목록조회요청
 
 		// 공지사항 알림
-		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq) // 공지사항알림설정/해제 요청
+		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq).Use(Validator()) // 공지사항알림설정/해제 요청
 
 		// 스테이킹 내역 알림
-		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
+		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq).Use(Validator()) // 스테이킹내역알림설정/해제 요청
 
 		// 공지글 알림
-		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq) // 공지글알림카르텔목록조회 요청
-		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq) // 공지글알림설정/해제 요청
+		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq).Use(Validator()) // 공지글알림카르텔목록조회 요청
+		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq).Use(Validator()) // 공지글알림설정/해제 요청
 
 		// 댓글 알림
-		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq) // 댓글알림설정/해제 요청
+		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq).Use(Validator()) // 댓글알림설정/해제 요청
 
 		// 활동정보 공개
-		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq) // 활동정보공개설정/해제 요청
+		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq).Use(Validator()) // 활동정보공개설정/해제 요청
 
 		// 차단된 회원
-		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)        // 차단회원목록조회 요청
-		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq) // 차단회원설정/해제 요청
+		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq).Use(Validator())        // 차단회원목록조회 요청
+		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq).Use(Validator()) // 차단회원설정/해제 요청
 
 		// 공지 사항
-		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq) // 공지사항목록조회 요청
-		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq) // 공지사항정보조회 요청
+		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq).Use(Validator()) // 공지사항목록조회 요청
+		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq).Use(Validator()) // 공지사항정보조회 요청
 
 		// FAQ
-		rgAppApiMem.POST("/faqcatgylistinquiry", CtgrListInqReq) // 카테고리목록조회 요청
-		rgAppApiMem.POST("/faqlistinquiry", FaqCtgrListInqReq)   // FAQ카테고리별FAQ목록조회 요청
-		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq)   // FAQ카테고리별FAQ정보조회 요청
+		rgAppApiMem.POST("/faqcatgylistinquiry", CtgrListInqReq).Use(Validator()) // 카테고리목록조회 요청
+		rgAppApiMem.POST("/faqlistinquiry", FaqCtgrListInqReq).Use(Validator())   // FAQ카테고리별FAQ목록조회 요청
+		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq).Use(Validator())   // FAQ카테고리별FAQ정보조회 요청
 
 		// 회원 핀 번호 변경
 		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq) // SMS 본인인증 정보 요청

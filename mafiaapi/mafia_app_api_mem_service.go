@@ -3,6 +3,7 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -26,12 +27,6 @@ func init() {
 // @Failure 400 {string}
 func membersTipListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -58,11 +53,8 @@ func membersTipListReq(c *gin.Context) {
 func socialCertfcReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -97,11 +89,8 @@ func socialCertfcReq(c *gin.Context) {
 func smsSelfCertfcInfoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -136,11 +125,8 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -175,11 +161,8 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 func concernSphereSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -216,11 +199,8 @@ func concernSphereSaveReq(c *gin.Context) {
 func nicknameSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -257,11 +237,8 @@ func nicknameSaveReq(c *gin.Context) {
 func pinNumberSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -296,11 +273,8 @@ func pinNumberSaveReq(c *gin.Context) {
 func loginSocialCertfcReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -335,11 +309,8 @@ func loginSocialCertfcReq(c *gin.Context) {
 func loginPinNumberConfirmationReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
+	// 세션토큰
+	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
