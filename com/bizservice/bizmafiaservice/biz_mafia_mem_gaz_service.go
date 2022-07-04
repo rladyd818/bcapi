@@ -237,12 +237,12 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 	// 프로필nft카드 img, 닉네임, 상태메시지 변경
 	dbProfUpdt := tx.Exec(`
 			UPDATE mmb_info mi
-			LEFT OUTER JOIN nft_crd cd on mi.prof_nft_crd_reg_id = cd.nft_crd_reg_id
 			SET 
 			mi.prof_nft_crd_reg_id = (SELECT nc2.nft_crd_reg_id FROM nft_crd nc2 WHERE nc2.nft_crd_no = ? AND nc2.cur_ownr_mmb_reg_id = ? AND nc2.nft_crd_dv_cd = 'NF00100001' AND nc2.nft_crd_st_cd = 'NF00300004'),
 			mi.nick = ?,
 			mi.st_msg = ?
-			`, pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg)
+			WHERE mi.mmb_no = ?
+			`, pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg, pProfInfoSaveReq.MmbNo)
 	if dbProfUpdt.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->Exec", dbProfUpdt.Error.Error())
 		return false, "", ""
@@ -270,7 +270,7 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 	// 관심분야 재설정
 	dbCncrnUpdt := tx.Create(&mmbCncrnSphr)
 	if dbCncrnUpdt.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CncrnDel-->Create", dbCncrnUpdt.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CncrnSphr-->Create", dbCncrnUpdt.Error.Error())
 		return false, "", ""
 	}
 
@@ -660,51 +660,3 @@ func FaqCtgrInfoInq(db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (
 //
 //return true, "", ""
 //}
-
-// ApvWatgMmbListInq : 승인대기회원목록조회
-// @Summary :
-// @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
-func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbListReq *bmlmafiamem.ApvWatgMmbListReq) (bool, string, string, bmlmafiamem.ApvWatgMmbListReply) {
-
-	var apvWatgMmbListReply bmlmafiamem.ApvWatgMmbListReply
-
-	offset := (pApvWatgMmbListReq.PageNo - 1) * pApvWatgMmbListReq.Pagerecnum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pApvWatgMmbListReq.PageNo, PageSize: pApvWatgMmbListReq.Pagerecnum, Sort: "mnc.mmb_reg_id ASC"}
-	db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("LEFT OUTER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300001'").Where("c.cart_no = ?", pApvWatgMmbListReq.CartNo).Count(&pageInfo.TotalRows)
-
-	subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
-	dbApvWatgMmbList := db.Scopes(utility.Paginate(&pageInfo))
-	dbApvWatgMmbList = dbApvWatgMmbList.Select("cc1.mmb_no, nci.img_logic_path, cc1.nick, cc1.st_msg")
-	dbApvWatgMmbList = dbApvWatgMmbList.Table("(?) as cc1", subQuery)
-	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
-	dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
-	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300001' AND mnc.cart_mmb_grd_cd = 'CA00400005'")
-	dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
-	dbApvWatgMmbList = dbApvWatgMmbList.Where("cc1.mmb_no = ? AND c.cart_no = ?", pApvWatgMmbListReq.MmbNo, pApvWatgMmbListReq.CartNo)
-	dbApvWatgMmbList = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbList)
-	if dbApvWatgMmbList.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", dbApvWatgMmbList.Error.Error())
-		return false, "", "", bmlmafiamem.ApvWatgMmbListReply{}
-	}
-
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", err.Error())
-		return false, "", "", bmlmafiamem.ApvWatgMmbListReply{}
-	}
-
-	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if apvWatgMmbListReply.ApvWatgCartMmbList == nil {
-		apvWatgMmbListReply.ApvWatgCartMmbList = make([]bmlmafiamem.ApvWatgCartMmbList, 0)
-	}
-
-	apvWatgMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
-	apvWatgMmbListReply.PageInfo.NextPage = pageInfo.NextPage
-	apvWatgMmbListReply.PageInfo.Page = pageInfo.Page
-	apvWatgMmbListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	apvWatgMmbListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
-
-	return true, "", "", apvWatgMmbListReply
-}

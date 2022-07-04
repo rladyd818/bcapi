@@ -156,3 +156,47 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 
 	return true, "", "", ret
 }
+
+// function name : StkNftListInqInfo
+// @Summary : 회원이 가진 카드중에 스테이킹중인 카드 목록을 반환한다
+// @Description :
+// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
+// @Return bool, string, string, string, bmlmafiastk.StkNftListInqReply
+func StkNftListInqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkNftListInqReply) {
+	var ret bmlmafiastk.StkNftListInqReply
+
+	offset := (pStkNftListInq.PageNo - 1) * pStkNftListInq.Pagerecnum
+
+	pageInfo := utility.Pagination{Offset: offset, Page: pStkNftListInq.PageNo, PageSize: pStkNftListInq.Pagerecnum, Sort: "stk_regdt ASC"}
+	db.Table("mmb_nft_crd_stk_hist mncsh").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = mncsh.nft_crd_reg_id").Joins("JOIN nft_crd_img nci ON nci.nft_crd_reg_id = mncsh.nft_crd_reg_id").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001'", pMmbInfo.MmbRegId).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
+
+	dbStkHist := db.Scopes(utility.Paginate(&pageInfo))
+	dbStkHist = dbStkHist.Select("nc.nft_crd_no, nci.img_phyc_path")
+	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_hist mncsh")
+	dbStkHist = dbStkHist.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsh.nft_crd_reg_id")
+	dbStkHist = dbStkHist.Joins("JOIN nft_crd_img nci ON nci.nft_crd_reg_id = mncsh.nft_crd_reg_id")
+	dbStkHist = dbStkHist.Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001'", pMmbInfo.MmbRegId)
+	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdList)
+	if err := dbStkHist.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->Scan", err.Error())
+		return false, "", "", bmlmafiastk.StkNftListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.StkNftCrdList == nil {
+		ret.StkNftCrdList = make([]bmlmafiastk.StkNftCrdList, 0)
+	}
+
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->ReadyForReturn", err.Error())
+		return false, "", "", bmlmafiastk.StkNftListInqReply{}
+	}
+
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+
+	return true, "", "", ret
+}
