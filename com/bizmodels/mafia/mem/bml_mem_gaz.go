@@ -14,6 +14,12 @@ type MpagMainInfoReq struct {
 	AppVer string `json:"app_version" binding:"required"`   //앱버전
 }
 
+// BsUnBs 보스, 언더보스 상태보기
+type BsUnBs struct {
+	BsUnBsSt string `gorm:"column:cart_mmb_grd_cd"`
+	UnbsSt   string `gorm:"column:undbos_appott_st_cd"`
+}
+
 // 마이페이지메인정보회신 - 관심분야목록
 type MyCncrnSphrList struct {
 	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"` //관심분야이미지URL
@@ -249,7 +255,7 @@ type FaqCtgrInfoReply struct {
 type ApvWatgMmbListReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
-	Srchw  string `json:"srchtext" binding:"required"`      //검색어
+	Srchw  string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageInfoReq
 }
 
@@ -271,17 +277,17 @@ type ApvWatgMmbListReply struct {
 type CartMmbListReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo int64  `json:"cartl_number" binding:"required"`  //카르텔번호
-	Srchw  string `json:"srchtext" binding:"required"`      //검색어
+	Srchw  string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageInfoReq
 }
 
 // 카르텔회원목록회신 - 카르텔회원목록
 type CartMmblist struct {
-	MmbNo            string `json:"member_number"`           //회원번호
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname"`                //닉네임
-	StMsg            string `json:"state_message"`           //상태메시지
-	CartNtryStCd     string `json:"cartl_entry_state_code"`  //카르텔가입상태코드
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                   //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
+	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
+	CartNtryStCd     string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
 }
 
 // CartMmbListReply : 카르텔회원목록회신
