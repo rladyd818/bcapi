@@ -162,7 +162,7 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
 // @Return bool, string, string, string, bmlmafiastk.StkNftListInqReply
-func StkNftListInqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkNftListInqReply) {
+func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkNftListInqReply) {
 	var ret bmlmafiastk.StkNftListInqReply
 
 	offset := (pStkNftListInq.PageNo - 1) * pStkNftListInq.Pagerecnum
@@ -190,6 +190,49 @@ func StkNftListInqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq, p
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->ReadyForReturn", err.Error())
 		return false, "", "", bmlmafiastk.StkNftListInqReply{}
+	}
+
+	ret.PageInfo.BefPage = pageInfo.PrevPage
+	ret.PageInfo.NextPage = pageInfo.NextPage
+	ret.PageInfo.Page = pageInfo.Page
+	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+
+	return true, "", "", ret
+}
+
+// function name : StkHistListInqReqInfo
+// @Summary : 회원의 스테이킹 내역을 반환한다
+// @Description :
+// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
+// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
+func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkHistListInqReply) {
+	var ret bmlmafiastk.StkHistListInqReply
+
+	offset := (pStkHistListInq.PageNo - 1) * pStkHistListInq.Pagerecnum
+
+	pageInfo := utility.Pagination{Offset: offset, Page: pStkHistListInq.PageNo, PageSize: pStkHistListInq.Pagerecnum, Sort: "regdt ASC"}
+	db.Table("mmb_nft_crd_stk_rwrd mncsr").Joins("JOIN nft_crd nc ON  nc.nft_crd_reg_id = mncsr.nft_crd_reg_id").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
+
+	dbStkHist := db.Scopes(utility.Paginate(&pageInfo))
+	dbStkHist = dbStkHist.Select("mncsr.regdt, mncsr.rwrd_coin_qnt")
+	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_rwrd mncsr")
+	dbStkHist = dbStkHist.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
+	dbStkHist = dbStkHist.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdRwrdList)
+	if err := dbStkHist.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
+		return false, "", "", bmlmafiastk.StkHistListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.StkNftCrdRwrdList == nil {
+		ret.StkNftCrdRwrdList = make([]bmlmafiastk.StkNftCrdRwrdList, 0)
+	}
+
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->ReadyForReturn", err.Error())
+		return false, "", "", bmlmafiastk.StkHistListInqReply{}
 	}
 
 	ret.PageInfo.BefPage = pageInfo.PrevPage
