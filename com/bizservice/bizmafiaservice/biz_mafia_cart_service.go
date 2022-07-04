@@ -301,6 +301,8 @@ func CartlEntryRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlEntryRequestReq)
 		return utility.MakeHResultInfo("", err.Error())
 	}
 
+	// TODO 회원가입카르텔 테이블에 카르텔 회원 등급 코드를 갱신 - 공통코드 회원등급코드 참고
+
 	cartlEntryRequestReply := bmlmafiacart.CartlEntryRequestReply{}
 	err = db.Model(&mmbNtryCart).Find(&cartlEntryRequestReply).Error
 	if err != nil {
@@ -753,12 +755,12 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 		BrdTypCd:     bcnmafiacart.CartBrdTypeNormal, //게시판유형코드
 		BrdNm:        pRequest.BrdNm,                 //게시판명
 		// TODO 번호 명명 규칙에 따른 수정 필요
-		BrdNo:   utility.MakeBizID("CBN", 3), //게시판번호
-		BrdStCd: bcnmafiacart.CartBrdReg,     //게시판상태코드
-		//		ApndImgFileCnt:   "",                          //첨부이미지파일수
-		//		ApndVideoFileCnt: "",                          //첨부동영상파일수
-		//		SrtSeq:           "",                          //정렬순서
-		RlseYn: pRequest.BrdRlseYn, //공개여부
+		BrdNo:            utility.MakeBizID("CBN", 3), //게시판번호
+		BrdStCd:          bcnmafiacart.CartBrdReg,     //게시판상태코드
+		ApndImgFileCnt:   0,                           //첨부이미지파일수
+		ApndVideoFileCnt: 0,                           //첨부동영상파일수
+		SrtSeq:           0,                           //정렬순서
+		RlseYn:           pRequest.BrdRlseYn,          //공개여부
 	}
 
 	// 게시판 및 권한 등록
@@ -1035,10 +1037,71 @@ func PostRegRequest(db *gorm.DB, pRequest *bmlmafiacart.PostRegRequestReq) gin.H
 	var (
 		rslt gin.H
 	)
+
+	// 1. 회원의 카르텔 맴버 확인 및 게시글 권한 확인
+
+	// 2. 트랜잭션 시작
+	// 3. 첨부파일 여부에 따른 첨부파일 등록
+	// 4. 투표여부에 따른 투표정보 등록
+	// 5. 트랜잭션 종료
+
 	rslt = gin.H{
 		bcncommon.CommonResultD: nil,
 	}
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
+}
+
+func checkUseAuthCartlAndPostAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string) {
+	var err error
+
+	// cartel schema
+	cart := dbmlmafiacart.Cart{}
+	// cartel board schema
+	cartBrd := dbmlmafiacart.CartBrd{}
+	// 회원가입 카르텔 schema
+	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
+	// 카르텔, 보드, 회원가입 카르텔 조회결과
+	brdDetail := bmlmafiacart.CartNBrdNEnty{}
+
+	// 회원등록아이디 또는 회원번호로 카르텔가입 확인하기
+	db = db.Model(&mmbNtryCart)
+	if pMmbRegId != "" && pMmbNo == "" {
+		db = db.Where("mmb_reg_id", pMmbRegId)
+	} else if pMmbRegId == "" && pMmbNo != "" {
+		db = db.Where("mmb_no", pMmbNo)
+	} else if pMmbRegId != "" && pMmbNo != "" {
+		db = db.Where("mmb_no", pMmbNo).Where("mmb_reg_id", pMmbRegId)
+	} else {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentListInquiry postComent", err.Error())
+		return
+	}
+	if err = db.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentListInquiry postComent", err.Error())
+		return
+	}
+	// 카르텔과 카르텔게시판 조회하기
+	err = db.Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pCartNo + `"/*카르텔번호*/) ` + cart.TableName() + `
+    		on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
+		Joins(fmt.Sprintf(`join (select * from ` + cartBrd.TableName() + ` where brd_no = "` + pCartBrdNo + `"/*카르텔게시판번호*/) ` + cartBrd.TableName() + `
+    		on ` + cartBrd.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
+		Find(&brdDetail).Error
+	if err = db.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentListInquiry postComent", err.Error())
+		return
+	}
+	// 카르텔 맴버 확인
+	if brdDetail.CartRegId == "" {
+		// 값이 없으면 맴버가 아님
+	}
+	// 카르텔 참여중 확인
+	// 카르텔 가입 상태가 참여중인지 여부 확인
+	checkMsgNtry := getMsgNoServiceOfCartNtrySt(brdDetail.CartNtryStCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "checkMsgNtry", checkMsgNtry)
+	if checkMsgNtry != "ok" {
+		// 참여중이지 않음
+	}
+	// 해당 게시판의 권한 확인
+	// 반환 : 참여중 맴버 유무, 해당 게시판 이용 가능여부, 해당 게시판의 읽기만 가능 유무
 }
 
 // PostChangeRequest : CART-17-004	게시물  수정  요청

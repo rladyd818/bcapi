@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"net/http"
 	"strings"
 	"time"
 
@@ -97,7 +96,6 @@ func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppToke
 		ErrWithPrintLog(bcncommon.SystemLogInfo, errors.New(fmt.Sprintf(`회원가입 단계라면 마지막으로 갱신된 앱세션토큰을 이용해야 합니다. 갱신 전의 이전 앱세션토큰은 사용할 수 없습니다.
 				통상적으로 회원가입 해당 단계에 맞는 앱세션토큰이 아닌 토큰으로 잘못 사용하였을 경우 발생합니다. 예를 들어 '닉네임 저장요청' API를 호출할 경우 'SMS 본인인증 결과 확인요청' API에서 발급받은 앱세션토큰을 이용하여 요청하여야 하지만,
 				그 이전 단계인 '소셜 인증요청' API에서 발급받았떤 앱세션토큰을 이용하는 경우 발생하는 오류입니다.`)))
-		c.JSON(http.StatusOK, resultH)
 	}
 
 	return bmlmafiacommon.GetAndCheckWebAppTokenInfo{
