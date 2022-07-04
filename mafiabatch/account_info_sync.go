@@ -34,8 +34,11 @@ const (
 	trmsDv_ERC20 = "WL00200002"
 
 	//trmsSt_Pen  = "WL00300001"
-	trmsSt_Done = "WL00300002"
+	trmsSt_Suc  = "WL00300002"
 	trmsSt_Fail = "WL00300003"
+
+	inoutDv_In  = "CM00600002"
+	inoutDv_Out = "CM00600002"
 )
 
 const blkchnAddrLen = 20
