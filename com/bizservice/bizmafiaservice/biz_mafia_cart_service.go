@@ -1234,10 +1234,10 @@ func simplepagination_sample(db *gorm.DB, pBossListInquiryReq *bmlmafiacart.Boss
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbListReq *bmlmafiamem.ApvWatgMmbListReq) (bool, string, string, bmlmafiamem.ApvWatgMmbListReply) {
+func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbListReq *bmlmafiacart.ApvWatgMmbListReq) (bool, string, string, bmlmafiacart.ApvWatgMmbListReply) {
 
-	var apvWatgMmbListReply bmlmafiamem.ApvWatgMmbListReply
-	var bsUbsCd bmlmafiamem.BsUnBs
+	var apvWatgMmbListReply bmlmafiacart.ApvWatgMmbListReply
+	var bsUbsCd bmlmafiacart.BsUnBs
 
 	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
 	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
@@ -1264,17 +1264,17 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 		dbApvWatgMmbList = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbList)
 		if dbApvWatgMmbList.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbList-->ReadyForReturn", dbApvWatgMmbList.Error.Error())
-			return false, "", "", bmlmafiamem.ApvWatgMmbListReply{}
+			return false, "", "", bmlmafiacart.ApvWatgMmbListReply{}
 		}
 
 		if err := pageInfo.ReadyForReturn(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbList-->ReadyForReturn", err.Error())
-			return false, "", "", bmlmafiamem.ApvWatgMmbListReply{}
+			return false, "", "", bmlmafiacart.ApvWatgMmbListReply{}
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 		if apvWatgMmbListReply.ApvWatgCartMmbList == nil {
-			apvWatgMmbListReply.ApvWatgCartMmbList = make([]bmlmafiamem.ApvWatgCartMmbList, 0)
+			apvWatgMmbListReply.ApvWatgCartMmbList = make([]bmlmafiacart.ApvWatgCartMmbList, 0)
 		}
 
 		apvWatgMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
@@ -1304,17 +1304,17 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 		dbApvWatgMmbList = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbList)
 		if dbApvWatgMmbList.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbList-->ReadyForReturn", dbApvWatgMmbList.Error.Error())
-			return false, "", "", bmlmafiamem.ApvWatgMmbListReply{}
+			return false, "", "", bmlmafiacart.ApvWatgMmbListReply{}
 		}
 
 		if err := pageInfo.ReadyForReturn(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbList-->ReadyForReturn", err.Error())
-			return false, "", "", bmlmafiamem.ApvWatgMmbListReply{}
+			return false, "", "", bmlmafiacart.ApvWatgMmbListReply{}
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 		if apvWatgMmbListReply.ApvWatgCartMmbList == nil {
-			apvWatgMmbListReply.ApvWatgCartMmbList = make([]bmlmafiamem.ApvWatgCartMmbList, 0)
+			apvWatgMmbListReply.ApvWatgCartMmbList = make([]bmlmafiacart.ApvWatgCartMmbList, 0)
 		}
 
 		apvWatgMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
@@ -1336,46 +1336,47 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiamem.CartMmbListReq) (bool, string, string, bmlmafiamem.CartMmbListReply) {
+func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.CartMmbListReq) (bool, string, string, bmlmafiacart.CartMmbListReply) {
 
-	var cartMmbListReply bmlmafiamem.CartMmbListReply
-	var bsUbsCd bmlmafiamem.BsUnBs
+	var cartMmbListReply bmlmafiacart.CartMmbListReply
+	var bsUbsCd bmlmafiacart.BsUnBs
 
 	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
 	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
 	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbListReq.CartNo)
 	dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
 
-	// 보스나 언더보스일 경우 승인대기목록 조회
+	// 보스일 경우 회원목록조회
 	if bsUbsCd.BsUnBsSt == "CA00400001" {
 
 		offset := (pCartMmbListReq.PageNo - 1) * pCartMmbListReq.Pagerecnum
 
-		pageInfo := utility.Pagination{Offset: offset, Page: pCartMmbListReq.PageNo, PageSize: pCartMmbListReq.Pagerecnum, Sort: "mnc.mmb_reg_id ASC"}
+		pageInfo := utility.Pagination{Offset: offset, Page: pCartMmbListReq.PageNo, PageSize: pCartMmbListReq.Pagerecnum, Sort: "mnc.cart_mmb_grd_cd ASC, ntry_aprdt DESC"}
 		db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("LEFT OUTER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("c.cart_no = ?", pCartMmbListReq.CartNo).Count(&pageInfo.TotalRows)
 
-		subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.Paginate(&pageInfo))
-		dbCartMmbList = dbCartMmbList.Select("cc1.mmb_no, nci.img_logic_path, cc1.nick, cc1.st_msg, mnc.cart_ntry_st_cd")
+		dbCartMmbList = dbCartMmbList.Select("cc1.mmb_no, nci.img_logic_path, cc1.nick, mnc.cart_mmb_grd_cd, cci.com_cd_nm")
 		dbCartMmbList = dbCartMmbList.Table("(?) as cc1", subQuery)
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
 		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
+		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN com_cd_info cci ON cci.com_cd = mnc.cart_mmb_grd_cd")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND cc1.nick LIKE ?", pCartMmbListReq.CartNo, "%"+pCartMmbListReq.Srchw+"%")
 		dbCartMmbList = dbCartMmbList.Scan(&cartMmbListReply.CartMmbList)
 		if dbCartMmbList.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbListinquiry-->ReadyForReturn", dbCartMmbList.Error.Error())
-			return false, "", "", bmlmafiamem.CartMmbListReply{}
+			return false, "", "", bmlmafiacart.CartMmbListReply{}
 		}
 
 		if err := pageInfo.ReadyForReturn(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbListinquiry-->ReadyForReturn", err.Error())
-			return false, "", "", bmlmafiamem.CartMmbListReply{}
+			return false, "", "", bmlmafiacart.CartMmbListReply{}
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 		if cartMmbListReply.CartMmbList == nil {
-			cartMmbListReply.CartMmbList = make([]bmlmafiamem.CartMmblist, 0)
+			cartMmbListReply.CartMmbList = make([]bmlmafiacart.CartMmblist, 0)
 		}
 
 		cartMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
@@ -1386,36 +1387,37 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 
 		return true, "", "", cartMmbListReply
 
+		// 언더보스이며 언더보스임명이 되있을 때 회원목록조회
 	} else if bsUbsCd.BsUnBsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
 
 		offset := (pCartMmbListReq.PageNo - 1) * pCartMmbListReq.Pagerecnum
 
-		pageInfo := utility.Pagination{Offset: offset, Page: pCartMmbListReq.PageNo, PageSize: pCartMmbListReq.Pagerecnum, Sort: "mnc.mmb_reg_id ASC"}
+		pageInfo := utility.Pagination{Offset: offset, Page: pCartMmbListReq.PageNo, PageSize: pCartMmbListReq.Pagerecnum, Sort: "mnc.cart_mmb_grd_cd ASC, ntry_aprdt DESC"}
 		db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("LEFT OUTER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("c.cart_no = ?", pCartMmbListReq.CartNo).Count(&pageInfo.TotalRows)
 
-		subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id, mnc.cart_ntry_st_cd").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.Paginate(&pageInfo))
-		dbCartMmbList = dbCartMmbList.Select("cc1.mmb_no, nci.img_logic_path, cc1.nick, cc1.st_msg")
+		dbCartMmbList = dbCartMmbList.Select("cc1.mmb_no, nci.img_logic_path, cc1.nick, mnc.cart_mmb_grd_cd, cci.com_cd_nm")
 		dbCartMmbList = dbCartMmbList.Table("(?) as cc1", subQuery)
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
 		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
-		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbListReq.CartNo)
-		dbCartMmbList = dbCartMmbList.Where("LIKE '%?%'", pCartMmbListReq.Srchw)
+		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN com_cd_info cci ON cci.com_cd = mnc.cart_mmb_grd_cd")
+		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND cc1.nick LIKE ?", pCartMmbListReq.CartNo, "%"+pCartMmbListReq.Srchw+"%")
 		dbCartMmbList = dbCartMmbList.Scan(&cartMmbListReply.CartMmbList)
 		if dbCartMmbList.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbListinquiry-->ReadyForReturn", dbCartMmbList.Error.Error())
-			return false, "", "", bmlmafiamem.CartMmbListReply{}
+			return false, "", "", bmlmafiacart.CartMmbListReply{}
 		}
 
 		if err := pageInfo.ReadyForReturn(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbListinquiry-->ReadyForReturn", err.Error())
-			return false, "", "", bmlmafiamem.CartMmbListReply{}
+			return false, "", "", bmlmafiacart.CartMmbListReply{}
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 		if cartMmbListReply.CartMmbList == nil {
-			cartMmbListReply.CartMmbList = make([]bmlmafiamem.CartMmblist, 0)
+			cartMmbListReply.CartMmbList = make([]bmlmafiacart.CartMmblist, 0)
 		}
 
 		cartMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
@@ -1432,14 +1434,23 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 
 }
 
-// MmbApv : 회원승인
+// CartMmbApv : 카르텔회원승인
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiamem.MmbApvInfoReq) (bool, string, string) {
+func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string) {
+	var bsUbsCd bmlmafiacart.BsUnBs
 
-	dbMmbApv := db.Exec(`
+	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbListReq.CartNo)
+	dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
+
+	// 보스나 언더보스일 경우 승인대기목록 조회
+	if bsUbsCd.BsUnBsSt == "CA00400001" {
+
+		dbMmbApv := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
 		LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id
 		LEFT outer JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
@@ -1449,40 +1460,63 @@ func MmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafia
 		WHERE mi.mmb_no = ?
 		`, pCartMmbListReq.CartNo, pCartMmbListReq.ApvMmbNo)
 
-	if dbMmbApv.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
-		return false, "", ""
+		if dbMmbApv.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
+			return false, "", ""
+		}
+
+		return true, "", ""
+
+	} else if bsUbsCd.BsUnBsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
+
+		dbMmbApv := db.Exec(`
+		UPDATE mmb_ntry_cart mnc
+		LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id
+		LEFT outer JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
+		SET
+		mnc.cart_ntry_st_cd = 'CA00300004',
+		mnc.ntry_aprdt = NOW()
+		WHERE mi.mmb_no = ?
+		`, pCartMmbListReq.CartNo, pCartMmbListReq.ApvMmbNo)
+
+		if dbMmbApv.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
+			return false, "", ""
+		}
+
+		return true, "", ""
 	}
+
 	return true, "", ""
 }
 
-// MmbApvDel : 회원승인삭제
+// CartMmbApvDel : 카르텔회원승인삭제
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbApvDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiamem.MmbApvDelInfoReq) (bool, string, string) {
+func CartMmbApvDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbApvDelInfoReq) (bool, string, string) {
 
 	//dbMmbApvDel :=
 	return true, "", ""
 }
 
-// MmbStop : 회원정지
+// CartMmbStop : 카르텔회원정지
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiamem.MmbStopInfoReq) (bool, string, string) {
+func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string) {
 
 	return true, "", ""
 }
 
-// MmbCmplsWtddt : 회원강제탈퇴
+// CartMmbCmplsWtddt : 회원강제탈퇴
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiamem.MmbCmplsWtddtInfoReq) (bool, string, string) {
+func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbCmplsWtddtInfoReq) (bool, string, string) {
 
 	return true, "", ""
 }

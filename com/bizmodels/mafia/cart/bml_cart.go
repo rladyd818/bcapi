@@ -2,6 +2,12 @@ package cart
 
 import bmlcommon "bcapi/com/bizmodels/common"
 
+// BsUnBs 보스, 언더보스 상태보기
+type BsUnBs struct {
+	BsUnBsSt string `gorm:"column:cart_mmb_grd_cd"`
+	UnbsSt   string `gorm:"column:undbos_appott_st_cd"`
+}
+
 // CartRegReq : 카르텔등록요청
 type CartRegReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`          //회원번호
@@ -19,8 +25,9 @@ type MaxCartNoInfo struct {
 
 // BossListInquiryReq 보스 목록 조회
 type BossListInquiryReq struct {
-	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	bmlcommon.PageInfoReq
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type BossListInquiryReply struct {
 	BosList  []Boss                 `json:"boss_list"` //보스목록
@@ -60,8 +67,9 @@ type CartSrchRslt struct {
 
 // AllMemberListSearchReq 전체  회원  목록  검색
 type AllMemberListSearchReq struct {
-	Srchw string `json:"srchtext" binding:"omitempty"` //검색어
-	bmlcommon.PageInfoReq
+	Srchw      string `json:"srchtext" binding:"omitempty"`   //검색어
+	PageNo     int64  `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
 }
 type AllMemberListSearchReply struct {
 	MmbNo            string                 `json:"member_number"`           //회원번호
@@ -72,8 +80,9 @@ type AllMemberListSearchReply struct {
 
 // AllCartlListInquiryReq 전체  카르텔  목록  조회
 type AllCartlListInquiryReq struct {
-	Srchw string `json:"srchtext" binding:"required"` //검색어
-	bmlcommon.PageInfoReq
+	Srchw      string `json:"srchtext" binding:"required"`    //검색어
+	PageNo     int64  `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
 }
 type AllCartlListInquiryReply struct {
 	CartNo     string                 `json:"cartl_number"`       //카르텔번호
@@ -108,9 +117,10 @@ type CartPostSrchRslt struct {
 
 // CartlMemberSearchReq 카르텔  회원  검색
 type CartlMemberSearchReq struct {
-	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
-	Srchw  string `json:"srchtext" binding:"omitempty"`    //검색어
-	bmlcommon.PageInfoReq
+	CartNo     string `json:"cartl_number" binding:"required"` //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`    //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
 }
 type CartlMemberSearchReply struct {
 	MmbNo            string                 `json:"member_number"`           //회원번호
@@ -122,9 +132,10 @@ type CartlMemberSearchReply struct {
 
 // CartlPostSearchReq 카르텔  게시물  검색
 type CartlPostSearchReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
-	bmlcommon.PageInfoReq
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartlPostSearchReply struct {
 	PostList []Post                 `json:"post_list"` //게시물목록
@@ -164,8 +175,9 @@ type MmbCart struct {
 
 // RecomCartlListInquiryReq 추천 카르텔 목록 조회
 type RecomCartlListInquiryReq struct {
-	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	bmlcommon.PageInfoReq
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type RecomCartlListInquiryReply struct {
 	RcmdCartList []RcmdCart             `json:"recom_cartl_list"` //추천카르텔목록
@@ -235,7 +247,8 @@ type PostFile struct {
 // PostListInquiryReq 게시글 목록 조회
 type PostListInquiryReq struct {
 	CartlEntryRequestReq
-	bmlcommon.PageInfoReq
+	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
 }
 type PostListInquiryReply struct {
 	Post                   `json:"post_list"`      //게시물목록
@@ -282,9 +295,10 @@ type Mmb struct {
 
 // CartlInvitationMemberListInquiryReq 카르텔 초대 회원 목록 조회
 type CartlInvitationMemberListInquiryReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
-	bmlcommon.PageInfoReq
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartlInvitationMemberListInquiryReply struct {
 	MmbList  []Mmb                  `json:"member_list"` //회원목록
@@ -833,4 +847,79 @@ type L1chrDeleteRequestReq struct {
 }
 type L1chrDeleteRequestReply struct {
 	// nothing
+}
+
+// ApvWatgMmbListReq : 승인대기회원목록요청
+type ApvWatgMmbListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     int64  `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 승인대기회원목록회신 : 승인대기회원목록
+type ApvWatgCartMmbList struct {
+	MmbNo            string `json:"member_number"`           //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
+}
+
+// ApvWatgMmbListReply : 승인대기회원목록회신
+type ApvWatgMmbListReply struct {
+	ApvWatgCartMmbList []ApvWatgCartMmbList   `json:"approval_waiting_cartl_member_list"` //승인대기카르텔회원목록
+	PageInfo           bmlcommon.PageDtlsInfo `json:"page_info"`                          //페이지정보
+}
+
+// CartMmbListReq : 카르텔회원목록요청
+type CartMmbListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     int64  `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 카르텔회원목록회신 - 카르텔회원목록
+type CartMmblist struct {
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
+	CartMmbGrdCd     string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"` //카르텔회원등급코드
+	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:com_cd_nm"`       //카르텔회원등급명
+}
+
+// CartMmbListReply : 카르텔회원목록회신
+type CartMmbListReply struct {
+	CartMmbList []CartMmblist          `json:"cartl_member_list"` //카르텔회원목록
+	PageInfo    bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
+}
+
+// MmbApvInfoReq : 회원승인정보요청
+type MmbApvInfoReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`          //회원번호
+	CartNo   int64  `json:"cartl_number" binding:"required"`           //카르텔번호
+	ApvMmbNo string `json:"approval_member_number" binding:"required"` //승인회원번호
+}
+
+// MmbApvDelInfoReq : 회원승인삭제정보요청
+type MmbApvDelInfoReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`          //회원번호
+	CartNo   int64  `json:"cartl_number" binding:"required"`           //카르텔번호
+	ApvMmbNo string `json:"approval_member_number" binding:"required"` //승인회원번호
+}
+
+// MmbStopInfoReq : 회원정지정보요청
+type MmbStopInfoReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
+	CartNo    int64  `json:"cartl_number" binding:"required"`       //카르텔번호
+	StopMmbNo string `json:"stop_member_number" binding:"required"` //정지회원번호
+}
+
+// MmbCmplsWtddtInfoReq : 회원강제탈퇴정보요청
+type MmbCmplsWtddtInfoReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
+	CartNo     int64  `json:"cartl_number" binding:"required"`          //카르텔번호
+	WtddtMmbNo string `json:"withddt_member_number" binding:"required"` //탈퇴회원번호
 }

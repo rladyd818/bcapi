@@ -143,15 +143,17 @@ func MmbInfoInqReq(c *gin.Context) {
 			return
 		}
 
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.MmbInfoInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.MmbInfoReq))
+		resultFlag, errCd, errMsg, mmbInfoReply := bizmafiaservice.MmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mmbInfo,
+				bcncommon.CommonResultD:   mmbInfoReply,
 			})
 			return
 		} else {
@@ -756,7 +758,6 @@ func BlkMmbSettpReq(c *gin.Context) {
 		}
 
 		// 앱세션토큰 생성
-		tokenInfo.TokenMmbNo = "001"
 		resultFlag, errCd, errMsg := bizmafiaservice.BlkMmbSettp(db, tokenInfo, reqInfo.D.(*bmlmafiamem.BlkMmbSettpReq))
 
 		// 정상 처리 및 오류 정보 회신

@@ -32,17 +32,6 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 
 	var mpagMainInfoReply bmlmafiamem.MpagMainInfoReply
 
-	//// 회원 정보 조회
-	//resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pMpagMainReq.MmbNo)
-	//utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
-	//utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
-	//
-	//// 회원 정보가 있으면 마이페이지 조회
-	//if resultFlag && len(mmbInfo.MmbRegId) > 0 {
-	//var AppCount int64
-	//db.Table("app_ver_info avi").Where("avi.mble_os_cd = 'AP00100001' AND avi.app_ver_st_cd = 'AP00200002 AND avi.app_ver > '?'", pMpagMainReq.AppVer).Count(&AppCount)
-
-	//if AppCount == 0 {
 	// 회원 프로필이미지, 닉네임, 상태메시지 정보
 	dbMmbInfo := db.Select(`
 						nci.img_logic_path,
@@ -100,20 +89,12 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbInfoInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfoInq *bmlmafiamem.MmbInfoReq) (bool, string, string, bmlmafiamem.MmbInfoReply) {
+func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafiamem.MmbInfoReq) (bool, string, string, bmlmafiamem.MmbInfoReply) {
 
 	var mmbInfoReply bmlmafiamem.MmbInfoReply
 
-	// 회원 정보 조회
-	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pMmbInfoInq.MmbNo)
-	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
-	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
-
-	// 회원 정보가 있으면 회원정보 탐색
-	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
-
-		// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 댓글알림, 활동정보 알림
-		dbMmbInfo := db.Select(`
+	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 댓글알림, 활동정보 알림
+	dbMmbInfo := db.Select(`
 			nci.img_logic_path,
 			mi.nick, 
 			mi.st_msg,
@@ -122,52 +103,51 @@ func MmbInfoInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pM
 			mi.all_coment_notc_yn,
 			mi.act_info_rlse_yn 
 		`)
-		dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-		dbMmbInfo = dbMmbInfo.Joins("LEFT JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
-		dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
-		rows, errMmbInfo := dbMmbInfo.Rows()
-		if errMmbInfo != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
+	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
+	dbMmbInfo = dbMmbInfo.Joins("LEFT JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
+	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
+	rows, errMmbInfo := dbMmbInfo.Rows()
+	if errMmbInfo != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
+		return false, "", "", bmlmafiamem.MmbInfoReply{}
+	}
+
+	for rows.Next() {
+		err := rows.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg, &mmbInfoReply.NotiNotcYn, &mmbInfoReply.StkNotcYn, &mmbInfoReply.AllComentNotcYn, &mmbInfoReply.ActInfoRlseYn)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
 			return false, "", "", bmlmafiamem.MmbInfoReply{}
 		}
+	}
 
-		for rows.Next() {
-			err := rows.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg, &mmbInfoReply.NotiNotcYn, &mmbInfoReply.StkNotcYn, &mmbInfoReply.AllComentNotcYn, &mmbInfoReply.ActInfoRlseYn)
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
-				return false, "", "", bmlmafiamem.MmbInfoReply{}
-			}
-		}
+	// 관심분야 목록 - 선택한 것, 선택하지 않은 것 별개 이미지
+	var cncrnSphrList bmlmafiamem.CncrnSphrList
 
-		// 관심분야 목록 - 선택한 것, 선택하지 않은 것 별개 이미지
-		var cncrnSphrList bmlmafiamem.CncrnSphrList
-
-		subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
-		dbCncrnSphr := db.Select(`cc.com_cd_nm,
+	subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
+	dbCncrnSphr := db.Select(`cc.com_cd_nm,
 								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN mcs.cncrn_sphr_cd ELSE cc.com_cd END AS cncrn_sphr_cd,
 								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
-		dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery1)
-		dbCncrnSphr = dbCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = ?", pWebAppTokenInfo.TokenMmbRegID)
-		rows, errCncrnSphrInfo := dbCncrnSphr.Rows()
-		if errCncrnSphrInfo != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errCncrnSphrInfo.Error())
+	dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery1)
+	dbCncrnSphr = dbCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	rows, errCncrnSphrInfo := dbCncrnSphr.Rows()
+	if errCncrnSphrInfo != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errCncrnSphrInfo.Error())
+		return false, "", "", bmlmafiamem.MmbInfoReply{}
+	}
+
+	for rows.Next() {
+		err := rows.Scan(&cncrnSphrList.CncrnSphrNm, &cncrnSphrList.CncrnSphrCd, &cncrnSphrList.CncrnSphrImgUrl)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
 			return false, "", "", bmlmafiamem.MmbInfoReply{}
 		}
-
-		for rows.Next() {
-			err := rows.Scan(&cncrnSphrList.CncrnSphrNm, &cncrnSphrList.CncrnSphrCd, &cncrnSphrList.CncrnSphrImgUrl)
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
-				return false, "", "", bmlmafiamem.MmbInfoReply{}
-			}
-			mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
-		}
-
-		if mmbInfoReply.CncrnSphrList == nil {
-			mmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
-		}
-
+		mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
 	}
+
+	if mmbInfoReply.CncrnSphrList == nil {
+		mmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
+	}
+
 	return true, "", "", mmbInfoReply
 }
 
