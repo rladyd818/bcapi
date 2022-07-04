@@ -351,6 +351,9 @@ func getMmbStatusWithSocial(db *gorm.DB, err error, user *goth.User, msgi *dbmlm
 		memberStatusWithSocial.MmbStCd,
 		memberStatusWithSocial.MmbNtryStMsg,
 		memberStatusWithSocial.WithdrawalDt)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : getMmbStatusWithSocial", err.Error())
+	}
 
 	if memberStatusWithSocial.MmbRegId != "" {
 		// 등록된 사용자 정보, 소셜연동정보 조회
@@ -358,6 +361,8 @@ func getMmbStatusWithSocial(db *gorm.DB, err error, user *goth.User, msgi *dbmlm
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : getMmbInfoAndSocialGearInfo", err.Error())
 		}
+	} else {
+		err = errors.New("해당 이메일 정보로 조회된 회원이 없습니다. 회원가입을 진행해 주시기 바랍니다")
 	}
 
 	return err
