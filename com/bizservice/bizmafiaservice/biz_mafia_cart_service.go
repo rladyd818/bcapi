@@ -1548,9 +1548,12 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlm
 		}
 
 		return true, "", ""
+
+	} else {
+
+		return false, "", ""
 	}
 
-	return true, "", ""
 }
 
 // CartMmbApvDel : 카르텔회원승인삭제
