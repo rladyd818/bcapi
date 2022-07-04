@@ -132,7 +132,27 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiastk.StkMainInfoInqReply) {
 	var ret bmlmafiastk.StkMainInfoInqReply
 
-	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
+	todayRwrdSubQuery := db.Select("SUM(rwrd_coin_qnt)").Table("mmb_nft_crd_stk_rwrd").Where(`DATE_FORMAT(regdt, "%Y-%m-%d") = CURDATE()`)
+	row := db.Select("SUM(rwrd_coin_qnt), (?)", todayRwrdSubQuery).Table("mmb_nft_crd_stk_rwrd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Row()
+	if err := row.Err(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Row", err.Error())
+		return false, "", "", bmlmafiastk.StkMainInfoInqReply{}
+	}
+
+	err := row.Scan(&ret.TotRwrdTknQnt, &ret.TodyRwrdTknQnt)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
+		return false, "", "", bmlmafiastk.StkMainInfoInqReply{}
+	}
+
+	cntSubQuery := db.Select("nft_crd_reg_id").Table("mmb_nft_crd_stk_hist").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400002'", pMmbInfo.MmbRegId).Group("nft_crd_reg_id")
+	dbStkHist := db.Select("COUNT(nft_crd_reg_id) as cnt")
+	dbStkHist = dbStkHist.Table("(?) as cc", cntSubQuery)
+	dbStkHist = dbStkHist.Scan(&ret.StkCoinCnt)
+	if err := dbStkHist.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
+		return false, "", "", bmlmafiastk.StkMainInfoInqReply{}
+	}
 
 	return true, "", "", ret
 }
