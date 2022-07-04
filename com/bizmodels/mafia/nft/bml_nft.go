@@ -164,3 +164,18 @@ type KlytGftReq struct {
 	GftMmbNo string `json:"gift_member_number" binding:"required"` //선물회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"`    //NFT카드번호
 }
+
+// KlaytnNFT거래요청 요청
+type KlytNftTrscReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+	Pin_No   int64  `json:"pinnumber" binding:"required"`       //핀번호
+	WltAddr  string `json:"wallet_address" binding:"required"`  //지갑주소
+}
+
+// KlaytnNFT거래요청 응답
+type KlytNftTrscReqReply struct {
+	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
+	TrsnId   string `json:"transaction_id"`  //트랜잭션ID
+	NftTknId string `json:"nft_token_id"`    //NFT토큰ID
+}

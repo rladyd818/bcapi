@@ -67,11 +67,10 @@ func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
 	klaytnSmctrtList = make(map[blkchnAddr]string)
 
 	// get current time
-	var curdt time.Time
-	tx := db.Raw("select now(3)").Scan(&curdt)
-	if tx.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Raw", tx.Error)
-		return nil, tx.Error
+	curdt, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
+		return nil, errors.New(errMsg)
 	}
 
 	// get member account list
@@ -131,11 +130,10 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	db := w.MustGet("db").(*gorm.DB)
 
 	// query current time
-	var curdt time.Time
-	tx := db.Raw("select now(3)").Scan(&curdt)
-	if tx.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "db.Raw", tx.Error)
-		return tx.Error
+	curdt, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
+		return errors.New(errMsg)
 	}
 
 	// get member account list

@@ -469,7 +469,7 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 
 	if err := row.Take(&reDb).Error; err != nil {
 		PrintLog(bcncommon.SystemLogInfo, "Error", err.Error())
-		errMessage = ""
+		errMessage = err.Error()
 	}
 
 	return reDb.SrvrTime, errMessage

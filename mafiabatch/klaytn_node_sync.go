@@ -14,7 +14,6 @@ import (
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 	"math/big"
 	"time"
 )
@@ -275,7 +274,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 					// then make tx log and insert it to db
 					if len(tx.Input) >= 4 {
 						// parse method, from, and to, val here!
-						// and get from's mmbRegId and to's mmbRegId
+						// and get "from"'s mmbRegId and "to"'s mmbRegId
 						// when from or to is known, insert tx info into the db
 
 						var coinTknCd string
@@ -292,9 +291,9 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 						if err == nil {
 							fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
 							if bSuc {
-								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Done, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
+								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Done, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp, true)
 							} else {
-								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Fail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
+								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Fail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp, true)
 							}
 						}
 					} else {
@@ -312,9 +311,9 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 					if err == nil {
 						fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
 						if bSuc {
-							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Done, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
+							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Done, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp, true)
 						} else {
-							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Fail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
+							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Fail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp, true)
 						}
 					}
 				}
@@ -342,7 +341,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 	}
 }
 
-func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrwMmbRegId, fromHex, rcvMmbRegId, toHex, smctrtAddr string, value, fee *big.Int, txHash common.Hash, timestamp time.Time) error {
+func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrwMmbRegId, fromHex, rcvMmbRegId, toHex, smctrtAddr string, value, fee *big.Int, txHash common.Hash, timestamp time.Time, bExt bool) error {
 	db := w.MustGet("db").(*gorm.DB)
 
 	trscRegId := utility.MakeBizID("T", 5)
@@ -355,7 +354,6 @@ func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrw
 
 	newTrsc := wlt.MmbWltTrscInfo{
 		TrscRegId:    trscRegId,
-		InoutDvCd:    "CM00600002",
 		BlkchnDvCd:   blkchnDvCd,
 		CoinTknCd:    coinTknCd,
 		TrmsDvCd:     trmsDvCd,
@@ -371,7 +369,15 @@ func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrw
 		Trmsdt:       timestamp,
 	}
 
-	result := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}, UpdateAll: true}).Create(&newTrsc)
+	if bExt {
+		newTrsc.InoutDvCd = "CM00600002"
+	} else {
+		newTrsc.InoutDvCd = "CM00600001"
+	}
+
+	// don't check "trsn_id" duplicate because smart contract can have multiple transactions with the same transactionID (hash)
+	//result := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}, UpdateAll: true}).Create(&newTrsc)
+	result := db.Create(&newTrsc)
 	if result.Error == nil {
 		if result.RowsAffected != 1 {
 			utility.PrintLog(bcncommon.SystemLogWarn, "insertTxInfo", "[DB] Duplicate on mmb_wlt_trsc_info.trsn_id:0x"+string(trsnId))

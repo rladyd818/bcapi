@@ -21,6 +21,7 @@ type MmbNtryCart struct {
 	UndbosAppottStCd  string    `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"`    //언더보스임명상태코드
 	UndbosAuthRegdt   string    `json:"undrbos_authority_registdate" gorm:"column:undbos_auth_regdt"`    //언더보스권한등록일
 	UndbosAuthDtdissl string    `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` //언더보스권한해임일
+	VistTcnt          int64     `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 }
 
 // TableName : mmb_ntry_cart
@@ -152,11 +153,12 @@ type CartBrd struct {
 	CartBrdRegId     string `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
 	CartRegId        string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                        //카르텔등록ID
 	BrdTypCd         string `json:"board_type_code" gorm:"column:brd_typ_cd"`                      //게시판유형코드
+	BrdNo            string `json:"board_number" gorm:"column:brd_no"`                             //게시판번호
 	BrdNm            string `json:"board_name" gorm:"column:brd_nm"`                               //게시판명
 	BrdStCd          string `json:"board_state_code" gorm:"column:brd_st_cd"`                      //게시판상태코드
-	ApndImgFileCnt   string `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`       //첨부이미지파일수
-	ApndVideoFileCnt string `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`   //첨부동영상파일수
-	SrtSeq           string `json:"sort_seqen" gorm:"column:srt_seq"`                              //정렬순서
+	ApndImgFileCnt   int64  `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`       //첨부이미지파일수
+	ApndVideoFileCnt int64  `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`   //첨부동영상파일수
+	SrtSeq           int64  `json:"sort_seqen" gorm:"column:srt_seq"`                              //정렬순서
 	RlseYn           string `json:"release_fg" gorm:"column:rlse_yn"`                              //공개여부
 }
 
@@ -165,13 +167,23 @@ func (CartBrd) TableName() string {
 	return "cart_brd"
 }
 
-// FunctionName : 테스트
-type FunctionName struct {
+// CartAuthInfo : 카르텔권한정보
+type CartAuthInfo struct {
+	CartRegId     string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
+	AllAuthYn     string `json:"all_authority_fg" gorm:"column:all_auth_yn"`          //전체권한여부
+	UndbosMgntYn  string `json:"undrbos_mangement_fg" gorm:"column:undbos_mgnt_yn"`   //언더보스관리여부
+	MmbMgntYn     string `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`       //회원관리여부
+	NotiMttrRegYn string `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`  //공지사항등록여부
+	BrdCreYn      string `json:"board_creation_fg" gorm:"column:brd_cre_yn"`          //게시판생성여부
+	Regdt         string `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr          string `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt         string `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr        string `json:"modusr" gorm:"column:modifr"`                         //수정자
 }
 
-// TableName : table_name
-func (FunctionName) TableName() string {
-	return "table_name"
+// TableName : cart_auth_info
+func (CartAuthInfo) TableName() string {
+	return "cart_auth_info"
 }
 
 // CartBrdAuth : 카르텔게시판권한
@@ -192,6 +204,7 @@ func (CartBrdAuth) TableName() string {
 
 // CartPost : 카르텔게시물
 type CartPost struct {
+	CartPostRegId     string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
 	CartBrdRegId      string    `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
 	PrtsCartPostRegId string    `json:"parents_cartl_post_reg_id" gorm:"column:prts_cart_post_reg_id"` //부모카르텔게시물등록ID
 	PostLvl           int64     `json:"post_level" gorm:"column:post_lvl"`                             //게시물레벨
@@ -204,6 +217,7 @@ type CartPost struct {
 	VotYn             string    `json:"vote_fg" gorm:"column:vot_yn"`                                  //투표여부
 	FileTotCnt        int64     `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     //파일총수
 	ComentTotCnt      int64     `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                //댓글총수
+	ComentWrtgYn      string    `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               //댓글작성여부
 	Regdt             time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
 	Regr              string    `json:"regusr" gorm:"column:regr"`                                     //등록자
 	Moddt             time.Time `json:"moddate" gorm:"column:moddt"`                                   //수정일
@@ -218,7 +232,8 @@ func (CartPost) TableName() string {
 // PostVot : 게시물투표
 type PostVot struct {
 	PostVotRegId  string    `json:"post_vote_reg_id" gorm:"primary_key; column:post_vot_reg_id"` //게시물투표등록ID
-	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`            //카르텔게시물등록ID
+	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`            //카르텔게시물등록ID4
+	PostVotNo     string    `json:"post_vote_number" gorm:"primary_key; column:post_vot_no"`     //게시물투표번호
 	VotTitle      string    `json:"vote_title" gorm:"column:vot_title"`                          //투표제목
 	VotStrdt      time.Time `json:"vote_startdt" gorm:"column:vot_strdt"`                        //투표시작일
 	VotEnddt      time.Time `json:"vote_enddate" gorm:"column:vot_enddt"`                        //투표종료일
@@ -239,9 +254,10 @@ func (PostVot) TableName() string {
 type PostVotItem struct {
 	VotItemRegId string    `json:"vote_item_reg_id" gorm:"primary_key; column:vot_item_reg_id"` //투표항목등록ID
 	PostVotRegId string    `json:"post_vote_reg_id" gorm:"column:post_vot_reg_id"`              //게시물투표등록ID
+	VotItemNo    string    `json:"vote_item_number" gorm:"column:vot_item_no"`                  //투표항목번호
 	ItemNm       string    `json:"item_name" gorm:"column:item_nm"`                             //항목명
 	SrtSeq       int64     `json:"sort_seqen" gorm:"column:srt_seq"`                            //정렬순서
-	VotCnt       string    `json:"vote_count" gorm:"column:vot_cnt"`                            //투표수
+	VotCnt       int64     `json:"vote_count" gorm:"column:vot_cnt"`                            //투표수
 	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                              //등록일
 	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                                 //수정일
 }
@@ -296,6 +312,7 @@ type PostComent struct {
 	ComentLvl       string    `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
 	MmbRegId        string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
 	Coment          string    `json:"comment" gorm:"column:coment"`                            //댓글
+	ComentImgUrl    string    `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
 	DelYn           string    `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
 	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
 	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
