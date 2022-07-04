@@ -420,10 +420,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/recomcartllistinquiry", recomCartlListInquiryReq) // CART-03-002	추천  카르텔  목록  조회
 		rgAppApiCart.POST("/cartlentryrequest", cartlEntryRequestReq)         // CART-03-003	카르텔  가입  요청
 		// 카르텔 정보
-		rgAppApiCart.POST("/cartlinfoinquiry", cartlInfoInquiryReq)                                     // CART-04-001	카르텔  정보  조회
-		rgAppApiCart.POST("/postlistinquiry", postListInquiryReq)                                       // CART-04-002	게시물  목록  조회
-		rgAppApiCart.POST("/cartlmenuinquiry", cartlMenuInquiryReq)                                     // CART-04-003	카르텔  메뉴  조회
-		rgAppApiCart.POST("/cartlmenubookmarkregreleaserequest", cartlMenuBookmarkRegReleaseRequestReq) // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
+		rgAppApiCart.POST("/cartlinfoinquiry", cartlInfoInquiryReq)                       // CART-04-001	카르텔  정보  조회
+		rgAppApiCart.POST("/bulletinarticleslistinquiry", postListInquiryReq)             // CART-04-002	게시물  목록  조회
+		rgAppApiCart.POST("/cartlmenuinquiry", cartlMenuInquiryReq)                       // CART-04-003	카르텔  메뉴  조회
+		rgAppApiCart.POST("/cartlmenubookmarkreg", cartlMenuBookmarkRegReleaseRequestReq) // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
 		// 카르텔 회원 초대
 		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartlInvitationMemberListInquiryReq) // CART-05-001	카르텔  초대  회원  목록  조회
 		rgAppApiCart.POST("/cartlinvitationrequest", cartlInvitationRequestReq)                     // CART-05-002	카르텔  초대  요청
@@ -439,9 +439,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiCart.POST("/cartlundrbosauthoritysave", cartlUndrbosAuthoritySaveReq) // CART-09-005	카르텔  언더보스  권한  저장
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq)                       // CART-10-001	게시판  목록  조회
-		rgAppApiCart.POST("/boardregrequest", cartlBoardRegRequestReq)                         // CART-10-002	게시판  등록  요청
-		rgAppApiCart.POST("/boardchangerequest", cartlBoardChangeRequestReq)                   // CART-10-003	게시판  수정  요청
-		rgAppApiCart.POST("/boarddeleterequest", cartlBoardDeleteRequestReq)                   // CART-10-004	게시판  삭제  요청
+		rgAppApiCart.POST("/boardreg", cartlBoardRegRequestReq)                                // CART-10-002	게시판  등록  요청
+		rgAppApiCart.POST("/boardchange", cartlBoardChangeRequestReq)                          // CART-10-003	게시판  수정  요청
+		rgAppApiCart.POST("/boarddelete", cartlBoardDeleteRequestReq)                          // CART-10-004	게시판  삭제  요청
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-10-005	게시판  권한  정책  조회
 		// 게시판  공통
 		// 댓글
