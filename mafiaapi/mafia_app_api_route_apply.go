@@ -385,10 +385,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq)
 		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)
 		// rgAppApiWlt.POST("estimategas", EstimateGas)
-		rgAppApiWlt.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)
-		rgAppApiWlt.POST("/mafinftcardpurchaserequest", KlytMafNftCrdPchReq)
-		rgAppApiWlt.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq)
-		rgAppApiWlt.POST("/utiltynftcardpurchaserequest", KlytUtltyNftCrdPchReq)
 	}
 
 	// NFT
@@ -403,6 +399,14 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
 		rgAppApiNft.POST("/giftrequest", KlytGftReq)
 		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)
+	}
+
+	rgAppApiDrp := r.Group("/drp").Use(Validator())
+	{
+		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)
+		rgAppApiDrp.POST("/mafinftcardpurchaserequest", KlytMafNftCrdPchReq)
+		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq)
+		rgAppApiDrp.POST("/utiltynftcardpurchaserequest", KlytUtltyNftCrdPchReq)
 	}
 
 	// Staking
