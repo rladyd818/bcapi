@@ -774,6 +774,8 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 		return utility.MakeHResultInfo("", err.Error())
 	}
 
+	// TODO 회원 등급코드 설정 - 시민 공통코드 카르텔회원등급코드 참고
+
 	// -------------3-5-3. 기타 상태 메시지 반환
 	err = db.Model(&comCdInfo).Where("com_cd=?", memberStatusWithSocial.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {

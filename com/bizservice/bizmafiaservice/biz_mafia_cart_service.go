@@ -301,6 +301,8 @@ func CartlEntryRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlEntryRequestReq)
 		return utility.MakeHResultInfo("", err.Error())
 	}
 
+	// TODO 회원가입카르텔 테이블에 카르텔 회원 등급 코드를 갱신 - 공통코드 회원등급코드 참고
+
 	cartlEntryRequestReply := bmlmafiacart.CartlEntryRequestReply{}
 	err = db.Model(&mmbNtryCart).Find(&cartlEntryRequestReply).Error
 	if err != nil {
