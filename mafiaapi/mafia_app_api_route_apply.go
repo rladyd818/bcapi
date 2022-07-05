@@ -323,7 +323,7 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "pTkn[1:]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
@@ -335,7 +335,7 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 			}
 
@@ -354,17 +354,17 @@ func Validator() gin.HandlerFunc {
 			var wrapedD WrapedD
 			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->Unmarshal", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 				c.AbortWithStatus(400)
 			}
 
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
 			if !resultFlag {
-				utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo resultFlag", resultFlag)
-				utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo errCd", errCd)
-				utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo errMsg", errMsg)
-				utility.PrintLog(bcncommon.SystemLogError, "Validator(middleware)-->GetMmbInfo mmbInfo", mmbInfo)
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
 				c.AbortWithStatus(400)
 			}
 
