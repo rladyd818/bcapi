@@ -116,11 +116,11 @@ func (p *Pagination) GetSort() string {
 	return p.Sort
 }
 
-func InitSimplePagination(pPageInfoReq bmlcommon.PageInfoReq, sortColumnName string, sortType string) Pagination {
+func InitSimplePagination(pPageInfoReq bmlcommon.PageInfoReq, sort string) Pagination {
 	return Pagination{Offset: (pPageInfoReq.PageNo - 1) * pPageInfoReq.Pagerecnum,
 		Page:     pPageInfoReq.PageNo,
 		PageSize: pPageInfoReq.Pagerecnum,
-		Sort:     sortColumnName + " " + sortType}
+		Sort:     sort}
 }
 
 // SimplePaginate
