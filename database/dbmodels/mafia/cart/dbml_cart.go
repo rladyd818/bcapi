@@ -288,7 +288,7 @@ func (PostVotItemFile) TableName() string {
 // PostFile : 게시물파일
 type PostFile struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
-	RegSeq        string    `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    //등록SEQ
+	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    //등록SEQ
 	ApndFileDvCd  string    `json:"appendix_file_div_code" gorm:"column:apnd_file_dv_cd"`          //첨부파일구분코드
 	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                  //파일물리경로
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 //파일논리경로

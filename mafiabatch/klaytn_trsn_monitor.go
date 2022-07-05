@@ -19,8 +19,8 @@ import (
 )
 
 const klaytnMoniPeriod = 15 * time.Second
-const klaytnMoniLongTermPeriod = 15 * 60 // in second
-const klaytnMoniRetryNum4NotFound = 4    // 15 min * 4 = 1 hour
+const klaytnMoniLongTermPeriodInSec = 15 * 60 // in second
+const klaytnMoniRetryNum4NotFound = 4         // 15 min * 4 = 1 hour
 
 const klaytnMoniMaxRoutineNum = 64
 const klaytnMoniRedisKey string = "BAT_KlaytnNodeSyncInfo"
@@ -120,7 +120,7 @@ func SetWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err erro
 			now := time.Now()
 			for _, key := range keys {
 				newTrsn := trsnItem{key: key, status: statusWaiting, isLongPending: true}
-				newTrsn.nextTm = now.Add((time.Duration)(rand.Int()%klaytnMoniLongTermPeriod) * time.Second)
+				newTrsn.nextTm = now.Add((time.Duration)(rand.Int()%klaytnMoniLongTermPeriodInSec) * time.Second)
 				workCtx.pendingList = append(workCtx.pendingList, &newTrsn)
 				utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnTrsnMoni", "loaded pending transaction key: "+newTrsn.key)
 			}
@@ -178,7 +178,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 				// replace the transaction info with newKey, nextTime, status for retrial, and insert the transaction into pendingList
 				workCtx.trsnList[idx].key = pendingKey
 				workCtx.trsnList[idx].status = statusWaiting
-				workCtx.trsnList[idx].nextTm = now.Add((time.Duration)((klaytnMoniLongTermPeriod/2)+(rand.Int()%klaytnMoniLongTermPeriod)) * time.Second)
+				workCtx.trsnList[idx].nextTm = now.Add((time.Duration)((klaytnMoniLongTermPeriodInSec/2)+(rand.Int()%klaytnMoniLongTermPeriodInSec)) * time.Second)
 				workCtx.trsnList[idx].isLongPending = true
 				workCtx.pendingList = append(workCtx.pendingList, workCtx.trsnList[idx])
 
@@ -209,8 +209,8 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 				workCtx.trsnList[idx].status = statusClearing
 			}
 		} else if status == statusPending || status == statusError {
+			workCtx.pendingList[idx].nextTm = workCtx.pendingList[idx].nextTm.Add(klaytnMoniLongTermPeriodInSec * time.Second)
 			workCtx.pendingList[idx].status = statusWaiting
-			workCtx.pendingList[idx].nextTm = now.Add((time.Duration)(klaytnMoniLongTermPeriod) * time.Second)
 		} else if status == statusNotFound {
 			if workCtx.pendingList[idx].notFoundCount >= klaytnMoniRetryNum4NotFound {
 				// for "not found" case, delete it with log... probably wrong key
@@ -224,6 +224,8 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 				}
 			} else {
 				workCtx.pendingList[idx].notFoundCount++
+				workCtx.pendingList[idx].nextTm = workCtx.pendingList[idx].nextTm.Add(klaytnMoniLongTermPeriodInSec * time.Second)
+				workCtx.pendingList[idx].status = statusWaiting
 			}
 		}
 	}
