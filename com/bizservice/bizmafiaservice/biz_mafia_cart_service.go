@@ -1502,12 +1502,12 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string) {
+func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string) {
 	var bsUbsCd bmlmafiacart.BsUnBs
 
 	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
 	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
-	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbListReq.CartNo)
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pMmbApvInfoReq.CartNo)
 	dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
 
 	// 보스나 언더보스일 경우 승인대기목록 조회
@@ -1521,7 +1521,7 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlm
 		mnc.cart_ntry_st_cd = 'CA00300004',
 		mnc.ntry_aprdt = NOW()
 		WHERE mi.mmb_no = ?
-		`, pCartMmbListReq.CartNo, pCartMmbListReq.ApvMmbNo)
+		`, pMmbApvInfoReq.CartNo, pMmbApvInfoReq.ApvMmbNo)
 
 		if dbMmbApv.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
@@ -1540,7 +1540,7 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlm
 		mnc.cart_ntry_st_cd = 'CA00300004',
 		mnc.ntry_aprdt = NOW()
 		WHERE mi.mmb_no = ?
-		`, pCartMmbListReq.CartNo, pCartMmbListReq.ApvMmbNo)
+		`, pMmbApvInfoReq.CartNo, pMmbApvInfoReq.ApvMmbNo)
 
 		if dbMmbApv.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
@@ -1563,8 +1563,47 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlm
 // @Return bool, string, string
 func CartMmbApvDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbApvDelInfoReq) (bool, string, string) {
 
-	//dbMmbApvDel :=
-	return true, "", ""
+	var bsUbsCd bmlmafiacart.BsUnBs
+
+	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbListReq.CartNo)
+	dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
+
+	// 보스일 경우 승인대기회원 삭제
+	if bsUbsCd.BsUnBsSt == "CA00400001" {
+
+		subQuery1 := db.Select("mi.mmb_reg_id").Table("mmb_info mi").Where("mmb_no = ?", pCartMmbListReq.ApvMmbNo)
+		subQuery2 := db.Select("c.cart_reg_id").Table("cart c").Where("c.cart_no = ?", pCartMmbListReq.CartNo)
+		dbMmbApvDel := db.Where("mmb_reg_id = (?) AND cart_reg_id = (?) AND cart_ntry_st_cd = 'CA00300001'", subQuery1, subQuery2).Delete(dbmlmafiacart.MmbNtryCart{})
+
+		//에러
+		if dbMmbApvDel.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbApvDel-->Delete", dbMmbApvDel.Error.Error())
+			return false, "", ""
+		}
+
+		return true, "", ""
+
+		//	언더보스일 경우 승인대기회원 삭제
+	} else if bsUbsCd.BsUnBsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
+
+		subQuery1 := db.Select("mi.mmb_reg_id").Table("mmb_info mi").Where("mmb_no = ?", pCartMmbListReq.ApvMmbNo)
+		subQuery2 := db.Select("c.cart_reg_id").Table("cart c").Where("c.cart_no = ?", pCartMmbListReq.CartNo)
+		dbMmbApvDel := db.Where("mmb_reg_id = (?) AND cart_reg_id = (?) AND cart_ntry_st_cd = 'CA00300001'", subQuery1, subQuery2).Delete(dbmlmafiacart.MmbNtryCart{})
+
+		//에러
+		if dbMmbApvDel.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbApvDel-->Delete", dbMmbApvDel.Error.Error())
+			return false, "", ""
+		}
+
+		return true, "", ""
+
+	} else {
+
+		return false, "", ""
+	}
 }
 
 // CartMmbStop : 카르텔회원정지
@@ -1572,9 +1611,58 @@ func CartMmbApvDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *b
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string) {
-
-	return true, "", ""
+func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string) {
+	//var bsUbsCd bmlmafiacart.BsUnBs
+	//
+	//dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
+	//dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	//dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pMmbStopInfoReq.CartNo)
+	//dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
+	//
+	//// 보스나 언더보스일 경우 승인대기목록 조회
+	//if bsUbsCd.BsUnBsSt == "CA00400001" {
+	//
+	//	dbMmbApv := db.Exec(`
+	//	UPDATE mmb_ntry_cart mnc
+	//	LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id
+	//	LEFT outer JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
+	//	SET
+	//	mnc.cart_ntry_st_cd = 'CA00300004',
+	//	mnc.ntry_aprdt = NOW()
+	//	WHERE mi.mmb_no = ?
+	//	`, pMmbStopInfoReq.CartNo, pMmbStopInfoReq.StopMmbNo)
+	//
+	//	if dbMmbApv.Error != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
+	//		return false, "", ""
+	//	}
+	//
+	//	return true, "", ""
+	//
+	//} else if bsUbsCd.BsUnBsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
+	//
+	//	dbMmbApv := db.Exec(`
+	//	UPDATE mmb_ntry_cart mnc
+	//	LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id
+	//	LEFT outer JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
+	//	SET
+	//	mnc.cart_ntry_st_cd = 'CA00300004',
+	//	mnc.ntry_aprdt = NOW()
+	//	WHERE mi.mmb_no = ?
+	//	`, pCartMmbListReq.CartNo, pCartMmbListReq.ApvMmbNo)
+	//
+	//	if dbMmbApv.Error != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
+	//		return false, "", ""
+	//	}
+	//
+	//	return true, "", ""
+	//
+	//} else {
+	//
+	//	return false, "", ""
+	//}
+	return false, "", ""
 }
 
 // CartMmbCmplsWtddt : 회원강제탈퇴
