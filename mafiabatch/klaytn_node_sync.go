@@ -291,9 +291,9 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 						if err == nil {
 							fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
 							if bSuc {
-								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Done, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp, true)
+								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Suc, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
 							} else {
-								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Fail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp, true)
+								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Fail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
 							}
 						}
 					} else {
@@ -311,9 +311,9 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 					if err == nil {
 						fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
 						if bSuc {
-							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Done, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp, true)
+							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Suc, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
 						} else {
-							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Fail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp, true)
+							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Fail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
 						}
 					}
 				}
@@ -341,7 +341,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 	}
 }
 
-func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrwMmbRegId, fromHex, rcvMmbRegId, toHex, smctrtAddr string, value, fee *big.Int, txHash common.Hash, timestamp time.Time, bExt bool) error {
+func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrwMmbRegId, fromHex, rcvMmbRegId, toHex, smctrtAddr string, value, fee *big.Int, txHash common.Hash, timestamp time.Time) error {
 	db := w.MustGet("db").(*gorm.DB)
 
 	trscRegId := utility.MakeBizID("T", 5)
@@ -354,6 +354,7 @@ func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrw
 
 	newTrsc := wlt.MmbWltTrscInfo{
 		TrscRegId:    trscRegId,
+		InoutDvCd:    inoutDv_Out,
 		BlkchnDvCd:   blkchnDvCd,
 		CoinTknCd:    coinTknCd,
 		TrmsDvCd:     trmsDvCd,
@@ -367,12 +368,6 @@ func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrw
 		TrmsCoinComm: klaytnFee,
 		TrsnId:       string(trsnId),
 		Trmsdt:       timestamp,
-	}
-
-	if bExt {
-		newTrsc.InoutDvCd = "CM00600002"
-	} else {
-		newTrsc.InoutDvCd = "CM00600001"
 	}
 
 	// don't check "trsn_id" duplicate because smart contract can have multiple transactions with the same transactionID (hash)
