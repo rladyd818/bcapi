@@ -2,8 +2,11 @@ package mem
 
 import "time"
 
-// MmbStplReq MEM-01-001 회원 약관 목록 조회
-type MmbStplReq struct {
+// MembersTipListReply MEM-01-001 회원 약관 목록 조회
+type MembersTipListReply struct {
+	StplList []MembersTip `json:"stip_list"` //약관목록
+}
+type MembersTip struct {
 	StplNo      string `json:"stip_number"`     //약관번호
 	StplNm      string `json:"stip_name"`       //약관명
 	MdtyYn      string `json:"mdtry_fg"`        //필수여부
@@ -12,8 +15,8 @@ type MmbStplReq struct {
 	StplFileUrl string `json:"stip_file_url"`   //약관파일URL
 }
 
-// SocCertInfoReq MEM-02-001 소셜 인증 요청
-type SocCertInfoReq struct {
+// SocialCertfcReq MEM-02-001 소셜 인증 요청
+type SocialCertfcReq struct {
 	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
@@ -23,7 +26,7 @@ type SocCertInfoReq struct {
 	SocialPrvd       string `json:"social_prvd"`
 	SocialFake       string `json:"social_fake"`
 }
-type SocCertInfoReply struct {
+type SocialCertfcReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
@@ -66,6 +69,8 @@ type CncrnSphrSaveReq struct {
 type CncrnSphrCd struct {
 	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 }
+type CncrnSphrSaveReply struct {
+}
 
 // NicknameSaveReq MEM-04-002 닉네임 저장 요청
 type NicknameSaveReq struct {
@@ -86,7 +91,7 @@ type PinNumberSaveReply struct {
 }
 
 // LoginSocialCertfcReq MEM-05-001 로그인 소셜 인증 요청
-type LoginSocialCertfcReq = SocCertInfoReq
+type LoginSocialCertfcReq = SocialCertfcReq
 type LoginSocialCertfcReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드

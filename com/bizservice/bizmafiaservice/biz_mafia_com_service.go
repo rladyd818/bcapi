@@ -4,8 +4,10 @@ import (
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
@@ -323,4 +325,105 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 	}
 
 	return true, "", "", mmbInfo
+}
+
+// MmbGrdRnw : 회원정보 테이블의 회원등급코드와 회원 가입 카르텔 테이블의 카르텔 회원 등급코드를 업데이트한다.
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
+// @Return bool, string, string
+func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string) {
+
+	resultFlag, errCd, errMsg, mmbGrdCd := GetMmbGrdCd(db, pMmbInfo)
+
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->GetMmbGrdCd", errMsg)
+		return false, errCd, errMsg
+	}
+
+	// 회원정보테이블의 회원등급 업데이트
+	dbMmbInfo := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Updates(map[string]interface{}{"mmb_grd_cd": mmbGrdCd.MmbGrdCd})
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Updates", err.Error())
+		return false, "", ""
+	}
+
+	// 가입중인 카르텔 리스트중에 등급 변화가 있는 것만 가져옴
+	var mmbNtryCart []dbmlmafiacart.MmbNtryCart
+	dbMmbNtryCart := db.Model(&dbmlmafiacart.MmbNtryCart{})
+	dbMmbNtryCart = dbMmbNtryCart.Select("cart_reg_id, cart_mmb_grd_cd")
+	dbMmbNtryCart = dbMmbNtryCart.Where("mmb_reg_id = ? AND cart_mmb_grd_cd != ?", pMmbInfo.MmbRegId, mmbGrdCd.CartMmbGrdCd)
+	dbMmbNtryCart = dbMmbNtryCart.Scan(&mmbNtryCart)
+	if err := dbMmbNtryCart.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Scan", err.Error())
+		return false, "", ""
+	}
+
+	// 회원가입카르텔 테이블에 업데이트
+	for _, usrCartInfo := range mmbNtryCart {
+		dbMmbNtryCartUpdate := db.Model(&dbmlmafiacart.MmbNtryCart{})
+		dbMmbNtryCartUpdate = dbMmbNtryCartUpdate.Where("mmb_reg_id = ? AND cart_reg_id = ?", pMmbInfo.MmbRegId, usrCartInfo.CartRegId)
+		dbMmbNtryCartUpdate = dbMmbNtryCartUpdate.Updates(map[string]interface{}{"cart_mmb_grd_cd": mmbGrdCd.CartMmbGrdCd})
+		if err := dbMmbNtryCartUpdate.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Updates", err.Error())
+			return false, "", ""
+		}
+	}
+
+	return true, "", ""
+}
+
+// GetMmbGrdCd : 현재 소지중인 카드를 확인하여 회원정보 테이블의 회원등급코드와 회원가입카르텔 테이블의 카르텔 회원 등급코드를 계산하여 반환한다
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
+// @Return bool, string, string, bmlcommon.MmbGrdCd
+func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string, bmlcommon.MmbGrdCd) {
+
+	cardGroup := []map[string]interface{}{}
+
+	// A등급카드와 일반등급카드인 것만 그룹화함
+	dbNftCrd := db.Select("nft_crd_grd_cd, COUNT(nft_crd_grd_cd) as cnt")
+	dbNftCrd = dbNftCrd.Table("nft_crd")
+	dbNftCrd = dbNftCrd.Where("cur_ownr_mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbNftCrd = dbNftCrd.Group("nft_crd_grd_cd")
+	dbNftCrd = dbNftCrd.Scan(&cardGroup)
+	if err := dbNftCrd.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Scan", err.Error())
+		return false, "", "", bmlcommon.MmbGrdCd{}
+	}
+
+	serializedArray := make([]int64, 4)
+	for _, mmbInfo := range cardGroup {
+		grdCd := mmbInfo["nft_crd_grd_cd"].(string)
+		cnt := mmbInfo["cnt"].(int64)
+
+		switch grdCd {
+		case "NF00200003": // A
+			serializedArray[0] = cnt
+		case "NF00200004": // 일반
+			serializedArray[1] = cnt
+		}
+	}
+
+	mmbGrdCd := bmlcommon.MmbGrdCd{
+		MmbGrdCd:     "MB00700003", // 시민
+		CartMmbGrdCd: "CA00400005", // 시민
+	}
+
+	if serializedArray[1] > 0 && serializedArray[1] >= 4 {
+		// A등급 + 일반 4개
+		mmbGrdCd.MmbGrdCd = "MB00700001"     // 카포
+		mmbGrdCd.CartMmbGrdCd = "CA00400003" // 카포
+	} else if serializedArray[1] >= 4 {
+		// 일반 4개
+		mmbGrdCd.MmbGrdCd = "MB00700001"     // 카포
+		mmbGrdCd.CartMmbGrdCd = "CA00400003" // 카포
+	} else if serializedArray[1] > 0 && serializedArray[1] < 4 {
+		// 일반 1~3
+		mmbGrdCd.MmbGrdCd = "MB00700002"     // 갱스터
+		mmbGrdCd.CartMmbGrdCd = "CA00400004" // 갱스터
+	}
+
+	return true, "", "", mmbGrdCd
 }
