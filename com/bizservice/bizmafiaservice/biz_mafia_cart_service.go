@@ -724,7 +724,7 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
 		return utility.MakeHResultInfo("", txErr.Error())
 	}
@@ -1153,7 +1153,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
 		return utility.MakeHResultInfo("", txErr.Error())
 	}
@@ -1395,7 +1395,6 @@ func simplepagination_sample(db *gorm.DB, pBossListInquiryReq *bmlmafiacart.Noti
 	}
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
-
 
 // ApvWatgMmbListInq : 승인대기회원목록조회
 // @Summary :
@@ -1776,4 +1775,3 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListRe
 
 	return true, "", ""
 }
-
