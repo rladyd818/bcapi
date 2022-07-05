@@ -1076,7 +1076,8 @@ func postRegRequestReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.PostRegRequest(db, reqInfo.D.(*bmlmafiacart.PostRegRequestReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		rsltD := bizmafiaservice.PostRegRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegRequestReq))
 
 		c.JSON(http.StatusOK, rsltD)
 	default:
