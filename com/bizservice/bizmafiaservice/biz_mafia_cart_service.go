@@ -24,10 +24,9 @@ func init() {
 func CartlMainUnifySearch(db *gorm.DB, pRequest *bmlmafiacart.CartlMainUnifySearchReq) (bmlmafiacart.CartlMainUnifySearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlMainUnifySearchReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlMainUnifySearchReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // AllMemberListSearch : CART-01-002	전체  회원  목록  검색
@@ -38,10 +37,9 @@ func CartlMainUnifySearch(db *gorm.DB, pRequest *bmlmafiacart.CartlMainUnifySear
 func AllMemberListSearch(db *gorm.DB, pRequest *bmlmafiacart.AllMemberListSearchReq) (bmlmafiacart.AllMemberListSearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.AllMemberListSearchReply
-		err   error
 	)
 	reply = bmlmafiacart.AllMemberListSearchReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // AllCartlListInquiry : CART-01-003	전체  카르텔  목록  조회
@@ -52,10 +50,9 @@ func AllMemberListSearch(db *gorm.DB, pRequest *bmlmafiacart.AllMemberListSearch
 func AllCartlListInquiry(db *gorm.DB, pRequest *bmlmafiacart.AllCartlListInquiryReq) (bmlmafiacart.AllCartlListInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.AllCartlListInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.AllCartlListInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlUnifySearch : CART-02-001	카르텔  통합  검색
@@ -66,10 +63,9 @@ func AllCartlListInquiry(db *gorm.DB, pRequest *bmlmafiacart.AllCartlListInquiry
 func CartlUnifySearch(db *gorm.DB, pRequest *bmlmafiacart.CartlUnifySearchReq) (bmlmafiacart.CartlUnifySearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlUnifySearchReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlUnifySearchReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlMemberSearch : CART-02-002	카르텔  회원  검색
@@ -80,10 +76,9 @@ func CartlUnifySearch(db *gorm.DB, pRequest *bmlmafiacart.CartlUnifySearchReq) (
 func CartlMemberSearch(db *gorm.DB, pRequest *bmlmafiacart.CartlMemberSearchReq) (bmlmafiacart.CartlMemberSearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlMemberSearchReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlMemberSearchReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlPostSearch : CART-02-003	카르텔  게시물  검색
@@ -94,10 +89,9 @@ func CartlMemberSearch(db *gorm.DB, pRequest *bmlmafiacart.CartlMemberSearchReq)
 func CartlPostSearch(db *gorm.DB, pRequest *bmlmafiacart.CartlPostSearchReq) (bmlmafiacart.CartlPostSearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlPostSearchReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlPostSearchReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlMainInfoInquiry : CART-03-001	카르텔  메인  정보  조회
@@ -130,7 +124,7 @@ func CartlMainInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMainInfoInqui
 	}
 	reply.MmbCartList = mmbCartLists
 
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // RecomCartlListInquiry : CART-03-002	추천  카르텔  목록  조회
@@ -141,10 +135,9 @@ func CartlMainInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMainInfoInqui
 func RecomCartlListInquiry(db *gorm.DB, pRequest *bmlmafiacart.RecomCartlListInquiryReq) (bmlmafiacart.RecomCartlListInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.RecomCartlListInquiryReply
-		err   error
 	)
 	// TODO 회원수 많은 카르텔로 10개 조회
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlEntryRequest : CART-03-003	카르텔  가입  요청
@@ -199,7 +192,7 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return reply, false, "", err.Error()
 	}
 
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlInfoInquiry : CART-04-001	카르텔  정보  조회
@@ -235,7 +228,7 @@ func CartlInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlInfoInquiryReq) (
 	}
 
 	// TODO 공지사항, 게시판 나누어서 reply에 매핑해줘야 함.
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // checkUseAuthCartl 카르텔 이용 가능 여부 체크
@@ -323,7 +316,7 @@ func PostListInquiry(db *gorm.DB, pRequest *bmlmafiacart.PostListInquiryReq) (bm
 	}
 
 	// TODO 공지사항, 게시판 나누어서 reply에 매핑해줘야 함.
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlMenuInquiry : CART-04-003	카르텔  메뉴  조회
@@ -374,7 +367,7 @@ func CartlMenuInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMenuInquiryReq) (
 	//reply.Brd = bmlmafiacart.Brd(cartBrd)
 
 	// TODO reply에 매핑해줘야 함.
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlMenuBookmarkRegReleaseRequest : CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
@@ -439,7 +432,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 	// 카르텔 번호로 게시판을 찾고 게시판의 등록 아이디로 즐겨찾기에서 중복이 있는지 확인 후 있으면 동일한 등록아이디를 업데이트하고 없다면 생성
 
 	// TODO reply에 매핑해줘야 함.
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlInvitationMemberListInquiry : CART-05-001	카르텔  초대  회원  목록  조회
@@ -471,7 +464,7 @@ func CartlInvitationMemberListInquiry(db *gorm.DB,
 
 	// TODO reply에 매핑해줘야 함.
 	reply.MmbList = mmbList
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlInvitationRequest : CART-05-002	카르텔  초대  요청
@@ -504,7 +497,7 @@ func CartlInvitationRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlInvitationR
 		return reply, false, "", err.Error()
 	}
 
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlBoardListInquiry : CART-10-001 게시판 목록 조회
@@ -530,7 +523,7 @@ func CartlBoardListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardListInq
 	}
 
 	reply.CartBrdList = cartBrdList
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlBoardRegRequest : CART-10-002 게시판 등록 요청
@@ -628,7 +621,7 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 		return reply, false, "", txErr.Error()
 	}
 
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlBoardChangeRequest : CART-10-003 게시판 수정 오청
@@ -639,10 +632,9 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 func CartlBoardChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardChangeRequestReq) (bmlmafiacart.CartlBoardChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlBoardChangeRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlBoardChangeRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlBoardDeleteRequest : CART-10-004 게시판 삭제 오청
@@ -654,10 +646,9 @@ func CartlBoardDeleteRequest(db *gorm.DB,
 	pRequest *bmlmafiacart.CartlBoardDeleteRequestReq) (bmlmafiacart.CartlBoardDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlBoardDeleteRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlBoardDeleteRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CartlBoardauthoritypolicyinquiry : CART-10-005	게시판  권한  정책  조회
@@ -669,10 +660,9 @@ func CartlBoardauthoritypolicyinquiry(db *gorm.DB,
 	pRequest *bmlmafiacart.CartlBoardauthoritypolicyinquiryReq) (bmlmafiacart.CartlBoardauthoritypolicyinquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlBoardauthoritypolicyinquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.CartlBoardauthoritypolicyinquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CommentListInquiry : CART-15-001	댓글  목록  조회
@@ -710,7 +700,7 @@ func CommentListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CommentListInquiryRe
 	}
 
 	// TODO reply에 매핑해줘야 함.
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CommentRegRequest : CART-15-002	댓글  등록  요청
@@ -721,10 +711,9 @@ func CommentListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CommentListInquiryRe
 func CommentRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentRegRequestReq) (bmlmafiacart.CommentRegRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentRegRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.CommentRegRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CommentChangeRequest : CART-15-003	댓글  수정  요청
@@ -735,10 +724,9 @@ func CommentRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentRegRequestReq)
 func CommentChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentChangeRequestReq) (bmlmafiacart.CommentChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentChangeRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.CommentChangeRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CommentDeleteRequest : CART-15-004	댓글  삭제  요청
@@ -749,10 +737,9 @@ func CommentChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentChangeReque
 func CommentDeleteRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentDeleteRequestReq) (bmlmafiacart.CommentDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentDeleteRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.CommentDeleteRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // CommentDeclarationRequest : CART-15-005	댓글  신고  요청
@@ -763,10 +750,9 @@ func CommentDeleteRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentDeleteReque
 func CommentDeclarationRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentDeclarationRequestReq) (bmlmafiacart.CommentDeclarationRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentDeclarationRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.CommentDeclarationRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // SympatyRegChangeRequest : CART-16-001	공감  등록/수정  요청
@@ -777,10 +763,9 @@ func CommentDeclarationRequest(db *gorm.DB, pRequest *bmlmafiacart.CommentDeclar
 func SympatyRegChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.SympatyRegChangeRequestReq) (bmlmafiacart.SympatyRegChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.SympatyRegChangeRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.SympatyRegChangeRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // SympatyListInquiry : CART-16-002	공감  목록  조회
@@ -791,10 +776,9 @@ func SympatyRegChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.SympatyRegChang
 func SympatyListInquiry(db *gorm.DB, pRequest *bmlmafiacart.SympatyListInquiryReq) (bmlmafiacart.SympatyListInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.SympatyListInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.SympatyListInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // RegExclusiveUseBoardListInquiry : CART-17-001	등록용  게시판  목록  조회
@@ -805,10 +789,9 @@ func SympatyListInquiry(db *gorm.DB, pRequest *bmlmafiacart.SympatyListInquiryRe
 func RegExclusiveUseBoardListInquiry(db *gorm.DB, pRequest *bmlmafiacart.RegExclusiveUseBoardListInquiryReq) (bmlmafiacart.RegExclusiveUseBoardListInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.RegExclusiveUseBoardListInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.RegExclusiveUseBoardListInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // PostInfoInquiry : CART-17-002	게시물  정보  조회
@@ -819,10 +802,9 @@ func RegExclusiveUseBoardListInquiry(db *gorm.DB, pRequest *bmlmafiacart.RegExcl
 func PostInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.PostInfoInquiryReq) (bmlmafiacart.PostInfoInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostInfoInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.PostInfoInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // PostRegRequest : CART-17-003	게시물  등록  요청
@@ -1042,7 +1024,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	// TODO reply에 매핑해줘야 함.
 	reply = bmlmafiacart.PostRegRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // 회원의 카르텔 맴버 확인 및 게시판 조회
@@ -1092,10 +1074,9 @@ func checkUseAuthCartlAndPostAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 func PostChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.PostChangeRequestReq) (bmlmafiacart.PostChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostChangeRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.PostChangeRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // PostDeleteRequest : CART-17-005	게시물  삭제  요청
@@ -1106,10 +1087,9 @@ func PostChangeRequest(db *gorm.DB, pRequest *bmlmafiacart.PostChangeRequestReq)
 func PostDeleteRequest(db *gorm.DB, pRequest *bmlmafiacart.PostDeleteRequestReq) (bmlmafiacart.PostDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostDeleteRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.PostDeleteRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // PostMovingRequest : CART-17-006	게시물  이동  요청
@@ -1120,10 +1100,9 @@ func PostDeleteRequest(db *gorm.DB, pRequest *bmlmafiacart.PostDeleteRequestReq)
 func PostMovingRequest(db *gorm.DB, pRequest *bmlmafiacart.PostMovingRequestReq) (bmlmafiacart.PostMovingRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostMovingRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.PostMovingRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // NoticemttrsListInquiry : CART-19-001	공지사항  목록  조회
@@ -1134,10 +1113,9 @@ func PostMovingRequest(db *gorm.DB, pRequest *bmlmafiacart.PostMovingRequestReq)
 func NoticemttrsListInquiry(db *gorm.DB, pSocCertInfo *bmlmafiacart.NoticemttrsListInquiryReq) (bmlmafiacart.NoticemttrsListInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.NoticemttrsListInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.NoticemttrsListInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // NoticemttrsInfoInquiry : CART-19-002	공지사항  정보  조회
@@ -1148,10 +1126,9 @@ func NoticemttrsListInquiry(db *gorm.DB, pSocCertInfo *bmlmafiacart.NoticemttrsL
 func NoticemttrsInfoInquiry(db *gorm.DB, pSocCertInfo *bmlmafiacart.NoticemttrsInfoInquiryReq) (bmlmafiacart.NoticemttrsInfoInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.NoticemttrsInfoInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.NoticemttrsInfoInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // NoticemttrsRegRequest : CART-19-003	공지사항  등록  요청
@@ -1163,10 +1140,9 @@ func NoticemttrsRegRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.NoticemttrsRe
 
 	var (
 		reply bmlmafiacart.NoticemttrsRegRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.NoticemttrsRegRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // NoticemttrsChangeRequest : CART-19-004	공지사항  수정  요청
@@ -1178,10 +1154,9 @@ func NoticemttrsChangeRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.Noticemttr
 
 	var (
 		reply bmlmafiacart.NoticemttrsChangeRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.NoticemttrsChangeRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // NoticemttrsDeleteRequest : CART-19-005	공지사항  삭제  요청
@@ -1193,10 +1168,9 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.Noticemttr
 
 	var (
 		reply bmlmafiacart.NoticemttrsDeleteRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.NoticemttrsDeleteRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // L1chrListInquiry : CART-20-001	한줄응원  목록  조회
@@ -1208,10 +1182,9 @@ func L1chrListInquiry(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrListInquiryRe
 
 	var (
 		reply bmlmafiacart.L1chrListInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.L1chrListInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // L1chrInfoInquiry : CART-20-002	한줄응원  정보  조회
@@ -1223,10 +1196,9 @@ func L1chrInfoInquiry(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrInfoInquiryRe
 
 	var (
 		reply bmlmafiacart.L1chrInfoInquiryReply
-		err   error
 	)
 	reply = bmlmafiacart.L1chrInfoInquiryReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // L1chrRegRequest : CART-20-003	한줄응원  등록  요청
@@ -1238,10 +1210,9 @@ func L1chrRegRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrRegRequestReq)
 
 	var (
 		reply bmlmafiacart.L1chrRegRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.L1chrRegRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // L1chrChangeRequest : CART-20-004	한줄응원  수정  요청
@@ -1253,10 +1224,9 @@ func L1chrChangeRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrChangeReque
 
 	var (
 		reply bmlmafiacart.L1chrChangeRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.L1chrChangeRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // L1chrDeleteRequest : CART-20-005	한줄응원  삭제  요청
@@ -1268,10 +1238,9 @@ func L1chrDeleteRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrDeleteReque
 
 	var (
 		reply bmlmafiacart.L1chrDeleteRequestReply
-		err   error
 	)
 	reply = bmlmafiacart.L1chrDeleteRequestReply{}
-	return reply, true, "", err.Error()
+	return reply, true, "", ""
 }
 
 // ApvWatgMmbListInq : 승인대기회원목록조회

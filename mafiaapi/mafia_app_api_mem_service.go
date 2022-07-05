@@ -83,6 +83,11 @@ func socialCertfcReq(c *gin.Context) {
 
 		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
 
+		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
+		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
+		utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+		utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
