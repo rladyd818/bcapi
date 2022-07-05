@@ -5,13 +5,10 @@ import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
-	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
 	"errors"
-	"fmt"
 	"gorm.io/gorm"
 	"time"
 )
@@ -111,34 +108,21 @@ func CartlPostSearch(db *gorm.DB, pRequest *bmlmafiacart.CartlPostSearchReq) (bm
 func CartlMainInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMainInfoInquiryReq) (bmlmafiacart.CartlMainInfoInquiryReply, bool, string, string) {
 
 	var (
-		reply bmlmafiacart.CartlMainInfoInquiryReply
-		err   error
+		reply        bmlmafiacart.CartlMainInfoInquiryReply
+		mmbNtryCart  dbmlmafiacart.MmbNtryCart
+		mmbCartLists []bmlmafiacart.MmbCart
+		err          error
 	)
 
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	cart := dbmlmafiacart.Cart{}
-	comCdInfo := dbmlcommon.ComCdInfo{}
-	//mmbNtryCarts := []dbmlmafiacart.MmbNtryCart{}
-	// 카르텔 메인 정보 조회 응답
-	reply = bmlmafiacart.CartlMainInfoInquiryReply{
-		RcmdCartSummaryList: []bmlmafiacart.RcmdCartSummary{},
-		MmbCartList:         []bmlmafiacart.MmbCart{},
-	}
-	mmbCartLists := []bmlmafiacart.MmbCart{}
-	//mmbCartList := bmlmafiacart.MmbCart{}
 	// TODO 추천카르텔 목록 조회 - 추천카르텔 DB 조회방법 설계상 확인 필요
 	// 회원카르텔 목록
-	err = db.Select(fmt.Sprintf(`*, ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd AS cartl_entry_state_code
-		, (SELECT com_cd_nm FROM ` + comCdInfo.TableName() + ` WHERE com_cd = ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd) AS cart_ntry_st_nm`)).
+	err = db.Select(`*, mmb_ntry_cart.cart_ntry_st_cd AS cartl_entry_state_code
+		, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_ntry_cart.cart_ntry_st_cd) AS cart_ntry_st_nm`).
 		Model(&mmbNtryCart).
-		Joins(fmt.Sprintf(`JOIN 
-				(SELECT * FROM ` + mmbInfo.TableName() + ` WHERE mmb_no = "` + pRequest.MmbNo + `") mmb_info
-				ON ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbNtryCart.TableName() + `.mmb_reg_id
-		`)).
-		Joins(fmt.Sprintf(`JOIN ` + cart.TableName() + `
-				ON ` + mmbNtryCart.TableName() + `.cart_reg_id = cart.cart_reg_id
-		`)).
+		Joins(`JOIN (SELECT * FROM mmb_info WHERE mmb_no = ?) mmb_info
+				ON mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`JOIN cart
+				ON mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`).
 		Scan(&mmbCartLists).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart", err.Error())
@@ -170,14 +154,14 @@ func RecomCartlListInquiry(db *gorm.DB, pRequest *bmlmafiacart.RecomCartlListInq
 // @Return
 func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlEntryRequestReq) (bmlmafiacart.CartlEntryRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlEntryRequestReply
-		err   error
+		reply       bmlmafiacart.CartlEntryRequestReply
+		mmbNtryCart dbmlmafiacart.MmbNtryCart
+		cart        dbmlmafiacart.Cart
+		err         error
+		srvrTime    time.Time
 	)
-
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	cart := dbmlmafiacart.Cart{}
 	// DB 시간 조회
-	srvrTime, _ := utility.GetSrvrTime(db)
+	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// 카르텔 번호로 카르텔 조회
 	cart.CartNo = pRequest.CartNo
@@ -225,19 +209,11 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // @Return
 func CartlInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlInfoInquiryReq) (bmlmafiacart.CartlInfoInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlInfoInquiryReply
-		err   error
+		reply                   bmlmafiacart.CartlInfoInquiryReply
+		cartPost                dbmlmafiacart.CartPost
+		notiAndPostWithFileList bmlmafiacart.NotiAndPostWithFileList
+		err                     error
 	)
-
-	// cartel post schema
-	cartPost := dbmlmafiacart.CartPost{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-	// cartel post file schema
-	cartPostFile := dbmlmafiacart.PostFile{}
-	notiAndPostWithFileList := bmlmafiacart.NotiAndPostWithFileList{}
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
@@ -247,11 +223,11 @@ func CartlInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlInfoInquiryReq) (
 	}
 
 	err = db.Model(&cartPost).
-		Joins(fmt.Sprintf(`join ` + cartBrd.TableName() + ` on ` + cartPost.TableName() + `.cart_brd_reg_id = ` + cartBrd.TableName() + `.cart_brd_reg_id
-    		and ` + cartBrd.TableName() + `.brd_typ_cd = "` + bcnmafiacart.CartBrdTypeNoticemttrs + `" or ` + cartBrd.TableName() + `.brd_typ_cd = "` + bcnmafiacart.CartBrdTypeNormal + `"`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pRequest.CartNo + `") ` + cart.TableName() + `
-    		on ` + cartBrd.TableName() + `.cart_reg_id = ` + cart.TableName() + `.cart_reg_id`)).
-		Joins(fmt.Sprintf(`right outer join ` + cartPostFile.TableName() + ` on ` + cartPost.TableName() + `.cart_post_reg_id = ` + cartPostFile.TableName() + `.cart_post_reg_id`)).
+		Joins(`join cart_brd on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+    		and cart_brd.brd_typ_cd = ? or cart_brd.brd_typ_cd = ?`, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeNormal).
+		Joins(`join (select * from cart where cart_no = ?) cart
+    		on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.CartNo).
+		Joins(`right outer join post_file on cart_post.cart_post_reg_id = post_file.cart_post_reg_id`).
 		Scan(&notiAndPostWithFileList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
@@ -265,22 +241,16 @@ func CartlInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlInfoInquiryReq) (
 // checkUseAuthCartl 카르텔 이용 가능 여부 체크
 func checkUseAuthCartl(db *gorm.DB, mmbNo string, cartNo string) error {
 	var (
-		err error
+		err         error
+		mmbNtryCart dbmlmafiacart.MmbNtryCart
 	)
-
-	// member schema
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// member entry cartel schema
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = db.Model(&mmbNtryCart).
-		Joins(fmt.Sprintf(`join ` + cart.TableName() + ` on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id
-			and ` + cart.TableName() + `.cart_no = "` + cartNo + `"`)).
-		Joins(fmt.Sprintf(`join (select * from ` + mmbInfo.TableName() + ` where mmb_no = "` + mmbNo + `") mmb_info
-			 on ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbNtryCart.TableName() + `.mmb_reg_id`)).
+		Joins(`join cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id
+			and cart.cart_no = ?`, cartNo).
+		Joins(`join (select * from mmb_info where mmb_no = ?) mmb_info
+			 on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, mmbNo).
 		Find(&mmbNtryCart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry mmbNtryCart", err.Error())
@@ -327,19 +297,11 @@ func getMsgNoServiceOfCartNtrySt(stCd string) string {
 // @Return
 func PostListInquiry(db *gorm.DB, pRequest *bmlmafiacart.PostListInquiryReq) (bmlmafiacart.PostListInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.PostListInquiryReply
-		err   error
+		reply                   bmlmafiacart.PostListInquiryReply
+		cartPost                dbmlmafiacart.CartPost
+		notiAndPostWithFileList bmlmafiacart.NotiAndPostWithFileList
+		err                     error
 	)
-
-	// cartel post schema
-	cartPost := dbmlmafiacart.CartPost{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-	// cartel post file schema
-	cartPostFile := dbmlmafiacart.PostFile{}
-	notiAndPostWithFileList := bmlmafiacart.NotiAndPostWithFileList{}
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
@@ -349,11 +311,11 @@ func PostListInquiry(db *gorm.DB, pRequest *bmlmafiacart.PostListInquiryReq) (bm
 	}
 
 	err = db.Model(&cartPost).
-		Joins(fmt.Sprintf(`join ` + cartBrd.TableName() + ` on ` + cartPost.TableName() + `.cart_brd_reg_id = ` + cartBrd.TableName() + `.cart_brd_reg_id
-    		and ` + cartBrd.TableName() + `.brd_typ_cd = "` + bcnmafiacart.CartBrdTypeNormal + `"`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pRequest.CartNo + `") ` + cart.TableName() + `
-    		on ` + cartBrd.TableName() + `.cart_reg_id = ` + cart.TableName() + `.cart_reg_id`)).
-		Joins(fmt.Sprintf(`right outer join ` + cartPostFile.TableName() + ` on ` + cartPost.TableName() + `.cart_post_reg_id = ` + cartPostFile.TableName() + `.cart_post_reg_id`)).
+		Joins(`join cart_brd on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+    		and cart_brd.brd_typ_cd = `, bcnmafiacart.CartBrdTypeNormal).
+		Joins(`join (select * from cart where cart_no = ?) cart
+    		on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.CartNo).
+		Joins(`right outer join post_file on cart_post.cart_post_reg_id = post_file.cart_post_reg_id`).
 		Scan(&notiAndPostWithFileList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
@@ -371,23 +333,11 @@ func PostListInquiry(db *gorm.DB, pRequest *bmlmafiacart.PostListInquiryReq) (bm
 // @Return
 func CartlMenuInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMenuInquiryReq) (bmlmafiacart.CartlMenuInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlMenuInquiryReply
-		err   error
+		reply   bmlmafiacart.CartlMenuInquiryReply
+		mmbInfo dbmlmafiamem.MmbInfo
+		cartBrd dbmlmafiacart.CartBrd
+		err     error
 	)
-
-	// member schema
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-	// member entry cartel schema
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	// nft card schema
-	nftCrd := dbmlmafianft.NftCrd{}
-	// nft card image schema
-	nftCrdImg := dbmlmafianft.NftCrdImg{}
-	cartlMenuInquiryReply := bmlmafiacart.CartlMenuInquiryReply{}
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
@@ -399,29 +349,29 @@ func CartlMenuInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMenuInquiryReq) (
 	// 회원의 카르텔 회원 등급, 닉네임, 프로필 카드 이미지
 	err = db.Model(&mmbInfo).
 		Where("mmb_no", pRequest.MmbNo).
-		Joins(fmt.Sprintf(`join (select cart_reg_id, mmb_reg_id, cart_mmb_grd_cd from ` + mmbNtryCart.TableName() + `) ` + mmbNtryCart.TableName() + `
-    		on ` + mmbNtryCart.TableName() + `.mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
-		Joins(fmt.Sprintf(`join ` + nftCrd.TableName() + `
-    		on ` + nftCrd.TableName() + `.nft_crd_reg_id = ` + mmbInfo.TableName() + `.prof_nft_crd_reg_id
-    		and ` + nftCrd.TableName() + `.cur_ownr_mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
-		Joins(fmt.Sprintf(`join ` + nftCrdImg.TableName() + `
-    		on ` + nftCrdImg.TableName() + `.nft_crd_reg_id = ` + nftCrd.TableName() + `.nft_crd_reg_id`)).
-		Scan(&cartlMenuInquiryReply).Error
+		Joins(`join (select cart_reg_id, mmb_reg_id, cart_mmb_grd_cd from mmb_ntry_cart) mmb_ntry_cart
+    		on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join nft_crd
+    		on nft_crd.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
+    		and nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join nft_crd_img
+    		on nft_crd_img.nft_crd_reg_id = nft_crd.nft_crd_reg_id`).
+		Scan(&reply).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartlMenuInquiryReply", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry reply", err.Error())
 		return reply, false, "", err.Error()
 	}
 
 	// 카르텔의 게시판 목록
 	err = db.Model(&cartBrd).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pRequest.CartNo + `"/*카르텔 번호*/) cart
-			on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔 번호*/) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Scan(&cartBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartBrd", err.Error())
 		return reply, false, "", err.Error()
 	}
-	//cartlMenuInquiryReply.Brd = bmlmafiacart.Brd(cartBrd)
+	//reply.Brd = bmlmafiacart.Brd(cartBrd)
 
 	// TODO reply에 매핑해줘야 함.
 	return reply, true, "", err.Error()
@@ -435,20 +385,10 @@ func CartlMenuInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMenuInquiryReq) (
 func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 	pRequest *bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReq) (bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReply
-		err   error
+		reply          bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReply
+		mmbCartBrdBkmk dbmlmafiacart.MmbCartBrdBkmk
+		err            error
 	)
-
-	// member schema
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-	// member entry cartel schema
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	// 카르텔 게시판 즐겨찾기 스키마
-	mmbCartBrdBkmk := dbmlmafiacart.MmbCartBrdBkmk{}
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
@@ -459,14 +399,13 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 
 	// 해당 게시판 즐겨찾기 조회
 	db = db.Model(&mmbCartBrdBkmk).
-		Joins(fmt.Sprintf(`join (select * from ` + mmbInfo.TableName() + ` where mmb_no = "` + pRequest.MmbNo + `"/*회원번호*/) mmb_info
-			on ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbCartBrdBkmk.TableName() + `.mmb_reg_id`)).
-		Joins(fmt.Sprintf(`join ` + mmbNtryCart.TableName() + ` on ` + mmbNtryCart.TableName() + `.mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pRequest.CartNo + `"/*카르텔번호*/) ` + cart.TableName() + `
-    		on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cartBrd.TableName() + ` where brd_no = "` + pRequest.BrdNo + `"/*게시판번호*/) ` + cartBrd.TableName() + `
-			on ` + cartBrd.TableName() + `.cart_reg_id = ` + cart.TableName() + `.cart_reg_id`))
-
+		Joins(`join (select * from mmb_info where mmb_no = ?/*회원번호*/) mmb_info
+			on mmb_info.mmb_reg_id = mmb_cart_brd_bkmk.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`join mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+    		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+		Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/) cart_brd
+			on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.BrdNo)
 	//게시판즐겨찾기여부에 따라 삭제할지 추가할지 여부가 결정됨
 	if pRequest.BrdBkmkYn != bcnmafiacart.FlagY {
 		// 즐겨찾기 조회 삭제
@@ -511,27 +450,19 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 func CartlInvitationMemberListInquiry(db *gorm.DB,
 	pRequest *bmlmafiacart.CartlInvitationMemberListInquiryReq) (bmlmafiacart.CartlInvitationMemberListInquiryReply, bool, string, string) {
 	var (
-		err     error
-		mmbList []bmlmafiacart.Mmb
-		reply   bmlmafiacart.CartlInvitationMemberListInquiryReply
+		err             error
+		mmbList         []bmlmafiacart.Mmb
+		reply           bmlmafiacart.CartlInvitationMemberListInquiryReply
+		mmbCartFrndIvtn dbmlmafiacart.MmbCartFrndIvtn
 	)
 
-	// member schema
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// member entry cartel schema
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	// 회원 카르텔 친구 초대 스키마
-	mmbCartFrndIvtn := dbmlmafiacart.MmbCartFrndIvtn{}
-
 	err = db.Model(&mmbCartFrndIvtn).
-		Joins(fmt.Sprintf(`join (select * from ` + mmbInfo.TableName() + ` where mmb_no = "` + pRequest.MmbNo + `"/*회원번호*/) ` + mmbInfo.TableName() + `
-    		on ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbCartFrndIvtn.TableName() + `.mmb_reg_id`)).
-		Joins(fmt.Sprintf(`join ` + mmbNtryCart.TableName() + `
-    		on ` + mmbNtryCart.TableName() + `.mmb_reg_id = ` + mmbInfo.TableName() + `.mmb_reg_id`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + string(pRequest.CartNo) + `"/*카르텔번호*/) ` + cart.TableName() + `
-    		on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
+		Joins(`join (select * from mmb_info where mmb_no = ?/*회원번호*/) mmb_info
+    		on mmb_info.mmb_reg_id = mmb_cart_frnd_ivtn.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`join mmb_ntry_cart
+    		on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+    		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
 		Scan(&mmbList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationMemberListInquiry mmbList", err.Error())
@@ -550,18 +481,13 @@ func CartlInvitationMemberListInquiry(db *gorm.DB,
 // @Return
 func CartlInvitationRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlInvitationRequestReq) (bmlmafiacart.CartlInvitationRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlInvitationRequestReply
-		err   error
+		reply    bmlmafiacart.CartlInvitationRequestReply
+		err      error
+		srvrTime time.Time
 	)
 
-	// member schema
-	mmbInfo := dbmlmafiamem.MmbInfo{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// 회원 카르텔 친구 초대 스키마
-	mmbCartFrndIvtn := dbmlmafiacart.MmbCartFrndIvtn{}
 	// DB 시간 조회
-	srvrTime, _ := utility.GetSrvrTime(db)
+	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// TODO 요청자가 카르텔 회원인지 확인
 	// TODO 초대된 회원이 같은 카르텔에 기존에 이미 가입되었던 적이 있다면 충돌이 발생할 수 있음.
@@ -569,10 +495,10 @@ func CartlInvitationRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlInvitationR
 	//    - 초대 승인 대기중인?
 	//    - 초대 되었던 지금까지의 모든 목록?
 	//    - 내가 초대한??
-	err = db.Exec(fmt.Sprintf(`insert into `+mmbCartFrndIvtn.TableName()+`
-			select (select mmb_reg_id from `+mmbInfo.TableName()+` where mmb_no = "?"/*초대회원번호*/) as mmb_reg_id,
-					(select cart_reg_id from `+cart.TableName()+` where cart_no = "?"/*카르텔 등록번호*/) as cart_reg_id,
-					`+srvrTime.String()+` as nrst_invdt`), pRequest.MmbNo, string(pRequest.CartNo)).Error
+	err = db.Exec(`insert into mmb_cart_frnd_ivtn
+			select (select mmb_reg_id from mmb_info where mmb_no = "?"/*초대회원번호*/) as mmb_reg_id,
+					(select cart_reg_id from cart where cart_no = "?"/*카르텔 등록번호*/) as cart_reg_id,
+					? as nrst_invdt`, pRequest.MmbNo, pRequest.CartNo, srvrTime.String()).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest Exec", err.Error())
 		return reply, false, "", err.Error()
@@ -590,17 +516,13 @@ func CartlBoardListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardListInq
 	var (
 		reply       bmlmafiacart.CartlBoardListInquiryReply
 		cartBrdList []bmlmafiacart.CartBrdList
+		cartBrd     dbmlmafiacart.CartBrd
 		err         error
 	)
 
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-
 	err = db.Model(&cartBrd).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + string(pRequest.CartNo) + `"/*카르텔번호*/) ` + cart.TableName() + `
-			on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Scan(&cartBrdList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardListInquiry cartBrdList", err.Error())
@@ -620,11 +542,10 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 	// TODO 게시판을 등록하고 승인을 기다려야 하는지의 유무 확인 필요
 	var (
 		reply bmlmafiacart.CartlBoardRegRequestReply
+		cart  dbmlmafiacart.Cart
 		err   error
 	)
 
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
 	if err != nil {
@@ -765,12 +686,6 @@ func CommentListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CommentListInquiryRe
 		err   error
 	)
 
-	// cartel post schema
-	cartPost := dbmlmafiacart.CartPost{}
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
 	// cartel post comment schema
 	postComent := dbmlmafiacart.PostComent{}
 
@@ -782,12 +697,12 @@ func CommentListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CommentListInquiryRe
 	}
 
 	err = db.Model(&postComent).
-		Joins(fmt.Sprintf(`join (select * from ` + cartPost.TableName() + ` where bltn_no = "` + pRequest.BltnNo + `"/*게시번호*/) cart_post
- 			on ` + cartPost.TableName() + `.cart_post_reg_id = ` + postComent.TableName() + `.cart_post_reg_id`)).
-		Joins(fmt.Sprintf(`join ` + cartBrd.TableName() + `
-    		on ` + cartBrd.TableName() + `.cart_brd_reg_id = ` + cartPost.TableName() + `.cart_brd_reg_id`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pRequest.CartNo + `"/*카르텔 번호*/) cart
-			on ` + cart.TableName() + `.cart_reg_id = ` + cartBrd.TableName() + `.cart_reg_id`)).
+		Joins(`join (select * from cart_post where bltn_no = ?/*게시번호*/) cart_post
+ 			on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+		Joins(`join cart_brd
+    		on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔 번호*/) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Scan(&postComent).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentListInquiry postComent", err.Error())
@@ -917,11 +832,11 @@ func PostInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.PostInfoInquiryReq) (bm
 // @Return
 func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegRequestReq) (bmlmafiacart.PostRegRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.PostRegRequestReply
-		err   error
+		reply         bmlmafiacart.PostRegRequestReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		cartBrdAuth   dbmlmafiacart.CartBrdAuth
+		err           error
 	)
-
-	cartNBrdNEnty := bmlmafiacart.CartNBrdNEnty{}
 
 	// 1. 회원의 카르텔 맴버 확인 및 게시글 권한 확인
 	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, mmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
@@ -946,7 +861,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	// 해당 게시판의 권한 확인
-	cartBrdAuth := dbmlmafiacart.CartBrdAuth{
+	cartBrdAuth = dbmlmafiacart.CartBrdAuth{
 		CartBrdRegId: cartNBrdNEnty.CartBrdRegId,
 		CartMmbGrdCd: cartNBrdNEnty.CartMmbGrdCd,
 	}
@@ -1132,16 +1047,11 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 // 회원의 카르텔 맴버 확인 및 게시판 조회
 func checkUseAuthCartlAndPostAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string) (bmlmafiacart.CartNBrdNEnty, error) {
-	var err error
-
-	// cartel schema
-	cart := dbmlmafiacart.Cart{}
-	// cartel board schema
-	cartBrd := dbmlmafiacart.CartBrd{}
-	// 회원가입 카르텔 schema
-	mmbNtryCart := dbmlmafiacart.MmbNtryCart{}
-	// 카르텔, 보드, 회원가입 카르텔 조회결과
-	cartNBrdNEnty := bmlmafiacart.CartNBrdNEnty{}
+	var (
+		err           error
+		mmbNtryCart   dbmlmafiacart.MmbNtryCart
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+	)
 
 	// 회원등록아이디 또는 회원번호로 카르텔가입 확인하기
 	db = db.Model(&mmbNtryCart)
@@ -1161,10 +1071,10 @@ func checkUseAuthCartlAndPostAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 	}
 
 	// 카르텔과 카르텔게시판 조회하기
-	err = db.Joins(fmt.Sprintf(`join (select * from ` + cart.TableName() + ` where cart_no = "` + pCartNo + `"/*카르텔번호*/) ` + cart.TableName() + `
-    		on ` + cart.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
-		Joins(fmt.Sprintf(`join (select * from ` + cartBrd.TableName() + ` where brd_no = "` + pCartBrdNo + `"/*카르텔게시판번호*/) ` + cartBrd.TableName() + `
-    		on ` + cartBrd.TableName() + `.cart_reg_id = ` + mmbNtryCart.TableName() + `.cart_reg_id`)).
+	err = db.Joins(`join (select * from cart where cart_no = "` + pCartNo + `"/*카르텔번호*/) cart
+    		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
+		Joins(`join (select * from cart_brd where brd_no = "` + pCartBrdNo + `"/*카르텔게시판번호*/) cart_brd
+    		on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
 		Find(&cartNBrdNEnty).Error
 	if err = db.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "checkUseAuthCartlAndPostAuth cartNBrdNEnty", err.Error())
