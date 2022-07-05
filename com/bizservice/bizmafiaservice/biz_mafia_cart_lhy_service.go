@@ -52,7 +52,8 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			var maxCartNoInfo bmlmafiacart.MaxCartNoInfo
 			if err := db.Select("IFNULL(MAX(cart_no)+1,1) as cart_no").Table("cart").First(&maxCartNoInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
+				return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 			}
 
 			// 카르텔 생성
