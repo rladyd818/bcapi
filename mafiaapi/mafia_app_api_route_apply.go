@@ -329,10 +329,10 @@ func Validator() gin.HandlerFunc {
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-			utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")

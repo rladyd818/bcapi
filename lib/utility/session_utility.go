@@ -2,9 +2,6 @@ package utility
 
 import (
 	"bytes"
-	"errors"
-	"fmt"
-	"github.com/gin-gonic/gin"
 	"strings"
 	"time"
 
@@ -64,44 +61,10 @@ func MakeToken(
 	byteBuff.Reset()
 	encToken = pTknType + Ase256cbcEnc(tokenSource, bcnmafiacommon.AesKey)
 
-	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->tokenSource", tokenSource)
-	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->encToken", encToken)
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
 
 	return tokenSource, encToken, true, "", ""
-}
-
-// GetAndCheckWebAppToken - WebAppTokenCheck wrapper
-func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppTokenInfo {
-	db := c.MustGet("db").(*gorm.DB)
-	var resultH gin.H
-
-	tokenInfo, tokenCheck, errCd, errMsg := WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
-	//if db.Error != nil {
-	//}
-	//tokenInfo := bmlmafiacommon.WebAppTokenInfo{}
-	//tokenCheck := false
-	//errCd := ""
-	//errMsg := ""
-
-	// 세션토큰 체크
-	if !tokenCheck {
-		// 오류 회신
-		resultH = MakeHResultInfo(errCd, errMsg+" - 옳바르지 않은 토큰입니다.")
-		ErrWithPrintLog(bcncommon.SystemLogInfo, errors.New(fmt.Sprintf(`회원가입 단계라면 마지막으로 갱신된 앱세션토큰을 이용해야 합니다. 갱신 전의 이전 앱세션토큰은 사용할 수 없습니다.
-				통상적으로 회원가입 해당 단계에 맞는 앱세션토큰이 아닌 토큰으로 잘못 사용하였을 경우 발생합니다. 예를 들어 '닉네임 저장요청' API를 호출할 경우 'SMS 본인인증 결과 확인요청' API에서 발급받은 앱세션토큰을 이용하여 요청하여야 하지만,
-				그 이전 단계인 '소셜 인증요청' API에서 발급받았떤 앱세션토큰을 이용하는 경우 발생하는 오류입니다.`)))
-	}
-
-	return bmlmafiacommon.GetAndCheckWebAppTokenInfo{
-		TokenCheck: tokenCheck,
-		ResultH:    resultH,
-		TokenInfo:  tokenInfo,
-	}
 }
 
 // WebAppTokenCheck :
