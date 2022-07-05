@@ -1454,7 +1454,6 @@ func l1chrDeleteRequestReq(c *gin.Context) {
 	}
 }
 
-/*
 // ApvWatgMmbListInqReq : 승인대기회원목록조회요청
 // @Summary :
 // @Description
@@ -1766,4 +1765,3 @@ func CartMmbCmplsWtddtReq(c *gin.Context) {
 		return
 	}
 }
-*/
