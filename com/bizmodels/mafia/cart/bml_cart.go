@@ -940,9 +940,10 @@ type MmbApvDelInfoReq struct {
 
 // MmbStopInfoReq : 카르텔회원정지정보요청
 type MmbStopInfoReq struct {
-	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
-	CartNo    int64  `json:"cartl_number" binding:"required"`       //카르텔번호
-	StopMmbNo string `json:"stop_member_number" binding:"required"` //정지회원번호
+	MmbNo         string `json:"member_number" binding:"required"`        //회원번호
+	CartNo        int64  `json:"cartl_number" binding:"required"`         //카르텔번호
+	StopMmbNo     string `json:"stop_member_number" binding:"required"`   //정지회원번호
+	CartStopTrmCd string `json:"cartl_stop_term_code" binding:"required"` //카르텔정지기간코드
 }
 
 // MmbCmplsWtddtInfoReq : 카르텔회원강제탈퇴정보요청
