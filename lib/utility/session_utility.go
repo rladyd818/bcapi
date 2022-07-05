@@ -1,7 +1,6 @@
 package utility
 
 import (
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bytes"
 	"errors"
 	"fmt"
@@ -139,58 +138,10 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		}
 
 		if len(redisTokenInfo.TokenInfo) > 0 {
-			// 회원정보 조회
-			if len(tokenInfo.TokenMmbRegID) > 20 {
-
-				var mmbInfo bmlmafiamem.MmbInfo
-
-				d1 := db.Select(`
-					mmb_reg_id,
-					mmb_st_cd,
-					cc1.com_cd_nm as mmb_st_nm,
-					mmb_no,
-					nick,
-					st_msg,
-					korn_nm,
-					eng_nm,
-					birthdt,
-					gndr_cd,
-					cc2.com_cd_nm as gndr_nm,
-					eml,
-					cphone_cnty_no,
-					cphone_no,
-					pin_no,
-					mmb_grd_cd,
-					cc3.com_cd_nm as mmb_grd_nm,
-					prof_nft_crd_reg_id,
-					act_info_rlse_yn,
-					ntrydt,
-					wtddt,
-					inactdt,
-					moddt,
-					modifr,
-					sys_noti_notc,
-					stk_notc,
-					all_coment_notc
-				`)
-				d1 = d1.Table("mmb_info mi")
-				d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
-				d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
-				d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
-				d1 = d1.Where("mi.mmb_reg_id = ?", "M20210525010203aBc1d")
-				//d1 = d1.Where("mi.mmb_reg_id = ?", tokenInfo.TokenMmbRegID)
-
-				// 정보 검색
-				if err := d1.Find(&mmbInfo).Error; err != nil {
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->mmbInfo", err.Error())
-					return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-				}
-			}
 			return tokenInfo, true, "", ""
 		} else {
-			return tokenInfo, false, "", ""
+			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
-
 	} else {
 		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
