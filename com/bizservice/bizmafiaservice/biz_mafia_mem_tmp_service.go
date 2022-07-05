@@ -321,7 +321,7 @@ func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) gin.H {
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SaveConcernSphere Commit", txErr.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
 		return utility.MakeHResultInfo("", txErr.Error())
 	}

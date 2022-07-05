@@ -27,8 +27,8 @@ type GftListInq struct {
 
 // 선물목록조회 응답
 type GftListInqReqInfoReply struct {
-	NftCrdGftTrscList []NftCrdGftTrscList    `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	PageInfo          bmlcommon.PageDtlsInfo `json:"page_info"`                      //페이지정보
+	NftCrdGftTrscList  []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	bmlcommon.PageInfo                     //페이지정보
 }
 
 // NFT거래목록조회 겹치는 부분
@@ -48,8 +48,8 @@ type NftTrscListInq struct {
 
 // NFT거래목록조회 응답
 type NftTrscListInqReply struct {
-	NftCrdTrscList []NftCrdTrscList       `json:"nft_card_transaction_list"` //NFT카드거래목록
-	PageInfo       bmlcommon.PageDtlsInfo `json:"page_info"`                 //페이지정보
+	NftCrdTrscList     []NftCrdTrscList `json:"nft_card_transaction_list"` //NFT카드거래목록
+	bmlcommon.PageInfo                  //페이지정보
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
@@ -147,8 +147,8 @@ type MmbUtltyNftCrdListInq struct {
 
 // 회원유틸리티NFT카드목록조회 응답
 type MmbUtltyNftCrdListInqReply struct {
-	UtltyNftCrdList []UtltyNftCrdList      `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
-	PageInfo        bmlcommon.PageDtlsInfo `json:"page_info"`            //페이지정보
+	UtltyNftCrdList    []UtltyNftCrdList `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
+	bmlcommon.PageInfo                   //페이지정보
 }
 
 // 회원유틸리티NFT카드등록

@@ -31,9 +31,23 @@ func membersTipListReq(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		rsltD := bizmafiaservice.MembersTipList(db)
+		membersTipListReply, resultFlag, errCd, errMsg := bizmafiaservice.MembersTipList(db)
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   membersTipListReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -60,16 +74,30 @@ func socialCertfcReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocialCertfcReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
-		rsltD := bizmafiaservice.SocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SocCertInfoReq))
+		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   socialCertfcReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -103,9 +131,23 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.SmsSelfCertfcInfo(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcInfoReq))
+		smsSelfCertfcInfoReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcInfo(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcInfoReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   smsSelfCertfcInfoReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -139,9 +181,23 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.SmsSelfCertfcResultConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcResultConfirmationReq))
+		smsSelfCertfcResultConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcResultConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcResultConfirmationReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   smsSelfCertfcResultConfirmationReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -175,11 +231,23 @@ func concernSphereSaveReq(c *gin.Context) {
 			return
 		}
 
-		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
+		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
 
-		rsltD := bizmafiaservice.SaveConcernSphere(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
-
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   cncrnSphrSaveReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -215,9 +283,23 @@ func nicknameSaveReq(c *gin.Context) {
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		rsltD := bizmafiaservice.NicknameSave(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
+		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NicknameSave(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   nicknameSaveReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -251,9 +333,23 @@ func pinNumberSaveReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.PinNumberSave(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
+		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.PinNumberSave(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   pinNumberSaveReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -287,9 +383,23 @@ func loginSocialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginSocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginSocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   loginSocialCertfcReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -323,9 +433,23 @@ func loginPinNumberConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.LoginPinNumberConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
+		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginPinNumberConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   loginPinNumberConfirmationReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
