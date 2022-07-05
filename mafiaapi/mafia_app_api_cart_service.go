@@ -17,7 +17,7 @@ import (
 func init() {
 }
 
-// bossListInquiryReq : CART-21-001 보스 목록 조회
+// BosListInq : CART-21-001 보스 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -25,43 +25,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func bossListInquiryReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BossListInquiryReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			return
-		}
-
-		rsltD := bizmafiaservice.BossListInquiry(db, reqInfo.D.(*bmlmafiacart.BossListInquiryReq))
-
-		resultFlag := true
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   rsltD,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
+func BosListInq(c *gin.Context) {
 }
 
 // CartRegReq : CART-21-003 카르텔 등록 요청
@@ -75,24 +39,11 @@ func bossListInquiryReq(c *gin.Context) {
 func CartRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
-	// 세션토큰 체크
-	if !tokenCheck {
-		// 오류 회신
-		c.JSON(http.StatusOK, gin.H{
-			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-		})
-		return
-	}
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		cartRegReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartRegReq)}
 		if err := c.BindJSON(&cartRegReq); err != nil {
@@ -101,7 +52,7 @@ func CartRegReq(c *gin.Context) {
 		}
 
 		// 카르텔 등록
-		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, tokenInfo, cartRegReq.D.(*bmlmafiacart.CartRegReq))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, mmbInfo, cartRegReq.D.(*bmlmafiacart.CartRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
