@@ -667,17 +667,19 @@ func MembersTipList(db *gorm.DB) (bmlmafiamem.MembersTipListReply, bool, string,
 //"social_acs_tkn": "qwert12345",
 //"social_prvd": "kakao"
 //"social_fake": "Y"
-func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func SocialCertfc(c *gin.Context, db *gorm.DB,
 	pSocCertInfo *bmlmafiamem.SocialCertfcReq) (bmlmafiamem.SocialCertfcReply, bool, string, string) {
 	var (
-		err      error
-		sessTkn  string    // 반환할 세션 토큰
-		user     goth.User // 소셜 인증 후 사용자 조회한 결과값
-		srvrTime time.Time
-		tx       *gorm.DB
+		err       error
+		sessTkn   string // 반환할 세션 토큰
+		tokenType string
+		user      goth.User // 소셜 인증 후 사용자 조회한 결과값
+		srvrTime  time.Time
+		tx        *gorm.DB
 
 		memberStatusWithSocial bmlmafiamem.MmbStWithSocial
 		socialCertfcReply      bmlmafiamem.SocialCertfcReply
+		webAppTokenInfo        bmlmafiacommon.WebAppTokenInfo
 
 		comCdInfo dbmlcommon.ComCdInfo
 		mmbInfo   dbmlmafiamem.MmbInfo
@@ -686,6 +688,11 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 
 		rClient utility.RedisClient
 	)
+
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	// 토큰타입을 기본적으로 b토큰이지만, 등록된 회원이라면 p토큰이어야 함.
+	tokenType = tokenTypeB
 
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
@@ -734,20 +741,22 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 		utility.SprintfLog(bcncommon.SystemLogDebug, "msgi.MmbSocCertCd=%s msgi.SocGearKy=%s", msgi.MmbSocCertCd, msgi.SocGearKy)
 
 		// -------------3-5. 회원상태코드에 따라 수행
-		utility.SprintfLog(bcncommon.SystemLogDebug, stMsgMmb[memberStatusWithSocial.MmbStCd]+" 회원소셜인증코드(공급자) = %s, 소셜연동키(엑세스코드) = %s", memberStatusWithSocial.MmbSocCertCd, memberStatusWithSocial.SocGearKy)
+		utility.SprintfLog(bcncommon.SystemLogDebug, stMsgMmb[memberStatusWithSocial.MmbStCd]+" 회원소셜인증코드(공급자) = %s, 소셜연동키(엑세스코드) = %s",
+			memberStatusWithSocial.MmbSocCertCd, memberStatusWithSocial.SocGearKy)
 		switch memberStatusWithSocial.MmbStCd {
 		case string(memberstatewithddt): //회원상태탈퇴
 			if isAfterDate(db, memberStatusWithSocial.WithdrawalDt, 7) {
 				memberStatusWithSocial.MmbStCd = string(nothing)
 			}
-		case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl), string(nicknameregcompl), string(pinnumbersettupcompl), string(memberstateinatvt):
+		case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl),
+			string(nicknameregcompl), string(pinnumbersettupcompl), string(memberstateinatvt):
 			// -------------3-5-2. 회원정지, 휴면 : 상태메시지 반환
 		}
 	}
 
 	// 회원정보가 없거나 회원정보가 있지만, 탈퇴된지 7일 이상이면 신규생성(탈퇴 회원은 신규로 회원등록아이디를 재발급함.기존 회원등록아이디는 사용하지 않음)
-	if memberStatusWithSocial.MmbStCd == string(nothing) {
-
+	switch memberStatusWithSocial.MmbStCd {
+	case string(nothing):
 		// -------------3-6-8. 소셜 엑세스트큰 반환 - 소셜인증완료
 		// DB에 회원상태를 저장하기 위해 소셜인증완료 상태로 변꼉
 		memberStatusWithSocial.MmbStCd = string(socialcertfccompl) // 소셜인증완료
@@ -783,17 +792,20 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 		}
 
 		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-		err = upsertMmbDvic(tx, err, pTokenInfo, srvrTime, &mmbDvic, &mmbInfo)
+		err = upsertMmbDvic(tx, err, webAppTokenInfo, srvrTime, &mmbDvic, &mmbInfo)
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "error update Udid", err.Error())
 			return socialCertfcReply, false, "", err.Error()
 		}
+	case string(pinnumbersettupcompl), string(memberstatestop), string(memberstatewithddt), string(memberstateinatvt):
+		// 등록된 회원은 p토큰
+		tokenType = tokenTypeP
 	}
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeB, pTokenInfo, &mmbInfo, &msgi)
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenType, webAppTokenInfo, &mmbInfo, &msgi)
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
@@ -828,7 +840,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppT
 }
 
 // SmsSelfCertfcInfo SMS 본인인증 정보 요청
-func SmsSelfCertfcInfo(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func SmsSelfCertfcInfo(c *gin.Context, db *gorm.DB,
 	pSmsSelfCertfcInfoReq *bmlmafiamem.SmsSelfCertfcInfoReq) (bmlmafiamem.SmsSelfCertfcInfoReply, bool, string, string) {
 
 	var (
@@ -836,6 +848,7 @@ func SmsSelfCertfcInfo(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 		authReqKeyStr string
 
 		smsSelfCertfcInfoReply bmlmafiamem.SmsSelfCertfcInfoReply
+		webAppTokenInfo        bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
@@ -843,8 +856,11 @@ func SmsSelfCertfcInfo(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 		rClient utility.RedisClient
 	)
 
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+
 	// 회원 정보 및 소셜연동정보 조회
-	err = getMmbInfoAndSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
+	err = getMmbInfoAndSocialGearInfo(db, err, webAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
 	if err != nil {
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
 		return smsSelfCertfcInfoReply, false, "", err.Error()
@@ -870,7 +886,7 @@ func SmsSelfCertfcInfo(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 }
 
 // SmsSelfCertfcResultConfirmation MEM-03-003 SMS 본인인증 결과 확인 요청
-func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB,
 	pNicknameSave *bmlmafiamem.SmsSelfCertfcResultConfirmationReq) (bmlmafiamem.SmsSelfCertfcResultConfirmationReply, bool, string, string) {
 
 	var (
@@ -880,6 +896,7 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 		tx              *gorm.DB
 
 		smsSelfCertfcResultConfirmationReply bmlmafiamem.SmsSelfCertfcResultConfirmationReply
+		webAppTokenInfo                      bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
@@ -887,8 +904,11 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 		rClient utility.RedisClient
 	)
 
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
-	mmbInfo.MmbRegId = pTokenInfo.TokenMmbRegID
+	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
 	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, socialcertfccompl)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error SmsSelfCertfcResultConfirmation checkSetpAndGetMmbInfoAndGetSocialGearInfo : ", err.Error())
@@ -939,7 +959,7 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 
 	// -------------[Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------[Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeB, pTokenInfo, &mmbInfo, &msgi)
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeB, webAppTokenInfo, &mmbInfo, &msgi)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
 		tx.Rollback()
@@ -953,7 +973,7 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bml
 }
 
 // CncrnSphrSave MEM-04-001 관심분야 저장 요청
-func CncrnSphrSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func CncrnSphrSave(c *gin.Context, db *gorm.DB,
 	pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
 
 	var (
@@ -962,14 +982,18 @@ func CncrnSphrSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 		srvrTime time.Time
 
 		cncrnSphrSaveReply bmlmafiamem.CncrnSphrSaveReply
+		webAppTokenInfo    bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
 		mcs     dbmlmafiamem.MmbCncrnSphr
 	)
 
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
-	mmbInfo.MmbRegId = pTokenInfo.TokenMmbRegID
+	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
 	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, smscertfccompl)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error CncrnSphrSave checkSetpAndGetMmbInfoAndGetSocialGearInfo : ", err.Error())
@@ -1033,7 +1057,7 @@ func CncrnSphrSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 }
 
 // NicknameSave MEM-04-002 닉네임 저장 요청
-func NicknameSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func NicknameSave(c *gin.Context, db *gorm.DB,
 	pNicknameSave *bmlmafiamem.NicknameSaveReq) (bmlmafiamem.NicknameSaveReply, bool, string, string) {
 
 	var (
@@ -1041,13 +1065,17 @@ func NicknameSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 		tx  *gorm.DB
 
 		nicknameSaveReply bmlmafiamem.NicknameSaveReply
+		webAppTokenInfo   bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
 	)
 
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
-	mmbInfo.MmbRegId = pTokenInfo.TokenMmbRegID
+	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
 	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, concernsphereregcompl)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error NicknameSave checkSetpAndGetMmbInfoAndGetSocialGearInfo : ", err.Error())
@@ -1101,7 +1129,7 @@ func NicknameSave(db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
 // 6. 앱세션토큰 삭제
 // 6-1. 앱세션토큰 갱신 및 저장
 // 7. 응답
-func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func PinNumberSave(c *gin.Context, db *gorm.DB,
 	pPinNumberSave *bmlmafiamem.PinNumberSaveReq) (bmlmafiamem.PinNumberSaveReply, bool, string, string) {
 
 	var (
@@ -1113,12 +1141,16 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 		tx         *gorm.DB
 
 		pinNumberSaveReply bmlmafiamem.PinNumberSaveReply
+		webAppTokenInfo    bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
 
 		rClient utility.RedisClient
 	)
+
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -1133,7 +1165,7 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 	}
 
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
-	mmbInfo.MmbRegId = pTokenInfo.TokenMmbRegID
+	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
 	err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, nicknameregcompl)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error PinNumberSave checkSetpAndGetMmbInfoAndGetSocialGearInfo : ", err.Error())
@@ -1173,7 +1205,7 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 	}
 
 	// -------------5. 로그인 이력 저장
-	err = saveMmbLgnHist(tx, err, pTokenInfo, srvrTime, &mmbInfo, &msgi)
+	err = saveMmbLgnHist(tx, err, webAppTokenInfo, srvrTime, &mmbInfo, &msgi)
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "create login history failed", err.Error())
@@ -1182,7 +1214,7 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
-	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, pTokenInfo, &mmbInfo, &msgi)
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, webAppTokenInfo, &mmbInfo, &msgi)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
 		tx.Rollback()
@@ -1205,7 +1237,7 @@ func PinNumberSave(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebApp
 }
 
 // LoginSocialCertfc MEM-05-001 로그인 소셜 인증 요청
-func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func LoginSocialCertfc(c *gin.Context, db *gorm.DB,
 	pLoginSocialCertfc *bmlmafiamem.LoginSocialCertfcReq) (bmlmafiamem.LoginSocialCertfcReply, bool, string, string) {
 	var (
 		err     error
@@ -1217,6 +1249,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 
 		memberStatusWithSocial bmlmafiamem.MmbStWithSocial
 		loginSocialCertfcReply bmlmafiamem.LoginSocialCertfcReply
+		webAppTokenInfo        bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
@@ -1224,6 +1257,9 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 
 		rClient utility.RedisClient
 	)
+
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
@@ -1304,7 +1340,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 		}
 
 		// -------------3-6. [DB] 로그인 이력 저장
-		err = saveMmbLgnHist(tx, err, pTokenInfo, srvrTime, &mmbInfo, &msgi)
+		err = saveMmbLgnHist(tx, err, webAppTokenInfo, srvrTime, &mmbInfo, &msgi)
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "create login history failed", err.Error())
@@ -1312,7 +1348,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 		}
 		// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 		// -------------3-9. [Redis] 앱세션토큰 저장
-		sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, pTokenInfo, &mmbInfo, &msgi)
+		sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, webAppTokenInfo, &mmbInfo, &msgi)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
 			tx.Rollback()
@@ -1346,7 +1382,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.We
 }
 
 // LoginPinNumberConfirmation MEM-05-002 로그인 핀번호 확인 요청
-func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB,
 	pLoginPinNumberConfirmationReq *bmlmafiamem.LoginPinNumberConfirmationReq) (bmlmafiamem.LoginPinNumberConfirmationReply, bool, string, string) {
 	var (
 		err        error
@@ -1356,6 +1392,7 @@ func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafia
 		tx *gorm.DB
 
 		loginPinNumberConfirmationReply bmlmafiamem.LoginPinNumberConfirmationReply
+		webAppTokenInfo                 bmlmafiacommon.WebAppTokenInfo
 
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
@@ -1364,12 +1401,15 @@ func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafia
 		rClient utility.RedisClient
 	)
 
+	// 세션토큰
+	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
 
 	// 회원 정보 및 소셜연동정보 조회
-	err = getMmbInfoAndSocialGearInfo(db, err, pTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
+	err = getMmbInfoAndSocialGearInfo(db, err, webAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
 	if err != nil {
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
 		return loginPinNumberConfirmationReply, false, "", err.Error()
@@ -1400,7 +1440,7 @@ func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB, pTokenInfo bmlmafia
 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
-	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, pTokenInfo, &mmbInfo, &msgi)
+	sessTkn, err = deleteAndMakeAppSessionToken(c, db, &rClient, err, tokenTypeP, webAppTokenInfo, &mmbInfo, &msgi)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
 		tx.Rollback()

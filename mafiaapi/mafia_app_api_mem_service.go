@@ -3,7 +3,6 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -67,9 +66,6 @@ func membersTipListReq(c *gin.Context) {
 func socialCertfcReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -81,7 +77,7 @@ func socialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
+		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(c, db, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
 		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
@@ -122,9 +118,6 @@ func socialCertfcReq(c *gin.Context) {
 func smsSelfCertfcInfoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -136,7 +129,7 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 			return
 		}
 
-		smsSelfCertfcInfoReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcInfo(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcInfoReq))
+		smsSelfCertfcInfoReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcInfo(c, db, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -172,9 +165,6 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -186,7 +176,7 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		smsSelfCertfcResultConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcResultConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcResultConfirmationReq))
+		smsSelfCertfcResultConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcResultConfirmation(c, db, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcResultConfirmationReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -222,9 +212,6 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 func concernSphereSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -236,7 +223,7 @@ func concernSphereSaveReq(c *gin.Context) {
 			return
 		}
 
-		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
+		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(c, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -272,9 +259,6 @@ func concernSphereSaveReq(c *gin.Context) {
 func nicknameSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -288,7 +272,7 @@ func nicknameSaveReq(c *gin.Context) {
 
 		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
 
-		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NicknameSave(db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
+		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NicknameSave(c, db, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -324,9 +308,6 @@ func nicknameSaveReq(c *gin.Context) {
 func pinNumberSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -338,7 +319,7 @@ func pinNumberSaveReq(c *gin.Context) {
 			return
 		}
 
-		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.PinNumberSave(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
+		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.PinNumberSave(c, db, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -374,9 +355,6 @@ func pinNumberSaveReq(c *gin.Context) {
 func loginSocialCertfcReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -388,7 +366,7 @@ func loginSocialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginSocialCertfc(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginSocialCertfc(c, db, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -424,9 +402,6 @@ func loginSocialCertfcReq(c *gin.Context) {
 func loginPinNumberConfirmationReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰
-	webAppTokenInfo := c.MustGet("webAppTokenInfo").(bmlmafiacommon.GetAndCheckWebAppTokenInfo)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -438,7 +413,7 @@ func loginPinNumberConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginPinNumberConfirmation(c, db, webAppTokenInfo.TokenInfo, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
+		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginPinNumberConfirmation(c, db, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
