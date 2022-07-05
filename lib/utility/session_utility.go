@@ -1,11 +1,7 @@
 package utility
 
 import (
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bytes"
-	"errors"
-	"fmt"
-	"github.com/gin-gonic/gin"
 	"strings"
 	"time"
 
@@ -65,44 +61,10 @@ func MakeToken(
 	byteBuff.Reset()
 	encToken = pTknType + Ase256cbcEnc(tokenSource, bcnmafiacommon.AesKey)
 
-	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->tokenSource", tokenSource)
-	PrintLog(bcncommon.SystemLogInfo, "MakeToken-->encToken", encToken)
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
 
 	return tokenSource, encToken, true, "", ""
-}
-
-// GetAndCheckWebAppToken - WebAppTokenCheck wrapper
-func GetAndCheckWebAppToken(c *gin.Context) bmlmafiacommon.GetAndCheckWebAppTokenInfo {
-	db := c.MustGet("db").(*gorm.DB)
-	var resultH gin.H
-
-	tokenInfo, tokenCheck, errCd, errMsg := WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
-	//if db.Error != nil {
-	//}
-	//tokenInfo := bmlmafiacommon.WebAppTokenInfo{}
-	//tokenCheck := false
-	//errCd := ""
-	//errMsg := ""
-
-	// 세션토큰 체크
-	if !tokenCheck {
-		// 오류 회신
-		resultH = MakeHResultInfo(errCd, errMsg+" - 옳바르지 않은 토큰입니다.")
-		ErrWithPrintLog(bcncommon.SystemLogInfo, errors.New(fmt.Sprintf(`회원가입 단계라면 마지막으로 갱신된 앱세션토큰을 이용해야 합니다. 갱신 전의 이전 앱세션토큰은 사용할 수 없습니다.
-				통상적으로 회원가입 해당 단계에 맞는 앱세션토큰이 아닌 토큰으로 잘못 사용하였을 경우 발생합니다. 예를 들어 '닉네임 저장요청' API를 호출할 경우 'SMS 본인인증 결과 확인요청' API에서 발급받은 앱세션토큰을 이용하여 요청하여야 하지만,
-				그 이전 단계인 '소셜 인증요청' API에서 발급받았떤 앱세션토큰을 이용하는 경우 발생하는 오류입니다.`)))
-	}
-
-	return bmlmafiacommon.GetAndCheckWebAppTokenInfo{
-		TokenCheck: tokenCheck,
-		ResultH:    resultH,
-		TokenInfo:  tokenInfo,
-	}
 }
 
 // WebAppTokenCheck :
@@ -139,58 +101,10 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		}
 
 		if len(redisTokenInfo.TokenInfo) > 0 {
-			// 회원정보 조회
-			if len(tokenInfo.TokenMmbRegID) > 20 {
-
-				var mmbInfo bmlmafiamem.MmbInfo
-
-				d1 := db.Select(`
-					mmb_reg_id,
-					mmb_st_cd,
-					cc1.com_cd_nm as mmb_st_nm,
-					mmb_no,
-					nick,
-					st_msg,
-					korn_nm,
-					eng_nm,
-					birthdt,
-					gndr_cd,
-					cc2.com_cd_nm as gndr_nm,
-					eml,
-					cphone_cnty_no,
-					cphone_no,
-					pin_no,
-					mmb_grd_cd,
-					cc3.com_cd_nm as mmb_grd_nm,
-					prof_nft_crd_reg_id,
-					act_info_rlse_yn,
-					ntrydt,
-					wtddt,
-					inactdt,
-					moddt,
-					modifr,
-					sys_noti_notc,
-					stk_notc,
-					all_coment_notc
-				`)
-				d1 = d1.Table("mmb_info mi")
-				d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
-				d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
-				d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
-				d1 = d1.Where("mi.mmb_reg_id = ?", "M20210525010203aBc1d")
-				//d1 = d1.Where("mi.mmb_reg_id = ?", tokenInfo.TokenMmbRegID)
-
-				// 정보 검색
-				if err := d1.Find(&mmbInfo).Error; err != nil {
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->mmbInfo", err.Error())
-					return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-				}
-			}
 			return tokenInfo, true, "", ""
 		} else {
-			return tokenInfo, false, "", ""
+			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
-
 	} else {
 		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
