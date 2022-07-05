@@ -924,28 +924,28 @@ type CartMmbListReply struct {
 	PageInfo    bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
 }
 
-// MmbApvInfoReq : 회원승인정보요청
+// MmbApvInfoReq : 카르텔회원승인정보요청
 type MmbApvInfoReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`          //회원번호
 	CartNo   int64  `json:"cartl_number" binding:"required"`           //카르텔번호
 	ApvMmbNo string `json:"approval_member_number" binding:"required"` //승인회원번호
 }
 
-// MmbApvDelInfoReq : 회원승인삭제정보요청
+// MmbApvDelInfoReq : 카르텔회원승인삭제정보요청
 type MmbApvDelInfoReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`          //회원번호
 	CartNo   int64  `json:"cartl_number" binding:"required"`           //카르텔번호
 	ApvMmbNo string `json:"approval_member_number" binding:"required"` //승인회원번호
 }
 
-// MmbStopInfoReq : 회원정지정보요청
+// MmbStopInfoReq : 카르텔회원정지정보요청
 type MmbStopInfoReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
 	CartNo    int64  `json:"cartl_number" binding:"required"`       //카르텔번호
 	StopMmbNo string `json:"stop_member_number" binding:"required"` //정지회원번호
 }
 
-// MmbCmplsWtddtInfoReq : 회원강제탈퇴정보요청
+// MmbCmplsWtddtInfoReq : 카르텔회원강제탈퇴정보요청
 type MmbCmplsWtddtInfoReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
 	CartNo     int64  `json:"cartl_number" binding:"required"`          //카르텔번호
