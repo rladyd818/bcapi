@@ -423,8 +423,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCart := r.Group("/cart").Use(Validator())
 	{
 		// 카르텔 개설
-		rgAppApiCart.POST("/bosslistinquiry", bossListInquiryReq) // CART-21-001 보스 목록 조회
-		rgAppApiCart.POST("/cartlregrequest", CartRegReq)         // CART-21-003 카르텔 등록 요청
+		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
 
 		// 카르텔  메인  검색
 		rgAppApiCart.POST("/cartlmainunifysearch", cartlMainUnifySearchReq) // CART-01-001	카르텔  메인  통합  검색

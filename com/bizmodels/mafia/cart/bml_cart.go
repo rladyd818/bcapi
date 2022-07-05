@@ -26,23 +26,6 @@ type MaxCartNoInfo struct {
 	MaxCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
 }
 
-// BossListInquiryReq 보스 목록 조회
-type BossListInquiryReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
-}
-type BossListInquiryReply struct {
-	BosList  []Boss                 `json:"boss_list"` //보스목록
-	PageInfo bmlcommon.PageDtlsInfo `json:"page_info"` //페이지정보
-}
-
-//보스목록
-type Boss struct {
-	MmbNo string `json:"member_number"` //회원번호
-	MmbNm string `json:"member_name"`   //회원명
-}
-
 // CartlMainUnifySearchReq 카르텔  메인  통합  검색
 type CartlMainUnifySearchReq struct {
 	Srchw string `json:"srchtext" binding:"required"` //검색어

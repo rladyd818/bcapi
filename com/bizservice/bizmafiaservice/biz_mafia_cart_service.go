@@ -22,109 +22,6 @@ import (
 func init() {
 }
 
-// BossListInquiry : 보스 목록 조회
-// @Summary :
-// @Description :
-// @Param
-// @Return
-func BossListInquiry(db *gorm.DB, pBossListInquiryReq *bmlmafiacart.BossListInquiryReq) gin.H {
-	var rslt gin.H
-	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
-}
-
-// CartReg : 카르텔 등록
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCartRegReq *bmlmafiacart.CartRegReq
-// @Return bool, string, string
-func CartReg(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCartRegReq *bmlmafiacart.CartRegReq) (bool, string, string) {
-
-	var (
-		nftStarCrdCnt int64 = 0 // nft 스타카드 보유 카운트
-	)
-
-	// 회원 정보 조회
-	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pCartRegReq.MmbNo)
-	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
-	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
-
-	// 회원 정보가 있으면 카르텔 생성
-	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
-		// 카르텔 개설 조건 체크
-		// Star카드 보유 여부 체크
-		db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100001'").Where("nft_crd_grd_cd = 'NF00200002'").Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").Count(&nftStarCrdCnt)
-
-		// Star카드 보유 시 카르텔 생성
-		if nftStarCrdCnt > 0 {
-
-			// 트랜잭션 Start
-			tx := db.Begin()
-			defer func() {
-				if r := recover(); r != nil {
-					tx.Rollback()
-				}
-			}()
-
-			// DB 시간 조회
-			srvrTime, _ := utility.GetSrvrTime(db)
-
-			// 등록ID 생성
-			cartRegId := utility.MakeBizID("C", 5)
-			utility.PrintLog(bcncommon.SystemLogDebug, "cartRegId=", cartRegId)
-
-			// Max 카르텔 번호 조회
-			var maxCartNoInfo bmlmafiacart.MaxCartNoInfo
-			if err := db.Select("IFNULL(MAX(cart_no)+1,1) as cart_no").Table("cart").First(&maxCartNoInfo).Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			// 카르텔 임시 이미지 가져오기
-
-			// 카르텔 생성
-			cart := dbmlmafiacart.Cart{
-				CartRegId:   cartRegId,                      //카르텔등록ID
-				CartNo:      maxCartNoInfo.MaxCartNo,        //카르텔번호
-				CartNm:      pCartRegReq.CartNm,             //카르텔명
-				CartStCd:    "CA00100001",                   //카르텔상태코드
-				CartCredt:   srvrTime,                       //카르텔생성일
-				CurMmbCnt:   0,                              //현재회원수
-				CartDestn:   pCartRegReq.CartDestn,          //카르텔설명
-				CncrnSphrCd: pCartRegReq.CncrnSphrCd,        //관심분야코드
-				CartLvlCd:   "CA00200001",                   //카르텔레벨코드
-				NtryApvYn:   pCartRegReq.NtryApvYn,          //가입승인여부
-				Regdt:       srvrTime,                       //등록일
-				Regr:        pWebAppTokenInfo.TokenMmbRegID, //등록자
-			}
-
-			if err := tx.Create(&cart).Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-				tx.Rollback()
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			// 카르텔 게시판 생성
-
-			// 카르텔 게시판 권한 생성
-
-			// 트랜잭션 COMMIT or 오류시 Rollback
-			txErr := tx.Commit().Error
-			if txErr != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "", txErr.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-		} else {
-			return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
-		}
-	} else {
-		return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
-	}
-
-	return true, "", ""
-}
-
 // CartlMainUnifySearch : CART-01-001	카르텔  메인  통합  검색
 // @Summary :
 // @Description :
@@ -244,7 +141,7 @@ func CartlMainInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlMainInfoInqui
 	err = db.Select(fmt.Sprintf(`*, ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd AS cartl_entry_state_code
 		, (SELECT com_cd_nm FROM ` + comCdInfo.TableName() + ` WHERE com_cd = ` + mmbNtryCart.TableName() + `.cart_ntry_st_cd) AS cart_ntry_st_nm`)).
 		Model(&mmbNtryCart).
-		Joins(fmt.Sprintf(`JOIN 
+		Joins(fmt.Sprintf(`JOIN
 				(SELECT * FROM ` + mmbInfo.TableName() + ` WHERE mmb_no = "` + pRequest.MmbNo + `") mmb_info
 				ON ` + mmbInfo.TableName() + `.mmb_reg_id = ` + mmbNtryCart.TableName() + `.mmb_reg_id
 		`)).
@@ -1264,49 +1161,6 @@ func L1chrChangeRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrChangeReque
 // @Return
 func L1chrDeleteRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrDeleteRequestReq) gin.H {
 	var rslt gin.H
-	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
-}
-
-// simplepagination_sample
-// {
-//    "d": {
-//        "page_number": 6,
-//        "pagerecnum": 3
-//    }
-//}
-func simplepagination_sample(db *gorm.DB, pBossListInquiryReq *bmlmafiacart.BossListInquiryReq) gin.H {
-
-	// 보스 목록 조회 DTO
-	bossListInquiryReply := bmlmafiacart.BossListInquiryReply{}
-
-	var (
-		err error
-	)
-
-	pagination := utility.InitSimplePagination(bmlcommon.PageInfoReq{
-		PageNo:     pBossListInquiryReq.PageNo,
-		Pagerecnum: pBossListInquiryReq.Pagerecnum,
-	}, "mmb_info.korn_nm", "asc")
-
-	var mmbInfos []dbmlmafiamem.MmbInfo
-	err = db.Scopes(utility.SimplePaginate(&mmbInfos, &pagination, db)).Model(&mmbInfos).Scan(&mmbInfos).Error
-	pi := utility.SetPageInfo(pagination)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
-	}
-
-	bossListInquiryReply.BosList = []bmlmafiacart.Boss{}
-	for _, v := range mmbInfos {
-		bossListInquiryReply.BosList = append(bossListInquiryReply.BosList, bmlmafiacart.Boss{
-			MmbNo: v.MmbNo,
-			MmbNm: v.KornNm,
-		})
-	}
-	bossListInquiryReply.PageInfo = pi
-
-	rslt := gin.H{
-		bcncommon.CommonResultD: bossListInquiryReply,
-	}
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
