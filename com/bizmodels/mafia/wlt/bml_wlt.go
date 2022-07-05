@@ -55,8 +55,8 @@ type MmbWltDptwdlListInq struct {
 
 // 회원지갑입출금목록조회 응답
 type MmbWltDptwdlListInqReply struct {
-	DptwdlList []DptwdlList           `json:"deptwidal_list"` //입출금목록
-	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`      //페이지정보
+	DptwdlList         []DptwdlList `json:"deptwidal_list"` //입출금목록
+	bmlcommon.PageInfo              //페이지정보
 }
 
 // 클레이튼지갑출금요청 요청

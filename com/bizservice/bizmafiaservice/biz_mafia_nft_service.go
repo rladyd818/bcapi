@@ -130,11 +130,11 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 		return false, "", "", bmlmafianft.GftListInqReqInfoReply{}
 	}
 
-	ret.PageInfo.BefPage = pageInfo.PrevPage
-	ret.PageInfo.NextPage = pageInfo.NextPage
-	ret.PageInfo.Page = pageInfo.Page
-	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
+	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
+	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
+	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -175,11 +175,11 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 		return false, "", "", bmlmafianft.NftTrscListInqReply{}
 	}
 
-	ret.PageInfo.BefPage = pageInfo.PrevPage
-	ret.PageInfo.NextPage = pageInfo.NextPage
-	ret.PageInfo.Page = pageInfo.Page
-	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
+	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
+	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
+	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -331,11 +331,11 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 		return false, "", "", bmlmafianft.MmbUtltyNftCrdListInqReply{}
 	}
 
-	ret.PageInfo.BefPage = pageInfo.PrevPage
-	ret.PageInfo.NextPage = pageInfo.NextPage
-	ret.PageInfo.Page = pageInfo.Page
-	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
+	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
+	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
+	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }

@@ -296,11 +296,11 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.M
 		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{}
 	}
 
-	ret.PageInfo.BefPage = pageInfo.PrevPage
-	ret.PageInfo.NextPage = pageInfo.NextPage
-	ret.PageInfo.Page = pageInfo.Page
-	ret.PageInfo.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.TotRecCnt = pageInfo.TotalRows
+	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
+	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
+	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
+	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
+	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
