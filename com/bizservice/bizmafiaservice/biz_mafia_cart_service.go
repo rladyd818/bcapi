@@ -3,7 +3,6 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
@@ -1139,49 +1138,6 @@ func L1chrChangeRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrChangeReque
 // @Return
 func L1chrDeleteRequest(db *gorm.DB, pSocCertInfo *bmlmafiacart.L1chrDeleteRequestReq) gin.H {
 	var rslt gin.H
-	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
-}
-
-// simplepagination_sample
-// {
-//    "d": {
-//        "page_number": 6,
-//        "pagerecnum": 3
-//    }
-//}
-func simplepagination_sample(db *gorm.DB, pBossListInquiryReq *bmlmafiacart.BossListInquiryReq) gin.H {
-
-	// 보스 목록 조회 DTO
-	bossListInquiryReply := bmlmafiacart.BossListInquiryReply{}
-
-	var (
-		err error
-	)
-
-	pagination := utility.InitSimplePagination(bmlcommon.PageInfoReq{
-		PageNo:     pBossListInquiryReq.PageNo,
-		Pagerecnum: pBossListInquiryReq.Pagerecnum,
-	}, "mmb_info.korn_nm", "asc")
-
-	var mmbInfos []dbmlmafiamem.MmbInfo
-	err = db.Scopes(utility.SimplePaginate(&mmbInfos, &pagination, db)).Model(&mmbInfos).Scan(&mmbInfos).Error
-	pi := utility.SetPageInfo(pagination)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
-	}
-
-	bossListInquiryReply.BosList = []bmlmafiacart.Boss{}
-	for _, v := range mmbInfos {
-		bossListInquiryReply.BosList = append(bossListInquiryReply.BosList, bmlmafiacart.Boss{
-			MmbNo: v.MmbNo,
-			MmbNm: v.KornNm,
-		})
-	}
-	bossListInquiryReply.PageInfo = pi
-
-	rslt := gin.H{
-		bcncommon.CommonResultD: bossListInquiryReply,
-	}
 	return utility.ApndD(utility.MakeHResultInfo("", ""), rslt)
 }
 
