@@ -172,12 +172,6 @@ func getAuthCode(c *gin.Context) {
 func delMbrReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	// 세션토큰 체크
-	webAppTokenInfo := utility.GetAndCheckWebAppToken(c)
-	if !webAppTokenInfo.TokenCheck {
-		return
-	}
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:

@@ -2,10 +2,9 @@ package mafiaapi
 
 import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"net/http"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -15,6 +14,37 @@ import (
 )
 
 func init() {
+}
+
+// checkMemberJoined : 회원상태 정상 확인. 회원상태가 정상인 경우에만 서비스 이용 가능.
+// TODO b토큰은 회원정보가 없어 무조건 오류가 발생하고 있음. b토큰이어도 회원이 등록된 상황도 있기 때문에 이를 상황에 맞게 안내 해야 함.
+func checkMemberJoined(c *gin.Context) {
+	return
+	db := c.MustGet("db").(*gorm.DB)
+
+	// TODO b토큰일 때 정보가 없으므로 오류 발생함. 회원등록은 되었지만, 회원상태에 따라 분기해야 하지만 회원정보가 없어서 분기처리가 안됨. 그러므로 b토큰에서도 회원정보가 담기도록 해야 함.
+	val, ok := c.Get("mmbInfo")
+	utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo 없다?", ok, val)
+	if !ok || val == nil || val == "" {
+		c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "checkMemberJoined - Header(token) 회원 정보 누락"))
+		return
+	}
+
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "checkMemberJoined - MmbRegId", mmbInfo.MmbRegId, mmbInfo.MmbStCd, mmbInfo.Wtddt)
+
+	if mmbInfo.MmbRegId == "" {
+		c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "checkMemberJoined - 회원 등록 아이디 누락"))
+		return
+	}
+	err := bizmafiaservice.CheckSignUpProcessStep(db, mmbInfo.MmbStCd, bizmafiaservice.Nothing, mmbInfo.Wtddt)
+	if err != nil {
+		if mmbInfo.MmbStCd != string(bizmafiaservice.Nothing) {
+			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("",
+				"checkMemberJoined - "+err.Error()))
+			return
+		}
+	}
 }
 
 // BosListInq : CART-21-001 보스 목록 조회

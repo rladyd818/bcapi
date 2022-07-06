@@ -97,10 +97,10 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	dbMmbInfo = dbMmbInfo.Where("mmb_no = ?", mKlytWltCre.MmbNo)
 	if tx := dbMmbInfo.Scan(&mmbInfoModel); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Find", tx.Error.Error())
-		return false, "", ""
+		return false, "", "지갑을 생성하는 과정에서 오류가 발생했습니다."
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Find result", "cannot found mmb_reg_id")
-		return false, "", ""
+		return false, "", "지갑을 생성하는 과정에서 오류가 발생했습니다."
 	}
 
 	regId := mmbInfoModel.MmbRegId
@@ -109,7 +109,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	password, errMsg := klaytnsdkutility.GetPassword(regId)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetPassword", errMsg)
-		return false, "", ""
+		return false, "", "지갑을 생성하는 과정에서 오류가 발생했습니다."
 	}
 
 	var mmbWltData []dbmlmafiawlt.MmbWlt
@@ -118,7 +118,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 		wlt, ok := klaytnsdkservice.CreateAccount(regId)
 		if !ok {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount", wlt)
-			return false, "", ""
+			return false, "", "지갑을 생성하는 과정에서 오류가 발생했습니다."
 		}
 
 		var wltNm, coinTknCd string
@@ -152,10 +152,10 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	// 그래서 Omit으로 해당 컬럼은 제외해줌
 	if tx := db.Omit("moddt").Create(&mmbWltData); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Create", tx.Error.Error())
-		return false, "", ""
+		return false, "", "지갑을 생성하는 과정에서 오류가 발생했습니다."
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Create result", "cannot insert into wlt information")
-		return false, "", ""
+		return false, "", "지갑을 생성하는 과정에서 오류가 발생했습니다."
 	}
 
 	return true, "", ""
@@ -176,7 +176,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mMmbWltListInq.MmbNo)
 	if tx := dbWltInfo.Scan(&mmbWltInfo); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", tx.Error.Error())
-		return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+		return false, "", "회원 지갑을 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltListInqReply{}
 	} else if tx.RowsAffected == 0 {
 		// 지갑이 존재하지 않는게 에러는 아니므로 로그를 남기고 true반환
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltListInqReqInfo-->Scan", "회원이 가진 지갑이 없음")
@@ -199,13 +199,13 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 		row := dbComCdInfo.Row()
 		if err := row.Err(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Row", err.Error())
-			return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+			return false, "", "회원 지갑을 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltListInqReply{}
 		}
 
 		err := row.Scan(&coinTknNm, &imgUrl, &prtsComCd, &smctrtAddr)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", err.Error())
-			return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+			return false, "", "회원 지갑을 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltListInqReply{}
 		}
 
 		wlt.CoinTknCd = mmbWlt.CoinTknCd
@@ -225,7 +225,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 				holdCoinQnt, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
 				if errMsg != "" {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->BalanceOf", errMsg)
-					return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+					return false, "", "트랜잭션 처리중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltListInqReply{}
 				}
 				wlt.HoldCoinQnt = holdCoinQnt
 				break
@@ -236,7 +236,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 				balance, err := client.GetBalance(context.Background(), balanceOfForm.Account, nil)
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetBalance", err.Error())
-					return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+					return false, "", "트랜잭션 처리중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltListInqReply{}
 				}
 				wei := new(big.Int)
 				wei.SetString(balance.String(), 10)
@@ -245,7 +245,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 				holdCoinQntFloat, err := strconv.ParseFloat(ret, 64)
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->ParseInt", err.Error())
-					return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+					return false, "", "Balance 처리중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltListInqReply{}
 				}
 				wlt.HoldCoinQnt = int64(holdCoinQntFloat)
 				break
@@ -256,7 +256,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->prtsComCd", "해당하는 블록체인 코드가 없음")
-			return false, "", "", bmlmafiawlt.MmbWltListInqReply{}
+			return false, "", "존재하지 않는 유형의 블록체인입니다.", bmlmafiawlt.MmbWltListInqReply{}
 		}
 
 		ret.WltList = append(ret.WltList, wlt)
@@ -285,15 +285,15 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.M
 
 	if tx := dbWltTrscInfo.Scan(&ret.DptwdlList); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->Scan", tx.Error.Error())
-		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{}
+		return false, "", "입출금 이력을 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltDptwdlListInqReply{}
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltDptwdlListInqReqInfo-->Scan result", "회원 지갑 입출금 목록 없음")
-		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{DptwdlList: make([]bmlmafiawlt.DptwdlList, 0)}
+		return true, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{DptwdlList: make([]bmlmafiawlt.DptwdlList, 0)}
 	}
 
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->ReadyForReturn", err.Error())
-		return false, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{}
+		return false, "", "입출금 이력을 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.MmbWltDptwdlListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -333,7 +333,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", mKlytWltWdrwReq.MmbNo).Scan(&regId)
 	if dbMmbInfo.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Scan", dbMmbInfo.Error.Error())
-		return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, "", "회원정보가 존재하지 않습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	pinNo := strconv.FormatInt(mKlytWltWdrwReq.Pin_No, 10)
@@ -350,13 +350,13 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Row", err.Error())
-		return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, "", "PIN 번호를 다시 확인해주세요.", bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	err := row.Scan(&wltAddr, &smctrtAddr, &blkchnDvCd, &targetRegId)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Scan", err.Error())
-		return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, "", "회원정보를 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	if !strings.HasPrefix(mKlytWltWdrwReq.RcvWltAddr, "0x") {
@@ -376,7 +376,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendCoin", sendCoinTknErrMsg)
-			return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+			return false, "", "트랜잭션 처리중에 오류가 발생했습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 		}
 
 	case "BC00200003":
@@ -393,7 +393,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		tx, coin, sendCoinTknErrMsg = SendToken(execTxInfo, smctrtAddr, mKlytWltWdrwReq.RcvCoinQnt, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendToken", sendCoinTknErrMsg)
-			return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+			return false, "", "트랜잭션 처리중에 오류가 발생했습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 		}
 	}
 
@@ -467,7 +467,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 	if tx := db.Create(&wltTrscInfo); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Create", err.Error())
-		return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, "", "입출금 이력을 생성하는 중에 오류가 발생했습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	dbCdInfo := db.Select("com_cd_nm").Table("com_cd_info").Where("com_cd = ?", wltTrscInfo.TrmsStCd)
@@ -475,12 +475,12 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 	if err := cdInfoRow.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->cdInfoRow", err.Error())
-		return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, "", "회원정보를 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	if err := cdInfoRow.Scan(&ret.TrmsStNm); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->cdInfoRowScan", err.Error())
-		return false, "", "", bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, "", "회원정보를 가져오는 중에 오류가 발생했습니다.", bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 	ret.TrmsStCd = wltTrscInfo.TrmsStCd
 

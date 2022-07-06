@@ -82,8 +82,8 @@ type NicknameSaveReply struct {
 
 // PinNumberSaveReq MEM-04-003 핀번호 저장 요청
 type PinNumberSaveReq struct {
-	MmbNo  string `json:"member_number"`                //회원번호
-	Pin_No int64  `json:"pinnumber" binding:"required"` //핀번호
+	Pin_No     int64 `json:"pinnumber" binding:"required"`              //핀번호
+	CnfmPin_No int64 `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
 }
 type PinNumberSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰

@@ -67,7 +67,7 @@ func CreateAccount(ingredient string) (string, bool) {
 	account, err := ks.NewAccount(password)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err)
-		return "cannot make new account", false
+		return "지갑생성 오류", false
 	}
 	address := account.Address.Hex()
 
@@ -84,7 +84,8 @@ func CreateAccount(ingredient string) (string, bool) {
 	keyFile, err := os.Open(keyFilePath)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->ReadFile", err)
-		return "cannot read " + keyFilePath + ".", false
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->keyFilePath", keyFilePath)
+		return "지갑생성 오류", false
 	}
 	defer keyFile.Close()
 
@@ -98,14 +99,16 @@ func CreateAccount(ingredient string) (string, bool) {
 
 	// 성공시 body에 데이터 없음
 	if len(body) > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->DoClient", string(body))
-		return "key file upload failed", false
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->DoClient body", string(body))
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->DoClient", "키 파일 업로드 실패")
+		return "지갑생성 오류", false
 	}
 
 	removeErr := os.Remove(keyFilePath)
 	if removeErr != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->Remove", removeErr)
-		return "cannot remove " + keyFilePath + ".", false
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->keyFilePath", keyFilePath)
+		return "지갑생성 오류", false
 	}
 
 	return address, true
