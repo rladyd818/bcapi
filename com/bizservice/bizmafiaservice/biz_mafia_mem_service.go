@@ -655,6 +655,28 @@ func MembersTipList(db *gorm.DB) (bmlmafiamem.MembersTipListReply, bool, string,
 	return membersTipListReply, true, "", ""
 }
 
+func getWebAppTokenInfo(c *gin.Context) bmlmafiacommon.WebAppTokenInfo {
+	var (
+		val interface{}
+		ok  bool
+
+		appTokenInfo bmlmafiacommon.WebAppTokenInfo
+	)
+
+	// tokenInfo 존재 유무 확인
+	val, ok = c.Get("tokenInfo")
+	utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo 없다?", ok, val)
+	if !ok || val == nil || val == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		c.AbortWithStatus(400)
+		return appTokenInfo
+	}
+
+	// tokenInfo 가져오기
+	appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	return appTokenInfo
+}
+
 // SocialCertfc
 // @Summary :
 // @Description : 소셜 인증 요청(토큰 요청)
@@ -690,7 +712,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
 	// 토큰타입을 기본적으로 b토큰이지만, 등록된 회원이라면 p토큰이어야 함.
 	tokenType = tokenTypeB
 
@@ -857,7 +879,12 @@ func SmsSelfCertfcInfo(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
+	if webAppTokenInfo.TokenMmbRegID == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		c.AbortWithStatus(400)
+		return smsSelfCertfcInfoReply, false, "", "로그인 후 사용해 주시기 바랍니다."
+	}
 
 	// 회원 정보 및 소셜연동정보 조회
 	err = getMmbInfoAndSocialGearInfo(db, err, webAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
@@ -905,7 +932,12 @@ func SmsSelfCertfcResultConfirmation(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
+	if webAppTokenInfo.TokenMmbRegID == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		c.AbortWithStatus(400)
+		return smsSelfCertfcResultConfirmationReply, false, "", "로그인 후 사용해 주시기 바랍니다."
+	}
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
@@ -990,7 +1022,12 @@ func CncrnSphrSave(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
+	if webAppTokenInfo.TokenMmbRegID == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		c.AbortWithStatus(400)
+		return cncrnSphrSaveReply, false, "", "로그인 후 사용해 주시기 바랍니다."
+	}
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
@@ -1072,7 +1109,12 @@ func NicknameSave(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
+	if webAppTokenInfo.TokenMmbRegID == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		c.AbortWithStatus(400)
+		return nicknameSaveReply, false, "", "로그인 후 사용해 주시기 바랍니다."
+	}
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
@@ -1150,7 +1192,12 @@ func PinNumberSave(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
+	if webAppTokenInfo.TokenMmbRegID == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		c.AbortWithStatus(400)
+		return pinNumberSaveReply, false, "", "로그인 후 사용해 주시기 바랍니다."
+	}
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -1260,7 +1307,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
 	// 토큰타입을 기본적으로 b토큰이지만, 등록된 회원이라면 p토큰이어야 함.
 	tokenType = tokenTypeB
 
@@ -1413,13 +1460,19 @@ func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB,
 	)
 
 	// 세션토큰
-	webAppTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	webAppTokenInfo = getWebAppTokenInfo(c)
+	if webAppTokenInfo.TokenMmbRegID == "" {
+		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		c.AbortWithStatus(400)
+		return loginPinNumberConfirmationReply, false, "", "로그인 후 사용해 주시기 바랍니다."
+	}
 
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
 
 	// 회원 정보 및 소셜연동정보 조회
+	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
 	err = getMmbInfoAndSocialGearInfo(db, err, webAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
 	if err != nil {
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
