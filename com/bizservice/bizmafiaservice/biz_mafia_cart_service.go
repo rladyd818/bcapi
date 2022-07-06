@@ -163,7 +163,17 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
 		return reply, false, "", err.Error()
 	}
-	if cart.CartRegId != "" {
+
+	// 카르텔 회원가입 테이블에 해당 카르텔에 회원이 가입되어 있는지 확인과 함께 상태코드와 승인일 등을 확인
+	mmbNtryCart.CartRegId = cart.CartRegId
+	mmbNtryCart.MmbRegId = bmlmmbInfo.MmbRegId
+	err = db.Model(&mmbNtryCart).Find(&mmbNtryCart).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart select", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	if mmbNtryCart.CartNtryStCd != "" {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", "이미 가입된 회원. 카르텔명 : "+cart.CartNm)
 		//return utility.MakeHResultInfo("", "이미 가입된 회원입니다.")
 	} else {
@@ -178,18 +188,48 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY             // 댓글 알림 여부 TODO 값의 기준은?
 		mmbNtryCart.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon   // 카르텔 회원 등급 코드 TODO 판단 기준 로직 필요
 
-		err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
+		// TODO 날짜 컬럼에 nil 입력이 불가하여 모델을 사용하지 못함. 날쿼리로만 가능
+		//err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
+		err = db.Exec(`INSERT INTO mmb_ntry_cart (
+							mmb_reg_id
+							,cart_reg_id
+							,cart_ntry_st_cd
+							,ntry_reqdt
+							/*,ntry_aprdt*/
+							/*,stop_strdt*/
+							/*,stop_enddt*/
+							/*,stop_reledt*/
+							/*,wtddt*/
+							/*,cart_acqs_scor*/
+							/*,act_info_rlse_yn*/
+							/*,noti_notc_yn*/
+							/*,coment_notc_yn*/
+							,cart_mmb_grd_cd
+							/*,undbos_appott_st_cd*/
+							/*,undbos_auth_regdt*/
+							/*,undbos_auth_dtdissl*/
+							/*,vist_tcnt*/
+							) VALUES (
+							?,?,?,?,?/*,?,?,?,?,?
+							,?,?,?,?,?,?,?,?*/)`,
+			mmbNtryCart.MmbRegId,
+			mmbNtryCart.CartRegId,
+			mmbNtryCart.CartNtryStCd,
+			mmbNtryCart.NtryReqdt,
+			mmbNtryCart.CartMmbGrdCd,
+		).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
 			return reply, false, "", err.Error()
 		}
 	}
-	// 가입승인여부 반환
-	// TODO 가입 요청하자마자 가입승인여부를 반환하는 이유는? 어떤 기준으로 여부를 판단하는가?
-	err = db.Model(&mmbNtryCart).Find(&reply).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cartlEntryRequestReply Select", err.Error())
-		return reply, false, "", err.Error()
+
+	// TODO 자동가입 기능이 있다면 이곳에 처리.
+	// TODO 가입 승인 조건 확인 필요
+	// 가입승인일이 있다면 반환
+	reply.NtryApvYn = bcnmafiacart.FlagN
+	if !mmbNtryCart.NtryAprdt.IsZero() {
+		reply.NtryApvYn = bcnmafiacart.FlagY
 	}
 
 	return reply, true, "", ""

@@ -116,7 +116,7 @@ type status string
 
 const (
 	// 회원상태코드
-	nothing               = status("")           // 비회원
+	Nothing               = status("")           // 비회원 또는 회원등록완료(핀번호설정마침)
 	socialcertfccompl     = status("MB00500001") //socialcertfccompl	소셜인증완료
 	smscertfccompl        = status("MB00500002") //smscertfccompl	sms인증완료
 	concernsphereregcompl = status("MB00500003") //concernsphereregcompl	관심분야등록완료
@@ -554,11 +554,11 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 	return err
 }
 
-// checkSignUpProcessStep 회원가입 단계 수행 중 회원정보를 조회하여 회원상태보다 이전 이전단계를 요청했을 때 예외처리
+// CheckSignUpProcessStep 회원가입 단계 수행 중 회원정보를 조회하여 회원상태보다 이전 이전단계를 요청했을 때 예외처리
 // nowStep 기수행 조건임 - 이 단계를 완료해야지만 진행할 수 있으므로 이 단계가 아닌 경우 예외처리됨.
-func checkSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep status, withdrawalDt time.Time) error {
+func CheckSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep status, withdrawalDt time.Time) error {
 	var err error = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "checkSignUpProcessStep", mmbStCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "CheckSignUpProcessStep", mmbStCd)
 	switch mmbStCd {
 	case string(memberstatestop): // 회원상태정지
 		err = errors.New("회원이 정지 상태입니다. 관리자에게 문의 바랍니다.")
@@ -572,7 +572,7 @@ func checkSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep status, w
 	default:
 		if mmbStCd != string(conditionStep) {
 			switch status(mmbStCd) {
-			case nothing: // 비회원
+			case Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case socialcertfccompl: // 소셜인증완료
 				err = errors.New("회원가입이 완료되지 않았습니다. SMS본인인증을 진행하시기 바랍니다.")
@@ -598,10 +598,10 @@ func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbInfo 
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> getMmbInfoAndSocialGearInfo"))
 	}
 	// 가입 단계를 체크
-	err = checkSignUpProcessStep(db, mmbInfo.MmbStCd, conditionStep, mmbInfo.Wtddt)
+	err = CheckSignUpProcessStep(db, mmbInfo.MmbStCd, conditionStep, mmbInfo.Wtddt)
 	if err != nil {
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug,
-			errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> checkSignUpProcessStep MmbStCd["+mmbInfo.MmbStCd+"], nowStep["+string(conditionStep)+"]"))
+			errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> CheckSignUpProcessStep MmbStCd["+mmbInfo.MmbStCd+"], nowStep["+string(conditionStep)+"]"))
 	}
 	return err
 }
@@ -746,7 +746,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB,
 		switch memberStatusWithSocial.MmbStCd {
 		case string(memberstatewithddt): //회원상태탈퇴
 			if isAfterDate(db, memberStatusWithSocial.WithdrawalDt, 7) {
-				memberStatusWithSocial.MmbStCd = string(nothing)
+				memberStatusWithSocial.MmbStCd = string(Nothing)
 			}
 		case string(memberstatestop), string(socialcertfccompl), string(smscertfccompl), string(concernsphereregcompl),
 			string(nicknameregcompl), string(pinnumbersettupcompl), string(memberstateinatvt):
@@ -756,7 +756,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB,
 
 	// 회원정보가 없거나 회원정보가 있지만, 탈퇴된지 7일 이상이면 신규생성(탈퇴 회원은 신규로 회원등록아이디를 재발급함.기존 회원등록아이디는 사용하지 않음)
 	switch memberStatusWithSocial.MmbStCd {
-	case string(nothing):
+	case string(Nothing):
 		// -------------3-6-8. 소셜 엑세스트큰 반환 - 소셜인증완료
 		// DB에 회원상태를 저장하기 위해 소셜인증완료 상태로 변꼉
 		memberStatusWithSocial.MmbStCd = string(socialcertfccompl) // 소셜인증완료
@@ -816,7 +816,7 @@ func SocialCertfc(c *gin.Context, db *gorm.DB,
 	err = db.Model(&comCdInfo).Where("com_cd=?", memberStatusWithSocial.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", memberStatusWithSocial.MmbStCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", memberStatusWithSocial.MmbStCd)
 		return socialCertfcReply, false, "", err.Error()
 	}
 
@@ -1335,13 +1335,13 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB,
 			}
 			if nowDt.After(destDt) {
 				// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
-				memberStatusWithSocial.MmbStCd = string(nothing)
+				memberStatusWithSocial.MmbStCd = string(Nothing)
 			}
 		}
 
 		// -------------3-6. [DB] 로그인 이력 저장
 		switch memberStatusWithSocial.MmbStCd {
-		case string(nothing):
+		case string(Nothing):
 			utility.SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 			err = saveMmbLgnHist(tx, err, webAppTokenInfo, srvrTime, &mmbInfo, &msgi)
 			if err != nil {
@@ -1358,7 +1358,7 @@ func LoginSocialCertfc(c *gin.Context, db *gorm.DB,
 		// 상태코드 메시지
 		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", mmbInfo.MmbStCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 			return loginSocialCertfcReply, false, "", err.Error()
 		}
 		// -------------3-8. [Redis] 기존 앱세션토큰 삭제
@@ -1469,7 +1469,7 @@ func LoginPinNumberConfirmation(c *gin.Context, db *gorm.DB,
 	// 상태코드 메시지
 	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "nothing common code ref value", mmbInfo.MmbStCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 		return loginPinNumberConfirmationReply, false, "", err.Error()
 	}
 
