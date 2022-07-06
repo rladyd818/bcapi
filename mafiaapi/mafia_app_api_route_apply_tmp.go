@@ -33,6 +33,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 
 }
 
+// FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어
 func FakeValidator() gin.HandlerFunc {
 
 	return func(c *gin.Context) {
