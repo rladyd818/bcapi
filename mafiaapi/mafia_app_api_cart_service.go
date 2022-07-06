@@ -16,32 +16,34 @@ import (
 func init() {
 }
 
-// checkMemberJoined : 회원상태 정상 확인. 회원상태가 정상인 경우에만 서비스 이용 가능.
-// TODO b토큰은 회원정보가 없어 무조건 오류가 발생하고 있음. b토큰이어도 회원이 등록된 상황도 있기 때문에 이를 상황에 맞게 안내 해야 함.
+// checkMemberJoined : 회원상태 정상 확인. 회원상태가 정상인 경우에만 서비스 이용 가능. 여기서 오류 발생시 클라이언트가 잘못 호출한 것임(로그인 후 이용해야 함.)
+// 회원상태가 정상이용 가능한 상태가 아닌 경우(회원가입절차를 마치지 않은 경우) 회원가입 절차 안내 메시지를 반환
+// b토큰일 때는 앱세션토큰체크시 이미 회원등록아이디를 체크하고 이곳에 진입하므로 회원은 정상임.
 func checkMemberJoined(c *gin.Context) {
-	return
 	db := c.MustGet("db").(*gorm.DB)
 
-	// TODO b토큰일 때 정보가 없으므로 오류 발생함. 회원등록은 되었지만, 회원상태에 따라 분기해야 하지만 회원정보가 없어서 분기처리가 안됨. 그러므로 b토큰에서도 회원정보가 담기도록 해야 함.
 	val, ok := c.Get("mmbInfo")
 	utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo 없다?", ok, val)
 	if !ok || val == nil || val == "" {
-		c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "checkMemberJoined - Header(token) 회원 정보 누락"))
+		utility.PrintLog(bcncommon.SystemLogInfo, "checkMemberJoined", "mmbInfo 누락. 플랫폼로그인 후 이용하시기 바랍니다.")
+		c.AbortWithStatus(400)
 		return
 	}
 
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 	utility.PrintLog(bcncommon.SystemLogDebug, "checkMemberJoined - MmbRegId", mmbInfo.MmbRegId, mmbInfo.MmbStCd, mmbInfo.Wtddt)
-
 	if mmbInfo.MmbRegId == "" {
-		c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "checkMemberJoined - 회원 등록 아이디 누락"))
+		utility.PrintLog(bcncommon.SystemLogInfo, "checkMemberJoined", "mmbInfo.MmbRegId 누락. 플랫폼로그인 후 이용하시기 바랍니다.")
+		c.AbortWithStatus(400)
 		return
 	}
+
+	// 회원가입 단계 체크
 	err := bizmafiaservice.CheckSignUpProcessStep(db, mmbInfo.MmbStCd, bizmafiaservice.Nothing, mmbInfo.Wtddt)
 	if err != nil {
 		if mmbInfo.MmbStCd != string(bizmafiaservice.Nothing) {
 			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("",
-				"checkMemberJoined - "+err.Error()))
+				"check Member Joined - "+err.Error()))
 			return
 		}
 	}
