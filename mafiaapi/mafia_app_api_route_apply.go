@@ -212,8 +212,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq) // 카르텔회원 강제탈퇴 요청
 
 		// 회원 정지
-		//rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 정지 회원 목록 조회 요청
-		//rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 정지 해제 요청
+		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // 카르텔 정지 회원 목록 조회 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // 카르텔 정지 회원 해제 요청
 
 		// 공지사항
 		rgAppApiCart.POST("/noticemttrslistinquiry", checkMemberJoined, noticemttrsListInquiryReq)     // CART-19-001	공지사항  목록  조회
