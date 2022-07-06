@@ -79,8 +79,54 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			}
 
 			// 카르텔 게시판 생성
+			//INSERT INTO cnft.cart_brd (
+			//	cart_brd_reg_id,
+			//	cart_reg_id,
+			//	brd_typ_cd,
+			//	brd_no,
+			//	brd_nm,
+			//	brd_st_cd,
+			//	apnd_img_file_cnt,
+			//	apnd_video_file_cnt,
+			//	srt_seq,
+			//	rlse_yn
+			//)
+			//SELECT
+			//cnft.fn_get_biz_reg_id('CB',6),
+			//	'C20210525010203aBc1d',
+			//	brd_typ_cd,
+			//	cnft.fn_get_biz_no(999999999),
+			//	brd_nm,
+			//	'CA00800002',
+			//	apnd_img_file_cnt,
+			//	apnd_video_file_cnt,
+			//	srt_seq,
+			//	rlse_yn
+			//FROM cnft.cart_base_brd;
 
 			// 카르텔 게시판 권한 생성
+			//INSERT INTO cnft.cart_brd_auth(
+			//	cart_brd_reg_id,
+			//	cart_mmb_grd_cd,
+			//	reg,
+			//	inq,
+			//	chg,
+			//	del,
+			//	mvg,
+			//	admn_auth_yn
+			//)
+			//select distinctrow
+			//	cb.cart_brd_reg_id,
+			//		cbbas.cart_mmb_grd_cd,
+			//		cbbas.reg,
+			//		cbbas.inq,
+			//		cbbas.chg,
+			//		cbbas.del,
+			//		cbbas.mvg,
+			//		cbbas.admn_auth_yn
+			//	FROM cart_brd cb
+			//	inner join cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd and cb.cart_reg_id = 'C20210525010203aBc1d'
+			//	order by cb.cart_brd_reg_id, cbbas.cart_mmb_grd_cd
 
 			// 트랜잭션 COMMIT or 오류시 Rollback
 			txErr := tx.Commit().Error
