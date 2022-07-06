@@ -336,7 +336,7 @@ func Validator() gin.HandlerFunc {
 
 			if !tokenCheck {
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
-				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
+				c.AbortWithStatus(400)
 				return
 			}
 
@@ -356,7 +356,7 @@ func Validator() gin.HandlerFunc {
 			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
-				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", err.Error()))
+				c.AbortWithStatus(400)
 				return
 			}
 
@@ -367,7 +367,7 @@ func Validator() gin.HandlerFunc {
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
-				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "회원 정보 조회 실패 - 토큰의 회원등록아이디"+tokenInfo.TokenMmbRegID))
+				c.AbortWithStatus(400)
 				return
 			}
 
@@ -383,7 +383,7 @@ func Validator() gin.HandlerFunc {
 
 			if !tokenCheck {
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
-				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
+				c.AbortWithStatus(400)
 				return
 			}
 
@@ -391,11 +391,11 @@ func Validator() gin.HandlerFunc {
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
-			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
+			c.AbortWithStatus(400)
 			return
 		} else {
 			utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
-			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
+			c.AbortWithStatus(400)
 			return
 		}
 
