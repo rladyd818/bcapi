@@ -197,6 +197,17 @@ type CartBrdAuth struct {
 	Mvg          string `json:"moving" gorm:"column:mvg"`                                           //이동
 }
 
+// InitCartBrdAuth : CartBrdAuth{} 초기화
+func (cartBrdAuth *CartBrdAuth) InitCartBrdAuth() {
+	cartBrdAuth.CartBrdRegId = ""
+	cartBrdAuth.CartMmbGrdCd = ""
+	cartBrdAuth.Reg = ""
+	cartBrdAuth.Inq = ""
+	cartBrdAuth.Chg = ""
+	cartBrdAuth.Del = ""
+	cartBrdAuth.Mvg = ""
+}
+
 // TableName : cart_brd_auth
 func (CartBrdAuth) TableName() string {
 	return "cart_brd_auth"

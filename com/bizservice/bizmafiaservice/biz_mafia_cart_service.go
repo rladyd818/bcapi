@@ -575,11 +575,13 @@ func CartlBoardListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardListInq
 // @Param
 // @Return
 func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegRequestReq) (bmlmafiacart.CartlBoardRegRequestReply, bool, string, string) {
-	// TODO 게시판을 등록하고 승인을 기다려야 하는지의 유무 확인 필요
 	var (
-		reply bmlmafiacart.CartlBoardRegRequestReply
-		cart  dbmlmafiacart.Cart
-		err   error
+		reply       bmlmafiacart.CartlBoardRegRequestReply
+		cart        dbmlmafiacart.Cart
+		cartBrd     dbmlmafiacart.CartBrd
+		cartBrdAuth dbmlmafiacart.CartBrdAuth
+
+		err error
 	)
 
 	// 맴버의 카르텔 잠여중 여부를 확인
@@ -597,21 +599,6 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", cart.CartNo, ", reg = ", cart.CartRegId)
 
-	// 게시판 정보
-	cartBrd := dbmlmafiacart.CartBrd{
-		CartBrdRegId: utility.MakeBizID("CB", 4),     //카르텔게시판등록ID
-		CartRegId:    cart.CartRegId,                 //카르텔등록ID
-		BrdTypCd:     bcnmafiacart.CartBrdTypeNormal, //게시판유형코드
-		BrdNm:        pRequest.BrdNm,                 //게시판명
-		// TODO 번호 명명 규칙에 따른 수정 필요
-		BrdNo:            utility.MakeBizID("CBN", 3), //게시판번호
-		BrdStCd:          bcnmafiacart.CartBrdReg,     //게시판상태코드
-		ApndImgFileCnt:   0,                           //첨부이미지파일수
-		ApndVideoFileCnt: 0,                           //첨부동영상파일수
-		SrtSeq:           0,                           //정렬순서
-		RlseYn:           pRequest.BrdRlseYn,          //공개여부
-	}
-
 	// 게시판 및 권한 등록
 	tx := db.Begin()
 	defer func() {
@@ -626,6 +613,18 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 		return reply, false, "", err.Error()
 	}
 
+	// 게시판 정보
+	cartBrd.CartBrdRegId = utility.MakeBizID("CB", 4) //카르텔게시판등록ID
+	cartBrd.CartRegId = cart.CartRegId                //카르텔등록ID
+	cartBrd.BrdTypCd = bcnmafiacart.CartBrdTypeNormal //게시판유형코드
+	cartBrd.BrdNm = pRequest.BrdNm                    //게시판명
+	cartBrd.BrdNo = utility.MakeBizID("CBN", 3)       //게시판번호 TODO 번호 명명 규칙에 따른 수정 필요
+	cartBrd.BrdStCd = bcnmafiacart.CartBrdReg         //게시판상태코드
+	cartBrd.ApndImgFileCnt = 0                        //첨부이미지파일수
+	cartBrd.ApndVideoFileCnt = 0                      //첨부동영상파일수
+	cartBrd.SrtSeq = 0                                //정렬순서
+	cartBrd.RlseYn = pRequest.BrdRlseYn               //공개여부
+
 	// 카르텔 보드 생성
 	err = tx.Model(&cartBrd).Create(&cartBrd).Error
 	if err != nil {
@@ -634,18 +633,24 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 		return reply, false, "", err.Error()
 	}
 
-	// 회원등급별 권한 등록
+	// 권한정보가 없을 경우 오류
+	if len(pRequest.BrdAuth) == 0 {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest 요청에 게시판 권한 정보가 누락", pRequest.BrdAuth)
+		return reply, false, "", "요청에 게시판 권한 정보가 누락되었습니다."
+	}
+
+	//var reqBrdAuth bmlmafiacart.CartlBrdAuth
 	for _, reqBrdAuth := range pRequest.BrdAuth {
 		// 게시판 권한
-		cartBrdAuth := dbmlmafiacart.CartBrdAuth{
-			CartBrdRegId: cartBrd.CartBrdRegId,    //카르텔게시판등록ID
-			CartMmbGrdCd: reqBrdAuth.CartMmbGrdCd, //카르텔회원등급코드
-			Reg:          reqBrdAuth.WritYn,       //등록
-			Inq:          reqBrdAuth.RdYn,         //조회
-			Chg:          reqBrdAuth.ChgYn,        //수정
-			Del:          reqBrdAuth.DelYn,        //삭제
-			Mvg:          reqBrdAuth.WritYn,       //이동
-		}
+		cartBrdAuth.InitCartBrdAuth()
+		cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId    //카르텔게시판등록ID
+		cartBrdAuth.CartMmbGrdCd = reqBrdAuth.CartMmbGrdCd //카르텔회원등급코드
+		cartBrdAuth.Reg = reqBrdAuth.WritYn                //등록
+		cartBrdAuth.Inq = reqBrdAuth.RdYn                  //조회
+		cartBrdAuth.Chg = reqBrdAuth.ChgYn                 //수정
+		cartBrdAuth.Del = reqBrdAuth.DelYn                 //삭제
+		cartBrdAuth.Mvg = reqBrdAuth.WritYn                //이동
 
 		// 게시판 권한 생성
 		err = tx.Model(&cartBrdAuth).Create(&cartBrdAuth).Error
@@ -715,12 +720,10 @@ func CartlBoardauthoritypolicyinquiry(db *gorm.DB,
 // @Return
 func CommentListInquiry(db *gorm.DB, pRequest *bmlmafiacart.CommentListInquiryReq) (bmlmafiacart.CommentListInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CommentListInquiryReply
-		err   error
+		reply      bmlmafiacart.CommentListInquiryReply
+		postComent dbmlmafiacart.PostComent
+		err        error
 	)
-
-	// cartel post comment schema
-	postComent := dbmlmafiacart.PostComent{}
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
@@ -886,10 +889,8 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	// 해당 게시판의 권한 확인
-	cartBrdAuth = dbmlmafiacart.CartBrdAuth{
-		CartBrdRegId: cartNBrdNEnty.CartBrdRegId,
-		CartMmbGrdCd: cartNBrdNEnty.CartMmbGrdCd,
-	}
+	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
 	err = db.Model(&cartBrdAuth).Find(&cartBrdAuth).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartBrdAuth", err.Error())
