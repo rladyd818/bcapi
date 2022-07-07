@@ -382,7 +382,7 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 				return
 			}
@@ -390,11 +390,11 @@ func Validator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		} else {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
