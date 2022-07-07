@@ -174,10 +174,13 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	if mmbNtryCart.CartNtryStCd != "" {
+		// 카르텔 회원상태가 있다면 기존 회원임.
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", "이미 가입된 회원. 카르텔명 : "+cart.CartNm)
 		//return utility.MakeHResultInfo("", "이미 가입된 회원입니다.")
+		// 참고 : 강제탈퇴회원은 카르텔회원가입 요청이 불가
 	} else {
 		// 카르텔에 가입되어 있지 않을 때
+		// 카르텔 회원 등록 및 상태를 요청으로 설정
 		mmbNtryCart.MmbRegId = bmlmmbInfo.MmbRegId                // 회원 등록 ID
 		mmbNtryCart.CartRegId = cart.CartRegId                    // 카르텔 등록 ID
 		mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드
