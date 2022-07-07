@@ -362,7 +362,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		SET
 		mnc.cart_ntry_st_cd = 'CA00300005',
 		mnc.stop_strdt = ?,
-		mnc.stp_enddt = ?
+		mnc.stop_enddt = ?
 		`, pMmbStopInfoReq.StopMmbNo, pMmbStopInfoReq.CartNo, now, endDt)
 
 		if dbMmbStop.Error != nil {
@@ -425,10 +425,11 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 
 		dbMmbCmplsWtddt := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
+		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'
 		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
 		SET
-		mnc.cart_ntry_st_cd = 'CA00300007',
+		mnc.cart_ntry_st_cd = 'CA00300007'
+		WHERE mi.mmb_no = ?
 		`, pMmbCmplsWtddtInfoReq.CartNo, pMmbCmplsWtddtInfoReq.WtddtMmbNo)
 
 		if dbMmbCmplsWtddt.Error != nil {
@@ -443,10 +444,11 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 
 		dbMmbCmplsWtddt := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
-		LEFT outer JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
+		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'
+		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
 		SET
-		mnc.cart_ntry_st_cd = 'CA00300007',
+		mnc.cart_ntry_st_cd = 'CA00300007'
+		WHERE mi.mmb_no = ?
 		`, pMmbCmplsWtddtInfoReq.CartNo, pMmbCmplsWtddtInfoReq.WtddtMmbNo)
 
 		if dbMmbCmplsWtddt.Error != nil {
@@ -481,8 +483,8 @@ func CartStopMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbL
 
 		offset := (pCartStopMmbListReq.PageNo - 1) * pCartStopMmbListReq.Pagerecnum
 
-		pageInfo := utility.Pagination{Offset: offset, Page: pCartStopMmbListReq.PageNo, PageSize: pCartStopMmbListReq.Pagerecnum, Sort: "mnc.stop_enddt ASC"}
-		db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("LEFT OUTER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300005'").Where("c.cart_no = ?", pCartStopMmbListReq.CartNo).Count(&pageInfo.TotalRows)
+		pageInfo := utility.Pagination{Offset: offset, Page: pCartStopMmbListReq.PageNo, PageSize: pCartStopMmbListReq.Pagerecnum, Sort: "d_day ASC"}
+		db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("INNER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300005'").Where("c.cart_no = ?", pCartStopMmbListReq.CartNo).Count(&pageInfo.TotalRows)
 
 		subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
 		dbStopMmbList := db.Scopes(utility.Paginate(&pageInfo))
@@ -521,8 +523,8 @@ func CartStopMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbL
 
 		offset := (pCartStopMmbListReq.PageNo - 1) * pCartStopMmbListReq.Pagerecnum
 
-		pageInfo := utility.Pagination{Offset: offset, Page: pCartStopMmbListReq.PageNo, PageSize: pCartStopMmbListReq.Pagerecnum, Sort: "mnc.stop_enddt ASC"}
-		db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("LEFT OUTER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("c.cart_no = ?", pCartStopMmbListReq.CartNo).Count(&pageInfo.TotalRows)
+		pageInfo := utility.Pagination{Offset: offset, Page: pCartStopMmbListReq.PageNo, PageSize: pCartStopMmbListReq.Pagerecnum, Sort: "d_day ASC"}
+		db.Select("mnc.mmb_reg_id").Table("mmb_ntry_cart mnc").Joins("INNER JOIN cart c ON mnc.mmb_reg_id = c.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("c.cart_no = ?", pCartStopMmbListReq.CartNo).Count(&pageInfo.TotalRows)
 
 		subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
 		dbStopMmbList := db.Scopes(utility.Paginate(&pageInfo))
@@ -570,6 +572,57 @@ func CartStopMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbL
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsReq *bmlmafiacart.CartMmbStopRlsReq) (bool, string, string) {
+	var bsUbsCd bmlmafiacart.BsUnBs
+	now := time.Now()
 
-	return true, "", ""
+	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartMmbStopRlsReq.CartNo)
+	dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
+
+	// 보스일 경우 해당 회원강제탈퇴
+	if bsUbsCd.BsUnBsSt == "CA00400001" {
+
+		dbMmbCmplsWtddt := db.Exec(`
+		UPDATE mmb_ntry_cart mnc
+		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300005'
+		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
+		SET
+		mnc.cart_ntry_st_cd = 'CA00300004',
+		mnc.stop_reledt = ?
+		WHERE mi.mmb_no = ?
+		`, pCartMmbStopRlsReq.CartNo, now, pCartMmbStopRlsReq.RlsMmbNo)
+
+		if dbMmbCmplsWtddt.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "StopMmbRls-->Exec", dbMmbCmplsWtddt.Error.Error())
+			return false, "", ""
+		}
+
+		return true, "", ""
+
+		// 언더보스일 경우 해당 회원강제탈퇴
+	} else if bsUbsCd.BsUnBsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
+
+		dbMmbCmplsWtddt := db.Exec(`
+		UPDATE mmb_ntry_cart mnc
+		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300005'
+		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
+		SET
+		mnc.cart_ntry_st_cd = 'CA00300004',
+		mnc.stop_reledt = ?
+		WHERE mi.mmb_no = ?
+		`, pCartMmbStopRlsReq.CartNo, now, pCartMmbStopRlsReq.RlsMmbNo)
+
+		if dbMmbCmplsWtddt.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "StopMmbRls-->Exec", dbMmbCmplsWtddt.Error.Error())
+			return false, "", ""
+		}
+
+		return true, "", ""
+
+	} else {
+
+		return false, "", "권한이 없습니다"
+	}
+
 }

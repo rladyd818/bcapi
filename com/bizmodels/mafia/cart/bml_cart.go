@@ -978,7 +978,7 @@ type CartStopMmbListReply struct {
 
 // CartMmbStopRlsReq : 카르텔회원정지해제요청
 type CartMmbStopRlsReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`          //카르텔번호
-	WtddtMmbNo string `json:"withddt_member_number" binding:"required"` //탈퇴회원번호
+	MmbNo    string `json:"member_number" binding:"required"`         //회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`          //카르텔번호
+	RlsMmbNo string `json:"release_member_number" binding:"required"` //해제회원번호
 }
