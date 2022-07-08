@@ -1107,7 +1107,7 @@ func PostRegRequest(c *gin.Context, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	cartPost.PrtsCartPostRegId = ""
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = mmbInfo.MmbRegId
-	cartPost.BltnNo = 0
+	cartPost.BltnNo = ""
 	cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting

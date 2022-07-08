@@ -20,9 +20,9 @@ type CartRegReq struct {
 	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 }
 
-// MaxCartNoInfo : MAX CART NO
-type MaxCartNoInfo struct {
-	MaxCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
+// NewCartNoInfo : 신규 CART NO
+type NewCartNoInfo struct {
+	NewCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
 }
 
 // CartlMainUnifySearchReq 카르텔  메인  통합  검색

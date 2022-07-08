@@ -48,9 +48,9 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			cartRegId := utility.MakeBizID("C", 5)
 			utility.PrintLog(bcncommon.SystemLogDebug, "cartRegId=", cartRegId)
 
-			// Max 카르텔 번호 조회
-			var maxCartNoInfo bmlmafiacart.MaxCartNoInfo
-			if err := db.Select("fn_get_cart_no_seq() as cart_no").Table("dummy").First(&maxCartNoInfo).Error; err != nil {
+			// 카르텔 번호 생성
+			var newCartNoInfo bmlmafiacart.NewCartNoInfo
+			if err := db.Select("fn_get_cart_no_seq() as cart_no").Table("dummy").First(&newCartNoInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
 				return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
@@ -59,7 +59,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			// 카르텔 생성
 			cart := dbmlmafiacart.Cart{
 				CartRegId:   cartRegId,               //카르텔등록ID
-				CartNo:      maxCartNoInfo.MaxCartNo, //카르텔번호
+				CartNo:      newCartNoInfo.NewCartNo, //카르텔번호
 				CartNm:      pCartRegReq.CartNm,      //카르텔명
 				CartStCd:    "CA00100001",            //카르텔상태코드
 				CartCredt:   srvrTime,                //카르텔생성일
@@ -73,69 +73,80 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			}
 
 			if err := tx.Create(&cart).Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.Cart", err.Error())
 				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
-			db.Exec(`
-			`)
+			err := tx.Exec(`
+				INSERT INTO cnft.cart_brd (
+					cart_brd_reg_id,
+					cart_reg_id,
+					brd_typ_cd,
+					brd_no,
+					brd_nm,
+					brd_st_cd,
+					apnd_img_file_cnt,
+					apnd_video_file_cnt,
+					srt_seq,
+					rlse_yn
+				)
+				SELECT
+					cnft.fn_get_biz_reg_id('CB',6),
+					'?',
+					brd_typ_cd,
+					cnft.fn_get_biz_no(999999999),
+					brd_nm,
+					'CA00800002',
+					apnd_img_file_cnt,
+					apnd_video_file_cnt,
+					srt_seq,
+					rlse_yn
+				FROM cnft.cart_base_brd
+			`, cartRegId)
 
-			// 카르텔 게시판 생성
-			//INSERT INTO cnft.cart_brd (
-			//	cart_brd_reg_id,
-			//	cart_reg_id,
-			//	brd_typ_cd,
-			//	brd_no,
-			//	brd_nm,
-			//	brd_st_cd,
-			//	apnd_img_file_cnt,
-			//	apnd_video_file_cnt,
-			//	srt_seq,
-			//	rlse_yn
-			//)
-			//SELECT
-			//cnft.fn_get_biz_reg_id('CB',6),
-			//	'C20210525010203aBc1d',
-			//	brd_typ_cd,
-			//	cnft.fn_get_biz_no(999999999),
-			//	brd_nm,
-			//	'CA00800002',
-			//	apnd_img_file_cnt,
-			//	apnd_video_file_cnt,
-			//	srt_seq,
-			//	rlse_yn
-			//FROM cnft.cart_base_brd;
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
-			// 카르텔 게시판 권한 생성
-			//INSERT INTO cnft.cart_brd_auth(
-			//	cart_brd_reg_id,
-			//	cart_mmb_grd_cd,
-			//	reg,
-			//	inq,
-			//	chg,
-			//	del,
-			//	mvg,
-			//	admn_auth_yn
-			//)
-			//select distinctrow
-			//	cb.cart_brd_reg_id,
-			//		cbbas.cart_mmb_grd_cd,
-			//		cbbas.reg,
-			//		cbbas.inq,
-			//		cbbas.chg,
-			//		cbbas.del,
-			//		cbbas.mvg,
-			//		cbbas.admn_auth_yn
-			//	FROM cart_brd cb
-			//	inner join cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd and cb.cart_reg_id = 'C20210525010203aBc1d'
-			//	order by cb.cart_brd_reg_id, cbbas.cart_mmb_grd_cd
+			err = tx.Exec(`
+				INSERT INTO cnft.cart_brd_auth(
+					cart_brd_reg_id,
+					cart_mmb_grd_cd,
+					reg,
+					inq,
+					chg,
+					del,
+					mvg,
+					admn_auth_yn
+				)
+				SELECT distinctrow
+					cb.cart_brd_reg_id,
+					cbbas.cart_mmb_grd_cd,
+					cbbas.reg,
+					cbbas.inq,
+					cbbas.chg,
+					cbbas.del,
+					cbbas.mvg,
+					cbbas.admn_auth_yn
+				FROM cart_brd cb
+				INNER JOIN cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd 
+				WHERE cb.cart_reg_id = '?'
+			`, cartRegId)
+
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd_auth", err)
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 			// 트랜잭션 COMMIT or 오류시 Rollback
 			txErr := tx.Commit().Error
 			if txErr != nil {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "", txErr.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
