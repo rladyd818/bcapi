@@ -198,6 +198,7 @@ type CartBrdAuth struct {
 	Chg          string `json:"change" gorm:"column:chg"`                                           //수정
 	Del          string `json:"delete" gorm:"column:del"`                                           //삭제
 	Mvg          string `json:"moving" gorm:"column:mvg"`                                           //이동
+	AdmnAuthYn   string `json:"admin_authority_fg" gorm:"column:admn_auth_yn"`                      //관리자권한여부
 }
 
 // InitCartBrdAuth : CartBrdAuth{} 초기화
@@ -209,6 +210,7 @@ func (cartBrdAuth *CartBrdAuth) InitCartBrdAuth() {
 	cartBrdAuth.Chg = ""
 	cartBrdAuth.Del = ""
 	cartBrdAuth.Mvg = ""
+	cartBrdAuth.AdmnAuthYn = ""
 }
 
 // TableName : cart_brd_auth
@@ -223,7 +225,7 @@ type CartPost struct {
 	PrtsCartPostRegId string         `json:"parents_cartl_post_reg_id" gorm:"column:prts_cart_post_reg_id"` //부모카르텔게시물등록ID
 	PostLvl           int64          `json:"post_level" gorm:"column:post_lvl"`                             //게시물레벨
 	MmbRegId          string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                        //회원등록ID
-	BltnNo            int64          `json:"bulletin_number" gorm:"column:bltn_no"`                         //게시번호
+	BltnNo            string         `json:"bulletin_number" gorm:"column:bltn_no"`                         //게시번호
 	Title             string         `json:"title" gorm:"column:title"`                                     //제목
 	Ctt               string         `json:"contents" gorm:"column:ctt"`                                    //내용
 	PostStCd          string         `json:"post_state_code" gorm:"column:post_st_cd"`                      //게시물상태코드
