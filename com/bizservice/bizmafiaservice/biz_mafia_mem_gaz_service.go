@@ -7,6 +7,7 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
+	"strings"
 	"time"
 )
 
@@ -311,6 +312,15 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 // @Return bool, string, string
 func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcReq) (bool, string, string) {
 
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pNotiMttrNotcReq.NotiNotcYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrNotcSettp-->Update", "'NotiNotcYn' is not Y or N")
+		return false, "", "요청이 올바르지 않습니다."
+	}
+
 	dbNotiSett := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pNotiMttrNotcReq.MmbNo).Update("mi.sys_noti_notc_yn", pNotiMttrNotcReq.NotiNotcYn)
 
 	// 에러
@@ -328,6 +338,15 @@ func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcRe
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func StkPtclNotcSettp(db *gorm.DB, pStkPtclNotcReq *bmlmafiamem.StkPtclNotcReq) (bool, string, string) {
+
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pStkPtclNotcReq.StkNotcYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "StkPtclNotcSettp-->Update", "'StkNotcYn' is not Y or N")
+		return false, "", "요청이 올바르지 않습니다."
+	}
 
 	dbStkSett := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pStkPtclNotcReq.MmbNo).Update("mi.stk_notc_yn", pStkPtclNotcReq.StkNotcYn)
 
@@ -376,6 +395,15 @@ func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq *bmlmafiamem.NotiNotc
 // @Return bool, string, string
 func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
 
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pNotiNtcCartListInqReq.NotiNotcYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "NotiAtclNotcSettp-->Update", "'NotiNotcYn' is not Y or N")
+		return false, "", "요청이 올바르지 않습니다."
+	}
+
 	dbNotiAtclNotc := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
 		LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id
@@ -399,11 +427,20 @@ func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtcl
 // @Return bool, string, string
 func ComentNotcSettp(db *gorm.DB, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
 
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pComentNotcReq.AllComentNotcYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", "'AllComentNotcYn' is not Y or N")
+		return false, "", "요청이 올바르지 않습니다."
+	}
+
 	dbComentNotc := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pComentNotcReq.MmbNo).Update("mi.all_coment_notc_yn", pComentNotcReq.AllComentNotcYn)
 
 	// 에러
 	if dbComentNotc.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Exec", dbComentNotc.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", dbComentNotc.Error.Error())
 		return false, "", ""
 	}
 
@@ -416,6 +453,15 @@ func ComentNotcSettp(db *gorm.DB, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bo
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func ActInfoRlseSettp(db *gorm.DB, pActInfoRlseReq *bmlmafiamem.ActInfoRlseReq) (bool, string, string) {
+
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pActInfoRlseReq.ActInfoRlseYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "ActInfoRlseSettp-->Update", "'ActInfoRlseYn' is not Y or N")
+		return false, "", "요청이 올바르지 않습니다."
+	}
 
 	dbActInfoRlse := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pActInfoRlseReq.MmbNo).Update("mi.act_info_rlse_yn", pActInfoRlseReq.ActInfoRlseYn)
 

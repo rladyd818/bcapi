@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"gorm.io/gorm"
 	"strings"
 	"sync"
@@ -18,6 +17,7 @@ const accountSyncPeriod = 10 * time.Second
 const contractSyncPeriod = 10 * time.Minute
 
 const blkchnAddrLen = 20
+const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
 
 type blkchnAddr [20]byte
 
@@ -169,7 +169,7 @@ func stringToAddress(hexAddr *blkchnAddr, s string) error {
 	}
 
 	if len(s) < blkchnAddrLen*2 {
-		s = fmt.Sprintf("%040s", s) // blkchnAddrLen*2 = 40
+		s = zeroString[:blkchnAddrLen*2-len(s)] + s
 	}
 
 	//size := len(addr)
