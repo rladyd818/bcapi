@@ -105,7 +105,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 					srt_seq,
 					rlse_yn
 				FROM cnft.cart_base_brd
-			`, cartRegId)
+			`, cartRegId).Error
 
 			if err != nil {
 				tx.Rollback()
@@ -134,9 +134,9 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 					cbbas.mvg,
 					cbbas.admn_auth_yn
 				FROM cart_brd cb
-				INNER JOIN cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd 
+				INNER JOIN cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd
 				WHERE cb.cart_reg_id = ?
-			`, cartRegId)
+			`, cartRegId).Error
 
 			if err != nil {
 				tx.Rollback()
