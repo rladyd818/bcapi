@@ -236,11 +236,12 @@ func CartlEntryRequest(c *gin.Context, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest 
 
 	// 카르텔 번호로 카르텔 조회
 	cart.CartNo = pRequest.CartNo
-	err = db.Model(&cart).Find(&cart).Error
+	err = db.Find(&cart, dbmlmafiacart.Cart{CartNo: pRequest.CartNo}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
 		return reply, false, "", err.Error()
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlEntryRequest > cart %+v", cart)
 
 	// 카르텔 회원가입 테이블에 해당 카르텔에 회원이 가입되어 있는지 확인과 함께 상태코드와 승인일 등을 확인
 	mmbNtryCart.CartRegId = cart.CartRegId
@@ -250,6 +251,7 @@ func CartlEntryRequest(c *gin.Context, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest 
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart select", err.Error())
 		return reply, false, "", err.Error()
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlEntryRequest > mmbNtryCart %+v", mmbNtryCart)
 
 	if mmbNtryCart.CartNtryStCd != "" {
 		// 카르텔 회원상태가 있다면 기존 회원임.
@@ -270,35 +272,7 @@ func CartlEntryRequest(c *gin.Context, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest 
 		mmbNtryCart.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon   // 카르텔 회원 등급 코드 TODO 판단 기준 로직 필요
 
 		// TODO 날짜 컬럼에 nil 입력이 불가하여 모델을 사용하지 못함. 날쿼리로만 가능
-		//err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
-		err = db.Exec(`INSERT INTO mmb_ntry_cart (
-							mmb_reg_id
-							,cart_reg_id
-							,cart_ntry_st_cd
-							,ntry_reqdt
-							/*,ntry_aprdt*/
-							/*,stop_strdt*/
-							/*,stop_enddt*/
-							/*,stop_reledt*/
-							/*,wtddt*/
-							/*,cart_acqs_scor*/
-							/*,act_info_rlse_yn*/
-							/*,noti_notc_yn*/
-							/*,coment_notc_yn*/
-							,cart_mmb_grd_cd
-							/*,undbos_appott_st_cd*/
-							/*,undbos_auth_regdt*/
-							/*,undbos_auth_dtdissl*/
-							/*,vist_tcnt*/
-							) VALUES (
-							?,?,?,?,?/*,?,?,?,?,?
-							,?,?,?,?,?,?,?,?*/)`,
-			mmbNtryCart.MmbRegId,
-			mmbNtryCart.CartRegId,
-			mmbNtryCart.CartNtryStCd,
-			mmbNtryCart.NtryReqdt,
-			mmbNtryCart.CartMmbGrdCd,
-		).Error
+		err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
 			return reply, false, "", err.Error()
@@ -1143,8 +1117,6 @@ func PostRegRequest(c *gin.Context, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	cartPost.ComentTotCnt = 0
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = mmbInfo.MmbRegId
-	cartPost.Moddt = srvrTime
-	cartPost.Modifr = mmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
 	err = tx.Model(&cartPost).Create(&cartPost).Error
@@ -1212,8 +1184,6 @@ func PostRegRequest(c *gin.Context, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
 		postVot.Regdt = srvrTime
 		postVot.Regr = mmbInfo.MmbRegId
-		postVot.Moddt = srvrTime
-		postVot.Modifr = mmbInfo.MmbRegId
 		// 투표정보 등록
 		err = tx.Model(&postVot).Create(&postVot).Error
 		if err != nil {
@@ -1232,7 +1202,6 @@ func PostRegRequest(c *gin.Context, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 			postVotItem.ItemNm = v.VotItemNm
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
-			postVotItem.Moddt = srvrTime
 			// 투표항목 등록
 			err = tx.Model(&postVotItem).Create(&postVotItem).Error
 			if err != nil {
