@@ -802,18 +802,18 @@ type NoticemttrsDeleteRequestReply struct {
 	// nothing
 }
 
-// L1chrListInquiryReq 한줄응원  목록  조회
-type L1chrListInquiryReq struct {
+// onelincheerListInquiryReq 한줄응원  목록  조회
+type OnelincheerListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
-type L1chrListInquiryReply struct {
+type OnelincheerListInquiryReply struct {
 	PostList Post                   `json:"post_list"` //게시물목록
 	PageInfo bmlcommon.PageDtlsInfo `json:"page_info"` //페이지정보
 }
-type PostForL1chrListInquiry struct {
+type PostForOnelincheerListInquiry struct {
 	BltnNo    string `json:"bulletin_number"` //게시번호
 	PostCtt   string `json:"post_contents"`   //게시물내용
 	SymptyCnt int64  `json:"sympaty_count"`   //공감수
@@ -821,13 +821,13 @@ type PostForL1chrListInquiry struct {
 	Regdt     string `json:"registdate"`      //등록일
 }
 
-// L1chrInfoInquiryReq 한줄응원  정보  조회
-type L1chrInfoInquiryReq struct {
+// onelincheerInfoInquiryReq 한줄응원  정보  조회
+type OnelincheerInfoInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
-type L1chrInfoInquiryReply struct {
+type OnelincheerInfoInquiryReply struct {
 	BltnNo                  string                            `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string                            `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string                            `json:"post_member_number"`                  //게시물회원번호
@@ -838,37 +838,37 @@ type L1chrInfoInquiryReply struct {
 	ComentList              []ComentForNoticemttrsInfoInquiry `json:"comment_list"`                        //댓글목록
 }
 
-// L1chrRegRequestReq 한줄응원  등록  요청
-type L1chrRegRequestReq struct {
+// onelincheerRegRequestReq 한줄응원  등록  요청
+type OnelincheerRegRequestReq struct {
 	MmbNo   string `json:"member_number" binding:"required"` //회원번호
 	CartNo  string `json:"cartl_number" binding:"required"`  //카르텔번호
 	BrdNo   string `json:"board_number" binding:"required"`  //게시판번호
 	PostCtt string `json:"post_contents" binding:"required"` //게시물내용
 }
-type L1chrRegRequestReply struct {
+type OnelincheerRegRequestReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
 }
 
-// L1chrChangeRequestReq 한줄응원  수정  요청
-type L1chrChangeRequestReq struct {
+// onelincheerChangeRequestReq 한줄응원  수정  요청
+type OnelincheerChangeRequestReq struct {
 	MmbNo   string `json:"member_number" binding:"required"`   //회원번호
 	CartNo  string `json:"cartl_number" binding:"required"`    //카르텔번호
 	BrdNo   string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo  string `json:"bulletin_number" binding:"required"` //게시번호
 	PostCtt string `json:"post_contents" binding:"required"`   //게시물내용
 }
-type L1chrChangeRequestReply struct {
+type OnelincheerChangeRequestReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
 }
 
-// L1chrDeleteRequestReq 한줄응원  삭제 요청
-type L1chrDeleteRequestReq struct {
+// onelincheerDeleteRequestReq 한줄응원  삭제 요청
+type OnelincheerDeleteRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
 	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
-type L1chrDeleteRequestReply struct {
+type OnelincheerDeleteRequestReply struct {
 	// nothing
 }
 
