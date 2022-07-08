@@ -2,7 +2,7 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/database/dbmodels/mafia/wlt"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/batch"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -44,14 +44,11 @@ const (
 )
 
 type trackResult struct {
-	trsnNum   int
-	from      []*common.Address
-	to        []*common.Address
-	value     []*big.Int
-	smctrt    string
-	coinTkn   string
-	trmsDv    string
-	trmsSt    string
+	from      *common.Address
+	to        *common.Address
+	smctrt    *common.Address
+	trmsStCd  string
+	value     *big.Int
 	fee       *big.Int
 	timestamp time.Time
 }
@@ -241,7 +238,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	return err
 }
 
-func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string) (status int, result *trackResult, err error) {
+func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string) (status int, rslt *trackResult, err error) {
 	txHash := common.HexToHash(trsnId)
 	tx, err := client.GetTransactionByHash(ctx, txHash)
 	if err == nil {
@@ -262,63 +259,37 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 
 			receipt, err := klaytnsdkservice.GetTransactionReceipt(client, trsnId, ctx)
 			if err == nil {
-				fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(receipt.GasUsed))
+				rslt = &trackResult{}
 
-				if tx.To == nil {
-					// smart contract creation
-
-					result = newTrackResult(1)
-					result.from[0] = &receipt.From
-					result.to[0] = nil
-					result.value[0] = big.NewInt(0)
-					result.smctrt = receipt.ContractAddress.Hex()[2:]
+				if tx.To == nil { // smart contract creation
+					rslt.from = &receipt.From
+					rslt.to = nil
+					rslt.value = big.NewInt(0)
+					rslt.smctrt = &receipt.ContractAddress
 				} else {
-					if len(tx.Input) > 0 {
-						// smart contract
-						internalTxNum := 1
-
-						result = newTrackResult(internalTxNum)
-						result.smctrt = receipt.To.Hex()[2:]
-
-						isKnownSmctrt, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(receipt.To))
-						if isKnownSmctrt {
-							if smctrtCd == smctrt_ERC20 {
-								result.coinTkn = coinTkn_Mafi
-								result.trmsDv = trmsDv_ERC20
-							} else if smctrtCd == smctrt_ERC20 {
-								result.coinTkn = coinTkn_Mafi
-								result.trmsDv = trmsDv_ERC20
-							} else if smctrtCd == smctrt_ERC1155 {
-								result.coinTkn = coinTkn_Mafi
-								result.trmsDv = trmsDv_ERC20
-							}
-						}
-
-						for idx := 0; idx < internalTxNum; idx++ {
-							result.from[idx] = &receipt.From
-							//result.to[idx] = &receipt.From
-							//result.value[idx] = big.NewInt(int64(idx))
-						}
-					} else {
-						result = newTrackResult(1)
-						result.from[0] = &receipt.From
-						result.to[0] = receipt.To
-						result.value[0] = tx.Value
-						result.coinTkn = coinTkn_Klaytn
-						result.trmsDv = trmsDv_Coin
+					if len(tx.Input) > 0 { // smart contract
+						rslt.from = &receipt.From
+						rslt.to = &receipt.From
+						rslt.value = big.NewInt(150)
+						rslt.smctrt = tx.To
+					} else { // coin transfer
+						rslt.from = &receipt.From
+						rslt.to = tx.To
+						rslt.value = tx.Value
+						rslt.smctrt = nil
 					}
 				}
 
-				result.fee = fee
-				result.timestamp = block.Timestamp
+				rslt.fee = new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(receipt.GasUsed))
+				rslt.timestamp = block.Timestamp
 
 				if receipt.Status > 0 {
-					result.trmsSt = trmsSt_Suc
+					rslt.trmsStCd = trmsStCdSuc
 				} else {
-					result.trmsSt = trmsSt_Fail
+					rslt.trmsStCd = trmsStCdFail
 				}
 
-				return statusDone, result, nil
+				return statusDone, rslt, nil
 			} else {
 				utility.PrintLog(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceipt", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
 				return statusPending, nil, err // returning pending status
@@ -335,57 +306,110 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 	}
 }
 
-func updateDBWithTrackResult(w *batch.Work, trsnId string, result *trackResult) error {
-	trscList := make([]wlt.MmbWltTrscInfo, result.trsnNum, result.trsnNum)
-
-	klaytnFee := klaytnsdkutility.ToDecimal(result.fee, 18)
-
-	for idx := 0; idx < result.trsnNum; idx++ {
-		trscList[idx].TrscRegId = utility.MakeBizID("T", 5)
-
-		if result.from[idx] != nil {
-			_, trscList[idx].WdrwMmbRegId = haveKlaytnAccount((*blkchnAddr)(result.from[idx]))
-			trscList[idx].WdrwWltAddr = result.from[idx].Hex()[2:]
-		}
-
-		if result.to[idx] != nil {
-			_, trscList[idx].RcvMmbRegId = haveKlaytnAccount((*blkchnAddr)(result.to[idx]))
-			trscList[idx].RcvWltAddr = result.to[idx].Hex()[2:]
-		}
-
-		trscList[idx].TrmsCoin = klaytnsdkutility.ToDecimal(result.value[idx], 18)
-
-		trscList[idx].InoutDvCd = inoutDv_In
-		trscList[idx].BlkchnDvCd = blkchn_Klaytn
-		trscList[idx].CoinTknCd = result.coinTkn
-		trscList[idx].TrmsDvCd = result.trmsDv
-		trscList[idx].TrmsStCd = result.trmsSt
-		trscList[idx].SmctrtAddr = result.smctrt
-		trscList[idx].TrmsCoinComm = klaytnFee
-		trscList[idx].TrsnId = trsnId
-		trscList[idx].Trmsdt = result.timestamp
-	}
-
+func updateDBWithTrackResult(w *batch.Work, trsnId string, rslt *trackResult) error {
 	db := w.MustGet("db").(*gorm.DB)
-	// don't check "trsn_id" duplicate because smart contract can have multiple transactions with the same transactionID (hash)
+	var trscFromDb []dbmlmafiawlt.MmbWltTrscInfo
+
+	trmsCoin := klaytnsdkutility.ToDecimal(rslt.value, 18)
+	trmsCoinComm := klaytnsdkutility.ToDecimal(rslt.fee, 18)
+
 	//result := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}, UpdateAll: true}).Create(&newTrsc)
-	tx := db.Create(&trscList)
-	if tx.Error == nil {
-		utility.PrintLog(bcncommon.SystemLogTrace, "updateTxResult", "Inserted new MmbWltTrscInfo with trsnId:0x"+trsnId)
-	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "updateTxResult", "Failed insert new MmbWltTrscInfo with trsnId:0x"+trsnId)
+	tx := db.Model(&dbmlmafiawlt.MmbWltTrscInfo{}).Select("*").Where("trsn_id = ?", trsnId).Find(&trscFromDb)
+	if tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult->Updates", "Failed to find transaction info in DB with trsnId:0x"+trsnId)
+		return tx.Error
 	}
 
-	return tx.Error
-}
+	var need2Create bool
 
-func newTrackResult(trsnNum int) *trackResult {
-	result := trackResult{}
-	result.trsnNum = trsnNum
-	result.from = make([]*common.Address, trsnNum)
-	result.to = make([]*common.Address, trsnNum)
-	result.value = make([]*big.Int, trsnNum)
-	return &result
+	if tx.RowsAffected == 0 { // no transaction in DB... have to create new one
+		utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "Failed to find tracked transaction info with trsnId:0x"+trsnId, "Inserting new transaction info...")
+		need2Create = true
+	} else if tx.RowsAffected == 1 { // ideal case... just update it
+		tx = db.Model(&dbmlmafiawlt.MmbWltTrscInfo{}).Where("trsc_reg_id = ?", trscFromDb[0].TrscRegId)
+		tx = tx.Updates(dbmlmafiawlt.MmbWltTrscInfo{TrmsStCd: rslt.trmsStCd, TrmsCoin: trmsCoin, TrmsCoinComm: trmsCoinComm, Trmsdt: rslt.timestamp})
+		if tx.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult->Updates", "Failed to update transaction info with trsnId:0x"+trsnId)
+		}
+		return tx.Error
+	} else { //if tx.RowsAffected > 1 { // find the same and update
+		var fromHex, toHex string
+		if rslt.from != nil {
+			fromHex = rslt.from.Hex()[2:]
+		}
+
+		if rslt.to != nil {
+			toHex = rslt.to.Hex()[2:]
+		}
+
+		for idx := 0; idx < len(trscFromDb); idx++ {
+			if trscFromDb[idx].TrmsStCd == trmsStCdPen && trscFromDb[idx].WdrwWltAddr == fromHex && trscFromDb[idx].RcvWltAddr == toHex && trscFromDb[idx].TrmsCoin.Equal(trmsCoin) {
+				utility.PrintLog(bcncommon.SystemLogWarn, "updateDBWithTrackResult->Updates", "Multiple transactions found in DB with trsnId:0x"+trsnId, "Updating the most similar one... trsc_reg_id:", trscFromDb[idx].TrscRegId)
+
+				tx = db.Model(&dbmlmafiawlt.MmbWltTrscInfo{}).Where("trsc_reg_id = ?", trscFromDb[idx].TrscRegId)
+				tx = tx.Updates(dbmlmafiawlt.MmbWltTrscInfo{TrmsStCd: rslt.trmsStCd, TrmsCoinComm: trmsCoinComm, Trmsdt: rslt.timestamp})
+				if tx.Error != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult->Updates", "Failed to update transaction info with trsnId:0x"+trsnId)
+				}
+				return tx.Error
+			}
+		}
+
+		utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "Multiple transactions found in DB with trsnId:0x"+trsnId, "But, no the same one... Creating new transaction info.")
+		need2Create = true
+	}
+
+	if need2Create { // create new trsc
+		newTrsc := dbmlmafiawlt.MmbWltTrscInfo{
+			TrscRegId:    utility.MakeBizID("T", 5),
+			InoutDvCd:    inoutDvCdIn,
+			BlkchnDvCd:   blkchnDvCdKlaytn,
+			TrmsStCd:     rslt.trmsStCd,
+			TrmsCoin:     trmsCoin,
+			TrmsCoinComm: trmsCoinComm,
+			TrsnId:       trsnId,
+			Trmsdt:       rslt.timestamp,
+		}
+
+		if rslt.from != nil {
+			newTrsc.WdrwWltAddr = rslt.from.Hex()[2:]
+			_, newTrsc.WdrwMmbRegId = haveKlaytnAccount((*blkchnAddr)(rslt.from))
+		}
+
+		if rslt.to != nil {
+			newTrsc.RcvWltAddr = rslt.to.Hex()[2:]
+			_, newTrsc.RcvMmbRegId = haveKlaytnAccount((*blkchnAddr)(rslt.to))
+		}
+
+		if rslt.smctrt != nil {
+			newTrsc.SmctrtAddr = rslt.smctrt.Hex()[2:]
+
+			isKnownSmctrt, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(rslt.smctrt))
+			if isKnownSmctrt {
+				if smctrtCd == smctrtCdERC20 {
+					newTrsc.CoinTknCd = coinTknCdMafi
+					newTrsc.TrmsDvCd = trmsDvCdERC20
+				} else if smctrtCd == smctrtCdERC721 {
+					newTrsc.CoinTknCd = coinTknCdMafi
+					newTrsc.TrmsDvCd = trmsDvCdERC20
+				} else if smctrtCd == smctrtCdERC1155 {
+					newTrsc.CoinTknCd = coinTknCdMafi
+					newTrsc.TrmsDvCd = trmsDvCdERC20
+				}
+			}
+		} else {
+			newTrsc.CoinTknCd = coinTknCdKlaytn
+			newTrsc.TrmsDvCd = trmsDvCdCoin
+		}
+
+		tx = db.Create(&newTrsc)
+		if tx.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult->Create", "Failed to insert tracked transaction info with trsnId:0x"+trsnId)
+			return tx.Error
+		}
+	}
+
+	return nil
 }
 
 func delRedisKey(key string) error {

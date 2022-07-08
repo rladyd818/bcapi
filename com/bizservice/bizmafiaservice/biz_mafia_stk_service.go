@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiastk "bcapi/com/bizmodels/mafia/stk"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
@@ -40,7 +41,8 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	dbNftCrdInfo = dbNftCrdInfo.Scan(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", err.Error())
-		return false, "", "스테이킹 등록 처리중에 오류가 발생했습니다."
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, "", bcnmafiacommon.E001000001Msg
 	}
 
 	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
@@ -68,7 +70,8 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	dbStkHistInfo := db.Omit("stk_reledt, moddt").Create(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
-		return false, "", "스테이킹 등록 처리중에 오류가 발생했습니다."
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, "", bcnmafiacommon.E001000001Msg
 	}
 
 	return true, "", ""
@@ -88,7 +91,8 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	dbNftCrdInfo = dbNftCrdInfo.Scan(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Scan", err.Error())
-		return false, "", "스테이킹 해제 처리중에 오류가 발생했습니다."
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		return false, "", bcnmafiacommon.E001000004Msg
 	}
 
 	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
@@ -113,12 +117,14 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Where("nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", nftCrd.NftCrdRegId, pMmbInfo.MmbRegId).Updates(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates", err.Error())
-		return false, "", "스테이킹 해제 이력 기입중에 오류가 발생했습니다."
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002, err.Error())
+		return false, "", bcnmafiacommon.E001000002Msg
 	}
 
 	if dbStkHistInfo.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates result", "업데이트 할 데이터가 존재하지 않습니다")
-		return false, "", "스테이킹 해제 이력 기입중에 오류가 발생했습니다."
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002, dbStkHistInfo.RowsAffected)
+		return false, "", bcnmafiacommon.E001000002Msg
 	}
 
 	return true, "", ""
@@ -136,13 +142,15 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	row := db.Select("SUM(rwrd_coin_qnt), (?)", todayRwrdSubQuery).Table("mmb_nft_crd_stk_rwrd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Row()
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Row", err.Error())
-		return false, "", "채굴 수량을 계산 중에 오류가 발생했습니다.", bmlmafiastk.StkMainInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		return false, "", bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	err := row.Scan(&ret.TotRwrdTknQnt, &ret.TodyRwrdTknQnt)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
-		return false, "", "채굴 수량을 계산 중에 오류가 발생했습니다.", bmlmafiastk.StkMainInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		return false, "", bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	cntSubQuery := db.Select("nft_crd_reg_id").Table("mmb_nft_crd_stk_hist").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400002'", pMmbInfo.MmbRegId).Group("nft_crd_reg_id")
@@ -151,7 +159,8 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	dbStkHist = dbStkHist.Scan(&ret.StkCoinCnt)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
-		return false, "", "채굴 수량을 계산 중에 오류가 발생했습니다.", bmlmafiastk.StkMainInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		return false, "", bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	return true, "", "", ret
@@ -179,7 +188,8 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdList)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->Scan", err.Error())
-		return false, "", "스테이킹중인 카드를 찾는 중에 오류가 발생했습니다.", bmlmafiastk.StkNftListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		return false, "", bcnmafiacommon.E001000004Msg, bmlmafiastk.StkNftListInqReply{}
 	}
 
 	// null반환 방지 코드
@@ -189,7 +199,8 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->ReadyForReturn", err.Error())
-		return false, "", "페이징 처리중에 오류가 발생했습니다.", bmlmafiastk.StkNftListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000005, err.Error())
+		return false, "", bcnmafiacommon.E001000005Msg, bmlmafiastk.StkNftListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -222,7 +233,8 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdRwrdList)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
-		return false, "", "스테이킹 이력을 가져오는 중에 오류가 발생했습니다.", bmlmafiastk.StkHistListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000006, err.Error())
+		return false, "", bcnmafiacommon.E001000006Msg, bmlmafiastk.StkHistListInqReply{}
 	}
 
 	// null반환 방지 코드
@@ -232,7 +244,8 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->ReadyForReturn", err.Error())
-		return false, "", "페이징 처리중에 오류가 발생했습니다.", bmlmafiastk.StkHistListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000005, err.Error())
+		return false, "", bcnmafiacommon.E001000005Msg, bmlmafiastk.StkHistListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
