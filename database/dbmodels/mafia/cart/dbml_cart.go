@@ -285,7 +285,6 @@ func (postVotItem PostVotItem) InitPostVotItem() {
 	postVotItem.SrtSeq = int64(0)
 	postVotItem.VotCnt = int64(0)
 	postVotItem.Regdt = time.Time{}
-	postVotItem.Moddt = time.Time{}
 }
 
 // TableName : post_vot_item
