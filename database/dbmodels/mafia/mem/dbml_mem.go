@@ -151,8 +151,8 @@ func (MmbCncrnSphr) TableName() string {
 
 // StplInfo : 회원 약관 정보
 type StplInfo struct {
-	StplRegId string `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"` //약관등록ID
-	//StplNo            string    `json:"stip_number" gorm:"column:stpl_no"`                       //약관번호
+	StplRegId         string    `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"`      //약관등록ID
+	StplNo            string    `json:"stip_number" gorm:"column:stpl_no"`                       //약관번호
 	StplCd            string    `json:"stip_code" gorm:"column:stpl_cd"`                         //약관코드
 	StplVer           string    `json:"stip_version" gorm:"column:stpl_ver"`                     //약관버전
 	MdtyYn            string    `json:"mdtry_fg" gorm:"column:mdty_yn"`                          //필수여부
@@ -171,4 +171,27 @@ type StplInfo struct {
 // TableName : mmb_cncrn_sphr
 func (StplInfo) TableName() string {
 	return "stpl_info"
+}
+
+// MmbGrdInfo : 회원등급정보
+type MmbGrdInfo struct {
+	MmbGrdCd          string `json:"member_grade_code" gorm:"primary_key; column:mmb_grd_cd"`             //회원등급코드
+	GrdNm             string `json:"grade_name" gorm:"column:grd_nm"`                                     //등급명
+	UseYn             string `json:"use_fg" gorm:"column:use_yn"`                                         //사용여부
+	SrtSeq            int64  `json:"sort_seqen" gorm:"column:srt_seq"`                                    //정렬순서
+	UninCrdHoldStrCnt int64  `json:"union_card_holding_start_count" gorm:"column:unin_crd_hold_str_cnt"`  //유니온카드보유시작수
+	UninCrdHoldEndCnt int64  `json:"union_card_holding_end_count" gorm:"column:unin_crd_hold_end_cnt"`    //유니온카드보유종료수
+	ACrdHoldStrCnt    int64  `json:"a_card_holding_start_count" gorm:"column:a_crd_hold_str_cnt"`         //A카드보유시작수
+	ACrdHoldEndCnt    int64  `json:"a_card_holding_end_count" gorm:"column:a_crd_hold_end_cnt"`           //A카드보유종료수
+	GenCrdHoldStrCnt  int64  `json:"general_card_holding_start_count" gorm:"column:gen_crd_hold_str_cnt"` //일반카드보유시작수
+	GenCrdHoldEndCnt  int64  `json:"general_card_holding_end_count" gorm:"column:gen_crd_hold_end_cnt"`   //일반카드보유종료수
+	Regdt             string `json:"registdate" gorm:"column:regdt"`                                      //등록일
+	Regr              string `json:"regusr" gorm:"column:regr"`                                           //등록자
+	Moddt             string `json:"moddate" gorm:"column:moddt"`                                         //수정일
+	Modifr            string `json:"modusr" gorm:"column:modifr"`                                         //수정자
+}
+
+// TableName : mmb_grd_info
+func (MmbGrdInfo) TableName() string {
+	return "mmb_grd_info"
 }

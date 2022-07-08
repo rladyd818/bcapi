@@ -15,6 +15,30 @@ const redisStatusKeyPrefix = "workStatus_"
 const timeFormatString = "2006-01-02 15:04:05"
 const mgrWorkPeriod = 30 * time.Second
 
+const (
+	blkchnDvCdKlaytn = "BC00100001"
+	blkchnDvCdEth    = "BC00100002"
+
+	coinTknCdEth    = "BC00200001"
+	coinTknCdKlaytn = "BC00200002"
+	coinTknCdMafi   = "BC00200003"
+	//coinTknCdNFT    = "BC00200004"
+
+	smctrtCdERC20   = "BC00300001"
+	smctrtCdERC721  = "BC00300002"
+	smctrtCdERC1155 = "BC00300003"
+
+	trmsDvCdCoin  = "WL00200001"
+	trmsDvCdERC20 = "WL00200002"
+
+	trmsStCdPen  = "WL00300001"
+	trmsStCdSuc  = "WL00300002"
+	trmsStCdFail = "WL00300003"
+
+	inoutDvCdIn  = "CM00600001"
+	inoutDvCdOut = "CM00600002"
+)
+
 type workContext struct {
 	name    string
 	setFunc func(*batch.Batch, string) (*batch.Work, error)

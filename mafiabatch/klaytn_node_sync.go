@@ -278,22 +278,22 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 						// when from or to is known, insert tx info into the db
 
 						var coinTknCd string
-						if smctrtCd == smctrt_ERC20 {
-							coinTknCd = coinTkn_Mafi
-						} else if smctrtCd == smctrt_ERC721 || smctrtCd == smctrt_ERC1155 {
-							coinTknCd = smctrt_ERC20 //coinTkn_NFT
+						if smctrtCd == smctrtCdERC20 {
+							coinTknCd = coinTknCdMafi
+						} else if smctrtCd == smctrtCdERC721 || smctrtCd == smctrtCdERC1155 {
+							coinTknCd = smctrtCdERC20 //coinTkn_NFT
 						} else {
 							utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "[FATAL] Unknown smart contract code:"+smctrtCd)
-							coinTknCd = smctrt_ERC20 //coinTkn_NFT
+							coinTknCd = smctrtCdERC20 //coinTkn_NFT
 						}
 
 						bSuc, gasUsed, err = klaytnCheckReceipt(ctx, client, hash)
 						if err == nil {
 							fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
 							if bSuc {
-								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Suc, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
+								err = insertTxInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, trmsStCdSuc, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
 							} else {
-								err = insertTxInfo(w, blkchn_Klaytn, coinTknCd, trmsDv_ERC20, trmsSt_Fail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
+								err = insertTxInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, trmsStCdFail, "", "", "", "", to.Hex()[2:], tx.Value, fee, hash, timestamp)
 							}
 						}
 					} else {
@@ -311,9 +311,9 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 					if err == nil {
 						fee := new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(gasUsed))
 						if bSuc {
-							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Suc, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
+							err = insertTxInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, trmsStCdSuc, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
 						} else {
-							err = insertTxInfo(w, blkchn_Klaytn, coinTkn_Klaytn, trmsDv_Coin, trmsSt_Fail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
+							err = insertTxInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, trmsStCdFail, "", from.Hex()[2:], toMmbRegId, to.Hex()[2:], "", tx.Value, fee, hash, timestamp)
 						}
 					}
 				}
@@ -354,7 +354,7 @@ func insertTxInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, trmsStCd, wdrw
 
 	newTrsc := wlt.MmbWltTrscInfo{
 		TrscRegId:    trscRegId,
-		InoutDvCd:    inoutDv_Out,
+		InoutDvCd:    inoutDvCdOut,
 		BlkchnDvCd:   blkchnDvCd,
 		CoinTknCd:    coinTknCd,
 		TrmsDvCd:     trmsDvCd,

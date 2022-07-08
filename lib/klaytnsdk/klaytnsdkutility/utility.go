@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	utility "bcapi/lib/utility"
@@ -92,7 +93,8 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 func GetPassword(ingredient string) (string, string) {
 	if ingredient == "" {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword-->parameter", ingredient)
-		return "", "ingredient 파라미터가 공백입니다."
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, ingredient)
+		return "", bcnmafiacommon.E000300001Msg
 	}
 	password := sha512.Sum512([]byte(ingredient))
 
@@ -104,12 +106,14 @@ func GetKeystorePath(filename string, foldername string) (string, error) {
 	if filename == "" || foldername == "" {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath-->filename", filename)
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath-->foldername", foldername)
-		return "", errors.New("filename 혹은 foldername 파라미터가 공백입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300002, filename)
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300002, foldername)
+		return "", errors.New(bcnmafiacommon.E000300002Msg)
 	}
 
 	u, err := url.Parse("https://mafia-nft.s3.ap-northeast-2.amazonaws.com")
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath-->Parse", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeystorePath-->Parse", err.Error())
 		return "", err
 	}
 
@@ -127,7 +131,7 @@ func GetKey(account string, ingredient string) (*keystore.Key, error) {
 
 	resp, err := http.Get(keyFilePath)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey-->Get", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey-->Get", err.Error())
 		return &keystore.Key{}, err
 	}
 	defer resp.Body.Close()
@@ -135,7 +139,7 @@ func GetKey(account string, ingredient string) (*keystore.Key, error) {
 	// 결과 출력
 	keyData, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey-->ReadAll", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey-->ReadAll", err.Error())
 		return &keystore.Key{}, err
 	}
 
@@ -146,7 +150,7 @@ func GetKey(account string, ingredient string) (*keystore.Key, error) {
 
 	key, err := keystore.DecryptKey(keyData, password)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey-->DecryptKey", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKey-->DecryptKey", err.Error())
 		return &keystore.Key{}, err
 	}
 
@@ -159,7 +163,7 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
 	privateKey, err := crypto.HexToECDSA(privateKeyHex)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetPrivateKey-->HexToECDSA", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetPrivateKey-->HexToECDSA", err.Error())
 		return &ecdsa.PrivateKey{}, err
 	}
 
@@ -170,14 +174,16 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 func GetInputData(abiStr string, method string, parameters ...interface{}) ([]byte, string) {
 	parsed, err := abi.JSON(strings.NewReader(abiStr))
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData-->JSON", err)
-		return []byte{}, "abi 파싱 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData-->JSON", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300003, err.Error())
+		return []byte{}, bcnmafiacommon.E000300003Msg
 	}
 
 	input, err := parsed.Pack(method, parameters...)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData-->Pack", err)
-		return []byte{}, "abi 패킹중 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300004, err.Error())
+		return []byte{}, bcnmafiacommon.E000300004Msg
 	}
 
 	return input, ""
@@ -189,13 +195,15 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input
 	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
 	if !ok {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->publicKey.(*ecdsa.PublicKey)", ok)
-		return nil, "*ecdsa.PublicKey 타입단언 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300005, ok)
+		return nil, bcnmafiacommon.E000300005Msg
 	}
 
 	gasPrice, err := client.GetGasPrice(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->GetGasPrice", err)
-		return nil, "web3.Client 오류(GetGasPrice)"
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->GetGasPrice", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300006, err.Error())
+		return nil, bcnmafiacommon.E000300006Msg
 	}
 
 	fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
@@ -203,8 +211,9 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input
 
 	nonce, err := client.GetPendingTransactionCount(context.Background(), fromAddress)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->GetPendingTransactionCount", err)
-		return nil, "web3.Client 오류(GetPendingTransactionCount)"
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->GetPendingTransactionCount", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300007, err.Error())
+		return nil, bcnmafiacommon.E000300007Msg
 	}
 
 	tx := types.NewTransaction(nonce, toAddress, value, GAS_LIMIT, gasPrice, input)
@@ -253,18 +262,23 @@ func GetContractData(name string) (string, string) {
 func GetCommonTxData(account string, nickname string, client web3.Client) (klaytn_model.CommonTxData, string) {
 	key, err := GetKey(account, nickname)
 	if err != nil {
-		return klaytn_model.CommonTxData{}, "키를 가져오는 과정에서 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetKey", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300011, err.Error())
+		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
 	}
 
 	privateKey, err := GetPrivateKey(key)
 	if err != nil {
-		return klaytn_model.CommonTxData{}, "키 복호화 과정에서 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetPrivateKey", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300014, err.Error())
+		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
 	}
 
 	chainID, err := client.GetChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetChainID", err)
-		return klaytn_model.CommonTxData{}, "web3.Client 오류(GetChainID)"
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetChainID", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300008, err.Error())
+		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
 	}
 
 	return klaytn_model.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
@@ -273,25 +287,29 @@ func GetCommonTxData(account string, nickname string, client web3.Client) (klayt
 func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if creaTxErr != "" {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->CreateTx")
 		return nil, creaTxErr
 	}
 
 	signedTx, err := types.SignTx(tx, types.NewEIP155Signer(txData.ChainID), txData.PrivateKey)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->SignTx", err)
-		return nil, "트랜잭션 서명하는 과정에서 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->SignTx", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300012, err.Error())
+		return nil, bcnmafiacommon.E000300012Msg
 	}
 
 	raw, err := rlp.EncodeToBytes(signedTx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->EncodeToBytes", err)
-		return nil, "RLP 인코딩하는 과정에서 오류"
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->EncodeToBytes", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300013, err.Error())
+		return nil, bcnmafiacommon.E000300013Msg
 	}
 
 	err = txData.Client.SendRawTransaction(context.Background(), raw)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->SendRawTransactino", err)
-		return nil, "web3.Client 오류(SendRawTransaction)"
+		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->SendRawTransactino", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300009, err.Error())
+		return nil, bcnmafiacommon.E000300009Msg
 	}
 
 	rtx := ConvertTx(signedTx, common.HexToAddress(txData.FromAddr))
@@ -303,8 +321,9 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	var emptyRet []byte
 	gasPrice, errGas := callMsgData.Client.GetGasPrice(context.Background())
 	if errGas != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg-->GetGasPrice", errGas)
-		return emptyRet, "web3.Client 오류(GetGasPrice)"
+		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg-->GetGasPrice", errGas.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300006, errGas.Error())
+		return emptyRet, bcnmafiacommon.E000300006Msg
 	}
 
 	msg := web3.CallMsg{From: &callMsgData.FromAddr, To: &callMsgData.ToAddr, Gas: GAS_LIMIT, GasPrice: gasPrice, Value: callMsgData.Value, Data: callMsgData.Input}
@@ -312,7 +331,8 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	out, err := callMsgData.Client.Call(context.Background(), msg)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg-->Call", err)
-		return emptyRet, "web3.Client 오류(Call)"
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300010, errGas.Error())
+		return emptyRet, bcnmafiacommon.E000300010Msg
 	}
 
 	return out, ""

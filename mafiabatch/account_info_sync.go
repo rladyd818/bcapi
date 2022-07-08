@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"gorm.io/gorm"
 	"strings"
 	"sync"
@@ -17,31 +16,8 @@ import (
 const accountSyncPeriod = 10 * time.Second
 const contractSyncPeriod = 10 * time.Minute
 
-const (
-	blkchn_Klaytn = "BC00100001"
-	blkchn_Eth    = "BC00100002"
-
-	coinTkn_Eth    = "BC00200001"
-	coinTkn_Klaytn = "BC00200002"
-	coinTkn_Mafi   = "BC00200003"
-	//coinTkn_NFT    = "BC00200004"
-
-	smctrt_ERC20   = "BC00300001"
-	smctrt_ERC721  = "BC00300002"
-	smctrt_ERC1155 = "BC00300003"
-
-	trmsDv_Coin  = "WL00200001"
-	trmsDv_ERC20 = "WL00200002"
-
-	//trmsSt_Pen  = "WL00300001"
-	trmsSt_Suc  = "WL00300002"
-	trmsSt_Fail = "WL00300003"
-
-	inoutDv_In  = "CM00600002"
-	inoutDv_Out = "CM00600002"
-)
-
 const blkchnAddrLen = 20
+const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
 
 type blkchnAddr [20]byte
 
@@ -79,7 +55,7 @@ func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
 	// get member account list
 	d := db.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd")
 	d = d.Table("mmb_wlt")
-	d = d.Where("wlt_st_cd = \"WL00100001\" AND ((blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?))", blkchn_Eth, coinTkn_Eth, blkchn_Klaytn, coinTkn_Klaytn)
+	d = d.Where("wlt_st_cd = \"WL00100001\" AND ((blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?))", blkchnDvCdEth, coinTknCdEth, blkchnDvCdKlaytn, coinTknCdKlaytn)
 	//d = d.Where("wlt_st_cd = \"WL00100001\" AND (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchn_Klaytn, coinTkn_Klaytn)
 	d = d.Where("regdt < ? OR moddt < ?", curdt, curdt)
 	rows, err := d.Rows()
@@ -142,7 +118,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	// get member account list
 	d := db.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
 	d = d.Table("mmb_wlt")
-	d = d.Where("(blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchn_Eth, coinTkn_Eth, blkchn_Klaytn, coinTkn_Klaytn)
+	d = d.Where("(blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchnDvCdEth, coinTknCdEth, blkchnDvCdKlaytn, coinTknCdKlaytn)
 	//d = d.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ?", blkchn_Klaytn, coinTkn_Klaytn)
 	d = d.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSyncTime, curdt, workCtx.lastSyncTime, curdt)
 	rows, err := d.Rows()
@@ -193,7 +169,7 @@ func stringToAddress(hexAddr *blkchnAddr, s string) error {
 	}
 
 	if len(s) < blkchnAddrLen*2 {
-		s = fmt.Sprintf("%040s", s) // blkchnAddrLen*2 = 40
+		s = zeroString[:blkchnAddrLen*2-len(s)] + s
 	}
 
 	//size := len(addr)
@@ -231,7 +207,7 @@ func insertAccount(wltAddr, blkchnDvCd, mmbRegId string) {
 	}
 
 	switch blkchnDvCd {
-	case blkchn_Klaytn:
+	case blkchnDvCdKlaytn:
 		klaytnMutex.Lock()
 		if val, exist := klaytnAccountList[hexAddr]; exist {
 			if val == mmbRegId {
@@ -245,7 +221,7 @@ func insertAccount(wltAddr, blkchnDvCd, mmbRegId string) {
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
 
-	case blkchn_Eth:
+	case blkchnDvCdEth:
 		ethMutex.Lock()
 		if val, exist := ethAccountList[hexAddr]; exist {
 			if val == mmbRegId {
@@ -283,14 +259,14 @@ func removeAccount(wltAddr, blkchnDvCd string) {
 	}
 
 	switch blkchnDvCd {
-	case blkchn_Klaytn:
+	case blkchnDvCdKlaytn:
 		klaytnMutex.Lock()
 		delete(klaytnAccountList, hexAddr)
 		klaytnMutex.Unlock()
 
 		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Removed klaytn account:"+wltAddr)
 
-	case blkchn_Eth:
+	case blkchnDvCdEth:
 		ethMutex.Lock()
 		delete(ethAccountList, hexAddr)
 		ethMutex.Unlock()
@@ -333,7 +309,7 @@ func insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd string) {
 	}
 
 	switch blkchnDvCd {
-	case blkchn_Klaytn:
+	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
 		if val, exist := klaytnSmctrtList[hexAddr]; exist {
 			if val == smctrtCd {
@@ -371,7 +347,7 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 	}
 
 	switch blkchnDvCd {
-	case blkchn_Klaytn:
+	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
 		delete(klaytnSmctrtList, hexAddr)
 		klaytnSmctrtMutex.Unlock()

@@ -277,6 +277,7 @@ func CartlInfoInquiry(db *gorm.DB, pRequest *bmlmafiacart.CartlInfoInquiryReq) (
 // checkUseAuthCartl 카르텔 이용 가능 여부 체크
 func checkUseAuthCartl(db *gorm.DB, mmbNo string, cartNo string) error {
 	var (
+		msg         string // 카르텔 가입 상태가 참여중인지 여부 확인 후 각 상태에 따른 메시지
 		err         error
 		mmbNtryCart dbmlmafiacart.MmbNtryCart
 	)
@@ -293,10 +294,11 @@ func checkUseAuthCartl(db *gorm.DB, mmbNo string, cartNo string) error {
 		return err
 	}
 	// 카르텔 가입 상태가 참여중인지 여부 확인
-	checkMsgNtry := getMsgNoServiceOfCartNtrySt(mmbNtryCart.CartNtryStCd)
-	utility.PrintLog(bcncommon.SystemLogDebug, "checkMsgNtry", checkMsgNtry)
-	if checkMsgNtry != "ok" {
-		return errors.New(checkMsgNtry)
+	msg = getMsgNoServiceOfCartNtrySt(mmbNtryCart.CartNtryStCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "checkMsgNtry", msg)
+	if msg != "ok" {
+		utility.PrintLog(bcncommon.SystemLogDebug, msg+" "+mmbNtryCart.CartNtryStCd)
+		return errors.New(msg)
 	}
 
 	return err
@@ -581,7 +583,9 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 		cartBrd     dbmlmafiacart.CartBrd
 		cartBrdAuth dbmlmafiacart.CartBrdAuth
 
-		err error
+		tx *gorm.DB
+
+		err, txErr error
 	)
 
 	// 맴버의 카르텔 잠여중 여부를 확인
@@ -600,7 +604,7 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", cart.CartNo, ", reg = ", cart.CartRegId)
 
 	// 게시판 및 권한 등록
-	tx := db.Begin()
+	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
@@ -622,7 +626,7 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 	cartBrd.BrdStCd = bcnmafiacart.CartBrdReg         //게시판상태코드
 	cartBrd.ApndImgFileCnt = 0                        //첨부이미지파일수
 	cartBrd.ApndVideoFileCnt = 0                      //첨부동영상파일수
-	cartBrd.SrtSeq = 0                                //정렬순서
+	cartBrd.SrtSeq = 0                                //정렬순서 TODO 순서가 어떤 순서인지 확인
 	cartBrd.RlseYn = pRequest.BrdRlseYn               //공개여부
 
 	// 카르텔 보드 생성
@@ -662,7 +666,7 @@ func CartlBoardRegRequest(db *gorm.DB, pRequest *bmlmafiacart.CartlBoardRegReque
 	}
 
 	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr := tx.Commit().Error
+	txErr = tx.Commit().Error
 	if txErr != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
@@ -863,10 +867,16 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		reply         bmlmafiacart.PostRegRequestReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		cartBrdAuth   dbmlmafiacart.CartBrdAuth
-		err           error
+		cartPost      dbmlmafiacart.CartPost
+
+		tx       *gorm.DB
+		srvrTime time.Time
+
+		err, txErr error
+		msg        string // 카르텔 가입 상태가 참여중인지 여부 확인 후 각 상태에 따른 메시지
 	)
 
-	// 1. 회원의 카르텔 맴버 확인 및 게시글 권한 확인
+	//-- 회원의 카르텔 맴버 확인 및 게시글 권한 확인
 	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, mmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
 		return reply, false, "", err.Error()
@@ -880,7 +890,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	// 카르텔 가입 상태가 참여중인지 여부 확인
-	msg := getMsgNoServiceOfCartNtrySt(cartNBrdNEnty.CartNtryStCd)
+	msg = getMsgNoServiceOfCartNtrySt(cartNBrdNEnty.CartNtryStCd)
 	utility.PrintLog(bcncommon.SystemLogDebug, "checkMsgNtry", msg)
 	if msg != "ok" {
 		// 참여중이지 않음
@@ -902,8 +912,8 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		return reply, false, "", "게시판에 게시물을 등록할 수 있는 권한이 없습니다."
 	}
 
-	// 2. 트랜잭션 시작
-	tx := db.Begin()
+	// 트랜잭션 시작
+	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
@@ -917,62 +927,111 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	// DB 시간 조회
-	srvrTime, _ := utility.GetSrvrTime(db)
+	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// 3. 게시물 등록
-	cartPost := dbmlmafiacart.CartPost{
-		CartPostRegId:     utility.MakeBizID("CC", 4),
-		CartBrdRegId:      cartNBrdNEnty.CartBrdRegId,
-		PrtsCartPostRegId: "",
-		PostLvl:           0,
-		MmbRegId:          mmbInfo.MmbRegId,
-		BltnNo:            0,
-		Title:             "",
-		Ctt:               pRequest.PostCtt,
-		PostStCd:          "",
-		FileApndYn:        pRequest.FileApndYn,
-		VotYn:             pRequest.VotYn,
-		FileTotCnt:        int64(len(pRequest.PostFileList)),
-		ComentTotCnt:      0,
-		Regdt:             srvrTime,
-		Regr:              mmbInfo.MmbRegId,
-		//ComentWrtgYn:      pRequest., // TODO 요청에 댓글 작성 여부가 누락된듯
-	}
-	err = tx.Model(&cartPost).Create(&cartPost).Error
+	//-- 게시물 등록
+	cartPost.CartPostRegId = utility.MakeBizID("CC", 4)
+	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	cartPost.PrtsCartPostRegId = ""
+	cartPost.PostLvl = 0
+	cartPost.MmbRegId = mmbInfo.MmbRegId
+	cartPost.BltnNo = 0
+	cartPost.Title = ""
+	cartPost.Ctt = pRequest.PostCtt
+	cartPost.PostStCd = bcnmafiacart.CartPosting
+	cartPost.FileApndYn = pRequest.FileApndYn
+	cartPost.VotYn = pRequest.VotYn
+	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
+	cartPost.ComentTotCnt = 0
+	cartPost.Regdt = srvrTime
+	cartPost.Regr = mmbInfo.MmbRegId
+	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
+
+	// TODO 날짜 컬럼에 nil 입력이 불가하여 모델을 사용하지 못함. 날쿼리로만 가능
+	//err = tx.Model(&cartPost).Create(&cartPost).Error
+	err = db.Exec(`INSERT INTO cart_post (
+							cart_post_reg_id
+							,cart_brd_reg_id
+							,prts_cart_post_reg_id
+							,post_lvl
+							,mmb_reg_id
+							,bltn_no
+							,title
+							,ctt
+							,post_st_cd
+							,file_apnd_yn
+							,vot_yn
+							,file_tot_cnt
+							,coment_tot_cnt
+							,regdt
+							,regr
+							,coment_wrtg_yn
+							) VALUES (
+							?,?,?,?,?,?,?,?,?,?
+							,?,?,?,?,?,?)`,
+		cartPost.MmbRegId,
+		cartPost.CartBrdRegId,
+		cartPost.PrtsCartPostRegId,
+		cartPost.PostLvl,
+		cartPost.MmbRegId,
+		cartPost.BltnNo,
+		cartPost.Title,
+		cartPost.Ctt,
+		cartPost.PostStCd,
+		cartPost.FileApndYn,
+		cartPost.VotYn,
+		cartPost.FileTotCnt,
+		cartPost.ComentTotCnt,
+		cartPost.Regdt,
+		cartPost.Regr,
+		cartPost.ComentWrtgYn,
+	).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartPost create", "게시물 생성 실패")
 		return reply, false, "", err.Error()
 	}
 
-	// 4. 첨부파일 여부에 따른 첨부파일 등록
+	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if pRequest.FileApndYn == bcnmafiacart.FlagY {
-		var regSeq int64
-		for _, v := range pRequest.PostFileList {
+		var postFile dbmlmafiacart.PostFile
+		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
-			postFile := dbmlmafiacart.PostFile{
-				CartPostRegId: cartPost.CartPostRegId,
-				RegSeq:        0,
-				ApndFileDvCd:  v.ApndFileDvCd,
-				FilePhycPath:  "",
-				FileLogicPath: v.FileUrl,
-				FileNm:        "",
-				FileSz:        "",
-				Regdt:         srvrTime,
-				Regr:          mmbInfo.MmbRegId,
-			}
-			// 게시물 번호 가장 큰 수 조회
-			row := tx.Model(&postFile).Select("max(req_seq)").Row()
-			err = row.Scan(&regSeq)
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postFile req_seq", "파일리스트 등록 실패 v.FileUrl : ", v.FileUrl)
-				return reply, false, "", err.Error()
-			}
-			// 게시물 첨부파일 순번 설정
-			postFile.RegSeq = regSeq + 1
+			postFile.InitPostFile()
+			postFile.CartPostRegId = cartPost.CartPostRegId
+			postFile.RegSeq = int64(i)
+			postFile.ApndFileDvCd = v.ApndFileDvCd
+			postFile.FilePhycPath = ""
+			postFile.FileLogicPath = v.FileUrl
+			postFile.FileNm = ""
+			postFile.FileSz = ""
+			postFile.Regdt = srvrTime
+			postFile.Regr = mmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			err = tx.Model(&postFile).Create(&postFile).Error
+			//err = tx.Model(&postFile).Create(&postFile).Error
+			err = db.Exec(`INSERT INTO post_file (
+									cart_post_reg_id
+									,reg_seq
+									,apnd_file_dv_cd
+									,file_phyc_path
+									,file_logic_path
+									,file_nm
+									,file_sz
+									,regdt
+									,regr
+								) VALUES (
+									?,?,?,?,?,?,?,?,?
+								)`,
+				postFile.CartPostRegId,
+				postFile.RegSeq,
+				postFile.ApndFileDvCd,
+				postFile.FilePhycPath,
+				postFile.FileLogicPath,
+				postFile.FileNm,
+				postFile.FileSz,
+				postFile.Regdt,
+				postFile.Regr,
+			).Error
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.FileUrl)
@@ -981,9 +1040,14 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		}
 	}
 
-	// 5. 투표여부에 따른 투표정보 등록
+	//-- 투표여부에 따른 투표정보 등록
 	if pRequest.VotYn == bcnmafiacart.FlagY {
-		var startDt, endDt time.Time
+		var (
+			startDt, endDt  time.Time
+			postVot         dbmlmafiacart.PostVot
+			postVotItem     dbmlmafiacart.PostVotItem
+			postVotItemFile dbmlmafiacart.PostVotItemFile
+		)
 		// 투표시작시간
 		startDt, err = time.Parse(time.RFC3339, pRequest.VotInfo.VotStrdt)
 		if err != nil {
@@ -998,17 +1062,17 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest vot endDt", "투표종료시간 오류 : ", endDt)
 			return reply, false, "", err.Error()
 		}
+
 		// 투표정보
-		postVot := dbmlmafiacart.PostVot{
-			PostVotRegId:  utility.MakeBizID("V", 5),
-			CartPostRegId: cartPost.CartPostRegId,
-			VotTitle:      pRequest.VotInfo.VotTitle,
-			VotStrdt:      startDt,
-			VotEnddt:      endDt,
-			VotTypCd:      pRequest.VotInfo.VotTypCd,
-			Regdt:         srvrTime,
-			Regr:          mmbInfo.MmbRegId,
-		}
+		postVot.PostVotRegId = utility.MakeBizID("V", 5)
+		postVot.CartPostRegId = cartPost.CartPostRegId
+		postVot.PostVotNo = utility.MakeBizNumber("", 17)
+		postVot.VotTitle = pRequest.VotInfo.VotTitle
+		postVot.VotStrdt = startDt
+		postVot.VotEnddt = endDt
+		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
+		postVot.Regdt = srvrTime
+		postVot.Regr = mmbInfo.MmbRegId
 		// 투표정보 등록
 		err = tx.Model(&postVot).Create(&postVot).Error
 		if err != nil {
@@ -1016,17 +1080,17 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVot create", err.Error())
 			return reply, false, "", err.Error()
 		}
-		// 투표항목
-		var regSeq int64
+
+		//-- 투표항목
 		for i, v := range pRequest.VotList {
-			postVotItem := dbmlmafiacart.PostVotItem{
-				VotItemRegId: utility.MakeBizID("VC", 4),
-				PostVotRegId: postVot.PostVotRegId,
-				ItemNm:       v.VotItemNm,
-				SrtSeq:       int64(i),
-				Regdt:        srvrTime,
-				VotItemNo:    string(i),
-			}
+			// 투표항목 정보
+			postVotItem.InitPostVotItem()
+			postVotItem.VotItemRegId = utility.MakeBizID("VC", 4)
+			postVotItem.PostVotRegId = postVot.PostVotRegId
+			postVotItem.VotItemNo = utility.MakeBizNumber("", 17)
+			postVotItem.ItemNm = v.VotItemNm
+			postVotItem.SrtSeq = int64(i)
+			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
 			err = tx.Model(&postVotItem).Create(&postVotItem).Error
 			if err != nil {
@@ -1034,20 +1098,16 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVotItem create", err.Error())
 				return reply, false, "", err.Error()
 			}
+
+			// TODO 하위에 넣어야 할지에 따라 요청 파라미터(배열로 변경되었는지) 확인 후 수정
 			// 투표항목의 첨부파일
-			postVotItemFile := dbmlmafiacart.PostVotItemFile{
-				VotItemRegId: postVotItem.VotItemRegId,
-				Regdt:        srvrTime,
-				Regr:         mmbInfo.MmbRegId,
-			}
-			// 투표항목의 첨부파일 순번 최대값 조회
-			row := tx.Model(&postVotItemFile).Select("max(req_seq)").Row()
-			err = row.Scan(&regSeq)
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVotItemFile req_seq", "투표항목의 첨부파일 등록 실패 v.FileUrl : ", postVotItemFile.VotItemRegId)
-				return reply, false, "", err.Error()
-			}
+			postVotItemFile.InitPostVotItemFile()
+			postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
+			postVotItemFile.RegSeq = int64(i)
+			postVotItemFile.FileNm = v.VotItemNm
+			postVotItemFile.FileLogicPath = v.VotImgUrl
+			postVotItemFile.Regdt = srvrTime
+			postVotItemFile.Regr = mmbInfo.MmbRegId
 			// 투표항목의 첨부파일 등록
 			err = tx.Model(&postVotItemFile).Create(&postVotItemFile).Error
 			if err != nil {
@@ -1059,7 +1119,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 	// 6. 트랜잭션 종료
 	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr := tx.Commit().Error
+	txErr = tx.Commit().Error
 	if txErr != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
@@ -1074,34 +1134,23 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // 회원의 카르텔 맴버 확인 및 게시판 조회
 func checkUseAuthCartlAndPostAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string) (bmlmafiacart.CartNBrdNEnty, error) {
 	var (
-		err           error
-		mmbNtryCart   dbmlmafiacart.MmbNtryCart
+		err error
+
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 	)
 
-	// 회원등록아이디 또는 회원번호로 카르텔가입 확인하기
-	db = db.Model(&mmbNtryCart)
-	if pMmbRegId != "" && pMmbNo == "" {
-		db = db.Where("mmb_reg_id", pMmbRegId)
-	} else if pMmbRegId == "" && pMmbNo != "" {
-		db = db.Where("mmb_no", pMmbNo)
-	} else if pMmbRegId != "" && pMmbNo != "" {
-		db = db.Where("mmb_no", pMmbNo).Where("mmb_reg_id", pMmbRegId)
-	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "checkUseAuthCartlAndPostAuth pMmbRegId, pMmbNo", "회원등록아이디와 회원번호가 없습니다.")
-		return cartNBrdNEnty, errors.New("회원등록아이디와 회원번호가 없습니다")
-	}
-	if err = db.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "checkUseAuthCartlAndPostAuth mmbNtryCart", err.Error())
-		return cartNBrdNEnty, err
-	}
+	db.Select(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart.cart_st_cd, cart.cart_credt, cart.cur_mmb_cnt, cart.cart_destn, cart.cncrn_sphr_cd, cart.cart_lvl_cd, cart.ntry_apv_yn
+			, cart_brd.cart_brd_reg_id, cart_brd.brd_typ_cd, cart_brd.brd_nm, cart_brd.brd_no, cart_brd.brd_st_cd, cart_brd.apnd_img_file_cnt, cart_brd.apnd_video_file_cnt, cart_brd.srt_seq, cart_brd.rlse_yn
+			, mmb_ntry_cart.mmb_reg_id, mmb_ntry_cart.cart_ntry_st_cd, mmb_ntry_cart.ntry_reqdt, mmb_ntry_cart.ntry_aprdt, mmb_ntry_cart.stop_strdt, mmb_ntry_cart.stop_enddt, mmb_ntry_cart.stop_reledt
+			, mmb_ntry_cart.wtddt, mmb_ntry_cart.cart_acqs_scor, mmb_ntry_cart.act_info_rlse_yn, mmb_ntry_cart.noti_notc_yn, mmb_ntry_cart.coment_notc_yn, mmb_ntry_cart.cart_mmb_grd_cd
+			, mmb_ntry_cart.undbos_appott_st_cd, mmb_ntry_cart.undbos_auth_regdt, mmb_ntry_cart.undbos_auth_dtdissl`).
+		Table("(select * from mmb_info where mmb_reg_id = ? or mmb_no = ?) mmb_info", pMmbRegId, pMmbNo).
+		Joins("join mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id").
+		Joins("join cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id and cart_no = ?", pCartNo).
+		Joins("join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id and cart_brd.brd_no = ?", pCartBrdNo).
+		Take(&cartNBrdNEnty)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "checkUseAuthCartlAndPostAuth > cartNBrdNEnty %+v", cartNBrdNEnty)
 
-	// 카르텔과 카르텔게시판 조회하기
-	err = db.Joins(`join (select * from cart where cart_no = "` + pCartNo + `"/*카르텔번호*/) cart
-    		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
-		Joins(`join (select * from cart_brd where brd_no = "` + pCartBrdNo + `"/*카르텔게시판번호*/) cart_brd
-    		on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
-		Find(&cartNBrdNEnty).Error
 	if err = db.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "checkUseAuthCartlAndPostAuth cartNBrdNEnty", err.Error())
 		return cartNBrdNEnty, err
