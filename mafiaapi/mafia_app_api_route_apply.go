@@ -344,12 +344,14 @@ func Validator() gin.HandlerFunc {
 			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
+			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
+
 			type D struct {
 				MemberNumber string `json:"member_number"`
 			}
 
 			type WrapedD struct {
-				D D
+				D D `json:"d"`
 			}
 
 			var wrapedD WrapedD
