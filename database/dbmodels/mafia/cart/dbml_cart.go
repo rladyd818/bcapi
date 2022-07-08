@@ -371,3 +371,27 @@ type PostComent struct {
 func (PostComent) TableName() string {
 	return "post_coment"
 }
+
+// CartMmbGrdInfo : 카르텔회원등급정보
+type CartMmbGrdInfo struct {
+	CartMmbGrdCd      string `json:"cartl_member_grade_code" gorm:"primary_key; column:cart_mmb_grd_cd"`  //카르텔회원등급코드
+	GrdNm             string `json:"grade_name" gorm:"column:grd_nm"`                                     //등급명
+	UseYn             string `json:"use_fg" gorm:"column:use_yn"`                                         //사용여부
+	SrtSeq            int64  `json:"sort_seqen" gorm:"column:srt_seq"`                                    //정렬순서
+	UninCrdHoldStrCnt int64  `json:"union_card_holding_start_count" gorm:"column:unin_crd_hold_str_cnt"`  //유니온카드보유시작수
+	UninCrdHoldEndCnt int64  `json:"union_card_holding_end_count" gorm:"column:unin_crd_hold_end_cnt"`    //유니온카드보유종료수
+	ACrdHoldStrCnt    int64  `json:"a_card_holding_start_count" gorm:"column:a_crd_hold_str_cnt"`         //A카드보유시작수
+	ACrdHoldEndCnt    int64  `json:"a_card_holding_end_count" gorm:"column:a_crd_hold_end_cnt"`           //A카드보유종료수
+	GenCrdHoldStrCnt  int64  `json:"general_card_holding_start_count" gorm:"column:gen_crd_hold_str_cnt"` //일반카드보유시작수
+	GenCrdHoldEndCnt  int64  `json:"general_card_holding_end_count" gorm:"column:gen_crd_hold_end_cnt"`   //일반카드보유종료수
+	Regdt             string `json:"registdate" gorm:"column:regdt"`                                      //등록일
+	Regr              string `json:"regusr" gorm:"column:regr"`                                           //등록자
+	Moddt             string `json:"moddate" gorm:"column:moddt"`                                         //수정일
+	Modifr            string `json:"modusr" gorm:"column:modifr"`                                         //수정자
+
+}
+
+// TableName : cart_mmb_grd_info
+func (CartMmbGrdInfo) TableName() string {
+	return "cart_mmb_grd_info"
+}
