@@ -982,3 +982,22 @@ type CartMmbStopRlsReq struct {
 	CartNo   string `json:"cartl_number" binding:"required"`          //카르텔번호
 	RlsMmbNo string `json:"release_member_number" binding:"required"` //해제회원번호
 }
+
+//// CartComentNotcReq : 카르텔댓글알림요청
+//type CartComentNotcReq struct {
+//	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
+//	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
+//	ComentNotcYn string `json:"comment_note_fg" binding:"required"` //댓글알림여부
+//}
+
+// CartWtddtInfoReq : 카르텔탈퇴정보요청
+type CartWtddtInfoReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// CartClseInfoReq : 카르텔폐쇄정보요청
+type CartClseInfoReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
