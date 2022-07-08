@@ -1,6 +1,7 @@
 package nft
 
 import (
+	"database/sql"
 	"time"
 
 	"github.com/shopspring/decimal"
@@ -29,8 +30,8 @@ type NftCrd struct {
 	UtltyCrdMontYn  string          `json:"utilty_card_mount_fg" gorm:"column:utlty_crd_mont_yn"`          //유틸리티카드장착여부
 	Regdt           time.Time       `json:"registdate" gorm:"column:regdt"`                                //등록일
 	Regr            string          `json:"regusr" gorm:"column:regr"`                                     //등록자
-	Moddt           time.Time       `json:"moddate" gorm:"column:moddt"`                                   //수정일
-	Modifr          string          `json:"modusr" gorm:"column:modifr"`                                   //수정자
+	Moddt           sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr          sql.NullString  `json:"modusr" gorm:"column:modifr"`                                   //수정자
 }
 
 // TableName : nft_crd
@@ -40,14 +41,14 @@ func (NftCrd) TableName() string {
 
 // NftCrdImg : NFT 카드 이미지
 type NftCrdImg struct {
-	NftCrdRegId  string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
-	ImgResolCd   string    `json:"img_resolu_code" gorm:"column:img_resol_cd"`                //이미지해상도코드
-	ImgPhycPath  string    `json:"img_physl_path" gorm:"column:img_phyc_path"`                //이미지물리경로
-	ImgLogicPath string    `json:"img_logic_path" gorm:"column:img_logic_path"`               //이미지논리경로
-	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                            //등록일
-	Regr         string    `json:"regusr" gorm:"column:regr"`                                 //등록자
-	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                               //수정일
-	Modifr       string    `json:"modusr" gorm:"column:modifr"`                               //수정자
+	NftCrdRegId  string         `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
+	ImgResolCd   string         `json:"img_resolu_code" gorm:"column:img_resol_cd"`                //이미지해상도코드
+	ImgPhycPath  string         `json:"img_physl_path" gorm:"column:img_phyc_path"`                //이미지물리경로
+	ImgLogicPath string         `json:"img_logic_path" gorm:"column:img_logic_path"`               //이미지논리경로
+	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                            //등록일
+	Regr         string         `json:"regusr" gorm:"column:regr"`                                 //등록자
+	Moddt        sql.NullTime   `json:"moddate" gorm:"column:moddt"`                               //수정일
+	Modifr       sql.NullString `json:"modusr" gorm:"column:modifr"`                               //수정자
 }
 
 // TableName : nft_crd_img
@@ -114,17 +115,17 @@ func (NftCrdGftTrscInfo) TableName() string {
 
 // SmctrtInfo : 스마트컨트랙트정보
 type SmctrtInfo struct {
-	SmctrtRegId string    `json:"smartcontract_reg_id" gorm:"primary_key; column:smctrt_reg_id"` //스마트컨트랙트등록ID
-	BlkchnDvCd  string    `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                //블록체인구분코드
-	SmctrtCd    string    `json:"smartcontract_code" gorm:"column:smctrt_cd"`                    //스마트컨트랙트코드
-	SmctrtNm    string    `json:"smartcontract_name" gorm:"column:smctrt_nm"`                    //스마트컨트랙트명
-	SmctrtStCd  string    `json:"smartcontract_state_code" gorm:"column:smctrt_st_cd"`           //스마트컨트랙트상태코드
-	TrsnId      string    `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
-	SmctrtAddr  string    `json:"smartcontract_address" gorm:"column:smctrt_addr"`               //스마트컨트랙트주소
-	Regdt       time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
-	Regr        string    `json:"regusr" gorm:"column:regr"`                                     //등록자
-	Moddt       time.Time `json:"moddate" gorm:"column:moddt"`                                   //수정일
-	Modifr      string    `json:"modusr" gorm:"column:modifr"`                                   //수정자
+	SmctrtRegId string         `json:"smartcontract_reg_id" gorm:"primary_key; column:smctrt_reg_id"` //스마트컨트랙트등록ID
+	BlkchnDvCd  string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                //블록체인구분코드
+	SmctrtCd    string         `json:"smartcontract_code" gorm:"column:smctrt_cd"`                    //스마트컨트랙트코드
+	SmctrtNm    string         `json:"smartcontract_name" gorm:"column:smctrt_nm"`                    //스마트컨트랙트명
+	SmctrtStCd  string         `json:"smartcontract_state_code" gorm:"column:smctrt_st_cd"`           //스마트컨트랙트상태코드
+	TrsnId      string         `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
+	SmctrtAddr  string         `json:"smartcontract_address" gorm:"column:smctrt_addr"`               //스마트컨트랙트주소
+	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr        string         `json:"regusr" gorm:"column:regr"`                                     //등록자
+	Moddt       sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr      sql.NullString `json:"modusr" gorm:"column:modifr"`                                   //수정자
 }
 
 // TableName : smctrt_info

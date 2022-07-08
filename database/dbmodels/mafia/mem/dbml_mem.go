@@ -24,11 +24,11 @@ func (MmbDvic) TableName() string {
 
 // MmbSocGearInfo : 회원 소셜 연동 정보
 type MmbSocGearInfo struct {
-	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
-	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
-	SocGearKy    string    `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
-	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
-	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
+	MmbRegId     string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	MmbSocCertCd string       `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	SocGearKy    string       `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
+	Regdt        time.Time    `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Moddt        sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
 }
 
 // TableName : mmb_soc_gear_info
@@ -38,31 +38,31 @@ func (MmbSocGearInfo) TableName() string {
 
 // MmbInfo : 회원정보
 type MmbInfo struct {
-	MmbRegId        string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
-	MmbStCd         string    `json:"member_state_code" gorm:"column:mmb_st_cd"`                //회원상태코드
-	MmbNo           string    `json:"member_number" gorm:"column:mmb_no"`                       //회원번호
-	Nick            string    `json:"nickname" gorm:"column:nick"`                              //닉네임
-	StMsg           string    `json:"state_message" gorm:"column:st_msg"`                       //상태메시지
-	KornNm          string    `json:"korean_name" gorm:"column:korn_nm"`                        //한글성명
-	EngNm           string    `json:"eng_name" gorm:"column:eng_nm"`                            //영문성명
-	Birthdt         string    `json:"birthday" gorm:"column:birthdt"`                           //생년월일
-	GndrCd          string    `json:"gendr_code" gorm:"column:gndr_cd"`                         //성별코드
-	Eml             string    `json:"email" gorm:"column:eml"`                                  //이메일
-	CphoneCntyNo    string    `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`       //휴대폰국가번호
-	CphoneNo        string    `json:"mphone_number" gorm:"column:cphone_no"`                    //휴대폰번호
-	Ci              string    `json:"ci" gorm:"column:ci"`                                      //ci
-	PinNo           string    `json:"pin_number" gorm:"column:pin_no"`                          //핀번호
-	MmbGrdCd        string    `json:"member_grade_code" gorm:"column:mmb_grd_cd"`               //회원등급코드
-	ProfNftCrdRegId string    `json:"profle_nft_card_reg_id" gorm:"column:prof_nft_crd_reg_id"` //프로필NFT카드등록ID
-	ActInfoRlseYn   string    `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"`  //활동정보공개여부
-	SysNotiNotcYn   string    `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`     //시스템공지알림여부
-	StkNotcYn       string    `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                  //스테이킹알림여부
-	AllComentNotcYn string    `json:"all_comment_note_fg" gorm:"column:all_coment_notc_yn"`     //전체댓글알림여부
-	Ntrydt          time.Time `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
-	Wtddt           time.Time `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
-	Inactdt         time.Time `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
-	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                              //수정일
-	Modifr          string    `json:"modusr" gorm:"column:modifr"`                              //수정자
+	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
+	MmbStCd         string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                //회원상태코드
+	MmbNo           string         `json:"member_number" gorm:"column:mmb_no"`                       //회원번호
+	Nick            string         `json:"nickname" gorm:"column:nick"`                              //닉네임
+	StMsg           string         `json:"state_message" gorm:"column:st_msg"`                       //상태메시지
+	KornNm          string         `json:"korean_name" gorm:"column:korn_nm"`                        //한글성명
+	EngNm           string         `json:"eng_name" gorm:"column:eng_nm"`                            //영문성명
+	Birthdt         string         `json:"birthday" gorm:"column:birthdt"`                           //생년월일
+	GndrCd          string         `json:"gendr_code" gorm:"column:gndr_cd"`                         //성별코드
+	Eml             string         `json:"email" gorm:"column:eml"`                                  //이메일
+	CphoneCntyNo    string         `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`       //휴대폰국가번호
+	CphoneNo        string         `json:"mphone_number" gorm:"column:cphone_no"`                    //휴대폰번호
+	Ci              string         `json:"ci" gorm:"column:ci"`                                      //ci
+	PinNo           string         `json:"pin_number" gorm:"column:pin_no"`                          //핀번호
+	MmbGrdCd        string         `json:"member_grade_code" gorm:"column:mmb_grd_cd"`               //회원등급코드
+	ProfNftCrdRegId string         `json:"profle_nft_card_reg_id" gorm:"column:prof_nft_crd_reg_id"` //프로필NFT카드등록ID
+	ActInfoRlseYn   string         `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"`  //활동정보공개여부
+	SysNotiNotcYn   string         `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`     //시스템공지알림여부
+	StkNotcYn       string         `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                  //스테이킹알림여부
+	AllComentNotcYn string         `json:"all_comment_note_fg" gorm:"column:all_coment_notc_yn"`     //전체댓글알림여부
+	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
+	Wtddt           time.Time      `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
+	Inactdt         time.Time      `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
 }
 
 // TableName : mmb_info
@@ -113,11 +113,11 @@ func (MmbLgnHist) TableName() string {
 
 // MmbFrnd : 회원 친구
 type MmbFrnd struct {
-	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	MmbFrndRegId string    `json:"member_friend_reg_id" gorm:"column:mmb_frnd_reg_id"`  //회원친구등록ID
-	NotcYn       string    `json:"note_fg" gorm:"column:notc_yn"`                       //알림여부
-	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
-	Moddt        time.Time `json:"moddate" gorm:"column:moddt"`                         //수정일
+	MmbRegId     string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	MmbFrndRegId string       `json:"member_friend_reg_id" gorm:"column:mmb_frnd_reg_id"`  //회원친구등록ID
+	NotcYn       string       `json:"note_fg" gorm:"column:notc_yn"`                       //알림여부
+	Regdt        time.Time    `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Moddt        sql.NullTime `json:"moddate" gorm:"column:moddt"`                         //수정일
 }
 
 // TableName : mmb_frnd
@@ -151,21 +151,21 @@ func (MmbCncrnSphr) TableName() string {
 
 // StplInfo : 회원 약관 정보
 type StplInfo struct {
-	StplRegId         string    `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"`      //약관등록ID
-	StplNo            string    `json:"stip_number" gorm:"column:stpl_no"`                       //약관번호
-	StplCd            string    `json:"stip_code" gorm:"column:stpl_cd"`                         //약관코드
-	StplVer           string    `json:"stip_version" gorm:"column:stpl_ver"`                     //약관버전
-	MdtyYn            string    `json:"mdtry_fg" gorm:"column:mdty_yn"`                          //필수여부
-	StplOffrCd        string    `json:"stip_offer_code" gorm:"column:stpl_offr_cd"`              //약관제공코드
-	SrtSeq            string    `json:"sort_seqen" gorm:"column:srt_seq"`                        //정렬순서
-	StplStCd          string    `json:"stip_state_code" gorm:"column:stpl_st_cd"`                //약관상태코드
-	StplCtt           string    `json:"stip_contents" gorm:"column:stpl_ctt"`                    //약관내용
-	StplFileLogicPath string    `json:"stip_file_logic_path" gorm:"column:stpl_file_logic_path"` //약관파일논리경로
-	StplFilePhycPath  string    `json:"stip_file_physl_path" gorm:"column:stpl_file_phyc_path"`  //약관파일물리경로
-	Regdt             time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
-	Regr              string    `json:"regusr" gorm:"column:regr"`                               //등록자
-	Moddt             time.Time `json:"moddate" gorm:"column:moddt"`                             //수정일
-	Modifr            string    `json:"modusr" gorm:"column:modifr"`                             //수정자
+	StplRegId         string         `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"`      //약관등록ID
+	StplNo            string         `json:"stip_number" gorm:"column:stpl_no"`                       //약관번호
+	StplCd            string         `json:"stip_code" gorm:"column:stpl_cd"`                         //약관코드
+	StplVer           string         `json:"stip_version" gorm:"column:stpl_ver"`                     //약관버전
+	MdtyYn            string         `json:"mdtry_fg" gorm:"column:mdty_yn"`                          //필수여부
+	StplOffrCd        string         `json:"stip_offer_code" gorm:"column:stpl_offr_cd"`              //약관제공코드
+	SrtSeq            string         `json:"sort_seqen" gorm:"column:srt_seq"`                        //정렬순서
+	StplStCd          string         `json:"stip_state_code" gorm:"column:stpl_st_cd"`                //약관상태코드
+	StplCtt           string         `json:"stip_contents" gorm:"column:stpl_ctt"`                    //약관내용
+	StplFileLogicPath string         `json:"stip_file_logic_path" gorm:"column:stpl_file_logic_path"` //약관파일논리경로
+	StplFilePhycPath  string         `json:"stip_file_physl_path" gorm:"column:stpl_file_phyc_path"`  //약관파일물리경로
+	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Regr              string         `json:"regusr" gorm:"column:regr"`                               //등록자
+	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                             //수정일
+	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                             //수정자
 }
 
 // TableName : mmb_cncrn_sphr
@@ -175,20 +175,20 @@ func (StplInfo) TableName() string {
 
 // MmbGrdInfo : 회원등급정보
 type MmbGrdInfo struct {
-	MmbGrdCd          string `json:"member_grade_code" gorm:"primary_key; column:mmb_grd_cd"`             //회원등급코드
-	GrdNm             string `json:"grade_name" gorm:"column:grd_nm"`                                     //등급명
-	UseYn             string `json:"use_fg" gorm:"column:use_yn"`                                         //사용여부
-	SrtSeq            int64  `json:"sort_seqen" gorm:"column:srt_seq"`                                    //정렬순서
-	UninCrdHoldStrCnt int64  `json:"union_card_holding_start_count" gorm:"column:unin_crd_hold_str_cnt"`  //유니온카드보유시작수
-	UninCrdHoldEndCnt int64  `json:"union_card_holding_end_count" gorm:"column:unin_crd_hold_end_cnt"`    //유니온카드보유종료수
-	ACrdHoldStrCnt    int64  `json:"a_card_holding_start_count" gorm:"column:a_crd_hold_str_cnt"`         //A카드보유시작수
-	ACrdHoldEndCnt    int64  `json:"a_card_holding_end_count" gorm:"column:a_crd_hold_end_cnt"`           //A카드보유종료수
-	GenCrdHoldStrCnt  int64  `json:"general_card_holding_start_count" gorm:"column:gen_crd_hold_str_cnt"` //일반카드보유시작수
-	GenCrdHoldEndCnt  int64  `json:"general_card_holding_end_count" gorm:"column:gen_crd_hold_end_cnt"`   //일반카드보유종료수
-	Regdt             string `json:"registdate" gorm:"column:regdt"`                                      //등록일
-	Regr              string `json:"regusr" gorm:"column:regr"`                                           //등록자
-	Moddt             string `json:"moddate" gorm:"column:moddt"`                                         //수정일
-	Modifr            string `json:"modusr" gorm:"column:modifr"`                                         //수정자
+	MmbGrdCd          string         `json:"member_grade_code" gorm:"primary_key; column:mmb_grd_cd"`             //회원등급코드
+	GrdNm             string         `json:"grade_name" gorm:"column:grd_nm"`                                     //등급명
+	UseYn             string         `json:"use_fg" gorm:"column:use_yn"`                                         //사용여부
+	SrtSeq            int64          `json:"sort_seqen" gorm:"column:srt_seq"`                                    //정렬순서
+	UninCrdHoldStrCnt int64          `json:"union_card_holding_start_count" gorm:"column:unin_crd_hold_str_cnt"`  //유니온카드보유시작수
+	UninCrdHoldEndCnt int64          `json:"union_card_holding_end_count" gorm:"column:unin_crd_hold_end_cnt"`    //유니온카드보유종료수
+	ACrdHoldStrCnt    int64          `json:"a_card_holding_start_count" gorm:"column:a_crd_hold_str_cnt"`         //A카드보유시작수
+	ACrdHoldEndCnt    int64          `json:"a_card_holding_end_count" gorm:"column:a_crd_hold_end_cnt"`           //A카드보유종료수
+	GenCrdHoldStrCnt  int64          `json:"general_card_holding_start_count" gorm:"column:gen_crd_hold_str_cnt"` //일반카드보유시작수
+	GenCrdHoldEndCnt  int64          `json:"general_card_holding_end_count" gorm:"column:gen_crd_hold_end_cnt"`   //일반카드보유종료수
+	Regdt             string         `json:"registdate" gorm:"column:regdt"`                                      //등록일
+	Regr              string         `json:"regusr" gorm:"column:regr"`                                           //등록자
+	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                         //수정일
+	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                         //수정자
 }
 
 // TableName : mmb_grd_info

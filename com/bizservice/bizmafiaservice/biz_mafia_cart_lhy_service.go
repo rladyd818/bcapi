@@ -78,6 +78,9 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
+			db.Exec(`
+			`)
+
 			// 카르텔 게시판 생성
 			//INSERT INTO cnft.cart_brd (
 			//	cart_brd_reg_id,
