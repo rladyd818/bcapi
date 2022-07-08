@@ -263,7 +263,7 @@ func CartlEntryRequest(c *gin.Context, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest 
 		mmbNtryCart.CartRegId = cart.CartRegId                    // 카르텔 등록 ID
 		mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드
 		mmbNtryCart.NtryReqdt = srvrTime                          // 가입 요청일
-		mmbNtryCart.CartAcqsScor = string(0)                      // 카르텔 취득점수 TODO 값의 기준은?
+		mmbNtryCart.CartAcqsScor = 0                              // 카르텔 취득점수 TODO 값의 기준은?
 		mmbNtryCart.ActInfoRlseYn = bcnmafiacart.FlagY            // 활동 정보 공개 여부 TODO 값의 기준은?
 		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY               // 공지글 알림 여부 TODO 값의 기준은?
 		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY             // 댓글 알림 여부 TODO 값의 기준은?
@@ -309,9 +309,9 @@ func CartlEntryRequest(c *gin.Context, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest 
 	// TODO 가입 승인 조건 확인 필요
 	// 가입승인일이 있다면 반환
 	reply.NtryApvYn = bcnmafiacart.FlagN
-	if !mmbNtryCart.NtryAprdt.IsZero() {
-		reply.NtryApvYn = bcnmafiacart.FlagY
-	}
+	//if !mmbNtryCart.NtryAprdt.IsZero() {
+	//	reply.NtryApvYn = bcnmafiacart.FlagY
+	//}
 
 	return reply, true, "", ""
 }

@@ -2384,3 +2384,159 @@ func CartStopMmbRlsReq(c *gin.Context) {
 		return
 	}
 }
+
+//// CartComentNotcSettpReq : 카르텔댓글알림설정/해제요청
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func CartComentNotcSettpReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청 정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartComentNotcReq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			// 회신
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+//
+//		// 앱세션토큰 생성
+//		resultFlag, errCd, errMsg := bizmafiaservice.CartComentNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartComentNotcReq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   "",
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+
+// CartWtddtReq : 카르텔탈퇴요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartWtddtReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청 정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartWtddtInfoReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 앱세션토큰 생성
+		resultFlag, errCd, errMsg := bizmafiaservice.CartWtddt(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartWtddtInfoReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartClseReq : 카르텔폐쇄요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartClseReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청 정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartClseInfoReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 앱세션토큰 생성
+		resultFlag, errCd, errMsg := bizmafiaservice.CartClse(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartClseInfoReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

@@ -411,7 +411,7 @@ func saveSocGearInfo(tx *gorm.DB, err error, srvrTime time.Time, msgi *dbmlmafia
 	// 소셜연동키 = 사용자 이메일 주소
 	msgi.SocGearKy = user.Email
 	msgi.Regdt = srvrTime
-	msgi.Moddt = srvrTime
+	//msgi.Moddt = srvrTime
 
 	sY, sM, sD := srvrTime.Date()
 	nY, nM, nD := time.Now().Date()

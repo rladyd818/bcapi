@@ -110,8 +110,8 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 		NftCrdStkStCd: "NF00400002",
 		StkReledt:     nowTime,
 		RlsTrsnId:     "",
-		Moddt:         nowTime,
-		Modifr:        "KD",
+		//Moddt:         nowTime,
+		//Modifr:        "KD",
 	}
 
 	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Where("nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", nftCrd.NftCrdRegId, pMmbInfo.MmbRegId).Updates(&stkHist)
