@@ -411,7 +411,7 @@ func saveSocGearInfo(tx *gorm.DB, err error, srvrTime time.Time, msgi *dbmlmafia
 	// 소셜연동키 = 사용자 이메일 주소
 	msgi.SocGearKy = user.Email
 	msgi.Regdt = srvrTime
-	msgi.Moddt = srvrTime
+	//msgi.Moddt = srvrTime
 
 	sY, sM, sD := srvrTime.Date()
 	nY, nM, nD := time.Now().Date()
@@ -596,6 +596,7 @@ func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbInfo 
 	err = getMmbInfoAndSocialGearInfo(db, err, mmbInfo.MmbRegId, mmbInfo, msgi)
 	if err != nil {
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> getMmbInfoAndSocialGearInfo"))
+		err = errors.New("회원 소셜 연동정보 조회에 실패하였습니다. 재로그인 해주시기 바랍니다.")
 	}
 	// 가입 단계를 체크
 	err = CheckSignUpProcessStep(db, mmbInfo.MmbStCd, conditionStep, mmbInfo.Wtddt)
