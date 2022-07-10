@@ -13,6 +13,18 @@ import (
 func init() {
 }
 
+func bosUnbos(db *gorm.DB, cartNo, mmbNo string) {
+	var bsUbsCd bmlmafiacart.BsUnBs
+
+	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", mmbNo)
+	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", cartNo)
+
+	if err := dbBsUdBs.Find(&bsUbsCd).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", dbBsUdBs.Error.Error())
+	}
+}
+
 // ApvWatgMmbListInq : 승인대기회원목록조회
 // @Summary :
 // @Description :
@@ -23,10 +35,14 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 	var apvWatgMmbListReply bmlmafiacart.ApvWatgMmbListReply
 	var bsUbsCd bmlmafiacart.BsUnBs
 
-	dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
-	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
-	dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pApvWatgMmbListReq.CartNo)
-	dbBsUdBs = dbBsUdBs.Scan(&bsUbsCd)
+	bosUnbos(db, pApvWatgMmbListReq.CartNo, pApvWatgMmbListReq.MmbNo)
+	//dbBsUdBs := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("mmb_info mi")
+	//dbBsUdBs = dbBsUdBs.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_reg_id = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	//dbBsUdBs = dbBsUdBs.Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pApvWatgMmbListReq.CartNo)
+	//if err := dbBsUdBs.Find(&bsUbsCd).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", dbBsUdBs.Error.Error())
+	//	return false, "", "", bmlmafiacart.ApvWatgMmbListReply{}
+	//}
 
 	// 보스일 경우 승인대기목록 조회
 	if bsUbsCd.BsUnBsSt == "CA00400001" {
@@ -71,7 +87,7 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 		return true, "", "", apvWatgMmbListReply
 
 		// 언더보스일 경우 승인대기목록 조회
-	} else if bsUbsCd.BsUnBsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
+	} else if bsUbsCd.UnbsSt == "CA00400002" && bsUbsCd.UnbsSt == "CA00500001" {
 
 		offset := (pApvWatgMmbListReq.PageNo - 1) * pApvWatgMmbListReq.Pagerecnum
 
@@ -679,7 +695,6 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 		mnc.cart_ntry_st_cd = 'CA00300006',
 		c.cur_mmb_cnt = cur_mmb_cnt - 1
 		mnc.wtddt = ?
-		
 		WHERE mi.mmb_no = ? AND mnc.cart_ntry_st_cd = 'CA00300004'
 		`, pCartWtddtInfoReq.CartNo, pCartWtddtInfoReq.MmbNo, now, pMmbInfo.MmbNo)
 
