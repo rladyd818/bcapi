@@ -104,7 +104,7 @@ func CartlMainInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	var (
 		reply        bmlmafiacart.CartlMainInfoInquiryReply
 		mmbNtryCart  dbmlmafiacart.MmbNtryCart
-		mmbCartLists []bmlmafiacart.MmbCart
+		mmbCartLists []bmlmafiacart.MmbCartForCartlMainInfoInquiry
 		err          error
 	)
 
@@ -221,7 +221,7 @@ func CartlInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	var (
 		reply                   bmlmafiacart.CartlInfoInquiryReply
 		cartPost                dbmlmafiacart.CartPost
-		notiAndPostWithFileList bmlmafiacart.NotiAndPostWithFileList
+		notiAndPostWithFileList bmlmafiacart.NotiMttrForCartlInfoInquiry
 		err                     error
 	)
 
@@ -324,7 +324,7 @@ func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	var (
 		reply                   bmlmafiacart.PostListInquiryReply
 		cartPost                dbmlmafiacart.CartPost
-		notiAndPostWithFileList bmlmafiacart.NotiAndPostWithFileList
+		notiAndPostWithFileList bmlmafiacart.PostForPostListInquiry
 		err                     error
 	)
 
@@ -481,7 +481,7 @@ func CartlInvitationMemberListInquiry(db *gorm.DB,
 	pRequest *bmlmafiacart.CartlInvitationMemberListInquiryReq) (bmlmafiacart.CartlInvitationMemberListInquiryReply, bool, string, string) {
 	var (
 		err             error
-		mmbList         []bmlmafiacart.Mmb
+		mmbList         []bmlmafiacart.MmbForCartlInvitationMemberListInquiry
 		reply           bmlmafiacart.CartlInvitationMemberListInquiryReply
 		mmbCartFrndIvtn dbmlmafiacart.MmbCartFrndIvtn
 	)
@@ -545,7 +545,7 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 func CartlBoardListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlBoardListInquiryReq) (bmlmafiacart.CartlBoardListInquiryReply, bool, string, string) {
 	var (
 		reply       bmlmafiacart.CartlBoardListInquiryReply
-		cartBrdList []bmlmafiacart.CartBrdList
+		cartBrdList []bmlmafiacart.CartBrdForCartlBoardListInquiry
 		cartBrd     dbmlmafiacart.CartBrd
 		err         error
 	)
@@ -559,7 +559,7 @@ func CartlBoardListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 		return reply, false, "", err.Error()
 	}
 
-	reply.CartBrdList = cartBrdList
+	reply.BrdList = cartBrdList
 	return reply, true, "", ""
 }
 
@@ -964,9 +964,9 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
 			postFile.RegSeq = int64(i)
-			postFile.ApndFileDvCd = v.ApndFileDvCd
+			postFile.ApndFileDvCd = v.PostApndFileDvCd
 			postFile.FilePhycPath = ""
-			postFile.FileLogicPath = v.FileUrl
+			postFile.FileLogicPath = v.PostFileUrl
 			postFile.FileNm = ""
 			postFile.FileSz = ""
 			postFile.Regdt = srvrTime
@@ -975,7 +975,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			err = tx.Model(&postFile).Create(&postFile).Error
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.FileUrl)
+				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
 				return reply, false, "", err.Error()
 			}
 		}
