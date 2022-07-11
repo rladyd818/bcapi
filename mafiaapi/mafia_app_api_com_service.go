@@ -119,3 +119,303 @@ func ComCdInqReq(c *gin.Context) {
 		return
 	}
 }
+
+// MmbInfoReq : 회원정보요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbInfoReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&comCdInqReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MmbNtryCartListReq : 회원가입카르텔목록요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbNtryCartListReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&comCdInqReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// FrndAddReq : 친구추가요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func FrndAddReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&comCdInqReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// FrndDelReq : 친구삭제요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func FrndDelReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&comCdInqReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MmbBlkReq : 회원차단요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbBlkReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&comCdInqReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// FrndNpotNotcSettpReq : 친구새글알림설정요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func FrndNpotNotcSettpReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&comCdInqReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 공통코드 조회
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   appSessTknReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

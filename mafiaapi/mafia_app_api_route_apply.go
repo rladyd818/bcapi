@@ -30,7 +30,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com")
 	{
-		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq) // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)               // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/memberinfo", MmbInfoReq)                       // COM-02-001 회원 정보 조회
+		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListReq)     // COM-02-002 회원 가입 카르텔 목록 조회
+		rgAppApiCom.POST("/friendadd", FrndAddReq)                        // COM-02-003 친구 추가
+		rgAppApiCom.POST("/frienddelete", FrndDelReq)                     // COM-02-004 친구 삭제
+		rgAppApiCom.POST("/friendblok", MmbBlkReq)                        // COM-02-005 회원 차단
+		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq) // COM-02-006 친구 새글 알림 설정
 	}
 
 	// 회원
@@ -182,6 +188,21 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boardchange", cartlBoardChangeRequestReq)                          // CART-10-003	게시판  수정  요청
 		rgAppApiCart.POST("/boarddelete", cartlBoardDeleteRequestReq)                          // CART-10-004	게시판  삭제  요청
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-10-005	게시판  권한  정책  조회
+
+		//회원관리
+		// 회원 승인
+		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 승인 대기 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 카르텔 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberapproval", CartMmbApvReq)                 // 카르텔 회원 승인 요청
+		rgAppApiCart.POST("/cartlmemberapprovaldelete", CartMmbApvDelReq)        // 카르텔 회원 승인 삭제 요청
+		//rgAppApiCart.POST("/boarddeleterequest", kkkkkk) // 회원 정지 기간 정책 조회 요청
+		rgAppApiCart.POST("/cartlmemberstop", CartMmbStopReq)                    // 카르텔 회원 정지 요청
+		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq) // 카르텔회원 강제탈퇴 요청
+
+		// 회원 정지
+		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // 카르텔 정지 회원 목록 조회 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)
+
 		// 게시판  공통
 		// 댓글
 		rgAppApiCart.POST("/postcommentlistinquiry", commentListInquiryReq)        // CART-15-001	댓글  목록  조회
