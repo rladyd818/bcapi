@@ -335,9 +335,13 @@ func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		return reply, false, "", err.Error()
 	}
 
+	// 게시물들 조회
+	// 각 게시물들의 첨부파일 조회
+
 	err = db.Model(&cartPost).
-		Joins(`join cart_brd on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
-    		and cart_brd.brd_typ_cd = `, bcnmafiacart.CartBrdTypeNormal).
+		Joins(`join cart_brd
+			on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+			and cart_brd.brd_typ_cd = ?`, bcnmafiacart.CartBrdTypeNormal).
 		Joins(`join (select * from cart where cart_no = ?) cart
     		on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.CartNo).
 		Joins(`right outer join post_file on cart_post.cart_post_reg_id = post_file.cart_post_reg_id`).
@@ -346,6 +350,7 @@ func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
 		return reply, false, "", err.Error()
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > notiAndPostWithFileList %+v", notiAndPostWithFileList)
 
 	// TODO 공지사항, 게시판 나누어서 reply에 매핑해줘야 함.
 	return reply, true, "", ""
