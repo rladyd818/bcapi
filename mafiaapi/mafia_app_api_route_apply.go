@@ -182,6 +182,21 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boardchange", cartlBoardChangeRequestReq)                          // CART-10-003	게시판  수정  요청
 		rgAppApiCart.POST("/boarddelete", cartlBoardDeleteRequestReq)                          // CART-10-004	게시판  삭제  요청
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", cartlBoardauthoritypolicyinquiryReq) // CART-10-005	게시판  권한  정책  조회
+
+		//회원관리
+		// 회원 승인
+		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 승인 대기 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 카르텔 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberapproval", CartMmbApvReq)                 // 카르텔 회원 승인 요청
+		rgAppApiCart.POST("/cartlmemberapprovaldelete", CartMmbApvDelReq)        // 카르텔 회원 승인 삭제 요청
+		//rgAppApiCart.POST("/boarddeleterequest", kkkkkk) // 회원 정지 기간 정책 조회 요청
+		rgAppApiCart.POST("/cartlmemberstop", CartMmbStopReq)                    // 카르텔 회원 정지 요청
+		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq) // 카르텔회원 강제탈퇴 요청
+
+		// 회원 정지
+		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // 카르텔 정지 회원 목록 조회 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)
+
 		// 게시판  공통
 		// 댓글
 		rgAppApiCart.POST("/postcommentlistinquiry", commentListInquiryReq)        // CART-15-001	댓글  목록  조회
