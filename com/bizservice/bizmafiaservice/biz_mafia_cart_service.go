@@ -2,12 +2,10 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
-	"fmt"
 	"gorm.io/gorm"
 	"time"
 )
@@ -252,42 +250,30 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlma
 	}
 
 	// kd님의 코드를 기준으로 바꿔 봄
-	// 보스나 언더보스일 경우 승인대기목록 조회
+	// 보스일
 	if resp.BsUnBsSt == "CA00400001" {
-		dbMmbApvTx := db.Begin()
-		CartMmbApvQuery := fmt.Sprintf(`
+		dbMmbApv := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = '%s'
-		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = '%s'
+		INNER mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
+		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
 		SET
 		mnc.cart_ntry_st_cd = 'CA00300004',
 		mnc.ntry_aprdt = NOW(),
-		c.cur_mmb_cnt = c.cur_mmb_cnt + 1
+		c.cur_mmb_cnt = cur_mmb_cnt + 1
 		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
 
-		// 에러 여부 및 조건에 부합하는 데이터가 실제 업데이트 되었는지 확인
-		if tx := dbMmbApvTx.Exec(CartMmbApvQuery); tx.Error != nil {
-			dbMmbApvTx.Rollback() // 에러시 rollback
-			utility.PrintLog(bcncommon.SystemLogError, "MmbApvTx-->Exec", tx.Error.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, tx.Error.Error())
-			return false, "", bcnmafiacommon.E000800008Msg
-		} else if tx.RowsAffected == 0 {
-			utility.PrintLog(bcncommon.SystemLogInfo, "MmbApvTx-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800009, tx.RowsAffected)
-			return false, "", bcnmafiacommon.E000800009Msg
+		if dbMmbApv.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
+			return false, "", ""
 		}
-
-		//if dbMmbApv.Error != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
-		//	return false, "", ""
-		//}
 
 		return true, "", ""
 
+		// 언더보스일 경우 회원승인
 	} else if resp.BsUnBsSt == "CA00400002" && resp.UnbsSt == "CA00500001" {
 
 		dbMmbApv := db.Exec(`
-		UPDATE mmb_ntry_c	art mnc
+		UPDATE mmb_ntry_cart mnc
 		INNER mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
 		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
 		SET
