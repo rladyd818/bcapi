@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
+	"bcapi/com/bizconst/mafia/mem"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -37,10 +38,10 @@ func checkMemberJoined(c *gin.Context) error {
 	}
 
 	// 회원가입 단계 체크
-	err := CheckSignUpProcessStep(db, mmbInfo.MmbStCd, Nothing, mmbInfo.Wtddt)
+	err := CheckSignUpProcessStep(db, mmbInfo.MmbStCd, mem.Nothing, mmbInfo.Wtddt)
 	if err != nil {
 		// 상태값이 비었다면 정상가입 완료된 상태임. 그러므로 그 외에는 오류 발생
-		if mmbInfo.MmbStCd != string(Nothing) {
+		if mmbInfo.MmbStCd != string(mem.Nothing) {
 			return err
 		}
 	}

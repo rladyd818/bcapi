@@ -3,6 +3,7 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -73,12 +74,6 @@ func wltfunctionname(c *gin.Context) {
 func KlytAddrInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -90,7 +85,9 @@ func KlytAddrInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, addr := bizmafiaservice.KlytAddrInfoInqReqInfo(db, reqInfo.D.(*bmlmafiawlt.KlytAddrInfoInq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, addr := bizmafiaservice.KlytAddrInfoInqReqInfo(db, reqInfo.D.(*bmlmafiawlt.KlytAddrInfoInq), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -124,12 +121,6 @@ func KlytAddrInfoInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func KlytWltCreReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -177,12 +168,6 @@ func KlytWltCreReq(c *gin.Context) {
 func MmbWltListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -197,7 +182,9 @@ func MmbWltListInqReq(c *gin.Context) {
 		clients := c.MustGet("client").([]web3.Client)
 		client := clients[0]
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbWltListInqReqInfo(db, reqInfo.D.(*bmlmafiawlt.MmbWltListInq), client)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbWltListInqReqInfo(db, reqInfo.D.(*bmlmafiawlt.MmbWltListInq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -231,12 +218,6 @@ func MmbWltListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbWltDptwdlListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -284,12 +265,6 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 func EstimateGas(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -332,12 +307,6 @@ func EstimateGas(c *gin.Context) {
 func KlytWltWdrwReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -352,7 +321,9 @@ func KlytWltWdrwReq(c *gin.Context) {
 		clients := c.MustGet("client").([]web3.Client)
 		client := clients[0]
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), client)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

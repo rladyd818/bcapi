@@ -5,6 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
 	bmlmafiadrp "bcapi/com/bizmodels/mafia/drp"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
@@ -12,7 +13,6 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"strconv"
-	"time"
 
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
@@ -37,14 +37,14 @@ func drpfunctionname(db *gorm.DB) (bool, string, string) {
 // @Description :
 // @Param db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt.MafNftCrdSaleInfoInq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply
-func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp.MafNftCrdSaleInfoInq, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply) {
+func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp.MafNftCrdSaleInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.MafNftCrdSaleInfoInqReply
 
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
-	dbWltInfo := db.Select("mmb_wlt.mmb_reg_id, wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
+	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt")
-	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mMafNftCrdSaleInfoInq.MmbNo)
+	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	rows, err := dbWltInfo.Rows()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Rows", err.Error())
@@ -54,8 +54,8 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 	defer rows.Close()
 
 	for rows.Next() {
-		var wltAddr, smctrtAddr, regId, coinTknCd string
-		err := rows.Scan(&regId, &wltAddr, &coinTknCd, &smctrtAddr)
+		var wltAddr, smctrtAddr, coinTknCd string
+		err := rows.Scan(&wltAddr, &coinTknCd, &smctrtAddr)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
@@ -136,19 +136,11 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 // @Description :
 // @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply
-func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, client web3.Client) (bool, string, string, bmlmafiadrp.KlytMafNftCrdPchReqReply) {
+func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytMafNftCrdPchReqReply) {
 	var ret bmlmafiadrp.KlytMafNftCrdPchReqReply
 
-	var regId string
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", mKlytMafNftCrdPchReq.MmbNo).Scan(&regId)
-	if dbMmbInfo.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Scan", dbMmbInfo.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, dbMmbInfo.Error.Error())
-		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
-	}
-
 	pinNo := strconv.FormatInt(mKlytMafNftCrdPchReq.Pin_No, 10)
-	hashPinNo := utility.MakeHashForSignup(regId, pinNo)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
 
 	var wltAddr, smctrtAddr, blkchnDvCd string
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
@@ -207,7 +199,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 	case "BC00200002":
 		trmsDvCd = "WL00200001"
 		smctrtAddr = ""
-		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: regId, Value: mKlytMafNftCrdPchReq.TrscCoinQnt}
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: pMmbInfo.MmbRegId, Value: mKlytMafNftCrdPchReq.TrscCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->SendCoin", sendCoinTknErrMsg)
@@ -221,7 +213,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      wltAddr,
 			To:           masterAccount,
-			RegID:        regId,
+			RegID:        pMmbInfo.MmbRegId,
 			FuncName:     "transfer",
 			ContractType: "ERC20",
 		}
@@ -237,13 +229,20 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 	// 트랜잭션 상태 확인
 	txStatus := CheckTxStatus(tx, client)
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001)
+		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
+	}
+
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:    utility.MakeBizID("T", 5),
 		BlkchnDvCd:   blkchnDvCd,
 		CoinTknCd:    mKlytMafNftCrdPchReq.CoinTknCd,
 		TrmsDvCd:     trmsDvCd,
 		TrmsStCd:     txStatus,
-		WdrwMmbRegId: regId,
+		WdrwMmbRegId: pMmbInfo.MmbRegId,
 		WdrwWltAddr:  wltAddr[2:],
 		RcvWltAddr:   masterAccount[2:],
 		SmctrtAddr:   smctrtAddr,
@@ -251,7 +250,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		TrmsCoinComm: decimal.NewFromFloat(0.00525),
 		TrsnId:       tx.Hash.Hex()[2:],
 		InoutDvCd:    "CM00600001",
-		Trmsdt:       time.Now(),
+		Trmsdt:       srvrTime,
 	}
 
 	// 지갑거래정보 테이블에 거래남김
@@ -262,7 +261,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 	}
 
 	// nft_crd테이블에 카드 소유주 변경
-	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": regId, "nft_crd_st_cd": "NF00300004", "moddt": time.Now()})
+	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": pMmbInfo.MmbRegId, "nft_crd_st_cd": "NF00300004", "moddt": srvrTime})
 	if err := dbGiftReqTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Updates", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -281,9 +280,9 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		InoutDvCd:       "CM00600001",
 		TnsfMmbRegId:    "",
 		TnsfWltAddr:     masterAccount[2:],
-		UdtkMmbRegId:    regId,
+		UdtkMmbRegId:    pMmbInfo.MmbRegId,
 		UdtkWltAddr:     wltAddr[2:],
-		Trddy:           time.Now(),
+		Trddy:           srvrTime,
 		TrscBlkchnDvCd:  blkchnDvCd,
 		TrscCoinTknCd:   mKlytMafNftCrdPchReq.CoinTknCd,
 		TrscCoinQnt:     coin,                          // 코인혹은 토큰
@@ -303,14 +302,14 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
-		if err := rClient.SetKey("K"+hashString, time.Now().String(), 0); err != nil {
+		if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", err.Error())
 		}
 
 	case "WL00300002":
 		crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
-		crdTrscData.TrscCpldt = time.Now()     // 거래완료일
+		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
 
 	case "WL00300003":
 		crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
@@ -331,14 +330,14 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 // @Description :
 // @Param db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, client web3.Client
 // @Return bool, string, string, string, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply
-func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, client web3.Client) (bool, string, string, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply) {
+func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.UtltyNftCrdSaleInfoInqReply
 
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
-	dbWltInfo := db.Select("mmb_wlt.mmb_reg_id, wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
-	dbWltInfo = dbWltInfo.Table("mmb_wlt")
-	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mUtltyNftCrdSaleInfoInq.MmbNo)
+	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
+	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
+	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
+	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	rows, err := dbWltInfo.Rows()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Rows", err.Error())
@@ -348,8 +347,8 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 	defer rows.Close()
 
 	for rows.Next() {
-		var wltAddr, smctrtAddr, regId, coinTknCd string
-		err := rows.Scan(&regId, &wltAddr, &coinTknCd, &smctrtAddr)
+		var wltAddr, smctrtAddr, coinTknCd string
+		err := rows.Scan(&wltAddr, &coinTknCd, &smctrtAddr)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
@@ -413,19 +412,11 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 // @Description :
 // @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiadrp.KlytUtltyNftCrdPchReqReply
-func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, client web3.Client) (bool, string, string, bmlmafiadrp.KlytUtltyNftCrdPchReqReply) {
+func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytUtltyNftCrdPchReqReply) {
 	var ret bmlmafiadrp.KlytUtltyNftCrdPchReqReply
 
-	var regId string
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", mKlytMafNftCrdPchReq.MmbNo).Scan(&regId)
-	if dbMmbInfo.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->Scan", dbMmbInfo.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, dbMmbInfo.Error.Error())
-		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
-	}
-
 	pinNo := strconv.FormatInt(mKlytMafNftCrdPchReq.Pin_No, 10)
-	hashPinNo := utility.MakeHashForSignup(regId, pinNo)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
 
 	var wltAddr, smctrtAddr, blkchnDvCd string
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
@@ -484,7 +475,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	case "BC00200002":
 		trmsDvCd = "WL00200001"
 		smctrtAddr = ""
-		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: regId, Value: mKlytMafNftCrdPchReq.TrscCoinQnt}
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: pMmbInfo.MmbRegId, Value: mKlytMafNftCrdPchReq.TrscCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->SendCoin", sendCoinTknErrMsg)
@@ -498,7 +489,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      wltAddr,
 			To:           masterAccount,
-			RegID:        regId,
+			RegID:        pMmbInfo.MmbRegId,
 			FuncName:     "transfer",
 			ContractType: "ERC20",
 		}
@@ -514,13 +505,20 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	// 트랜잭션 상태 확인
 	txStatus := CheckTxStatus(tx, client)
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001)
+		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
+	}
+
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:    utility.MakeBizID("T", 5),
 		BlkchnDvCd:   blkchnDvCd,
 		CoinTknCd:    mKlytMafNftCrdPchReq.CoinTknCd,
 		TrmsDvCd:     trmsDvCd,
 		TrmsStCd:     txStatus,
-		WdrwMmbRegId: regId,
+		WdrwMmbRegId: pMmbInfo.MmbRegId,
 		WdrwWltAddr:  wltAddr[2:],
 		RcvWltAddr:   masterAccount[2:],
 		SmctrtAddr:   smctrtAddr,
@@ -528,7 +526,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		TrmsCoinComm: decimal.NewFromFloat(0.00525),
 		TrsnId:       tx.Hash.Hex()[2:],
 		InoutDvCd:    "CM00600001",
-		Trmsdt:       time.Now(),
+		Trmsdt:       srvrTime,
 	}
 
 	// 지갑거래정보 테이블에 거래남김
@@ -539,7 +537,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	}
 
 	// nft_crd테이블에 카드 소유주 변경
-	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": regId, "nft_crd_st_cd": "NF00300004", "moddt": time.Now()})
+	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": pMmbInfo.MmbRegId, "nft_crd_st_cd": "NF00300004", "moddt": srvrTime})
 	if err := dbGiftReqTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->Updates", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -558,9 +556,9 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		InoutDvCd:       "CM00600001",
 		TnsfMmbRegId:    "",
 		TnsfWltAddr:     masterAccount[2:],
-		UdtkMmbRegId:    regId,
+		UdtkMmbRegId:    pMmbInfo.MmbRegId,
 		UdtkWltAddr:     wltAddr[2:],
-		Trddy:           time.Now(),
+		Trddy:           srvrTime,
 		TrscBlkchnDvCd:  blkchnDvCd,
 		TrscCoinTknCd:   mKlytMafNftCrdPchReq.CoinTknCd,
 		TrscCoinQnt:     coin,                          // 코인혹은 토큰
@@ -580,14 +578,14 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
-		if err := rClient.SetKey("K"+hashString, time.Now().String(), 0); err != nil {
+		if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->SetKey", "transaction '"+hashString+"' setKey error")
 			utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->SetKey", err.Error())
 		}
 
 	case "WL00300002":
 		crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
-		crdTrscData.TrscCpldt = time.Now()     // 거래완료일
+		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
 
 	case "WL00300003":
 		crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
