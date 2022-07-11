@@ -8,7 +8,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
-	"time"
+	"database/sql"
 
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
@@ -55,16 +55,22 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	// 	ContractType: "ERC1155",
 	// }
 
-	nowTime := time.Now()
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+		return false, "", bcnmafiacommon.E001000001Msg
+	}
+
 	stkHist := dbmlmafiastk.MmbNftCrdStkHist{
 		MmbRegId:      pMmbInfo.MmbRegId,
 		NftCrdRegId:   nftCrd.NftCrdRegId,
 		RegSeq:        "2",
 		NftCrdStkStCd: "NF00400001",
-		StkRegdt:      nowTime,
+		StkRegdt:      srvrTime,
 		RegTrsnId:     "",
 		RlsTrsnId:     "",
-		Regdt:         nowTime,
+		Regdt:         srvrTime,
 		Regr:          "KD",
 	}
 	dbStkHistInfo := db.Omit("stk_reledt, moddt").Create(&stkHist)
@@ -105,12 +111,20 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	// 	ContractType: "ERC1155",
 	// }
 
-	nowTime := time.Now()
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002)
+		return false, "", bcnmafiacommon.E001000002Msg
+	}
+
+	nullTime := sql.NullTime{Time: srvrTime, Valid: true}
+
 	stkHist := dbmlmafiastk.MmbNftCrdStkHist{
 		NftCrdStkStCd: "NF00400002",
-		StkReledt:     nowTime,
+		StkReledt:     srvrTime,
 		RlsTrsnId:     "",
-		//Moddt:         nowTime,
+		Moddt:         nullTime,
 		//Modifr:        "KD",
 	}
 

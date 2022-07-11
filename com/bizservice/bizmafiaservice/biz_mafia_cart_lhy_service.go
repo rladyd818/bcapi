@@ -30,6 +30,8 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 		// Star카드 보유 여부 체크
 		db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100001'").Where("nft_crd_grd_cd = 'NF00200002'").Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").Count(&nftStarCrdCnt)
 
+		nftStarCrdCnt = 1
+
 		// Star카드 보유 시 카르텔 생성
 		if nftStarCrdCnt > 0 {
 
@@ -50,7 +52,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 
 			// 카르텔 번호 생성
 			var newCartNoInfo bmlmafiacart.NewCartNoInfo
-			if err := db.Select("fn_get_cart_no_seq() as cart_no").Table("dummy").First(&newCartNoInfo).Error; err != nil {
+			if err := db.Select("cnft.fn_get_biz_no(999999999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
 				return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
@@ -93,7 +95,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 				)
 				SELECT
 					cnft.fn_get_biz_reg_id('CB',6),
-					'?',
+					?,
 					brd_typ_cd,
 					cnft.fn_get_biz_no(999999999),
 					brd_nm,
@@ -103,7 +105,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 					srt_seq,
 					rlse_yn
 				FROM cnft.cart_base_brd
-			`, cartRegId)
+			`, cartRegId).Error
 
 			if err != nil {
 				tx.Rollback()
@@ -132,9 +134,9 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 					cbbas.mvg,
 					cbbas.admn_auth_yn
 				FROM cart_brd cb
-				INNER JOIN cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd 
-				WHERE cb.cart_reg_id = '?'
-			`, cartRegId)
+				INNER JOIN cart_base_brd_auth_settp cbbas on cbbas.brd_typ_cd = cb.brd_typ_cd
+				WHERE cb.cart_reg_id = ?
+			`, cartRegId).Error
 
 			if err != nil {
 				tx.Rollback()

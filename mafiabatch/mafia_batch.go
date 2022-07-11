@@ -82,7 +82,7 @@ func SetWorks(b *batch.Batch) error {
 		return err
 	}
 
-	_, err = b.NewTimerWork(1*time.Second, workMgrFunc, "WorkMgr")
+	_, err = b.NewTimerWork(1*time.Second, workMgrTimerFunc, "WorkMgr")
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
 		return err
@@ -91,7 +91,14 @@ func SetWorks(b *batch.Batch) error {
 	return nil
 }
 
-func workMgrFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
+func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
+	defer func(err *error) {
+		if r := recover(); r != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "PANIC...", r)
+			*err = errors.New("panic recovered")
+		}
+	}(&err)
+
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->RedisInit", "failed to initialize REDIS")

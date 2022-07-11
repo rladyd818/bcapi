@@ -79,7 +79,7 @@ func SetWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err erro
 	defer func(err *error) {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnTrsnMoni", "PANIC...", r)
-			*err = errors.New("panic recovered... which probably happened during initializing redis")
+			*err = errors.New("panic recovered")
 		}
 	}(&err)
 
