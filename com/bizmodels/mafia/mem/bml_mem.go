@@ -1,6 +1,10 @@
 package mem
 
-import "time"
+import (
+	"github.com/gin-gonic/gin"
+	"net/http"
+	"time"
+)
 
 // MembersTipListReply MEM-01-001 회원 약관 목록 조회
 type MembersTipListReply struct {
@@ -116,4 +120,9 @@ type LoginPinNumberConfirmationReply struct {
 type ProviderIndex struct {
 	Providers    []string
 	ProvidersMap map[string]string
+}
+
+type HttpReqNRes struct {
+	Req *http.Request
+	Res gin.ResponseWriter
 }
