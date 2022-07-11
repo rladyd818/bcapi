@@ -138,7 +138,7 @@ func (Cart) TableName() string {
 type CartImg struct {
 	CartRegId    string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`     //카르텔등록ID
 	ImgResolCd   string         `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"` //이미지해상도코드
-	ImgPhycPath  sql.NullString `json:"img_physl_path" gorm:"column:img_phyc_path"`              //이미지물리경로
+	ImgPhycPath  string         `json:"img_physl_path" gorm:"column:img_phyc_path"`              //이미지물리경로
 	ImgLogicPath string         `json:"img_logic_path" gorm:"column:img_logic_path"`             //이미지논리경로
 	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                          //등록일
 	Regr         string         `json:"regusr" gorm:"column:regr"`                               //등록자
@@ -178,7 +178,7 @@ type CartAuthInfo struct {
 	MmbMgntYn     string         `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`       //회원관리여부
 	NotiMttrRegYn string         `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`  //공지사항등록여부
 	BrdCreYn      string         `json:"board_creation_fg" gorm:"column:brd_cre_yn"`          //게시판생성여부
-	Regdt         string         `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regdt         time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
 	Regr          string         `json:"regusr" gorm:"column:regr"`                           //등록자
 	Moddt         sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
 	Modifr        sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자

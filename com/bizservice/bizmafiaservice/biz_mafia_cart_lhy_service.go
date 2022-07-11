@@ -80,6 +80,61 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
+			// 카르텔 이미지 정보 생성
+			cartImg := dbmlmafiacart.CartImg{
+				CartRegId:    cartRegId,              //카르텔등록ID
+				ImgResolCd:   "",                     //이미지해상도코드
+				ImgPhycPath:  "",                     //이미지물리경로
+				ImgLogicPath: pCartRegReq.CartImgUrl, //이미지논리경로
+				Regdt:        srvrTime,               //등록일
+				Regr:         pMmbInfo.MmbRegId,      //등록자
+			}
+
+			if err := tx.Create(&cartImg).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg", err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 회원 가입 카르텔 정보 생성
+			mmbNtryCart := dbmlmafiacart.MmbNtryCart{
+				MmbRegId:      pMmbInfo.MmbRegId, //회원등록ID
+				CartRegId:     cartRegId,         //카르텔등록ID
+				CartNtryStCd:  "CA00300004",      //카르텔가입상태코드
+				NtryReqdt:     srvrTime,          //가입요청일
+				CartAcqsScor:  0,                 //카르텔취득점수
+				ActInfoRlseYn: "Y",               //활동정보공개여부
+				NotiNotcYn:    "Y",               //공지글알림여부
+				ComentNotcYn:  "Y",               //댓글알림여부
+				CartMmbGrdCd:  "CA00400001",      //카르텔회원등급코드
+				VistTcnt:      0,                 //방문횟수
+			}
+
+			if err := tx.Create(&mmbNtryCart).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.mmbNtryCart", err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 회카르텔권한정보 생성
+			cartAuthInfo := dbmlmafiacart.CartAuthInfo{
+				CartRegId:     cartRegId,         //카르텔등록ID
+				AllAuthYn:     "Y",               //전체권한여부
+				UndbosMgntYn:  "Y",               //언더보스관리여부
+				MmbMgntYn:     "Y",               //회원관리여부
+				NotiMttrRegYn: "Y",               //공지사항등록여부
+				BrdCreYn:      "Y",               //게시판생성여부
+				Regdt:         srvrTime,          //등록일
+				Regr:          pMmbInfo.MmbRegId, //등록자
+			}
+
+			if err := tx.Create(&cartAuthInfo).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.cartAuthInfo", err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 기본 게시판 생성
 			err := tx.Exec(`
 				INSERT INTO cnft.cart_brd (
 					cart_brd_reg_id,
@@ -113,6 +168,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
+			// 기본 게시판 권한 생성
 			err = tx.Exec(`
 				INSERT INTO cnft.cart_brd_auth(
 					cart_brd_reg_id,
