@@ -183,9 +183,23 @@ func delMbrReq(c *gin.Context) {
 			return
 		}
 
-		rsltD := bizmafiaservice.DelMbrReq(db, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
+		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
 
-		c.JSON(http.StatusOK, rsltD)
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   mmbInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)

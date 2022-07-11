@@ -3,6 +3,7 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -77,7 +78,22 @@ func socialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(c, db, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
+		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(tokenString, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
 		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
@@ -129,7 +145,16 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 			return
 		}
 
-		smsSelfCertfcInfoReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcInfo(c, db, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcInfoReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+		smsSelfCertfcInfoReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcInfo(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -176,7 +201,18 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		smsSelfCertfcResultConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcResultConfirmation(c, db, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcResultConfirmationReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+		smsSelfCertfcResultConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.SmsSelfCertfcResultConfirmation(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SmsSelfCertfcResultConfirmationReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -223,7 +259,17 @@ func concernSphereSaveReq(c *gin.Context) {
 			return
 		}
 
-		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(c, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -270,9 +316,17 @@ func nicknameSaveReq(c *gin.Context) {
 			return
 		}
 
-		// TODO 회원등록번호로 해당 회원을 찾아야 하는데, 요청시 회원등록번호를 보내주지 않고 세션에 담긴 회원등록번호를 사용해야 함. 세션으로부터 회원등록번호를 reqInfo에 담는 로직 추가해야 함.
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
 
-		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NicknameSave(c, db, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
+		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NicknameSave(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -319,7 +373,18 @@ func pinNumberSaveReq(c *gin.Context) {
 			return
 		}
 
-		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.PinNumberSave(c, db, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.PinNumberSave(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -366,7 +431,23 @@ func loginSocialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginSocialCertfc(c, db, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
+		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginSocialCertfc(&httpReqNRes, appTokenInfo, tokenString, db, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -413,7 +494,19 @@ func loginPinNumberConfirmationReq(c *gin.Context) {
 			return
 		}
 
-		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginPinNumberConfirmation(c, db, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+
+		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginPinNumberConfirmation(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

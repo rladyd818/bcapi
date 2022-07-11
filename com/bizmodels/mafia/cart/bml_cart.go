@@ -18,6 +18,7 @@ type CartRegReq struct {
 	CartDestn   string `json:"cartl_desctn" binding:"required"`        //카르텔설명
 	NtryApvYn   string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
 	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
+	CartImgUrl  string `json:"cartl_img_url" binding:"required"`       //카르텔이미지URL
 }
 
 // NewCartNoInfo : 신규 CART NO
