@@ -7,7 +7,6 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -84,12 +83,6 @@ func drpfunctionname(c *gin.Context) {
 func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -104,7 +97,9 @@ func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 		clients := c.MustGet("client").([]web3.Client)
 		client := clients[0]
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqInfo(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdSaleInfoInq), client)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqInfo(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdSaleInfoInq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -139,12 +134,6 @@ func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 func KlytMafNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -159,7 +148,9 @@ func KlytMafNftCrdPchReq(c *gin.Context) {
 		clients := c.MustGet("client").([]web3.Client)
 		client := clients[0]
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob(db, reqInfo.D.(*bmlmafiadrp.KlytMafNftCrdPchReq), client)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob(db, reqInfo.D.(*bmlmafiadrp.KlytMafNftCrdPchReq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -194,12 +185,6 @@ func KlytMafNftCrdPchReq(c *gin.Context) {
 func UtltyNftCrdSaleInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -214,7 +199,9 @@ func UtltyNftCrdSaleInfoInqReq(c *gin.Context) {
 		clients := c.MustGet("client").([]web3.Client)
 		client := clients[0]
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.UtltyNftCrdSaleInfoInqReqInfo(db, reqInfo.D.(*bmlmafiadrp.UtltyNftCrdSaleInfoInq), client)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.UtltyNftCrdSaleInfoInqReqInfo(db, reqInfo.D.(*bmlmafiadrp.UtltyNftCrdSaleInfoInq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -249,12 +236,6 @@ func UtltyNftCrdSaleInfoInqReq(c *gin.Context) {
 func KlytUtltyNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -270,9 +251,8 @@ func KlytUtltyNftCrdPchReq(c *gin.Context) {
 		client := clients[0]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		fmt.Println(mmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftCrdPchReqInfo(db, reqInfo.D.(*bmlmafiadrp.KlytUtltyNftCrdPchReq), client)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftCrdPchReqInfo(db, reqInfo.D.(*bmlmafiadrp.KlytUtltyNftCrdPchReq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -416,6 +416,13 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 		return false, "", bcnmafiacommon.E000800005Msg
 	}
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006)
+		return false, "", bcnmafiacommon.E000800006Msg
+	}
+
 	// nft_crd 카드구분코드가 유틸리티에 해당하는 것만 상태 변경
 	// gorm에서 update와 join을 함께 사용할 수 있는 방법이 Exec이나 Raw밖에 없는 듯...
 	utilCrdReg := db.Exec(`
@@ -423,7 +430,7 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
 		SET utlty_crd_mont_yn = ?, nft_crd.moddt = ?
 		WHERE nft_crd_no = ? AND mmb_info.mmb_no = ? AND nft_crd_dv_cd = ?
-	`, regRlsYn, time.Now(), pMmbUtltyNftCrdRegInq.UtltyNftCrdNo, pMmbUtltyNftCrdRegInq.MmbNo, "NF00100002")
+	`, regRlsYn, srvrTime, pMmbUtltyNftCrdRegInq.UtltyNftCrdNo, pMmbUtltyNftCrdRegInq.MmbNo, "NF00100002")
 
 	// 에러
 	if utilCrdReg.Error != nil {
@@ -449,10 +456,17 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 // @Return bool, string, string, string
 func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, string, string) {
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008)
+		return false, "", bcnmafiacommon.E000800008Msg
+	}
+
 	var (
 		nftCrdRegId, mmbRegId, giftMmbRegId string
 		nftTknId                            int
-		nowTime                             = time.Now()
+		nowTime                             = srvrTime
 	)
 
 	// 선물하려는 카드를 가지고 있는 회원이 db상에서 실제로 카드를 가지고 있는지 확인 후 업데이트
@@ -594,8 +608,15 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		return false, "", bcnmafiacommon.E000800013Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
+		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+	}
+
 	// nft_crd테이블에 카드 소유주 변경
-	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "nft_crd_st_cd": "NF00300004", "moddt": time.Now()})
+	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "nft_crd_st_cd": "NF00300004", "moddt": srvrTime})
 	if err := dbGiftReqTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Updates", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -616,7 +637,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		TnsfWltAddr:     wltAddr[2:],
 		UdtkMmbRegId:    targetRegId,
 		UdtkWltAddr:     targetWltAddr[2:],
-		Trddy:           time.Now(),
+		Trddy:           srvrTime,
 		TrscBlkchnDvCd:  blkchnDvCd,
 		TrscCoinTknCd:   "BC00200002",
 		TrscCoinQnt:     decimal.Decimal{},             // 코인혹은 토큰
@@ -654,14 +675,14 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
-		if err := rClient.SetKey("K"+hashString, time.Now().String(), 0); err != nil {
+		if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", err.Error())
 		}
 
 	case "WL00300002":
 		crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
-		crdTrscData.TrscCpldt = time.Now()     // 거래완료일
+		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
 
 	case "WL00300003":
 		crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패

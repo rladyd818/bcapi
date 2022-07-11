@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
@@ -46,25 +47,9 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 // @Description :
 // @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
 // @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
-func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq) (bool, string, string, bmlmafiawlt.KlytAddrInfoInqReply) {
+func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiawlt.KlytAddrInfoInqReply) {
 
-	var mmbInfoModel dbmlmafiamem.MmbInfo
-	dbMmbInfo := db.Model(&dbmlmafiamem.MmbInfo{})
-	dbMmbInfo = dbMmbInfo.Select("mmb_reg_id")
-	dbMmbInfo = dbMmbInfo.Where("mmb_no = ?", pKlytAddrInfoInq.MmbNo)
-	if tx := dbMmbInfo.Find(&mmbInfoModel); tx.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900010, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000900010Msg, bmlmafiawlt.KlytAddrInfoInqReply{}
-	} else if tx.RowsAffected == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find result", "cannot found mmb_reg_id")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900009, tx.RowsAffected)
-		return false, "", bcnmafiacommon.E000900009Msg, bmlmafiawlt.KlytAddrInfoInqReply{}
-	}
-
-	// 회원등록id로 비밀번호를 생성함
-	regId := mmbInfoModel.MmbRegId
-	password, errMsg := klaytnsdkutility.GetPassword(regId)
+	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
@@ -74,7 +59,7 @@ func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrI
 	var ret bmlmafiawlt.KlytAddrInfoInqReply
 	dbWltAddrtx := db.Select("wlt_addr")
 	dbWltAddrtx = dbWltAddrtx.Table("mmb_wlt")
-	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, regId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001", password)
+	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001", password)
 	if tx := dbWltAddrtx.Find(&ret); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
@@ -140,6 +125,13 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 			coinTknCd = "BC00200003"
 		}
 
+		srvrTime, errMsg := utility.GetSrvrTime(db)
+		if errMsg != "" {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetSrvrTime")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
+			return false, "", bcnmafiacommon.E000900001Msg
+		}
+
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
 			MmbRegId:       regId,
@@ -151,7 +143,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 			PrvkeyFilePath: filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), regId, wlt+".json"),
 			WltAddr:        wlt[2:],
 			WltPsw:         password,
-			Regdt:          time.Now(),
+			Regdt:          srvrTime,
 			Regr:           "kd",
 		})
 	}
@@ -177,14 +169,14 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 // @Description :
 // @Param db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MmbWltListInqReply
-func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client) (bool, string, string, bmlmafiawlt.MmbWltListInqReply) {
+func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.MmbWltListInqReply) {
 
 	// 회원이 가진 지갑을 모두 가져옴
 	var mmbWltInfo []dbmlmafiawlt.MmbWlt
 	dbWltInfo := db.Model(dbmlmafiawlt.MmbWlt{})
 	dbWltInfo = dbWltInfo.Select("coin_tkn_cd, wlt_addr, prvkey_file_path, wlt_psw")
-	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mmb_no = ?", mMmbWltListInq.MmbNo)
+	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	if tx := dbWltInfo.Scan(&mmbWltInfo); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
@@ -346,19 +338,11 @@ func EstimateGas(db *gorm.DB, client web3.Client) (bool, string, string, string)
 // @Description :
 // @Param db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.KlytWltWdrwReqReply
-func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, client web3.Client) (bool, string, string, bmlmafiawlt.KlytWltWdrwReqReply) {
+func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.KlytWltWdrwReqReply) {
 	var ret bmlmafiawlt.KlytWltWdrwReqReply
 
-	var regId string
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", mKlytWltWdrwReq.MmbNo).Scan(&regId)
-	if dbMmbInfo.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Scan", dbMmbInfo.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900009, dbMmbInfo.Error.Error())
-		return false, "", bcnmafiacommon.E000900009, bmlmafiawlt.KlytWltWdrwReqReply{}
-	}
-
 	pinNo := strconv.FormatInt(mKlytWltWdrwReq.Pin_No, 10)
-	hashPinNo := utility.MakeHashForSignup(regId, pinNo)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
 
 	var wltAddr, smctrtAddr, targetRegId, blkchnDvCd string
 	targetSubQuery := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = ?", mKlytWltWdrwReq.RcvWltAddr, mKlytWltWdrwReq.CoinTknCd)
@@ -395,7 +379,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	case "BC00200002":
 		trmsDvCd = "WL00200001"
 		smctrtAddr = ""
-		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: mKlytWltWdrwReq.RcvWltAddr, RegID: regId, Value: mKlytWltWdrwReq.RcvCoinQnt}
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: mKlytWltWdrwReq.RcvWltAddr, RegID: pMmbInfo.MmbRegId, Value: mKlytWltWdrwReq.RcvCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendCoin", sendCoinTknErrMsg)
@@ -409,7 +393,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      wltAddr,
 			To:           mKlytWltWdrwReq.RcvWltAddr,
-			RegID:        regId,
+			RegID:        pMmbInfo.MmbRegId,
 			FuncName:     "transfer",
 			ContractType: "ERC20",
 		}
@@ -425,13 +409,20 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	// 트랜잭션 상태 확인
 	txStatus := CheckTxStatus(tx, client)
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
+		return false, "", bcnmafiacommon.E000900001Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	}
+
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:    utility.MakeBizID("T", 5),
 		BlkchnDvCd:   blkchnDvCd,
 		CoinTknCd:    mKlytWltWdrwReq.CoinTknCd,
 		TrmsDvCd:     trmsDvCd,
 		TrmsStCd:     txStatus,
-		WdrwMmbRegId: regId,
+		WdrwMmbRegId: pMmbInfo.MmbRegId,
 		WdrwWltAddr:  wltAddr[2:],
 		RcvMmbRegId:  targetRegId,
 		RcvWltAddr:   mKlytWltWdrwReq.RcvWltAddr[2:],
@@ -440,7 +431,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		TrmsCoinComm: decimal.NewFromFloat(0.00525),
 		TrsnId:       tx.Hash.Hex()[2:],
 		InoutDvCd:    "CM00600001",
-		Trmsdt:       time.Now(),
+		Trmsdt:       srvrTime,
 	}
 
 	if txStatus == "WL003000001" {
@@ -450,7 +441,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
-		if err := rClient.SetKey("K"+hashString, time.Now().String(), 0); err != nil {
+		if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", err.Error())
 		}
