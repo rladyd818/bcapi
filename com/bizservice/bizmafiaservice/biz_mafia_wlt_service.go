@@ -577,7 +577,6 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 		switch err {
 		case web3.NotFoundErr:
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "block not created yet")
-			continue
 		case nil:
 			if txByHash == nil {
 				utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "txByHash is nil")
@@ -594,22 +593,17 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 		switch err {
 		case web3.NotFoundErr:
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "receipt not created yet")
-			continue
 		case nil:
 			if receipt == nil {
 				utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "transaction "+tx.Hash.String()+"'s receipt is nil")
-				continue
 			}
 			if receipt.Status == 0 {
 				txStatus = "WL00300003" // 실패
-				break
 			} else if receipt.Status == 1 {
 				txStatus = "WL00300002" // 성공
-				break
 			}
 		default:
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", err.Error())
-			continue
 		}
 
 		// 성공 혹은 실패일 때는 루프 탈출

@@ -49,6 +49,13 @@ real_service:
     bucket_name:
       - "testgajae"
       - "mafia-nft"
+  aws_block_info:
+    aws_region: "ap-northeast-2"
+    aws_access_key: ""
+    aws_secret_key: ""
+    bucket_name:
+      - "rkeyfile"
+      - "rabifile"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -145,6 +152,13 @@ dev_service:
     bucket_name:
       - "testgajae"
       - "mafia-nft"
+  aws_block_info:
+    aws_region: "ap-northeast-2"
+    aws_access_key: ""
+    aws_secret_key: ""
+    bucket_name:
+      - "dkeyfile"
+      - "dabifile"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -241,6 +255,13 @@ local_service:
     bucket_name:
       - "testgajae"
       - "mafia-nft"
+  aws_block_info:
+    aws_region: "ap-northeast-2"
+    aws_access_key: ""
+    aws_secret_key: ""
+    bucket_name:
+      - "lkeyfile"
+      - "labifile"
   firebase_info:
     project_id: "797368244723"
   key_file:
