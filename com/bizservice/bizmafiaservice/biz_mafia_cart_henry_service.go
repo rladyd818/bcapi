@@ -158,7 +158,7 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 카르텔 번호로 카르텔 조회
 	cart.CartNo = pRequest.CartNo
-	err = db.Find(&cart, dbmlmafiacart.Cart{CartNo: pRequest.CartNo}).Error
+	err = db.Find(&cart, &cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
 		return reply, false, "", err.Error()
@@ -168,7 +168,7 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	// 카르텔 회원가입 테이블에 해당 카르텔에 회원이 가입되어 있는지 확인과 함께 상태코드와 승인일 등을 확인
 	mmbNtryCart.CartRegId = cart.CartRegId
 	mmbNtryCart.MmbRegId = bmlmmbInfo.MmbRegId
-	err = db.Model(&mmbNtryCart).Find(&mmbNtryCart).Error
+	err = db.Model(&mmbNtryCart).Find(&mmbNtryCart, &mmbNtryCart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart select", err.Error())
 		return reply, false, "", err.Error()
@@ -440,7 +440,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 	if pRequest.BrdBkmkYn != bcnmafiacart.FlagY {
 		// 즐겨찾기 조회 삭제
 		// TODO 조회한 것을 한 트랜젝션에 가능한지 확인 필요
-		err = db.Find(&mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk).Error
+		err = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
 			return reply, false, "", err.Error()
@@ -454,7 +454,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 	} else {
 		// 즐겨찾기 추가
 		// TODO 조회한 것을 한 트랜젝션에 가능한지 확인 필요
-		err = db.Find(&mmbCartBrdBkmk).Create(&mmbCartBrdBkmk).Error
+		err = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
 			return reply, false, "", err.Error()
@@ -550,7 +550,12 @@ func CartlBoardListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 		err         error
 	)
 
-	err = db.Model(&cartBrd).
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart_brd.brd_nm ASC"}
+	db.Scopes(utility.Paginate(&pageInfo)).Model(&cartBrd).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).Count(&pageInfo.TotalRows)
+
+	err = db.Scopes(utility.Paginate(&pageInfo)).Model(&cartBrd).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
 			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Scan(&cartBrdList).Error
@@ -558,6 +563,17 @@ func CartlBoardListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardListInquiry cartBrdList", err.Error())
 		return reply, false, "", err.Error()
 	}
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	reply.BrdList = cartBrdList
 	return reply, true, "", ""
@@ -589,7 +605,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 	// 카르텔 번호로 등록아이디 찾기
 	cart.CartNo = pRequest.CartNo
-	err = db.Model(&cart).Find(&cart).Error
+	err = db.Model(&cart).Find(&cart, &cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
 		return reply, false, "", err.Error()
@@ -675,11 +691,113 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 // @Description :
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlBoardChangeRequestReq
 // @Return bmlmafiacart.CartlBoardChangeRequestReply, bool, string, string
+// TODO 전체 권한 관련하여 아직 최종 기획안이 결정되지 않은 관계로 로직 누락되어 있음.
 func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlBoardChangeRequestReq) (bmlmafiacart.CartlBoardChangeRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlBoardChangeRequestReply
+		reply       bmlmafiacart.CartlBoardChangeRequestReply
+		cart        dbmlmafiacart.Cart
+		cartBrd     dbmlmafiacart.CartBrd
+		cartBrdAuth dbmlmafiacart.CartBrdAuth
+
+		tx *gorm.DB
+
+		err, txErr error
 	)
-	reply = bmlmafiacart.CartlBoardChangeRequestReply{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest checkUseAuthCartl", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 카르텔 번호로 등록아이디 찾기
+	cart.CartNo = pRequest.CartNo
+	err = db.Model(&cart).Find(&cart, &cart).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest > cart %+v", cart)
+
+	// 카르텔 보드 번호로 등록아이디 찾기
+	cartBrd.CartRegId = cart.CartRegId
+	cartBrd.BrdNo = pRequest.BrdNo
+	utility.SprintfLog(bcncommon.SystemLogDebug, "cartBrd.BrdNo %+v", cartBrd.BrdNo)
+	err = db.Model(&cartBrd).Find(&cartBrd, &cartBrd).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBrd", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest > cartBrd %+v", cartBrd)
+
+	// 게시판 및 권한 등록
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 게시판 정보
+	cartBrd.BrdNm = pRequest.BrdNm //게시판명
+	//cartBrd.BrdStCd = bcnmafiacart.CartBrdReg   //게시판상태코드 TODO 게시판 상태에 따른 수정 가능 여부가 필요한지 확인 필요
+	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
+
+	// 카르텔 보드 생성
+	err = tx.Model(&cartBrd).Updates(&cartBrd).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest Updates cartBrd", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest > Updates cartBrd %+v", cartBrd)
+
+	// 권한정보가 없을 경우 오류
+	if len(pRequest.BrdAuth) == 0 {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest 요청에 게시판 권한 정보가 누락", pRequest.BrdAuth)
+		return reply, false, "", "요청에 게시판 권한 정보가 누락되었습니다."
+	}
+
+	//var reqBrdAuth bmlmafiacart.CartlBrdAuth
+	for _, reqBrdAuth := range pRequest.BrdAuth {
+		// 게시판 권한
+		cartBrdAuth.InitCartBrdAuth()
+		cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId    //카르텔게시판등록ID
+		cartBrdAuth.CartMmbGrdCd = reqBrdAuth.CartMmbGrdCd //카르텔회원등급코드
+		cartBrdAuth.Reg = reqBrdAuth.WritYn                //등록
+		cartBrdAuth.Inq = reqBrdAuth.RdYn                  //조회
+		cartBrdAuth.Chg = reqBrdAuth.ChgYn                 //수정
+		cartBrdAuth.Del = reqBrdAuth.DelYn                 //삭제
+		cartBrdAuth.Mvg = reqBrdAuth.WritYn                //이동
+
+		// 게시판 권한 생성
+		err = tx.Model(&cartBrdAuth).Updates(&cartBrdAuth).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest Updates cart", err.Error())
+			return reply, false, "", err.Error()
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest > Updates cartBrdAuth %+v", cartBrdAuth)
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -903,7 +1021,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// 해당 게시판의 권한 확인
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
-	err = db.Model(&cartBrdAuth).Find(&cartBrdAuth).Error
+	err = db.Model(&cartBrdAuth).Find(&cartBrdAuth, &cartBrdAuth).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartBrdAuth", err.Error())
 		return reply, false, "", err.Error()
