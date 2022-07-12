@@ -426,37 +426,94 @@ func getMsgNoServiceOfCartNtrySt(mmbRegId string, stCd string) string {
 // @Return bmlmafiacart.PostListInquiryReply, bool, string, string
 func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostListInquiryReq) (bmlmafiacart.PostListInquiryReply, bool, string, string) {
 	var (
-		reply                   bmlmafiacart.PostListInquiryReply
-		cartPost                dbmlmafiacart.CartPost
-		notiAndPostWithFileList bmlmafiacart.PostForPostListInquiry
-		err                     error
+		reply         bmlmafiacart.PostListInquiryReply
+		postNFileList []bmlmafiacart.PostNFileForPostListInquiry
+		err           error
 	)
 
 	// 맴버의 카르텔 잠여중 여부를 확인
 	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostListInquiry checkUseAuthCartl", err.Error())
 		return reply, false, "", err.Error()
 	}
 
-	// 게시물들 조회
-	// 각 게시물들의 첨부파일 조회
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart_post.regdt ASC"}
+	db.Scopes(utility.Paginate(&pageInfo)).Exec(`select cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt
+						, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
+						,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
+						,row_number() over (partition by post_file.cart_post_reg_id order by cart_post.regdt) as FileSeq
+				from (select * from cart where cart_no = ?) cart
+				join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id
+				join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+				left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id
+				left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
+					on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id
+				left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
+					on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id
+				order by cart_post.regdt`, pRequest.CartNo).Count(&pageInfo.TotalRows)
 
-	err = db.Model(&cartPost).
-		Joins(`join cart_brd
-			on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
-			and cart_brd.brd_typ_cd = ?`, bcnmafiacart.CartBrdTypeNormal).
-		Joins(`join (select * from cart where cart_no = ?) cart
-    		on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.CartNo).
-		Joins(`right outer join post_file on cart_post.cart_post_reg_id = post_file.cart_post_reg_id`).
-		Scan(&notiAndPostWithFileList).Error
+	// 게시물 목록 조회
+	err = db.Scopes(utility.Paginate(&pageInfo)).Raw(`(select cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt
+						, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
+						,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
+						,row_number() over (partition by post_file.cart_post_reg_id order by cart_post.regdt) as FileSeq
+				from (select * from cart where cart_no = ?) cart
+				join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id
+				join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+				left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id
+				left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
+					on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id
+				left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
+					on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id
+				order by cart_post.regdt)`, pRequest.CartNo).
+		Scan(&postNFileList).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry notiAndPostWithFileList", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostListInquiry postList", err.Error())
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > notiAndPostWithFileList %+v", notiAndPostWithFileList)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > postList %+v", postNFileList)
 
-	// TODO 공지사항, 게시판 나누어서 reply에 매핑해줘야 함.
+	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
+	var postNum int = 0
+	for _, v := range postNFileList {
+		if v.FileSeq == 1 {
+			// 파일 순번이 1 일때만 게시물을 추가
+			reply.PostList = append(reply.PostList, bmlmafiacart.PostForPostListInquiry{
+				BltnNo:    v.BltnNo,
+				Ctt:       v.Ctt,
+				SymptyCnt: v.SymptyCnt,
+				ComentCnt: v.ComentCnt,
+				Regdt:     v.Regdt,
+			})
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForPostListInquiry{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		} else {
+			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForPostListInquiry{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		}
+		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
+			postNum++
+		}
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > reply %+v", reply)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	return reply, true, "", ""
 }
 
