@@ -257,13 +257,13 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 
 	// 마피아 카드 정보
 	mafCrdInfoTx := db.Select(`
-		nft_crd.nft_crd_no, 
-		nft_crd.nft_crd_nm, 
-		nft_crd_img.img_phyc_path, 
-		nft_crd.nft_crd_dv_cd, 
-		nft_crd.nft_crd_grd_cd, 
+		nft_crd.nft_crd_no,
+		nft_crd.nft_crd_nm,
+		nft_crd_img.img_phyc_path,
+		nft_crd.nft_crd_dv_cd,
+		nft_crd.nft_crd_grd_cd,
 		nft_crd.nft_crd_aflt_cd,
-		(CASE nft_crd.nft_crd_st_cd 
+		(CASE nft_crd.nft_crd_st_cd
 			WHEN 'NF00300001' THEN '등록'
 			WHEN 'NF00300002' THEN '발행'
 			WHEN 'NF00300003' THEN '판매'
@@ -271,7 +271,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 		 	WHEN 'NF00300005' THEN '스테이킹중'
 			WHEN 'NF00300006' THEN '폐기'
 			WHEN 'NF00300007' THEN '거래중지'
-			ELSE '상태누락' 
+			ELSE '상태누락'
 		END) AS nft_crd_st_cd`)
 	mafCrdInfoTx = mafCrdInfoTx.Table("nft_crd")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
@@ -308,11 +308,11 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 	// 회원이 가진 유틸리티 NFT카드 목록
 	utilCrdInfoTx := db.Scopes(utility.Paginate(&pageInfo))
 	utilCrdInfoTx = utilCrdInfoTx.Select(`
-		nft_crd.nft_crd_no, 
-		nft_crd.nft_crd_nm, 
+		nft_crd.nft_crd_no,
+		nft_crd.nft_crd_nm,
 		nft_crd_img.img_phyc_path,
 		nft_crd.nft_crd_dv_cd,
-		nft_crd.nft_crd_grd_cd, 
+		nft_crd.nft_crd_grd_cd,
 		nft_crd.nft_crd_aflt_cd,
 		(CASE nft_crd.nft_crd_st_cd
 			WHEN 'NF00300001' THEN '등록'
