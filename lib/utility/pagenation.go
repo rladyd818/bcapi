@@ -1,10 +1,7 @@
 package utility
 
 import (
-	bmlcommon "bcapi/com/bizmodels/common"
 	"errors"
-	"math"
-
 	"gorm.io/gorm"
 )
 
@@ -80,78 +77,5 @@ func (p *Pagination) ReadyForReturn() error {
 func Paginate(p *Pagination) func(db *gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB {
 		return db.Offset(int(p.Offset)).Limit(int(p.PageSize)).Order(p.Sort)
-	}
-}
-
-//func (p *Pagination) GetOffset() int64 {
-//	return (p.GetPage() - 1) * p.GetLimit()
-//}
-
-//func (p *Pagination) GetLimit() int64 {
-//	if p.Limit == 0 {
-//		p.Limit = 10
-//	}
-//	return p.Limit
-//}
-
-func (p *Pagination) GetOffset() int64 {
-	return (p.GetPage() - 1) * p.GetPageSize()
-}
-
-func (p *Pagination) GetPageSize() int64 {
-	if p.PageSize == 0 {
-		p.PageSize = 10
-	}
-	return p.PageSize
-}
-
-func (p *Pagination) GetPage() int64 {
-	if p.Page == 0 {
-		p.Page = 1
-	}
-	return p.Page
-}
-
-func (p *Pagination) GetSort() string {
-	return p.Sort
-}
-
-func InitSimplePagination(pPageInfoReq bmlcommon.PageInfoReq, sort string) Pagination {
-	return Pagination{Offset: (pPageInfoReq.PageNo - 1) * pPageInfoReq.Pagerecnum,
-		Page:     pPageInfoReq.PageNo,
-		PageSize: pPageInfoReq.Pagerecnum,
-		Sort:     sort}
-}
-
-// SimplePaginate
-// example : simplepagination_sample() 소스 전체검색 해보기
-func SimplePaginate(value interface{}, pagination *Pagination, db *gorm.DB) func(db *gorm.DB) *gorm.DB {
-	var totalRows int64
-	db.Model(value).Count(&totalRows)
-
-	pagination.TotalRows = totalRows
-	totalPages := int64(math.Ceil(float64(totalRows) / float64(pagination.PageSize)))
-	pagination.TotalPages = totalPages
-	if pagination.Page > pagination.TotalPages {
-		pagination.Page = pagination.TotalPages
-	}
-
-	return func(db *gorm.DB) *gorm.DB {
-		if pagination.Sort != "" {
-			db = db.Offset(int(pagination.GetOffset())).Limit(int(pagination.GetPageSize())).Order(pagination.GetSort())
-		} else {
-			db = db.Offset(int(pagination.GetOffset())).Limit(int(pagination.GetPageSize()))
-		}
-		return db
-	}
-}
-
-func SetPageInfo(pagination Pagination) bmlcommon.PageDtlsInfo {
-	return bmlcommon.PageDtlsInfo{
-		TotRecCnt:  pagination.TotalRows,
-		TotPageCnt: pagination.TotalPages,
-		Page:       pagination.Page,
-		BefPage:    pagination.PrevPage,
-		NextPage:   pagination.NextPage,
 	}
 }
