@@ -1,9 +1,17 @@
 package common
 
-// 공통
+// 암복호화키
 const (
 	AesKey = "38717390326942267629980953315117" // 서버용
 	Wk     = "38717390326942267629980953315117"
+)
+
+// AWS S3 버킷
+const (
+	MafiaBucketMwKeyFile = 0 // 마스터 지갑 키파일
+	MafiaBucketMmKeyFile = 1 // 회원 지갑 키파일
+	MafiaBucketAbiFile   = 2 // abi 파일
+	MafiaBucketFile      = 3 // 마피아 파일 -> 이미지, 게시물 파일등...
 )
 
 //  오류코드
