@@ -97,6 +97,21 @@ func (MmbSmsSefCertReqInfo) TableName() string {
 	return "mmb_sms_sef_cert_req_info"
 }
 
+// MmbHoldCrd : 회원보유카드
+type MmbHoldCrd struct {
+	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                   //회원등록ID
+	UninCrdHoldCnt string    `json:"union_card_holding_count" gorm:"primary_key; column:unin_crd_hold_cnt"` //유니온카드보유수
+	ACrdHoldCnt    time.Time `json:"a_card_holding_count" gorm:"column:a_crd_hold_cnt"`                     //A카드보유수
+	GenCrdHoldCnt  time.Time `json:"general_card_holding_count" gorm:"column:gen_crd_hold_cnt"`             //일반카드보유수
+	Regdt          string    `json:"registdate" gorm:"column:regdt"`                                        //등록일
+	Moddt          string    `json:"moddate" gorm:"column:moddt"`                                           //수정일
+}
+
+// TableName : mmb_hold_crd
+func (MmbHoldCrd) TableName() string {
+	return "mmb_hold_crd"
+}
+
 // MmbLgnHist : 회원 로그인 이력
 type MmbLgnHist struct {
 	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID

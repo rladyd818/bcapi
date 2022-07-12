@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafianft "bcapi/com/bizmodels/mafia/nft"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
@@ -256,13 +257,13 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 
 	// 마피아 카드 정보
 	mafCrdInfoTx := db.Select(`
-		nft_crd.nft_crd_no, 
-		nft_crd.nft_crd_nm, 
-		nft_crd_img.img_phyc_path, 
-		nft_crd.nft_crd_dv_cd, 
-		nft_crd.nft_crd_grd_cd, 
+		nft_crd.nft_crd_no,
+		nft_crd.nft_crd_nm,
+		nft_crd_img.img_phyc_path,
+		nft_crd.nft_crd_dv_cd,
+		nft_crd.nft_crd_grd_cd,
 		nft_crd.nft_crd_aflt_cd,
-		(CASE nft_crd.nft_crd_st_cd 
+		(CASE nft_crd.nft_crd_st_cd
 			WHEN 'NF00300001' THEN '등록'
 			WHEN 'NF00300002' THEN '발행'
 			WHEN 'NF00300003' THEN '판매'
@@ -270,7 +271,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 		 	WHEN 'NF00300005' THEN '스테이킹중'
 			WHEN 'NF00300006' THEN '폐기'
 			WHEN 'NF00300007' THEN '거래중지'
-			ELSE '상태누락' 
+			ELSE '상태누락'
 		END) AS nft_crd_st_cd`)
 	mafCrdInfoTx = mafCrdInfoTx.Table("nft_crd")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
@@ -307,11 +308,11 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 	// 회원이 가진 유틸리티 NFT카드 목록
 	utilCrdInfoTx := db.Scopes(utility.Paginate(&pageInfo))
 	utilCrdInfoTx = utilCrdInfoTx.Select(`
-		nft_crd.nft_crd_no, 
-		nft_crd.nft_crd_nm, 
+		nft_crd.nft_crd_no,
+		nft_crd.nft_crd_nm,
 		nft_crd_img.img_phyc_path,
 		nft_crd.nft_crd_dv_cd,
-		nft_crd.nft_crd_grd_cd, 
+		nft_crd.nft_crd_grd_cd,
 		nft_crd.nft_crd_aflt_cd,
 		(CASE nft_crd.nft_crd_st_cd
 			WHEN 'NF00300001' THEN '등록'
@@ -696,4 +697,79 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	}
 
 	return true, "", "", ret
+}
+
+// klaytnsdkservice.ExecTx를 이용한 스마트컨트랙트 함수 호출 예제
+func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, string) {
+
+	var smctrtAddr string
+	// staking컨트랙트 주소 찾음
+	dbSmctrtInfo := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300004'").Scan(&smctrtAddr)
+	if err := dbSmctrtInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
+	}
+
+	// 트랜잭션에 사용할 데이터들을 담음
+	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+		Account:      bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
+		To:           smctrtAddr,                    // 컨트랙트 주소
+		RegID:        "Italy",                       // 마스터 회원등록ID <-- 임시로 사용
+		FuncName:     "remain",                      // 호출할 함수 이름
+		ContractType: "Staking",                     // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
+	}
+
+	tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "", errMsg)
+		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
+	}
+
+	// 트랜잭션 상태 확인
+	// WL00300001:전송중, WL00300002:성공, WL00300003:실패
+	// 3초동안만 확인하고 그 안에 성공처리가 되지 않았을 경우엔 전송중으로 반환함
+	txStatus := CheckTxStatus(tx, client)
+
+	switch txStatus {
+	case "WL00300001":
+		/*
+			트랜잭션 pending중일 때 처리
+			Do something...
+		*/
+		return false, "", "트랜잭션이 아직 처리되지 않았습니다."
+
+	case "WL00300003":
+		/*
+			트랜잭션 실패일 때 처리
+			Do something...
+		*/
+		return false, "", "트랜잭션 처리중에 오류가 발생했습니다."
+	}
+
+	balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+		Account: bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
+		To:      smctrtAddr,                    // 컨트랙트 주소
+	}
+
+	// 마스터 계정의 토큰 보유량 확인
+	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->BalanceOf", errMsg)
+		return false, "", "토큰을 변환하는 중에 오류가 발생했습니다."
+	}
+
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetRemainTokenExample-->holdTkn", holdTkn)
+
+	/*
+		현재까지의 스탭
+			1. remain함수의 호출이 후에 트랜잭션 처리확인
+			2. 마스터 계정의 토큰 보유량 확인
+
+		해당 작업들이 모두 문제가 없을 때 이후 처리 코드 추가하여서 사용하시면 될 것 같습니다.
+	*/
+
+	return true, "", ""
+
 }

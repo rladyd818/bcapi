@@ -68,8 +68,6 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		RegSeq:        "2",
 		NftCrdStkStCd: "NF00400001",
 		StkRegdt:      srvrTime,
-		RegTrsnId:     "",
-		RlsTrsnId:     "",
 		Regdt:         srvrTime,
 		Regr:          "KD",
 	}
@@ -123,7 +121,6 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	stkHist := dbmlmafiastk.MmbNftCrdStkHist{
 		NftCrdStkStCd: "NF00400002",
 		StkReledt:     srvrTime,
-		RlsTrsnId:     "",
 		Moddt:         nullTime,
 		//Modifr:        "KD",
 	}

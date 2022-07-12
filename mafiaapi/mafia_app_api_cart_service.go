@@ -84,9 +84,12 @@ func CartRegReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMainUnifySearchReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMainUnifySearchReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -95,7 +98,7 @@ func cartlMainUnifySearchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMainUnifySearch(c, reqInfo.D.(*bmlmafiacart.CartlMainUnifySearchReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMainUnifySearch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlMainUnifySearchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -128,9 +131,12 @@ func cartlMainUnifySearchReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func allMemberListSearchReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.AllMemberListSearchReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -139,7 +145,7 @@ func allMemberListSearchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.AllMemberListSearch(c, reqInfo.D.(*bmlmafiacart.AllMemberListSearchReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.AllMemberListSearch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.AllMemberListSearchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -172,9 +178,12 @@ func allMemberListSearchReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func allCartlListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.AllCartlListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -183,7 +192,7 @@ func allCartlListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.AllCartlListInquiry(c, reqInfo.D.(*bmlmafiacart.AllCartlListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.AllCartlListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.AllCartlListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -216,9 +225,12 @@ func allCartlListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlUnifySearchReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlUnifySearchReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -227,7 +239,7 @@ func cartlUnifySearchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlUnifySearch(c, reqInfo.D.(*bmlmafiacart.CartlUnifySearchReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlUnifySearch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlUnifySearchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -260,9 +272,12 @@ func cartlUnifySearchReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMemberSearchReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMemberSearchReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -271,7 +286,7 @@ func cartlMemberSearchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMemberSearch(c, reqInfo.D.(*bmlmafiacart.CartlMemberSearchReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMemberSearch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlMemberSearchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -304,9 +319,12 @@ func cartlMemberSearchReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlPostSearchReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlPostSearchReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -315,7 +333,7 @@ func cartlPostSearchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlPostSearch(c, reqInfo.D.(*bmlmafiacart.CartlPostSearchReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlPostSearch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlPostSearchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -348,9 +366,12 @@ func cartlPostSearchReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMainInfoInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMainInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -359,7 +380,7 @@ func cartlMainInfoInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMainInfoInquiry(c, reqInfo.D.(*bmlmafiacart.CartlMainInfoInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMainInfoInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlMainInfoInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -392,9 +413,12 @@ func cartlMainInfoInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func recomCartlListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.RecomCartlListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -403,7 +427,7 @@ func recomCartlListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.RecomCartlListInquiry(c, reqInfo.D.(*bmlmafiacart.RecomCartlListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.RecomCartlListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.RecomCartlListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -436,9 +460,12 @@ func recomCartlListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlEntryRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlEntryRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -447,8 +474,7 @@ func cartlEntryRequestReq(c *gin.Context) {
 			return
 		}
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlEntryRequest(c, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlEntryRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlEntryRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlEntryRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -481,9 +507,12 @@ func cartlEntryRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlInfoInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -492,7 +521,7 @@ func cartlInfoInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlInfoInquiry(c, reqInfo.D.(*bmlmafiacart.CartlInfoInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlInfoInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlInfoInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -525,9 +554,12 @@ func cartlInfoInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func postListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -536,7 +568,7 @@ func postListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostListInquiry(c, reqInfo.D.(*bmlmafiacart.PostListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -569,9 +601,12 @@ func postListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMenuInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -580,7 +615,7 @@ func cartlMenuInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMenuInquiry(c, reqInfo.D.(*bmlmafiacart.CartlMenuInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMenuInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlMenuInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -613,6 +648,8 @@ func cartlMenuInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -624,7 +661,7 @@ func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMenuBookmarkRegReleaseRequest(c, reqInfo.D.(*bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMenuBookmarkRegReleaseRequest(db, reqInfo.D.(*bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -657,6 +694,7 @@ func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlInvitationMemberListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -668,7 +706,7 @@ func cartlInvitationMemberListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlInvitationMemberListInquiry(c, reqInfo.D.(*bmlmafiacart.CartlInvitationMemberListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlInvitationMemberListInquiry(db, reqInfo.D.(*bmlmafiacart.CartlInvitationMemberListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -701,9 +739,12 @@ func cartlInvitationMemberListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlInvitationRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlInvitationRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -712,7 +753,7 @@ func cartlInvitationRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlInvitationRequest(c, reqInfo.D.(*bmlmafiacart.CartlInvitationRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlInvitationRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlInvitationRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -745,9 +786,12 @@ func cartlInvitationRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -756,7 +800,7 @@ func cartlBoardListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardListInquiry(c, reqInfo.D.(*bmlmafiacart.CartlBoardListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlBoardListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -789,9 +833,12 @@ func cartlBoardListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardRegRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -800,7 +847,7 @@ func cartlBoardRegRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardRegRequest(c, reqInfo.D.(*bmlmafiacart.CartlBoardRegRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardRegRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlBoardRegRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -833,9 +880,12 @@ func cartlBoardRegRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardChangeRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -844,7 +894,7 @@ func cartlBoardChangeRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardChangeRequest(c, reqInfo.D.(*bmlmafiacart.CartlBoardChangeRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardChangeRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlBoardChangeRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -877,9 +927,12 @@ func cartlBoardChangeRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardDeleteRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -888,7 +941,7 @@ func cartlBoardDeleteRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardDeleteRequest(c, reqInfo.D.(*bmlmafiacart.CartlBoardDeleteRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardDeleteRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlBoardDeleteRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -921,9 +974,12 @@ func cartlBoardDeleteRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardauthoritypolicyinquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlBoardauthoritypolicyinquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -932,7 +988,7 @@ func cartlBoardauthoritypolicyinquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardauthoritypolicyinquiry(c, reqInfo.D.(*bmlmafiacart.CartlBoardauthoritypolicyinquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlBoardauthoritypolicyinquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlBoardauthoritypolicyinquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -965,9 +1021,12 @@ func cartlBoardauthoritypolicyinquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -976,7 +1035,7 @@ func commentListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentListInquiry(c, reqInfo.D.(*bmlmafiacart.CommentListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CommentListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1009,9 +1068,12 @@ func commentListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentRegRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1020,7 +1082,7 @@ func commentRegRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentRegRequest(c, reqInfo.D.(*bmlmafiacart.CommentRegRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentRegRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CommentRegRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1053,9 +1115,12 @@ func commentRegRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentChangeRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1064,7 +1129,7 @@ func commentChangeRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentChangeRequest(c, reqInfo.D.(*bmlmafiacart.CommentChangeRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentChangeRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CommentChangeRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1097,9 +1162,12 @@ func commentChangeRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentDeleteRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1108,7 +1176,7 @@ func commentDeleteRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentDeleteRequest(c, reqInfo.D.(*bmlmafiacart.CommentDeleteRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentDeleteRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CommentDeleteRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1141,9 +1209,12 @@ func commentDeleteRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentDeclarationRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CommentDeclarationRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1152,7 +1223,7 @@ func commentDeclarationRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentDeclarationRequest(c, reqInfo.D.(*bmlmafiacart.CommentDeclarationRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CommentDeclarationRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CommentDeclarationRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1185,9 +1256,12 @@ func commentDeclarationRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func sympatyRegChangeRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.SympatyRegChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1196,7 +1270,7 @@ func sympatyRegChangeRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SympatyRegChangeRequest(c, reqInfo.D.(*bmlmafiacart.SympatyRegChangeRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SympatyRegChangeRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.SympatyRegChangeRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1229,9 +1303,12 @@ func sympatyRegChangeRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func sympatyListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.SympatyListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1240,7 +1317,7 @@ func sympatyListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SympatyListInquiry(c, reqInfo.D.(*bmlmafiacart.SympatyListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SympatyListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.SympatyListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1273,9 +1350,12 @@ func sympatyListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func regExclusiveUseBoardListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.RegExclusiveUseBoardListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1284,7 +1364,7 @@ func regExclusiveUseBoardListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.RegExclusiveUseBoardListInquiry(c, reqInfo.D.(*bmlmafiacart.RegExclusiveUseBoardListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.RegExclusiveUseBoardListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.RegExclusiveUseBoardListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1317,9 +1397,12 @@ func regExclusiveUseBoardListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func postInfoInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1328,7 +1411,7 @@ func postInfoInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostInfoInquiry(c, reqInfo.D.(*bmlmafiacart.PostInfoInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostInfoInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostInfoInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1361,9 +1444,12 @@ func postInfoInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func postRegRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1372,8 +1458,7 @@ func postRegRequestReq(c *gin.Context) {
 			return
 		}
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostRegRequest(c, mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostRegRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1406,9 +1491,12 @@ func postRegRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func postChangeRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1417,7 +1505,7 @@ func postChangeRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChangeRequest(c, reqInfo.D.(*bmlmafiacart.PostChangeRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChangeRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostChangeRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1450,9 +1538,12 @@ func postChangeRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func postDeleteRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1461,7 +1552,7 @@ func postDeleteRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDeleteRequest(c, reqInfo.D.(*bmlmafiacart.PostDeleteRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDeleteRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostDeleteRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1494,9 +1585,12 @@ func postDeleteRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func postMovingRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostMovingRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1505,7 +1599,7 @@ func postMovingRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostMovingRequest(c, reqInfo.D.(*bmlmafiacart.PostMovingRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostMovingRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostMovingRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1538,9 +1632,12 @@ func postMovingRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.NoticemttrsListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1549,7 +1646,7 @@ func noticemttrsListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsListInquiry(c, reqInfo.D.(*bmlmafiacart.NoticemttrsListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.NoticemttrsListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1582,9 +1679,12 @@ func noticemttrsListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsInfoInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.NoticemttrsInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1593,7 +1693,7 @@ func noticemttrsInfoInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsInfoInquiry(c, reqInfo.D.(*bmlmafiacart.NoticemttrsInfoInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsInfoInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.NoticemttrsInfoInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1626,9 +1726,12 @@ func noticemttrsInfoInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsRegRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.NoticemttrsRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1637,7 +1740,7 @@ func noticemttrsRegRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsRegRequest(c, reqInfo.D.(*bmlmafiacart.NoticemttrsRegRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsRegRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.NoticemttrsRegRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1670,9 +1773,12 @@ func noticemttrsRegRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsChangeRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.NoticemttrsChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1681,7 +1787,7 @@ func noticemttrsChangeRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsChangeRequest(c, reqInfo.D.(*bmlmafiacart.NoticemttrsChangeRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsChangeRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.NoticemttrsChangeRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1714,9 +1820,12 @@ func noticemttrsChangeRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsDeleteRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.NoticemttrsDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1725,7 +1834,7 @@ func noticemttrsDeleteRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsDeleteRequest(c, reqInfo.D.(*bmlmafiacart.NoticemttrsDeleteRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NoticemttrsDeleteRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.NoticemttrsDeleteRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1758,9 +1867,12 @@ func noticemttrsDeleteRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerListInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.OnelincheerListInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1769,7 +1881,7 @@ func onelincheerListInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerListInquiry(c, reqInfo.D.(*bmlmafiacart.OnelincheerListInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerListInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnelincheerListInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1802,9 +1914,12 @@ func onelincheerListInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerInfoInquiryReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.OnelincheerInfoInquiryReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1813,7 +1928,7 @@ func onelincheerInfoInquiryReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerInfoInquiry(c, reqInfo.D.(*bmlmafiacart.OnelincheerInfoInquiryReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerInfoInquiry(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnelincheerInfoInquiryReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1846,9 +1961,12 @@ func onelincheerInfoInquiryReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerRegRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.OnelincheerRegRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1857,7 +1975,7 @@ func onelincheerRegRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerRegRequest(c, reqInfo.D.(*bmlmafiacart.OnelincheerRegRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerRegRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnelincheerRegRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1890,9 +2008,12 @@ func onelincheerRegRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerChangeRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.OnelincheerChangeRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1901,7 +2022,7 @@ func onelincheerChangeRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerChangeRequest(c, reqInfo.D.(*bmlmafiacart.OnelincheerChangeRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerChangeRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnelincheerChangeRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1934,9 +2055,12 @@ func onelincheerChangeRequestReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerDeleteRequestReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.OnelincheerDeleteRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1945,7 +2069,7 @@ func onelincheerDeleteRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerDeleteRequest(c, reqInfo.D.(*bmlmafiacart.OnelincheerDeleteRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnelincheerDeleteRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnelincheerDeleteRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
