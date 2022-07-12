@@ -247,19 +247,18 @@ func (CartPost) TableName() string {
 
 // PostVot : 게시물투표
 type PostVot struct {
-	PostVotRegId  string `json:"post_vote_reg_id" gorm:"primary_key; column:post_vot_reg_id"` //게시물투표등록ID
-	CartPostRegId string `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`            //카르텔게시물등록ID4
-	// TODO DB상 누락되었는데 확인 필요
-	//PostVotNo     string         `json:"post_vote_number" gorm:"primary_key; column:post_vot_no"`     //게시물투표번호
-	VotTitle string         `json:"vote_title" gorm:"column:vot_title"`      //투표제목
-	VotStrdt time.Time      `json:"vote_startdt" gorm:"column:vot_strdt"`    //투표시작일
-	VotEnddt time.Time      `json:"vote_enddate" gorm:"column:vot_enddt"`    //투표종료일
-	VotTypCd string         `json:"vote_type_code" gorm:"column:vot_typ_cd"` //투표유형코드
-	VotStCd  string         `json:"vote_state_code" gorm:"column:vot_st_cd"` //투표상태코드
-	Regdt    time.Time      `json:"registdate" gorm:"column:regdt"`          //등록일
-	Regr     string         `json:"regusr" gorm:"column:regr"`               //등록자
-	Moddt    sql.NullTime   `json:"moddate" gorm:"column:moddt"`             //수정일
-	Modifr   sql.NullString `json:"modusr" gorm:"column:modifr"`             //수정자
+	PostVotRegId  string         `json:"post_vote_reg_id" gorm:"primary_key; column:post_vot_reg_id"` //게시물투표등록ID
+	CartPostRegId string         `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`            //카르텔게시물등록ID4
+	PostVotNo     string         `json:"post_vote_number" gorm:"primary_key; column:post_vot_no"`     //게시물투표번호
+	VotTitle      string         `json:"vote_title" gorm:"column:vot_title"`                          //투표제목
+	VotStrdt      time.Time      `json:"vote_startdt" gorm:"column:vot_strdt"`                        //투표시작일
+	VotEnddt      time.Time      `json:"vote_enddate" gorm:"column:vot_enddt"`                        //투표종료일
+	VotTypCd      string         `json:"vote_type_code" gorm:"column:vot_typ_cd"`                     //투표유형코드
+	VotStCd       string         `json:"vote_state_code" gorm:"column:vot_st_cd"`                     //투표상태코드
+	Regdt         time.Time      `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr          string         `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt         sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr        sql.NullString `json:"modusr" gorm:"column:modifr"`                                 //수정자
 }
 
 // TableName : post_vot

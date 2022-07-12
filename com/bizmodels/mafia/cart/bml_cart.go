@@ -994,6 +994,7 @@ type NoticemttrsRegRequestReq struct {
 	ComentWrtgYn string                             `json:"comment_writing_fg" binding:"required"` //댓글작성여부
 	PostFileList []PostFileForNoticemttrsRegRequest `json:"post_file_list" binding:"omitempty"`    //게시물파일목록
 	VotInfo      VotInfoForNoticemttrsRegRequest    `json:"vote_info" binding:"omitempty"`         //투표정보
+	VotList      []VotForNoticemttrsRegRequest      `json:"vote_list" binding:"omitempty"`         //투표목록
 }
 type NoticemttrsRegRequestReply struct {
 	// nothing
@@ -1007,11 +1008,10 @@ type PostFileForNoticemttrsRegRequest struct {
 
 // VotInfoForNoticemttrsRegRequest 투표정보
 type VotInfoForNoticemttrsRegRequest struct {
-	VotTitle string                        `json:"vote_title" binding:"required"`     //투표제목
-	VotStrdt string                        `json:"vote_startdt" binding:"required"`   //투표시작일
-	VotEnddt string                        `json:"vote_enddate" binding:"required"`   //투표종료일
-	VotTypCd string                        `json:"vote_type_code" binding:"required"` //투표유형코드
-	VotList  []VotForNoticemttrsRegRequest `json:"vote_list" binding:"omitempty"`     //투표목록
+	VotTitle string `json:"vote_title" binding:"required"`     //투표제목
+	VotStrdt string `json:"vote_startdt" binding:"required"`   //투표시작일
+	VotEnddt string `json:"vote_enddate" binding:"required"`   //투표종료일
+	VotTypCd string `json:"vote_type_code" binding:"required"` //투표유형코드
 }
 
 // VotForNoticemttrsRegRequest 투표목록
