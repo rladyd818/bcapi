@@ -367,17 +367,13 @@ type PostForPostListInquiry struct {
 	PostFileList []PostFileForPostListInquiry `json:"post_file_list"`
 }
 
-// PostNFileForPostListInquiry 게시물과 첨부파일 목록
-type PostNFileForPostListInquiry struct {
-	BltnNo       string `json:"bulletin_number"`        //게시번호
-	Ctt          string `json:"contents"`               //내용
-	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
-	ComentCnt    int64  `json:"comment_count"`          //댓글수
-	Regdt        string `json:"registdate"`             //등록일
-	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
-	FileUrl      string `json:"file_url"`               //파일URL
-	FileTotal    int    // 파일의 총 개수
-	FileSeq      int    // 파일 순번
+// PostInfoForPostListInquiry 게시물 목록
+type PostInfoForPostListInquiry struct {
+	BltnNo    string `json:"bulletin_number"` //게시번호
+	Ctt       string `json:"contents"`        //내용
+	SymptyCnt int64  `json:"sympaty_count"`   //공감수
+	ComentCnt int64  `json:"comment_count"`   //댓글수
+	Regdt     string `json:"registdate"`      //등록일
 }
 
 // PostFileForPostListInquiry 게시물파일목록
