@@ -293,13 +293,18 @@ type CartlInfoInquiryReq struct {
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
 }
 type CartlInfoInquiryReply struct {
-	CartNm          string                        `json:"cartl_name"`                //카르텔명
-	CartNtryStNm    string                        `json:"cartl_entry_state_name"`    //카르텔가입상태명
-	CartLvlNm       string                        `json:"cartl_level_name"`          //카르텔레벨명
-	CurMmbCnt       string                        `json:"current_member_count"`      //현재회원수
-	CartCncrnSphrCd string                        `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
-	NotiMttrList    []NotiMttrForCartlInfoInquiry `json:"notice_mttrs_list"`         //공지사항목록
-	PostList        []PostForCartlInfoInquiry     `json:"post_list"`                 //게시물목록
+	CartInfoForCartlInfoInquiry
+	NotiMttrList []NotiMttrForCartlInfoInquiry `json:"notice_mttrs_list"` //공지사항목록
+	PostList     []PostForCartlInfoInquiry     `json:"post_list"`         //게시물목록
+}
+
+// CartInfoForCartlInfoInquiry 카르텔 정보
+type CartInfoForCartlInfoInquiry struct {
+	CartNm          string `json:"cartl_name"`                //카르텔명
+	CartNtryStNm    string `json:"cartl_entry_state_name"`    //카르텔가입상태명
+	CartLvlNm       string `json:"cartl_level_name"`          //카르텔레벨명
+	CurMmbCnt       string `json:"current_member_count"`      //현재회원수
+	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
 }
 
 // NotiMttrForCartlInfoInquiry 공지사항목록
@@ -325,6 +330,19 @@ type PostForCartlInfoInquiry struct {
 type PostFileForCartlInfoInquiry struct {
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
 	FileUrl      string `json:"file_url"`               //파일URL
+}
+
+// PostNFilesForCartlInfoInquiry 게시물과 첨부파일 목록
+type PostNFilesForCartlInfoInquiry struct {
+	BltnNo       string `json:"bulletin_number"`        //게시번호
+	Ctt          string `json:"contents"`               //내용
+	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
+	Regdt        string `json:"registdate"`             //등록일
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+	FileTotal    int    // 파일의 총 개수
+	FileSeq      int    // 파일 순번
 }
 
 // PostListInquiryReq 게시글 목록 조회
