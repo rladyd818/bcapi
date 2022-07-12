@@ -31,12 +31,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCom := r.Group("/com")
 	{
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)               // COM-05-001 공통코드조회 요청
-		rgAppApiCom.POST("/memberinfo", MmbInfoReq)                       // COM-02-001 회원 정보 조회
-		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListReq)     // COM-02-002 회원 가입 카르텔 목록 조회
-		rgAppApiCom.POST("/friendadd", FrndAddReq)                        // COM-02-003 친구 추가
-		rgAppApiCom.POST("/frienddelete", FrndDelReq)                     // COM-02-004 친구 삭제
-		rgAppApiCom.POST("/friendblok", MmbBlkReq)                        // COM-02-005 회원 차단
-		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq) // COM-02-006 친구 새글 알림 설정
+		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                    // COM-02-001 회원 정보 조회 요청
+		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)  // COM-02-002 회원 가입 카르텔 목록 조회 요청
+		rgAppApiCom.POST("/friendadd", FrndAddReq)                        // COM-02-003 친구 추가 요청
+		rgAppApiCom.POST("/frienddelete", FrndDelReq)                     // COM-02-004 친구 삭제 요청
+		rgAppApiCom.POST("/friendblok", MmbBlkReq)                        // COM-02-005 회원 차단 요청
+		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq) // COM-02-006 친구 새글 알림 설정 요청
 	}
 
 	// 회원
@@ -54,44 +54,44 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq)           // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
-		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // 마이페이지메인정보조회요청
+		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
 
 		// 프로필 변경
-		rgAppApiMem.POST("/memberinfoinquiry", MmbInfoInqReq)     // 회원정보조회요청
-		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq) // NFT카드목록조회요청
-		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)      // 프로필정보저장요청
+		rgAppApiMem.POST("/memberinfoinquiry", MpagMmbInfoInqReq) // MEM-07-001 회원정보조회요청
+		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq) // MEM-07-002 NFT카드목록조회요청
+		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)      // MEM-07-003 프로필정보저장요청
 
 		// 친구
-		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // 친구목록조회요청
+		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // MEM-08-001 친구목록조회요청
 
 		// 공지사항 알림
-		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq) // 공지사항알림설정/해제 요청
+		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq) // MEM-09-001 공지사항알림설정/해제 요청
 
 		// 스테이킹 내역 알림
-		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // 스테이킹내역알림설정/해제 요청
+		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // MEM-10-001 스테이킹내역알림설정/해제 요청
 
 		// 공지글 알림
-		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq) // 공지글알림카르텔목록조회 요청
-		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq) // 공지글알림설정/해제 요청
+		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq) // MEM-11-001 공지글알림카르텔목록조회 요청
+		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq) // MEM-11-002 공지글알림설정/해제 요청
 
 		// 댓글 알림
-		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq) // 댓글알림설정/해제 요청
+		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq) // MEM-12-001 댓글알림설정/해제 요청
 
 		// 활동정보 공개
-		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq) // 활동정보공개설정/해제 요청
+		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq) // MEM-13-001 활동정보공개설정/해제 요청
 
 		// 차단된 회원
-		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)        // 차단회원목록조회 요청
-		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq) // 차단회원설정/해제 요청
+		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq)        // MEM-14-001 차단회원목록조회 요청
+		rgAppApiMem.POST("/blokmemberreleasesettuprequest", BlkMmbSettpReq) // MEM-14-002 차단회원설정/해제 요청
 
 		// 공지 사항
-		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq) // 공지사항목록조회 요청
-		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq) // 공지사항정보조회 요청
+		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq) // MEM-15-001 공지사항목록조회 요청
+		rgAppApiMem.POST("/noticemttrsinfoinquiry", NotiMttrInfoInqReq) // MEM-15-002 공지사항정보조회 요청
 
 		// FAQ
-		rgAppApiMem.POST("/faqcatgylistinquiry", CtgrListInqReq) // 카테고리목록조회 요청
-		rgAppApiMem.POST("/faqlistinquiry", FaqCtgrListInqReq)   // FAQ카테고리별FAQ목록조회 요청
-		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq)   // FAQ카테고리별FAQ정보조회 요청
+		rgAppApiMem.POST("/faqcatgylistinquiry", CtgrListInqReq) // MEM-16-001 카테고리목록조회 요청
+		rgAppApiMem.POST("/faqlistinquiry", FaqCtgrListInqReq)   // MEM-16-002 FAQ카테고리별FAQ목록조회 요청
+		rgAppApiMem.POST("/faqinfoinquiry", FaqCtgrInfoInqReq)   // MEM-16-003 FAQ카테고리별FAQ정보조회 요청
 
 		// 회원 핀 번호 변경
 		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq) // SMS 본인인증 정보 요청

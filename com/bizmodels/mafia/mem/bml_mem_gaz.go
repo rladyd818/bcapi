@@ -2,7 +2,7 @@ package mem
 
 import bmlcommon "bcapi/com/bizmodels/common"
 
-// MpagMainInfoReq : 마이페이지 메인 정보 요청
+// MpagMainInfoReq : 마이페이지메인정보요청
 type MpagMainInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	AppVer string `json:"app_version" binding:"required"`   //앱버전
@@ -13,7 +13,7 @@ type MyCncrnSphrList struct {
 	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"` //관심분야이미지URL
 }
 
-// MpagMainInfoReply : 마이페이지 메인 정보 회신
+// MpagMainInfoReply : 마이페이지메인정보회신
 type MpagMainInfoReply struct {
 	ProfNftCrdImgUrl string            `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
 	Nick             string            `json:"nickname" gorm:"column:nick"'`                         //닉네임
@@ -22,20 +22,20 @@ type MpagMainInfoReply struct {
 	VerInfo          string            `json:"version_info" gorm:"column:app_ver"`                   //버전정보
 }
 
-//	MmbInfoReq : 회원 정보 요청
-type MmbInfoReq struct {
+//	MpagMmbInfoReq : 마이페이지 회원 정보 요청
+type MpagMmbInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-// 회원정보회신 - 관심분야목록
+// 마이페이지회원정보회신 - 관심분야목록
 type CncrnSphrList struct {
 	CncrnSphrCd     string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
 	CncrnSphrNm     string `json:"concern_sphere_name" gorm:"column:com_cd_nm"`     //관심분야명
 	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지url
 }
 
-// MmbInfoReply: 회원 정보 회신
-type MmbInfoReply struct {
+// MpagMmbInfoReply: 마이페이지회원정보회신
+type MpagMmbInfoReply struct {
 	ProfNftCrdImgUrl string          `json:"profle_nft_card_img_url"`  //프로필NFT카드이미지URL
 	Nick             string          `json:"nickname"`                 //닉네임
 	StMsg            string          `json:"state_message"`            //상태메시지

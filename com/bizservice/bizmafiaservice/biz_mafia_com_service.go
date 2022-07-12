@@ -427,3 +427,63 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 
 	return true, "", "", mmbGrdCd
 }
+
+// MmbInfoInq : 회원정보조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
+	var mmbInfoReply bmlmafiacommon.MmbInfoReply
+
+	//dbMmbInfo := db.Select()
+
+	return true, "", "", mmbInfoReply
+}
+
+// MmbNtryCartListInq : 회원가입카르텔목록조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
+	var mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
+
+	return true, "", "", mmbNtryCartListReply
+}
+
+// FrndAdd : 친구추가
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.FrndAddInfoReq) (bool, string, string) {
+	return true, "", ""
+}
+
+// FrndDel : 친구삭제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func FrndDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.FrndDelInfoReq) (bool, string, string) {
+	return true, "", ""
+}
+
+// MmbBlk : 회원차단
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbBlkInfoReq) (bool, string, string) {
+	return true, "", ""
+}
+
+// FrndNpotNotcSettp : 친구새글알림설정
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.FrndNpotNotcReq) (bool, string, string) {
+	return true, "", ""
+}
