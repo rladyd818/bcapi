@@ -153,13 +153,20 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		err         error
 		srvrTime    time.Time
 	)
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// 카르텔 번호로 카르텔 조회
+	// 카르텔 존재 유무 확인 및 정보 가져오기. 카르텔 번호로 카르텔 조회
 	cart.CartNo = pRequest.CartNo
 	err = db.Find(&cart, &cart).Error
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	if cart.CartRegId == "" {
+		err = errors.New("존재하지 않는 카르텔입니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
 		return reply, false, "", err.Error()
 	}
@@ -177,9 +184,11 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	if mmbNtryCart.CartNtryStCd != "" {
 		// 카르텔 회원상태가 있다면 기존 회원임.
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", "이미 가입된 회원. 카르텔명 : "+cart.CartNm)
-		//return utility.MakeHResultInfo("", "이미 가입된 회원입니다.")
 		// 참고 : 강제탈퇴회원은 카르텔회원가입 요청이 불가
+		reply.NtryApvYn = bcnmafiacart.FlagN // TODO 기존 회원의 승인 여부는 어떻게 판단?
+		err = errors.New("이미 가입된 회원입니다. 카르텔명 : " + cart.CartNm)
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart select", err.Error())
+		return reply, false, "", err.Error()
 	} else {
 		// 카르텔에 가입되어 있지 않을 때
 		// 카르텔 회원 등록 및 상태를 요청으로 설정
@@ -193,21 +202,15 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY             // 댓글 알림 여부 TODO 값의 기준은?
 		mmbNtryCart.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon   // 카르텔 회원 등급 코드 TODO 판단 기준 로직 필요
 
-		// TODO 날짜 컬럼에 nil 입력이 불가하여 모델을 사용하지 못함. 날쿼리로만 가능
 		err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
 			return reply, false, "", err.Error()
 		}
+		// 등록 직후의 승인은 아직 안된 상태임
+		reply.NtryApvYn = bcnmafiacart.FlagN
+		// TODO 자동 등록이 있다면 이곳에
 	}
-
-	// TODO 자동가입 기능이 있다면 이곳에 처리.
-	// TODO 가입 승인 조건 확인 필요
-	// 가입승인일이 있다면 반환
-	reply.NtryApvYn = bcnmafiacart.FlagN
-	//if !mmbNtryCart.NtryAprdt.IsZero() {
-	//	reply.NtryApvYn = bcnmafiacart.FlagY
-	//}
 
 	return reply, true, "", ""
 }
