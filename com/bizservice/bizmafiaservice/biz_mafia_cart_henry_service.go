@@ -565,7 +565,7 @@ func CartlMenuInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuInquiry cartBrd", err.Error())
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMenuInquiry > cartBrd %+v", brds)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMenuInquiry > brds %+v", brds)
 
 	bkmk := bcnmafiacart.FlagN
 	for _, v := range brds {
@@ -581,7 +581,6 @@ func CartlMenuInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		})
 	}
 
-	// TODO reply에 매핑해줘야 함.
 	return reply, true, "", ""
 }
 
@@ -606,47 +605,54 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 	}
 
 	// 해당 게시판 즐겨찾기 조회
-	db = db.Model(&mmbCartBrdBkmk).
+	err = db.Model(&mmbCartBrdBkmk).
 		Joins(`join (select * from mmb_info where mmb_no = ?/*회원번호*/) mmb_info
 			on mmb_info.mmb_reg_id = mmb_cart_brd_bkmk.mmb_reg_id`, pRequest.MmbNo).
 		Joins(`join mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
     		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
 		Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/) cart_brd
-			on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.BrdNo)
-	//게시판즐겨찾기여부에 따라 삭제할지 추가할지 여부가 결정됨
-	if pRequest.BrdBkmkYn != bcnmafiacart.FlagY {
-		// 즐겨찾기 조회 삭제
-		// TODO 조회한 것을 한 트랜젝션에 가능한지 확인 필요
-		err = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
-			return reply, false, "", err.Error()
-		}
-		// 즐겨찾기 삭제
-		//err = db.Delete(&mmbCartBrdBkmk).Error
-		//if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Delete mmbCartBrdBkmk", err.Error())
-		//	return reply, false, "", err.Error()
-		//}
-	} else {
-		// 즐겨찾기 추가
-		// TODO 조회한 것을 한 트랜젝션에 가능한지 확인 필요
-		err = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Find mmbCartBrdBkmk", err.Error())
-			return reply, false, "", err.Error()
-		}
-		// 즐겨찾기 추가
-		//err = db.Create(&mmbCartBrdBkmk).Error
-		//if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry Create mmbCartBrdBkmk", err.Error())
-		//	return reply, false, "", err.Error()
-		//}
+			on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.BrdNo).
+		Find(&mmbCartBrdBkmk).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+		return reply, false, "", err.Error()
 	}
-	// 카르텔 번호로 게시판을 찾고 게시판의 등록 아이디로 즐겨찾기에서 중복이 있는지 확인 후 있으면 동일한 등록아이디를 업데이트하고 없다면 생성
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest > mmbCartBrdBkmk %+v", mmbCartBrdBkmk)
 
-	// TODO reply에 매핑해줘야 함.
+	if mmbCartBrdBkmk.CartBrdRegId == "" {
+		// 이전에 즐겨찾기 등록이 되어 있지 않다면, 삭제일 경우는 아무처리 없이 무시
+		if pRequest.BrdBkmkYn == bcnmafiacart.FlagY {
+			err = db.Select(`mmb_info.mmb_reg_id MmbRegId, cart_brd.cart_brd_reg_id CartBrdRegId, now() Regdt, mmb_info.mmb_reg_id Regr`).
+				Table(`(select * from mmb_info where mmb_no = ?/*회원번호*/) mmb_info`, pRequest.MmbNo).
+				Joins(`join mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+				Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+              		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+				Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/) cart_brd
+              		on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.BrdNo).
+				Find(&mmbCartBrdBkmk).Error
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+				return reply, false, "", err.Error()
+			}
+			utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest > mmbCartBrdBkmk %+v", mmbCartBrdBkmk)
+			err = db.Create(&mmbCartBrdBkmk).Error
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+				return reply, false, "", err.Error()
+			}
+		}
+	} else {
+		// 이전에 즐겨찾기가 되어 있었다면, 추가인 경우는 아무처리 없이 무시
+		if pRequest.BrdBkmkYn == bcnmafiacart.FlagN {
+			err = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Error
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+				return reply, false, "", err.Error()
+			}
+		}
+	}
+
 	return reply, true, "", ""
 }
 
