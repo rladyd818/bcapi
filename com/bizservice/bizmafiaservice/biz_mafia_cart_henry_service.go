@@ -450,10 +450,6 @@ func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Joins(`join cart on cart.cart_reg_id = cart_brd.cart_reg_id`).
 		Where("cart.cart_no", pRequest.CartNo).
 		Count(&pageInfo.TotalRows)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostListInquiry postList count", err.Error())
-		return reply, false, "", err.Error()
-	}
 	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.cart_post_reg_id PostRegId, cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt`).
 		Model(&cart).
 		Where("cart.cart_no", pRequest.CartNo).
@@ -662,7 +658,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 // @Description : 가입대기 인원은 목록 조회되지 않음.
 // @Paramdb *gorm.DB, pRequest *bmlmafiacart.CartlInvitationMemberListInquiryReq
 // @Return bmlmafiacart.CartlInvitationMemberListInquiryReply, bool, string, string
-func CartlInvitationMemberListInquiry(db *gorm.DB,
+func CartlInvitationMemberListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartlInvitationMemberListInquiryReq) (bmlmafiacart.CartlInvitationMemberListInquiryReply, bool, string, string) {
 	var (
 		err             error
@@ -671,19 +667,44 @@ func CartlInvitationMemberListInquiry(db *gorm.DB,
 		mmbCartFrndIvtn dbmlmafiacart.MmbCartFrndIvtn
 	)
 
-	err = db.Model(&mmbCartFrndIvtn).
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "mmb_cart_frnd_ivtn.nrst_invdt desc"}
+	db.Model(&mmbCartFrndIvtn).
 		Joins(`join (select * from mmb_info where mmb_no = ?/*회원번호*/) mmb_info
     		on mmb_info.mmb_reg_id = mmb_cart_frnd_ivtn.mmb_reg_id`, pRequest.MmbNo).
 		Joins(`join mmb_ntry_cart
     		on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
     		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+		Count(&pageInfo.TotalRows)
+
+	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`mmb_info.mmb_reg_id MmbNo, nft_crd_img.img_logic_path ProfNftCrdImgUrl, mmb_info.Nick Nick
+     , if (now() >= date_add((select nrst_invdt from mmb_cart_frnd_ivtn where mmb_reg_id = ?/*초대자의회원등록번호*/), interval 7 day), 'Y', 'N') IvtnPosbYn`, pMmbInfo.MmbRegId).
+		Model(&mmbCartFrndIvtn).
+		Joins(`join (select * from mmb_info where mmb_no = ?/*회원번호*/) mmb_info
+    		on mmb_info.mmb_reg_id = mmb_cart_frnd_ivtn.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`join mmb_ntry_cart
+    		on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+    		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
+			and nft_crd_img.img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/`).
 		Scan(&mmbList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationMemberListInquiry mmbList", err.Error())
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlInvitationMemberListInquiry > mmbList %+v", mmbList)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	// TODO reply에 매핑해줘야 함.
 	reply.MmbList = mmbList
@@ -728,7 +749,7 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	}
 
 	// 초대 요청자가 7일 이내 누군갈 초대 했는지 여부 확인. mmb_cart_frnd_ivtn 회원카르텔친구초대 테이블에 내가 마지막으로 초대한 날짜로 확인
-	err = db.Find(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Error
+	err = db.First(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Order("nrst_invdt desc").Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest invite frndIvtn", err.Error())
 		return reply, false, "", err.Error()
