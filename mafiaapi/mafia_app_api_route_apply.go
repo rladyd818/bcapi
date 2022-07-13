@@ -30,15 +30,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com")
 	{
-		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/memberinfo", MmbInfoReq)                              // COM-02-001 회원 정보 조회
 		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListReq)            // COM-02-002 회원 가입 카르텔 목록 조회
 		rgAppApiCom.POST("/friendadd", FrndAddReq)                               // COM-02-003 친구 추가
 		rgAppApiCom.POST("/frienddelete", FrndDelReq)                            // COM-02-004 친구 삭제
 		rgAppApiCom.POST("/friendblok", MmbBlkReq)                               // COM-02-005 회원 차단
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
-		rgAppApiCom.POST("/appendixfileregurl", ApndFileRegUrlReq)               // COM-05-003 첨부 파일 등록 URL 요청
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appendixfileregurl", ApndFileRegUrlReq)               // COM-05-003 첨부 파일 등록 URL 요청
+		rgAppApiCom.POST("/appendixfilereg", ApndFileReg)                        // COM-05-003 첨부 파일 등록
 	}
 
 	// 회원
