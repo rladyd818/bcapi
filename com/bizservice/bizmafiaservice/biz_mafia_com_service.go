@@ -1,14 +1,24 @@
 package bizmafiaservice
 
 import (
+	"math/big"
+	"strings"
+
+	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/web3"
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	"bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 )
 
@@ -437,4 +447,122 @@ func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFile
 		apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
 	)
 	return apndFileRegUrlReplyInfo, true, "", ""
+}
+
+// function name : TrsnTrmsCommInqReqInfo
+// @Summary : 가스수수료를 예측한다
+// @Description :
+// @Param db *gorm.DB, client web3.Client
+// @Return bool, string, string, string
+func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, client web3.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
+
+	var (
+		value   = hexutil.EncodeUint64(0)
+		data    = string(make([]byte, 0))
+		to      common.Address
+		wltAddr string
+		ret     bmlmafiacommon.TrsnTrmsCommInqReply
+	)
+
+	// from
+	wltAddr = bcnmafiawlt.MasterAccounts[0]
+	from := common.HexToAddress(wltAddr)
+
+	prefixedAddr := pTrsnTrmsCommInq.RcvWltAddr
+	if !strings.HasPrefix(prefixedAddr, "0x") {
+		prefixedAddr = "0x" + prefixedAddr
+	}
+	receiveAddr := common.HexToAddress(prefixedAddr)
+
+	switch pTrsnTrmsCommInq.CoinTknCd {
+	case "BC00200002":
+		// 코인전송
+		value = hexutil.EncodeBig(big.NewInt(1))
+
+		// 코인 전송시 to
+		to = receiveAddr
+
+	case "BC00200003":
+		// 토큰전송
+
+		// 입금대상자 회원정보 찾음
+		var targetRegId string
+		dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd).Scan(&targetRegId)
+		if err := dbMmbInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+		if targetRegId != "" {
+			ret.TrmsComm = "0"
+			return true, "", "", ret
+		}
+
+		var smctrtInfo map[string]interface{}
+		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm")
+		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
+		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
+		if err := dbSmctrtInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		smctrtAddr, ok := smctrtInfo["smctrt_addr"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->smctrtAddr", "'smctrt_addr' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		comCdNm, ok := smctrtInfo["com_cd_nm"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->com_cd_nm", "'com_cd_nm' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		var funcName string
+		switch comCdNm {
+		case "ERC20":
+			funcName = "transfer"
+			// funcName = "transferFrom"
+		case "ERC1155":
+			funcName = "safeTransferFrom"
+		}
+
+		abiMap := klaytnsdkservice.GetAbiMap()
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap[comCdNm], funcName, receiveAddr, big.NewInt(1))
+		if errMsg != "" {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		data = hexutil.Encode(input)
+
+		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
+		to = common.HexToAddress(smctrtAddr)
+	}
+
+	msg := map[string]interface{}{
+		"From":  from,
+		"To":    to,
+		"Value": value,
+		"Data":  data,
+	}
+
+	out, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+	ret.TrmsComm = out
+
+	return true, "", "", ret
 }

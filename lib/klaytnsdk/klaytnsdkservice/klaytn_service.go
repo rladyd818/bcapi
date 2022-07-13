@@ -8,11 +8,11 @@ import (
 	utility "bcapi/lib/utility"
 	"context"
 	"encoding/hex"
-	"fmt"
 	"math/big"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
@@ -338,53 +338,41 @@ func SendCoin(account string, to string, regId string, value *big.Int, client we
 }
 
 // function name : GetEstimateGas
-// @Summary : 실행 가스 추정(미완)
+// @Summary : 실행 가스 추정
 // @Description :
 // @Param account string, to string, client web3.Client
 // @Return string, error
-func GetEstimateGas(account string, to string, client web3.Client) (string, error) {
+func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, error) {
 	var emptyRet string
 	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->Dial", err)
 		return emptyRet, err
-	}
-
-	callMsgData := klaytnmodel.CallMsgData{
-		Client:   client,
-		FromAddr: common.HexToAddress(account),
-		ToAddr:   common.HexToAddress(to),
-		Input:    make([]byte, 0),
-		Value:    big.NewInt(1),
 	}
 
 	gasPrice, errGas := client.GetGasPrice(context.Background())
 	if errGas != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg->GetGasPrice", errGas)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetEstimateGas->GetGasPrice", errGas)
 		return emptyRet, errGas
 	}
 
-	msg := web3.CallMsg{From: &callMsgData.FromAddr, To: &callMsgData.ToAddr, Gas: klaytnsdkutility.GAS_LIMIT, GasPrice: gasPrice, Value: callMsgData.Value, Data: callMsgData.Input}
-	fmt.Println(msg)
+	msg["GasPrice"] = common.ToHex(gasPrice.Bytes())
+	msg["Gas"] = hexutil.EncodeUint64(GasLimit)
 
-	gasPrice2 := common.ToHex(gasPrice.Bytes())
-	data := string(callMsgData.Input)
-
-	msg2 := map[string]interface{}{
-		"From":     &callMsgData.FromAddr,
-		"To":       &callMsgData.ToAddr,
-		"Gas":      "0x81b320",
-		"GasPrice": gasPrice2,
-		"Value":    "0x1",
-		"Data":     data,
+	var retHexStr string
+	callError := rClient.CallContext(context.Background(), &retHexStr, "eth_estimateGas", msg)
+	if callError != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext", callError)
+		return emptyRet, callError
 	}
 
-	var ret string
-	callError := rClient.CallContext(context.Background(), &ret, "eth_estimateGas", msg2)
-	if callError != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->CallContext", callError)
+	retInt64, err := strconv.ParseInt(retHexStr, 0, 64)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err)
 		return emptyRet, err
 	}
+
+	ret := klaytnsdkutility.GetTxFee(gasPrice.Int64(), retInt64)
 
 	return ret, nil
 }
@@ -415,4 +403,8 @@ func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...inter
 	}
 
 	return klaytnsdkutility.SendTx(txData)
+}
+
+func GetAbiMap() map[string]string {
+	return abiMap
 }
