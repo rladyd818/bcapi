@@ -51,6 +51,9 @@ func (p *Pagination) ReadyForReturn() error {
 	if 1 > p.TotalPages {
 		p.TotalPages += 1
 	}
+	if p.TotalRows%p.PageSize > 0 {
+		p.TotalPages += 1
+	}
 
 	if p.TotalPages < p.Page {
 		return errors.New("요청한 페이지가 전체 페이지수 보다 큽니다")
