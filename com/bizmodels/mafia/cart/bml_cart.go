@@ -398,6 +398,14 @@ type CartlMenuInquiryReq struct {
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
 }
 type CartlMenuInquiryReply struct {
+	ProfNftCrdImgUrl string                   `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string                   `json:"nickname"`                //닉네임
+	CartMmbGrdNm     string                   `json:"cartl_member_grade_name"` //카르텔회원등급명
+	BrdList          []BrdForCartlMenuInquiry `json:"board_list"`              //게시판목록
+}
+
+// ProfileForCartlMenuInquiry 프로필 정보
+type ProfileForCartlMenuInquiry struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
@@ -410,13 +418,22 @@ type BrdForCartlMenuInquiry struct {
 	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 }
 
+// ProfileNBrdForCartlMenuInquiry 프로필 및 카르텔 게시판 목록
+type ProfileNBrdForCartlMenuInquiry struct {
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
+	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdNm            string `json:"board_name"`              //게시판명
+	BrdBkmkYn        string `json:"board_bookmark_fg"`       //게시판즐겨찾기여부
+}
+
 // CartlMenuBookmarkRegReleaseRequestReq 카르텔 메뉴 즐겨찾기 등록/해제 요청
 type CartlMenuBookmarkRegReleaseRequestReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
 	CartNo    string `json:"cartl_number" binding:"required"`      //카르텔번호
 	BrdNo     string `json:"board_number" binding:"required"`      //게시판번호
 	BrdBkmkYn string `json:"board_bookmark_fg" binding:"required"` //게시판즐겨찾기여부
-
 }
 type CartlMenuBookmarkRegReleaseRequestReply struct {
 	// 응답 데이터가 없음
