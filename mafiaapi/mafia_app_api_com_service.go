@@ -419,3 +419,53 @@ func FrndNpotNotcSettpReq(c *gin.Context) {
 		return
 	}
 }
+
+// ApndFileRegUrlReq : 첨부 파일 등록 URL 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func ApndFileRegUrlReq(c *gin.Context) {
+	//db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		apndFileRegUrlReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.ApndFileRegUrlReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&apndFileRegUrlReqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		//// 공통코드 조회
+		//resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.ApndFileRegUrl(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq))
+		//
+		//// 정상 처리 및 오류 정보 회신
+		//if resultFlag {
+		//	// 정상 회신
+		//	c.JSON(http.StatusOK, gin.H{
+		//		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+		//		bcncommon.CommonResultD:   appSessTknReplyInfo,
+		//	})
+		//	return
+		//} else {
+		//	// 오류 회신
+		//	c.JSON(http.StatusOK, gin.H{
+		//		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+		//		bcncommon.CommonResultD:   "",
+		//	})
+		//	return
+		//}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

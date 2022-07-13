@@ -37,6 +37,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/frienddelete", FrndDelReq)                     // COM-02-004 친구 삭제
 		rgAppApiCom.POST("/friendblok", MmbBlkReq)                        // COM-02-005 회원 차단
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq) // COM-02-006 친구 새글 알림 설정
+		rgAppApiCom.POST("/appendixfileregurl", ApndFileRegUrlReq)        // COM-05-003 첨부 파일 등록 URL 요청
 	}
 
 	// 회원
