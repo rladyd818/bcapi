@@ -18,6 +18,11 @@ import (
 func init() {
 }
 
+// getLikeSearchSrchw : like 검색어 만들기
+func getLikeSearchSrchw(srchw string) string {
+	return "%" + srchw + "%"
+}
+
 // CartlMainUnifySearch : CART-01-001	카르텔  메인  통합  검색
 // @Summary :
 // @Description :
@@ -26,8 +31,45 @@ func init() {
 func CartlMainUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlMainUnifySearchReq) (bmlmafiacart.CartlMainUnifySearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlMainUnifySearchReply
+		users []bmlmafiacart.UsrSrchRsltForCartlMainUnifySearch
+		//post      bmlmafiacart.CartPostSrchRsltForCartlMainUnifySearch
+		postNFile bmlmafiacart.CartSrchRsltForCartlMainUnifySearch
+		mmbInfos  []dbmlmafiamem.MmbInfo
+		err       error
 	)
-	reply = bmlmafiacart.CartlMainUnifySearchReply{}
+
+	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick`).Model(&mmbInfos).
+		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`where mmb_info.nick like ?`, getLikeSearchSrchw(pRequest.Srchw)).
+		Find(&users).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", users)
+
+	err = db.Table(`cart`).
+		Joins(`join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
+		Joins(`join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Joins(`join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
+		on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
+			on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`cart_post.title like '%?%' or cart_post.ctt like '%?%'`, pRequest.Srchw, pRequest.Srchw).
+		Scan(&postNFile).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", postNFile)
+
 	return reply, true, "", ""
 }
 
@@ -40,7 +82,6 @@ func AllMemberListSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	var (
 		reply bmlmafiacart.AllMemberListSearchReply
 	)
-	reply = bmlmafiacart.AllMemberListSearchReply{}
 	return reply, true, "", ""
 }
 
@@ -53,7 +94,6 @@ func AllCartlListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	var (
 		reply bmlmafiacart.AllCartlListInquiryReply
 	)
-	reply = bmlmafiacart.AllCartlListInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -64,9 +104,53 @@ func AllCartlListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // @Return bmlmafiacart.CartlUnifySearchReply, bool, string, string
 func CartlUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlUnifySearchReq) (bmlmafiacart.CartlUnifySearchReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlUnifySearchReply
+		reply       bmlmafiacart.CartlUnifySearchReply
+		users       []bmlmafiacart.UsrSrchRsltForCartlUnifySearch
+		postsNFiles []bmlmafiacart.CartPostNFileForCartlUnifySearch
+		mmbInfo     dbmlmafiamem.MmbInfo
+		err         error
 	)
-	reply = bmlmafiacart.CartlUnifySearchReply{}
+
+	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick`).Model(&mmbInfo).
+		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join (select * from cart where cart.cart_no = ?/*카르텔번호*/) cart
+         			on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`mmb_info.nick like ?`, getLikeSearchSrchw(pRequest.Srchw)).
+		Find(&users).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", users)
+	reply.UsrSrchRslt = users
+
+	err = db.Table(`(select cart_reg_id from cart where cart.cart_no = ?/*카르텔번호*/) cart`, pRequest.CartNo).
+		Joins(`join (select cart_reg_id, cart_brd_reg_id from cart_brd) cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
+		Joins(`join (select cart_brd_reg_id, mmb_reg_id, cart_post_reg_id, title, ctt from cart_post) cart_post
+					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Joins(`join (select mmb_reg_id, prof_nft_crd_reg_id, nick from mmb_info) mmb_info
+					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img) nft_crd_img
+					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
+					and nft_crd_img.img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/`).
+		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
+					on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
+					on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select cart_post_reg_id from post_file) post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`cart_post.title like ? or cart_post.ctt like ? or mmb_info.nick like ?`,
+			getLikeSearchSrchw(pRequest.Srchw), getLikeSearchSrchw(pRequest.Srchw), getLikeSearchSrchw(pRequest.Srchw)).
+		Find(&postsNFiles).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", postsNFiles)
+
 	return reply, true, "", ""
 }
 
@@ -79,7 +163,6 @@ func CartlMemberSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	var (
 		reply bmlmafiacart.CartlMemberSearchReply
 	)
-	reply = bmlmafiacart.CartlMemberSearchReply{}
 	return reply, true, "", ""
 }
 
@@ -92,7 +175,6 @@ func CartlPostSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	var (
 		reply bmlmafiacart.CartlPostSearchReply
 	)
-	reply = bmlmafiacart.CartlPostSearchReply{}
 	return reply, true, "", ""
 }
 
@@ -1071,7 +1153,6 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.CartlBoardDeleteRequestReply
 	)
-	reply = bmlmafiacart.CartlBoardDeleteRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1085,7 +1166,6 @@ func CartlBoardauthoritypolicyinquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.CartlBoardauthoritypolicyinquiryReply
 	)
-	reply = bmlmafiacart.CartlBoardauthoritypolicyinquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1135,8 +1215,19 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentRegRequestReq) (bmlmafiacart.CommentRegRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentRegRequestReply
+		err   error
 	)
-	reply = bmlmafiacart.CommentRegRequestReply{}
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// TODO 권한여부
+	// TODO 나의 게시글에 차단된 회원이 댓글을 달려고 한다? 가능? 불가능?
+
 	return reply, true, "", ""
 }
 
@@ -1150,7 +1241,6 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.CommentChangeRequestReply
 	)
-	reply = bmlmafiacart.CommentChangeRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1164,7 +1254,6 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.CommentDeleteRequestReply
 	)
-	reply = bmlmafiacart.CommentDeleteRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1178,7 +1267,6 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.CommentDeclarationRequestReply
 	)
-	reply = bmlmafiacart.CommentDeclarationRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1192,7 +1280,6 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.SympatyRegChangeRequestReply
 	)
-	reply = bmlmafiacart.SympatyRegChangeRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1206,7 +1293,6 @@ func SympatyListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.SympatyListInquiryReply
 	)
-	reply = bmlmafiacart.SympatyListInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1220,7 +1306,6 @@ func RegExclusiveUseBoardListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.RegExclusiveUseBoardListInquiryReply
 	)
-	reply = bmlmafiacart.RegExclusiveUseBoardListInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1233,7 +1318,6 @@ func PostInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	var (
 		reply bmlmafiacart.PostInfoInquiryReply
 	)
-	reply = bmlmafiacart.PostInfoInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1491,7 +1575,6 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.PostChangeRequestReply
 	)
-	reply = bmlmafiacart.PostChangeRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1505,7 +1588,6 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.PostDeleteRequestReply
 	)
-	reply = bmlmafiacart.PostDeleteRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1519,7 +1601,6 @@ func PostMovingRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.PostMovingRequestReply
 	)
-	reply = bmlmafiacart.PostMovingRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1533,7 +1614,6 @@ func NoticemttrsListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.NoticemttrsListInquiryReply
 	)
-	reply = bmlmafiacart.NoticemttrsListInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1547,7 +1627,6 @@ func NoticemttrsInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.NoticemttrsInfoInquiryReply
 	)
-	reply = bmlmafiacart.NoticemttrsInfoInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1761,7 +1840,6 @@ func NoticemttrsRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", txErr.Error()
 	}
 
-	reply = bmlmafiacart.NoticemttrsRegRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1776,7 +1854,6 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply bmlmafiacart.NoticemttrsChangeRequestReply
 	)
-	reply = bmlmafiacart.NoticemttrsChangeRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1787,11 +1864,9 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.NoticemttrsDeleteRequestReply, bool, string, string
 func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.NoticemttrsDeleteRequestReq) (bmlmafiacart.NoticemttrsDeleteRequestReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.NoticemttrsDeleteRequestReply
 	)
-	reply = bmlmafiacart.NoticemttrsDeleteRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1802,11 +1877,9 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.OnelincheerListInquiryReply, bool, string, string
 func OnelincheerListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerListInquiryReq) (bmlmafiacart.OnelincheerListInquiryReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.OnelincheerListInquiryReply
 	)
-	reply = bmlmafiacart.OnelincheerListInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1817,11 +1890,9 @@ func OnelincheerListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.OnelincheerInfoInquiryReply, bool, string, string
 func OnelincheerInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerInfoInquiryReq) (bmlmafiacart.OnelincheerInfoInquiryReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.OnelincheerInfoInquiryReply
 	)
-	reply = bmlmafiacart.OnelincheerInfoInquiryReply{}
 	return reply, true, "", ""
 }
 
@@ -1832,11 +1903,9 @@ func OnelincheerInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.OnelincheerRegRequestReply, bool, string, string
 func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerRegRequestReq) (bmlmafiacart.OnelincheerRegRequestReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.OnelincheerRegRequestReply
 	)
-	reply = bmlmafiacart.OnelincheerRegRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1847,11 +1916,9 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.OnelincheerChangeRequestReply, bool, string, string
 func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerChangeRequestReq) (bmlmafiacart.OnelincheerChangeRequestReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.OnelincheerChangeRequestReply
 	)
-	reply = bmlmafiacart.OnelincheerChangeRequestReply{}
 	return reply, true, "", ""
 }
 
@@ -1862,10 +1929,8 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.OnelincheerDeleteRequestReply, bool, string, string
 func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerDeleteRequestReq) (bmlmafiacart.OnelincheerDeleteRequestReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.OnelincheerDeleteRequestReply
 	)
-	reply = bmlmafiacart.OnelincheerDeleteRequestReply{}
 	return reply, true, "", ""
 }

@@ -63,6 +63,10 @@ const (
 	CartPosting      = "CA00900002" // 게시중
 	CartPostDeleted  = "CA00900003" // 삭제
 
+	// 공감아이콘코드
+	SympatyIconSmile  = "CA01100001" // 😊
+	SympatyIconCrying = "CA01100002" // 😂
+
 	// 날짜 형식
 	DateLayout = "2006-01-02"
 )
