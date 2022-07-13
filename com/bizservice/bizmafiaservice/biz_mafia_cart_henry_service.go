@@ -12,6 +12,7 @@ import (
 	"errors"
 	"github.com/mashingan/smapping"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"time"
 )
 
@@ -1214,8 +1215,12 @@ func CommentListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentRegRequestReq) (bmlmafiacart.CommentRegRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CommentRegRequestReply
-		err   error
+		reply           bmlmafiacart.CommentRegRequestReply
+		comment         dbmlmafiacart.PostComent
+		post            dbmlmafiacart.CartPost
+		srvrTime        time.Time
+		err             error
+		prtsComentRegId string
 	)
 
 	// 맴버의 카르텔 잠여중 여부를 확인
@@ -1225,9 +1230,43 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
 	// TODO 권한여부
 	// TODO 나의 게시글에 차단된 회원이 댓글을 달려고 한다? 가능? 불가능?
+	post.BltnNo = pRequest.BltnNo
+	err = db.Find(&post, &post).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+	// 상위댓글번호로 상위댓글등록아이디 조회
+	comment.ComentNo = pRequest.UprComentNo
+	err = db.Find(&comment, &comment).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+	prtsComentRegId = comment.CartPostRegId
 
+	// insert할 댓글 초기화
+	comment.InitPostComment()
+	comment.CartPostRegId = post.CartPostRegId
+	comment.Coment = pRequest.Coment
+	comment.ComentImgUrl = pRequest.ComentImgUrl
+	comment.ComentNo = utility.MakeBizNumber("", 17)
+	comment.ComentRegId = utility.MakeBizID("CM", 4)
+	comment.MmbRegId = pMmbInfo.MmbRegId
+	comment.PrtsComentRegId = prtsComentRegId
+	comment.Regdt = srvrTime
+	err = db.Create(&comment).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.ComentNo = comment.ComentNo
 	return reply, true, "", ""
 }
 
@@ -1278,8 +1317,48 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.SympatyRegChangeRequestReq) (bmlmafiacart.SympatyRegChangeRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.SympatyRegChangeRequestReply
+		reply    bmlmafiacart.SympatyRegChangeRequestReply
+		post     dbmlmafiacart.CartPost
+		sympty   dbmlmafiacart.MmbPostSympty
+		srvrTime time.Time
+		err      error
 	)
+
+	// 맴버의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 게시물번호로 게시물등록아이디 조회
+	post.BltnNo = pRequest.BltnNo
+	err = db.Find(&post, &post).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 등록할 테이블 스키마 데이터
+	sympty.CartPostRegId = post.CartPostRegId
+	sympty.MmbRegId = pMmbInfo.MmbRegId
+	sympty.SymptyIconCd = pRequest.SymptyIconCd
+	sympty.Regdt = srvrTime
+	sympty.Regr = pMmbInfo.MmbRegId
+	// upsert 공감아이콘
+	err = db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "cart_post_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.AssignmentColumns([]string{"sympty_icon_cd"}),
+	}).Create(&sympty).Error
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
