@@ -112,7 +112,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	return true, "", "", appSessTknReplyInfo
 }
 
-// GetMmbInfo : 회원 정보 조회
+// GetMmbInfo : 회원 정보 조회 --> 삭제예정
 // @Summary :
 // @Description :
 // @Paramdb *gorm.DB, pTokenMmbRegID string, pMmbNo string
@@ -425,4 +425,16 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 	}
 
 	return true, "", "", mmbGrdCd
+}
+
+// ApndFileRegUrl : 첨부파일등록URL요청정보
+// @Summary :
+// @Description :
+// @Param : db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo
+// @Return : string, bool, string, string
+func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo) (bmlmafiacommon.ApndFileRegUrlReplyInfo, bool, string, string) {
+	var (
+		apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
+	)
+	return apndFileRegUrlReplyInfo, true, "", ""
 }
