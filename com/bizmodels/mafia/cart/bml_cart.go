@@ -369,6 +369,7 @@ type PostForPostListInquiry struct {
 
 // PostInfoForPostListInquiry 게시물 목록
 type PostInfoForPostListInquiry struct {
+	PostRegId string
 	BltnNo    string `json:"bulletin_number"` //게시번호
 	Ctt       string `json:"contents"`        //내용
 	SymptyCnt int64  `json:"sympaty_count"`   //공감수

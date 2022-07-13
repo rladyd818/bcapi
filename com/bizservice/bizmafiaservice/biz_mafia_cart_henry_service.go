@@ -160,7 +160,7 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 카르텔 존재 유무 확인 및 정보 가져오기. 카르텔 번호로 카르텔 조회
 	cart.CartNo = pRequest.CartNo
-	err = db.Find(&cart, &cart).Error
+	err = db.Find(&cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart select", err.Error())
 		return reply, false, "", err.Error()
@@ -176,7 +176,7 @@ func CartlEntryRequest(db *gorm.DB, bmlmmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	// 카르텔 회원가입 테이블에 해당 카르텔에 회원이 가입되어 있는지 확인과 함께 상태코드와 승인일 등을 확인
 	mmbNtryCart.CartRegId = cart.CartRegId
 	mmbNtryCart.MmbRegId = bmlmmbInfo.MmbRegId
-	err = db.Model(&mmbNtryCart).Find(&mmbNtryCart, &mmbNtryCart).Error
+	err = db.Find(&mmbNtryCart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart select", err.Error())
 		return reply, false, "", err.Error()
@@ -426,11 +426,14 @@ func getMsgNoServiceOfCartNtrySt(mmbRegId string, stCd string) string {
 // @Return bmlmafiacart.PostListInquiryReply, bool, string, string
 func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostListInquiryReq) (bmlmafiacart.PostListInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.PostListInquiryReply
-		//postNFileList []bmlmafiacart.PostInfoForPostListInquiry
-		postList []bmlmafiacart.PostInfoForPostListInquiry
-		cart     dbmlmafiacart.Cart
-		err      error
+		reply        bmlmafiacart.PostListInquiryReply
+		postList     []bmlmafiacart.PostInfoForPostListInquiry
+		postFileList []bmlmafiacart.PostFileForPostListInquiry
+		cart         dbmlmafiacart.Cart
+		cartPost     dbmlmafiacart.CartPost
+		postFile     dbmlmafiacart.PostFile
+		postFiles    []dbmlmafiacart.PostFile
+		err          error
 	)
 
 	// 맴버의 카르텔 잠여중 여부를 확인
@@ -441,78 +444,16 @@ func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart_post.regdt desc"}
-	//db.Scopes(utility.Paginate(&pageInfo)).Exec(`select cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt
-	//					, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
-	//					,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
-	//					,row_number() over (partition by post_file.cart_post_reg_id order by cart_post.regdt) as FileSeq
-	//			from (select * from cart where cart_no = ?) cart
-	//			join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id
-	//			join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
-	//			left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id
-	//			left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
-	//				on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id
-	//			left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
-	//				on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id
-	//			order by cart_post.regdt`, pRequest.CartNo).Count(&pageInfo.TotalRows)
-
-	// 게시물 목록 조회
-	//err = db.Scopes(utility.Paginate(&pageInfo)).Raw(`(select cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt
-	//					, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
-	//					,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
-	//					,row_number() over (partition by post_file.cart_post_reg_id order by cart_post.regdt) as FileSeq
-	//			from (select * from cart where cart_no = ?) cart
-	//			join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id
-	//			join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id
-	//			left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id
-	//			left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
-	//				on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id
-	//			left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
-	//				on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id
-	//			order by cart_post.regdt)`, pRequest.CartNo).
-	//	Scan(&postNFileList).Error
-
-	cart.CartNo = pRequest.CartNo
-	//db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt
-	//					, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
-	//					,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
-	//					,row_number() over (partition by post_file.cart_post_reg_id order by cart_post.regdt) as FileSeq`).
-	//	Table(`(select * from cart where cart_no = ?) cart`, pRequest.CartNo).
-	//	//Model(&cart).
-	//	//Where("cart.cart_no", pRequest.CartNo).
-	//	Joins(`join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
-	//	Joins(`join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
-	//	Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
-	//	Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
-	//				on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
-	//	Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
-	//				on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
-	//	Scan(&postNFileList).Count(&pageInfo.TotalRows)
-	//err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt
-	//					, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
-	//					,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
-	//					,row_number() over (partition by post_file.cart_post_reg_id order by cart_post.regdt) as FileSeq`).
-	//	Table(`(select * from cart where cart_no = ?) cart`, pRequest.CartNo).
-	//	//Model(&cart).
-	//	//Where("cart.cart_no", pRequest.CartNo).
-	//	Joins(`join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
-	//	Joins(`join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
-	//	Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
-	//	Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
-	//				on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
-	//	Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
-	//				on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
-	//	Scan(&postNFileList).Error
-	db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt`).
-		Model(&cart).
+	db.Model(&cartPost).
+		Joins(`join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
+		Joins(`join cart on cart.cart_reg_id = cart_brd.cart_reg_id`).
 		Where("cart.cart_no", pRequest.CartNo).
-		Joins(`join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
-		Joins(`join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
-		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
-					on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
-		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
-					on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
-		Scan(&postList).Count(&pageInfo.TotalRows)
-	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt`).
+		Count(&pageInfo.TotalRows)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostListInquiry postList count", err.Error())
+		return reply, false, "", err.Error()
+	}
+	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.cart_post_reg_id PostRegId, cart_post.bltn_no BltnNo, cart_post.ctt Ctt, mmb_post_sympty.num SymptyCnt, post_coment.num ComentCnt, cart_post.regdt Regdt`).
 		Model(&cart).
 		Where("cart.cart_no", pRequest.CartNo).
 		Joins(`join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
@@ -529,17 +470,33 @@ func PostListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > postList %+v", postList)
 
 	for _, v := range postList {
+		// 첨부파일 구조체 초기화 - 이전 루프에서의 잔존하는 값을 초기화함.
+		postFile.InitPostFile()
+		postFileList = nil
+		// 첨부파일목록 조회
+		err = db.Model(&postFiles).Where("cart_post_reg_id", v.PostRegId).Scan(&postFiles).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostListInquiry postFiles", err.Error())
+			return reply, false, "", err.Error()
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > postFiles %+v", postFiles)
+		// 첨부파일 목록
+		for _, v1 := range postFiles {
+			postFileList = append(postFileList, bmlmafiacart.PostFileForPostListInquiry{
+				ApndFileDvCd: v1.ApndFileDvCd,
+				FileUrl:      v1.FileLogicPath,
+			})
+		}
 		reply.PostList = append(reply.PostList, bmlmafiacart.PostForPostListInquiry{
-			BltnNo:    v.BltnNo,
-			Ctt:       v.Ctt,
-			SymptyCnt: v.SymptyCnt,
-			ComentCnt: v.ComentCnt,
-			Regdt:     v.Regdt,
+			BltnNo:       v.BltnNo,
+			Ctt:          v.Ctt,
+			SymptyCnt:    v.SymptyCnt,
+			ComentCnt:    v.ComentCnt,
+			Regdt:        v.Regdt,
+			PostFileList: postFileList,
 		})
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > reply %+v", reply)
-
-	// TODO 게시물의 파일목록 조회 추가해야 함
 
 	if err = pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
@@ -804,7 +761,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 	// 카르텔 번호로 등록아이디 찾기
 	cart.CartNo = pRequest.CartNo
-	err = db.Model(&cart).Find(&cart, &cart).Error
+	err = db.Find(&cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
 		return reply, false, "", err.Error()
@@ -912,7 +869,7 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 
 	// 카르텔 번호로 등록아이디 찾기
 	cart.CartNo = pRequest.CartNo
-	err = db.Model(&cart).Find(&cart, &cart).Error
+	err = db.Find(&cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
 		return reply, false, "", err.Error()
@@ -923,7 +880,7 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 	cartBrd.CartRegId = cart.CartRegId
 	cartBrd.BrdNo = pRequest.BrdNo
 	utility.SprintfLog(bcncommon.SystemLogDebug, "cartBrd.BrdNo %+v", cartBrd.BrdNo)
-	err = db.Model(&cartBrd).Find(&cartBrd, &cartBrd).Error
+	err = db.Find(&cartBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBrd", err.Error())
 		return reply, false, "", err.Error()
@@ -1220,7 +1177,7 @@ func PostRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// 해당 게시판의 권한 확인
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
-	err = db.Model(&cartBrdAuth).Find(&cartBrdAuth, &cartBrdAuth).Error
+	err = db.Find(&cartBrdAuth).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartBrdAuth", err.Error())
 		return reply, false, "", err.Error()
@@ -1536,7 +1493,7 @@ func NoticemttrsRegRequest(db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo,
 	// 해당 게시판의 권한 확인
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
-	err = db.Model(&cartBrdAuth).Find(&cartBrdAuth, &cartBrdAuth).Error
+	err = db.Find(&cartBrdAuth).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartBrdAuth", err.Error())
 		return reply, false, "", err.Error()
