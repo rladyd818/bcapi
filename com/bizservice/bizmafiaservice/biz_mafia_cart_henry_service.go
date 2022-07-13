@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -658,7 +659,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB,
 
 // CartlInvitationMemberListInquiry : CART-05-001	카르텔  초대  회원  목록  조회
 // @Summary :
-// @Description :
+// @Description : 가입대기 인원은 목록 조회되지 않음.
 // @Paramdb *gorm.DB, pRequest *bmlmafiacart.CartlInvitationMemberListInquiryReq
 // @Return bmlmafiacart.CartlInvitationMemberListInquiryReply, bool, string, string
 func CartlInvitationMemberListInquiry(db *gorm.DB,
@@ -682,6 +683,7 @@ func CartlInvitationMemberListInquiry(db *gorm.DB,
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationMemberListInquiry mmbList", err.Error())
 		return reply, false, "", err.Error()
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlInvitationMemberListInquiry > mmbList %+v", mmbList)
 
 	// TODO reply에 매핑해줘야 함.
 	reply.MmbList = mmbList
@@ -690,12 +692,14 @@ func CartlInvitationMemberListInquiry(db *gorm.DB,
 
 // CartlInvitationRequest : CART-05-002	카르텔  초대  요청
 // @Summary :
-// @Description :
+// @Description : 1주일에 한번만 가능. 가입대기인 회원은 초대 안됨. 초대 후 알림으로 메시지 전달됨.
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlInvitationRequestReq
 // @Return bmlmafiacart.CartlInvitationRequestReply, bool, string, string
 func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlInvitationRequestReq) (bmlmafiacart.CartlInvitationRequestReply, bool, string, string) {
 	var (
+		mmbInfo  dbmlmafiamem.MmbInfo // 초대 대상회원정보
 		reply    bmlmafiacart.CartlInvitationRequestReply
+		frndIvtn dbmlmafiacart.MmbCartFrndIvtn
 		err      error
 		srvrTime time.Time
 	)
@@ -703,19 +707,70 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// TODO 요청자가 카르텔 회원인지 확인
-	// TODO 초대된 회원이 같은 카르텔에 기존에 이미 가입되었던 적이 있다면 충돌이 발생할 수 있음.
-	// TODO - 초대 회원 목록 조회 무엇을 뜻하는가?
-	//    - 초대 승인 대기중인?
-	//    - 초대 되었던 지금까지의 모든 목록?
-	//    - 내가 초대한??
-	err = db.Exec(`insert into mmb_cart_frnd_ivtn
-			select (select mmb_reg_id from mmb_info where mmb_no = "?"/*초대회원번호*/) as mmb_reg_id,
-					(select cart_reg_id from cart where cart_no = "?"/*카르텔 등록번호*/) as cart_reg_id,
-					? as nrst_invdt`, pRequest.MmbNo, pRequest.CartNo, srvrTime.String()).Error
+	// 초대 요청자의 카르텔 잠여중 여부를 확인
+	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest Exec", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest checkUseAuthCartl MmbNo", err.Error())
 		return reply, false, "", err.Error()
+	}
+
+	// 초대 대상 회원정보 조회
+	err = db.Find(&mmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest CheckSignUpProcessStep", err.Error())
+		return reply, false, "", err.Error()
+	}
+	// 초대 대상 회원의 가입상태 확인
+	err = CheckSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest CheckSignUpProcessStep", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 초대 요청자가 7일 이내 누군갈 초대 했는지 여부 확인. mmb_cart_frnd_ivtn 회원카르텔친구초대 테이블에 내가 마지막으로 초대한 날짜로 확인
+	err = db.Find(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest invite frndIvtn", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlInvitationRequest invite > frndIvtn %+v", frndIvtn)
+	if !isAfterDate(db, frndIvtn.NrstInvdt, 7) {
+		err = errors.New("초대 후 7일이 경과되지 않아 더이상 초대할 수 없습니다. 마지막 초대일에서 7일이 경과한 후 이용 바랍니다. 마지막 초대일 :" + frndIvtn.NrstInvdt.String())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest invite frndIvtn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 초대된 회원의 카르텔 참여중 여부 및 정보 확인
+	err = checkUseAuthCartl(db, pRequest.IvtnMmbNo, pRequest.CartNo)
+	if err != nil {
+		// 참여중이 아님. 곧 초대가 가능함.
+		// 초대 목록에 초대대상회원이 존재하는지 확인
+		err = db.Model(&frndIvtn).
+			Joins(`join (select * from mmb_info where mmb_no = ?) mmb_info
+				on mmb_info.mmb_reg_id = mmb_cart_frnd_ivtn.mmb_reg_id`, pRequest.IvtnMmbNo).
+			Scan(&frndIvtn).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest frndIvtn MmbNo", err.Error())
+			return reply, false, "", err.Error()
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "CartlInvitationRequest > frndIvtn %+v", frndIvtn)
+		if frndIvtn.MmbRegId != "" {
+			utility.PrintLog(bcncommon.SystemLogDebug, "초대 대기중인 회원", err.Error())
+			return reply, false, "", "이미 초대되어 승인대기 중인 회원입니다."
+		}
+
+		// 초대 등록
+		err = db.Exec(`insert into mmb_cart_frnd_ivtn
+			select (select mmb_reg_id from mmb_info where mmb_no = ?/*초대회원번호*/) as mmb_reg_id,
+					(select cart_reg_id from cart where cart_no = ?/*카르텔 등록번호*/) as cart_reg_id,
+					? as nrst_invdt`, pRequest.MmbNo, pRequest.CartNo, srvrTime).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest Exec", err.Error())
+			return reply, false, "", err.Error()
+		}
+	} else {
+		// 초대 대상 회원이 이미 기존 회원임
+		return reply, false, "", "초대 대상 회원이 이미 기존 회원이므로 초대할 수 없습니다."
 	}
 
 	return reply, true, "", ""
