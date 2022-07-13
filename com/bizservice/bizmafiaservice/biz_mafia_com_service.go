@@ -449,7 +449,7 @@ func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFile
 	return apndFileRegUrlReplyInfo, true, "", ""
 }
 
-// function name : TrsnTrmsCommInqReqInfo
+// TrsnTrmsCommInqReqInfo : 트랜잭션 전송 수수료 조회
 // @Summary : 가스수수료를 예측한다
 // @Description :
 // @Param db *gorm.DB, client web3.Client
