@@ -1,8 +1,6 @@
 package bizmafiaservice
 
 import (
-	"gorm.io/gorm"
-
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -10,6 +8,7 @@ import (
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -435,6 +434,19 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo) (bmlmafiacommon.ApndFileRegUrlReplyInfo, bool, string, string) {
 	var (
 		apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
+		bucketUrl               string
 	)
+
+	//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+	bucketUrl = useConfig.AwsInfoBucketName[1] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+
+	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bucketUrl, pApndFileRegUrlReqInfo.ApndFileNm)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "ApndFileRegUrl->AwsS3PresingnUpLoadFile", "aws s3 파일 업로드 url 생성 오류")
+		return apndFileRegUrlReplyInfo, false, "", ""
+	}
+
+	apndFileRegUrlReplyInfo.FileUrl = uploadUrl
+
 	return apndFileRegUrlReplyInfo, true, "", ""
 }
