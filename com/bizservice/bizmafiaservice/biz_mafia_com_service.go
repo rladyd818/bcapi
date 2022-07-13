@@ -4,7 +4,6 @@ import (
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -378,7 +377,7 @@ func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
 // @Return bool, string, string, bmlcommon.MmbGrdCd
-func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string, bmlcommon.MmbGrdCd) {
+func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiacommon.MmbGrdCd) {
 
 	cardGroup := []map[string]interface{}{}
 
@@ -390,7 +389,7 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 	dbNftCrd = dbNftCrd.Scan(&cardGroup)
 	if err := dbNftCrd.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Scan", err.Error())
-		return false, "", "", bmlcommon.MmbGrdCd{}
+		return false, "", "", bmlmafiacommon.MmbGrdCd{}
 	}
 
 	serializedArray := make([]int64, 4)
@@ -406,7 +405,7 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 		}
 	}
 
-	mmbGrdCd := bmlcommon.MmbGrdCd{
+	mmbGrdCd := bmlmafiacommon.MmbGrdCd{
 		MmbGrdCd:     "MB00700003", // 시민
 		CartMmbGrdCd: "CA00400005", // 시민
 	}

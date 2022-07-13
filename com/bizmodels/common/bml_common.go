@@ -87,9 +87,3 @@ type ComGrpCdList struct {
 	ComCdGrpNm string      `json:"com_cd_grp_nm"`
 	ComCdList  []ComCdInfo `json:"com_cd_list"`
 }
-
-// 회원정보, 회원가입카르텔 테이블의 회원등급코드
-type MmbGrdCd struct {
-	MmbGrdCd     string `json:"member_grade_code" gorm:"column:mmb_grd_cd"`            //회원등급코드
-	CartMmbGrdCd string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"` //카르텔회원등급코드
-}

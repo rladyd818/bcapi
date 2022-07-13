@@ -78,3 +78,17 @@ type GetAndCheckWebAppTokenInfo struct {
 	TokenCheck bool  // 토큰 체크 결과
 	ResultH    gin.H // 결과
 }
+
+// 회원정보, 회원가입카르텔 테이블의 회원등급코드
+type MmbGrdCd struct {
+	MmbGrdCd     string `json:"member_grade_code" gorm:"column:mmb_grd_cd"`            //회원등급코드
+	CartMmbGrdCd string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"` //카르텔회원등급코드
+}
+
+// ApndFileRegUrlReqInfo : 첨부파일등록URL요청정보
+type ApndFileRegUrlReqInfo struct {
+	MmbNo        string `json:"member_number" binding:"required"`          //회원번호
+	FileUpldCd   string `json:"file_upload_code" binding:"required"`       //파일업로드코드
+	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"` //첨부파일구분코드
+	ApndFileNm   string `json:"appendix_file_name" binding:"required"`     //첨부파일명
+}
