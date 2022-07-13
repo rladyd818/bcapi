@@ -350,11 +350,14 @@ func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string
 		return false, errCd, errMsg
 	}
 
-	// 회원정보테이블의 회원등급 업데이트
-	dbMmbInfo := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Updates(map[string]interface{}{"mmb_grd_cd": mmbGrdCd.MmbGrdCd})
-	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Updates", err.Error())
-		return false, "", ""
+	// 회원등급의 변화가 있을 때
+	if pMmbInfo.MmbGrdCd != mmbGrdCd.MmbGrdCd {
+		// 회원정보테이블의 회원등급 업데이트
+		dbMmbInfo := db.Model(&dbmlmafiamem.MmbInfo{}).Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Updates(map[string]interface{}{"mmb_grd_cd": mmbGrdCd.MmbGrdCd})
+		if err := dbMmbInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Updates", err.Error())
+			return false, "", ""
+		}
 	}
 
 	// 가입중인 카르텔 리스트중에 등급 변화가 있는 것만 가져옴
@@ -389,52 +392,62 @@ func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string
 // @Return bool, string, string, bmlcommon.MmbGrdCd
 func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiacommon.MmbGrdCd) {
 
+	var ret bmlmafiacommon.MmbGrdCd
 	cardGroup := []map[string]interface{}{}
 
 	// A등급카드와 일반등급카드인 것만 그룹화함
-	dbNftCrd := db.Select("nft_crd_grd_cd, COUNT(nft_crd_grd_cd) as cnt")
+	dbNftCrd := db.Select("nft_crd_dv_cd, COUNT(nft_crd_dv_cd) as cnt")
 	dbNftCrd = dbNftCrd.Table("nft_crd")
-	dbNftCrd = dbNftCrd.Where("cur_ownr_mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbNftCrd = dbNftCrd.Group("nft_crd_grd_cd")
+	dbNftCrd = dbNftCrd.Where("cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd IN('NF00100001', 'NF00100003')", pMmbInfo.MmbRegId)
+	dbNftCrd = dbNftCrd.Group("nft_crd_dv_cd")
 	dbNftCrd = dbNftCrd.Scan(&cardGroup)
 	if err := dbNftCrd.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetMmbGrdCd-->Scan", err.Error())
 		return false, "", "", bmlmafiacommon.MmbGrdCd{}
 	}
 
-	serializedArray := make([]int64, 4)
-	for _, mmbInfo := range cardGroup {
-		grdCd := mmbInfo["nft_crd_grd_cd"].(string)
-		cnt := mmbInfo["cnt"].(int64)
+	var crdU, crdA, crdN int64
+	for _, crdInfo := range cardGroup {
+		grdCd := crdInfo["nft_crd_dv_cd"].(string)
+		cnt := crdInfo["cnt"].(int64)
 
 		switch grdCd {
-		case "NF00200003": // A
-			serializedArray[0] = cnt
-		case "NF00200004": // 일반
-			serializedArray[1] = cnt
+		case "NF00100001": // Union
+			crdU = cnt
+		case "NF00100002": // A
+			crdA = cnt
+		case "NF00100003": // Normal
+			crdN = cnt
 		}
 	}
 
-	mmbGrdCd := bmlmafiacommon.MmbGrdCd{
-		MmbGrdCd:     "MB00700003", // 시민
-		CartMmbGrdCd: "CA00400005", // 시민
+	// 변경될 회원등급 가져옴
+	dbMmbGrdInfo := db.Select("mmb_grd_cd")
+	dbMmbGrdInfo = dbMmbGrdInfo.Table("mmb_grd_info mgi")
+	dbMmbGrdInfo = dbMmbGrdInfo.Where(`
+	? BETWEEN unin_crd_hold_str_cnt AND unin_crd_hold_end_cnt
+	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN a_crd_hold_str_cnt AND a_crd_hold_end_cnt
+	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN gen_crd_hold_str_cnt AND gen_crd_hold_end_cnt
+	`, crdU, crdU, crdA, crdU, crdN).Scan(&ret)
+	if err := dbMmbGrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetMmbGrdCd-->dbMmbGrdInfo.Scan", err.Error())
+		return false, "", "", bmlmafiacommon.MmbGrdCd{}
 	}
 
-	if serializedArray[1] > 0 && serializedArray[1] >= 4 {
-		// A등급 + 일반 4개
-		mmbGrdCd.MmbGrdCd = "MB00700001"     // 카포
-		mmbGrdCd.CartMmbGrdCd = "CA00400003" // 카포
-	} else if serializedArray[1] >= 4 {
-		// 일반 4개
-		mmbGrdCd.MmbGrdCd = "MB00700001"     // 카포
-		mmbGrdCd.CartMmbGrdCd = "CA00400003" // 카포
-	} else if serializedArray[1] > 0 && serializedArray[1] < 4 {
-		// 일반 1~3
-		mmbGrdCd.MmbGrdCd = "MB00700002"     // 갱스터
-		mmbGrdCd.CartMmbGrdCd = "CA00400004" // 갱스터
+	// 변경될 카르텔등급 가져옴
+	dbCartGrdInfo := db.Select("cart_mmb_grd_cd")
+	dbCartGrdInfo = dbCartGrdInfo.Table("cart_mmb_grd_info cmgi")
+	dbCartGrdInfo = dbCartGrdInfo.Where(`
+	? BETWEEN unin_crd_hold_str_cnt AND unin_crd_hold_end_cnt
+	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN a_crd_hold_str_cnt AND a_crd_hold_end_cnt
+	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN gen_crd_hold_str_cnt AND gen_crd_hold_end_cnt
+	`, crdU, crdU, crdA, crdU, crdN).Scan(&ret)
+	if err := dbCartGrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetMmbGrdCd-->dbCartGrdInfo.Scan", err.Error())
+		return false, "", "", bmlmafiacommon.MmbGrdCd{}
 	}
 
-	return true, "", "", mmbGrdCd
+	return true, "", "", ret
 }
 
 // ApndFileRegUrl : 첨부파일등록URL요청정보
