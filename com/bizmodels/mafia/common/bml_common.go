@@ -98,3 +98,15 @@ type ApndFileRegUrlReqInfo struct {
 type ApndFileRegUrlReplyInfo struct {
 	FileUrl string `json:"file_url"` //파일URL
 }
+
+// 트랜잭션전송수수료조회 요청
+type TrsnTrmsCommInq struct {
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"`    //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`        //코인토큰코드
+	RcvWltAddr string `json:"receive_wallet_address" binding:"required"` //입금지갑주소
+}
+
+// 트랜잭션전송수수료조회 응답
+type TrsnTrmsCommInqReply struct {
+	TrmsComm string `json:"tranmsn_commis"` //전송수수료
+}

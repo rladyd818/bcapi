@@ -254,48 +254,6 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 	}
 }
 
-// function name : EstimateGas
-// @Summary : 가스 측정
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
-func EstimateGas(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
-
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.EstimateGas(db, client)
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
 // function name : KlytWltWdrwReq
 // @Summary : Klaytn 지갑 출금 요청
 // @Description

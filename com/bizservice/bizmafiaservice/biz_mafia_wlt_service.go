@@ -317,22 +317,6 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.M
 	return true, "", "", ret
 }
 
-// function name : EstimateGas
-// @Summary : 가스수수료를 예측한다(미완)
-// @Description :
-// @Param db *gorm.DB, client web3.Client
-// @Return bool, string, string, string
-func EstimateGas(db *gorm.DB, client web3.Client) (bool, string, string, string) {
-
-	out, err := klaytnsdkservice.GetEstimateGas("0x6982337985DA55034636e240B1baf42a4954CbFd", "0x86dFD513b5aB4D6D24BA95050C7A771139c02db4", client)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Row", err.Error())
-		return false, "", "", ""
-	}
-
-	return true, "", "", out
-}
-
 // function name : KlytWltWdrwReqJob
 // @Summary : 회원 Klaytn 지갑의 출금처리를 한다
 // @Description :

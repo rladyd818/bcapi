@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/ioutil"
 	"path"
 	"path/filepath"
@@ -336,4 +337,28 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	}
 
 	return out, ""
+}
+
+func GetTxFee(gasPrice int64, gasUsed int64) string {
+	// 최종 값이 들어가는 big
+	txFeeBig := new(big.Float)
+
+	// gasPrice
+	price := new(big.Float)
+	price.SetInt64(gasPrice)
+
+	// gasUsed
+	used := new(big.Float)
+	used.SetInt64(gasUsed)
+
+	// txFee = gasPrice * gasUsed * (0.1 ** 18)
+	// 결과값의 소수점 마지막 자리에 1이 들어가는 문제가 있음
+	txFeeBig.Mul(price, used)
+	txFeeBig.Mul(txFeeBig, big.NewFloat(0.000000000000000001))
+
+	txFee, _ := txFeeBig.Float64()
+
+	ret := fmt.Sprint(txFee)
+
+	return ret
 }
