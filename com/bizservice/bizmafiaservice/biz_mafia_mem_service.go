@@ -509,7 +509,7 @@ func isAfterDate(db *gorm.DB, targetT time.Time, rangeDt int) bool {
 	return rtlBool
 }
 
-// MembersTipList 회원 약관 목록 조회
+// MembersTipList MEM-01-001 회원 약관 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB
@@ -517,40 +517,36 @@ func isAfterDate(db *gorm.DB, targetT time.Time, rangeDt int) bool {
 func MembersTipList(db *gorm.DB) (bmlmafiamem.MembersTipListReply, bool, string, string) {
 	var (
 		dbmlStplInfos       []dbmlmafiamem.StplInfo
-		dbmlStplInfo        dbmlmafiamem.StplInfo
 		membersTips         []bmlmafiamem.MembersTip
 		membersTipListReply bmlmafiamem.MembersTipListReply
+		err                 error
 	)
-	dbmlStplInfos = []dbmlmafiamem.StplInfo{}
-	membersTips = []bmlmafiamem.MembersTip{}
+
 	// 약관 목록 조회
-	d1 := db.Table(dbmlStplInfo.TableName()).Scan(&dbmlStplInfos)
-	_, err := d1.Rows()
+	err = db.Find(&dbmlStplInfos, &dbmlStplInfos).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "ERROR dbmlStplInfos", err.Error())
-		// 조회한 값이 없을 때, 빈 응답
+		utility.PrintLog(bcncommon.SystemLogDebug, "ERROR MembersTipList dbmlStplInfos", err.Error())
 		return membersTipListReply, false, "", err.Error()
-	} else {
-		for _, val := range dbmlStplInfos {
-			membersTips = append(membersTips, bmlmafiamem.MembersTip{
-				// TODO : StplNo - DB에 일치하는 값이 없어서 SrtSeq로 대체함. 차후 확인 후 수정요.
-				StplNo:      val.SrtSeq,
-				StplNm:      val.StplOffrCd,
-				MdtyYn:      val.MdtyYn,
-				StplOffrCd:  val.StplOffrCd,
-				StplCtt:     val.StplCtt,
-				StplFileUrl: val.StplFileLogicPath,
-			})
-		}
-		membersTipListReply.StplList = membersTips
 	}
+
+	for _, val := range dbmlStplInfos {
+		membersTips = append(membersTips, bmlmafiamem.MembersTip{
+			StplNo:      val.StplNo,
+			StplNm:      val.StplOffrCd,
+			MdtyYn:      val.MdtyYn,
+			StplOffrCd:  val.StplOffrCd,
+			StplCtt:     val.StplCtt,
+			StplFileUrl: val.StplFileLogicPath,
+		})
+	}
+	membersTipListReply.StplList = membersTips
 
 	return membersTipListReply, true, "", ""
 }
 
-// SocialCertfc 인증 콜백 - 토큰받기
+// SocialCertfc MEM-02-001 소셜 인증 요청
 // @Summary :
-// @Description : 소셜 인증 요청(토큰 요청)
+// @Description : 클라이언트로부터 받은 소셜키와 인증코드로 소셜측으로부터 엑세스토큰을 받은 후 소셜측으로부터 회원정보를 조회하여 그 정보들과 함께 마피아서비스에 회원을 등록하고 앱세션토큰을 발행하여 반환
 // @Param c *gin.Context, db *gorm.DB, pSocCertInfo *bmlmafiamem.SocialCertfcReq
 // @Return bmlmafiamem.SocialCertfcReply, bool, string, string
 // 개발단계이므로 소셜 로그인을 생략하도록 아래 파라미터들을 요청 파라미터에 추가하여 테스트한다.
@@ -559,7 +555,8 @@ func MembersTipList(db *gorm.DB) (bmlmafiamem.MembersTipListReply, bool, string,
 //"social_acs_tkn": "qwert12345",
 //"social_prvd": "kakao"
 //"social_fake": "Y"
-func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pSocCertInfo *bmlmafiamem.SocialCertfcReq) (bmlmafiamem.SocialCertfcReply, bool, string, string) {
+func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
+	db *gorm.DB, pSocCertInfo *bmlmafiamem.SocialCertfcReq) (bmlmafiamem.SocialCertfcReply, bool, string, string) {
 	var (
 		err       error
 		sessTkn   string // 반환할 세션 토큰
