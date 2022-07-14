@@ -575,7 +575,7 @@ func BlkMmbSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq
 
 	//에러
 	if dbBlkMmb.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlkMmbSettp-->Update", dbBlkMmb.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "BlkMmbSettp-->Delete", dbBlkMmb.Error.Error())
 		return false, "", ""
 	}
 
@@ -587,7 +587,7 @@ func BlkMmbSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiMttrListInq(db *gorm.DB, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq) (bool, string, string, bmlmafiamem.NotiMttrListReply) {
+func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq) (bool, string, string, bmlmafiamem.NotiMttrListReply) {
 
 	var notiMttrListReply bmlmafiamem.NotiMttrListReply
 
@@ -642,7 +642,7 @@ func NotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CtgrListInq(db *gorm.DB) (bool, string, string, bmlmafiamem.CtgrListReply) {
+func CtgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCtgrListReq *bmlmafiamem.CtgrListReq) (bool, string, string, bmlmafiamem.CtgrListReply) {
 
 	var ctgrListReply bmlmafiamem.CtgrListReply
 
@@ -662,7 +662,7 @@ func CtgrListInq(db *gorm.DB) (bool, string, string, bmlmafiamem.CtgrListReply) 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func FaqCtgrListInq(db *gorm.DB, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (bool, string, string, bmlmafiamem.FaqCtgrListReply) {
+func FaqCtgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (bool, string, string, bmlmafiamem.FaqCtgrListReply) {
 
 	var faqCtgrListReply bmlmafiamem.FaqCtgrListReply
 
@@ -683,7 +683,7 @@ func FaqCtgrListInq(db *gorm.DB, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (b
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func FaqCtgrInfoInq(db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (bool, string, string, bmlmafiamem.FaqCtgrInfoReply) {
+func FaqCtgrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (bool, string, string, bmlmafiamem.FaqCtgrInfoReply) {
 
 	var faqCtgrInfoReply bmlmafiamem.FaqCtgrInfoReply
 

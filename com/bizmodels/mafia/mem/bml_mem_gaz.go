@@ -178,8 +178,9 @@ type BlkMmbSettpReq struct {
 
 // NotiMttrListReq : 공지사항목록요청
 type NotiMttrListReq struct {
-	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
-	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
 // 공지사항목록회신 : 공지사항목록
@@ -198,7 +199,8 @@ type NotiMttrListReply struct {
 
 // NotiMttrInfoReq : 공지사항정보요청
 type NotiMttrInfoReq struct {
-	NotiNo int64 `json:"notice_number" binding:"required"` //공지번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	NotiNo int64  `json:"notice_number" binding:"required"` //공지번호
 }
 
 // NotiMttrInfoReply : 공지사항정보회신
@@ -206,20 +208,26 @@ type NotiMttrInfoReply struct {
 	NotiCtt string `json:"notice_contents"` //공지내용
 }
 
-// FAQ카테고리목록회신 : FAQ카테고리목록
+// FAQ카테고리목록조회요청 :
+type CtgrListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// FAQ카테고리목록조회회신 : FAQ카테고리목록
 type FaqCtgrList struct {
 	FaqNo    int64  `json:"faq_number" gorm:"column:faq_no"` //FAQ번호
 	FaqTitle string `json:"faq_title" gorm:"column:title"`   //FAQ제목
 }
 
-// CtgrListReply : FAQ카테고리목록회신 - 요청없음
+// CtgrListReply : FAQ카테고리목록회신
 type CtgrListReply struct {
 	FaqCtgrList []FaqCtgrList `json:"faq_catgy_list"` //FAQ카테고리목록
 }
 
 // FaqCtgrListReq : FAQ카테고리별FAQ목록요청
 type FaqCtgrListReq struct {
-	FaqNo int64 `json:"faq_number" binding:"required"` //FAQ번호
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	FaqNo int64  `json:"faq_number" binding:"required"`    //FAQ번호
 }
 
 // FAQ카테고리별FAQ정보회신 : FAQ목록
@@ -235,7 +243,8 @@ type FaqCtgrListReply struct {
 
 // FaqCtgrInfoReq : FAQ카테고리별FAQ정보요청
 type FaqCtgrInfoReq struct {
-	FaqNo int64 `json:"faq_number" binding:"required"` //FAQ번호
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	FaqNo int64  `json:"faq_number" binding:"required"`    //FAQ번호
 }
 
 // FaqCtgrInfoReply : FAQ카테고리별FAQ정보회신

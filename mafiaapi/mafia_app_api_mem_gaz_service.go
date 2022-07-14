@@ -739,9 +739,9 @@ func NotiMttrListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공지사항목록조회
-		resultFlag, errCd, errMsg, notiMttrList := bizmafiaservice.NotiMttrListInq(db, reqInfo.D.(*bmlmafiamem.NotiMttrListReq))
+		resultFlag, errCd, errMsg, notiMttrList := bizmafiaservice.NotiMttrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -830,8 +830,18 @@ func CtgrListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CtgrListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리목록조회
-		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.CtgrListInq(db)
+		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.CtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -879,9 +889,9 @@ func FaqCtgrListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리별FAQ목록조회
-		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqCtgrListInq(db, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
+		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqCtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -929,9 +939,9 @@ func FaqCtgrInfoInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리별FAQ정보조회
-		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqCtgrInfoInq(db, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
+		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqCtgrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

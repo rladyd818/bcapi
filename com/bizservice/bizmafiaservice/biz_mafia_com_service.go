@@ -689,6 +689,48 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafiacommon.FrndAddInfoReq) (bool, string, string) {
+
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
+		return false, "", ""
+	}
+	// 친구의 회원등록ID
+	var FrndRegId string
+	dbFrndId := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndAddInfoReq.FrndMmbNo)
+	row := dbFrndId.Row()
+
+	if err := row.Err(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndRegId-->Row", err.Error())
+		return false, "", ""
+	}
+
+	err := row.Scan(&FrndRegId)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndRegId-->Scan", err.Error())
+		return false, "", ""
+	}
+	// 요청으로 들어온 등록해제여부 값 체크
+	regRlsYn := strings.ToUpper(pFrndAddInfoReq.NotcYn)
+	switch regRlsYn {
+	case "Y", "N":
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", "'NotcYn' is not Y or N")
+		return false, "", "요청이 올바르지 않습니다."
+	}
+	// 친구추가
+	FrndAdd := dbmlmafiamem.MmbFrnd{
+		MmbRegId:     pMmbInfo.MmbRegId,
+		MmbFrndRegId: FrndRegId,
+		NotcYn:       pFrndAddInfoReq.NotcYn,
+		Regdt:        srvrTime,
+	}
+
+	if tx := db.Create(&FrndAdd); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
+		return false, "", ""
+	}
+
 	return true, "", ""
 }
 
@@ -698,6 +740,16 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func FrndDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndDelInfoReq *bmlmafiacommon.FrndDelInfoReq) (bool, string, string) {
+
+	subQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndDelInfoReq.FrndMmbNo)
+	dbFrndDel := db.Where("mmb_reg_id = ? AND mmb_frnd_reg_id = (?)", pMmbInfo.MmbRegId, subQuery).Delete(dbmlmafiamem.MmbFrnd{})
+
+	// [[
+	if dbFrndDel.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndDel-->Delete", dbFrndDel.Error.Error())
+		return false, "", ""
+	}
+
 	return true, "", ""
 }
 

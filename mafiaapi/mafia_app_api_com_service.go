@@ -1,10 +1,10 @@
 package mafiaapi
 
 import (
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"net/http"
 	"path/filepath"
 

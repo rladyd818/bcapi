@@ -30,8 +30,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com").Use(Validator())
 	{
-		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                              // COM-02-001 회원 정보 조회
-		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)            // COM-02-002 회원 가입 카르텔 목록 조회
+		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                           // COM-02-001 회원 정보 조회
+		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)         // COM-02-002 회원 가입 카르텔 목록 조회
 		rgAppApiCom.POST("/friendadd", FrndAddReq)                               // COM-02-003 친구 추가
 		rgAppApiCom.POST("/frienddelete", FrndDelReq)                            // COM-02-004 친구 삭제
 		rgAppApiCom.POST("/friendblok", MmbBlkReq)                               // COM-02-005 회원 차단
@@ -193,17 +193,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		//회원관리
 		// 회원 승인
-		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // 승인 대기 회원 목록 조회 요청
-		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // 카르텔 회원 목록 조회 요청
-		rgAppApiCart.POST("/cartlmemberapproval", CartMmbApvReq)                 // 카르텔 회원 승인 요청
-		rgAppApiCart.POST("/cartlmemberapprovaldelete", CartMmbApvDelReq)        // 카르텔 회원 승인 삭제 요청
+		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // CART-11-001 승인 대기 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // CART-11-002 카르텔 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberapproval", CartMmbApvReq)                 // CART-11-003 카르텔 회원 승인 요청
+		rgAppApiCart.POST("/cartlmemberapprovaldelete", CartMmbApvDelReq)        // CART-11-004 카르텔 회원 승인 삭제 요청
 		//rgAppApiCart.POST("/boarddeleterequest", kkkkkk) // 회원 정지 기간 정책 조회 요청
-		rgAppApiCart.POST("/cartlmemberstop", CartMmbStopReq)                    // 카르텔 회원 정지 요청
-		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq) // 카르텔회원 강제탈퇴 요청
+		rgAppApiCart.POST("/cartlmemberstop", CartMmbStopReq)                    // CART-11-005 카르텔 회원 정지 요청
+		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq) // CART-11-006 카르텔회원 강제탈퇴 요청
 
 		// 회원 정지
-		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // 카르텔 정지 회원 목록 조회 요청
-		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)
+		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // CART-12-001 카르텔 정지 회원 목록 조회 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // CART-12-001 카르텔 정지 회원 해제 요청
 
 		// 게시판  공통
 		// 댓글
