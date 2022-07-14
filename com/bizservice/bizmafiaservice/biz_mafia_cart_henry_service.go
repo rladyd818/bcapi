@@ -1617,7 +1617,6 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// TODO 권한여부
 	// TODO 나의 게시글에 차단된 회원이 댓글을 달려고 한다? 가능? 불가능?
 	post.BltnNo = pRequest.BltnNo
 	err = db.Find(&post, &post).Error
@@ -1662,13 +1661,43 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentChangeRequestReq) (bmlmafiacart.CommentChangeRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CommentChangeRequestReply
-		err   error
+		reply           bmlmafiacart.CommentChangeRequestReply
+		comment         dbmlmafiacart.PostComent
+		post            dbmlmafiacart.CartPost
+		srvrTime        time.Time
+		err             error
+		prtsComentRegId string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	post.BltnNo = pRequest.BltnNo
+	err = db.Find(&post, &post).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// update할 댓글 초기화
+	comment.InitPostComment()
+
+	comment.CartPostRegId = post.CartPostRegId
+	comment.Coment = pRequest.Coment
+	comment.ComentImgUrl = pRequest.ComentImgUrl
+	comment.ComentNo = pRequest.ComentNo
+	comment.MmbRegId = pMmbInfo.MmbRegId
+	comment.PrtsComentRegId = prtsComentRegId
+	comment.Regdt = srvrTime
+	err = db.Updates(&comment).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
 
