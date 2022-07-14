@@ -146,15 +146,17 @@ type PostFileForCartlUnifySearch struct {
 
 // CartPostNFileForCartlUnifySearch 카르텔 게시물과 첨부파일
 type CartPostNFileForCartlUnifySearch struct {
+	CartPostRegId    string //게시물 등록아이디
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	Ctt              string `json:"contents"`                //내용
-	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
-	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
 	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
 	FileUrl          string `json:"file_url"`                //파일URL
+	BlockDate        string //파일URL
+	FileTotal        int    // 파일의 총 개수
+	FileSeq          int    // 파일 순번
 }
 
 // CartlMemberSearchReq 카르텔  회원  검색
@@ -339,8 +341,6 @@ type PostFileForCartlInfoInquiry struct {
 type PostNFilesForCartlInfoInquiry struct {
 	BltnNo       string `json:"bulletin_number"`        //게시번호
 	Ctt          string `json:"contents"`               //내용
-	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
-	ComentCnt    int64  `json:"comment_count"`          //댓글수
 	Regdt        string `json:"registdate"`             //등록일
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
 	FileUrl      string `json:"file_url"`               //파일URL
@@ -375,8 +375,6 @@ type PostInfoForPostListInquiry struct {
 	PostRegId string
 	BltnNo    string `json:"bulletin_number"` //게시번호
 	Ctt       string `json:"contents"`        //내용
-	SymptyCnt int64  `json:"sympaty_count"`   //공감수
-	ComentCnt int64  `json:"comment_count"`   //댓글수
 	Regdt     string `json:"registdate"`      //등록일
 }
 
