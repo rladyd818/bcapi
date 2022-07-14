@@ -118,7 +118,7 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 // @Return bool, string, string
 func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafiamem.MpagMmbInfoReq) (bool, string, string, bmlmafiamem.MpagMmbInfoReply) {
 
-	var mmbInfoReply bmlmafiamem.MpagMmbInfoReply
+	var mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
 
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 댓글알림, 활동정보 알림
 	dbMmbInfo := db.Select(`
@@ -140,7 +140,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiamem.MpagMmbInfoReply{}
 	}
 
-	err := row.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg, &mmbInfoReply.NotiNotcYn, &mmbInfoReply.StkNotcYn, &mmbInfoReply.AllComentNotcYn, &mmbInfoReply.ActInfoRlseYn)
+	err := row.Scan(&mpagMmbInfoReply.ProfNftCrdImgUrl, &mpagMmbInfoReply.Nick, &mpagMmbInfoReply.StMsg, &mpagMmbInfoReply.NotiNotcYn, &mpagMmbInfoReply.StkNotcYn, &mpagMmbInfoReply.AllComentNotcYn, &mpagMmbInfoReply.ActInfoRlseYn)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->Scan", err.Error())
 		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
@@ -175,7 +175,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
 	dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery)
 	dbCncrnSphr = dbCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbCncrnSphr = dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList)
+	dbCncrnSphr = dbCncrnSphr.Scan(&mpagMmbInfoReply.CncrnSphrList)
 	if dbCncrnSphr.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfo-->Select", dbCncrnSphr.Error.Error())
 		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
@@ -195,11 +195,11 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 	//	mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
 	//}
 
-	if mmbInfoReply.CncrnSphrList == nil {
-		mmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
+	if mpagMmbInfoReply.CncrnSphrList == nil {
+		mpagMmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
 	}
 
-	return true, "", "", mmbInfoReply
+	return true, "", "", mpagMmbInfoReply
 }
 
 // NftCrdListInq : NFT카드 목록 정보 조회
@@ -313,7 +313,7 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 
 	offset := (pFrndListReq.PageNo - 1) * pFrndListReq.Pagerecnum
 
-	pageInfo := utility.Pagination{Offset: offset, Page: pFrndListReq.PageNo, PageSize: pFrndListReq.Pagerecnum, Sort: "mf.mmb_frnd_reg_id ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: pFrndListReq.PageNo, PageSize: pFrndListReq.Pagerecnum, Sort: "mf.regdt ASC"}
 	db.Select("mf.mmb_frnd_reg_id").Table("mmb_frnd mf").Joins("INNER JOIN mmb_info mi ON mf.mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ?", pFrndListReq.MmbNo).Count(&pageInfo.TotalRows)
 
 	subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
@@ -450,9 +450,8 @@ func NotiAtclNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNtcCartLi
 
 	dbNotiAtclNotc := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		LEFT OUTER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id
 		SET mnc.noti_notc_yn = ?
-		WHERE mi.mmb_reg_id = ? AND c.cart_no = ?
+		WHERE mi.mmb_reg_id = ? AND c.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
 		`, pNotiNtcCartListInqReq.NotiNotcYn, pMmbInfo.MmbRegId, pNotiNtcCartListInqReq.CartNo)
 
 	if dbNotiAtclNotc.Error != nil {
@@ -479,7 +478,7 @@ func ComentNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *
 		return false, "", "요청이 올바르지 않습니다."
 	}
 
-	dbComentNotc := db.Table("mmb_info mi").Where("mi.mmb_no = ? AND mi.mmb_reg_id = ?", pComentNotcReq.MmbNo, pMmbInfo.MmbRegId).Update("mi.all_coment_notc_yn", pComentNotcReq.AllComentNotcYn)
+	dbComentNotc := db.Table("mmb_info mi").Where("mi.mmb_no = ? AND mi.mmb_reg_id = ?", pComentNotcReq.MmbNo, pMmbInfo.MmbRegId).Update("mi.all_coment_notc_yn = ?", pComentNotcReq.AllComentNotcYn)
 
 	// 에러
 	if dbComentNotc.Error != nil {

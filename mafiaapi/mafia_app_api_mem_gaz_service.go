@@ -139,14 +139,14 @@ func MpagMmbInfoInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 마이페이지 회원정보조회
-		resultFlag, errCd, errMsg, mmbInfoReply := bizmafiaservice.MpagMmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMmbInfoReq))
+		resultFlag, errCd, errMsg, mpagMmbInfoReply := bizmafiaservice.MpagMmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mmbInfoReply,
+				bcncommon.CommonResultD:   mpagMmbInfoReply,
 			})
 			return
 		} else {

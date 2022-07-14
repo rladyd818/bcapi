@@ -141,12 +141,13 @@ func MmbInfoInqReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
+			//회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 공통코드 조회
+		// 회원정보조회
 		resultFlag, errCd, errMsg, mmbInfoReply := bizmafiaservice.MmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -196,7 +197,7 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 			return
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 공통코드 조회
+		// 회원가입카르텔목록조회
 		resultFlag, errCd, errMsg, mmbNtryCartList := bizmafiaservice.MmbNtryCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
 
 		// 정상 처리 및 오류 정보 회신

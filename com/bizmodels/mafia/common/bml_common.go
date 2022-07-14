@@ -95,13 +95,13 @@ type CncrnSphrList struct {
 
 // MmbInfoReply : 회원 정보 회신
 type MmbInfoReply struct {
-	MmbNo         string          `json:"member_number"`          //회원번호
-	ProfNftCrdImg string          `json:"profle_nft_card_img"`    //프로필NFT카드이미지
-	Nick          string          `json:"nickname"`               //닉네임
-	StMsg         string          `json:"state_message"`          //상태메시지
-	VstrCnt       int64           `json:"visitor_count"`          //방문자수
-	WrtgAtclCnt   int64           `json:"writing_articles_count"` //작성글수
-	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"`    //관심분야목록
+	MmbNo         string          `json:"member_number" gorm:"column:mmb_no"`               //회원번호
+	ProfNftCrdImg string          `json:"profle_nft_card_img" gorm:"column:img_logic_path"` //프로필NFT카드이미지
+	Nick          string          `json:"nickname" gorm:"column:nick"`                      //닉네임
+	StMsg         string          `json:"state_message" gorm:"column:st_msg"`               //상태메시지
+	VstCnt        int64           `json:"visitor_count" gorm:"column:vist_tcnt"`            //방문자수
+	WrtgAtclCnt   int64           `json:"writing_articles_count" gorm:"column:cc"`          //작성글수
+	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"`                              //관심분야목록
 }
 
 // MmbNtryCartListReq : 회원가입카르텔목록요청
@@ -111,12 +111,16 @@ type MmbNtryCartListReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
+// 회원가입카르텔목록회신 : 카르텔검색결과
+type CartSrchRslt struct {
+	CartNo     string `json:"cartl_number" gorm:"column:cart_no"`         //카르텔번호
+	CartNm     string `json:"cartl_name" gorm:"column:cart_nm"`           //카르텔명
+	CartImgUrl string `json:"cartl_img_url" gorm:"column:img_logic_path"` //카르텔이미지URL
+}
+
 // MmbNtryCartListReply : 회원가입카르텔목록회신
 type MmbNtryCartListReply struct {
-	CartSrchRslt string                 `json:"cartl_search_result"` //카르텔검색결과
-	CartNo       string                 `json:"cartl_number"`        //카르텔번호
-	CartNm       string                 `json:"cartl_name"`          //카르텔명
-	CartImgUrl   string                 `json:"cartl_img_url"`       //카르텔이미지URL
+	CartSrchRslt []CartSrchRslt         `json:"cartl_search_result"` //카르텔검색결과
 	PageInfo     bmlcommon.PageDtlsInfo `json:"page_info"`           //페이지정보
 }
 
