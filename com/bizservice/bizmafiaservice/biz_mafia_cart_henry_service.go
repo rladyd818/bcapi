@@ -1401,39 +1401,19 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 // TODO 전체 권한 관련하여 아직 최종 기획안이 결정되지 않은 관계로 로직 누락되어 있음.
 func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlBoardChangeRequestReq) (bmlmafiacart.CartlBoardChangeRequestReply, bool, string, string) {
 	var (
-		reply       bmlmafiacart.CartlBoardChangeRequestReply
-		cart        dbmlmafiacart.Cart
-		cartBrd     dbmlmafiacart.CartBrd
-		cartBrdAuth dbmlmafiacart.CartBrdAuth
+		reply         bmlmafiacart.CartlBoardChangeRequestReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		cartBrd       dbmlmafiacart.CartBrd
+		cartBrdAuth   dbmlmafiacart.CartBrdAuth
 
 		tx *gorm.DB
 
 		err, txErr error
 	)
 
-	// 맴버의 카르텔 잠여중 여부를 확인
-	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest checkUseAuthCartl", err.Error())
-		return reply, false, "", err.Error()
-	}
-
-	// 카르텔 번호로 등록아이디 찾기
-	cart.CartNo = pRequest.CartNo
-	err = db.Find(&cart).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
-		return reply, false, "", err.Error()
-	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest > cart %+v", cart)
-
-	// 카르텔 보드 번호로 등록아이디 찾기
-	cartBrd.CartRegId = cart.CartRegId
-	cartBrd.BrdNo = pRequest.BrdNo
-	utility.SprintfLog(bcncommon.SystemLogDebug, "cartBrd.BrdNo %+v", cartBrd.BrdNo)
-	err = db.Find(&cartBrd).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBrd", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -1454,6 +1434,7 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 	}
 
 	// 게시판 정보
+	cartBrd.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrd.BrdNm = pRequest.BrdNm //게시판명
 	//cartBrd.BrdStCd = bcnmafiacart.CartBrdReg   //게시판상태코드 TODO 게시판 상태에 따른 수정 가능 여부가 필요한지 확인 필요
 	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
@@ -1627,10 +1608,9 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		prtsComentRegId string
 	)
 
-	// 맴버의 카르텔 잠여중 여부를 확인
-	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -1683,7 +1663,15 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentChangeRequestReq) (bmlmafiacart.CommentChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentChangeRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -1696,7 +1684,15 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentDeleteRequestReq) (bmlmafiacart.CommentDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CommentDeleteRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -1728,10 +1724,9 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		err      error
 	)
 
-	// 맴버의 카르텔 잠여중 여부를 확인
-	err = checkUseAuthCartl(db, pRequest.MmbNo, pRequest.CartNo)
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry checkUseAuthCartl", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -1993,7 +1988,15 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.PostChangeRequestReq) (bmlmafiacart.PostChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostChangeRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -2006,7 +2009,15 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.PostDeleteRequestReq) (bmlmafiacart.PostDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostDeleteRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -2237,10 +2248,17 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.NoticemttrsChangeRequestReply, bool, string, string
 func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.NoticemttrsChangeRequestReq) (bmlmafiacart.NoticemttrsChangeRequestReply, bool, string, string) {
-
 	var (
 		reply bmlmafiacart.NoticemttrsChangeRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -2253,7 +2271,15 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.NoticemttrsDeleteRequestReq) (bmlmafiacart.NoticemttrsDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.NoticemttrsDeleteRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -2347,7 +2373,15 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerChangeRequestReq) (bmlmafiacart.OnelincheerChangeRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.OnelincheerChangeRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -2360,6 +2394,14 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerDeleteRequestReq) (bmlmafiacart.OnelincheerDeleteRequestReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.OnelincheerDeleteRequestReply
+		err   error
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
