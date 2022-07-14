@@ -559,7 +559,6 @@ func CartlMainInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		err          error
 	)
 
-	// TODO 추천카르텔 목록 조회 - 추천카르텔 DB 조회방법 설계상 확인 필요
 	err = db.Select(`cart.cart_no CartNo, cart_img.img_logic_path CartImgUrl, cart.cart_nm CartNm`).
 		Model(&cart).
 		Joins(`join cart_img cart_img on cart.cart_reg_id = cart_img.cart_reg_id`).
@@ -600,9 +599,43 @@ func CartlMainInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 // @Return bmlmafiacart.RecomCartlListInquiryReply, bool, string, string
 func RecomCartlListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RecomCartlListInquiryReq) (bmlmafiacart.RecomCartlListInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.RecomCartlListInquiryReply
+		reply     bmlmafiacart.RecomCartlListInquiryReply
+		rcmdCarts []bmlmafiacart.RcmdCartForRecomCartlListInquiry
+		cart      dbmlmafiacart.Cart
+		err       error
 	)
-	// TODO 회원수 많은 카르텔로 10개 조회
+
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart.regdt desc"}
+	db.Select(`cart.cart_no CartNo, cart_img.img_logic_path CartImgUrl, cart.cart_nm CartNm`).
+		Model(&cart).
+		Joins(`join rcmd_cart on rcmd_cart.cart_reg_id = cart.cart_reg_id`).
+		Count(&pageInfo.TotalRows)
+	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart.cart_no CartNo, cart_img.img_logic_path CartImgUrl, cart.cart_nm CartNm`).
+		Model(&cart).
+		Joins(`join cart_img cart_img on cart.cart_reg_id = cart_img.cart_reg_id`).
+		Joins(`join rcmd_cart on rcmd_cart.cart_reg_id = cart.cart_reg_id`).
+		Scan(&rcmdCarts).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select mmbNtryCart", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainInfoInquiry > rcmdCarts %+v", rcmdCarts)
+
+	reply.RcmdCartList = rcmdCarts
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > reply %+v", reply)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	return reply, true, "", ""
 }
 
