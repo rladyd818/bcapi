@@ -51,7 +51,7 @@ func (p *Pagination) ReadyForReturn() error {
 	if 1 > p.TotalPages {
 		p.TotalPages += 1
 	}
-	if p.TotalRows%p.PageSize > 0 && p.Page > 1 {
+	if p.TotalRows%p.PageSize > 0 && p.Page >= 1 {
 		p.TotalPages += 1
 	}
 
