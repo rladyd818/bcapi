@@ -1831,8 +1831,25 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func SympatyListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.SympatyListInquiryReq) (bmlmafiacart.SympatyListInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.SympatyListInquiryReply
+		reply      bmlmafiacart.SympatyListInquiryReply
+		symptyList []bmlmafiacart.SymptyForSympatyListInquiry
+		err        error
 	)
+
+	err = db.Select(`mmb_info.mmb_no MmbNo, nft_crd_img.img_logic_path MmbProfNftCrdImgUrl, mmb_info.nick Nick, mmb_post_sympty.sympty_icon_cd SymptyIconCd`).
+		Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
+		Joins(`join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`join mmb_post_sympty on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
+		Scan(&symptyList).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "SympatyListInquiry Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SympatyListInquiry > Select symptyList %+v", symptyList)
+
+	reply.SymptyList = symptyList
+
 	return reply, true, "", ""
 }
 
