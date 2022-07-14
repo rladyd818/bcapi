@@ -648,51 +648,67 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		PchTrsnId:       "",
 	}
 
-	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-		Account:      wltAddr,
-		To:           smctrtAddr,
-		RegID:        pMmbInfo.MmbRegId,
-		FuncName:     "safeTransferFrom",
-		ContractType: "ERC1155",
-	}
-
-	tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(wltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->ExecTx", errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
-		return false, "", bcnmafiacommon.E000800014Msg, bmlmafianft.KlytNftTrscReqReply{}
-	}
-
-	// 트랜잭션 상태 확인
-	txStatus := CheckTxStatus(tx, client)
-
-	switch txStatus {
-	case "WL00300001":
-		// pending상태일 때 redis로 코인 혹은 토큰 거래에 대한 transaction hash를 남김
-		crdTrscData.NftTrscStCd = "NF00700004" // 구매처리중 : 블록체인 처리 중
-		hashString := tx.Hash.Hex()
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytNftTrscReqJob-->pending job", hashString+" is pending")
-
-		rClient := utility.RedisInit()
-		defer rClient.Close()
-
-		if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
-			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", err.Error())
+	// 내부에서 내부일 때
+	if targetRegId == "" {
+		crdTrscData.NftTrscStCd = "NF00700006" // 보유중
+		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
+	} else {
+		// 내부에서 외부일 때
+		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+			Account:      wltAddr,
+			To:           smctrtAddr,
+			RegID:        pMmbInfo.MmbRegId,
+			FuncName:     "safeTransferFrom",
+			ContractType: "ERC1155",
 		}
 
-	case "WL00300002":
-		crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
-		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
+		tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(wltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		if errMsg != "" {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->ExecTx", errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
+			return false, "", bcnmafiacommon.E000800014Msg, bmlmafianft.KlytNftTrscReqReply{}
+		}
 
-	case "WL00300003":
-		crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
+		// 트랜잭션 상태 확인
+		txStatus := CheckTxStatus(tx, client)
+
+		switch txStatus {
+		case "WL00300001":
+			// pending상태일 때 redis로 코인 혹은 토큰 거래에 대한 transaction hash를 남김
+			crdTrscData.NftTrscStCd = "NF00700004" // 구매처리중 : 블록체인 처리 중
+			hashString := tx.Hash.Hex()
+			utility.PrintLog(bcncommon.SystemLogInfo, "KlytNftTrscReqJob-->pending job", hashString+" is pending")
+
+			rClient := utility.RedisInit()
+			defer rClient.Close()
+
+			if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", err.Error())
+			}
+
+		case "WL00300002":
+			crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
+			crdTrscData.TrscCpldt = srvrTime       // 거래완료일
+
+		case "WL00300003":
+			crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
+		}
 	}
 
 	// NFT 카드 거래 정보 테이블에 거래남김
 	if tx := db.Create(&crdTrscData); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Create", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+	}
+
+	// 회원등급 및 카르텔등급 업데이트
+	resultFlag, _, errMsg := MmbGrdRnw(db, &pMmbInfo)
+
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->MmbGrdRnw", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
 		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 

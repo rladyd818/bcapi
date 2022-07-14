@@ -347,7 +347,7 @@ func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string
 
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbGrdRnw-->GetMmbGrdCd", errMsg)
-		return false, errCd, errMsg
+		return false, errCd, "회원등급과 회원가입 카르텔 등급 변경중에 오류가 발생했습니다."
 	}
 
 	// 회원등급의 변화가 있을 때

@@ -331,11 +331,11 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.K
 	}
 
 	// 회원등급 및 카르텔등급 업데이트
-	resultFlag, _, _ := MmbGrdRnw(db, &pMmbInfo)
+	resultFlag, _, errMsg := MmbGrdRnw(db, &pMmbInfo)
 
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->MmbGrdRnw", "회원등급과 회원가입 카르텔 등급 변경중에 오류가 발생했습니다.")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, "회원등급과 회원가입 카르텔 등급 변경중에 오류가 발생했습니다.")
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->MmbGrdRnw", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, errMsg)
 		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
 	}
 

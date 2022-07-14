@@ -27,7 +27,7 @@ func stkfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : KlytNftTrscReqJob
+// function name : KlytStkReqJob
 // @Summary : 카드번호에 해당하는 카드를 스테이킹한다.
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq
