@@ -391,8 +391,80 @@ func CartlMemberSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Return bmlmafiacart.CartlPostSearchReply, bool, string, string
 func CartlPostSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlPostSearchReq) (bmlmafiacart.CartlPostSearchReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlPostSearchReply
+		reply        bmlmafiacart.CartlPostSearchReply
+		postsNFiles  []bmlmafiacart.PostNFileForCartlPostSearch
+		cartPost     dbmlmafiacart.CartPost
+		err          error
+		countComment int64
+		countSympty  int64
 	)
+
+	err = db.Select(`cart_post.cart_post_reg_id CartPostRegId, nft_crd_img.img_logic_path ProfNftCrdImgUrl, mmb_info.nick Nick, cart_post.bltn_no BltnNo, 
+					cart_post.ctt Ctt, cart_post.regdt Regdt, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl, mmb_blk.blkfrddt BlockDate
+					,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
+					,row_number() over (partition by cart_post.cart_post_reg_id order by cart_post.regdt) as FileSeq`).
+		Table(`(select cart_reg_id from cart where cart.cart_no = ?/*카르텔번호*/) cart`, pRequest.CartNo).
+		Joins(`join (select cart_reg_id, cart_brd_reg_id from cart_brd) cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
+		Joins(`join cart_post
+					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Joins(`join (select mmb_reg_id, prof_nft_crd_reg_id, nick from mmb_info) mmb_info
+					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
+					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`cart_post.title like ? or cart_post.ctt like ? or mmb_info.nick like ?`,
+			getLikeSearchSrchw(pRequest.Srchw), getLikeSearchSrchw(pRequest.Srchw), getLikeSearchSrchw(pRequest.Srchw)).
+		Scan(&postsNFiles).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", postsNFiles)
+
+	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
+	var postNum int = 0
+	for _, v := range postsNFiles {
+		if v.FileSeq == 1 {
+			// 댓글 수 조회
+			err = db.Model(&cartPost).Joins(`join post_coment on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).Where(`cart_post.bltn_no = ?`, v.BltnNo).Count(&countComment).Error
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry countComment", err.Error())
+				return reply, false, "", err.Error()
+			}
+			// 공감 수 조회
+			err = db.Model(&cartPost).Joins(`join mmb_post_sympty on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).Where(`cart_post.bltn_no = ?`, v.BltnNo).Count(&countSympty).Error
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry countSympty", err.Error())
+				return reply, false, "", err.Error()
+			}
+			// 파일 순번이 1 일때만 게시물을 추가
+			reply.PostList = append(reply.PostList, bmlmafiacart.PostForCartlPostSearch{
+				BltnNo:    v.BltnNo,
+				Ctt:       v.Ctt,
+				ComentCnt: countComment,
+				SymptyCnt: countSympty,
+				Regdt:     v.Regdt,
+			})
+			// 첨부파일
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartlPostSearch{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		} else {
+			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.PostList))
+			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartlPostSearch{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		}
+		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
+			postNum++
+		}
+	}
+
 	return reply, true, "", ""
 }
 

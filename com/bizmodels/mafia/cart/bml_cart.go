@@ -154,17 +154,18 @@ type CartPostNFileForCartlUnifySearch struct {
 	Regdt            string `json:"registdate"`              //등록일
 	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
 	FileUrl          string `json:"file_url"`                //파일URL
-	BlockDate        string //파일URL
+	BlockDate        string // 회원 차단일
 	FileTotal        int    // 파일의 총 개수
 	FileSeq          int    // 파일 순번
 }
 
 // CartlMemberSearchReq 카르텔  회원  검색
 type CartlMemberSearchReq struct {
-	CartNo     string `json:"cartl_number" binding:"required"` //카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`    //검색어
-	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartlMemberSearchReply struct {
 	MmbList  []MmbForCartlMemberSearch    `json:"member_list"` //회원목록
@@ -192,6 +193,7 @@ type PageInfoForCartlMemberSearch struct {
 type CartlPostSearchReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -217,6 +219,23 @@ type PostForCartlPostSearch struct {
 type PostFileForCartlPostSearch struct {
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
 	FileUrl      string `json:"file_url"`               //파일URL
+}
+
+// PostNFileForCartlPostSearch 게시물과 파일
+type PostNFileForCartlPostSearch struct {
+	CartPostRegId    string
+	BltnNo           string `json:"bulletin_number"`         //게시번호
+	MmbNo            string `json:"member_number"`           //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                //닉네임
+	Ctt              string `json:"contents"`                //내용
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	Regdt            string `json:"registdate"`              //등록일
+	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
+	FileUrl          string `json:"file_url"`                //파일URL
+	FileTotal        int    // 파일의 총 개수
+	FileSeq          int    // 파일 순번
 }
 
 // PageInfoForCartlPostSearch 페이지정보
