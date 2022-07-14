@@ -136,10 +136,10 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 // @Description :
 // @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply
-func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytMafNftCrdPchReqReply) {
+func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytMafNftCrdPchReqReply) {
 	var ret bmlmafiadrp.KlytMafNftCrdPchReqReply
 
-	pinNo := strconv.FormatInt(mKlytMafNftCrdPchReq.Pin_No, 10)
+	pinNo := strconv.FormatInt(pKlytMafNftCrdPchReq.Pin_No, 10)
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
 
 	var wltAddr, smctrtAddr, blkchnDvCd string
@@ -147,7 +147,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 	dbMmbWltInfo := db.Select("wlt_addr, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
-	dbMmbWltInfo = dbMmbWltInfo.Where("coin_tkn_cd = ? AND pin_no = ?", mKlytMafNftCrdPchReq.CoinTknCd, hashPinNo)
+	dbMmbWltInfo = dbMmbWltInfo.Where("coin_tkn_cd = ? AND pin_no = ?", pKlytMafNftCrdPchReq.CoinTknCd, hashPinNo)
 	row := dbMmbWltInfo.Row()
 
 	// 여기서 에러 발생시 핀번호가 틀렸을 가능성이 매우 높음
@@ -195,11 +195,11 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 	var tx *web3.Transaction
 	var coin decimal.Decimal
 	var trmsDvCd, sendCoinTknErrMsg string
-	switch mKlytMafNftCrdPchReq.CoinTknCd {
+	switch pKlytMafNftCrdPchReq.CoinTknCd {
 	case "BC00200002":
 		trmsDvCd = "WL00200001"
 		smctrtAddr = ""
-		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: pMmbInfo.MmbRegId, Value: mKlytMafNftCrdPchReq.TrscCoinQnt}
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: masterAccount, RegID: pMmbInfo.MmbRegId, Value: pKlytMafNftCrdPchReq.TrscCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->SendCoin", sendCoinTknErrMsg)
@@ -218,7 +218,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 			ContractType: "ERC20",
 		}
 
-		tx, coin, sendCoinTknErrMsg = SendToken(execTxInfo, smctrtAddr, mKlytMafNftCrdPchReq.TrscCoinQnt, client)
+		tx, coin, sendCoinTknErrMsg = SendToken(execTxInfo, smctrtAddr, pKlytMafNftCrdPchReq.TrscCoinQnt, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->SendToken", sendCoinTknErrMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100004, sendCoinTknErrMsg)
@@ -236,10 +236,18 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
 	}
 
+	// string으로 들어온 코인전송수수료를 decimal로 변환
+	trmsCoinComm, err := decimal.NewFromString(pKlytMafNftCrdPchReq.TrscCommCoinQnt)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->NewFromString", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
+		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
+	}
+
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:    utility.MakeBizID("T", 5),
 		BlkchnDvCd:   blkchnDvCd,
-		CoinTknCd:    mKlytMafNftCrdPchReq.CoinTknCd,
+		CoinTknCd:    pKlytMafNftCrdPchReq.CoinTknCd,
 		TrmsDvCd:     trmsDvCd,
 		TrmsStCd:     txStatus,
 		WdrwMmbRegId: pMmbInfo.MmbRegId,
@@ -247,7 +255,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		RcvWltAddr:   masterAccount[2:],
 		SmctrtAddr:   smctrtAddr,
 		TrmsCoin:     coin,
-		TrmsCoinComm: decimal.NewFromFloat(0.00525),
+		TrmsCoinComm: trmsCoinComm,
 		TrsnId:       tx.Hash.Hex()[2:],
 		InoutDvCd:    "CM00600001",
 		Trmsdt:       srvrTime,
@@ -284,9 +292,9 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 		UdtkWltAddr:     wltAddr[2:],
 		Trddy:           srvrTime,
 		TrscBlkchnDvCd:  blkchnDvCd,
-		TrscCoinTknCd:   mKlytMafNftCrdPchReq.CoinTknCd,
-		TrscCoinQnt:     coin,                          // 코인혹은 토큰
-		TrscCommCoinQnt: decimal.NewFromFloat(0.00525), // 고정
+		TrscCoinTknCd:   pKlytMafNftCrdPchReq.CoinTknCd,
+		TrscCoinQnt:     coin,                    // 코인혹은 토큰
+		TrscCommCoinQnt: decimal.NewFromFloat(0), // 내부거래이므로 수수료 0으로 고정
 		TrscAmt:         0,
 		NftTknId:        int(nftTknId),
 		PchTrsnId:       "",
@@ -319,6 +327,15 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.K
 	if tx := db.Create(&crdTrscData); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Create", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
+		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
+	}
+
+	// 회원등급 및 카르텔등급 업데이트
+	resultFlag, _, _ := MmbGrdRnw(db, &pMmbInfo)
+
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->MmbGrdRnw", "회원등급과 회원가입 카르텔 등급 변경중에 오류가 발생했습니다.")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, "회원등급과 회원가입 카르텔 등급 변경중에 오류가 발생했습니다.")
 		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
 	}
 

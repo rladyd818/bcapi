@@ -362,13 +362,27 @@ type PostComent struct {
 	ComentNo        string       `json:"comment_number" gorm:"primary_key; column:coment_no"`     //댓글번호
 	PrtsComentRegId string       `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
 	CartPostRegId   string       `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`        //카르텔게시물등록ID
-	ComentLvl       string       `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
+	ComentLvl       int          `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
 	MmbRegId        string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
 	Coment          string       `json:"comment" gorm:"column:coment"`                            //댓글
 	ComentImgUrl    string       `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
 	DelYn           string       `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
 	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                          //등록일
 	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
+}
+
+func (postComment *PostComent) InitPostComment() {
+	postComment.ComentRegId = ""
+	postComment.ComentNo = ""
+	postComment.PrtsComentRegId = ""
+	postComment.CartPostRegId = ""
+	postComment.ComentLvl = -1
+	postComment.MmbRegId = ""
+	postComment.Coment = ""
+	postComment.ComentImgUrl = ""
+	postComment.DelYn = ""
+	postComment.Regdt = time.Now()
+	postComment.Moddt = sql.NullTime{}
 }
 
 // TableName : post_coment
