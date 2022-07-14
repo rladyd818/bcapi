@@ -338,26 +338,49 @@ func CartlUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Return bmlmafiacart.CartlMemberSearchReply, bool, string, string
 func CartlMemberSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlMemberSearchReq) (bmlmafiacart.CartlMemberSearchReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartlMemberSearchReply
-		//mmbInfo dbmlmafiamem.MmbInfo
-		//err     error
+		reply    bmlmafiacart.CartlMemberSearchReply
+		cartMmbs []bmlmafiacart.MmbForCartlMemberSearch
+		mmbInfo  dbmlmafiamem.MmbInfo
+		err      error
 	)
 
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart_post.regdt desc"}
+	db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).Model(&mmbInfo).
+		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join (select * from cart where cart.cart_no = ?/*카르텔번호*/) cart
+	    			on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+		Count(&pageInfo.TotalRows)
 	// 카르텔 회원 검색
-	//err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick`).Model(&mmbInfo).
-	//	Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
-	//	Joins(`join (select * from cart where cart.cart_no = ?/*카르텔번호*/) cart
-	//     			on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
-	//	Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
-	//     			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-	//	Where(`mmb_info.nick like ?`, getLikeSearchSrchw(pRequest.Srchw)).
-	//	Find(&users).Error
-	//if err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
-	//	return reply, false, "", err.Error()
-	//}
-	//utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", users)
-	//reply.UsrSrchRslt = users
+	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).Model(&mmbInfo).
+		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`join (select * from cart where cart.cart_no = ?/*카르텔번호*/) cart
+	    			on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+	    			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
+                on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Where(`mmb_info.nick like ?`, getLikeSearchSrchw(pRequest.Srchw)).
+		Scan(&cartMmbs).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", cartMmbs)
+
+	reply.MmbList = cartMmbs
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > reply %+v", reply)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	return reply, true, "", ""
 }
 
