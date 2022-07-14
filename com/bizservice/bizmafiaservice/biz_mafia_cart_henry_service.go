@@ -246,6 +246,7 @@ func CartlUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		countSympty  int64
 	)
 
+	// 카르텔 회원 검색
 	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick`).Model(&mmbInfo).
 		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Joins(`join (select * from cart where cart.cart_no = ?/*카르텔번호*/) cart
@@ -271,9 +272,8 @@ func CartlUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
 		Joins(`join (select mmb_reg_id, prof_nft_crd_reg_id, nick from mmb_info) mmb_info
 					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
-		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img) nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
-					and nft_crd_img.img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/`).
+		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
+					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
@@ -339,7 +339,25 @@ func CartlUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 func CartlMemberSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlMemberSearchReq) (bmlmafiacart.CartlMemberSearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.CartlMemberSearchReply
+		//mmbInfo dbmlmafiamem.MmbInfo
+		//err     error
 	)
+
+	// 카르텔 회원 검색
+	//err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick`).Model(&mmbInfo).
+	//	Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+	//	Joins(`join (select * from cart where cart.cart_no = ?/*카르텔번호*/) cart
+	//     			on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
+	//	Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+	//     			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+	//	Where(`mmb_info.nick like ?`, getLikeSearchSrchw(pRequest.Srchw)).
+	//	Find(&users).Error
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+	//	return reply, false, "", err.Error()
+	//}
+	//utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", users)
+	//reply.UsrSrchRslt = users
 	return reply, true, "", ""
 }
 
@@ -538,9 +556,8 @@ func CartlInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 				(select nft_crd_img.img_logic_path from (select mmb_reg_id from mmb_info where mmb_no = ?) mmb_info
 				join (select nft_crd_reg_id, cur_ownr_mmb_reg_id from nft_crd) nft_crd
 					on nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id
-				join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img) nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = nft_crd.nft_crd_reg_id
-					and nft_crd_img.img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) MmbImgUrl
+				join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
+					on nft_crd_img.nft_crd_reg_id = nft_crd.nft_crd_reg_id) MmbImgUrl
 			from (select * from cart_post) cart_post
 			join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id and cart_brd.brd_typ_cd = 'CA00700001'/*공지사항*/
 			order by cart_post.regdt`, pRequest.MmbNo).
@@ -747,7 +764,7 @@ func CartlMenuInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`join nft_crd
     		on nft_crd.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
     		and nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id`).
-		Joins(`join nft_crd_img
+		Joins(`join (select * from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
     		on nft_crd_img.nft_crd_reg_id = nft_crd.nft_crd_reg_id`).
 		Scan(&profile).Error
 	if err != nil {
@@ -895,8 +912,8 @@ func CartlInvitationMemberListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
     		on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
     		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
-		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
-			and nft_crd_img.img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/`).
+		Joins(`left join (select * from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
+			on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Scan(&mmbList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationMemberListInquiry mmbList", err.Error())
