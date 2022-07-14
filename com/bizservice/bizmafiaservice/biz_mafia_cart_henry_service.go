@@ -259,7 +259,46 @@ func AllMemberListSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 func AllCartlListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.AllCartlListInquiryReq) (bmlmafiacart.AllCartlListInquiryReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.AllCartlListInquiryReply
+		carts []bmlmafiacart.CartForAllCartlListInquiry
+		err   error
 	)
+
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart.regdt desc"}
+	db.Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm, cart_img.img_logic_path CartImgUrl,
+       			count(distinct(cart_post.cart_post_reg_id)) AllAtclCnt, count(distinct(cart_post_new.cart_post_reg_id)) NpotCnt`).
+		Table(`(select * from cart where cart_nm like ?/*카르텔명*/) cart`, getLikeSearchSrchw(pRequest.Srchw)).
+		Count(&pageInfo.TotalRows)
+	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm, cart_img.img_logic_path CartImgUrl,
+       			count(distinct(cart_post.cart_post_reg_id)) AllAtclCnt, count(distinct(cart_post_new.cart_post_reg_id)) NpotCnt`).
+		Table(`(select * from cart where cart_nm like ?/*카르텔명*/) cart`, getLikeSearchSrchw(pRequest.Srchw)).
+		Joins(`left join cart_img on cart_img.cart_reg_id = cart.cart_reg_id`).
+		Joins(`left join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
+		Joins(`left join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Joins(`left join (select * from cart_post where date_format(regdt, '%Y-%m-%d') = curdate()) cart_post_new
+				on cart_post_new.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Group(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart_img.img_logic_path`).
+		Scan(&carts).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch carts search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > carts %+v", carts)
+
+	reply.CartList = carts
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > reply %+v", reply)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	return reply, true, "", ""
 }
 
