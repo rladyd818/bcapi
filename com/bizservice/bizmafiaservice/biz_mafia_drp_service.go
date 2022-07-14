@@ -615,5 +615,14 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
 	}
 
+	// 회원등급 및 카르텔등급 업데이트
+	resultFlag, _, errMsg := MmbGrdRnw(db, &pMmbInfo)
+
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->MmbGrdRnw", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, errMsg)
+		return false, "", bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
+	}
+
 	return true, "", "", ret
 }
