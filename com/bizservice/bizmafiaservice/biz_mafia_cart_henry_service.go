@@ -1733,8 +1733,41 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentDeclarationRequestReq) (bmlmafiacart.CommentDeclarationRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CommentDeclarationRequestReply
+		reply      bmlmafiacart.CommentDeclarationRequestReply
+		commentDcl dbmlmafiacart.MmbPostComentDcl
+		comment    dbmlmafiacart.PostComent
+		srvrTime   time.Time
+		err        error
 	)
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 댓글번호로 댓글등록아이디 가져오기
+	comment.ComentNo = pRequest.ComentNo
+	err = db.Find(&comment, &comment).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentDeclarationRequest Find", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 회원 게시물 댓글 신고 schema
+	commentDcl.ComentRegId = comment.ComentRegId
+	commentDcl.MmbRegId = pMmbInfo.MmbRegId
+	commentDcl.ComentDclRsnCd = pRequest.ComentDclRsnCd
+	commentDcl.Rptdt = srvrTime
+	//err = db.Create(&commentDcl).Error
+	// 댓글신고사유코드를 변경하여 신고할 경우를 대응하기 위한 upsert
+	err = db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "coment_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.AssignmentColumns([]string{"coment_dcl_rsn_cd"}),
+	}).Create(&commentDcl).Error
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
