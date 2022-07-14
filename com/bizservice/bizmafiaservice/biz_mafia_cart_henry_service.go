@@ -170,8 +170,6 @@ func CartlMainUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).
 		Table(`(select * from mmb_info where nick like ?) mmb_info`, getLikeSearchSrchw(pRequest.Srchw)).
-		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
-		Joins(`join cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
@@ -214,7 +212,42 @@ func CartlMainUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 func AllMemberListSearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.AllMemberListSearchReq) (bmlmafiacart.AllMemberListSearchReply, bool, string, string) {
 	var (
 		reply bmlmafiacart.AllMemberListSearchReply
+		mmb   []bmlmafiacart.MmbForAllMemberListSearch
+		err   error
 	)
+
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "mmb_info.ntrydt desc"}
+	db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).
+		Table(`(select * from mmb_info where nick like ?) mmb_info`, getLikeSearchSrchw(pRequest.Srchw)).
+		Count(&pageInfo.TotalRows)
+	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).
+		Table(`(select * from mmb_info where nick like ?) mmb_info`, getLikeSearchSrchw(pRequest.Srchw)).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
+                on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Find(&mmb).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", mmb)
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostListInquiry > reply %+v", reply)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
+	reply.MmbList = mmb
+
 	return reply, true, "", ""
 }
 
