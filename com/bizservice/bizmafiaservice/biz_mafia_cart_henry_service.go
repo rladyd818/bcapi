@@ -164,20 +164,18 @@ func CartlMainUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	var (
 		reply bmlmafiacart.CartlMainUnifySearchReply
 		users []bmlmafiacart.UsrSrchRsltForCartlMainUnifySearch
-		//post      bmlmafiacart.CartPostSrchRsltForCartlMainUnifySearch
-		postNFile bmlmafiacart.CartSrchRsltForCartlMainUnifySearch
-		mmbInfos  []dbmlmafiamem.MmbInfo
-		err       error
+		carts []bmlmafiacart.CartSrchRsltForCartlMainUnifySearch
+		err   error
 	)
 
-	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).Model(&mmbInfos).
+	err = db.Select(`mmb_info.mmb_no MmbNo, mmb_info.nick Nick, nft_crd_img.img_logic_path ProfNftCrdImgUrl`).
+		Table(`(select * from mmb_info where nick like ?) mmb_info`, getLikeSearchSrchw(pRequest.Srchw)).
 		Joins(`join (select * from mmb_ntry_cart) mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Joins(`join cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = 'CM00300002' /*이미지해상도코드 250*300*/) nft_crd_img
                 on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Where(`where mmb_info.nick like ?`, getLikeSearchSrchw(pRequest.Srchw)).
 		Find(&users).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
@@ -185,24 +183,25 @@ func CartlMainUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", users)
 
-	err = db.Table(`cart`).
-		Joins(`join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
-		Joins(`join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
-		Joins(`join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
-		Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
-		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from mmb_post_sympty group by cart_post_reg_id) mmb_post_sympty
-		on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
-		Joins(`left join (select count(cart_post_reg_id) num, cart_post_reg_id from post_coment group by cart_post_reg_id) post_coment
-			on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
-		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
-         on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Where(`cart_post.title like '%?%' or cart_post.ctt like '%?%'`, pRequest.Srchw, pRequest.Srchw).
-		Scan(&postNFile).Error
+	reply.UsrSrchRslt = users
+
+	err = db.Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm, cart_img.img_logic_path CartImgUrl,
+       			count(distinct(cart_post.cart_post_reg_id)) AllAtclCnt, count(distinct(cart_post_new.cart_post_reg_id)) NpotCnt`).
+		Table(`(select * from cart where cart_nm like ?/*카르텔명*/) cart`, getLikeSearchSrchw(pRequest.Srchw)).
+		Joins(`left join cart_img on cart_img.cart_reg_id = cart.cart_reg_id`).
+		Joins(`left join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
+		Joins(`left join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Joins(`left join (select * from cart_post where date_format(regdt, '%Y-%m-%d') = curdate()) cart_post_new
+				on cart_post_new.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+		Group(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart_img.img_logic_path`).
+		Scan(&carts).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch mmbInfo search", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlMainUnifySearch carts search", err.Error())
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > mmbInfo %+v", postNFile)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMainUnifySearch > carts %+v", carts)
+
+	reply.CartSrchRslt = carts
 
 	return reply, true, "", ""
 }
