@@ -2,7 +2,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
@@ -24,7 +24,7 @@ func init() {
 //	return true, "", ""
 //}
 
-// MpagMainInfoInqReq : 마이페이지 메인 정보 조회
+// MpagMainInfoInq : 마이페이지 메인 정보 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
@@ -34,65 +34,91 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 	var mpagMainInfoReply bmlmafiamem.MpagMainInfoReply
 
 	// 회원 프로필이미지, 닉네임, 상태메시지 정보
-	dbMmbInfo := db.Select(`
+	dbMainInfo := db.Select(`
 						nci.img_logic_path,
 						mi.nick, 
 						mi.st_msg
 					`)
-	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-	dbMmbInfo = dbMmbInfo.Joins("LEFT JOIN nft_crd_img nci on mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
-	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
-	rows, errMmbInfo := dbMmbInfo.Rows()
-	if errMmbInfo != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
-		return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+	dbMainInfo = dbMainInfo.Table("mmb_info mi")
+	dbMainInfo = dbMainInfo.Joins("LEFT JOIN nft_crd_img nci on mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
+	dbMainInfo = dbMainInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
+	row := dbMainInfo.Row()
+	if err := row.Err(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->Row", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiamem.MpagMainInfoReply{}
 	}
 
-	for rows.Next() {
-		err := rows.Scan(&mpagMainInfoReply.ProfNftCrdImgUrl, &mpagMainInfoReply.Nick, &mpagMainInfoReply.StMsg)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
-			return false, "", "", bmlmafiamem.MpagMainInfoReply{}
-		}
+	err := row.Scan(&mpagMainInfoReply.ProfNftCrdImgUrl, &mpagMainInfoReply.Nick, &mpagMainInfoReply.StMsg)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->Scan", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiamem.MpagMainInfoReply{}
 	}
+	//if err := dbMainInfo.Find(&mpagMainInfoReply).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", dbMainInfo.Error.Error())
+	//	return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+	//}
+
+	//rows, err := dbMainInfo.Rows()
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfo-->Select", err.Error())
+	//	return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+	//}
+	//
+	//for rows.Next() {
+	//	err := rows.Scan(&mpagMainInfoReply.ProfNftCrdImgUrl, &mpagMainInfoReply.Nick, &mpagMainInfoReply.StMsg)
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfo-->Scan", err.Error())
+	//		return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+	//	}
+	//}
 
 	// 관심분야 목록 - 선택한 것만
-	var myCncrnSphrList bmlmafiamem.MyCncrnSphrList
-
+	//var myCncrnSphrList bmlmafiamem.MyCncrnSphrList
 	subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
-	dbMyCncrnSphr := db.Select(`
-								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
+	dbMyCncrnSphr := db.Select(`CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
 	dbMyCncrnSphr = dbMyCncrnSphr.Table("(?) as cc", subQuery1)
-	dbMyCncrnSphr = dbMyCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON cc.com_cd = mcs.cncrn_sphr_cd and mcs.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbMyCncrnSphr = dbMyCncrnSphr.Joins("LEFT OUTER JOIN mmb_info mi ON mcs.mmb_reg_id = mi.mmb_reg_id")
+	dbMyCncrnSphr = dbMyCncrnSphr.Joins("INNER JOIN mmb_cncrn_sphr mcs ON cc.com_cd = mcs.cncrn_sphr_cd and mcs.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbMyCncrnSphr = dbMyCncrnSphr.Joins("INNER JOIN mmb_info mi ON mcs.mmb_reg_id = mi.mmb_reg_id")
 	dbMyCncrnSphr = dbMyCncrnSphr.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
-	rows, errdbCncrnSphrInfo := dbMyCncrnSphr.Rows()
-	if errdbCncrnSphrInfo != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errdbCncrnSphrInfo.Error())
+	dbMyCncrnSphr = dbMyCncrnSphr.Scan(&mpagMainInfoReply.MyCncrnSphrList)
+	if dbMyCncrnSphr.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfo-->Select", dbMyCncrnSphr.Error.Error())
 		return false, "", "", bmlmafiamem.MpagMainInfoReply{}
 	}
 
-	for rows.Next() {
-		err := rows.Scan(&myCncrnSphrList.CncrnSphrImgUrl)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
-			return false, "", "", bmlmafiamem.MpagMainInfoReply{}
-		}
-		mpagMainInfoReply.MyCncrnSphrList = append(mpagMainInfoReply.MyCncrnSphrList, myCncrnSphrList)
-	}
+	//rows, errdbCncrnSphrInfo := dbMyCncrnSphr.Rows()
+	//if errdbCncrnSphrInfo != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "dbMyCncrnSphr-->Select", errdbCncrnSphrInfo.Error())
+	//	return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+	//}
+	//
+	//for rows.Next() {
+	//	err := rows.Scan(&myCncrnSphrList.CncrnSphrImgUrl)
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "dbMyCncrnSphr-->Scan", err.Error())
+	//		return false, "", "", bmlmafiamem.MpagMainInfoReply{}
+	//	}
+	//	mpagMainInfoReply.MyCncrnSphrList = append(mpagMainInfoReply.MyCncrnSphrList, myCncrnSphrList)
+	//}
 
 	//}
+
+	if mpagMainInfoReply.MyCncrnSphrList == nil {
+		mpagMainInfoReply.MyCncrnSphrList = make([]bmlmafiamem.MyCncrnSphrList, 0)
+	}
 	return true, "", "", mpagMainInfoReply
 }
 
-// MmbInfoInq : 회원 정보 조회
+// MpagMmbInfoInq : 마이페이지 회원 정보 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafiamem.MmbInfoReq) (bool, string, string, bmlmafiamem.MmbInfoReply) {
+func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafiamem.MpagMmbInfoReq) (bool, string, string, bmlmafiamem.MpagMmbInfoReply) {
 
-	var mmbInfoReply bmlmafiamem.MmbInfoReply
+	var mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
 
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 댓글알림, 활동정보 알림
 	dbMmbInfo := db.Select(`
@@ -107,49 +133,73 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafia
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
 	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
-	rows, errMmbInfo := dbMmbInfo.Rows()
-	if errMmbInfo != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
-		return false, "", "", bmlmafiamem.MmbInfoReply{}
+	row := dbMmbInfo.Row()
+	if err := row.Err(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->Row", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiamem.MpagMmbInfoReply{}
 	}
 
-	for rows.Next() {
-		err := rows.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg, &mmbInfoReply.NotiNotcYn, &mmbInfoReply.StkNotcYn, &mmbInfoReply.AllComentNotcYn, &mmbInfoReply.ActInfoRlseYn)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
-			return false, "", "", bmlmafiamem.MmbInfoReply{}
-		}
+	err := row.Scan(&mpagMmbInfoReply.ProfNftCrdImgUrl, &mpagMmbInfoReply.Nick, &mpagMmbInfoReply.StMsg, &mpagMmbInfoReply.NotiNotcYn, &mpagMmbInfoReply.StkNotcYn, &mpagMmbInfoReply.AllComentNotcYn, &mpagMmbInfoReply.ActInfoRlseYn)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->Scan", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiamem.MpagMmbInfoReply{}
 	}
+
+	//if err := dbMmbInfo.Find(&mmbInfoReply).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", dbMmbInfo.Error.Error())
+	//	return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	//}
+
+	//rows, errMmbInfo := dbMmbInfo.Rows()
+	//if errMmbInfo != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errMmbInfo.Error())
+	//	return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	//}
+	//
+	//for rows.Next() {
+	//	err := rows.Scan(&mmbInfoReply.ProfNftCrdImgUrl, &mmbInfoReply.Nick, &mmbInfoReply.StMsg, &mmbInfoReply.NotiNotcYn, &mmbInfoReply.StkNotcYn, &mmbInfoReply.AllComentNotcYn, &mmbInfoReply.ActInfoRlseYn)
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+	//		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	//	}
+	//}
 
 	// 관심분야 목록 - 선택한 것, 선택하지 않은 것 별개 이미지
-	var cncrnSphrList bmlmafiamem.CncrnSphrList
+	//var cncrnSphrList bmlmafiamem.CncrnSphrList
 
-	subQuery1 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
+	subQuery := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
 	dbCncrnSphr := db.Select(`cc.com_cd_nm,
 								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN mcs.cncrn_sphr_cd ELSE cc.com_cd END AS cncrn_sphr_cd,
 								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
-	dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery1)
+	dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery)
 	dbCncrnSphr = dbCncrnSphr.Joins("LEFT OUTER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	rows, errCncrnSphrInfo := dbCncrnSphr.Rows()
-	if errCncrnSphrInfo != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errCncrnSphrInfo.Error())
-		return false, "", "", bmlmafiamem.MmbInfoReply{}
+	dbCncrnSphr = dbCncrnSphr.Scan(&mpagMmbInfoReply.CncrnSphrList)
+	if dbCncrnSphr.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfo-->Select", dbCncrnSphr.Error.Error())
+		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	}
+	//rows, errCncrnSphrInfo := dbCncrnSphr.Rows()
+	//if errCncrnSphrInfo != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Select", errCncrnSphrInfo.Error())
+	//	return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	//}
+	//
+	//for rows.Next() {
+	//	err := rows.Scan(&cncrnSphrList.CncrnSphrNm, &cncrnSphrList.CncrnSphrCd, &cncrnSphrList.CncrnSphrImgUrl)
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
+	//		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	//	}
+	//	mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
+	//}
+
+	if mpagMmbInfoReply.CncrnSphrList == nil {
+		mpagMmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
 	}
 
-	for rows.Next() {
-		err := rows.Scan(&cncrnSphrList.CncrnSphrNm, &cncrnSphrList.CncrnSphrCd, &cncrnSphrList.CncrnSphrImgUrl)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftmaininfoinquiryReq-->Scan", err.Error())
-			return false, "", "", bmlmafiamem.MmbInfoReply{}
-		}
-		mmbInfoReply.CncrnSphrList = append(mmbInfoReply.CncrnSphrList, cncrnSphrList)
-	}
-
-	if mmbInfoReply.CncrnSphrList == nil {
-		mmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
-	}
-
-	return true, "", "", mmbInfoReply
+	return true, "", "", mpagMmbInfoReply
 }
 
 // NftCrdListInq : NFT카드 목록 정보 조회
@@ -157,46 +207,38 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafia
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NftCrdListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReq) (bool, string, string, bmlmafiamem.NftCrdListReply) {
+func NftCrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReq) (bool, string, string, bmlmafiamem.NftCrdListReply) {
 
 	var nftCrdListReply bmlmafiamem.NftCrdListReply
 
-	// 회원 정보 조회
-	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, pWebAppTokenInfo.TokenMmbRegID, pNftCrdListReq.MmbNo)
-	utility.PrintLog(bcncommon.SystemLogDebug, "errCd=", errCd)
-	utility.PrintLog(bcncommon.SystemLogDebug, "errMsg=", errMsg)
+	offset := (pNftCrdListReq.PageNo - 1) * pNftCrdListReq.Pagerecnum
 
-	// 회원 정보가 있으면 보유한 NFT카드목록 조회
-	if resultFlag && len(mmbInfo.MmbRegId) > 0 {
-		offset := (pNftCrdListReq.PageNo - 1) * pNftCrdListReq.Pagerecnum
+	pageInfo := utility.Pagination{Offset: offset, Page: pNftCrdListReq.PageNo, PageSize: pNftCrdListReq.Pagerecnum, Sort: "nc.nft_crd_grd_cd ASC"}
+	db.Select("nc.nft_crd_no").Table("nft_crd nc").Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo).Count(&pageInfo.TotalRows) // 회원보유의 nft카드 카운팅
 
-		pageInfo := utility.Pagination{Offset: offset, Page: pNftCrdListReq.PageNo, PageSize: pNftCrdListReq.Pagerecnum, Sort: "nc.nft_crd_grd_cd ASC"}
-		db.Select("nc.nft_crd_no").Table("nft_crd nc").Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo).Count(&pageInfo.TotalRows) // 회원보유의 nft카드 카운팅
+	dbNftCrdList := db.Scopes(utility.Paginate(&pageInfo))
+	dbNftCrdList = dbNftCrdList.Select("nc.nft_crd_no, nci.img_logic_path").Table("nft_crd nc")
+	dbNftCrdList = dbNftCrdList.Joins("INNER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
+	dbNftCrdList = dbNftCrdList.Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbNftCrdList = dbNftCrdList.Where("nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'")
+	dbNftCrdList = dbNftCrdList.Scan(&nftCrdListReply.NftCrdList)
 
-		dbNftCrdList := db.Scopes(utility.Paginate(&pageInfo))
-		dbNftCrdList = dbNftCrdList.Select("nc.nft_crd_no, nci.img_logic_path").Table("nft_crd nc")
-		dbNftCrdList = dbNftCrdList.Joins("INNER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
-		dbNftCrdList = dbNftCrdList.Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbNftCrdList = dbNftCrdList.Where("mi.mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd = 'NF00100001'", pNftCrdListReq.MmbNo)
-		dbNftCrdList = dbNftCrdList.Scan(&nftCrdListReply.NftCrdList)
-
-		if dbNftCrdList.Error != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", dbNftCrdList.Error.Error())
-			return false, "", "", bmlmafiamem.NftCrdListReply{}
-		}
-
-		if err := pageInfo.ReadyForReturn(); err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
-			return false, "", "", bmlmafiamem.NftCrdListReply{}
-		}
-
-		nftCrdListReply.PageInfo.BefPage = pageInfo.PrevPage
-		nftCrdListReply.PageInfo.NextPage = pageInfo.NextPage
-		nftCrdListReply.PageInfo.Page = pageInfo.Page
-		nftCrdListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-		nftCrdListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
-
+	if dbNftCrdList.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->Select", dbNftCrdList.Error.Error())
+		return false, "", "", bmlmafiamem.NftCrdListReply{}
 	}
+
+	if err := pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
+		return false, "", "", bmlmafiamem.NftCrdListReply{}
+	}
+
+	nftCrdListReply.PageInfo.BefPage = pageInfo.PrevPage
+	nftCrdListReply.PageInfo.NextPage = pageInfo.NextPage
+	nftCrdListReply.PageInfo.Page = pageInfo.Page
+	nftCrdListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	nftCrdListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	return true, "", "", nftCrdListReply
 }
 
@@ -224,6 +266,7 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 			mi.st_msg = ?
 			WHERE mi.mmb_no = ?
 			`, pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg, pProfInfoSaveReq.MmbNo)
+	// 에러
 	if dbProfUpdt.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->Exec", dbProfUpdt.Error.Error())
 		return false, "", ""
@@ -233,12 +276,13 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 	dbCncrnDel := tx.Where("mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pProfInfoSaveReq.MmbNo)
 	dbCncrnDel = dbCncrnDel.Delete(dbmlmafiamem.MmbCncrnSphr{})
 
-	//에러
+	// 에러
 	if dbCncrnDel.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CncrnDel-->Delete", dbCncrnDel.Error.Error())
 		return false, "", ""
 	}
 
+	//
 	var mmbCncrnSphr []dbmlmafiamem.MmbCncrnSphr
 	now := time.Now()
 	mmbCncrnSphr = make([]dbmlmafiamem.MmbCncrnSphr, len(pProfInfoSaveReq.PrCncrnSphrList))
@@ -269,7 +313,7 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 
 	offset := (pFrndListReq.PageNo - 1) * pFrndListReq.Pagerecnum
 
-	pageInfo := utility.Pagination{Offset: offset, Page: pFrndListReq.PageNo, PageSize: pFrndListReq.Pagerecnum, Sort: "mf.mmb_frnd_reg_id ASC"}
+	pageInfo := utility.Pagination{Offset: offset, Page: pFrndListReq.PageNo, PageSize: pFrndListReq.Pagerecnum, Sort: "mf.regdt ASC"}
 	db.Select("mf.mmb_frnd_reg_id").Table("mmb_frnd mf").Joins("INNER JOIN mmb_info mi ON mf.mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ?", pFrndListReq.MmbNo).Count(&pageInfo.TotalRows)
 
 	subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
@@ -310,7 +354,7 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcReq) (bool, string, string) {
+func NotiMttrNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pNotiMttrNotcReq.NotiNotcYn)
@@ -321,7 +365,7 @@ func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcRe
 		return false, "", "요청이 올바르지 않습니다."
 	}
 
-	dbNotiSett := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pNotiMttrNotcReq.MmbNo).Update("mi.sys_noti_notc_yn", pNotiMttrNotcReq.NotiNotcYn)
+	dbNotiSett := db.Table("mmb_info mi").Where("mi.mmb_no = ? AND mi.mmb_reg_id", pNotiMttrNotcReq.MmbNo, pMmbInfo.MmbRegId).Update("mi.sys_noti_notc_yn", pNotiMttrNotcReq.NotiNotcYn)
 
 	// 에러
 	if dbNotiSett.Error != nil {
@@ -337,7 +381,7 @@ func NotiMttrNotcSettp(db *gorm.DB, pNotiMttrNotcReq *bmlmafiamem.NotiMttrNotcRe
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func StkPtclNotcSettp(db *gorm.DB, pStkPtclNotcReq *bmlmafiamem.StkPtclNotcReq) (bool, string, string) {
+func StkPtclNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pStkPtclNotcReq *bmlmafiamem.StkPtclNotcReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pStkPtclNotcReq.StkNotcYn)
@@ -363,7 +407,7 @@ func StkPtclNotcSettp(db *gorm.DB, pStkPtclNotcReq *bmlmafiamem.StkPtclNotcReq) 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
+func NotiNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
 
 	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
 
@@ -393,7 +437,7 @@ func NotiNotcCartListInq(db *gorm.DB, pNotiNotcCartListReq *bmlmafiamem.NotiNotc
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
+func NotiAtclNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pNotiNtcCartListInqReq.NotiNotcYn)
@@ -406,11 +450,9 @@ func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtcl
 
 	dbNotiAtclNotc := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id
-		LEFT OUTER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id
 		SET mnc.noti_notc_yn = ?
-		WHERE mi.mmb_no = ? AND c.cart_no = ?
-		`, pNotiNtcCartListInqReq.NotiNotcYn, pNotiNtcCartListInqReq.MmbNo, pNotiNtcCartListInqReq.CartNo)
+		WHERE mi.mmb_reg_id = ? AND c.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
+		`, pNotiNtcCartListInqReq.NotiNotcYn, pMmbInfo.MmbRegId, pNotiNtcCartListInqReq.CartNo)
 
 	if dbNotiAtclNotc.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiAtclNotcSettp-->Exec", dbNotiAtclNotc.Error.Error())
@@ -425,7 +467,7 @@ func NotiAtclNotcSettp(db *gorm.DB, pNotiNtcCartListInqReq *bmlmafiamem.NotiAtcl
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func ComentNotcSettp(db *gorm.DB, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
+func ComentNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pComentNotcReq.AllComentNotcYn)
@@ -436,7 +478,7 @@ func ComentNotcSettp(db *gorm.DB, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bo
 		return false, "", "요청이 올바르지 않습니다."
 	}
 
-	dbComentNotc := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pComentNotcReq.MmbNo).Update("mi.all_coment_notc_yn", pComentNotcReq.AllComentNotcYn)
+	dbComentNotc := db.Table("mmb_info mi").Where("mi.mmb_no = ? AND mi.mmb_reg_id = ?", pComentNotcReq.MmbNo, pMmbInfo.MmbRegId).Update("mi.all_coment_notc_yn = ?", pComentNotcReq.AllComentNotcYn)
 
 	// 에러
 	if dbComentNotc.Error != nil {
@@ -452,7 +494,7 @@ func ComentNotcSettp(db *gorm.DB, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bo
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func ActInfoRlseSettp(db *gorm.DB, pActInfoRlseReq *bmlmafiamem.ActInfoRlseReq) (bool, string, string) {
+func ActInfoRlseSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pActInfoRlseReq *bmlmafiamem.ActInfoRlseReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pActInfoRlseReq.ActInfoRlseYn)
@@ -463,7 +505,7 @@ func ActInfoRlseSettp(db *gorm.DB, pActInfoRlseReq *bmlmafiamem.ActInfoRlseReq) 
 		return false, "", "요청이 올바르지 않습니다."
 	}
 
-	dbActInfoRlse := db.Table("mmb_info mi").Where("mi.mmb_no = ?", pActInfoRlseReq.MmbNo).Update("mi.act_info_rlse_yn", pActInfoRlseReq.ActInfoRlseYn)
+	dbActInfoRlse := db.Table("mmb_info mi").Where("mi.mmb_no = ? AND mi.mmb_reg_id = ?", pActInfoRlseReq.MmbNo, pMmbInfo.MmbRegId).Update("mi.act_info_rlse_yn", pActInfoRlseReq.ActInfoRlseYn)
 
 	// 에러
 	if dbActInfoRlse.Error != nil {
@@ -479,7 +521,7 @@ func ActInfoRlseSettp(db *gorm.DB, pActInfoRlseReq *bmlmafiamem.ActInfoRlseReq) 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func BlkMmbListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pBlkMmbListReq *bmlmafiamem.BlkMmbListReq) (bool, string, string, bmlmafiamem.BlkMmbListReply) {
+func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bmlmafiamem.BlkMmbListReq) (bool, string, string, bmlmafiamem.BlkMmbListReply) {
 
 	var blkMmbListReply bmlmafiamem.BlkMmbListReply
 
@@ -494,7 +536,7 @@ func BlkMmbListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	dbNblkMmbList = dbNblkMmbList.Table("(?) as cc1", subQuery)
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd = 'NF00100001'")
 	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
-	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = cc1.mmb_reg_id AND mb.mmb_reg_id = ?", pWebAppTokenInfo.TokenMmbRegID) //AND 이후는 토큰에서 따올거임)
+	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = cc1.mmb_reg_id AND mb.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005'", pBlkMmbListReq.MmbNo)
 	dbNblkMmbList = dbNblkMmbList.Scan(&blkMmbListReply.BlkMmbList)
 	if dbNblkMmbList.Error != nil {
@@ -526,15 +568,14 @@ func BlkMmbListInq(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func BlkMmbSettp(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pNotiNotcCartListReq *bmlmafiamem.BlkMmbSettpReq) (bool, string, string) {
+func BlkMmbSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.BlkMmbSettpReq) (bool, string, string) {
 
-	subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pNotiNotcCartListReq.MmbNo)
-	subQuery2 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pNotiNotcCartListReq.BlkMmbNo)
-	dbBlkMmb := db.Where("mmb_reg_id = (?) AND blk_mmb_reg_id = (?)", subQuery1, subQuery2).Delete(dbmlmafiamem.MmbBlk{})
+	subQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pNotiNotcCartListReq.BlkMmbNo)
+	dbBlkMmb := db.Where("mmb_reg_id = ? AND blk_mmb_reg_id = (?)", pMmbInfo.MmbRegId, subQuery).Delete(dbmlmafiamem.MmbBlk{})
 
 	//에러
 	if dbBlkMmb.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlkMmbSettp-->Update", dbBlkMmb.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "BlkMmbSettp-->Delete", dbBlkMmb.Error.Error())
 		return false, "", ""
 	}
 
@@ -546,7 +587,7 @@ func BlkMmbSettp(db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, p
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiMttrListInq(db *gorm.DB, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq) (bool, string, string, bmlmafiamem.NotiMttrListReply) {
+func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq) (bool, string, string, bmlmafiamem.NotiMttrListReply) {
 
 	var notiMttrListReply bmlmafiamem.NotiMttrListReply
 
@@ -582,7 +623,7 @@ func NotiMttrListInq(db *gorm.DB, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq)
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func NotiMttrInfoInq(db *gorm.DB, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq) (bool, string, string, bmlmafiamem.NotiMttrInfoReply) {
+func NotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq) (bool, string, string, bmlmafiamem.NotiMttrInfoReply) {
 
 	var notiMttrInfoReply bmlmafiamem.NotiMttrInfoReply
 
@@ -601,7 +642,7 @@ func NotiMttrInfoInq(db *gorm.DB, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq)
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CtgrListInq(db *gorm.DB) (bool, string, string, bmlmafiamem.CtgrListReply) {
+func CtgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCtgrListReq *bmlmafiamem.CtgrListReq) (bool, string, string, bmlmafiamem.CtgrListReply) {
 
 	var ctgrListReply bmlmafiamem.CtgrListReply
 
@@ -621,7 +662,7 @@ func CtgrListInq(db *gorm.DB) (bool, string, string, bmlmafiamem.CtgrListReply) 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func FaqCtgrListInq(db *gorm.DB, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (bool, string, string, bmlmafiamem.FaqCtgrListReply) {
+func FaqCtgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (bool, string, string, bmlmafiamem.FaqCtgrListReply) {
 
 	var faqCtgrListReply bmlmafiamem.FaqCtgrListReply
 
@@ -642,7 +683,7 @@ func FaqCtgrListInq(db *gorm.DB, pFaqCtgrListReq *bmlmafiamem.FaqCtgrListReq) (b
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func FaqCtgrInfoInq(db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (bool, string, string, bmlmafiamem.FaqCtgrInfoReply) {
+func FaqCtgrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (bool, string, string, bmlmafiamem.FaqCtgrInfoReply) {
 
 	var faqCtgrInfoReply bmlmafiamem.FaqCtgrInfoReply
 

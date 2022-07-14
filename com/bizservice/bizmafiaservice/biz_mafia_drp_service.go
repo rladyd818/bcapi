@@ -116,15 +116,24 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 		}
 
 		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함
-		// dbNftCrdInfo := db.Select("sale_coin_qnt, sale_comm_coin_qnt")
-		// dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-		// dbNftCrdInfo = dbNftCrdInfo.Where("")
+		var saleCoinQntDec decimal.Decimal
+		dbCrdPrice := db.Select("sale_coin_qnt")
+		dbCrdPrice = dbCrdPrice.Table("nft_crd_price_info")
+		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100003' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
+		dbCrdPrice = dbCrdPrice.Scan(&saleCoinQntDec)
+		if err := dbCrdPrice.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->dbCrdPrice.Scan", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
+			return false, "", bcnmafiacommon.E001100003Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
+		}
+
+		saleCoinQnt := saleCoinQntDec.String()
 
 		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiadrp.TrscInfoList{
 			CoinTknCd:       coinTknCd,
 			HoldCoinTknQnt:  coinTknBalance,
-			TrscCoinQnt:     1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
-			TrscCommCoinQnt: 1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+			TrscCoinQnt:     saleCoinQnt, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+			TrscCommCoinQnt: "0",         // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
 		})
 	}
 
@@ -409,15 +418,24 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 		}
 
 		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함
-		// dbNftCrdInfo := db.Select("sale_coin_qnt, sale_comm_coin_qnt")
-		// dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-		// dbNftCrdInfo = dbNftCrdInfo.Where("")
+		var saleCoinQntDec decimal.Decimal
+		dbCrdPrice := db.Select("sale_coin_qnt")
+		dbCrdPrice = dbCrdPrice.Table("nft_crd_price_info")
+		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100003' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
+		dbCrdPrice = dbCrdPrice.Scan(&saleCoinQntDec)
+		if err := dbCrdPrice.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->dbCrdPrice.Scan", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
+			return false, "", bcnmafiacommon.E001100003Msg, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply{}
+		}
+
+		saleCoinQnt := saleCoinQntDec.String()
 
 		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiadrp.TrscInfoList{
 			CoinTknCd:       coinTknCd,
 			HoldCoinTknQnt:  coinTknBalance,
-			TrscCoinQnt:     1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
-			TrscCommCoinQnt: 1, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+			TrscCoinQnt:     saleCoinQnt, // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
+			TrscCommCoinQnt: "0",         // 아직 정책이 제대로 나온게 아니라서 추후 수정예정
 		})
 	}
 

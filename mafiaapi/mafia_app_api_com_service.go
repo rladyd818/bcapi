@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -131,7 +132,7 @@ func ComCdInqReq(c *gin.Context) {
 	}
 }
 
-// MmbInfoReq : 회원정보요청
+// MmbInfoInqReq : 회원정보조회요청
 // @Summary
 // @Description
 // @Accept  json
@@ -139,7 +140,7 @@ func ComCdInqReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbInfoReq(c *gin.Context) {
+func MmbInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -147,23 +148,25 @@ func MmbInfoReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbInfoReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&comCdInqReq); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
+			//회신
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 회원정보조회
+		resultFlag, errCd, errMsg, mmbInfoReply := bizmafiaservice.MmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   appSessTknReplyInfo,
+				bcncommon.CommonResultD:   mmbInfoReply,
 			})
 			return
 		} else {
@@ -181,7 +184,7 @@ func MmbInfoReq(c *gin.Context) {
 	}
 }
 
-// MmbNtryCartListReq : 회원가입카르텔목록요청
+// MmbNtryCartListInqReq : 회원가입카르텔목록조회요청
 // @Summary
 // @Description
 // @Accept  json
@@ -189,7 +192,7 @@ func MmbInfoReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbNtryCartListReq(c *gin.Context) {
+func MmbNtryCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -197,23 +200,23 @@ func MmbNtryCartListReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbNtryCartListReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&comCdInqReq); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 회원가입카르텔목록조회
+		resultFlag, errCd, errMsg, mmbNtryCartList := bizmafiaservice.MmbNtryCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   appSessTknReplyInfo,
+				bcncommon.CommonResultD:   mmbNtryCartList,
 			})
 			return
 		} else {
@@ -247,23 +250,24 @@ func FrndAddReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.FrndAddInfoReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&comCdInqReq); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		resultFlag, errCd, errMsg := bizmafiaservice.FrndAdd(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.FrndAddInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   appSessTknReplyInfo,
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -297,23 +301,23 @@ func FrndDelReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.FrndDelInfoReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&comCdInqReq); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
-
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		resultFlag, errCd, errMsg := bizmafiaservice.FrndDel(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.FrndDelInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   appSessTknReplyInfo,
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -347,23 +351,23 @@ func MmbBlkReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbBlkInfoReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&comCdInqReq); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
-
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		resultFlag, errCd, errMsg := bizmafiaservice.MmbBlk(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbBlkInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   appSessTknReplyInfo,
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -397,23 +401,23 @@ func FrndNpotNotcSettpReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		comCdInqReq := bmlcommon.WrapRequestD{D: new(bmlcommon.ComCdInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.FrndNpotNotcReq)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&comCdInqReq); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
-
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		resultFlag, errCd, errMsg := bizmafiaservice.FrndNpotNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.FrndNpotNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   appSessTknReplyInfo,
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {

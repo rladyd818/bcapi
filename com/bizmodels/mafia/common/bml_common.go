@@ -1,6 +1,7 @@
 package common
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -109,4 +110,74 @@ type TrsnTrmsCommInq struct {
 // 트랜잭션전송수수료조회 응답
 type TrsnTrmsCommInqReply struct {
 	TrmsComm string `json:"tranmsn_commis"` //전송수수료
+}
+
+//	MmbInfoReq :  회원 정보 요청
+type MmbInfoReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"omitempty"` //카르텔번호
+}
+
+// 회원정보회신 - 관심분야목록
+type CncrnSphrList struct {
+	CncrnSphrCd     string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
+	CncrnSphrNm     string `json:"concern_sphere_name" gorm:"column:com_cd_nm"`     //관심분야명
+	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지url
+}
+
+// MmbInfoReply : 회원 정보 회신
+type MmbInfoReply struct {
+	MmbNo         string          `json:"member_number" gorm:"column:mmb_no"`               //회원번호
+	ProfNftCrdImg string          `json:"profle_nft_card_img" gorm:"column:img_logic_path"` //프로필NFT카드이미지
+	Nick          string          `json:"nickname" gorm:"column:nick"`                      //닉네임
+	StMsg         string          `json:"state_message" gorm:"column:st_msg"`               //상태메시지
+	VstCnt        int64           `json:"visitor_count" gorm:"column:vist_tcnt"`            //방문자수
+	WrtgAtclCnt   int64           `json:"writing_articles_count" gorm:"column:cc"`          //작성글수
+	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"`                              //관심분야목록
+}
+
+// MmbNtryCartListReq : 회원가입카르텔목록요청
+type MmbNtryCartListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 회원가입카르텔목록회신 : 카르텔검색결과
+type CartSrchRslt struct {
+	CartNo     string `json:"cartl_number" gorm:"column:cart_no"`         //카르텔번호
+	CartNm     string `json:"cartl_name" gorm:"column:cart_nm"`           //카르텔명
+	CartImgUrl string `json:"cartl_img_url" gorm:"column:img_logic_path"` //카르텔이미지URL
+}
+
+// MmbNtryCartListReply : 회원가입카르텔목록회신
+type MmbNtryCartListReply struct {
+	CartSrchRslt []CartSrchRslt         `json:"cartl_search_result"` //카르텔검색결과
+	PageInfo     bmlcommon.PageDtlsInfo `json:"page_info"`           //페이지정보
+}
+
+// FrndAddInfoReq : 친구추가정보요청
+type FrndAddInfoReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`        //회원번호
+	FrndMmbNo string `json:"friend_member_number" binding:"required"` //친구회원번호
+	NotcYn    string `json:"note_fg" binding:"required"`              //알림여부
+}
+
+// FrndDelInfoReq : 친구삭제정보요청
+type FrndDelInfoReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`        //회원번호
+	FrndMmbNo string `json:"friend_member_number" binding:"required"` //친구회원번호
+}
+
+// MmbBlkInfoReq : 회원차단정보요청
+type MmbBlkInfoReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
+	BlkMmbNo string `json:"blok_member_number" binding:"required"` //차단회원번호
+}
+
+// FrndNpotNotcReq : 친구새글알림요청
+type FrndNpotNotcReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`        //회원번호
+	FrndMmbNo string `json:"friend_member_number" binding:"required"` //친구회원번호
+	NotcYn    string `json:"note_fg" binding:"required"`              //알림여부
 }

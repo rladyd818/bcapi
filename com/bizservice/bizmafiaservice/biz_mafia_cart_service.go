@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -13,6 +14,7 @@ import (
 func init() {
 }
 
+// 보스/언더보스 코드 + (언더보스임명상태)
 func bosUnbos(db *gorm.DB, cartNo, mmbNo string) (bmlmafiacart.BsUnBs, error) {
 	var bsUbsCd bmlmafiacart.BsUnBs
 
@@ -142,6 +144,7 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.CartMmbListReq) (bool, string, string, bmlmafiacart.CartMmbListReply) {
 
 	var cartMmbListReply bmlmafiacart.CartMmbListReply
+
 	resp, err := bosUnbos(db, pCartMmbListReq.CartNo, pCartMmbListReq.MmbNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", err.Error())
@@ -243,24 +246,30 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 // @Return bool, string, string
 func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string) {
 
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
+		return false, "", bcnmafiacommon.E000800011Msg
+	}
+
 	resp, err := bosUnbos(db, pMmbApvInfoReq.CartNo, pMmbApvInfoReq.MmbNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", err.Error())
 		return false, "", ""
 	}
 
-	// kd님의 코드를 기준으로 바꿔 봄
-	// 보스일
+	// 보스일경우 회원승인
 	if resp.BsUnBsSt == "CA00400001" {
 		dbMmbApv := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		INNER mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
+		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
 		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
 		SET
 		mnc.cart_ntry_st_cd = 'CA00300004',
-		mnc.ntry_aprdt = NOW(),
+		mnc.ntry_aprdt = ?,
 		c.cur_mmb_cnt = cur_mmb_cnt + 1
-		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
+		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo, srvrTime)
 
 		if dbMmbApv.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
@@ -274,13 +283,13 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlma
 
 		dbMmbApv := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
-		INNER mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
+		INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND mi.mmb_no = ?
 		INNER JOIN cart c on c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ?
 		SET
 		mnc.cart_ntry_st_cd = 'CA00300004',
-		mnc.ntry_aprdt = NOW(),
+		mnc.ntry_aprdt = ?,
 		c.cur_mmb_cnt = cur_mmb_cnt + 1
-		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
+		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo, srvrTime)
 
 		if dbMmbApv.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
@@ -350,12 +359,19 @@ func CartMmbApvDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfoReq 
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string) {
-	now := time.Now()
+
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
+		return false, "", bcnmafiacommon.E000800011Msg
+	}
+
 	var endDt time.Time
 
 	resp, err := bosUnbos(db, pMmbStopInfoReq.CartNo, pMmbStopInfoReq.MmbNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->ReadyForReturn", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "bosUnbos-->ReadyForReturn", err.Error())
 		return false, "", ""
 	}
 
@@ -364,11 +380,11 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 
 		switch pMmbStopInfoReq.CartStopTrmCd {
 		case "CA01600001":
-			endDt = now.AddDate(0, 0, 7)
+			endDt = srvrTime.AddDate(0, 0, 7)
 		case "CA01600002":
-			endDt = now.AddDate(0, 0, 15)
+			endDt = srvrTime.AddDate(0, 0, 15)
 		case "CA01600003":
-			endDt = now.AddDate(0, 0, 30)
+			endDt = srvrTime.AddDate(0, 0, 30)
 		}
 
 		dbMmbStop := db.Exec(`
@@ -379,7 +395,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		mnc.cart_ntry_st_cd = 'CA00300005',
 		mnc.stop_strdt = ?,
 		mnc.stop_enddt = ?
-		`, pMmbStopInfoReq.StopMmbNo, pMmbStopInfoReq.CartNo, now, endDt)
+		`, pMmbStopInfoReq.StopMmbNo, pMmbStopInfoReq.CartNo, srvrTime, endDt)
 
 		if dbMmbStop.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbStop-->Exec", dbMmbStop.Error.Error())
@@ -393,11 +409,11 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 
 		switch pMmbStopInfoReq.CartStopTrmCd {
 		case "CA01600001":
-			endDt = now.AddDate(0, 0, 7)
+			endDt = srvrTime.AddDate(0, 0, 7)
 		case "CA01600002":
-			endDt = now.AddDate(0, 0, 15)
+			endDt = srvrTime.AddDate(0, 0, 15)
 		case "CA01600003":
-			endDt = now.AddDate(0, 0, 30)
+			endDt = srvrTime.AddDate(0, 0, 30)
 		}
 		dbMmbStop := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
@@ -408,7 +424,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		mnc.stop_strdt = ?,
 		mnc.stop_enddt = ?
 
-		`, pMmbStopInfoReq.StopMmbNo, pMmbStopInfoReq.CartNo, now, endDt)
+		`, pMmbStopInfoReq.StopMmbNo, pMmbStopInfoReq.CartNo, srvrTime, endDt)
 
 		if dbMmbStop.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbStop-->Exec", dbMmbStop.Error.Error())
@@ -590,7 +606,12 @@ func CartStopMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbL
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsReq *bmlmafiacart.CartMmbStopRlsReq) (bool, string, string) {
-	now := time.Now()
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
+		return false, "", bcnmafiacommon.E000800011Msg
+	}
 
 	resp, err := bosUnbos(db, pCartMmbStopRlsReq.CartNo, pCartMmbStopRlsReq.MmbNo)
 	if err != nil {
@@ -609,7 +630,7 @@ func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsRe
 		mnc.cart_ntry_st_cd = 'CA00300004',
 		mnc.stop_reledt = ?
 		WHERE mi.mmb_no = ?
-		`, pCartMmbStopRlsReq.CartNo, now, pCartMmbStopRlsReq.RlsMmbNo)
+		`, pCartMmbStopRlsReq.CartNo, srvrTime, pCartMmbStopRlsReq.RlsMmbNo)
 
 		if dbMmbCmplsWtddt.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "StopMmbRls-->Exec", dbMmbCmplsWtddt.Error.Error())
@@ -629,7 +650,7 @@ func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsRe
 		mnc.cart_ntry_st_cd = 'CA00300004',
 		mnc.stop_reledt = ?
 		WHERE mi.mmb_no = ?
-		`, pCartMmbStopRlsReq.CartNo, now, pCartMmbStopRlsReq.RlsMmbNo)
+		`, pCartMmbStopRlsReq.CartNo, srvrTime, pCartMmbStopRlsReq.RlsMmbNo)
 
 		if dbMmbCmplsWtddt.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "StopMmbRls-->Exec", dbMmbCmplsWtddt.Error.Error())
@@ -683,7 +704,12 @@ func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsRe
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq) (bool, string, string) {
-	now := time.Now()
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
+		return false, "", bcnmafiacommon.E000800011Msg
+	}
 
 	dbCartWtddt := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
@@ -694,7 +720,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 		c.cur_mmb_cnt = cur_mmb_cnt - 1
 		mnc.wtddt = ?
 		WHERE mi.mmb_no = ? AND mnc.cart_ntry_st_cd = 'CA00300004'
-		`, pCartWtddtInfoReq.CartNo, pCartWtddtInfoReq.MmbNo, now, pMmbInfo.MmbNo)
+		`, pCartWtddtInfoReq.CartNo, pCartWtddtInfoReq.MmbNo, srvrTime, pMmbInfo.MmbNo)
 
 	if dbCartWtddt.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartWtddt-->Exec", dbCartWtddt.Error.Error())

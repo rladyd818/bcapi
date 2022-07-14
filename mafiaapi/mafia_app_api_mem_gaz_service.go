@@ -87,7 +87,7 @@ func MpagMainInfoInqReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 앱세션토큰 생성
+		// 마이페이지 메인 정보 조회
 		resultFlag, errCd, errMsg, mpagMain := bizmafiaservice.MpagMainInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMainInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -112,7 +112,7 @@ func MpagMainInfoInqReq(c *gin.Context) {
 	}
 }
 
-// MmbInfoInqReq : 회원 정보 조회 요청
+// MpagMmbInfoInqReq : 마이페이지 회원 정보 조회 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -120,21 +120,15 @@ func MpagMainInfoInqReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MmbInfoInqReq(c *gin.Context) {
+func MpagMmbInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
 		// 요청 정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MpagMmbInfoReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -144,16 +138,15 @@ func MmbInfoInqReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, mmbInfoReply := bizmafiaservice.MmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbInfoReq))
+		// 마이페이지 회원정보조회
+		resultFlag, errCd, errMsg, mpagMmbInfoReply := bizmafiaservice.MpagMmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mmbInfoReply,
+				bcncommon.CommonResultD:   mpagMmbInfoReply,
 			})
 			return
 		} else {
@@ -181,12 +174,6 @@ func MmbInfoInqReq(c *gin.Context) {
 func NftCrdListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -200,9 +187,9 @@ func NftCrdListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// NFT카드목록 조회
+		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -237,12 +224,6 @@ func NftCrdListInqReq(c *gin.Context) {
 func ProfInfoSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -258,7 +239,7 @@ func ProfInfoSaveReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 앱세션토큰 생성
+		// 프로필정보저장
 		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSave(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ProfInfoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -309,8 +290,7 @@ func FrndListInqReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		// 앱세션토큰 생성
+		// 친구목록조회
 		resultFlag, errCd, errMsg, frndList := bizmafiaservice.FrndListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FrndListReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -346,12 +326,6 @@ func FrndListInqReq(c *gin.Context) {
 func NotiMttrNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -365,9 +339,9 @@ func NotiMttrNotcSettpReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.NotiMttrNotcSettp(db, reqInfo.D.(*bmlmafiamem.NotiMttrNotcReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 공지사항알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.NotiMttrNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -402,12 +376,6 @@ func NotiMttrNotcSettpReq(c *gin.Context) {
 func StkPtclNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -421,8 +389,9 @@ func StkPtclNotcSettpReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.StkPtclNotcSettp(db, reqInfo.D.(*bmlmafiamem.StkPtclNotcReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 스테이킹내역알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.StkPtclNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.StkPtclNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -457,12 +426,6 @@ func StkPtclNotcSettpReq(c *gin.Context) {
 func NotiNotcCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -476,9 +439,9 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, notiNotcCartList := bizmafiaservice.NotiNotcCartListInq(db, reqInfo.D.(*bmlmafiamem.NotiNotcCartListReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 공지글알림카르텔목록조회
+		resultFlag, errCd, errMsg, notiNotcCartList := bizmafiaservice.NotiNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -513,12 +476,6 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 func NotiAtclNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -532,9 +489,9 @@ func NotiAtclNotcSettpReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.NotiAtclNotcSettp(db, reqInfo.D.(*bmlmafiamem.NotiAtclNotcReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 공지글알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.NotiAtclNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiAtclNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -569,12 +526,6 @@ func NotiAtclNotcSettpReq(c *gin.Context) {
 func ComentNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -588,9 +539,9 @@ func ComentNotcSettpReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.ComentNotcSettp(db, reqInfo.D.(*bmlmafiamem.ComentNotcReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 댓글알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.ComentNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -625,12 +576,6 @@ func ComentNotcSettpReq(c *gin.Context) {
 func ActInfoRlseSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -644,9 +589,9 @@ func ActInfoRlseSettpReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.ActInfoRlseSettp(db, reqInfo.D.(*bmlmafiamem.ActInfoRlseReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 활동정보공개설정
+		resultFlag, errCd, errMsg := bizmafiaservice.ActInfoRlseSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ActInfoRlseReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -681,12 +626,6 @@ func ActInfoRlseSettpReq(c *gin.Context) {
 func BlkMmbListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -700,9 +639,9 @@ func BlkMmbListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, tokenInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 차단회원목록조회
+		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -737,12 +676,6 @@ func BlkMmbListInqReq(c *gin.Context) {
 func BlkMmbSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -756,9 +689,9 @@ func BlkMmbSettpReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg := bizmafiaservice.BlkMmbSettp(db, tokenInfo, reqInfo.D.(*bmlmafiamem.BlkMmbSettpReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 차단회원설정
+		resultFlag, errCd, errMsg := bizmafiaservice.BlkMmbSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.BlkMmbSettpReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -793,12 +726,6 @@ func BlkMmbSettpReq(c *gin.Context) {
 func NotiMttrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -812,9 +739,9 @@ func NotiMttrListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, notiMttrList := bizmafiaservice.NotiMttrListInq(db, reqInfo.D.(*bmlmafiamem.NotiMttrListReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 공지사항목록조회
+		resultFlag, errCd, errMsg, notiMttrList := bizmafiaservice.NotiMttrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -849,12 +776,6 @@ func NotiMttrListInqReq(c *gin.Context) {
 func NotiMttrInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -868,9 +789,9 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, notiMttrInfo := bizmafiaservice.NotiMttrInfoInq(db, reqInfo.D.(*bmlmafiamem.NotiMttrInfoReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 공지사항정보조회
+		resultFlag, errCd, errMsg, notiMttrInfo := bizmafiaservice.NotiMttrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -905,18 +826,22 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 func CtgrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.CtgrListInq(db)
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CtgrListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 카테고리목록조회
+		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.CtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -951,12 +876,6 @@ func CtgrListInqReq(c *gin.Context) {
 func FaqCtgrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -970,9 +889,9 @@ func FaqCtgrListInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqCtgrListInq(db, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 카테고리별FAQ목록조회
+		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqCtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1007,12 +926,6 @@ func FaqCtgrListInqReq(c *gin.Context) {
 func FaqCtgrInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
-	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -1026,9 +939,9 @@ func FaqCtgrInfoInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-
-		// 앱세션토큰 생성
-		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqCtgrInfoInq(db, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 카테고리별FAQ정보조회
+		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqCtgrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
