@@ -5,8 +5,8 @@ type TrscInfoList struct {
 	CoinTknCd string `json:"coin_token_code"` //코인토큰코드
 	// HoldCoinTknQnt  float64 `json:"holding_coin_token_quantity"`      //보유코인토큰수량
 	HoldCoinTknQnt  string `json:"holding_coin_token_quantity"`      //보유코인토큰수량
-	TrscCoinQnt     int64  `json:"transaction_coin_quantity"`        //거래코인수량
-	TrscCommCoinQnt int64  `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
 }
 
 // 마피아NFT카드판매정보조회 요청
