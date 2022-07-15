@@ -9,24 +9,26 @@ import (
 
 // NftCrd : NFT카드
 type NftCrd struct {
-	NftCrdRegId     string         `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`     //NFT카드등록ID
-	NftCrdNo        string         `json:"nft_card_number" gorm:"column:nft_crd_no"`                      //NFT카드번호
-	NftCrdDvCd      string         `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                 //NFT카드구분코드
-	NftCrdGrdCd     string         `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`              //NFT카드등급코드
-	NftCrdAfltCd    string         `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`         //NFT카드계열코드
-	NftCrdNm        string         `json:"nft_card_name" gorm:"column:nft_crd_nm"`                        //NFT카드명
-	NftCrdDestn     string         `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`                   //NFT카드설명
-	NftCrdStCd      string         `json:"nft_card_state_code" gorm:"column:nft_crd_st_cd"`               //NFT카드상태코드
-	BlkchnDvCd      string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                //블록체인구분코드
-	SmctrtRegId     string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`              //스마트컨트랙트등록ID
-	TrsnId          string         `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
-	NftTknId        int            `json:"nft_token_id" gorm:"column:nft_tkn_id"`                         //NFT토큰ID
-	CurOwnrMmbRegId string         `json:"current_owner_member_reg_id" gorm:"column:cur_ownr_mmb_reg_id"` //현재소유자회원등록ID
-	UtltyCrdMontYn  string         `json:"utilty_card_mount_fg" gorm:"column:utlty_crd_mont_yn"`          //유틸리티카드장착여부
-	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                //등록일
-	Regr            string         `json:"regusr" gorm:"column:regr"`                                     //등록자
-	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                   //수정일
-	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                   //수정자
+	NftCrdRegId        string         `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`       //NFT카드등록ID
+	NftCrdNo           string         `json:"nft_card_number" gorm:"column:nft_crd_no"`                        //NFT카드번호
+	NftCrdDvCd         string         `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                   //NFT카드구분코드
+	NftCrdGrdCd        string         `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                //NFT카드등급코드
+	NftCrdAfltCd       string         `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`           //NFT카드계열코드
+	NftCrdNm           string         `json:"nft_card_name" gorm:"column:nft_crd_nm"`                          //NFT카드명
+	NftCrdDestn        string         `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`                     //NFT카드설명
+	NftCrdStCd         string         `json:"nft_card_state_code" gorm:"column:nft_crd_st_cd"`                 //NFT카드상태코드
+	BlkchnDvCd         string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                  //블록체인구분코드
+	SmctrtRegId        string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`                //스마트컨트랙트등록ID
+	TrsnId             string         `json:"transaction_id" gorm:"column:trsn_id"`                            //트랜잭션ID
+	NftTknId           int            `json:"nft_token_id" gorm:"column:nft_tkn_id"`                           //NFT토큰ID
+	CurOwnrMmbRegId    string         `json:"current_owner_member_reg_id" gorm:"column:cur_ownr_mmb_reg_id"`   //현재소유자회원등록ID
+	UtltyCrdMontYn     string         `json:"utilty_card_mount_fg" gorm:"column:utlty_crd_mont_yn"`            //유틸리티카드장착여부
+	UtltyCrdIstdt      sql.NullTime   `json:"utilty_card_installationdate" gorm:"column:utlty_crd_istdt"`      //유틸리티카드장착일
+	UtltyCrdMontReledt sql.NullTime   `json:"utilty_card_mount_relesdate" gorm:"column:utlty_crd_mont_reledt"` //유틸리티카드장착해제일
+	Regdt              time.Time      `json:"registdate" gorm:"column:regdt"`                                  //등록일
+	Regr               string         `json:"regusr" gorm:"column:regr"`                                       //등록자
+	Moddt              sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     //수정일
+	Modifr             sql.NullString `json:"modusr" gorm:"column:modifr"`                                     //수정자
 }
 
 // TableName : nft_crd

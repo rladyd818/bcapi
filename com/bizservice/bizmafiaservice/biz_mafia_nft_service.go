@@ -38,7 +38,7 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : KlytAddrInfoInqReqInfo
+// KlytAddrInfoInqReqInfo : Klaytn 주소 정보 조회
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
 // @Description :
 // @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
@@ -70,7 +70,7 @@ func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrI
 	return true, "", "", ret
 }
 
-// function name : KlytMafNftDtlsInfoInqReqInfo
+// KlytMafNftDtlsInfoInqReqInfo : Klaytn 마피아 NFT 상세 정보 조회
 // @Summary : db에서 NFT카드번호에 해당하는 상세정보 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
@@ -131,7 +131,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	return true, "", "", ret
 }
 
-// function name : GftListInqReqInfo
+// GftListInqReqInfo : 선물 목록 조회
 // @Summary : db에서 NFT카드번호에 해당하는 선물목록 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
@@ -179,7 +179,7 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 	return true, "", "", ret
 }
 
-// function name : NftTrscListInqReqInfo
+// NftTrscListInqReqInfo : NFT 거래 목록 조회
 // @Summary : db에서 NFT카드번호에 해당하는 카드거래목록 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
@@ -226,7 +226,7 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 	return true, "", "", ret
 }
 
-// function name : KlytUtltyNftDtlsInfoInqReqInfo
+// KlytUtltyNftDtlsInfoInqReqInfo : Klaytn 유틸리티 NFT 상세 정보 조회
 // @Summary : db에서 NFT카드번호와 회원번호에 해당하는 유틸리티카드 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
@@ -249,7 +249,7 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlma
 	return true, "", "", ret
 }
 
-// function name : NftMainInfoInqReqInfo
+// NftMainInfoInqReqInfo : NFT 메인 정보 조회
 // @Summary : db에서 회원번호에 해당하는 NFT메인정보관련 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
@@ -325,7 +325,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	return true, "", "", ret
 }
 
-// function name : MmbUtltyNftCrdListInqInfo
+// MmbUtltyNftCrdListInqInfo : 회원 유틸리티 NFT 카드 목록 조회
 // @Summary : db에서 회원번호에 해당하는 유틸리티 NFT 카드목록 데이터를 가져온다
 // @Description :
 // @Param db *gorm.DB,
@@ -433,7 +433,7 @@ func UpsertExample(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCr
 	return true, "", ""
 }
 
-// function name : MmbUtltyNftCrdRegReqJob
+// MmbUtltyNftCrdRegReqJob : 회원 유틸리티 NFT 카드 등록
 // @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다
 // @Description :
 // @Param db *gorm.DB,
@@ -483,7 +483,7 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 	return true, "", ""
 }
 
-// function name : KlytGftReqJob
+// KlytGftReqJob : Klaytn 선물 요청
 // @Summary : 다른 이용자에게 NFT를 선물한다.
 // @Description :
 // @Param db *gorm.DB,
@@ -578,7 +578,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 	return true, "", ""
 }
 
-// function name : KlytNftTrscReqJob
+// KlytNftTrscReqJob : Klaytn NFT 거래 요청
 // @Summary : 다른 지갑으로 NFT를 출금한다
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq
