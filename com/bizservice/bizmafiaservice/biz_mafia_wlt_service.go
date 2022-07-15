@@ -42,38 +42,6 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : KlytAddrInfoInqReqInfo
-// @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
-// @Description :
-// @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
-// @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
-func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiawlt.KlytAddrInfoInqReply) {
-
-	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
-		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiawlt.KlytAddrInfoInqReply{}
-	}
-
-	var ret bmlmafiawlt.KlytAddrInfoInqReply
-	dbWltAddrtx := db.Select("wlt_addr")
-	dbWltAddrtx = dbWltAddrtx.Table("mmb_wlt")
-	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001", password)
-	if tx := dbWltAddrtx.Find(&ret); tx.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiawlt.KlytAddrInfoInqReply{}
-	} else if tx.RowsAffected == 0 {
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytAddrInfoInqReqInfo-->Find result", "cannot found wlt_addr")
-		return true, "", "", bmlmafiawlt.KlytAddrInfoInqReply{}
-	}
-
-	ret.WltAddr = "0x" + ret.WltAddr
-
-	return true, "", "", ret
-}
-
 // function name : KlytWltCreReqInfo
 // @Summary : 회원에 해당하는 Klaytn 지갑을 생성한다
 // @Description :
@@ -88,11 +56,11 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	if tx := dbMmbInfo.Scan(&mmbInfoModel); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Find", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000900001Msg
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Find result", "cannot found mmb_reg_id")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, tx.RowsAffected)
-		return false, "", bcnmafiacommon.E000900001Msg
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
 	regId := mmbInfoModel.MmbRegId
@@ -102,7 +70,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetPassword", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
-		return false, "", bcnmafiacommon.E000900001Msg
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
 	var mmbWltData []dbmlmafiawlt.MmbWlt
@@ -112,7 +80,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 		if !ok {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount", wlt)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, wlt)
-			return false, "", bcnmafiacommon.E000900001Msg
+			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 		}
 
 		var wltNm, coinTknCd string
@@ -129,7 +97,7 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 		if errMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetSrvrTime")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
-			return false, "", bcnmafiacommon.E000900001Msg
+			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 		}
 
 		// mmb_wlt 테이블에 생성될 데이터셋
@@ -154,11 +122,11 @@ func KlytWltCreReqInfo(db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	if tx := db.Omit("moddt").Create(&mmbWltData); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Create", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000900001Msg
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Create result", "cannot insert into wlt information")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, tx.RowsAffected)
-		return false, "", bcnmafiacommon.E000900001Msg
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
 	return true, "", ""
@@ -180,7 +148,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 	if tx := dbWltInfo.Scan(&mmbWltInfo); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
+		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
 	} else if tx.RowsAffected == 0 {
 		// 지갑이 존재하지 않는게 에러는 아니므로 로그를 남기고 true반환
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltListInqReqInfo-->Scan", "회원이 가진 지갑이 없음")
@@ -204,14 +172,14 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 		if err := row.Err(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Row", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-			return false, "", bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
 		}
 
 		err := row.Scan(&coinTknNm, &imgUrl, &prtsComCd, &smctrtAddr)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-			return false, "", bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
 		}
 
 		wlt.CoinTknCd = mmbWlt.CoinTknCd
@@ -232,7 +200,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 				if errMsg != "" {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->BalanceOf", errMsg)
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
-					return false, "", bcnmafiacommon.E000900002Msg, bmlmafiawlt.MmbWltListInqReply{}
+					return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.MmbWltListInqReply{}
 				}
 				wlt.HoldCoinQnt = holdCoinQnt
 				break
@@ -244,7 +212,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetBalance", err.Error())
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-					return false, "", bcnmafiacommon.E000900002Msg, bmlmafiawlt.MmbWltListInqReply{}
+					return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.MmbWltListInqReply{}
 				}
 				wei := new(big.Int)
 				wei.SetString(balance.String(), 10)
@@ -254,7 +222,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->ParseInt", err.Error())
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900004, err.Error())
-					return false, "", bcnmafiacommon.E000900004Msg, bmlmafiawlt.MmbWltListInqReply{}
+					return false, bcnmafiacommon.E000900004, bcnmafiacommon.E000900004Msg, bmlmafiawlt.MmbWltListInqReply{}
 				}
 				wlt.HoldCoinQnt = int64(holdCoinQntFloat)
 				break
@@ -266,7 +234,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->prtsComCd", "해당하는 블록체인 코드가 없음")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900005, prtsComCd)
-			return false, "", bcnmafiacommon.E000900005Msg, bmlmafiawlt.MmbWltListInqReply{}
+			return false, bcnmafiacommon.E000900005, bcnmafiacommon.E000900005Msg, bmlmafiawlt.MmbWltListInqReply{}
 		}
 
 		ret.WltList = append(ret.WltList, wlt)
@@ -296,7 +264,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.M
 	if tx := dbWltTrscInfo.Scan(&ret.DptwdlList); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->Scan", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900007, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000900007, bmlmafiawlt.MmbWltDptwdlListInqReply{}
+		return false, bcnmafiacommon.E000900007, bcnmafiacommon.E000900007, bmlmafiawlt.MmbWltDptwdlListInqReply{}
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltDptwdlListInqReqInfo-->Scan result", "회원 지갑 입출금 목록 없음")
 		return true, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{DptwdlList: make([]bmlmafiawlt.DptwdlList, 0)}
@@ -305,7 +273,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.M
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->ReadyForReturn", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900007, err.Error())
-		return false, "", bcnmafiacommon.E000900007, bmlmafiawlt.MmbWltDptwdlListInqReply{}
+		return false, bcnmafiacommon.E000900007, bcnmafiacommon.E000900007, bmlmafiawlt.MmbWltDptwdlListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -340,14 +308,14 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Row", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900008, err.Error())
-		return false, "", bcnmafiacommon.E000900008, bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, bcnmafiacommon.E000900008, bcnmafiacommon.E000900008, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	err := row.Scan(&wltAddr, &smctrtAddr, &blkchnDvCd, &targetRegId)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900010, err.Error())
-		return false, "", bcnmafiacommon.E000900010Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900010Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	if !strings.HasPrefix(mKlytWltWdrwReq.RcvWltAddr, "0x") {
@@ -368,7 +336,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendCoin", sendCoinTknErrMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
-			return false, "", bcnmafiacommon.E000900002, bmlmafiawlt.KlytWltWdrwReqReply{}
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002, bmlmafiawlt.KlytWltWdrwReqReply{}
 		}
 
 	case "BC00200003":
@@ -386,7 +354,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendToken", sendCoinTknErrMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
-			return false, "", bcnmafiacommon.E000900002, bmlmafiawlt.KlytWltWdrwReqReply{}
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002, bmlmafiawlt.KlytWltWdrwReqReply{}
 		}
 	}
 
@@ -397,7 +365,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
-		return false, "", bcnmafiacommon.E000900001Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
@@ -468,7 +436,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	if tx := db.Create(&wltTrscInfo); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Create", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900011, err.Error())
-		return false, "", bcnmafiacommon.E000900011, bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, bcnmafiacommon.E000900011, bcnmafiacommon.E000900011, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	dbCdInfo := db.Select("com_cd_nm").Table("com_cd_info").Where("com_cd = ?", wltTrscInfo.TrmsStCd)
@@ -477,13 +445,13 @@ func KlytWltWdrwReqJob(db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	if err := cdInfoRow.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->cdInfoRow", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900010, err.Error())
-		return false, "", bcnmafiacommon.E000900010, bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, bcnmafiacommon.E000900010, bcnmafiacommon.E000900010, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 
 	if err := cdInfoRow.Scan(&ret.TrmsStNm); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->cdInfoRowScan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900010, err.Error())
-		return false, "", bcnmafiacommon.E000900010, bmlmafiawlt.KlytWltWdrwReqReply{}
+		return false, bcnmafiacommon.E000900010, bcnmafiacommon.E000900010, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 	ret.TrmsStCd = wltTrscInfo.TrmsStCd
 

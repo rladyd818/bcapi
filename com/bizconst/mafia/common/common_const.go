@@ -8,12 +8,12 @@ const (
 
 // AWS S3 버킷
 const (
-	MafiaBucketMwKeyFile = 0 // 마스터 지갑 키파일
+	MafiaBucketMwKeyFile = 0 // 채굴 지갑 키파일
 	MafiaBucketBwKeyFile = 1 // 업무 지갑 키파일
 	MafiaBucketMmKeyFile = 2 // 회원 지갑 키파일
-	MafiaBucketAbiFile   = 3 // abi 파일
-	MafiaBucketFile      = 4 // 마피아 파일 -> 이미지, 게시물 파일등...
 
+	MafiaBucketAbiFile = 0 // abi 파일
+	MafiaBucketFile    = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
 )
 
 //  오류코드

@@ -109,43 +109,44 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 지갑
 	rgAppApiWlt := r.Group("/wlt").Use(Validator())
 	{
-		rgAppApiWlt.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq) // klaytn 주소 정보 조회
-		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)
-		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)
-		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq)
-		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)
+		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 Klaytn 지갑 생성
+		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
+		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq) // WLT-02-002 회원 지갑 입출금 목록 조회
+		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)                  // WLT-03-001 Klaytn 지갑 출금 요청
 	}
 
 	// NFT
 	rgAppApiNft := r.Group("/nft").Use(Validator())
 	{
-		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq) // klaytn 마피아 NFT 상세 정보 조회
-		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)
-		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)
-		rgAppApiNft.POST("/klaytnutiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)
-		rgAppApiNft.POST("/nftmaininfoinquiry", NftMainInfoInqReq)
-		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq)
-		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)
-		rgAppApiNft.POST("/giftrequest", KlytGftReq)
-		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)
+		rgAppApiNft.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)             // NFT-01-001 Klaytn 주소 정보 조회
+		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
+		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
+		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
+		rgAppApiNft.POST("/klaytnutiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)   // NFT-03-001 유틸리티 NFT 상세 정보 조회
+		rgAppApiNft.POST("/nftmaininfoinquiry", NftMainInfoInqReq)                    // NFT-05-001 NFT 메인 정보 조회
+		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq) // NFT-05-002 회원 유틸리티 NFT 카드 목록 조회
+		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)             // NFT-05-004 회원 유틸리티 NFT 카드 등록
+		rgAppApiNft.POST("/giftrequest", KlytGftReq)                                  // NFT-06-001 Klaytn 선물 요청
+		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)                    // NFT-07-001 Klaytn NFT 거래 요청
 	}
 
+	// Drops
 	rgAppApiDrp := r.Group("/drp").Use(Validator())
 	{
-		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)
-		rgAppApiDrp.POST("/mafinftcardpurchaserequest", KlytMafNftCrdPchReq)
-		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq)
-		rgAppApiDrp.POST("/utiltynftcardpurchaserequest", KlytUtltyNftCrdPchReq)
+		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)     // DRP-02-001 마피아 NFT 카드 판매 정보 조회
+		rgAppApiDrp.POST("/mafinftcardpurchase", KlytMafNftCrdPchReq)              // DRP-02-001 마피아 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq) // DRP-03-001 유틸리티 NFT 카드 판매 정보 조회
+		rgAppApiDrp.POST("/utiltynftcardpurchase", KlytUtltyNftCrdPchReq)          // DRP-04-001 유틸리티 NFT 카드 구매 요청
 	}
 
 	// Staking
 	rgAppApiStk := r.Group("/stk").Use(Validator())
 	{
-		rgAppApiStk.POST("stakgrequest", KlytStkReq)
-		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)
-		rgAppApiStk.POST("stakgmaininfoinquiry", StkMainInfoInqReq)
-		rgAppApiStk.POST("stakgnftlistinquiry", StkNftListInqReq)
-		rgAppApiStk.POST("stakghistorylistinquiry", StkHistListInqReq)
+		rgAppApiStk.POST("stakgrequest", KlytStkReq)                   // STK-01-001 Klaytn 스테이킹 요청
+		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)                // STK-02-001 Klaytn 스테이킹 해제
+		rgAppApiStk.POST("stakgmaininfoinquiry", StkMainInfoInqReq)    // STK-03-001 스테이킹 메인 정보 조회
+		rgAppApiStk.POST("stakgnftlistinquiry", StkNftListInqReq)      // STK-04-001 스테이킹 NFT 목록 조회
+		rgAppApiStk.POST("stakghistorylistinquiry", StkHistListInqReq) // STK-05-001 스테이킹 이력 목록 조회
 	}
 
 	// 카르텔

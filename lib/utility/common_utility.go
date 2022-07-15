@@ -155,10 +155,15 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.GcloudInfoStorageImgBucketNm = config.RealService.GcloudInfo.StorageImgBucketNm
 		useConfig.GcloudInfoStorageImgBucketURL = config.RealService.GcloudInfo.StorageImgBucketURL
 
-		useConfig.AwsInfoAwsAccessKey = config.RealService.AwsInfo.AwsAccessKey
-		useConfig.AwsInfoAwsRegion = config.RealService.AwsInfo.AwsRegion
-		useConfig.AwsInfoAwsSecretKey = config.RealService.AwsInfo.AwsSecretKey
-		useConfig.AwsInfoBucketName = config.RealService.AwsInfo.BucketName
+		useConfig.AwsBucketInfoAwsAccessKey = config.RealService.AwsBucketInfo.AwsAccessKey
+		useConfig.AwsBucketInfoAwsRegion = config.RealService.AwsBucketInfo.AwsRegion
+		useConfig.AwsBucketInfoAwsSecretKey = config.RealService.AwsBucketInfo.AwsSecretKey
+		useConfig.AwsBucketInfoBucketName = config.RealService.AwsBucketInfo.BucketName
+
+		useConfig.AwsBlockBucketInfoAwsAccessKey = config.RealService.AwsBlockBucketInfo.AwsAccessKey
+		useConfig.AwsBlockBucketInfoAwsRegion = config.RealService.AwsBlockBucketInfo.AwsRegion
+		useConfig.AwsBlockBucketInfoAwsSecretKey = config.RealService.AwsBlockBucketInfo.AwsSecretKey
+		useConfig.AwsBlockBucketInfoBucketName = config.RealService.AwsBlockBucketInfo.BucketName
 
 		useConfig.FirebaseInfoProjectID = config.RealService.FirebaseInfo.ProjectID
 
@@ -210,10 +215,15 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.GcloudInfoStorageImgBucketNm = config.DevService.GcloudInfo.StorageImgBucketNm
 		useConfig.GcloudInfoStorageImgBucketURL = config.DevService.GcloudInfo.StorageImgBucketURL
 
-		useConfig.AwsInfoAwsAccessKey = config.DevService.AwsInfo.AwsAccessKey
-		useConfig.AwsInfoAwsRegion = config.DevService.AwsInfo.AwsRegion
-		useConfig.AwsInfoAwsSecretKey = config.DevService.AwsInfo.AwsSecretKey
-		useConfig.AwsInfoBucketName = config.DevService.AwsInfo.BucketName
+		useConfig.AwsBucketInfoAwsAccessKey = config.DevService.AwsBucketInfo.AwsAccessKey
+		useConfig.AwsBucketInfoAwsRegion = config.DevService.AwsBucketInfo.AwsRegion
+		useConfig.AwsBucketInfoAwsSecretKey = config.DevService.AwsBucketInfo.AwsSecretKey
+		useConfig.AwsBucketInfoBucketName = config.DevService.AwsBucketInfo.BucketName
+
+		useConfig.AwsBlockBucketInfoAwsAccessKey = config.DevService.AwsBlockBucketInfo.AwsAccessKey
+		useConfig.AwsBlockBucketInfoAwsRegion = config.DevService.AwsBlockBucketInfo.AwsRegion
+		useConfig.AwsBlockBucketInfoAwsSecretKey = config.DevService.AwsBlockBucketInfo.AwsSecretKey
+		useConfig.AwsBlockBucketInfoBucketName = config.DevService.AwsBlockBucketInfo.BucketName
 
 		useConfig.FirebaseInfoProjectID = config.DevService.FirebaseInfo.ProjectID
 
@@ -267,10 +277,15 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.GcloudInfoStorageImgBucketNm = config.LocalService.GcloudInfo.StorageImgBucketNm
 		useConfig.GcloudInfoStorageImgBucketURL = config.LocalService.GcloudInfo.StorageImgBucketURL
 
-		useConfig.AwsInfoAwsAccessKey = config.LocalService.AwsInfo.AwsAccessKey
-		useConfig.AwsInfoAwsRegion = config.LocalService.AwsInfo.AwsRegion
-		useConfig.AwsInfoAwsSecretKey = config.LocalService.AwsInfo.AwsSecretKey
-		useConfig.AwsInfoBucketName = config.LocalService.AwsInfo.BucketName
+		useConfig.AwsBucketInfoAwsAccessKey = config.LocalService.AwsBucketInfo.AwsAccessKey
+		useConfig.AwsBucketInfoAwsRegion = config.LocalService.AwsBucketInfo.AwsRegion
+		useConfig.AwsBucketInfoAwsSecretKey = config.LocalService.AwsBucketInfo.AwsSecretKey
+		useConfig.AwsBucketInfoBucketName = config.LocalService.AwsBucketInfo.BucketName
+
+		useConfig.AwsBlockBucketInfoAwsAccessKey = config.LocalService.AwsBlockBucketInfo.AwsAccessKey
+		useConfig.AwsBlockBucketInfoAwsRegion = config.LocalService.AwsBlockBucketInfo.AwsRegion
+		useConfig.AwsBlockBucketInfoAwsSecretKey = config.LocalService.AwsBlockBucketInfo.AwsSecretKey
+		useConfig.AwsBlockBucketInfoBucketName = config.LocalService.AwsBlockBucketInfo.BucketName
 
 		useConfig.FirebaseInfoProjectID = config.LocalService.FirebaseInfo.ProjectID
 
