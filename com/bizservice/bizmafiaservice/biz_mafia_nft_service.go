@@ -55,7 +55,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	if nftCrdTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytMafNftDtlsInfoInqReqInfo-->Select", nftCrdTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, nftCrdTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800001Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
 	}
 
 	// 선물 내역
@@ -70,7 +70,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	if giftTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytMafNftDtlsInfoInqReqInfo-->Select", giftTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800002, giftTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800002Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E000800002, bcnmafiacommon.E000800002Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
 	}
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdGftTrscList == nil {
@@ -88,7 +88,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	if crdTrscTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytMafNftDtlsInfoInqReqInfo-->Select", crdTrscTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, crdTrscTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800003Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
 	}
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdTrscList == nil {
@@ -123,7 +123,7 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 	if giftTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GftListInqReqInfo-->ReadyForReturn", giftTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800002, giftTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800002Msg, bmlmafianft.GftListInqReqInfoReply{}
+		return false, bcnmafiacommon.E000800002, bcnmafiacommon.E000800002Msg, bmlmafianft.GftListInqReqInfoReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -134,7 +134,7 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GftListInqReqInfo-->ReadyForReturn", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
-		return false, "", bcnmafiacommon.E000800004Msg, bmlmafianft.GftListInqReqInfoReply{}
+		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg, bmlmafianft.GftListInqReqInfoReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -170,7 +170,7 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 	if crdTrscTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftTrscListInqReqInfo-->ReadyForReturn", crdTrscTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, crdTrscTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800003Msg, bmlmafianft.NftTrscListInqReply{}
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.NftTrscListInqReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -181,7 +181,7 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftTrscListInqReqInfo-->ReadyForReturn", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
-		return false, "", bcnmafiacommon.E000800004Msg, bmlmafianft.NftTrscListInqReply{}
+		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg, bmlmafianft.NftTrscListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -210,7 +210,7 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlma
 	if nftCrdTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftDtlsInfoInqReqInfo-->Select", nftCrdTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, nftCrdTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800001Msg, bmlmafianft.KlytUtltyNftDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.KlytUtltyNftDtlsInfoInqReply{}
 	}
 
 	return true, "", "", ret
@@ -234,7 +234,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	if profileCrdTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", profileCrdTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, profileCrdTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
 	}
 
 	// 유틸리티 카드 정보
@@ -247,7 +247,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	if utilityInfoTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", utilityInfoTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, utilityInfoTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -281,7 +281,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	if mafCrdInfoTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", mafCrdInfoTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, mafCrdInfoTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -332,7 +332,7 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 	if utilCrdInfoTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdListInqInfo-->Select", utilCrdInfoTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, utilCrdInfoTx.Error.Error())
-		return false, "", bcnmafiacommon.E000800001Msg, bmlmafianft.MmbUtltyNftCrdListInqReply{}
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.MmbUtltyNftCrdListInqReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -343,7 +343,7 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdListInqInfo-->ReadyForReturn", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
-		return false, "", bcnmafiacommon.E000800004Msg, bmlmafianft.MmbUtltyNftCrdListInqReply{}
+		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg, bmlmafianft.MmbUtltyNftCrdListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -414,14 +414,14 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", "'reg_release_fg' is not Y or N")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800005, regRlsYn)
-		return false, "", bcnmafiacommon.E000800005Msg
+		return false, bcnmafiacommon.E000800005, bcnmafiacommon.E000800005Msg
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006)
-		return false, "", bcnmafiacommon.E000800006Msg
+		return false, bcnmafiacommon.E000800006, bcnmafiacommon.E000800006Msg
 	}
 
 	// nft_crd 카드구분코드가 유틸리티에 해당하는 것만 상태 변경
@@ -437,14 +437,14 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 	if utilCrdReg.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", utilCrdReg.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006, utilCrdReg.Error.Error())
-		return false, "", bcnmafiacommon.E000800006Msg
+		return false, bcnmafiacommon.E000800006, bcnmafiacommon.E000800006Msg
 	}
 
 	// 업데이트 조건에 부합하는 데이터가 존재하지 않을 시
 	if utilCrdReg.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbUtltyNftCrdRegReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800007, utilCrdReg.RowsAffected)
-		return false, "", bcnmafiacommon.E000800007Msg
+		return false, bcnmafiacommon.E000800007, bcnmafiacommon.E000800007Msg
 	}
 
 	return true, "", ""
@@ -461,7 +461,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008)
-		return false, "", bcnmafiacommon.E000800008Msg
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
 	var (
@@ -485,11 +485,11 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->Exec", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000800008Msg
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800009, tx.RowsAffected)
-		return false, "", bcnmafiacommon.E000800009Msg
+		return false, bcnmafiacommon.E000800009, bcnmafiacommon.E000800009Msg
 	}
 
 	// 위에서 해당 카드의 원래 소유주를 변경했으므로 선물받을 등록번호로 nft를 찾음
@@ -505,7 +505,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Row", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
-		return false, "", bcnmafiacommon.E000800008Msg
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
 	err := row.Scan(&nftCrdRegId, &nftTknId, &mmbRegId, &giftMmbRegId)
@@ -513,7 +513,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
-		return false, "", bcnmafiacommon.E000800008Msg
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
 	// nft_crd_gft_trsc_info테이블에 선물거래정보 데이터 삽입
@@ -532,14 +532,14 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Create", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800010, tx.Error.Error())
-		return false, "", bcnmafiacommon.E000800010Msg
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800010Msg
 	}
 
 	// 모든 과정에서 문제가 없으므로 커밋
 	if err := dbGiftReqTx.Commit().Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Commit", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
-		return false, "", bcnmafiacommon.E000800008Msg
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
 	return true, "", ""
@@ -561,7 +561,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300003' AND smctrt_st_cd = 'BC00400001'")
 	dbMmbWltInfo := db.Select("wlt_addr, blkchn_dv_cd, (?)", smctrtSubQuery)
@@ -574,7 +574,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 	wltAddr = "0x" + wltAddr
 	targetWltAddr := "0x" + pKlytGftReq.WltAddr
@@ -590,7 +590,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if err := dbCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	// 스테이킹중인지 확인 - 해당 카드의 스테이킹 이력이 아예 없는 경우도 있으므로 따로 뺌
@@ -599,21 +599,21 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Count", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800012, err.Error())
-		return false, "", bcnmafiacommon.E000800012Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800012, bcnmafiacommon.E000800012Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	// targetCrdStkCnt가 0보다 크면 스테이킹중
 	if targetCrdStkCnt > 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->targetCrdStkCnt", "카드번호 '"+pKlytGftReq.NftCrdNo+"'는 스테이킹중인 카드입니다.")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800013, pKlytGftReq.NftCrdNo)
-		return false, "", bcnmafiacommon.E000800013Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800013, bcnmafiacommon.E000800013Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	// nft_crd테이블에 카드 소유주 변경
@@ -621,13 +621,13 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if err := dbGiftReqTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Updates", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	if dbGiftReqTx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Updates result", "card소우쥬 업데이트 타겟이 존재하지 않음")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, dbGiftReqTx.RowsAffected)
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	crdTrscData := dbmlmafianft.NftCrdTrscInfo{
@@ -666,7 +666,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		if errMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->ExecTx", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
-			return false, "", bcnmafiacommon.E000800014Msg, bmlmafianft.KlytNftTrscReqReply{}
+			return false, bcnmafiacommon.E000800014, bcnmafiacommon.E000800014Msg, bmlmafianft.KlytNftTrscReqReply{}
 		}
 
 		// 트랜잭션 상태 확인
@@ -700,7 +700,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if tx := db.Create(&crdTrscData); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Create", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	// 회원등급 및 카르텔등급 업데이트
@@ -709,7 +709,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->MmbGrdRnw", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
-		return false, "", bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
 	return true, "", "", ret

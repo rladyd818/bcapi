@@ -42,7 +42,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
-		return false, "", bcnmafiacommon.E001000001Msg
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
 	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
@@ -59,7 +59,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
-		return false, "", bcnmafiacommon.E001000001Msg
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
 	stkHist := dbmlmafiastk.MmbNftCrdStkHist{
@@ -75,7 +75,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
-		return false, "", bcnmafiacommon.E001000001Msg
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
 	return true, "", ""
@@ -96,7 +96,7 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
-		return false, "", bcnmafiacommon.E001000004Msg
+		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg
 	}
 
 	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
@@ -113,7 +113,7 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002)
-		return false, "", bcnmafiacommon.E001000002Msg
+		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
 	}
 
 	nullTime := sql.NullTime{Time: srvrTime, Valid: true}
@@ -129,13 +129,13 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002, err.Error())
-		return false, "", bcnmafiacommon.E001000002Msg
+		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
 	}
 
 	if dbStkHistInfo.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates result", "업데이트 할 데이터가 존재하지 않습니다")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002, dbStkHistInfo.RowsAffected)
-		return false, "", bcnmafiacommon.E001000002Msg
+		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
 	}
 
 	return true, "", ""
@@ -154,14 +154,14 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Row", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
-		return false, "", bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
+		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	err := row.Scan(&ret.TotRwrdTknQnt, &ret.TodyRwrdTknQnt)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
-		return false, "", bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
+		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	cntSubQuery := db.Select("nft_crd_reg_id").Table("mmb_nft_crd_stk_hist").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400002'", pMmbInfo.MmbRegId).Group("nft_crd_reg_id")
@@ -171,7 +171,7 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
-		return false, "", bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
+		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	return true, "", "", ret
@@ -200,7 +200,7 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
-		return false, "", bcnmafiacommon.E001000004Msg, bmlmafiastk.StkNftListInqReply{}
+		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg, bmlmafiastk.StkNftListInqReply{}
 	}
 
 	// null반환 방지 코드
@@ -211,7 +211,7 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->ReadyForReturn", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000005, err.Error())
-		return false, "", bcnmafiacommon.E001000005Msg, bmlmafiastk.StkNftListInqReply{}
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkNftListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
@@ -245,7 +245,7 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000006, err.Error())
-		return false, "", bcnmafiacommon.E001000006Msg, bmlmafiastk.StkHistListInqReply{}
+		return false, bcnmafiacommon.E001000006, bcnmafiacommon.E001000006Msg, bmlmafiastk.StkHistListInqReply{}
 	}
 
 	// null반환 방지 코드
@@ -256,7 +256,7 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	if err := pageInfo.ReadyForReturn(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->ReadyForReturn", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000005, err.Error())
-		return false, "", bcnmafiacommon.E001000005Msg, bmlmafiastk.StkHistListInqReply{}
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkHistListInqReply{}
 	}
 
 	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
