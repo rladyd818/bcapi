@@ -53,10 +53,10 @@ type CartSrchRsltForCartlMainUnifySearch struct {
 
 // AllMemberListSearchReq 전체  회원  목록  검색
 type AllMemberListSearchReq struct {
-	CartNo     string `json:"cartl_number" binding:"required"` //카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`    //검색어
-	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type AllMemberListSearchReply struct {
 	MmbList  []MmbForAllMemberListSearch    `json:"member_list"` //회원목록
@@ -68,7 +68,6 @@ type MmbForAllMemberListSearch struct {
 	MmbNo            string `json:"member_number"`           //회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
 }
 
 // PageInfoForAllMemberListSearch 페이지정보

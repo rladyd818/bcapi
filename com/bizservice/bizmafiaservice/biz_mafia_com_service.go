@@ -426,9 +426,9 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 	dbMmbGrdInfo = dbMmbGrdInfo.Table("mmb_grd_info mgi")
 	dbMmbGrdInfo = dbMmbGrdInfo.Where(`
 	? BETWEEN unin_crd_hold_str_cnt AND unin_crd_hold_end_cnt
-	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN a_crd_hold_str_cnt AND a_crd_hold_end_cnt
+	AND CASE WHEN ? > 0 THEN 4 WHEN  ELSE ? > 0 AND ? < 4 THEN 0 ELSE 1 END BETWEEN a_crd_hold_str_cnt AND a_crd_hold_end_cnt
 	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN gen_crd_hold_str_cnt AND gen_crd_hold_end_cnt
-	`, crdU, crdU, crdA, crdU, crdN).Scan(&ret)
+	`, crdU, crdU, crdA, crdN, crdA, crdU, crdN).Scan(&ret)
 	if err := dbMmbGrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetMmbGrdCd-->dbMmbGrdInfo.Scan", err.Error())
 		return false, "", "", bmlmafiacommon.MmbGrdCd{}
@@ -439,9 +439,9 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 	dbCartGrdInfo = dbCartGrdInfo.Table("cart_mmb_grd_info cmgi")
 	dbCartGrdInfo = dbCartGrdInfo.Where(`
 	? BETWEEN unin_crd_hold_str_cnt AND unin_crd_hold_end_cnt
-	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN a_crd_hold_str_cnt AND a_crd_hold_end_cnt
+	AND CASE WHEN ? > 0 THEN 4 WHEN  ELSE ? > 0 AND ? < 4 THEN 0 ELSE 1 END BETWEEN a_crd_hold_str_cnt AND a_crd_hold_end_cnt
 	AND CASE WHEN ? > 0 THEN 4 ELSE ? END BETWEEN gen_crd_hold_str_cnt AND gen_crd_hold_end_cnt
-	`, crdU, crdU, crdA, crdU, crdN).Scan(&ret)
+	`, crdU, crdU, crdA, crdN, crdA, crdU, crdN).Scan(&ret)
 	if err := dbCartGrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetMmbGrdCd-->dbCartGrdInfo.Scan", err.Error())
 		return false, "", "", bmlmafiacommon.MmbGrdCd{}
