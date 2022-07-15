@@ -367,9 +367,9 @@ func checkFileIsExist(filename string) bool {
 
 // AWS s3.Client 생성
 func AwsS3Client() *s3.Client {
-	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsInfoAwsAccessKey, useConfig.AwsInfoAwsSecretKey, "")
+	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsBucketInfoAwsAccessKey, useConfig.AwsBucketInfoAwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(useConfig.AwsInfoAwsRegion),
+		config.WithRegion(useConfig.AwsBucketInfoAwsRegion),
 	)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
@@ -381,9 +381,9 @@ func AwsS3Client() *s3.Client {
 
 // AWS s3 PresignClient 생성
 func AwsS3PresignClient() *s3.PresignClient {
-	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsInfoAwsAccessKey, useConfig.AwsInfoAwsSecretKey, "")
+	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsBucketInfoAwsAccessKey, useConfig.AwsBucketInfoAwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(useConfig.AwsInfoAwsRegion),
+		config.WithRegion(useConfig.AwsBucketInfoAwsRegion),
 	)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)

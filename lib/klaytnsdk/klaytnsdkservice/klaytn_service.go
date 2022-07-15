@@ -49,10 +49,10 @@ type PSFileInfo struct {
 func init() {
 	useConfig = utility.GetConfig()
 	s3Info = klaytnmodel.S3Info{
-		AwsS3Region:  useConfig.AwsInfoAwsRegion,
-		AwsAccessKey: useConfig.AwsInfoAwsAccessKey,
-		AwsSecretKey: useConfig.AwsInfoAwsSecretKey,
-		BucketName:   useConfig.AwsInfoBucketName[1],
+		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		BucketName:   useConfig.AwsBucketInfoBucketName[1],
 	}
 }
 
@@ -76,7 +76,7 @@ func CreateAccount(ingredient string) (string, bool) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
 
 	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), ingredient, address+".json")
-	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsInfoBucketName[1], psKey)
+	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[1], psKey)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->PSUpLoadFile", errMsg)
 		return errMsg, resultFlag

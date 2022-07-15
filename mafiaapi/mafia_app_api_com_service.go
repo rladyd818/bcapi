@@ -515,7 +515,7 @@ func ApndFileReg(c *gin.Context) {
 			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
 
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = useConfig.AwsInfoBucketName[0] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			bucketUrl = useConfig.AwsBucketInfoBucketName[0] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
@@ -529,7 +529,7 @@ func ApndFileReg(c *gin.Context) {
 
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsInfoBucketName[0]),
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[0]),
 				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
 				Body:   upldFile,
 			})
