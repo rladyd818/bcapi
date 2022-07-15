@@ -2475,8 +2475,126 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func PostMovingRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.PostMovingRequestReq) (bmlmafiacart.PostMovingRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.PostMovingRequestReply
+		reply      bmlmafiacart.PostMovingRequestReply
+		post       *dbmlmafiacart.CartPost
+		brdNm      string // 이동할 게시판종류명
+		err, txErr error
+		tx         *gorm.DB
+		srvrTime   time.Time
 	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
+	// RegIdsForPostMovingRequest 게시물 이동에 필요한 각종 등록아이디들
+	type RegIdsForPostMovingRequest struct {
+		CartRegId     string
+		CartBrdRegId  string
+		CartPostRegId string
+		MvgBrdRegId   string
+	}
+
+	regIds := new(RegIdsForPostMovingRequest)
+
+	// 현재 게시물의 각종 등록아이디와 이동할 게시판등록아이디 가져오기
+	err = db.Select(`cart_brd.cart_brd_reg_id CartRegId, cb.cart_brd_reg_id CartBrdRegId, cart_post.cart_post_reg_id CartPostRegId, cb.cart_brd_reg_id MvgBrdRegId`).
+		Table(`(select * from cart where cart_no = ?/*카르텔번호*/) cart`, pRequest.CartNo).
+		Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/) cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.BrdNo).
+		Joins(`join (select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, pRequest.BltnNo).
+		Joins(`left join (select * from cart_brd where brd_no = ?/*변경할 게시판번호*/) cb on cb.cart_reg_id = cart.cart_reg_id`, pRequest.MvgBrdNo).
+		Find(&regIds).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostMovingRequest Select regIds", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostMovingRequest > Select regIds %+v", regIds)
+
+	if regIds.CartPostRegId == "" {
+		err = errors.New("게시판이 조회되지 않습니다. 게시판 번호 오류")
+		utility.PrintLog(bcncommon.SystemLogDebug, brdNm, err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 이동 대상 게시판이 한줄응원, 공지사항이면 안됨
+	err = db.Select(`com_cd_info.com_cd_nm`).
+		Table(`(select brd_typ_cd from cart_brd where brd_no = ?/*게시판번호*/) cart_brd`, pRequest.BrdNo).
+		Joins(`join (select * from com_cd_info where com_cd = ? or com_cd = ?) com_cd_info
+				on com_cd_info.com_cd = cart_brd.brd_typ_cd`, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeSingleLine).
+		Find(&brdNm).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostMovingRequest Select brdNm", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "PostMovingRequest > Select brdNm %+v", brdNm)
+
+	if brdNm != "" {
+		err = errors.New("해당 게시판으로는 이동이 불가합니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, brdNm, err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 게시판 이동 업데이트
+	//post.CartBrdRegId = regIds.MvgBrdRegId
+	err = tx.Model(&post).Where("cart_post_reg_id", regIds.CartPostRegId).UpdateColumns(dbmlmafiacart.CartPost{
+		CartBrdRegId: regIds.MvgBrdRegId,
+		Moddt:        sql.NullTime{Time: srvrTime},
+		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId},
+	}).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostMovingRequest update post", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	type replyRegIds struct {
+		BrdNo  string
+		BltnNo string
+	}
+
+	replyId := new(replyRegIds)
+
+	err = tx.Select(`cart_brd.brd_no BrdNo, cart_post.bltn_no BltnNo`).
+		Table(`(select * from cart_post where cart_post_reg_id = ?) cart_post`, regIds.CartPostRegId).
+		Joins(`join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
+		Find(&replyId).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostMovingRequest Select post", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.MvgBrdNo = replyId.BrdNo
+	reply.BltnNo = replyId.BltnNo
+
+	// 6. 트랜잭션 종료
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
+	}
+
 	return reply, true, "", ""
 }
 
