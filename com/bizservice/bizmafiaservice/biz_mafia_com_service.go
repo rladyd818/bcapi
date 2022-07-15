@@ -461,8 +461,7 @@ func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFile
 		bucketUrl               string
 	)
 
-	//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-	bucketUrl = useConfig.AwsBucketInfoBucketName[1] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+	bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bucketUrl, pApndFileRegUrlReqInfo.ApndFileNm)
 	if !resultFlag {

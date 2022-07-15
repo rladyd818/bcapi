@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
@@ -515,7 +516,7 @@ func ApndFileReg(c *gin.Context) {
 			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
 
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = useConfig.AwsBucketInfoBucketName[0] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
@@ -529,7 +530,7 @@ func ApndFileReg(c *gin.Context) {
 
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[0]),
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
 				Body:   upldFile,
 			})

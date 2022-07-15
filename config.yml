@@ -54,8 +54,9 @@ real_service:
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
     bucket_name:
-      - "mafia-r-abi-file"
-      - "mafia-r-file"
+      - "mafia-r-mw-key-file"
+      - "mafia-r-bw-key-file"
+      - "mafia-r-mm-key-file"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -157,8 +158,9 @@ dev_service:
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
     bucket_name:
-      - "mafia-d-abi-file"
-      - "mafia-d-file"
+      - "mafia-d-mw-key-file"
+      - "mafia-d-bw-key-file"
+      - "mafia-d-mm-key-file"
   firebase_info:
     project_id: "85738903897"
   key_file:
@@ -260,8 +262,9 @@ local_service:
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
     bucket_name:
-      - "mafia-d-abi-file"
-      - "mafia-d-file"
+      - "mafia-d-mw-key-file"
+      - "mafia-d-bw-key-file"
+      - "mafia-d-mm-key-file"
   firebase_info:
     project_id: "797368244723"
   key_file:
