@@ -10,6 +10,7 @@ import (
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"fmt"
 	"math/big"
@@ -35,6 +36,38 @@ func init() {
 func nftfunctionname(db *gorm.DB) (bool, string, string) {
 
 	return true, "", ""
+}
+
+// function name : KlytAddrInfoInqReqInfo
+// @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
+// @Description :
+// @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
+// @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
+func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytAddrInfoInqReply) {
+
+	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafianft.KlytAddrInfoInqReply{}
+	}
+
+	var ret bmlmafianft.KlytAddrInfoInqReply
+	dbWltAddrtx := db.Select("wlt_addr")
+	dbWltAddrtx = dbWltAddrtx.Table("mmb_wlt")
+	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001", password)
+	if tx := dbWltAddrtx.Find(&ret); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
+		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafianft.KlytAddrInfoInqReply{}
+	} else if tx.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "KlytAddrInfoInqReqInfo-->Find result", "cannot found wlt_addr")
+		return true, "", "", bmlmafianft.KlytAddrInfoInqReply{}
+	}
+
+	ret.WltAddr = "0x" + ret.WltAddr
+
+	return true, "", "", ret
 }
 
 // function name : KlytMafNftDtlsInfoInqReqInfo

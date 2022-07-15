@@ -109,7 +109,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 지갑
 	rgAppApiWlt := r.Group("/wlt").Use(Validator())
 	{
-		rgAppApiWlt.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)             // NFT-01-001 Klaytn 주소 정보 조회
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 Klaytn 지갑 생성
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq) // WLT-02-002 회원 지갑 입출금 목록 조회
@@ -119,6 +118,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// NFT
 	rgAppApiNft := r.Group("/nft").Use(Validator())
 	{
+		rgAppApiNft.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)             // NFT-01-001 Klaytn 주소 정보 조회
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
