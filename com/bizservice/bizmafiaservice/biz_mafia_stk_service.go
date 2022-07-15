@@ -27,7 +27,7 @@ func stkfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : KlytStkReqJob
+// KlytStkReqJob : Klaytn 스테이킹 요청
 // @Summary : 카드번호에 해당하는 카드를 스테이킹한다.
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq
@@ -44,16 +44,6 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
-
-	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
-
-	// execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-	// 	Account:      wltAddr,
-	// 	To:           smctrtAddr,
-	// 	RegID:        pMmbInfo.MmbRegId,
-	// 	FuncName:     "safeTransferFrom",
-	// 	ContractType: "ERC1155",
-	// }
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
@@ -81,7 +71,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	return true, "", ""
 }
 
-// function name : KlytStkRlsReqInfo
+// KlytStkRlsReqInfo : Klaytn 스테이킹 해제
 // @Summary : 카드번호에 해당하는 카드를 스테이킹 해제한다.
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls
@@ -98,16 +88,6 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
 		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg
 	}
-
-	// 스테이킹관련 컨트랙트가 나오면 이쪽에 작업 추가되어야함
-
-	// execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-	// 	Account:      wltAddr,
-	// 	To:           smctrtAddr,
-	// 	RegID:        pMmbInfo.MmbRegId,
-	// 	FuncName:     "safeTransferFrom",
-	// 	ContractType: "ERC1155",
-	// }
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
@@ -141,7 +121,7 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	return true, "", ""
 }
 
-// function name : StkMainInfoInqReqInfo
+// StkMainInfoInqReqInfo : 스테이킹 메인 정보 조회
 // @Summary : 카드번호에 해당하는 스테이킹중인 카드의 스테이킹관련 정보를 반환한다
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkMainInfoInq
@@ -177,7 +157,7 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	return true, "", "", ret
 }
 
-// function name : StkNftListInqInfo
+// StkNftListInqInfo : 스테이킹 NFT 목록 조회
 // @Summary : 회원이 가진 카드중에 스테이킹중인 카드 목록을 반환한다
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
@@ -223,7 +203,7 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	return true, "", "", ret
 }
 
-// function name : StkHistListInqReqInfo
+// StkHistListInqReqInfo : 스테이킹 이력 목록 조회
 // @Summary : 회원의 스테이킹 내역을 반환한다
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq

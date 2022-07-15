@@ -32,7 +32,7 @@ func drpfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// function name : MafNftCrdSaleInfoInqReqInfo
+// MafNftCrdSaleInfoInqReqInfo : 마피아 NFT 카드 판매 정보 조회
 // @Summary : Drops에서 판매하는 마피아 NFT 카드 정보를 조회한다.
 // @Description :
 // @Param db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt.MafNftCrdSaleInfoInq, client web3.Client
@@ -140,7 +140,7 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 	return true, "", "", ret
 }
 
-// function name : MafNftCrdSaleInfoInqReqJob
+// MafNftCrdSaleInfoInqReqJob : Klaytn 마피아 NFT 카드 구매 요청
 // @Summary : Drops에서 판매하는 카드에 대한 구매요청을 처리한다.
 // @Description :
 // @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, client web3.Client
@@ -351,7 +351,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.K
 	return true, "", "", ret
 }
 
-// function name : UtltyNftCrdSaleInfoInqReqInfo
+// UtltyNftCrdSaleInfoInqReqInfo : 유틸리티 NFT 카드 판매 정보 조회
 // @Summary : Drops에서 판매하는 유틸리티 NFT 카드 정보를 조회한다.
 // @Description :
 // @Param db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, client web3.Client
@@ -442,7 +442,7 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 	return true, "", "", ret
 }
 
-// function name : KlytUtltyNftCrdPchReqInfo
+// KlytUtltyNftCrdPchReqInfo : Klaytn 유틸리티 NFT 카드 구매 요청
 // @Summary : Drops에서 판매하는 유틸리티 카드에 대한 구매요청을 처리한다.
 // @Description :
 // @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, client web3.Client
