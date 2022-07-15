@@ -21,7 +21,7 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func BosListInq(c *gin.Context) {
@@ -32,7 +32,7 @@ func BosListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartRegReq(c *gin.Context) {
@@ -80,7 +80,7 @@ func CartRegReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMainUnifySearchReq(c *gin.Context) {
@@ -127,7 +127,7 @@ func cartlMainUnifySearchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func allMemberListSearchReq(c *gin.Context) {
@@ -174,7 +174,7 @@ func allMemberListSearchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func allCartlListInquiryReq(c *gin.Context) {
@@ -221,7 +221,7 @@ func allCartlListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlUnifySearchReq(c *gin.Context) {
@@ -268,7 +268,7 @@ func cartlUnifySearchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMemberSearchReq(c *gin.Context) {
@@ -315,7 +315,7 @@ func cartlMemberSearchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlPostSearchReq(c *gin.Context) {
@@ -362,7 +362,7 @@ func cartlPostSearchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMainInfoInquiryReq(c *gin.Context) {
@@ -409,7 +409,7 @@ func cartlMainInfoInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func recomCartlListInquiryReq(c *gin.Context) {
@@ -456,7 +456,7 @@ func recomCartlListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlEntryRequestReq(c *gin.Context) {
@@ -503,7 +503,7 @@ func cartlEntryRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlInfoInquiryReq(c *gin.Context) {
@@ -550,7 +550,7 @@ func cartlInfoInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func postListInquiryReq(c *gin.Context) {
@@ -597,7 +597,7 @@ func postListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMenuInquiryReq(c *gin.Context) {
@@ -644,7 +644,7 @@ func cartlMenuInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
@@ -690,7 +690,7 @@ func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlInvitationMemberListInquiryReq(c *gin.Context) {
@@ -737,7 +737,7 @@ func cartlInvitationMemberListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlInvitationRequestReq(c *gin.Context) {
@@ -784,7 +784,7 @@ func cartlInvitationRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardListInquiryReq(c *gin.Context) {
@@ -831,7 +831,7 @@ func cartlBoardListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardRegRequestReq(c *gin.Context) {
@@ -878,7 +878,7 @@ func cartlBoardRegRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardChangeRequestReq(c *gin.Context) {
@@ -925,7 +925,7 @@ func cartlBoardChangeRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardDeleteRequestReq(c *gin.Context) {
@@ -972,7 +972,7 @@ func cartlBoardDeleteRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func cartlBoardauthoritypolicyinquiryReq(c *gin.Context) {
@@ -1019,7 +1019,7 @@ func cartlBoardauthoritypolicyinquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentListInquiryReq(c *gin.Context) {
@@ -1066,7 +1066,7 @@ func commentListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentRegRequestReq(c *gin.Context) {
@@ -1113,7 +1113,7 @@ func commentRegRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentChangeRequestReq(c *gin.Context) {
@@ -1160,7 +1160,7 @@ func commentChangeRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentDeleteRequestReq(c *gin.Context) {
@@ -1207,7 +1207,7 @@ func commentDeleteRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func commentDeclarationRequestReq(c *gin.Context) {
@@ -1254,7 +1254,7 @@ func commentDeclarationRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func sympatyRegChangeRequestReq(c *gin.Context) {
@@ -1301,7 +1301,7 @@ func sympatyRegChangeRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func sympatyListInquiryReq(c *gin.Context) {
@@ -1348,7 +1348,7 @@ func sympatyListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func regExclusiveUseBoardListInquiryReq(c *gin.Context) {
@@ -1395,7 +1395,7 @@ func regExclusiveUseBoardListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func postInfoInquiryReq(c *gin.Context) {
@@ -1442,7 +1442,7 @@ func postInfoInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func postRegRequestReq(c *gin.Context) {
@@ -1489,7 +1489,7 @@ func postRegRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func postChangeRequestReq(c *gin.Context) {
@@ -1536,7 +1536,7 @@ func postChangeRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func postDeleteRequestReq(c *gin.Context) {
@@ -1583,7 +1583,7 @@ func postDeleteRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func postMovingRequestReq(c *gin.Context) {
@@ -1630,7 +1630,7 @@ func postMovingRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsListInquiryReq(c *gin.Context) {
@@ -1677,7 +1677,7 @@ func noticemttrsListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsInfoInquiryReq(c *gin.Context) {
@@ -1724,7 +1724,7 @@ func noticemttrsInfoInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsRegRequestReq(c *gin.Context) {
@@ -1771,7 +1771,7 @@ func noticemttrsRegRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsChangeRequestReq(c *gin.Context) {
@@ -1818,7 +1818,7 @@ func noticemttrsChangeRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func noticemttrsDeleteRequestReq(c *gin.Context) {
@@ -1865,7 +1865,7 @@ func noticemttrsDeleteRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerListInquiryReq(c *gin.Context) {
@@ -1912,7 +1912,7 @@ func onelincheerListInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerInfoInquiryReq(c *gin.Context) {
@@ -1959,7 +1959,7 @@ func onelincheerInfoInquiryReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerRegRequestReq(c *gin.Context) {
@@ -2006,7 +2006,7 @@ func onelincheerRegRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerChangeRequestReq(c *gin.Context) {
@@ -2053,7 +2053,7 @@ func onelincheerChangeRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func onelincheerDeleteRequestReq(c *gin.Context) {
@@ -2100,7 +2100,7 @@ func onelincheerDeleteRequestReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func ApvWatgMmbListInqReq(c *gin.Context) {
@@ -2152,7 +2152,7 @@ func ApvWatgMmbListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartMmbListInqReq(c *gin.Context) {
@@ -2204,7 +2204,7 @@ func CartMmbListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartMmbApvReq(c *gin.Context) {
@@ -2256,7 +2256,7 @@ func CartMmbApvReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartMmbApvDelReq(c *gin.Context) {
@@ -2308,7 +2308,7 @@ func CartMmbApvDelReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartMmbStopReq(c *gin.Context) {
@@ -2360,7 +2360,7 @@ func CartMmbStopReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartMmbCmplsWtddtReq(c *gin.Context) {
@@ -2412,7 +2412,7 @@ func CartMmbCmplsWtddtReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartStopMmbListInqReq(c *gin.Context) {
@@ -2464,7 +2464,7 @@ func CartStopMmbListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartStopMmbRlsReq(c *gin.Context) {
@@ -2516,7 +2516,7 @@ func CartStopMmbRlsReq(c *gin.Context) {
 //// @Description
 //// @Accept  json
 //// @Produce  json
-//// @Param db *gorm.DB,
+//// @Param c *gin.Context
 //// @Success 200 {object}
 //// @Failure 400 {string}
 //func CartComentNotcSettpReq(c *gin.Context) {
@@ -2568,7 +2568,7 @@ func CartStopMmbRlsReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartWtddtReq(c *gin.Context) {
@@ -2620,7 +2620,7 @@ func CartWtddtReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func CartClseReq(c *gin.Context) {
