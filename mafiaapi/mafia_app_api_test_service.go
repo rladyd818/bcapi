@@ -67,7 +67,22 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func PushTest(c *gin.Context) {
-	//utility.PushFirebase()
+
+	// 마피아 공지 알림 전송 정보 생성
+	pushCM00900001 := bmlmafiacommon.PushCM00900001{
+		PushMsgCd: "1", //push메시지코드
+		LnkScrnCd: "2", //링크화면코드
+		NotiNo:    "3", //공지번호
+	}
+
+	// Push Data 생성
+	resultFlag, errMsg, pushMsgData := utility.ConvertStructToMap(pushCM00900001)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errMsg)
+	}
+
+	// Push 발송
+	utility.PushFirebase("", "", pushMsgData)
 	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
 }
 

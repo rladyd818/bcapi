@@ -3,6 +3,7 @@ package utility
 import (
 	"bytes"
 	"crypto/sha512"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -765,4 +766,23 @@ func MakeHashForSignup(mmbRegId string, target string) string {
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
 	pinHash := sha512.Sum512([]byte(mmbRegId + target))
 	return hexutil.Encode(pinHash[:])[2:]
+}
+
+// ConvertStructToMap : struct to map
+func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) {
+	var unMarshVal map[string]string // struct to map 변환용
+
+	// struct to byte
+	bMarshVal, err := json.Marshal(&pData[0])
+	if err != nil {
+		return false, err.Error(), nil
+	}
+
+	// byte to map
+	err = json.Unmarshal(bMarshVal, &unMarshVal)
+	if err != nil {
+		return false, err.Error(), nil
+	}
+
+	return true, "", unMarshVal
 }
