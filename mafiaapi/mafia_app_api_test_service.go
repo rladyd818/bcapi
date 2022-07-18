@@ -68,6 +68,7 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Failure 400 {string}
 func PushTest(c *gin.Context) {
 	utility.PushFirebase()
+	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
 }
 
 //
