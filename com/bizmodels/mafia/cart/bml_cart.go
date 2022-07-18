@@ -1264,6 +1264,23 @@ type ComentForOnelincheerInfoInquiry struct {
 	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
 }
 
+type OnelincheerNComentForOnelincheerInfoInquiry struct {
+	BltnNo                    string `json:"bulletin_number"`                        //게시번호
+	PostCtt                   string `json:"post_contents"`                          //게시물내용
+	PostMmbNo                 string `json:"post_member_number"`                     //게시물회원번호
+	PostMmbProfNftCrdImgUrl   string `json:"post_member_profle_nft_card_img_url"`    //게시물회원프로필NFT카드이미지URL
+	PostMmbNick               string `json:"post_member_nickname"`                   //게시물회원닉네임
+	PostRegdt                 string `json:"post_registdate"`                        //게시물등록일
+	ComentTotCnt              int64  `json:"comment_tot_count"`                      //댓글총수
+	ComentNo                  string `json:"comment_number"`                         //댓글번호
+	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
+	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
+	Coment                    string `json:"comment"`                                //댓글
+	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
+	CommentSeq                int
+}
+
 // onelincheerRegRequestReq 한줄응원  등록  요청
 type OnelincheerRegRequestReq struct {
 	MmbNo   string `json:"member_number" binding:"required"` //회원번호

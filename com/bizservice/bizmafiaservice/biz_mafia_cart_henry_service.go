@@ -18,6 +18,7 @@ import (
 )
 
 // TODO 게시물, 댓글, 공지사항 등 카르텔번호, 보드를 모두 조인해서 조회해야함. 게시물의 번호는 겹칠 수 있으므로…
+// TODO 각종 하위 테이블 등록시 상위에 개수 등록
 
 func init() {
 }
@@ -3384,8 +3385,52 @@ func OnelincheerListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func OnelincheerInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerInfoInquiryReq) (bmlmafiacart.OnelincheerInfoInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.OnelincheerInfoInquiryReply
+		reply               bmlmafiacart.OnelincheerInfoInquiryReply
+		onelincheerNComents []bmlmafiacart.OnelincheerNComentForOnelincheerInfoInquiry
+		err                 error
 	)
+
+	err = db.Select(`cart_post.bltn_no BltnNo, cart_post.ctt PostCtt, mmb_info.mmb_no PostMmbNo
+					, nft_crd_img.img_logic_path PostMmbProfNftCrdImgUrl, mmb_info.nick PostMmbNick
+					, cart_post.regdt PostRegdt, cart_post.coment_tot_cnt ComentTotCnt, post_coment.coment_no ComentNo
+					, mi.mmb_no ComentMmbNo, nci.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment_lvl ComentLvl
+					, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl
+     				, row_number() over (partition by cart_post.cart_post_reg_id order by post_coment.regdt) as CommentSeq`).
+		Table(`(select * from cart_post where bltn_no = ?/*한줄응원번호*/) cart_post`, pRequest.BltnNo).
+		Joins(`join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Joins(`left join post_coment on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		Joins(`left join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join mmb_info mi on mi.mmb_reg_id = post_coment.mmb_reg_id`).
+		Joins(`left join nft_crd_img nci on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`).
+		Scan(&onelincheerNComents).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerInfoInquiry onelincheerNComents", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerInfoInquiry > onelincheerNComents %+v", reply)
+
+	for i, v := range onelincheerNComents {
+		if i == 0 {
+			reply.BltnNo = v.BltnNo
+			reply.PostCtt = v.PostCtt
+			reply.PostMmbNo = v.PostMmbNo
+			reply.PostMmbProfNftCrdImgUrl = v.PostMmbProfNftCrdImgUrl
+			reply.PostMmbNick = v.PostMmbNick
+			reply.PostRegdt = v.PostRegdt
+			reply.ComentTotCnt = v.ComentTotCnt
+		}
+		reply.ComentList = append(reply.ComentList, bmlmafiacart.ComentForOnelincheerInfoInquiry{
+			ComentNo:                  v.ComentNo,
+			ComentMmbNo:               v.ComentMmbNo,
+			ComentMmbProfNftCrdImgUrl: v.ComentMmbProfNftCrdImgUrl,
+			ComentLvl:                 v.ComentLvl,
+			Coment:                    v.Coment,
+			ComentImgUrl:              v.ComentImgUrl,
+		})
+	}
+
 	return reply, true, "", ""
 }
 
