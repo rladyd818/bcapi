@@ -68,6 +68,10 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Failure 400 {string}
 func PushTest(c *gin.Context) {
 
+	var mmbNo string = ""
+	var mmbRegId string = ""
+	var pushId string = "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw"
+
 	// 마피아 공지 알림 전송 정보 생성
 	pushCM00900001 := bmlmafiacommon.PushCM00900001{
 		PushMsgCd: "1", //push메시지코드
@@ -82,8 +86,7 @@ func PushTest(c *gin.Context) {
 	}
 
 	// Push 발송
-	utility.PushFirebase("", "", pushMsgData)
-	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
+	utility.PushFirebase(mmbNo, mmbRegId, pushId, "", "", pushMsgData)
 }
 
 //
