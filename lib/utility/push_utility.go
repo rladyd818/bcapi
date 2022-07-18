@@ -14,7 +14,15 @@ func init() {
 }
 
 // PushFirebase :
-func PushFirebase(pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
+func PushFirebase(pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
+
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbNo", pMmbNo)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbRegId", pMmbRegId)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pPushId", pPushId)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pTitle", pTitle)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pCtt", pCtt)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pTrmsMsgData", pTrmsMsgData)
+
 	ctx := context.Background()
 	opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
 	app, err := firebase.NewApp(ctx, nil, opt)
@@ -32,7 +40,7 @@ func PushFirebase(pTitle string, pCtt string, pTrmsMsgData map[string]string) (b
 	message := &messaging.Message{
 		Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
 		Data:         pTrmsMsgData,
-		Token:        "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw",
+		Token:        pPushId,
 	}
 
 	response, err := client.Send(ctx, message)
