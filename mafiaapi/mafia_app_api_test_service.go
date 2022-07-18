@@ -75,11 +75,13 @@ func PushTest(c *gin.Context) {
 		NotiNo:    "3", //공지번호
 	}
 
+	// Push Data 생성
 	resultFlag, errMsg, pushMsgData := utility.ConvertStructToMap(pushCM00900001)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errMsg)
 	}
 
+	// Push 발송
 	utility.PushFirebase("", "", pushMsgData)
 	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
 }
