@@ -1469,19 +1469,15 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 // @Description : 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃
 // @Param c *gin.Context
 // @Return error
-func SocialLogout(c *gin.Context) error {
+func SocialLogout(pHttp bmlmafiamem.HttpReqNRes) error {
 	var (
-		req *http.Request
-		res gin.ResponseWriter
 		err error
 	)
-	res = c.Writer
-	req = c.Request
 
-	err = gothic.Logout(res, req)
+	err = gothic.Logout(pHttp.Res, pHttp.Req)
 	// Temporary Redirect 처리
-	res.Header().Set("Location", "/")
-	res.WriteHeader(http.StatusTemporaryRedirect)
+	pHttp.Res.Header().Set("Location", "/")
+	pHttp.Res.WriteHeader(http.StatusTemporaryRedirect)
 	return err
 }
 
