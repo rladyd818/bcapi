@@ -247,7 +247,6 @@ func ProfInfoSaveReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -348,7 +347,6 @@ func NotiMttrNotcSettpReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -398,7 +396,6 @@ func StkPtclNotcSettpReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -498,7 +495,57 @@ func NotiAtclNotcSettpReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// ComentNotcCartListInqReq : 댓글알림카르텔목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func ComentNotcCartListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청 정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ComentNotcCartListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 마이페이지 회원정보조회
+		resultFlag, errCd, errMsg, comentNotcCartList := bizmafiaservice.ComentNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcCartListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   comentNotcCartList,
 			})
 			return
 		} else {
@@ -548,7 +595,6 @@ func ComentNotcSettpReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -598,7 +644,6 @@ func ActInfoRlseSettpReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -698,7 +743,6 @@ func BlkMmbSettpReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -815,7 +859,7 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 	}
 }
 
-//CtgrListInqReq : 카테고리목록조회 요청
+//FaqCtgrListInqReq : 카테고리목록조회요청
 //@Summary :
 //@Description
 //@Accept  json
@@ -823,7 +867,7 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 //@Param db *gorm.DB,
 //@Success 200 {object}
 //@Failure 400 {string}
-func CtgrListInqReq(c *gin.Context) {
+func FaqCtgrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -841,7 +885,7 @@ func CtgrListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리목록조회
-		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.CtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CtgrListReq))
+		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.FaqCtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -865,7 +909,7 @@ func CtgrListInqReq(c *gin.Context) {
 	}
 }
 
-//FaqCtgrListInqReq : 카테고리별FAQ목록조회 요청
+//FaqListInqReq : 카테고리별FAQ목록조회요청
 //@Summary :
 //@Description
 //@Accept  json
@@ -873,7 +917,7 @@ func CtgrListInqReq(c *gin.Context) {
 //@Param db *gorm.DB,
 //@Success 200 {object}
 //@Failure 400 {string}
-func FaqCtgrListInqReq(c *gin.Context) {
+func FaqListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -891,7 +935,7 @@ func FaqCtgrListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리별FAQ목록조회
-		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqCtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
+		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -915,7 +959,7 @@ func FaqCtgrListInqReq(c *gin.Context) {
 	}
 }
 
-//FaqCtgrInfoInqReq : 카테고리별FAQ정보조회 요청
+//FaqInfoInqReq : FAQ정보조회요청
 //@Summary :
 //@Description
 //@Accept  json
@@ -923,7 +967,7 @@ func FaqCtgrListInqReq(c *gin.Context) {
 //@Param db *gorm.DB,
 //@Success 200 {object}
 //@Failure 400 {string}
-func FaqCtgrInfoInqReq(c *gin.Context) {
+func FaqInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -941,7 +985,7 @@ func FaqCtgrInfoInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리별FAQ정보조회
-		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqCtgrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
+		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

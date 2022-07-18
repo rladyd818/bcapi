@@ -362,3 +362,65 @@ func GetTxFee(gasPrice int64, gasUsed int64) string {
 
 	return ret
 }
+
+func GetKeyUploadURL(keyFilePath string, ingredient, address string) (bool, string) {
+	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), ingredient, address+".json")
+	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], psKey)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeyUploadURL->PSUpLoadFile", "지갑키 파일 업로드 URL생성 실패")
+		return false, ""
+	}
+
+	return true, uploadUrl
+}
+
+func DeleteRemoteKeyFile(keyFilePath string, ingredient, address string) bool {
+	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), ingredient, address+".json")
+	resultFlag := utility.AwsS3DeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], psKey)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->AwsS3DeleteFile", "s3 지갑키 파일 삭제 실패")
+		return false
+	}
+
+	return true
+}
+
+func DeleteLocalKeyFile(keyFilePath string) bool {
+	err := os.Remove(keyFilePath)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "DeleteLocalKeyFile->Remove", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "DeleteLocalKeyFile->keyFile", "생성된 지갑키 파일 삭제 실패")
+		utility.PrintLog(bcncommon.SystemLogError, "DeleteLocalKeyFile->keyFilePath", keyFilePath)
+		return false
+	}
+
+	utility.PrintLog(bcncommon.SystemLogError, "DeleteLocalKeyFile->Remove", "'"+keyFilePath+"' 삭제 성공")
+	return true
+}
+
+func UploadKeyFile(keyFilePath string, uploadURL string) (bool, string) {
+	keyFile, err := os.Open(keyFilePath)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "UploadKeyFile->ReadFile", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "UploadKeyFile->keyFilePath", keyFilePath)
+		return false, err.Error()
+	}
+	defer keyFile.Close()
+
+	stat, _ := keyFile.Stat()
+	req, err := http.NewRequest("PUT", uploadURL, keyFile)
+	req.Header.Add("Content-Type", "binary/octet-stream")
+	req.ContentLength = stat.Size()
+
+	body, res := DoClient(req)
+	defer res.Body.Close()
+
+	// 성공시 body에 데이터 없음
+	if len(body) > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UploadKeyFile->DoClient body", string(body))
+		utility.PrintLog(bcncommon.SystemLogError, "UploadKeyFile->DoClient", "키 파일 업로드 실패")
+		return false, "지갑생성 오류"
+	}
+
+	return true, ""
+}

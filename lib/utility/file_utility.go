@@ -5,9 +5,10 @@ import (
 	"bufio"
 	"context"
 	"fmt"
-	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"path"
 	"strings"
+
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -502,4 +503,29 @@ func AwsS3DownloadFile(pAwsBucketName string, pTargetDirectory string, pKey stri
 		})
 
 	return err
+}
+
+// AWS S3 삭제 url
+func AwsS3DeleteFile(pAwsBucketName string, pKey string) bool {
+
+	// AWS S3 PresignClient 생성
+	s3Client := AwsS3Client()
+
+	// 업로드할 내용
+	input := &s3.DeleteObjectInput{
+		Bucket: aws.String(pAwsBucketName),
+		Key:    aws.String(pKey),
+	}
+
+	// presign url 생성
+	out, err := s3Client.DeleteObject(context.TODO(), input)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", err)
+		return false
+	}
+	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.DeleteMarker", out.DeleteMarker)
+	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.RequestCharged", out.RequestCharged)
+	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", pAwsBucketName+" 버킷의 '"+pKey+"' 지갑키 파일 삭제 완료")
+
+	return true
 }

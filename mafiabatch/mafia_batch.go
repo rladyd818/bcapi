@@ -59,10 +59,11 @@ type workStatus struct {
 
 //////////////////////////////////////////////////////////////////////
 // REGISTER WORKS HERE!!!
-var workList = [3]workContext{
+var workList = [4]workContext{
 	{name: "EthNodeSync", setFunc: SetWork4EthNodeSync},
 	{name: "KlaytnNodeSync", setFunc: SetWork4KlaytnNodeSync},
 	{name: "KlaytnTrsnMonitor", setFunc: SetWork4KlaytnTrsnMoni},
+	{name: "StakingRewardCalc", setFunc: SetWork4StakingReward},
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -98,6 +99,8 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			*err = errors.New("panic recovered")
 		}
 	}(&err)
+
+	delay = mgrWorkPeriod
 
 	rClient := utility.RedisInit()
 	if rClient == nil {

@@ -25,35 +25,35 @@ import (
 func init() {
 }
 
-// keyMake :
-// @Summary
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
-func CreateAccount(c *gin.Context) {
-	var createAccountForm klaytnmodel.CreateAccountForm
-	if err := c.BindJSON(&createAccountForm); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
-	ret, ok := klaytnsdkservice.CreateAccount(createAccountForm.Nickname)
-	if !ok {
-		c.JSON(http.StatusOK, gin.H{
-			"result":  ret,
-			"account": "",
-		})
-		return
-	}
+// // keyMake :
+// // @Summary
+// // @Description
+// // @Accept  json
+// // @Produce  json
+// // @Param
+// // @Success 200 {object}
+// // @Failure 400 {string}
+// // @Router
+// func CreateAccount(c *gin.Context) {
+// 	var createAccountForm klaytnmodel.CreateAccountForm
+// 	if err := c.BindJSON(&createAccountForm); err != nil {
+// 		c.AbortWithStatus(400)
+// 		return
+// 	}
+// 	ret, ok := klaytnsdkservice.CreateAccount(createAccountForm.Nickname)
+// 	if !ok {
+// 		c.JSON(http.StatusOK, gin.H{
+// 			"result":  ret,
+// 			"account": "",
+// 		})
+// 		return
+// 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"result":  "ok",
-		"account": ret,
-	})
-}
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result":  "ok",
+// 		"account": ret,
+// 	})
+// }
 
 func DeployContract(c *gin.Context) {
 	var emptyTx interface{}
