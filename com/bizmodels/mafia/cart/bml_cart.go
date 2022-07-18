@@ -997,6 +997,21 @@ type PostFileForNoticemttrsListInquiry struct {
 	FileUrl      string `json:"file_url"`               //파일URL
 }
 
+// PostNFileForNoticemttrsListInquiry 게시물과 파일
+type PostNFileForNoticemttrsListInquiry struct {
+	CartPostRegId string
+	BltnNo        string `json:"bulletin_number"`        //게시번호
+	PostTitle     string `json:"post_title"`             //게시물제목
+	PostCtt       string `json:"post_contents"`          //게시물내용
+	SymptyCnt     int64  `json:"sympaty_count"`          //공감수
+	ComentCnt     int64  `json:"comment_count"`          //댓글수
+	Regdt         string `json:"registdate"`             //등록일
+	ApndFileDvCd  string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl       string `json:"file_url"`               //파일URL
+	FileTotal     int    // 파일의 총 개수
+	FileSeq       int    // 파일 순번
+}
+
 // PageInfoForNoticemttrsListInquiry 페이지정보
 type PageInfoForNoticemttrsListInquiry struct {
 	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
