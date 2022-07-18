@@ -5,6 +5,7 @@ import (
 	"context"
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
+	"gorm.io/gorm"
 
 	"google.golang.org/api/option"
 )
@@ -14,7 +15,7 @@ func init() {
 }
 
 // PushFirebase :
-func PushFirebase(pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
+func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
 
 	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbNo", pMmbNo)
 	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbRegId", pMmbRegId)

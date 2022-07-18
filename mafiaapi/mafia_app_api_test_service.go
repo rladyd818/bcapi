@@ -67,7 +67,7 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func PushTest(c *gin.Context) {
-
+	db := c.MustGet("db").(*gorm.DB)
 	var mmbNo string = ""
 	var mmbRegId string = ""
 	var pushId string = "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw"
@@ -86,7 +86,7 @@ func PushTest(c *gin.Context) {
 	}
 
 	// Push 발송
-	utility.PushFirebase(mmbNo, mmbRegId, pushId, "", "", pushMsgData)
+	utility.PushFirebase(db, mmbNo, mmbRegId, pushId, "", "", pushMsgData)
 }
 
 //
