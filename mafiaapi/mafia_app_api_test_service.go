@@ -6,6 +6,7 @@ import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"
@@ -67,8 +68,28 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func PushTest(c *gin.Context) {
-	var trmsMsgData map[string]string
-	utility.PushFirebase("", "", trmsMsgData)
+	var unMarshVal map[string]string // struct to map 변환용
+
+	// 마피아 공지 알림 전송 정보 생성
+	pushCM00900001 := bmlmafiacommon.PushCM00900001{
+		PushMsgCd: "1", //push메시지코드
+		LnkScrnCd: "2", //링크화면코드
+		NotiNo:    "3", //공지번호
+	}
+
+	// struct to byte
+	bMarshVal, err := json.Marshal(&pushCM00900001)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->json.Marshal(&pushCM00900001)", err.Error())
+	}
+
+	// byte to map
+	err = json.Unmarshal(bMarshVal, &unMarshVal)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->json.Unmarshal(b, &m)", err.Error())
+	}
+
+	utility.PushFirebase("", "", unMarshVal)
 	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
 }
 
