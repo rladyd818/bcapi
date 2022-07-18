@@ -60,25 +60,26 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
 
 		// 프로필 변경
-		rgAppApiMem.POST("/memberinfoinquiry", MpagMmbInfoInqReq) // MEM-07-001 회원정보조회요청
-		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq) // MEM-07-002 NFT카드목록조회요청
-		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)      // MEM-07-003 프로필정보저장요청
+		rgAppApiMem.POST("/mypagmemberinfoinquiry", MpagMmbInfoInqReq) // MEM-07-001 회원정보조회요청
+		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq)      // MEM-07-002 NFT카드목록조회요청
+		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)           // MEM-07-003 프로필정보저장요청
 
 		// 친구
 		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // MEM-08-001 친구목록조회요청
 
 		// 공지사항 알림
-		rgAppApiMem.POST("/noticemttrsnotesettuprequest", NotiMttrNotcSettpReq) // MEM-09-001 공지사항알림설정/해제 요청
+		rgAppApiMem.POST("/noticemttrsnotesettup", NotiMttrNotcSettpReq) // MEM-09-001 공지사항알림설정/해제 요청
 
 		// 스테이킹 내역 알림
-		rgAppApiMem.POST("/stakgparticularsnotesettuprequest", StkPtclNotcSettpReq) // MEM-10-001 스테이킹내역알림설정/해제 요청
+		rgAppApiMem.POST("/stakgparticularsnotesettup", StkPtclNotcSettpReq) // MEM-10-001 스테이킹내역알림설정/해제 요청
 
 		// 공지글 알림
 		rgAppApiMem.POST("/noticenotecartllistinquiry", NotiNotcCartListInqReq) // MEM-11-001 공지글알림카르텔목록조회 요청
-		rgAppApiMem.POST("/cartlnoticenotesettuprequest", NotiAtclNotcSettpReq) // MEM-11-002 공지글알림설정/해제 요청
+		rgAppApiMem.POST("/cartlnoticenotesettup", NotiAtclNotcSettpReq)        // MEM-11-002 공지글알림설정/해제 요청
 
 		// 댓글 알림
-		rgAppApiMem.POST("/commentnotesettuprequest", ComentNotcSettpReq) // MEM-12-001 댓글알림설정/해제 요청
+		rgAppApiMem.POST("/commentnotesettup", ComentNotcSettpReq)                 // MEM-12-001 댓글알림설정/해제 요청
+		rgAppApiMem.POST("/commentnotecartllistinquiry", ComentNotcCartListInqReq) // MEM-12-002 댓글 알림 카르텔 목록 조회 요청
 
 		// 활동정보 공개
 		rgAppApiMem.POST("/activityinforeleasesettuprequest", ActInfoRlseSettpReq) // MEM-13-001 활동정보공개설정/해제 요청

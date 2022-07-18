@@ -118,8 +118,8 @@ type NotiNotcCartListReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-// 공지글알림카르텔목록조회회신 - 카르텔목록
-type CartList struct {
+// 공지글알림카르텔목록조회회신 - 공지카르텔목록
+type NotiCartList struct {
 	CartNo     string `json:"cartl_number" gorm:"column:cart_no"`        //카르텔번호
 	CartNm     string `json:"cartl_name" gorm:"column:cart_nm"`          //카르텔명
 	NotiNotcYn string `json:"notice_note_fg" gorm:"column:noti_notc_yn"` //공지알림여부
@@ -127,7 +127,7 @@ type CartList struct {
 
 // NotiNotcCartListReply : 공지글알림카르텔목록조회회신
 type NotiNotcCartListReply struct {
-	CartList []CartList `json:"cartl_list"` //카르텔목록
+	NotiCartList []NotiCartList `json:"notice_cartl_list"` //카르텔목록
 }
 
 // NotiAtclNotcReq : 공지글알림요청
@@ -137,10 +137,28 @@ type NotiAtclNotcReq struct {
 	NotiNotcYn string `json:"notice_note_fg" binding:"required"` //공지알림여부
 }
 
+// ComentNotcCartListReq : 댓글알림카르텔목록요청
+type ComentNotcCartListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 댓글알림카르텔목록회신 : 댓글알림카르텔목록
+type ComentCartList struct {
+	CartNo       string `json:"cartl_number"`    //카르텔번호
+	CartNm       string `json:"cartl_name"`      //카르텔명
+	ComentNotcYn string `json:"comment_note_fg"` //댓글알림여부
+}
+
+// ComentNotcCartListReply : 댓글알림카르텔목록회신
+type ComentNotcCartListReply struct {
+	ComentCartList []ComentCartList `json:"comment_cartl_list"` //댓글카르텔목록
+}
+
 // ComentNotcReq : 댓글알림요청
 type ComentNotcReq struct {
-	MmbNo           string `json:"member_number" binding:"required"`       //회원번호
-	AllComentNotcYn string `json:"all_comment_note_fg" binding:"required"` //전체댓글알림여부
+	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
+	ComentNotcYn string `json:"comment_note_fg" binding:"required"` //댓글알림여부
 }
 
 // ActInfoRlseReq : 활동정보공개요청

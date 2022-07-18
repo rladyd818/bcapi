@@ -1,13 +1,12 @@
 package bizmafiaservice
 
 import (
-	"math/big"
-	"strings"
-
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
+	"math/big"
+	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -743,7 +742,7 @@ func FrndDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndDelInfoReq *bmlmafi
 	subQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndDelInfoReq.FrndMmbNo)
 	dbFrndDel := db.Where("mmb_reg_id = ? AND mmb_frnd_reg_id = (?)", pMmbInfo.MmbRegId, subQuery).Delete(dbmlmafiamem.MmbFrnd{})
 
-	//
+	// 에러
 	if dbFrndDel.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "FrndDel-->Delete", dbFrndDel.Error.Error())
 		return false, "", ""
@@ -820,8 +819,8 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 	}
 
 	dbFrndNpotNotc := db.Model(&dbmlmafiamem.MmbFrnd{})
-	dbFrndNpotNotc = dbFrndNpotNotc.Where("mf.mmb_reg_id = ? AND mf.mmb_frnd_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?", pMmbInfo.MmbRegId, pFrndNpotNotcReq.FrndMmbNo)
-	dbFrndNpotNotc = dbFrndNpotNotc.Updates(map[string]interface{}{"mf.notc_yn": pFrndNpotNotcReq.NotcYn, "moddt": srvrTime})
+	dbFrndNpotNotc = dbFrndNpotNotc.Where("mf.mmb_reg_id = ? AND mmb_frnd_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbInfo.MmbRegId, pFrndNpotNotcReq.FrndMmbNo)
+	dbFrndNpotNotc = dbFrndNpotNotc.Updates(map[string]interface{}{"notc_yn": pFrndNpotNotcReq.NotcYn, "moddt": srvrTime})
 	//dbFrndNpotNotc := db.Table("mmb_frnd mf")
 	//dbFrndNpotNotc = dbFrndNpotNotc.Where("mf.mmb_reg_id = ? AND mf.mmb_frnd_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?", pMmbInfo.MmbRegId, pFrndNpotNotcReq.FrndMmbNo)
 	//dbFrndNpotNotc = dbFrndNpotNotc.Update("mf.notc_yn = ?", pFrndNpotNotcReq.NotcYn)
