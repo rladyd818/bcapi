@@ -243,6 +243,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiTest := r.Group("/test")
 	{
 		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
+		rgAppApiTest.POST("/pushsend", PushTest)                        // COM-01-001 앱 세션 토큰 요청
 	}
 }
 

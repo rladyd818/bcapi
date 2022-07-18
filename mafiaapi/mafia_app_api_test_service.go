@@ -58,6 +58,19 @@ func TestAppSessTknCreReq(c *gin.Context) {
 	}
 }
 
+// PushTest : 푸쉬 테스트
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func PushTest(c *gin.Context) {
+	utility.PushFirebase()
+	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
+}
+
 //
 //func PSUpLoad(c *gin.Context) {
 //	// API 버전 1.0.0 처리
