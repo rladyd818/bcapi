@@ -438,7 +438,7 @@ func UpsertExample(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCr
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
-func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
+func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCrdRegInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
 	regRlsYn := strings.ToUpper(pMmbUtltyNftCrdRegInq.RegRlsYn)
@@ -457,26 +457,37 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 		return false, bcnmafiacommon.E000800006, bcnmafiacommon.E000800006Msg
 	}
 
-	// nft_crd 카드구분코드가 유틸리티에 해당하는 것만 상태 변경
-	// gorm에서 update와 join을 함께 사용할 수 있는 방법이 Exec이나 Raw밖에 없는 듯...
-	utilCrdReg := db.Exec(`
-		UPDATE nft_crd
-		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
-		SET utlty_crd_mont_yn = ?, nft_crd.moddt = ?
-		WHERE nft_crd_no = ? AND mmb_info.mmb_no = ? AND nft_crd_dv_cd = ?
-	`, regRlsYn, srvrTime, pMmbUtltyNftCrdRegInq.UtltyNftCrdNo, pMmbUtltyNftCrdRegInq.MmbNo, "NF00100002")
+	var nftCrd dbmlmafianft.NftCrd
+	dbNftCrdInfo := db.Table("nft_crd_reg_id").Where("cur_owner_mmb_reg_id = ? AND nft_crd_dv_cd = 'NF00100002' AND nft_crd_no = ? AND ", pMmbInfo.MmbRegId, pMmbUtltyNftCrdRegInq.UtltyNftCrdNo).Scan(&nftCrd)
+	if err := dbNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->dbNftCrdInfo.Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006)
+		return false, bcnmafiacommon.E000800006, bcnmafiacommon.E000800006Msg
+	}
 
+	// update할 컬럼들
+	targetColumns := map[string]interface{}{
+		"utlty_crd_mont_yn": regRlsYn,
+		"moddt":             srvrTime,
+	}
+	if regRlsYn == "Y" {
+		targetColumns["utlty_crd_istdt"] = srvrTime
+	} else {
+		targetColumns["utlty_crd_mont_reledt"] = srvrTime
+	}
+
+	dbUtilCard := db.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrd.NftCrdRegId).Updates(targetColumns)
 	// 에러
-	if utilCrdReg.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", utilCrdReg.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006, utilCrdReg.Error.Error())
+	if dbUtilCard.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->Exec", dbUtilCard.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006, dbUtilCard.Error.Error())
 		return false, bcnmafiacommon.E000800006, bcnmafiacommon.E000800006Msg
 	}
 
 	// 업데이트 조건에 부합하는 데이터가 존재하지 않을 시
-	if utilCrdReg.RowsAffected == 0 {
+	if dbUtilCard.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbUtltyNftCrdRegReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800007, utilCrdReg.RowsAffected)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800007, dbUtilCard.RowsAffected)
 		return false, bcnmafiacommon.E000800007, bcnmafiacommon.E000800007Msg
 	}
 
