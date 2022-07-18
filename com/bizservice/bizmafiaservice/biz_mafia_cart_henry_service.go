@@ -3038,8 +3038,8 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
 	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = 'CA00700001'/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
-					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
+					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeNoticemttrs, pRequest.BrdNo).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Find(&cartPost).Error
 	if err != nil {
@@ -3310,8 +3310,69 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func OnelincheerListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerListInquiryReq) (bmlmafiacart.OnelincheerListInquiryReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.OnelincheerListInquiryReply
+		reply        bmlmafiacart.OnelincheerListInquiryReply
+		posts        []bmlmafiacart.PostForOnelincheerListInquiry
+		cartPost     dbmlmafiacart.CartPost
+		err          error
+		countComment int64
+		countSympty  int64
 	)
+
+	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart_post.regdt desc"}
+	db.Select(`cart_post.bltn_no BltnNo, cart_post.ctt PostCtt, cart_post.regdt Regdt`).
+		Model(&cartPost).
+		Joins(`join (select * from cart_brd where cart_brd.brd_typ_cd = ?/*한줄응원*/) cart_brd
+              on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeSingleLine).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+              on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Count(&pageInfo.TotalRows)
+
+	err = db.Scopes(utility.Paginate(&pageInfo)).
+		Select(`cart_post.bltn_no BltnNo, cart_post.ctt PostCtt, cart_post.regdt Regdt`).
+		Model(&cartPost).
+		Joins(`join (select * from cart_brd where cart_brd.brd_typ_cd = ?/*한줄응원*/) cart_brd
+              on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeSingleLine).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
+              on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Scan(&posts).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerListInquiry posts select", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerListInquiry > select posts %+v", posts)
+
+	for _, v := range posts {
+		// 댓글 수 조회
+		err = db.Model(&cartPost).Joins(`join post_coment on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).Where(`cart_post.bltn_no = ?`, v.BltnNo).Count(&countComment).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerListInquiry countComment", err.Error())
+			return reply, false, "", err.Error()
+		}
+		// 공감 수 조회
+		err = db.Model(&cartPost).Joins(`join mmb_post_sympty on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).Where(`cart_post.bltn_no = ?`, v.BltnNo).Count(&countSympty).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerListInquiry countSympty", err.Error())
+			return reply, false, "", err.Error()
+		}
+		v.SymptyCnt = countSympty
+		v.ComentCnt = countComment
+	}
+
+	reply.PostList = posts
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerListInquiry > reply %+v", reply)
+
+	if err = pageInfo.ReadyForReturn(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "OnelincheerListInquiry-->ReadyForReturn", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	reply.PageInfo.BefPage = pageInfo.PrevPage
+	reply.PageInfo.NextPage = pageInfo.NextPage
+	reply.PageInfo.Page = pageInfo.Page
+	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
+
 	return reply, true, "", ""
 }
 
@@ -3346,6 +3407,13 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerRegRequest checkUseAuthCartlAndPostAuth", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 한줄응원 게시판여부 확인
+	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
+		err = errors.New("요청한 게시판은 한줄응원 게시판이 아닙니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerRegRequest checkUseAuthCartlAndPostAuth", err.Error())
 		return reply, false, "", err.Error()
 	}
