@@ -1,9 +1,8 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"context"
-	"fmt"
-
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
 
@@ -20,13 +19,13 @@ func PushFirebase(pTitle string, pCtt string, pTrmsMsgData map[string]string) (b
 	opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
 	app, err := firebase.NewApp(ctx, nil, opt)
 	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
 		return false, "", err.Error()
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebase->app.Messaging(ctx)", err)
 		return false, "", err.Error()
 	}
 
@@ -35,13 +34,13 @@ func PushFirebase(pTitle string, pCtt string, pTrmsMsgData map[string]string) (b
 		Data:         pTrmsMsgData,
 		Token:        "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw",
 	}
-	fmt.Println("sent message:", message)
 
 	response, err := client.Send(ctx, message)
 	if err != nil {
+		PrintLog(bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
 		return false, "", err.Error()
 	}
-	fmt.Println("Successfully sent message:", response)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->response", response)
 
 	return true, "", ""
 }
@@ -61,13 +60,13 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	config := &firebase.Config{ProjectID: useConfig.FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseTopic->firebase.NewApp(ctx, config, opt)", err)
 		return false, "", err.Error()
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseTopic->app.Messaging(ctx)", err)
 		return false, "", err.Error()
 	}
 
@@ -85,11 +84,11 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	// Send a message to the devices subscribed to the provided topic.
 	response, err := client.Send(ctx, message)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err)
 		return false, "", err.Error()
 	}
 	// Response is a message ID string.
-	fmt.Println("Successfully sent message:", response)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebaseTopic->response", response)
 	return true, "", ""
 }
 
@@ -105,13 +104,13 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 	config := &firebase.Config{ProjectID: useConfig.FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->firebase.NewApp(ctx, config, opt)", err)
 		return false, "", err.Error()
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->app.Messaging(ctx)", err)
 		return false, "", err.Error()
 	}
 
@@ -127,7 +126,7 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 
 	br, err := client.SendMulticast(context.Background(), message)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
 		return false, "", err.Error()
 	}
 
@@ -140,7 +139,7 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 			}
 		}
 
-		fmt.Printf("List of tokens that caused failures: %v\n", failedTokens)
+		PrintLog(bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
 	}
 	return true, "", ""
 }
