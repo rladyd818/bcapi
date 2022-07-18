@@ -58,10 +58,11 @@ real_service:
       - "mafia-r-bw-key-file"
       - "mafia-r-mm-key-file"
   firebase_info:
-    project_id: "85738903897"
+    project_id: "530791381976"
   key_file:
     gcloud_service_auth_key: ""
-    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+    firebase_service_auth_key: "./keys/reappay-app-push-firebase-adminsdk-c4fxd-fdcda8fae1.json"
+#    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:
@@ -162,10 +163,11 @@ dev_service:
       - "mafia-d-bw-key-file"
       - "mafia-d-mm-key-file"
   firebase_info:
-    project_id: "85738903897"
+    project_id: "530791381976"
   key_file:
-    gcloud_service_auth_key: "./keys/bcapi-develop-bucket-user-290406-2f0231a9ec94.json"
-    firebase_service_auth_key: "./keys/bcapi-290406-firebase-adminsdk-qzjxw-ed4328e24c.json"
+    gcloud_service_auth_key: ""
+    firebase_service_auth_key: "./keys/reappay-app-push-firebase-adminsdk-c4fxd-fdcda8fae1.json"
+#    firebase_service_auth_key: "./keys/bcapi-290406-firebase-adminsdk-qzjxw-ed4328e24c.json"
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:
@@ -266,10 +268,10 @@ local_service:
       - "mafia-d-bw-key-file"
       - "mafia-d-mm-key-file"
   firebase_info:
-    project_id: "797368244723"
+    project_id: "530791381976"
   key_file:
     gcloud_service_auth_key: ""
-    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+    firebase_service_auth_key: "./keys/reappay-app-push-firebase-adminsdk-c4fxd-fdcda8fae1.json"
     eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:

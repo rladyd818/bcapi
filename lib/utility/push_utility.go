@@ -14,6 +14,44 @@ import (
 func init() {
 }
 
+// PushFirebase :
+func PushFirebase() (bool, string, string) {
+
+	ctx := context.Background()
+	opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
+	app, err := firebase.NewApp(ctx, nil, opt)
+	if err != nil {
+		fmt.Printf("error initializing app: %v\n", err)
+		return false, "", err.Error()
+	}
+
+	client, err := app.Messaging(ctx)
+	if err != nil {
+		fmt.Printf("error getting Messaging client: %v\n", err)
+		return false, "", err.Error()
+	}
+
+	message := &messaging.Message{
+		Notification: &messaging.Notification{Title: "푸시테스트", Body: "푸시내용"},
+		Data: map[string]string{
+			"message_div_code":   "pPushTestRequest.MessageDivCode",
+			"message_execu_code": "pPushTestRequest.MessageExecuCode",
+			"screen_code":        "pPushTestRequest.ScreenCode",
+			"message_parm":       "pPushTestRequest.MessageParm",
+		},
+		Token: "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw",
+	}
+	fmt.Println("sent message:", message)
+
+	response, err := client.Send(ctx, message)
+	if err != nil {
+		return false, "", err.Error()
+	}
+	fmt.Println("Successfully sent message:", response)
+
+	return true, "", ""
+}
+
 // PushFirebaseTopic :
 func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, string, string) {
 
