@@ -3504,15 +3504,79 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerChangeRequestReq) (bmlmafiacart.OnelincheerChangeRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.OnelincheerChangeRequestReply
-		err   error
+		reply         bmlmafiacart.OnelincheerChangeRequestReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		cartPost      dbmlmafiacart.CartPost
+		srvrTime      time.Time
+		err           error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest checkUseAuthCartlAndPostAuth", err.Error())
 		return reply, false, "", err.Error()
 	}
+
+	// 한줄응원 게시판여부 확인
+	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
+		err = errors.New("요청한 게시판은 한줄응원 게시판이 아닙니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest checkUseAuthCartlAndPostAuth", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
+	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
+		Joins(`join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
+					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeSingleLine, pRequest.BrdNo).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Find(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest > Select cartPost %+v", cartPost)
+	if cartPost.CartPostRegId == "" {
+		err = errors.New("존재하지 않는 한줄응원이므로 요청에 실패 하였습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	//-- 게시물 등록
+	//cartPost.CartPostRegId = utility.MakeBizID("CC", 4)
+	//cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	//cartPost.PrtsCartPostRegId = ""
+	//cartPost.PostLvl = 0
+	//cartPost.MmbRegId = pMmbInfo.MmbRegId
+	//cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	//cartPost.Title = ""
+	cartPost.Ctt = pRequest.PostCtt
+	cartPost.PostStCd = bcnmafiacart.CartPosting
+	// 한줄응원에는 다음 주석들의 내용이 포함되지 않음
+	//cartPost.FileApndYn = pRequest.FileApndYn
+	//cartPost.VotYn = pRequest.VotYn
+	//cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
+	//cartPost.ComentTotCnt = 0
+	//cartPost.Regdt = srvrTime
+	//cartPost.Regr = pMmbInfo.MmbRegId
+	cartPost.Moddt = sql.NullTime{Time: srvrTime}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
+
+	// upsert
+	err = db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "cart_post_reg_id"}},
+		DoUpdates: clause.AssignmentColumns([]string{"ctt", "file_apnd_yn", "vot_yn", "file_tot_cnt", "moddt", "modifr"}),
+	}).Create(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost create", "한줄응원 수정 실패")
+		return reply, false, "", err.Error()
+	}
+
+	reply.BltnNo = cartPost.BltnNo
 
 	return reply, true, "", ""
 }
