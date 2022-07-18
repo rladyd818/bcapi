@@ -10,11 +10,9 @@ import (
 	"context"
 	"encoding/hex"
 	"math/big"
-	"net/http"
-	"os"
-	"path/filepath"
 	"strconv"
 
+	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
@@ -57,63 +55,22 @@ func init() {
 	}
 }
 
-// s3에 저장하는 방식
-func CreateAccount(ingredient string) (string, bool) {
+// s3에 저장하는 방식 v2
+func CreateAccount(ingredient string) (bool, string, accounts.Account) {
 	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
 	password, errMsg := klaytnsdkutility.GetPassword(ingredient)
 	if errMsg != "" {
-		return errMsg, false
+		return false, errMsg, accounts.Account{}
 	}
 
 	ks := keystore.NewKeyStore(localKeystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
 	account, err := ks.NewAccount(password)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err)
-		return "지갑생성 오류", false
-	}
-	address := account.Address.Hex()
-
-	keyFilePath := account.URL.Path
-	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
-
-	psKey := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), ingredient, address+".json")
-	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], psKey)
-	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->PSUpLoadFile", errMsg)
-		return errMsg, resultFlag
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err.Error())
+		return false, err.Error(), accounts.Account{}
 	}
 
-	keyFile, err := os.Open(keyFilePath)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->ReadFile", err)
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->keyFilePath", keyFilePath)
-		return "지갑생성 오류", false
-	}
-	defer keyFile.Close()
-
-	stat, _ := keyFile.Stat()
-	req, err := http.NewRequest("PUT", uploadUrl, keyFile)
-	req.Header.Add("Content-Type", "binary/octet-stream")
-	req.ContentLength = stat.Size()
-
-	body, res := klaytnsdkutility.DoClient(req)
-	defer res.Body.Close()
-
-	// 성공시 body에 데이터 없음
-	if len(body) > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->DoClient body", string(body))
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->DoClient", "키 파일 업로드 실패")
-		return "지갑생성 오류", false
-	}
-
-	removeErr := os.Remove(keyFilePath)
-	if removeErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->Remove", removeErr)
-		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->keyFilePath", keyFilePath)
-		return "지갑생성 오류", false
-	}
-
-	return address, true
+	return true, "", account
 }
 
 func DeployContract(m klaytnmodel.DeployContractForm, client web3.Client) (*web3.Transaction, string) {
