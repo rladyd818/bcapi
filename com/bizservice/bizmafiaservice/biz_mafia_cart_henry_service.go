@@ -3589,13 +3589,45 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnelincheerDeleteRequestReq) (bmlmafiacart.OnelincheerDeleteRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.OnelincheerDeleteRequestReply
-		err   error
+		reply         bmlmafiacart.OnelincheerDeleteRequestReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		cartPost      dbmlmafiacart.CartPost
+		err           error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
+		return reply, false, "", err.Error()
+	}
+
+	// 한줄응원 게시판여부 확인
+	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
+		err = errors.New("요청한 게시판은 한줄응원 게시판이 아닙니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest checkUseAuthCartlAndPostAuth", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
+	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
+		Joins(`join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
+					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeSingleLine, pRequest.BrdNo).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Find(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest > Select cartPost %+v", cartPost)
+	if cartPost.CartPostRegId == "" {
+		err = errors.New("존재하지 않는 한줄응원이므로 요청에 실패 하였습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	err = db.Delete(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost Delete", "한줄응원 삭제 실패")
 		return reply, false, "", err.Error()
 	}
 
