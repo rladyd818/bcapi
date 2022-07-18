@@ -63,6 +63,54 @@ func nftfunctionname(c *gin.Context) {
 	}
 }
 
+// function name : KlytAddrInfoInqReq
+// @Summary : Klaytn 주소 정보 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func KlytAddrInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.KlytAddrInfoInq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, addr := bizmafiaservice.KlytAddrInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytAddrInfoInq), mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   addr,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // function name : KlytMafNftDtlsInfoInqReq
 // @Summary : Klaytn 마피아 NFT 상세 정보 조회
 // @Description
@@ -361,7 +409,9 @@ func MmbUtltyNftCrdRegReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbUtltyNftCrdRegReqJob(db, reqInfo.D.(*bmlmafianft.MmbUtltyNftCrdRegInq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg := bizmafiaservice.MmbUtltyNftCrdRegReqJob(db, reqInfo.D.(*bmlmafianft.MmbUtltyNftCrdRegInq), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

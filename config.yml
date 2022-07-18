@@ -42,25 +42,26 @@ real_service:
     storage_file_bucket_url: "https://storage.googleapis.com/bcapi-real-files/"
     storage_img_bucket_nm: "bcapi-real-images"
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
-  aws_info:
+  aws_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
     bucket_name:
-      - "testgajae"
-      - "mafia-nft"
-  aws_block_info:
+      - "mafia-r-abi-file"
+      - "mafia-r-file"
+  aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: ""
-    aws_secret_key: ""
+    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
+    aws_secret_key: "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"
     bucket_name:
-      - "rkeyfile"
-      - "rabifile"
+      - "mafia-r-mw-key-file"
+      - "mafia-r-bw-key-file"
+      - "mafia-r-mm-key-file"
   firebase_info:
-    project_id: "85738903897"
+    project_id: "493608704569"
   key_file:
     gcloud_service_auth_key: ""
-    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+    firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:
@@ -145,25 +146,26 @@ dev_service:
     storage_file_bucket_url: "https://storage.googleapis.com/bcapi-dev-files/"
     storage_img_bucket_nm: "bcapi-dev-images"
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
-  aws_info:
+  aws_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
     bucket_name:
-      - "testgajae"
-      - "mafia-nft"
-  aws_block_info:
+      - "mafia-d-abi-file"
+      - "mafia-d-file"
+  aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: ""
-    aws_secret_key: ""
+    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
+    aws_secret_key: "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"
     bucket_name:
-      - "dkeyfile"
-      - "dabifile"
+      - "mafia-d-mw-key-file"
+      - "mafia-d-bw-key-file"
+      - "mafia-d-mm-key-file"
   firebase_info:
-    project_id: "85738903897"
+    project_id: "493608704569"
   key_file:
-    gcloud_service_auth_key: "./keys/bcapi-develop-bucket-user-290406-2f0231a9ec94.json"
-    firebase_service_auth_key: "./keys/bcapi-290406-firebase-adminsdk-qzjxw-ed4328e24c.json"
+    gcloud_service_auth_key: ""
+    firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:
@@ -248,25 +250,26 @@ local_service:
     storage_file_bucket_url: "https://storage.googleapis.com/bcapi-dev-files/"
     storage_img_bucket_nm: "bcapi-dev-images"
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
-  aws_info:
+  aws_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
     aws_secret_key: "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"
     bucket_name:
-      - "testgajae"
-      - "mafia-nft"
-  aws_block_info:
+      - "mafia-d-abi-file"
+      - "mafia-d-file"
+  aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: ""
-    aws_secret_key: ""
+    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
+    aws_secret_key: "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"
     bucket_name:
-      - "lkeyfile"
-      - "labifile"
+      - "mafia-d-mw-key-file"
+      - "mafia-d-bw-key-file"
+      - "mafia-d-mm-key-file"
   firebase_info:
-    project_id: "797368244723"
+    project_id: "493608704569"
   key_file:
     gcloud_service_auth_key: ""
-    firebase_service_auth_key: "./keys/logischain-568a5-firebase-adminsdk-5yj17-defe903370.json"
+    firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:

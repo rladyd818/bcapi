@@ -22,7 +22,7 @@ func init() {
 // @Description DB에 있는 회원 약관을 조회. 약관 텍스트는 파일로 저장되어 있음.
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func membersTipListReq(c *gin.Context) {
@@ -61,7 +61,7 @@ func membersTipListReq(c *gin.Context) {
 // @Description 회원가입시 소셜 인증 요청. 소셜 인증 후 회원을 등록(DB insert)
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func socialCertfcReq(c *gin.Context) {
@@ -128,7 +128,7 @@ func socialCertfcReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func smsSelfCertfcInfoReq(c *gin.Context) {
@@ -184,7 +184,7 @@ func smsSelfCertfcInfoReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
@@ -242,7 +242,7 @@ func smsSelfCertfcResultConfirmationReq(c *gin.Context) {
 // @Description 회원 가입시 설정하는 관심분야를 저장하도록 요청
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func concernSphereSaveReq(c *gin.Context) {
@@ -299,7 +299,7 @@ func concernSphereSaveReq(c *gin.Context) {
 // @Description 회원 가입시 닉네임을 저장
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func nicknameSaveReq(c *gin.Context) {
@@ -356,7 +356,7 @@ func nicknameSaveReq(c *gin.Context) {
 // @Description 회원 가입시 핀번호를 저장
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func pinNumberSaveReq(c *gin.Context) {
@@ -414,7 +414,7 @@ func pinNumberSaveReq(c *gin.Context) {
 // @Description 기가입회원의 로그인. 소셜 인증 요청.
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func loginSocialCertfcReq(c *gin.Context) {
@@ -477,7 +477,7 @@ func loginSocialCertfcReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
+// @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
 func loginPinNumberConfirmationReq(c *gin.Context) {
