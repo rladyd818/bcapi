@@ -67,6 +67,11 @@ const (
 	SympatyIconSmile  = "CA01100001" // 😊
 	SympatyIconCrying = "CA01100002" // 😂
 
+	// 투표상태코드
+	VotReg        = "CA01500001" // 등록
+	VotInProgress = "CA01500002" // 진행중
+	VotEnded      = "CA01500003" //	종료
+
 	// 날짜 형식
 	DateLayout = "2006-01-02"
 )

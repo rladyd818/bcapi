@@ -1169,6 +1169,7 @@ type NoticemttrsChangeRequestReq struct {
 	ComentWrtgYn string                                `json:"comment_writing_fg" binding:"required"` //댓글작성여부
 	PostFileList []PostFileForNoticemttrsChangeRequest `json:"post_file_list" binding:"required"`     //게시물파일목록
 	VotInfo      VotInfoForNoticemttrsChangeRequest    `json:"vote_info" binding:"required"`          //투표정보
+	VotList      []VotForNoticemttrsChangeRequest      `json:"vote_list" binding:"required"`          //투표목록
 }
 type NoticemttrsChangeRequestReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
@@ -1182,12 +1183,11 @@ type PostFileForNoticemttrsChangeRequest struct {
 
 // VotInfoForNoticemttrsChangeRequest 투표정보
 type VotInfoForNoticemttrsChangeRequest struct {
-	PostVotNo string                           `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle  string                           `json:"vote_title" binding:"required"`       //투표제목
-	VotStrdt  string                           `json:"vote_startdt" binding:"required"`     //투표시작일
-	VotEnddt  string                           `json:"vote_enddate" binding:"required"`     //투표종료일
-	VotTypCd  string                           `json:"vote_type_code" binding:"required"`   //투표유형코드
-	VotList   []VotForNoticemttrsChangeRequest `json:"vote_list" binding:"required"`        //투표목록
+	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotTitle  string `json:"vote_title" binding:"required"`       //투표제목
+	VotStrdt  string `json:"vote_startdt" binding:"required"`     //투표시작일
+	VotEnddt  string `json:"vote_enddate" binding:"required"`     //투표종료일
+	VotTypCd  string `json:"vote_type_code" binding:"required"`   //투표유형코드
 }
 
 // VotForNoticemttrsChangeRequest 투표목록

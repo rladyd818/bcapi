@@ -1513,7 +1513,7 @@ func postChangeRequestReq(c *gin.Context) {
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", errMsg),
 				bcncommon.CommonResultD:   reply,
 			})
 			return
@@ -1795,7 +1795,7 @@ func noticemttrsChangeRequestReq(c *gin.Context) {
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", errMsg),
 				bcncommon.CommonResultD:   reply,
 			})
 			return
