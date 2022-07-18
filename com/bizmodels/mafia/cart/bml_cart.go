@@ -868,6 +868,7 @@ type VotForPostRegRequest struct {
 	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
 }
 
+// CartNBrdNEnty 게시판 및 회원의 카르텔가입정보
 type CartNBrdNEnty struct {
 	CartRegId         string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`             //카르텔등록ID
 	CartNo            string    `json:"cartl_number" gorm:"column:cart_no"`                              //카르텔번호
@@ -1046,6 +1047,22 @@ type NoticemttrsInfoInquiryReply struct {
 	SymptyList              []SymptyForNoticemttrsInfoInquiry   `json:"sympaty_list"`                        //공감목록
 	ComentList              []ComentForNoticemttrsInfoInquiry   `json:"comment_list"`                        //댓글목록
 }
+type NoticemttrsInfoForNoticemttrsInfoInquiryReply struct {
+	CartPostRegId           string
+	BltnNo                  string `json:"bulletin_number"`                     //게시번호
+	PostTitle               string `json:"post_title"`                          //게시물제목
+	PostCtt                 string `json:"post_contents"`                       //게시물내용
+	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
+	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
+	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
+	FileApndYn              string `json:"file_appendix_fg"`                    //파일첨부여부
+	VotYn                   string `json:"vote_fg"`                             //투표여부
+	FileTotCnt              int64  `json:"file_tot_count"`                      //파일총수
+	ComentTotCnt            int64  `json:"comment_tot_count"`                   //댓글총수
+	ComentWrtgYn            string `json:"comment_writing_fg"`                  //댓글작성여부
+	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"`     //투표참여인원수
+}
 
 // PostFileForNoticemttrsInfoInquiry 게시물파일목록
 type PostFileForNoticemttrsInfoInquiry struct {
@@ -1056,12 +1073,12 @@ type PostFileForNoticemttrsInfoInquiry struct {
 
 // VotInfoForNoticemttrsInfoInquiry 투표정보
 type VotInfoForNoticemttrsInfoInquiry struct {
-	PostVotNo string                         `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle  string                         `json:"vote_title"`                          //투표제목
-	VotStrDtm string                         `json:"vote_start_daytime"`                  //투표시작일시
-	VotEndDtm string                         `json:"vote_end_daytime"`                    //투표종료일시
-	VotTypCd  string                         `json:"vote_type_code"`                      //투표유형코드
-	VotList   []VotForNoticemttrsInfoInquiry `json:"vote_list"`                           //투표목록
+	PostVotNo   string                         `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotTitle    string                         `json:"vote_title"`                          //투표제목
+	VotStrDtm   string                         `json:"vote_start_daytime"`                  //투표시작일시
+	VotEndDtm   string                         `json:"vote_end_daytime"`                    //투표종료일시
+	VotTypCd    string                         `json:"vote_type_code"`                      //투표유형코드
+	VotItemList []VotForNoticemttrsInfoInquiry `json:"vote_list"`                           //투표목록
 }
 
 // VotForNoticemttrsInfoInquiry 투표목록
@@ -1070,6 +1087,18 @@ type VotForNoticemttrsInfoInquiry struct {
 	VotItemNm string `json:"vote_item_name"`   //투표항목명
 	VotCnt    int64  `json:"vote_count"`       //투표수
 	VotImgUrl string `json:"vote_img_url"`     //투표이미지URL
+}
+
+type VotNItemForNoticemttrsInfoInquiry struct {
+	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotTitle  string `json:"vote_title"`                          //투표제목
+	VotStrDtm string `json:"vote_start_daytime"`                  //투표시작일시
+	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
+	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
+	VotItemNo string `json:"vote_item_number"`                    //투표항목번호
+	VotItemNm string `json:"vote_item_name"`                      //투표항목명
+	VotCnt    int64  `json:"vote_count"`                          //투표수
+	VotImgUrl string `json:"vote_img_url"`                        //투표이미지URL
 }
 
 // SymptyForNoticemttrsInfoInquiry 공감목록
