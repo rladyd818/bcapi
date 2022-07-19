@@ -6,6 +6,27 @@ const (
 	FlagY = "Y"
 	FlagN = "N"
 
+	// rules : RegId
+	PrefixRegIdNoticemttrs = "BD" //공지사항등록ID
+	PrefixRegIdCart        = "C"  //카르텔등록ID
+	PrefixRegIdCarBrd      = "CB" //카르텔게시판등록ID
+	PrefixRegIdPost        = "CC" //카르텔게시물등록ID
+	PrefixRegIdComment     = "CM" //댓글등록ID
+	PrefixRegIdVot         = "V"  //게시물투표등록ID
+	PrefixRegIdVotItem     = "VC" //투포항목등록ID
+
+	SuffixRegIdNoticemttrs = 4 //공지사항등록ID
+	SuffixRegIdCart        = 5 //카르텔등록ID
+	SuffixRegIdCarBrd      = 4 //카르텔게시판등록ID
+	SuffixRegIdPost        = 4 //카르텔게시물등록ID
+	SuffixRegIdComment     = 4 //댓글등록ID
+	SuffixRegIdVot         = 5 //게시물투표등록ID
+	SuffixRegIdVotItem     = 4 //투포항목등록ID
+
+	// rules : Number
+	PrefixNumber = ""
+	SuffixNumber = 17
+
 	// NFT 카드구분
 	NftCrdDvMafia   = "NF00100001" // NFT 마피아 카드
 	NftCrdDvUtility = "NF00100002" // NFT 마피아 유틸리티 카드

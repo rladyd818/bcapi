@@ -1339,16 +1339,16 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	// 게시판 정보
-	cartBrd.CartBrdRegId = utility.MakeBizID("CB", 4) //카르텔게시판등록ID
-	cartBrd.CartRegId = cart.CartRegId                //카르텔등록ID
-	cartBrd.BrdTypCd = bcnmafiacart.CartBrdTypeNormal //게시판유형코드
-	cartBrd.BrdNm = pRequest.BrdNm                    //게시판명
-	cartBrd.BrdNo = utility.MakeBizID("CBN", 3)       //게시판번호 TODO 번호 명명 규칙에 따른 수정 필요
-	cartBrd.BrdStCd = bcnmafiacart.CartBrdReg         //게시판상태코드
-	cartBrd.ApndImgFileCnt = 0                        //첨부이미지파일수
-	cartBrd.ApndVideoFileCnt = 0                      //첨부동영상파일수
-	cartBrd.SrtSeq = 0                                //정렬순서 TODO 순서가 어떤 순서인지 확인
-	cartBrd.RlseYn = pRequest.BrdRlseYn               //공개여부
+	cartBrd.CartBrdRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCarBrd, bcnmafiacart.SuffixRegIdCarBrd) //카르텔게시판등록ID
+	cartBrd.CartRegId = cart.CartRegId                                                                       //카르텔등록ID
+	cartBrd.BrdTypCd = bcnmafiacart.CartBrdTypeNormal                                                        //게시판유형코드
+	cartBrd.BrdNm = pRequest.BrdNm                                                                           //게시판명
+	cartBrd.BrdNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)              //게시판번호 TODO 번호 명명 규칙에 따른 수정 필요
+	cartBrd.BrdStCd = bcnmafiacart.CartBrdReg                                                                //게시판상태코드
+	cartBrd.ApndImgFileCnt = 0                                                                               //첨부이미지파일수
+	cartBrd.ApndVideoFileCnt = 0                                                                             //첨부동영상파일수
+	cartBrd.SrtSeq = 0                                                                                       //정렬순서 TODO 순서가 어떤 순서인지 확인
+	cartBrd.RlseYn = pRequest.BrdRlseYn                                                                      //공개여부
 
 	// 카르텔 보드 생성
 	err = tx.Model(&cartBrd).Create(&cartBrd).Error
@@ -1642,8 +1642,8 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.CartPostRegId = post.CartPostRegId
 	comment.Coment = pRequest.Coment
 	comment.ComentImgUrl = pRequest.ComentImgUrl
-	comment.ComentNo = utility.MakeBizNumber("", 17)
-	comment.ComentRegId = utility.MakeBizID("CM", 4)
+	comment.ComentNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
+	comment.ComentRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdComment, bcnmafiacart.SuffixRegIdComment)
 	comment.MmbRegId = pMmbInfo.MmbRegId
 	comment.PrtsComentRegId = prtsComentRegId
 	comment.Regdt = srvrTime
@@ -2051,12 +2051,12 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	//-- 게시물 등록
-	cartPost.CartPostRegId = utility.MakeBizID("CC", 4)
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.PrtsCartPostRegId = ""
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
-	cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
@@ -2124,9 +2124,9 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		}
 
 		// 투표정보
-		postVot.PostVotRegId = utility.MakeBizID("V", 5)
+		postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
 		postVot.CartPostRegId = cartPost.CartPostRegId
-		postVot.PostVotNo = utility.MakeBizNumber("", 17)
+		postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 		postVot.VotTitle = pRequest.VotInfo.VotTitle
 		postVot.VotStrdt = startDt
 		postVot.VotEnddt = endDt
@@ -2146,9 +2146,9 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		for i, v := range pRequest.VotList {
 			// 투표항목 정보
 			postVotItem.InitPostVotItem()
-			postVotItem.VotItemRegId = utility.MakeBizID("VC", 4)
+			postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
 			postVotItem.PostVotRegId = postVot.PostVotRegId
-			postVotItem.VotItemNo = utility.MakeBizNumber("", 17)
+			postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 			postVotItem.ItemNm = v.VotItemNm
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
@@ -2249,12 +2249,12 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	//-- 게시물 수정
-	//cartPost.CartPostRegId = utility.MakeBizID("CC", 4)
+	//cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
 	//cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	//cartPost.PrtsCartPostRegId = ""
 	//cartPost.PostLvl = 0
 	//cartPost.MmbRegId = pMmbInfo.MmbRegId
-	//cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	//cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
@@ -2368,7 +2368,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			// 투표정보
 			if postVot.PostVotRegId == "" {
 				// 기존정보가 없다면 신규생성
-				postVot.PostVotRegId = utility.MakeBizID("V", 5)
+				postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
 				postVot.Regdt = srvrTime
 				postVot.Regr = pMmbInfo.MmbRegId
 				postVot.CartPostRegId = cartPost.CartPostRegId
@@ -2378,7 +2378,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVot.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
 			}
 			// 공통 업데이트 또는 생성항목들
-			postVot.PostVotNo = pRequest.VotInfo.PostVotNo //postVot.PostVotNo = utility.MakeBizNumber("", 17) - 생성이 아닌 요청파라미터로부터 받은 번호로 등록
+			postVot.PostVotNo = pRequest.VotInfo.PostVotNo //postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber) - 생성이 아닌 요청파라미터로부터 받은 번호로 등록
 			postVot.VotTitle = pRequest.VotInfo.VotTitle
 			postVot.VotStrdt = startDt
 			postVot.VotEnddt = endDt
@@ -2399,9 +2399,9 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			for i, v := range pRequest.VotList {
 				// 투표항목 정보
 				postVotItem.InitPostVotItem()
-				postVotItem.VotItemRegId = utility.MakeBizID("VC", 4)
+				postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
 				postVotItem.PostVotRegId = postVot.PostVotRegId
-				postVotItem.VotItemNo = utility.MakeBizNumber("", 17)
+				postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 				postVotItem.ItemNm = v.VotItemNm
 				postVotItem.SrtSeq = int64(i)
 				postVotItem.Regdt = srvrTime
@@ -2873,13 +2873,13 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	//-- 게시물 등록
-	cartPost.CartPostRegId = utility.MakeBizID("BD", 4)
+	//-- 공지사항 등록
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdNoticemttrs, bcnmafiacart.SuffixRegIdNoticemttrs)
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.PrtsCartPostRegId = ""
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
-	cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
@@ -2947,9 +2947,9 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 
 		// 투표정보
-		postVot.PostVotRegId = utility.MakeBizID("V", 5)
+		postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
 		postVot.CartPostRegId = cartPost.CartPostRegId
-		postVot.PostVotNo = utility.MakeBizNumber("", 17)
+		postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 		postVot.VotTitle = pRequest.VotInfo.VotTitle
 		postVot.VotStrdt = startDt
 		postVot.VotEnddt = endDt
@@ -2969,9 +2969,9 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		for i, v := range pRequest.VotList {
 			// 투표항목 정보
 			postVotItem.InitPostVotItem()
-			postVotItem.VotItemRegId = utility.MakeBizID("VC", 4)
+			postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
 			postVotItem.PostVotRegId = postVot.PostVotRegId
-			postVotItem.VotItemNo = utility.MakeBizNumber("", 17)
+			postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 			postVotItem.ItemNm = v.VotItemNm
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
@@ -3071,13 +3071,13 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	//-- 게시물 등록
-	//cartPost.CartPostRegId = utility.MakeBizID("BD", 4)
+	//-- 공지사항 등록
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdNoticemttrs, bcnmafiacart.SuffixRegIdNoticemttrs)
 	//cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	//cartPost.PrtsCartPostRegId = ""
 	//cartPost.PostLvl = 0
 	//cartPost.MmbRegId = pMmbInfo.MmbRegId
-	//cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	cartPost.Title = pRequest.PostTitle
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
@@ -3190,7 +3190,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			// 투표정보
 			if postVot.PostVotRegId == "" {
 				// 기존정보가 없다면 신규생성
-				postVot.PostVotRegId = utility.MakeBizID("V", 5)
+				postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
 				postVot.Regdt = srvrTime
 				postVot.Regr = pMmbInfo.MmbRegId
 				postVot.CartPostRegId = cartPost.CartPostRegId
@@ -3200,7 +3200,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVot.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
 			}
 			// 공통 업데이트 또는 생성항목들
-			postVot.PostVotNo = pRequest.VotInfo.PostVotNo //postVot.PostVotNo = utility.MakeBizNumber("", 17) - 생성이 아닌 요청파라미터로부터 받은 번호로 등록
+			postVot.PostVotNo = pRequest.VotInfo.PostVotNo //postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber) - 생성이 아닌 요청파라미터로부터 받은 번호로 등록
 			postVot.VotTitle = pRequest.VotInfo.VotTitle
 			postVot.VotStrdt = startDt
 			postVot.VotEnddt = endDt
@@ -3223,9 +3223,9 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			for i, v := range pRequest.VotList {
 				// 투표항목 정보
 				postVotItem.InitPostVotItem()
-				postVotItem.VotItemRegId = utility.MakeBizID("VC", 4)
+				postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
 				postVotItem.PostVotRegId = postVot.PostVotRegId
-				postVotItem.VotItemNo = utility.MakeBizNumber("", 17)
+				postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 				postVotItem.ItemNm = v.VotItemNm
 				postVotItem.SrtSeq = int64(i)
 				postVotItem.Regdt = srvrTime
@@ -3290,16 +3290,83 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.NoticemttrsDeleteRequestReq) (bmlmafiacart.NoticemttrsDeleteRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.NoticemttrsDeleteRequestReply
-		err   error
+		reply         bmlmafiacart.NoticemttrsDeleteRequestReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		cartPost      dbmlmafiacart.CartPost
+
+		tx *gorm.DB
+
+		err, txErr error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	_, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
+	cartNBrdNEnty, err = checkUseAuthCartlAndPostAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo)
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
 
+	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
+	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
+		Joins(`join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
+					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeNoticemttrs, pRequest.BrdNo).
+		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Find(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest > Select cartPost %+v", cartPost)
+	if cartPost.CartPostRegId == "" {
+		err = errors.New("존재하지 않는 게시물이므로 요청에 실패 하였습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	err = tx.Exec(`delete from mpd, mpcd, mps, pc, pf, mpvl, pvif, pvi, pv, cp
+       using cart_post cp
+           join (select * from cart_brd where cart_brd_reg_id = ?/*게시판등록아이디*/ and brd_typ_cd = ?/*공지사항*/) cb
+               on cb.cart_brd_reg_id = cp.cart_brd_reg_id
+           join (select * from cart where cart_reg_id = ?/*카르텔등록아이디*/) c on c.cart_reg_id = cb.cart_reg_id
+           left join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id
+           left join post_vot_item pvi on pvi.post_vot_reg_id = pv.cart_post_reg_id
+           left join post_vot_item_file pvif on pvi.vot_item_reg_id = pvif.vot_item_reg_id
+           left join mmb_post_vot_log mpvl on pv.post_vot_reg_id = mpvl.post_vot_reg_id
+           left join post_file pf on pf.cart_post_reg_id = cp.cart_post_reg_id
+           left join post_coment pc on pc.cart_post_reg_id = cp.cart_post_reg_id
+           left join mmb_post_sympty mps on pc.cart_post_reg_id = mps.cart_post_reg_id
+           left join mmb_post_coment_dcl mpcd on pc.coment_reg_id = mpcd.coment_reg_id
+           left join mmb_post_dcl mpd on mps.cart_post_reg_id = mpd.cart_post_reg_id
+       where cp.cart_post_reg_id = ?/*게시물등록아이디*/`,
+		cartPost.CartBrdRegId, bcnmafiacart.CartBrdTypeNoticemttrs,
+		cartNBrdNEnty.CartRegId, cartPost.CartPostRegId,
+	).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest Delete", "게시물 삭제 실패")
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
+	}
 	return reply, true, "", ""
 }
 
@@ -3466,13 +3533,13 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	//-- 게시물 등록
-	cartPost.CartPostRegId = utility.MakeBizID("CC", 4)
+	//-- 한줄응원 등록
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.PrtsCartPostRegId = ""
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
-	cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
@@ -3545,13 +3612,13 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	//-- 게시물 등록
-	//cartPost.CartPostRegId = utility.MakeBizID("CC", 4)
+	//-- 한줄응원 등록
+	//cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
 	//cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	//cartPost.PrtsCartPostRegId = ""
 	//cartPost.PostLvl = 0
 	//cartPost.MmbRegId = pMmbInfo.MmbRegId
-	//cartPost.BltnNo = utility.MakeBizNumber("", 17)
+	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	//cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
