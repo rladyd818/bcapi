@@ -74,9 +74,9 @@ func PushTest(c *gin.Context) {
 
 	// 마피아 공지 알림 전송 정보 생성
 	pushCM00900001 := bmlmafiacommon.PushCM00900001{
-		PushMsgCd: "1", //push메시지코드
-		LnkScrnCd: "2", //링크화면코드
-		NotiNo:    "3", //공지번호
+		NotcTypCd: "AL00100001", //알림유형코드
+		LnkScrnCd: "CM00200002", //링크화면코드
+		NotiNo:    "3",          //공지번호
 	}
 
 	// Push Data 생성
