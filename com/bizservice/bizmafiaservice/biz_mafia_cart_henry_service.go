@@ -3405,7 +3405,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		tx *gorm.DB
 
-		err, txErr error
+		err error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3431,23 +3431,6 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
-	// 트랜잭션 시작
-	tx = db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-		}
-	}()
-
-	if err = tx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-		return reply, false, "", err.Error()
-	}
-
-	// 공지사항 게시글 관련 등록아이디 조회
-	//err = tx.
-
 	// 공지사항 게시글 및 하위 관련 모든 데이터 삭제 - 공감삭제가 안되었음. 동작하지 않는듯함.
 	err = tx.Exec(`delete from mpd, mpcd, mps, pc, pf, mpvl, pvif, pvi, pv, cp
        using cart_post cp
@@ -3457,28 +3440,18 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
            left join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id
            left join post_vot_item pvi on pvi.post_vot_reg_id = pv.cart_post_reg_id
            left join post_vot_item_file pvif on pvi.vot_item_reg_id = pvif.vot_item_reg_id
-           left join mmb_post_vot_log mpvl on pv.post_vot_reg_id = mpvl.post_vot_reg_id
+           left join mmb_post_vot_log mpvl on pv.post_vot_reg_id = mpvl.post_vot_reg_id and mpvl.post_vot_reg_id = pv.post_vot_reg_id and mpvl.vot_item_reg_id = pvi.vot_item_reg_id
            left join post_file pf on pf.cart_post_reg_id = cp.cart_post_reg_id
            left join post_coment pc on pc.cart_post_reg_id = cp.cart_post_reg_id
            left join mmb_post_sympty mps on pc.cart_post_reg_id = mps.cart_post_reg_id
            left join mmb_post_coment_dcl mpcd on pc.coment_reg_id = mpcd.coment_reg_id
            left join mmb_post_dcl mpd on mps.cart_post_reg_id = mpd.cart_post_reg_id
        where cp.cart_post_reg_id = ?/*게시물등록아이디*/`,
-		cartPost.CartBrdRegId, bcnmafiacart.CartBrdTypeNoticemttrs,
-		cartNBrdNEnty.CartRegId, cartPost.CartPostRegId,
+		cartPost.CartBrdRegId, bcnmafiacart.CartBrdTypeNoticemttrs, cartNBrdNEnty.CartRegId, cartPost.CartPostRegId,
 	).Error
 	if err != nil {
-		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest Delete", "게시물 삭제 실패")
 		return reply, false, "", err.Error()
-	}
-
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr = tx.Commit().Error
-	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest Commit", txErr.Error())
-		tx.Rollback()
-		return reply, false, "", txErr.Error()
 	}
 	return reply, true, "", ""
 }
