@@ -23,6 +23,16 @@ import (
 func init() {
 }
 
+// getAuthYN
+// @Summary : 게시판 이용 권한을 검사하여 이용가능 유무를 반환
+// @Description : 회원등급에 따른 각 게시판별 권한을 반환한. 권한 매트릭스 문서 참조.(https://lngroup.atlassian.net/wiki/download/attachments/3670021/%EB%A7%88%ED%94%BC%EC%95%84_BCAPI_%EA%B6%8C%ED%95%9C_%EB%A7%A4%ED%8A%B8%EB%A6%AD%EC%8A%A4_v1.0_20220711.xlsx?api=v2)
+// @Param brdCd string(게시판유형코드), mmbLvCd string(카르텔 회원등급코드), authTy string(이용권한의 분류)
+// @Return bool(이용가능유무)
+func getBrdBaseNAuth(db *gorm.DB, err error, brdCd string, mmbLvCd string, authTy string) error {
+	// TODO 권한 개발
+	return err
+}
+
 // getLikeSearchSrchw : like 검색어 만들기
 func getLikeSearchSrchw(srchw string) string {
 	return "%" + srchw + "%"
@@ -85,7 +95,7 @@ func checkUseAuthCartlAndPostAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "checkUseAuthCartlAndPostAuth > cartBrdAuth %+v", cartBrdAuth)
 
-	if cartBrdAuth.Reg == "N" {
+	if cartBrdAuth.Reg == bcnmafiacart.FlagN {
 		utility.PrintLog(bcncommon.SystemLogDebug, "cartBrdAuth.Reg", "게시판 등록 권한이 없음")
 		return cartNBrdNEnty, errors.New("게시판에 게시물을 등록할 수 있는 권한이 없습니다.")
 	}
@@ -702,15 +712,20 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	} else {
 		// 카르텔에 가입되어 있지 않을 때
 		// 카르텔 회원 등록 및 상태를 요청으로 설정
-		mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId                  // 회원 등록 ID
-		mmbNtryCart.CartRegId = cart.CartRegId                    // 카르텔 등록 ID
-		mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드
-		mmbNtryCart.NtryReqdt = srvrTime                          // 가입 요청일
-		mmbNtryCart.CartAcqsScor = 0                              // 카르텔 취득점수 TODO 값의 기준은?
-		mmbNtryCart.ActInfoRlseYn = bcnmafiacart.FlagY            // 활동 정보 공개 여부 TODO 값의 기준은?
-		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY               // 공지글 알림 여부 TODO 값의 기준은?
-		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY             // 댓글 알림 여부 TODO 값의 기준은?
-		mmbNtryCart.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon   // 카르텔 회원 등급 코드 TODO 판단 기준 로직 필요
+		mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
+		mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
+		// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 y이면 가입상태는 자동으로 CartNtryStJoined(참여중)
+		if cart.NtryApvYn == bcnmafiacart.FlagY {
+			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
+		} else {
+			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
+		}
+		mmbNtryCart.NtryReqdt = srvrTime                        // 가입 요청일
+		mmbNtryCart.CartAcqsScor = 0                            // 카르텔 취득점수 TODO 값의 기준은?
+		mmbNtryCart.ActInfoRlseYn = bcnmafiacart.FlagY          // 활동 정보 공개 여부 TODO 값의 기준은?
+		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY             // 공지글 알림 여부 TODO 값의 기준은?
+		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY           // 댓글 알림 여부 TODO 값의 기준은?
+		mmbNtryCart.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon // 카르텔 회원 등급 코드 TODO 판단 기준 로직 필요
 
 		err = db.Model(&mmbNtryCart).Create(&mmbNtryCart).Error
 		if err != nil {
@@ -1167,7 +1182,6 @@ func CartlInvitationMemberListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
 	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
-	// TODO reply에 매핑해줘야 함.
 	reply.MmbList = mmbList
 	return reply, true, "", ""
 }

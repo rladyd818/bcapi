@@ -99,4 +99,12 @@ const (
 
 	// 날짜 형식
 	DateLayout = "2006-01-02"
+
+	// 이용권한의 분류
+	AuthTyReg = "reg"          // 등록
+	AuthTyInq = "inq"          // 조회
+	AuthTyChg = "chg"          // 수정
+	AuthTyDel = "del"          // 삭제
+	AuthTyMvg = "mvg"          // 이동
+	AuthTyAdm = "admn_auth_yn" // 관리자
 )
