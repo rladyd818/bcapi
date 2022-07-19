@@ -93,6 +93,10 @@ const (
 	VotInProgress = "CA01500002" // 진행중
 	VotEnded      = "CA01500003" //	종료
 
+	// 이미지 해상도
+	ImgSize1 = "CM00300001" // 100*200
+	ImgSize2 = "CM00300002" // 250*300
+
 	// 날짜 형식
 	DateLayout = "2006-01-02"
 )
