@@ -1664,6 +1664,11 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
+	if post.CartPostRegId == "" {
+		err = errors.New("해당 게시물이 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
 	prtsComentRegId = comment.CartPostRegId
 
 	// insert할 댓글 초기화
@@ -1783,6 +1788,11 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	err = db.Find(&comment, &comment).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentDeclarationRequest Find", err.Error())
+		return reply, false, "", err.Error()
+	}
+	if comment.ComentRegId == "" {
+		err = errors.New("해당 댓글이 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentDeclarationRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -2065,6 +2075,11 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
+	if cartNBrdNEnty.CartBrdRegId == "" {
+		err = errors.New("해당 게시판이 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
 
 	// 트랜잭션 시작
 	tx = db.Begin()
@@ -2105,6 +2120,11 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartPost create", "게시물 생성 실패")
+		return reply, false, "", err.Error()
+	}
+	if cartPost.CartPostRegId == "" {
+		err = errors.New("서버오류. 게시물 등록에 실패했습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -2172,6 +2192,11 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVot create", err.Error())
+			return reply, false, "", err.Error()
+		}
+		if postVot.PostVotRegId == "" {
+			err = errors.New("서버오류. 투표항목 등록에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest insert", err.Error())
 			return reply, false, "", err.Error()
 		}
 
@@ -2261,7 +2286,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "PostChangeRequest > Select cartPost %+v", cartPost)
 	if cartPost.CartPostRegId == "" {
-		err = errors.New("존재하지 않는 게시물이므로 요청에 실패 하였습니다.")
+		err = errors.New("해당 게시물이 존재하지 않습니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest cartPost Select", err.Error())
 		return reply, false, "", err.Error()
 	}
@@ -2379,7 +2404,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			err = tx.Exec(`delete from /*post_vot, */post_vot_item, post_vot_item_file
 					using (select * from post_vot where cart_post_reg_id = ?/*게시물등록아이디*/) post_vot
 						join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-						join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
+						left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest Delete", "투표항목 및 파일 삭제 실패")
@@ -2430,6 +2455,11 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVot create", err.Error())
 				return reply, false, "", err.Error()
 			}
+			if postVot.PostVotRegId == "" {
+				err = errors.New("서버오류. 투표항목 등록실패")
+				utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest cartPost Select", err.Error())
+				return reply, false, "", err.Error()
+			}
 
 			//-- 투표항목
 			for i, v := range pRequest.VotList {
@@ -2471,7 +2501,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		err = tx.Exec(`delete from post_vot, post_vot_item, post_vot_item_file
 				using (select * from post_vot where cart_post_reg_id = ?/*게시물등록아이디*/) post_vot
 					join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-					join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
+					left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest post_vot, post_vot_item, post_vot_item_file Delete", "게시물 투표 삭제 실패")
@@ -2904,6 +2934,11 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
+	if cartNBrdNEnty.CartBrdRegId == "" {
+		err = errors.New("해당 게시판이 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
 
 	// 트랜잭션 시작
 	tx = db.Begin()
@@ -2944,6 +2979,11 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost create", "게시물 생성 실패")
+		return reply, false, "", err.Error()
+	}
+	if cartPost.CartPostRegId == "" {
+		err = errors.New("서버오류. 게시물 생성 실패")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost Select", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -3011,6 +3051,11 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVot create", err.Error())
+			return reply, false, "", err.Error()
+		}
+		if postVot.PostVotRegId == "" {
+			err = errors.New("서버오류. 투표정보 생성 실패")
+			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost Select", err.Error())
 			return reply, false, "", err.Error()
 		}
 
@@ -3100,7 +3145,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest > Select cartPost %+v", cartPost)
 	if cartPost.CartPostRegId == "" {
-		err = errors.New("존재하지 않는 게시물이므로 요청에 실패 하였습니다.")
+		err = errors.New("해당 게시물이 존재하지 않습니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest cartPost Select", err.Error())
 		return reply, false, "", err.Error()
 	}
@@ -3123,7 +3168,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	//-- 공지사항 등록
-	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdNoticemttrs, bcnmafiacart.SuffixRegIdNoticemttrs)
+	//cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdNoticemttrs, bcnmafiacart.SuffixRegIdNoticemttrs)
 	//cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	//cartPost.PrtsCartPostRegId = ""
 	//cartPost.PostLvl = 0
@@ -3153,6 +3198,11 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest > upsert cartPost %+v", cartPost)
+	if cartPost.CartPostRegId == "" {
+		err = errors.New("서버오류. 공지사항 생성 실패")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
 
 	// 첨부파일 목록 삭제
 	postFile.InitPostFile()
@@ -3217,7 +3267,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			err = tx.Exec(`delete from /*post_vot, */post_vot_item, post_vot_item_file
 						using (select * from post_vot where cart_post_reg_id = ?/*게시물등록아이디*/) post_vot
 							join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-							join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).
+							left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).
 				Error
 			if err != nil {
 				tx.Rollback()
@@ -3271,6 +3321,11 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVot create", err.Error())
 				return reply, false, "", err.Error()
 			}
+			if postVot.PostVotRegId == "" {
+				err = errors.New("서버오류. 투표정보 생성 실패")
+				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost Select", err.Error())
+				return reply, false, "", err.Error()
+			}
 
 			//-- 투표항목
 			for i, v := range pRequest.VotList {
@@ -3312,7 +3367,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		err = tx.Exec(`delete from post_vot, post_vot_item, post_vot_item_file
 					using (select * from post_vot where cart_post_reg_id = ?/*게시물등록아이디*/) post_vot
 						join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-						join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
+						left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest post_vot, post_vot_item, post_vot_item_file Delete", "게시물 투표 삭제 실패")
@@ -3371,7 +3426,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest > Select cartPost %+v", cartPost)
 	if cartPost.CartPostRegId == "" {
-		err = errors.New("존재하지 않는 게시물이므로 요청에 실패 하였습니다.")
+		err = errors.New("해당 게시물은 존재하지 않습니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost Select", err.Error())
 		return reply, false, "", err.Error()
 	}
@@ -3391,7 +3446,9 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 공지사항 게시글 관련 등록아이디 조회
-	// 공지사항 게시글 및 하위 관련 모든 데이터 삭제
+	//err = tx.
+
+	// 공지사항 게시글 및 하위 관련 모든 데이터 삭제 - 공감삭제가 안되었음. 동작하지 않는듯함.
 	err = tx.Exec(`delete from mpd, mpcd, mps, pc, pf, mpvl, pvif, pvi, pv, cp
        using cart_post cp
            join (select * from cart_brd where cart_brd_reg_id = ?/*게시판등록아이디*/ and brd_typ_cd = ?/*공지사항*/) cb
@@ -3585,6 +3642,11 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerRegRequest checkUseAuthCartlAndPostAuth", err.Error())
 		return reply, false, "", err.Error()
 	}
+	if cartNBrdNEnty.CartBrdRegId == "" {
+		err = errors.New("해당 게시판은 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerRegRequest cartPost Select", err.Error())
+		return reply, false, "", err.Error()
+	}
 
 	// 한줄응원 게시판여부 확인
 	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
@@ -3647,6 +3709,11 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest checkUseAuthCartlAndPostAuth", err.Error())
 		return reply, false, "", err.Error()
 	}
+	if cartNBrdNEnty.CartBrdRegId == "" {
+		err = errors.New("해당 게시판은 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartNBrdNEnty Select", err.Error())
+		return reply, false, "", err.Error()
+	}
 
 	// 한줄응원 게시판여부 확인
 	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
@@ -3667,7 +3734,7 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest > Select cartPost %+v", cartPost)
 	if cartPost.CartPostRegId == "" {
-		err = errors.New("존재하지 않는 한줄응원이므로 요청에 실패 하였습니다.")
+		err = errors.New("존재하지 않는 한줄응원. 요청에 실패 하였습니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
 		return reply, false, "", err.Error()
 	}
@@ -3730,6 +3797,11 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
+	if cartNBrdNEnty.CartBrdRegId == "" {
+		err = errors.New("해당 게시판은 존재하지 않습니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartNBrdNEnty Select", err.Error())
+		return reply, false, "", err.Error()
+	}
 
 	// 한줄응원 게시판여부 확인
 	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
@@ -3750,7 +3822,7 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest > Select cartPost %+v", cartPost)
 	if cartPost.CartPostRegId == "" {
-		err = errors.New("존재하지 않는 한줄응원이므로 요청에 실패 하였습니다.")
+		err = errors.New("존재하지 않는 한줄응원. 요청에 실패 하였습니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
 		return reply, false, "", err.Error()
 	}
