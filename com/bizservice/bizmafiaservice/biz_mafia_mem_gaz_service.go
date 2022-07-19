@@ -176,12 +176,6 @@ func NftCrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bm
 // @Return bool, string, string
 func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReq) (bool, string, string) {
 
-	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->GetSrvrTime")
-		return false, "", ""
-	}
-
 	// 트랜잭션 Start
 	tx := db.Begin()
 	defer func() {
@@ -190,22 +184,24 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		}
 	}()
 
-	// 프로필nft카드 img, 닉네임, 상태메시지 변경
-	dbProfUpdt := tx.Exec(`
-			UPDATE mmb_info mi
-			SET
-			mi.prof_nft_crd_reg_id = (SELECT nc.nft_crd_reg_id FROM nft_crd nc WHERE nc.nft_crd_no = ? AND nc.cur_ownr_mmb_reg_id = ? AND nc.nft_crd_dv_cd = 'NF00100001' AND nc.nft_crd_st_cd = 'NF00300004'),
-			mi.nick = ?,
-			mi.st_msg = ?,
-			mi.moddt = ?
-			WHERE mi.mmb_no = ?
-		`, pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId, pProfInfoSaveReq.Nick, pProfInfoSaveReq.StMsg, srvrTime, pProfInfoSaveReq.MmbNo)
-	//subquery := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = 'NF00100001' AND nft_crd_st_cd = 'NF00300004'", pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId)
-	//dbProfUpdt := tx.Table("mmb_info").Where("mmb_no = ?", pProfInfoSaveReq.MmbNo)
-	//dbProfUpdt = dbProfUpdt.Updates(map[string]interface{}{"prof_nft_crd_reg_id": subquery, "nick": pProfInfoSaveReq.Nick, "st_msg": pProfInfoSaveReq.Nick, "moddt": srvrTime})
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if errMsg != "" {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->GetSrvrTime")
+		return false, "", ""
+	}
+
+	//// 프로필nft카드 img, 닉네임, 상태메시지 변경
+	subquery := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = 'NF00100001' AND nft_crd_st_cd = 'NF00300004'", pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId)
+	dbProfUpdt := tx.Table("mmb_info").Where("mmb_no = ?", pProfInfoSaveReq.MmbNo)
+	dbProfUpdt = dbProfUpdt.Updates(map[string]interface{}{
+		"prof_nft_crd_reg_id": subquery,
+		"nick":                pProfInfoSaveReq.Nick,
+		"st_msg":              pProfInfoSaveReq.StMsg,
+		"moddt":               srvrTime,
+	})
 	// 에러
 	if dbProfUpdt.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->Exec", dbProfUpdt.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->Update", dbProfUpdt.Error.Error())
 		return false, "", ""
 	}
 
@@ -235,6 +231,13 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		return false, "", ""
 	}
 
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	return true, "", ""
 }
 
@@ -242,7 +245,7 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
-// @Return bool, string, string
+// @Return bool, string, string, bmlmafiamem.FrndListReply
 func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmafiamem.FrndListReq) (bool, string, string, bmlmafiamem.FrndListReply) {
 
 	var frndListReply bmlmafiamem.FrndListReply
@@ -342,7 +345,7 @@ func StkPtclNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pStkPtclNotcReq
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
-// @Return bool, string, string
+// @Return bool, string, string, bmlmafiamem.NotiNotcCartListReply
 func NotiNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
 
 	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
@@ -400,7 +403,7 @@ func NotiAtclNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcR
 // @Summary :
 // @Description :
 // @Param db *gorm.DB,
-// @Return bool, string, string
+// @Return bool, string, string, bmlmafiamem.ComentNotcCartListReply
 func ComentNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcCartListReq *bmlmafiamem.ComentNotcCartListReq) (bool, string, string, bmlmafiamem.ComentNotcCartListReply) {
 
 	var comentNotcCartListReply bmlmafiamem.ComentNotcCartListReply
