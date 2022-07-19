@@ -2,9 +2,12 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"context"
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
+	"gorm.io/gorm"
 
 	"google.golang.org/api/option"
 )
@@ -14,7 +17,7 @@ func init() {
 }
 
 // PushFirebase :
-func PushFirebase(pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
+func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
 
 	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbNo", pMmbNo)
 	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbRegId", pMmbRegId)
@@ -23,34 +26,80 @@ func PushFirebase(pMmbNo string, pMmbRegId string, pPushId string, pTitle string
 	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pCtt", pCtt)
 	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pTrmsMsgData", pTrmsMsgData)
 
-	ctx := context.Background()
-	opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
-	app, err := firebase.NewApp(ctx, nil, opt)
-	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
-		return false, "", err.Error()
+	var (
+		mmbDvic    dbmlmafiamem.MmbDvic
+		isPushFlag bool = false
+	)
+
+	if len(pPushId) > 0 {
+		isPushFlag = true
+	} else if len(pMmbNo) > 0 || len(pMmbRegId) > 0 {
+
+		dMmbInfo := db.Select(`
+			md.mmb_reg_id,
+			md.udid,
+			md.mble_os_cd,
+			md.os_ver,
+			md.dvic_st_cd,
+			md.push_id,
+			md.regdt,
+			md.moddt
+		`)
+		dMmbInfo = dMmbInfo.Table("mmb_info mi")
+		dMmbInfo = dMmbInfo.Joins("INNER JOIN mmb_dvic md ON md.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+
+		if len(pMmbRegId) > 0 {
+			dMmbInfo = dMmbInfo.Where("mi.mmb_reg_id = ?", pMmbRegId)
+		}
+
+		if len(pMmbNo) > 0 {
+			dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pMmbNo)
+		}
+
+		// 회원 정보 검색
+		if err := dMmbInfo.Find(&mmbDvic).Error; err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase-->mmbInfo", err.Error())
+			return false, bcnmafiacommon.E001300001, bcnmafiacommon.E001300001Msg
+		}
+
+		pPushId = mmbDvic.PushId
+
+		isPushFlag = true
 	}
 
-	client, err := app.Messaging(ctx)
-	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "PushFirebase->app.Messaging(ctx)", err)
-		return false, "", err.Error()
-	}
+	if isPushFlag {
+		ctx := context.Background()
+		opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
+		app, err := firebase.NewApp(ctx, nil, opt)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
 
-	message := &messaging.Message{
-		Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
-		Data:         pTrmsMsgData,
-		Token:        pPushId,
-	}
+		client, err := app.Messaging(ctx)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase->app.Messaging(ctx)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
 
-	response, err := client.Send(ctx, message)
-	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
-		return false, "", err.Error()
-	}
-	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->response", response)
+		message := &messaging.Message{
+			Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
+			Data:         pTrmsMsgData,
+			Token:        pPushId,
+		}
 
-	return true, "", ""
+		response, err := client.Send(ctx, message)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
+		PrintLog(bcncommon.SystemLogDebug, "PushFirebase->response", response)
+
+		return true, "", ""
+	} else {
+		PrintLog(bcncommon.SystemLogError, "PushFirebase->isPushFlag)", isPushFlag)
+		return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+	}
 }
 
 // PushFirebaseTopic :
