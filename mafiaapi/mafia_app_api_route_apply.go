@@ -254,6 +254,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 		mmbInfo bmlmafiamem.MmbInfo
 	)
 
+	// 회원상태코드 : 가입완료
 	dMmbInfo := db.Select(`
 					mi.mmb_reg_id,
 					mi.mmb_st_cd,
@@ -309,7 +310,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					stk_notc_yn,
 					all_coment_notc_yn
 		FROM mmb_info
-		WHERE mmb_reg_id = ?) mi`, pTokenMmbRegID)
+		WHERE mmb_reg_id = ?
+		AND mmb_st_cd = 'MB00500005') mi`, pTokenMmbRegID)
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")

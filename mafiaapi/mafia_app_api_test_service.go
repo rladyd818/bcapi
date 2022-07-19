@@ -67,8 +67,30 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func PushTest(c *gin.Context) {
-	//utility.PushFirebase()
-	//utility.PushFirebaseTopic("test", "tesstddfsfsddfsdfdsfsfd", "111111")
+	db := c.MustGet("db").(*gorm.DB)
+	var mmbNo string = "202206022"
+	var mmbRegId string = "M20210525010203aBc2d"
+	//var pushId string = "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw"
+
+	// 마피아 공지 알림 전송 정보 생성
+	pushCM00900001 := bmlmafiacommon.PushCM00900001{
+		NotcTypCd: "AL00100001", //알림유형코드
+		LnkScrnCd: "CM00200002", //링크화면코드
+		NotiNo:    "3",          //공지번호
+	}
+
+	// Push Data 생성
+	resultFlag, errPushMsg, pushMsgData := utility.ConvertStructToMap(pushCM00900001)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errPushMsg)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg := utility.PushFirebase(db, mmbNo, mmbRegId, "", "테스트", "테스트 내용", pushMsgData)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+	}
 }
 
 //

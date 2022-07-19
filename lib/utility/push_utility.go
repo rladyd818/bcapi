@@ -1,11 +1,13 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"context"
-	"fmt"
-
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
+	"gorm.io/gorm"
 
 	"google.golang.org/api/option"
 )
@@ -15,35 +17,89 @@ func init() {
 }
 
 // PushFirebase :
-func PushFirebase(pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
-	ctx := context.Background()
-	opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
-	app, err := firebase.NewApp(ctx, nil, opt)
-	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
-		return false, "", err.Error()
+func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
+
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbNo", pMmbNo)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pMmbRegId", pMmbRegId)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pPushId", pPushId)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pTitle", pTitle)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pCtt", pCtt)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebase->pTrmsMsgData", pTrmsMsgData)
+
+	var (
+		mmbDvic    dbmlmafiamem.MmbDvic
+		isPushFlag bool = false
+	)
+
+	if len(pPushId) > 0 {
+		isPushFlag = true
+	} else if len(pMmbNo) > 0 || len(pMmbRegId) > 0 {
+
+		dMmbInfo := db.Select(`
+			md.mmb_reg_id,
+			md.udid,
+			md.mble_os_cd,
+			md.os_ver,
+			md.dvic_st_cd,
+			md.push_id,
+			md.regdt,
+			md.moddt
+		`)
+		dMmbInfo = dMmbInfo.Table("mmb_info mi")
+		dMmbInfo = dMmbInfo.Joins("INNER JOIN mmb_dvic md ON md.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+
+		if len(pMmbRegId) > 0 {
+			dMmbInfo = dMmbInfo.Where("mi.mmb_reg_id = ?", pMmbRegId)
+		}
+
+		if len(pMmbNo) > 0 {
+			dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pMmbNo)
+		}
+
+		// 회원 정보 검색
+		if err := dMmbInfo.Find(&mmbDvic).Error; err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase-->mmbInfo", err.Error())
+			return false, bcnmafiacommon.E001300001, bcnmafiacommon.E001300001Msg
+		}
+
+		pPushId = mmbDvic.PushId
+
+		isPushFlag = true
 	}
 
-	client, err := app.Messaging(ctx)
-	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
-		return false, "", err.Error()
-	}
+	if isPushFlag {
+		ctx := context.Background()
+		opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
+		app, err := firebase.NewApp(ctx, nil, opt)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
 
-	message := &messaging.Message{
-		Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
-		Data:         pTrmsMsgData,
-		Token:        "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw",
-	}
-	fmt.Println("sent message:", message)
+		client, err := app.Messaging(ctx)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase->app.Messaging(ctx)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
 
-	response, err := client.Send(ctx, message)
-	if err != nil {
-		return false, "", err.Error()
-	}
-	fmt.Println("Successfully sent message:", response)
+		message := &messaging.Message{
+			Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
+			Data:         pTrmsMsgData,
+			Token:        pPushId,
+		}
 
-	return true, "", ""
+		response, err := client.Send(ctx, message)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
+		PrintLog(bcncommon.SystemLogDebug, "PushFirebase->response", response)
+
+		return true, "", ""
+	} else {
+		PrintLog(bcncommon.SystemLogError, "PushFirebase->isPushFlag)", isPushFlag)
+		return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+	}
 }
 
 // PushFirebaseTopic :
@@ -61,13 +117,13 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	config := &firebase.Config{ProjectID: useConfig.FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseTopic->firebase.NewApp(ctx, config, opt)", err)
 		return false, "", err.Error()
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseTopic->app.Messaging(ctx)", err)
 		return false, "", err.Error()
 	}
 
@@ -85,11 +141,11 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	// Send a message to the devices subscribed to the provided topic.
 	response, err := client.Send(ctx, message)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err)
 		return false, "", err.Error()
 	}
 	// Response is a message ID string.
-	fmt.Println("Successfully sent message:", response)
+	PrintLog(bcncommon.SystemLogDebug, "PushFirebaseTopic->response", response)
 	return true, "", ""
 }
 
@@ -105,13 +161,13 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 	config := &firebase.Config{ProjectID: useConfig.FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
-		fmt.Printf("error initializing app: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->firebase.NewApp(ctx, config, opt)", err)
 		return false, "", err.Error()
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		fmt.Printf("error getting Messaging client: %v\n", err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->app.Messaging(ctx)", err)
 		return false, "", err.Error()
 	}
 
@@ -127,7 +183,7 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 
 	br, err := client.SendMulticast(context.Background(), message)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
 		return false, "", err.Error()
 	}
 
@@ -140,7 +196,7 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 			}
 		}
 
-		fmt.Printf("List of tokens that caused failures: %v\n", failedTokens)
+		PrintLog(bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
 	}
 	return true, "", ""
 }
