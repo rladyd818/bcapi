@@ -1939,7 +1939,7 @@ func PostInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 				, mmb_info.nick PostMmbNick, cart_post.regdt PostRegdt, cart_post.file_apnd_yn FileApndYn, cart_post.vot_yn VotYn, cart_post.file_tot_cnt FileTotCnt
 				, cart_post.coment_tot_cnt ComentTotCnt, cart_post.coment_wrtg_yn ComentWrtgYn, count(distinct mmb_post_vot_log.post_vot_reg_id) VotPtcnPpleCnt`).
 		Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
+		Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/) cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Joins(`join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
@@ -2002,7 +2002,7 @@ func PostInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			reply.VotInfo.VotEndDtm = v.VotEndDtm
 			reply.VotInfo.VotTypCd = v.VotTypCd
 		}
-		reply.VotInfo.VotItemList = append(reply.VotInfo.VotItemList, bmlmafiacart.VotItemForPostInfoInquiry{
+		reply.VotList = append(reply.VotList, bmlmafiacart.VotItemForPostInfoInquiry{
 			VotItemNo: v.VotItemNo,
 			VotItemNm: v.VotItemNo,
 			VotCnt:    v.VotCnt,
@@ -2775,8 +2775,8 @@ func NoticemttrsInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				, cart_post.vot_yn VotYn, cart_post.file_tot_cnt FileTotCnt, cart_post.coment_tot_cnt ComentTotCnt
 				, cart_post.coment_wrtg_yn ComentWrtgYn, count(distinct mmb_post_vot_log.post_vot_reg_id) VotPtcnPpleCnt`).
 		Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`join (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd
-				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeNoticemttrs).
+		Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/ and cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd
+				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo, bcnmafiacart.CartBrdTypeNoticemttrs).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart
 				on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Joins(`join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
@@ -2840,7 +2840,7 @@ func NoticemttrsInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			reply.VotInfo.VotEndDtm = v.VotEndDtm
 			reply.VotInfo.VotTypCd = v.VotTypCd
 		}
-		reply.VotInfo.VotItemList = append(reply.VotInfo.VotItemList, bmlmafiacart.VotForNoticemttrsInfoInquiry{
+		reply.VotList = append(reply.VotList, bmlmafiacart.VotForNoticemttrsInfoInquiry{
 			VotItemNo: v.VotItemNo,
 			VotItemNm: v.VotItemNo,
 			VotCnt:    v.VotCnt,
@@ -3057,6 +3057,8 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		tx.Rollback()
 		return reply, false, "", txErr.Error()
 	}
+
+	reply.BltnNo = cartPost.BltnNo
 
 	return reply, true, "", ""
 }
@@ -3388,6 +3390,8 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
+	// 공지사항 게시글 관련 등록아이디 조회
+	// 공지사항 게시글 및 하위 관련 모든 데이터 삭제
 	err = tx.Exec(`delete from mpd, mpcd, mps, pc, pf, mpvl, pvif, pvi, pv, cp
        using cart_post cp
            join (select * from cart_brd where cart_brd_reg_id = ?/*게시판등록아이디*/ and brd_typ_cd = ?/*공지사항*/) cb
@@ -3522,7 +3526,8 @@ func OnelincheerInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl
      				, row_number() over (partition by cart_post.cart_post_reg_id order by post_coment.regdt) as CommentSeq`).
 		Table(`(select * from cart_post where bltn_no = ?/*한줄응원번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
+		Joins(`join (select * from cart_brd where brd_no = ?/*게시판번호*/ and cart_brd.brd_typ_cd = ?/*한줄응원*/) cart_brd
+				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo, bcnmafiacart.CartBrdTypeSingleLine).
 		Joins(`join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Joins(`left join post_coment on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
 		Joins(`left join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).

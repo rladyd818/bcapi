@@ -26,9 +26,10 @@ type NewCartNoInfo struct {
 	NewCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
 }
 
-// CartlMainUnifySearchReq 카르텔  메인  통합  검색
+// CartlMainUnifySearchReq "CART-01-001	카르텔 메인 통합 검색"
 type CartlMainUnifySearchReq struct {
-	Srchw string `json:"srchtext" binding:"required"` //검색어
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	Srchw string `json:"srchtext" binding:"required"`      //검색어
 }
 type CartlMainUnifySearchReply struct {
 	UsrSrchRslt  []UsrSrchRsltForCartlMainUnifySearch  `json:"user_search_result"`  //사용자검색결과
@@ -51,7 +52,7 @@ type CartSrchRsltForCartlMainUnifySearch struct {
 	NpotCnt    int64  `json:"nwpost_count"`       //새글수
 }
 
-// AllMemberListSearchReq 전체  회원  목록  검색
+// AllMemberListSearchReq "CART-01-002	전체 회원 목록 검색"
 type AllMemberListSearchReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
@@ -79,11 +80,12 @@ type PageInfoForAllMemberListSearch struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// AllCartlListInquiryReq 전체  카르텔  목록  조회
+// AllCartlListInquiryReq "CART-01-003	전체 카르텔 목록 조회"
 type AllCartlListInquiryReq struct {
-	Srchw      string `json:"srchtext" binding:"required"`    //검색어
-	PageNo     int64  `json:"page_number" binding:"required"` //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Srchw      string `json:"srchtext" binding:"required"`      //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type AllCartlListInquiryReply struct {
 	CartList []CartForAllCartlListInquiry   `json:"cartl_list"` //카르텔목록
@@ -108,10 +110,11 @@ type PageInfoForAllCartlListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlUnifySearchReq 카르텔  통합  검색
+// CartlUnifySearchReq "CART-02-001	카르텔 통합 검색"
 type CartlUnifySearchReq struct {
-	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
-	Srchw  string `json:"srchtext" binding:"required"`     //검색어
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw  string `json:"srchtext" binding:"required"`      //검색어
 }
 type CartlUnifySearchReply struct {
 	UsrSrchRslt      []UsrSrchRsltForCartlUnifySearch      `json:"user_search_result"`       //사용자검색결과
@@ -158,7 +161,7 @@ type CartPostNFileForCartlUnifySearch struct {
 	FileSeq          int    // 파일 순번
 }
 
-// CartlMemberSearchReq 카르텔  회원  검색
+// CartlMemberSearchReq "CART-02-002	카르텔 회원 검색"
 type CartlMemberSearchReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -188,7 +191,7 @@ type PageInfoForCartlMemberSearch struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlPostSearchReq 카르텔  게시물  검색
+// CartlPostSearchReq "CART-02-003	카르텔 게시물 검색"
 type CartlPostSearchReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -246,7 +249,7 @@ type PageInfoForCartlPostSearch struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlMainInfoInquiryReq 카르텔 메인 정보 조회
+// CartlMainInfoInquiryReq "CART-03-001	카르텔 메인 정보 조회"
 type CartlMainInfoInquiryReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
@@ -271,7 +274,7 @@ type MmbCartForCartlMainInfoInquiry struct {
 	CartNtryStNm string `json:"cartl_entry_state_name"` //카르텔가입상태명
 }
 
-// RecomCartlListInquiryReq 추천 카르텔 목록 조회
+// RecomCartlListInquiryReq "CART-03-002	추천 카르텔 목록 조회"
 type RecomCartlListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
@@ -301,7 +304,7 @@ type PageInfoForRecomCartlListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlEntryRequestReq 카르텔 가입 요청
+// CartlEntryRequestReq "CART-03-003	카르텔 가입 요청"
 type CartlEntryRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -310,7 +313,7 @@ type CartlEntryRequestReply struct {
 	NtryApvYn string `json:"entry_approval_fg"` //가입승인여부
 }
 
-// CartlInfoInquiryReq 카르텔 정보 조회
+// CartlInfoInquiryReq "CART-04-001	카르텔 정보 조회"
 type CartlInfoInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -366,7 +369,7 @@ type PostNFilesForCartlInfoInquiry struct {
 	FileSeq      int    // 파일 순번
 }
 
-// PostListInquiryReq 게시글 목록 조회
+// PostListInquiryReq "CART-04-002	게시물 목록 조회"
 type PostListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -411,7 +414,7 @@ type PageInfoForPostListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlMenuInquiryReq 카르텔 메뉴 조회
+// CartlMenuInquiryReq "CART-04-003	카르텔 메뉴 조회"
 type CartlMenuInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -447,7 +450,7 @@ type ProfileNBrdForCartlMenuInquiry struct {
 	BrdBkmkYn        string `json:"board_bookmark_fg"`       //게시판즐겨찾기여부
 }
 
-// CartlMenuBookmarkRegReleaseRequestReq 카르텔 메뉴 즐겨찾기 등록/해제 요청
+// CartlMenuBookmarkRegReleaseRequestReq "CART-04-004	카르텔 메뉴 즐겨찾기 등록/해제 요청"
 type CartlMenuBookmarkRegReleaseRequestReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
 	CartNo    string `json:"cartl_number" binding:"required"`      //카르텔번호
@@ -458,7 +461,7 @@ type CartlMenuBookmarkRegReleaseRequestReply struct {
 	// 응답 데이터가 없음
 }
 
-// CartlInvitationMemberListInquiryReq 카르텔 초대 회원 목록 조회
+// CartlInvitationMemberListInquiryReq "CART-05-001	 카르텔 초대 회원 목록 조회"
 type CartlInvitationMemberListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -487,7 +490,7 @@ type PageInfoForCartlInvitationMemberListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlInvitationRequestReq 카르텔 초대 요청
+// CartlInvitationRequestReq "CART-05-002	 카르텔 초대 요청"
 type CartlInvitationRequestReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`            //회원번호
 	CartNo    string `json:"cartl_number" binding:"required"`             //카르텔번호
@@ -497,7 +500,7 @@ type CartlInvitationRequestReply struct {
 	// nothing
 }
 
-// CartlBoardListInquiryReq 카르텔 게시판 목록 조회
+// CartlBoardListInquiryReq "CART-10-001	게시판 목록 조회"
 type CartlBoardListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -526,7 +529,7 @@ type PageInfoForCartlBoardListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CartlBoardRegRequestReq 카르텔 게시판 등록 요청
+// CartlBoardRegRequestReq "CART-10-002	게시판 등록 요청"
 type CartlBoardRegRequestReq struct {
 	MmbNo     string                           `json:"member_number" binding:"required"`    //회원번호
 	CartNo    string                           `json:"cartl_number" binding:"required"`     //카르텔번호
@@ -550,7 +553,7 @@ type BrdAuthForCartlBoardRegRequest struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
-// CartlBoardChangeRequestReq 카르텔 게시판 수정 오청
+// CartlBoardChangeRequestReq "CART-10-003	게시판 수정 요청"
 type CartlBoardChangeRequestReq struct {
 	MmbNo     string                              `json:"member_number" binding:"required"`    //회원번호
 	CartNo    string                              `json:"cartl_number" binding:"required"`     //카르텔번호
@@ -576,7 +579,7 @@ type BrdAuthForCartlBoardChangeRequest struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
-// CartlBoardDeleteRequestReq 카르텔 게시판 삭제 요청
+// CartlBoardDeleteRequestReq "CART-10-004	게시판 삭제 요청"
 type CartlBoardDeleteRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -586,7 +589,7 @@ type CartlBoardDeleteRequestReply struct {
 	// nothing
 }
 
-// CartlBoardauthoritypolicyinquiryReq 게시판 권한 정책 조회
+// CartlBoardauthoritypolicyinquiryReq "CART-10-005	게시판 권한 정책 조회"
 type CartlBoardauthoritypolicyinquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -597,16 +600,14 @@ type CartlBoardauthoritypolicyinquiryReply struct {
 }
 
 type BrdAuthForCartlBoardauthoritypolicyinquiry struct {
-	CartMmbGrdCd string `json:"cartl_member_grade_code"`               //카르텔회원등급코드
-	AllYn        string `json:"all_fg"`                                //전체여부
-	RdYn         string `json:"read_fg"`                               //읽기여부
-	WritYn       string `json:"write_fg"`                              //쓰기여부
-	ChgYn        string `json:"change_fg"`                             //수정여부
-	DelYn        string `json:"delete_fg"`                             //삭제여부
-	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"` //관리자권한여부
+	RdYn       string `json:"read_fg"`                               //읽기여부
+	WritYn     string `json:"write_fg"`                              //쓰기여부
+	ChgYn      string `json:"change_fg"`                             //수정여부
+	DelYn      string `json:"delete_fg"`                             //삭제여부
+	AdmnAuthYn string `json:"admin_authority_fg" binding:"required"` //관리자권한여부
 }
 
-// CommentListInquiryReq 댓글 목록 조회
+// CommentListInquiryReq "CART-15-001	댓글 목록 조회"
 type CommentListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -638,7 +639,7 @@ type PageInfoForCommentListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// CommentRegRequestReq 댓글  등록  요청
+// CommentRegRequestReq "CART-15-002	댓글 등록 요청"
 type CommentRegRequestReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`        //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`         //카르텔번호
@@ -652,7 +653,7 @@ type CommentRegRequestReply struct {
 	ComentNo string `json:"comment_number"` //댓글번호
 }
 
-// CommentChangeRequestReq 댓글  수정  요청
+// CommentChangeRequestReq "CART-15-003	댓글 수정 요청"
 type CommentChangeRequestReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -666,7 +667,7 @@ type CommentChangeRequestReply struct {
 	// nothing
 }
 
-// CommentDeleteRequestReq 댓글  삭제  요청
+// CommentDeleteRequestReq "CART-15-004	댓글 삭제 요청"
 type CommentDeleteRequestReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	CartNo   string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -678,7 +679,7 @@ type CommentDeleteRequestReply struct {
 	// nothing
 }
 
-// CommentDeclarationRequestReq 댓글  신고  요청
+// CommentDeclarationRequestReq "CART-15-005	댓글 신고 요청"
 type CommentDeclarationRequestReq struct {
 	MmbNo          string `json:"member_number" binding:"required"`                   //회원번호
 	CartNo         string `json:"cartl_number" binding:"required"`                    //카르텔번호
@@ -691,7 +692,7 @@ type CommentDeclarationRequestReply struct {
 	// nothing
 }
 
-// SympatyRegChangeRequestReq 공감  등록/수정  요청
+// SympatyRegChangeRequestReq "CART-16-001	공감 등록/수정 요청"
 type SympatyRegChangeRequestReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`     //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`      //카르텔번호
@@ -703,7 +704,7 @@ type SympatyRegChangeRequestReply struct {
 	// nothing
 }
 
-// SympatyListInquiryReq 공감  목록  조회
+// SympatyListInquiryReq "CART-16-002	공감 목록 조회"
 type SympatyListInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -722,7 +723,7 @@ type SymptyForSympatyListInquiry struct {
 	SymptyIconCd        string `json:"sympaty_icon_code"`              //공감아이콘코드
 }
 
-// RegExclusiveUseBoardListInquiryReq 등록용  게시판  목록  조회
+// RegExclusiveUseBoardListInquiryReq "CART-17-001	등록용 게시판 목록 조회"
 type RegExclusiveUseBoardListInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -737,10 +738,11 @@ type BrdForRegExclusiveUseBoardListInquiry struct {
 	BrdNm string `json:"board_name"`   //게시판명
 }
 
-// PostInfoInquiryReq 게시물  정보  조회
+// PostInfoInquiryReq "CART-17-002	게시물 정보 조회"
 type PostInfoInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type PostInfoInquiryReply struct {
@@ -758,6 +760,7 @@ type PostInfoInquiryReply struct {
 	VotPtcnPpleCnt          int64                        `json:"vote_participation_people_count"`     //투표참여인원수
 	PostFileList            []PostFileForPostInfoInquiry `json:"post_file_list"`                      //게시물파일목록
 	VotInfo                 VotInfoForPostInfoInquiry    `json:"vote_info"`                           //투표정보
+	VotList                 []VotItemForPostInfoInquiry  `json:"vote_list"`                           //투표목록
 	SymptyList              []SymptyForPostInfoInquiry   `json:"sympaty_list"`                        //공감목록
 	ComentList              []ComentForPostInfoInquiry   `json:"comment_list"`                        //댓글목록
 }
@@ -786,12 +789,11 @@ type PostFileForPostInfoInquiry struct {
 
 // VotInfoForPostInfoInquiry 투표정보
 type VotInfoForPostInfoInquiry struct {
-	PostVotNo   string                      `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle    string                      `json:"vote_title"`                          //투표제목
-	VotStrDtm   string                      `json:"vote_start_daytime"`                  //투표시작일시
-	VotEndDtm   string                      `json:"vote_end_daytime"`                    //투표종료일시
-	VotTypCd    string                      `json:"vote_type_code"`                      //투표유형코드
-	VotItemList []VotItemForPostInfoInquiry `json:"vote_list"`                           //투표목록
+	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotTitle  string `json:"vote_title"`                          //투표제목
+	VotStrDtm string `json:"vote_start_daytime"`                  //투표시작일시
+	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
+	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
 }
 
 // VotItemForPostInfoInquiry 투표목록
@@ -832,7 +834,7 @@ type ComentForPostInfoInquiry struct {
 	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
 }
 
-// PostRegRequestReq 게시물  등록  요청
+// PostRegRequestReq "CART-17-003	게시물 등록 요청"
 type PostRegRequestReq struct {
 	MmbNo        string                      `json:"member_number" binding:"required"`    //회원번호
 	CartNo       string                      `json:"cartl_number" binding:"required"`     //카르텔번호
@@ -907,7 +909,7 @@ type CartNBrdNEnty struct {
 	UndbosAuthDtdissl string    `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` //언더보스권한해임일
 }
 
-// PostChangeRequestReq 게시물  수정  요청
+// PostChangeRequestReq "CART-17-004	게시물 수정 요청"
 type PostChangeRequestReq struct {
 	MmbNo        string                            `json:"member_number" binding:"required"`    //회원번호
 	CartNo       string                            `json:"cartl_number" binding:"required"`     //카르텔번호
@@ -945,7 +947,7 @@ type VotForPostChangeRequestReq struct {
 	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
 }
 
-// PostDeleteRequestReq 게시물  삭제  요청
+// PostDeleteRequestReq "CART-17-005	게시물 삭제 요청"
 type PostDeleteRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -956,7 +958,7 @@ type PostDeleteRequestReply struct {
 	// nothing
 }
 
-// PostMovingRequestReq 게시물  이동  요청
+// PostMovingRequestReq "CART-17-006	게시물 이동 요청"
 type PostMovingRequestReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`       //회원번호
 	CartNo   string `json:"cartl_number" binding:"required"`        //카르텔번호
@@ -969,7 +971,7 @@ type PostMovingRequestReply struct {
 	BltnNo   string `json:"bulletin_number"`     //게시번호
 }
 
-// NoticemttrsListInquiryReq 공지사항  목록  조회
+// NoticemttrsListInquiryReq "CART-19-001	공지사항 목록 조회"
 type NoticemttrsListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -1022,10 +1024,11 @@ type PageInfoForNoticemttrsListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// NoticemttrsInfoInquiryReq 공지사항  정보 조회
+// NoticemttrsInfoInquiryReq "CART-19-001	 공지사항 정보 조회"
 type NoticemttrsInfoInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type NoticemttrsInfoInquiryReply struct {
@@ -1044,6 +1047,7 @@ type NoticemttrsInfoInquiryReply struct {
 	VotPtcnPpleCnt          int64                               `json:"vote_participation_people_count"`     //투표참여인원수
 	PostFileList            []PostFileForNoticemttrsInfoInquiry `json:"post_file_list"`                      //게시물파일목록
 	VotInfo                 VotInfoForNoticemttrsInfoInquiry    `json:"vote_info"`                           //투표정보
+	VotList                 []VotForNoticemttrsInfoInquiry      `json:"vote_list"`                           //투표목록
 	SymptyList              []SymptyForNoticemttrsInfoInquiry   `json:"sympaty_list"`                        //공감목록
 	ComentList              []ComentForNoticemttrsInfoInquiry   `json:"comment_list"`                        //댓글목록
 }
@@ -1073,12 +1077,11 @@ type PostFileForNoticemttrsInfoInquiry struct {
 
 // VotInfoForNoticemttrsInfoInquiry 투표정보
 type VotInfoForNoticemttrsInfoInquiry struct {
-	PostVotNo   string                         `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle    string                         `json:"vote_title"`                          //투표제목
-	VotStrDtm   string                         `json:"vote_start_daytime"`                  //투표시작일시
-	VotEndDtm   string                         `json:"vote_end_daytime"`                    //투표종료일시
-	VotTypCd    string                         `json:"vote_type_code"`                      //투표유형코드
-	VotItemList []VotForNoticemttrsInfoInquiry `json:"vote_list"`                           //투표목록
+	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotTitle  string `json:"vote_title"`                          //투표제목
+	VotStrDtm string `json:"vote_start_daytime"`                  //투표시작일시
+	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
+	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
 }
 
 // VotForNoticemttrsInfoInquiry 투표목록
@@ -1118,7 +1121,7 @@ type ComentForNoticemttrsInfoInquiry struct {
 	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
 }
 
-// NoticemttrsRegRequestReq 공지사항  등록 요청
+// NoticemttrsRegRequestReq "CART-19-002	 공지사항 등록 요청"
 type NoticemttrsRegRequestReq struct {
 	MmbNo        string                             `json:"member_number" binding:"required"`      //회원번호
 	CartNo       string                             `json:"cartl_number" binding:"required"`       //카르텔번호
@@ -1133,7 +1136,7 @@ type NoticemttrsRegRequestReq struct {
 	VotList      []VotForNoticemttrsRegRequest      `json:"vote_list" binding:"omitempty"`         //투표목록
 }
 type NoticemttrsRegRequestReply struct {
-	// nothing
+	BltnNo string `json:"bulletin_number"` //게시번호
 }
 
 // PostFileForNoticemttrsRegRequest 게시물파일목록
@@ -1156,7 +1159,7 @@ type VotForNoticemttrsRegRequest struct {
 	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
 }
 
-// NoticemttrsChangeRequestReq 공지사항  수정 요청
+// NoticemttrsChangeRequestReq "CART-19-003	 공지사항 수정 요청"
 type NoticemttrsChangeRequestReq struct {
 	MmbNo        string                                `json:"member_number" binding:"required"`      //회원번호
 	CartNo       string                                `json:"cartl_number" binding:"required"`       //카르텔번호
@@ -1196,7 +1199,7 @@ type VotForNoticemttrsChangeRequest struct {
 	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
 }
 
-// NoticemttrsDeleteRequestReq 공지사항  삭제 요청
+// NoticemttrsDeleteRequestReq "CART-19-004	 공지사항 삭제 요청"
 type NoticemttrsDeleteRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -1207,7 +1210,7 @@ type NoticemttrsDeleteRequestReply struct {
 	// nothing
 }
 
-// onelincheerListInquiryReq 한줄응원  목록  조회
+// OnelincheerListInquiryReq "CART-20-001	한줄응원 목록 조회"
 type OnelincheerListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -1237,10 +1240,11 @@ type PageInfoForOnelincheerListInquiry struct {
 	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
-// onelincheerInfoInquiryReq 한줄응원  정보  조회
+// OnelincheerInfoInquiryReq "CART-20-002	한줄응원 정보 조회"
 type OnelincheerInfoInquiryReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type OnelincheerInfoInquiryReply struct {
@@ -1281,7 +1285,7 @@ type OnelincheerNComentForOnelincheerInfoInquiry struct {
 	CommentSeq                int
 }
 
-// onelincheerRegRequestReq 한줄응원  등록  요청
+// OnelincheerRegRequestReq "CART-20-003	한줄응원 등록 요청"
 type OnelincheerRegRequestReq struct {
 	MmbNo   string `json:"member_number" binding:"required"` //회원번호
 	CartNo  string `json:"cartl_number" binding:"required"`  //카르텔번호
@@ -1292,7 +1296,7 @@ type OnelincheerRegRequestReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
 }
 
-// onelincheerChangeRequestReq 한줄응원  수정  요청
+// OnelincheerChangeRequestReq "CART-20-004	한줄응원 수정 요청"
 type OnelincheerChangeRequestReq struct {
 	MmbNo   string `json:"member_number" binding:"required"`   //회원번호
 	CartNo  string `json:"cartl_number" binding:"required"`    //카르텔번호
@@ -1304,7 +1308,7 @@ type OnelincheerChangeRequestReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
 }
 
-// onelincheerDeleteRequestReq 한줄응원  삭제 요청
+// OnelincheerDeleteRequestReq "CART-20-005	한줄응원 삭제 요청"
 type OnelincheerDeleteRequestReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
