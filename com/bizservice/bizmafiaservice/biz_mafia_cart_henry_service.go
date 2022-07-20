@@ -17,6 +17,63 @@ import (
 	"time"
 )
 
+var (
+	// authMatrix 권한 매트릭스 - 게시판이 아직 생성이 안되었을 때 주로 사용. DB는 게시판이 생성된 후 그 게시판등록아이디로 권한 테이블 조회가 가능하기 때문
+	authMatrix = map[string]map[string]map[string]string{
+		bcnmafiacart.CartBrdTypeNoticemttrs: { // 공지사항
+			bcnmafiacart.CartMmbLvBoss: { // 보스
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagY,
+			},
+			bcnmafiacart.CartMmbLvUnder: { // 언더보스
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagY,
+			},
+			bcnmafiacart.CartMmbLvCapo: { // 카포
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagN, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+			bcnmafiacart.CartMmbLvGangster: { // 갱스터
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagN, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+			bcnmafiacart.CartMmbLvCommon: { // 시민
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagN, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+		},
+		bcnmafiacart.CartBrdTypeSingleLine: { // 한줄응원
+			bcnmafiacart.CartMmbLvBoss: { // 보스
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagY,
+			},
+			bcnmafiacart.CartMmbLvUnder: { // 언더보스
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagY,
+			},
+			bcnmafiacart.CartMmbLvCapo: { // 카포
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+			bcnmafiacart.CartMmbLvGangster: { // 갱스터
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+			bcnmafiacart.CartMmbLvCommon: { // 시민
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+		},
+		bcnmafiacart.CartBrdTypeNormal: { // 일반게시판(기본생성 게시판 포함)
+			bcnmafiacart.CartMmbLvBoss: { // 보스
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagY,
+			},
+			bcnmafiacart.CartMmbLvUnder: { // 언더보스
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagY,
+			},
+			bcnmafiacart.CartMmbLvCapo: { // 카포
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+			bcnmafiacart.CartMmbLvGangster: { // 갱스터
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+			bcnmafiacart.CartMmbLvCommon: { // 시민
+				bcnmafiacart.AuthTyReg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyInq: bcnmafiacart.FlagY, bcnmafiacart.AuthTyChg: bcnmafiacart.FlagY, bcnmafiacart.AuthTyDel: bcnmafiacart.FlagY, bcnmafiacart.AuthTyMvg: bcnmafiacart.FlagN, bcnmafiacart.AuthTyAdm: bcnmafiacart.FlagN,
+			},
+		},
+	}
+)
+
 // TODO 게시물, 댓글, 공지사항 등 카르텔번호, 보드를 모두 조인해서 조회해야함. 게시물의 번호는 겹칠 수 있으므로…
 // TODO 각종 하위 테이블 등록시 상위에 개수 등록
 
@@ -179,7 +236,7 @@ func getCartNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, p
 	}
 
 	// 권한 매트릭스에 의한 확인
-	if yn, _ := bcnmafiacart.AuthMatrix[pBrdTyCd /*게시판유형코드*/][cartNEnty.CartMmbGrdCd /*회원등급코드*/][actionTyCd /*이용권한의 분류*/]; yn == bcnmafiacart.FlagN {
+	if yn, _ := authMatrix[pBrdTyCd /*게시판유형코드*/][cartNEnty.CartMmbGrdCd /*회원등급코드*/][actionTyCd /*이용권한의 분류*/]; yn == bcnmafiacart.FlagN {
 		utility.PrintLog(bcncommon.SystemLogDebug, "actionMap", "권한없음")
 		return cartNEnty, errors.New("권한이 없습니다. 카르텔 관리자에게 문의 바랍니다.")
 	}
