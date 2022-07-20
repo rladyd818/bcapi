@@ -654,6 +654,8 @@ func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
@@ -661,7 +663,7 @@ func cartlMenuBookmarkRegReleaseRequestReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMenuBookmarkRegReleaseRequest(db, reqInfo.D.(*bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartlMenuBookmarkRegReleaseRequest(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartlMenuBookmarkRegReleaseRequestReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -611,6 +611,7 @@ type BrdAuthForCartlBoardauthoritypolicyinquiry struct {
 type CommentListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo      string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo     string `json:"bulletin_number" binding:"required"` //게시번호
 	PageNo     int64  `json:"page_number" binding:"required"`     //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
@@ -891,6 +892,36 @@ type CartNBrdNEnty struct {
 	ApndVideoFileCnt  int64     `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`     //첨부동영상파일수
 	SrtSeq            int64     `json:"sort_seqen" gorm:"column:srt_seq"`                                //정렬순서
 	RlseYn            string    `json:"release_fg" gorm:"column:rlse_yn"`                                //공개여부
+	MmbRegId          string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             //회원등록ID
+	CartNtryStCd      string    `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`            //카르텔가입상태코드
+	NtryReqdt         time.Time `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                      //가입요청일
+	NtryAprdt         time.Time `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                         //가입승인일
+	StopStrdt         time.Time `json:"stop_startdt" gorm:"column:stop_strdt"`                           //정지시작일
+	StopEnddt         time.Time `json:"stop_enddate" gorm:"column:stop_enddt"`                           //정지종료일
+	StopReledt        time.Time `json:"stop_relesdate" gorm:"column:stop_reledt"`                        //정지해제일
+	Wtddt             time.Time `json:"withddt" gorm:"column:wtddt"`                                     //탈퇴일
+	CartAcqsScor      string    `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"`            //카르텔취득점수
+	ActInfoRlseYn     string    `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"`         //활동정보공개여부
+	NotiNotcYn        string    `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                       //공지글알림여부
+	ComentNotcYn      string    `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                    //댓글알림여부
+	CartMmbGrdCd      string    `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`           //카르텔회원등급코드
+	UndbosAppottStCd  string    `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"`    //언더보스임명상태코드
+	UndbosAuthRegdt   string    `json:"undrbos_authority_registdate" gorm:"column:undbos_auth_regdt"`    //언더보스권한등록일
+	UndbosAuthDtdissl string    `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` //언더보스권한해임일
+}
+
+// CartNBrdNEnty 게시판 및 회원의 카르텔가입정보
+type CartNEnty struct {
+	CartRegId         string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`             //카르텔등록ID
+	CartNo            string    `json:"cartl_number" gorm:"column:cart_no"`                              //카르텔번호
+	CartNm            string    `json:"cartl_name" gorm:"column:cart_nm"`                                //카르텔명
+	CartStCd          string    `json:"cartl_state_code" gorm:"column:cart_st_cd"`                       //카르텔상태코드
+	CartCredt         time.Time `json:"cartl_creatdate" gorm:"column:cart_credt"`                        //카르텔생성일
+	CurMmbCnt         int64     `json:"current_member_count" gorm:"column:cur_mmb_cnt"`                  //현재회원수
+	CartDestn         string    `json:"cartl_desctn" gorm:"column:cart_destn"`                           //카르텔설명
+	CncrnSphrCd       string    `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                 //관심분야코드
+	CartLvlCd         string    `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`                      //카르텔레벨코드
+	NtryApvYn         string    `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                     //가입승인여부
 	MmbRegId          string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             //회원등록ID
 	CartNtryStCd      string    `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`            //카르텔가입상태코드
 	NtryReqdt         time.Time `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                      //가입요청일

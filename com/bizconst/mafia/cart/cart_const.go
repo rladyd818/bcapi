@@ -108,3 +108,60 @@ const (
 	AuthTyMvg = "mvg"          // 이동
 	AuthTyAdm = "admn_auth_yn" // 관리자
 )
+
+var (
+	// AuthMatrix 권한 매트릭스 - 게시판이 아직 생성이 안되었을 때 주로 사용. DB는 게시판이 생성된 후 그 게시판등록아이디로 권한 테이블 조회가 가능하기 때문
+	AuthMatrix = map[string]map[string]map[string]string{
+		CartBrdTypeNoticemttrs: { // 공지사항
+			CartMmbLvBoss: { // 보스
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagY,
+			},
+			CartMmbLvUnder: { // 언더보스
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagY,
+			},
+			CartMmbLvCapo: { // 카포
+				AuthTyReg: FlagN, AuthTyInq: FlagN, AuthTyChg: FlagN, AuthTyDel: FlagN, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+			CartMmbLvGangster: { // 갱스터
+				AuthTyReg: FlagN, AuthTyInq: FlagN, AuthTyChg: FlagN, AuthTyDel: FlagN, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+			CartMmbLvCommon: { // 시민
+				AuthTyReg: FlagN, AuthTyInq: FlagN, AuthTyChg: FlagN, AuthTyDel: FlagN, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+		},
+		CartBrdTypeSingleLine: { // 한줄응원
+			CartMmbLvBoss: { // 보스
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagY,
+			},
+			CartMmbLvUnder: { // 언더보스
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagY,
+			},
+			CartMmbLvCapo: { // 카포
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+			CartMmbLvGangster: { // 갱스터
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+			CartMmbLvCommon: { // 시민
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+		},
+		CartBrdTypeNormal: { // 일반게시판(기본생성 게시판 포함)
+			CartMmbLvBoss: { // 보스
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagY, AuthTyAdm: FlagY,
+			},
+			CartMmbLvUnder: { // 언더보스
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagY, AuthTyAdm: FlagY,
+			},
+			CartMmbLvCapo: { // 카포
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+			CartMmbLvGangster: { // 갱스터
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+			CartMmbLvCommon: { // 시민
+				AuthTyReg: FlagY, AuthTyInq: FlagY, AuthTyChg: FlagY, AuthTyDel: FlagY, AuthTyMvg: FlagN, AuthTyAdm: FlagN,
+			},
+		},
+	}
+)
