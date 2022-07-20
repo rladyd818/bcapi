@@ -91,6 +91,7 @@ type ExecTxInfo struct {
 	To           string // 컨트랙트 주소
 	RegID        string // 호출자 회원등록ID
 	FuncName     string // 호출할 함수 이름
+	Path         string // 키 경로
 	ContractType string // 호출할 컨트랙트의 표준(ex. "ERC20", "ERC721", "ERC1155", "staking")
 }
 
@@ -98,5 +99,6 @@ type SendCoinInfo struct {
 	Account string
 	To      string
 	RegID   string
+	Path    string
 	Value   string
 }

@@ -8,7 +8,8 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	utility "bcapi/lib/utility"
 	"context"
-	"encoding/hex"
+
+	// "encoding/hex"
 	"math/big"
 	"strconv"
 
@@ -17,7 +18,8 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/common/hexutil"
-	"github.com/gochain/gochain/v3/crypto"
+
+	// "github.com/gochain/gochain/v3/crypto"
 	"github.com/gochain/gochain/v3/rpc"
 	"github.com/gochain/web3"
 )
@@ -73,28 +75,28 @@ func CreateAccount(ingredient string) (bool, string, accounts.Account) {
 	return true, "", account
 }
 
-func DeployContract(m klaytnmodel.DeployContractForm, client web3.Client) (*web3.Transaction, string) {
-	key, err := klaytnsdkutility.GetKey(m.Account, m.Nickname)
-	if err != nil {
-		return nil, "cannot get key"
-	}
+// func DeployContract(m klaytnmodel.DeployContractForm, client web3.Client) (*web3.Transaction, string) {
+// 	key, err := klaytnsdkutility.GetKey(m.Account, m.Nickname)
+// 	if err != nil {
+// 		return nil, "cannot get key"
+// 	}
 
-	privateKeyByte := crypto.FromECDSA(key.PrivateKey)
-	privateKey := hex.EncodeToString(privateKeyByte)
-	binData, abiData := klaytnsdkutility.GetContractData("Price")
+// 	privateKeyByte := crypto.FromECDSA(key.PrivateKey)
+// 	privateKey := hex.EncodeToString(privateKeyByte)
+// 	binData, abiData := klaytnsdkutility.GetContractData("Price")
 
-	gasPrice, errGas := client.GetGasPrice(context.Background())
-	if errGas != nil {
-		return nil, "gas price error"
-	}
+// 	gasPrice, errGas := client.GetGasPrice(context.Background())
+// 	if errGas != nil {
+// 		return nil, "gas price error"
+// 	}
 
-	tx, errDeploy := web3.DeployContract(context.Background(), client, privateKey, binData, abiData, gasPrice, GasLimit)
-	if errDeploy != nil {
-		return nil, "deploy error"
-	}
+// 	tx, errDeploy := web3.DeployContract(context.Background(), client, privateKey, binData, abiData, gasPrice, GasLimit)
+// 	if errDeploy != nil {
+// 		return nil, "deploy error"
+// 	}
 
-	return tx, ""
-}
+// 	return tx, ""
+// }
 
 func GetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (int64, string) {
 	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "getPrice")
@@ -116,52 +118,52 @@ func GetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (int64, string) {
 	return ret, errMsg
 }
 
-func SetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(m.Account, m.Nickname, client)
-	if errMsg != "" {
-		return nil, errMsg
-	}
+// func SetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (*web3.Transaction, string) {
+// 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(m.Account, m.Nickname, client)
+// 	if errMsg != "" {
+// 		return nil, errMsg
+// 	}
 
-	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "setPrice", big.NewInt(m.Price))
-	if errMsg != "" {
-		return nil, errMsg
-	}
+// 	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "setPrice", big.NewInt(m.Price))
+// 	if errMsg != "" {
+// 		return nil, errMsg
+// 	}
 
-	txData := klaytnmodel.TxData{
-		CommonTxData: commonTxData,
-		Client:       client,
-		ToAddr:       m.To,
-		FromAddr:     m.Account,
-		Input:        input,
-		Value:        big.NewInt(0),
-	}
+// 	txData := klaytnmodel.TxData{
+// 		CommonTxData: commonTxData,
+// 		Client:       client,
+// 		ToAddr:       m.To,
+// 		FromAddr:     m.Account,
+// 		Input:        input,
+// 		Value:        big.NewInt(0),
+// 	}
 
-	return klaytnsdkutility.SendTx(txData)
-}
+// 	return klaytnsdkutility.SendTx(txData)
+// }
 
-func Mint(m klaytnmodel.MintForm, client web3.Client) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(m.Account, m.Nickname, client)
-	if errMsg != "" {
-		return nil, errMsg
-	}
+// func Mint(m klaytnmodel.MintForm, client web3.Client) (*web3.Transaction, string) {
+// 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(m.Account, m.Nickname, client)
+// 	if errMsg != "" {
+// 		return nil, errMsg
+// 	}
 
-	fromAddress := common.HexToAddress(m.Account)
-	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "mint", fromAddress, big.NewInt(m.TokenID))
-	if errMsg != "" {
-		return nil, errMsg
-	}
+// 	fromAddress := common.HexToAddress(m.Account)
+// 	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "mint", fromAddress, big.NewInt(m.TokenID))
+// 	if errMsg != "" {
+// 		return nil, errMsg
+// 	}
 
-	txData := klaytnmodel.TxData{
-		CommonTxData: commonTxData,
-		Client:       client,
-		ToAddr:       m.To,
-		FromAddr:     m.Account,
-		Input:        input,
-		Value:        big.NewInt(0),
-	}
+// 	txData := klaytnmodel.TxData{
+// 		CommonTxData: commonTxData,
+// 		Client:       client,
+// 		ToAddr:       m.To,
+// 		FromAddr:     m.Account,
+// 		Input:        input,
+// 		Value:        big.NewInt(0),
+// 	}
 
-	return klaytnsdkutility.SendTx(txData)
-}
+// 	return klaytnsdkutility.SendTx(txData)
+// }
 
 func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, string) {
 	fromAddr := common.HexToAddress(m.Account)
@@ -277,8 +279,8 @@ func BlockNumber() (uint64, error) {
 // @Description :
 // @Param account string, to string, regId string, value int64, client web3.Client
 // @Return *web3.Transaction, string
-func SendCoin(account string, to string, regId string, value *big.Int, client web3.Client) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(account, regId, client)
+func SendCoin(account string, to string, regId string, path string, value *big.Int, client web3.Client) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(regId, path, client)
 	if errMsg != "" {
 		return nil, errMsg
 	}
@@ -341,7 +343,7 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 // @Param klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
 // @Return *web3.Transaction, string
 func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.Account, execTxInfo.RegID, client)
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.RegID, execTxInfo.Path, client)
 	if errMsg != "" {
 		return nil, errMsg
 	}

@@ -65,14 +65,6 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 
 	regId := mmbInfoModel.MmbRegId
 
-	// 회원등록ID로 지갑 암호 생성
-	password, errMsg := klaytnsdkutility.GetPassword(regId)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetPassword", errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
-		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-	}
-
 	// 회원등록ID로 지갑 생성
 	isOk, errMsg, account := klaytnsdkservice.CreateAccount(regId)
 	if !isOk {
@@ -82,22 +74,23 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	}
 	address := account.Address.Hex()
 
-	keyFilePath := account.URL.Path
-	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", keyFilePath)
+	LocalkeyPath := account.URL.Path
+	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", LocalkeyPath)
 
 	// api 성공 실패여부와 관계없이 로컬에 생성된 키파일 삭제
-	defer klaytnsdkutility.DeleteLocalKeyFile(keyFilePath)
+	defer klaytnsdkutility.DeleteLocalKeyFile(LocalkeyPath)
 
 	// Presigned업로드 URL가져옴
-	isOkURL, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyFilePath, regId, address)
+	keyPath := filepath.Join("BC00100001", regId, address+".json")
+	isOkURL, err, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyPath)
 	if !isOkURL {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetKeyUploadURL")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetKeyUploadURL", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
 	// 키파일 업로드
-	ok, errMsg := klaytnsdkutility.UploadKeyFile(keyFilePath, uploadURL)
+	ok, errMsg := klaytnsdkutility.UploadKeyFile(LocalkeyPath, uploadURL)
 	if !ok {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->UploadKeyFile", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
@@ -123,7 +116,15 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 		if errMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetSrvrTime")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
-			klaytnsdkutility.DeleteRemoteKeyFile(keyFilePath, regId, address) // 버킷에 생성된 지갑키 삭제
+			klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, regId, address) // 버킷에 생성된 지갑키 삭제
+			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+		}
+
+		// 회원등록ID로 지갑 암호 생성
+		password, errMsg := klaytnsdkutility.GetPassword(regId)
+		if errMsg != "" {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetPassword", errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
 			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 		}
 
@@ -134,24 +135,22 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 			dbTxInfo.Rollback()
-			klaytnsdkutility.DeleteRemoteKeyFile(keyFilePath, regId, address) // 버킷에 생성된 지갑키 삭제
+			klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, regId, address) // 버킷에 생성된 지갑키 삭제
 			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 		}
 
 		// mmb_wlt 테이블에 생성될 데이터셋
-		prvkeyFilePath := filepath.Join(filepath.Base(useConfig.KeyFileKlayKeyStore), regId, address+".json")
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
-			MmbRegId:       regId,
-			WltRegSeq:      wltRegSeq, // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
-			BlkchnDvCd:     "BC00100001",
-			CoinTknCd:      coinTknCd,
-			WltNm:          wltNm,
-			WltStCd:        "WL00100001",
-			PrvkeyFilePath: prvkeyFilePath,
-			WltAddr:        address[2:],
-			WltPsw:         password,
-			Regdt:          srvrTime,
-			Regr:           "kd",
+			MmbRegId:   regId,
+			WltRegSeq:  wltRegSeq, // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
+			BlkchnDvCd: "BC00100001",
+			CoinTknCd:  coinTknCd,
+			WltNm:      wltNm,
+			WltStCd:    "WL00100001",
+			WltAddr:    address[2:],
+			WltPsw:     password,
+			Regdt:      srvrTime,
+			Regr:       "kd",
 		})
 	}
 
@@ -160,13 +159,13 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Create", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, tx.Error.Error())
 		dbTxInfo.Rollback()
-		klaytnsdkutility.DeleteRemoteKeyFile(keyFilePath, regId, address) // 버킷에 생성된 지갑키 삭제
+		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, regId, address) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	} else if tx.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Create result", "cannot insert into wlt information")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, tx.RowsAffected)
 		dbTxInfo.Rollback()
-		klaytnsdkutility.DeleteRemoteKeyFile(keyFilePath, regId, address) // 버킷에 생성된 지갑키 삭제
+		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, regId, address) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
@@ -174,7 +173,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre) (bool, 
 	if err := dbTxInfo.Commit().Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbTxInfo.Commit", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-		klaytnsdkutility.DeleteRemoteKeyFile(keyFilePath, regId, address) // 버킷에 생성된 지갑키 삭제
+		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, regId, address) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
@@ -378,9 +377,10 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	// 코인인지 토큰인지에 따라서 작업 분기
 	switch pKlytWltWdrwReq.CoinTknCd {
 	case "BC00200002":
-		trmsDvCd = "WL00200001"
 		smctrtAddr = ""
-		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: pKlytWltWdrwReq.RcvWltAddr, RegID: pMmbInfo.MmbRegId, Value: pKlytWltWdrwReq.RcvCoinQnt}
+		trmsDvCd = "WL00200001"
+		keyPath := filepath.Join(blkchnDvCd, pMmbInfo.MmbRegId, wltAddr+".json")
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: pKlytWltWdrwReq.RcvWltAddr, RegID: pMmbInfo.MmbRegId, Path: keyPath, Value: pKlytWltWdrwReq.RcvCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendCoin", sendCoinTknErrMsg)
@@ -523,7 +523,7 @@ func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) 
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 
-	sendCoinTx, errMsg := klaytnsdkservice.SendCoin(sendCoinInfo.Account, sendCoinInfo.To, sendCoinInfo.RegID, sendBalance, client)
+	sendCoinTx, errMsg := klaytnsdkservice.SendCoin(sendCoinInfo.Account, sendCoinInfo.To, sendCoinInfo.RegID, sendCoinInfo.Path, sendBalance, client)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlaytnSendCoin-->SendCoin", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
