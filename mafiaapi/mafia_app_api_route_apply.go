@@ -151,7 +151,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgAppApiCart := r.Group("/cart").Use(FakeValidator())
+	rgAppApiCart := r.Group("/cart").Use(Validator())
 	{
 		// 카르텔 개설
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
