@@ -112,7 +112,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 		// db에서 지갑SEQ 가져옴
 		var wltRegSeq int64
-		dbWltRegSeq := dbTxInfo.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Scan(&wltRegSeq)
+		dbWltRegSeq := dbTxInfo.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&wltRegSeq)
 		if err := dbWltRegSeq.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())

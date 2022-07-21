@@ -121,8 +121,8 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 		var saleCoinQntDec decimal.Decimal
 		dbCrdPrice := db.Select("sale_coin_qnt")
 		dbCrdPrice = dbCrdPrice.Table("nft_crd_price_info")
-		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100003' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
-		dbCrdPrice = dbCrdPrice.Scan(&saleCoinQntDec)
+		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100005' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
+		dbCrdPrice = dbCrdPrice.Take(&saleCoinQntDec)
 		if err := dbCrdPrice.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->dbCrdPrice.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
@@ -432,7 +432,7 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 		dbCrdPrice := db.Select("sale_coin_qnt")
 		dbCrdPrice = dbCrdPrice.Table("nft_crd_price_info")
 		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100003' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
-		dbCrdPrice = dbCrdPrice.Scan(&saleCoinQntDec)
+		dbCrdPrice = dbCrdPrice.Take(&saleCoinQntDec)
 		if err := dbCrdPrice.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->dbCrdPrice.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
