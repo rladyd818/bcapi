@@ -14,6 +14,7 @@ import (
 	"bcapi/lib/utility"
 	"fmt"
 	"math/big"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -698,11 +699,13 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
 	} else {
 		// 내부에서 외부일 때
+		keyPath := filepath.Join(blkchnDvCd, pMmbInfo.MmbRegId, wltAddr+".json")
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      wltAddr,
 			To:           smctrtAddr,
 			RegID:        pMmbInfo.MmbRegId,
 			FuncName:     "safeTransferFrom",
+			Path:         keyPath,
 			ContractType: "ERC1155",
 		}
 
@@ -771,13 +774,16 @@ func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, strin
 		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
 	}
 
+	keyPath := filepath.Join("BC00100001", "Italy", bcnmafiawlt.MasterAccounts[0]+".json")
+
 	// 트랜잭션에 사용할 데이터들을 담음
 	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 		Account:      bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
 		To:           smctrtAddr,                    // 컨트랙트 주소
 		RegID:        "Italy",                       // 마스터 회원등록ID <-- 임시로 사용
 		FuncName:     "remain",                      // 호출할 함수 이름
-		ContractType: "Staking",                     // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
+		Path:         keyPath,
+		ContractType: "Staking", // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
 	}
 
 	tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client)

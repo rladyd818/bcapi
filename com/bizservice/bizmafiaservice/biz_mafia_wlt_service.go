@@ -353,6 +353,8 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	}
 	wltAddr = "0x" + wltAddr
 
+	keyPath := filepath.Join(blkchnDvCd, pMmbInfo.MmbRegId, wltAddr+".json")
+
 	var tx *web3.Transaction
 	var coin decimal.Decimal
 	var trmsDvCd, sendCoinTknErrMsg string
@@ -361,7 +363,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	case "BC00200002":
 		smctrtAddr = ""
 		trmsDvCd = "WL00200001"
-		keyPath := filepath.Join(blkchnDvCd, pMmbInfo.MmbRegId, wltAddr+".json")
 		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: pKlytWltWdrwReq.RcvWltAddr, RegID: pMmbInfo.MmbRegId, Path: keyPath, Value: pKlytWltWdrwReq.RcvCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
 		if sendCoinTknErrMsg != "" {
@@ -378,6 +379,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			To:           pKlytWltWdrwReq.RcvWltAddr,
 			RegID:        pMmbInfo.MmbRegId,
 			FuncName:     "transfer",
+			Path:         keyPath,
 			ContractType: "ERC20",
 		}
 
@@ -411,7 +413,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		RcvWltAddr:   pKlytWltWdrwReq.RcvWltAddr[2:],
 		SmctrtAddr:   smctrtAddr,
 		TrmsCoin:     coin,
-		TrmsCoinComm: decimal.NewFromFloat(0.00525),
+		TrmsCoinComm: decimal.NewFromFloat(0.00525), // 코인전송 수수료는 고정
 		TrsnId:       tx.Hash.Hex()[2:],
 		InoutDvCd:    "CM00600001",
 		Trmsdt:       srvrTime,
