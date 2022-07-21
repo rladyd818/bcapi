@@ -151,7 +151,7 @@ func GetKey(ingredient string, keyPath string) (*keystore.Key, error) {
 	}
 
 	password, errMsg := GetPassword(ingredient)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		return &keystore.Key{}, errors.New(errMsg)
 	}
 
@@ -293,7 +293,7 @@ func GetCommonTxData(nickname string, keyPath string, client web3.Client) (klayt
 
 func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
-	if creaTxErr != "" {
+	if strings.Compare(creaTxErr, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->CreateTx")
 		return nil, creaTxErr
 	}

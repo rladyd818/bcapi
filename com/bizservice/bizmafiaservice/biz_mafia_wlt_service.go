@@ -95,7 +95,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		}
 
 		srvrTime, errMsg := utility.GetSrvrTime(db)
-		if errMsg != "" {
+		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetSrvrTime")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
 			klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, pMmbInfo.MmbRegId, address) // 버킷에 생성된 지갑키 삭제
@@ -104,7 +104,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 		// 회원등록ID로 지갑 암호 생성
 		password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId)
-		if errMsg != "" {
+		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetPassword", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
 			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
@@ -227,7 +227,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq
 			// Mafi
 			if strings.ToLower(coinTknNm) == "mafi" {
 				holdCoinQnt, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
-				if errMsg != "" {
+				if strings.Compare(errMsg, "") != 0 {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->BalanceOf", errMsg)
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
 					return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.MmbWltListInqReply{}
@@ -365,7 +365,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		trmsDvCd = "WL00200001"
 		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{Account: wltAddr, To: pKlytWltWdrwReq.RcvWltAddr, RegID: pMmbInfo.MmbRegId, Path: keyPath, Value: pKlytWltWdrwReq.RcvCoinQnt}
 		tx, coin, sendCoinTknErrMsg = SendCoin(sendCoinInfo, client)
-		if sendCoinTknErrMsg != "" {
+		if strings.Compare(sendCoinTknErrMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendCoin", sendCoinTknErrMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002, bmlmafiawlt.KlytWltWdrwReqReply{}
@@ -384,7 +384,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		}
 
 		tx, coin, sendCoinTknErrMsg = SendToken(execTxInfo, smctrtAddr, pKlytWltWdrwReq.RcvCoinQnt, client)
-		if sendCoinTknErrMsg != "" {
+		if strings.Compare(sendCoinTknErrMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendToken", sendCoinTknErrMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002, bmlmafiawlt.KlytWltWdrwReqReply{}
@@ -395,7 +395,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	txStatus := CheckTxStatus(tx, client)
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
@@ -508,7 +508,7 @@ func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) 
 	}
 
 	sendCoinTx, errMsg := klaytnsdkservice.SendCoin(sendCoinInfo.Account, sendCoinInfo.To, sendCoinInfo.RegID, sendCoinInfo.Path, sendBalance, client)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlaytnSendCoin-->SendCoin", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
@@ -525,7 +525,7 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr, value strin
 	}
 
 	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->BalanceOf", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
@@ -543,7 +543,7 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr, value strin
 	}
 
 	sendTknTx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), big.NewInt(sendBalance))
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->ExecTx", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}

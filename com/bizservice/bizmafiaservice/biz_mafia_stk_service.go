@@ -9,6 +9,7 @@ import (
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
 	"database/sql"
+	"strings"
 
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
@@ -46,7 +47,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
@@ -90,7 +91,7 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002)
 		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg

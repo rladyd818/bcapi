@@ -8,6 +8,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	utility "bcapi/lib/utility"
 	"context"
+	"strings"
 
 	// "encoding/hex"
 	"math/big"
@@ -61,7 +62,7 @@ func init() {
 func CreateAccount(ingredient string) (bool, string, accounts.Account) {
 	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
 	password, errMsg := klaytnsdkutility.GetPassword(ingredient)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		return false, errMsg, accounts.Account{}
 	}
 
@@ -168,7 +169,7 @@ func GetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (int64, string) {
 func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, string) {
 	fromAddr := common.HexToAddress(m.Account)
 	input, errMsg := klaytnsdkutility.GetInputData(abiMap[contractType], "balanceOf", fromAddr)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		var emptyRet int64
 		return emptyRet, errMsg
 	}
@@ -281,7 +282,7 @@ func BlockNumber() (uint64, error) {
 // @Return *web3.Transaction, string
 func SendCoin(account string, to string, regId string, path string, value *big.Int, client web3.Client) (*web3.Transaction, string) {
 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(regId, path, client)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
 
@@ -344,12 +345,12 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 // @Return *web3.Transaction, string
 func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.RegID, execTxInfo.Path, client)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
 
 	input, errMsg := klaytnsdkutility.GetInputData(abiMap[execTxInfo.ContractType], execTxInfo.FuncName, args...)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
 
