@@ -14,6 +14,7 @@ import (
 	"bcapi/lib/utility"
 	"fmt"
 	"math/big"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -46,7 +47,7 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytAddrInfoInqReply) {
 
 	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafianft.KlytAddrInfoInqReply{}
@@ -84,7 +85,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
 	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
 	nftCrdTx = nftCrdTx.Where("nft_crd_no = ? AND mmb_no = ?", pKlytMafNftDtlsInfo.NftCrdNo, pKlytMafNftDtlsInfo.MmbNo)
-	nftCrdTx = nftCrdTx.Scan(&ret.KlytMafNftCrdInfo)
+	nftCrdTx = nftCrdTx.Find(&ret.KlytMafNftCrdInfo)
 	if nftCrdTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytMafNftDtlsInfoInqReqInfo-->Select", nftCrdTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, nftCrdTx.Error.Error())
@@ -239,7 +240,7 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlma
 	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
 	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
 	nftCrdTx = nftCrdTx.Where("mmb_no = ? AND nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytUtltyNftDtlsInfoInq.MmbNo, pKlytUtltyNftDtlsInfoInq.NftCrdNo, "NF00100002")
-	nftCrdTx = nftCrdTx.Scan(&ret)
+	nftCrdTx = nftCrdTx.Find(&ret)
 	if nftCrdTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftDtlsInfoInqReqInfo-->Select", nftCrdTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, nftCrdTx.Error.Error())
@@ -263,7 +264,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	profileCrdTx = profileCrdTx.Joins("JOIN mmb_info ON mmb_info.prof_nft_crd_reg_id = nft_crd.nft_crd_reg_id AND mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	profileCrdTx = profileCrdTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	profileCrdTx = profileCrdTx.Where("mmb_no = ? AND nft_crd_dv_cd = ?", pKlytUtltyNftDtlsInfoInq.MmbNo, "NF00100001") // 카드구분코드가 "NFT 마피아 카드"이어야 함
-	profileCrdTx = profileCrdTx.Scan(&ret.MafCrdInfo)
+	profileCrdTx = profileCrdTx.Find(&ret.MafCrdInfo)
 	if profileCrdTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", profileCrdTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, profileCrdTx.Error.Error())
@@ -310,7 +311,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	mafCrdInfoTx = mafCrdInfoTx.Where("mmb_no = ? AND nft_crd.nft_crd_no != ?", pKlytUtltyNftDtlsInfoInq.MmbNo, ret.MafNftCrdNo) // 카드구분코드가 "NFT 마피아 유틸리티 카드"이어야 함
-	mafCrdInfoTx = mafCrdInfoTx.Scan(&ret.HoldMafCrdList)
+	mafCrdInfoTx = mafCrdInfoTx.Find(&ret.HoldMafCrdList)
 	if mafCrdInfoTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", mafCrdInfoTx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, mafCrdInfoTx.Error.Error())
@@ -451,14 +452,14 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006)
 		return false, bcnmafiacommon.E000800006, bcnmafiacommon.E000800006Msg
 	}
 
 	var nftCrd dbmlmafianft.NftCrd
-	dbNftCrdInfo := db.Table("nft_crd_reg_id").Where("cur_owner_mmb_reg_id = ? AND nft_crd_dv_cd = 'NF00100002' AND nft_crd_no = ? AND ", pMmbInfo.MmbRegId, pMmbUtltyNftCrdRegInq.UtltyNftCrdNo).Scan(&nftCrd)
+	dbNftCrdInfo := db.Table("nft_crd_reg_id").Where("cur_owner_mmb_reg_id = ? AND nft_crd_dv_cd = 'NF00100002' AND nft_crd_no = ?", pMmbInfo.MmbRegId, pMmbUtltyNftCrdRegInq.UtltyNftCrdNo).Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdRegReqJob-->dbNftCrdInfo.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800006)
@@ -502,7 +503,7 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, string, string) {
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008)
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
@@ -601,7 +602,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
 
 	var wltAddr, smctrtAddr, blkchnDvCd, targetRegId string
-	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = 'BC00200002'", pKlytGftReq.WltAddr).Scan(&targetRegId)
+	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = 'BC00200002'", pKlytGftReq.WltAddr).Find(&targetRegId)
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -630,7 +631,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	dbCrdInfo = dbCrdInfo.Table("nft_crd")
 	dbCrdInfo = dbCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND prof_nft_crd_reg_id != nft_crd.nft_crd_reg_id AND (utlty_crd_mont_yn = 'N' OR utlty_crd_mont_yn IS NULL)", pKlytGftReq.NftCrdNo, pMmbInfo.MmbRegId)
-	dbCrdInfo = dbCrdInfo.Scan(&nftCrdInfo)
+	dbCrdInfo = dbCrdInfo.Take(&nftCrdInfo)
 	if err := dbCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -654,7 +655,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
@@ -698,16 +699,18 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
 	} else {
 		// 내부에서 외부일 때
+		keyPath := filepath.Join(blkchnDvCd, pMmbInfo.MmbRegId, wltAddr+".json")
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      wltAddr,
 			To:           smctrtAddr,
 			RegID:        pMmbInfo.MmbRegId,
 			FuncName:     "safeTransferFrom",
+			Path:         keyPath,
 			ContractType: "ERC1155",
 		}
 
 		tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(wltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
-		if errMsg != "" {
+		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->ExecTx", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
 			return false, bcnmafiacommon.E000800014, bcnmafiacommon.E000800014Msg, bmlmafianft.KlytNftTrscReqReply{}
@@ -771,17 +774,20 @@ func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, strin
 		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
 	}
 
+	keyPath := filepath.Join("BC00100001", "Italy", bcnmafiawlt.MasterAccounts[0]+".json")
+
 	// 트랜잭션에 사용할 데이터들을 담음
 	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 		Account:      bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
 		To:           smctrtAddr,                    // 컨트랙트 주소
 		RegID:        "Italy",                       // 마스터 회원등록ID <-- 임시로 사용
 		FuncName:     "remain",                      // 호출할 함수 이름
-		ContractType: "Staking",                     // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
+		Path:         keyPath,
+		ContractType: "Staking", // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
 	}
 
 	tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, "", errMsg)
 		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
@@ -815,7 +821,7 @@ func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, strin
 
 	// 마스터 계정의 토큰 보유량 확인
 	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->BalanceOf", errMsg)
 		return false, "", "토큰을 변환하는 중에 오류가 발생했습니다."
 	}
