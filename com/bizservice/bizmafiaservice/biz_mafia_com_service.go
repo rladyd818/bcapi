@@ -1,12 +1,13 @@
 package bizmafiaservice
 
 import (
+	"math/big"
+	"strings"
+
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
-	"math/big"
-	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -519,7 +520,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		}
 
 		// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
-		if targetRegId != "" {
+		if strings.Compare(targetRegId, "") != 0 {
 			ret.TrmsComm = "0"
 			return true, "", "", ret
 		}
@@ -561,7 +562,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		abiMap := klaytnsdkservice.GetAbiMap()
 		input, errMsg := klaytnsdkutility.GetInputData(abiMap[comCdNm], funcName, receiveAddr, big.NewInt(1))
-		if errMsg != "" {
+		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}

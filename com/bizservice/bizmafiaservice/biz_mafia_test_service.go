@@ -55,31 +55,31 @@ func init() {
 // 	})
 // }
 
-func DeployContract(c *gin.Context) {
-	var emptyTx interface{}
-	var reqDeployData klaytnmodel.DeployContractForm
-	if err := c.BindJSON(&reqDeployData); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
+// func DeployContract(c *gin.Context) {
+// 	var emptyTx interface{}
+// 	var reqDeployData klaytnmodel.DeployContractForm
+// 	if err := c.BindJSON(&reqDeployData); err != nil {
+// 		c.AbortWithStatus(400)
+// 		return
+// 	}
 
-	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+// 	clients := c.MustGet("client").([]web3.Client)
+// 	client := clients[0]
 
-	tx, errMsg := klaytnsdkservice.DeployContract(reqDeployData, client)
-	if errMsg != "" {
-		c.JSON(http.StatusOK, gin.H{
-			"result":      errMsg,
-			"transaction": emptyTx,
-		})
-		return
-	}
+// 	tx, errMsg := klaytnsdkservice.DeployContract(reqDeployData, client)
+// 	if errMsg != "" {
+// 		c.JSON(http.StatusOK, gin.H{
+// 			"result":      errMsg,
+// 			"transaction": emptyTx,
+// 		})
+// 		return
+// 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"result":      "ok",
-		"transaction": tx,
-	})
-}
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result":      "ok",
+// 		"transaction": tx,
+// 	})
+// }
 
 // GetPrice Price컨트랙트의 getPrice함수 호출
 func GetPrice(c *gin.Context) {
@@ -109,58 +109,58 @@ func GetPrice(c *gin.Context) {
 }
 
 // SetPrice Price컨트랙트의 setPrice함수 호출
-func SetPrice(c *gin.Context) {
-	var emptyTx interface{}
-	var reqDeployData klaytnmodel.CallFuncForm
-	if err := c.BindJSON(&reqDeployData); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
+// func SetPrice(c *gin.Context) {
+// 	var emptyTx interface{}
+// 	var reqDeployData klaytnmodel.CallFuncForm
+// 	if err := c.BindJSON(&reqDeployData); err != nil {
+// 		c.AbortWithStatus(400)
+// 		return
+// 	}
 
-	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+// 	clients := c.MustGet("client").([]web3.Client)
+// 	client := clients[0]
 
-	tx, errMsg := klaytnsdkservice.SetPrice(reqDeployData, client)
-	if errMsg != "" {
-		c.JSON(http.StatusOK, gin.H{
-			"result":      errMsg,
-			"transaction": emptyTx,
-		})
-		return
-	}
+// 	tx, errMsg := klaytnsdkservice.SetPrice(reqDeployData, client)
+// 	if errMsg != "" {
+// 		c.JSON(http.StatusOK, gin.H{
+// 			"result":      errMsg,
+// 			"transaction": emptyTx,
+// 		})
+// 		return
+// 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"result":      "ok",
-		"transaction": tx,
-	})
-}
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result":      "ok",
+// 		"transaction": tx,
+// 	})
+// }
 
 // Mint Price컨트랙트의 mint함수 호출(erc721)
-func Mint(c *gin.Context) {
-	var emptyTx interface{}
-	var mintForm klaytnmodel.MintForm
-	if err := c.BindJSON(&mintForm); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
+// func Mint(c *gin.Context) {
+// 	var emptyTx interface{}
+// 	var mintForm klaytnmodel.MintForm
+// 	if err := c.BindJSON(&mintForm); err != nil {
+// 		c.AbortWithStatus(400)
+// 		return
+// 	}
 
-	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+// 	clients := c.MustGet("client").([]web3.Client)
+// 	client := clients[0]
 
-	tx, errMsg := klaytnsdkservice.Mint(mintForm, client)
-	if errMsg != "" {
-		c.JSON(http.StatusOK, gin.H{
-			"result":      errMsg,
-			"transaction": emptyTx,
-		})
-		return
-	}
+// 	tx, errMsg := klaytnsdkservice.Mint(mintForm, client)
+// 	if errMsg != "" {
+// 		c.JSON(http.StatusOK, gin.H{
+// 			"result":      errMsg,
+// 			"transaction": emptyTx,
+// 		})
+// 		return
+// 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"result":      "ok",
-		"transaction": tx,
-	})
-}
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result":      "ok",
+// 		"transaction": tx,
+// 	})
+// }
 
 // BalanceOf Price컨트랙트의 balanceOf함수 호출(erc721)
 func BalanceOf(c *gin.Context) {

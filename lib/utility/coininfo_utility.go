@@ -150,10 +150,21 @@ func FloatStrToBigInt(floatStr string) *big.Int {
 	var finalStr string
 
 	numberArray := strings.Split(floatStr, ".")
+	if len(numberArray) == 1 {
+		//
+	}
 	if len(numberArray) == 2 {
-		prefix := numberArray[0] + numberArray[1][:18]
+		decLen := len(numberArray[1]) // 소수점 이하 자리
+		numLen := len(numberArray[0]) // 정수 자리
+
+		// 소수점이하가 18자리 보다 많으면 에러
+		if decLen > 18 {
+			decLen = 18
+		}
+
+		prefix := numberArray[0] + numberArray[1][:decLen]
 		finalStr = prefix
-		loopNum := len(numberArray[0]) + 18 // loop횟수
+		loopNum := numLen + 18 // loop횟수
 		for i := len(prefix); i < loopNum; i++ {
 			finalStr += "0"
 		}

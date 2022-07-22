@@ -9,6 +9,7 @@ import (
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
 	"database/sql"
+	"strings"
 
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
@@ -38,7 +39,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ?", pKlytGftReq.NftCrdNo)
-	dbNftCrdInfo = dbNftCrdInfo.Scan(&nftCrd)
+	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
@@ -46,7 +47,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
@@ -82,7 +83,7 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ?", pKlytGftReq.NftCrdNo)
-	dbNftCrdInfo = dbNftCrdInfo.Scan(&nftCrd)
+	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
@@ -90,7 +91,7 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
+	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002)
 		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
@@ -147,7 +148,7 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	cntSubQuery := db.Select("nft_crd_reg_id").Table("mmb_nft_crd_stk_hist").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400002'", pMmbInfo.MmbRegId).Group("nft_crd_reg_id")
 	dbStkHist := db.Select("COUNT(nft_crd_reg_id) as cnt")
 	dbStkHist = dbStkHist.Table("(?) as cc", cntSubQuery)
-	dbStkHist = dbStkHist.Scan(&ret.StkCoinCnt)
+	dbStkHist = dbStkHist.Find(&ret.StkCoinCnt)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
