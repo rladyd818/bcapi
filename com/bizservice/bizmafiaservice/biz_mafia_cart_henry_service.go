@@ -118,13 +118,13 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth > cartNBrdNEnty %+v", cartNBrdNEnty)
 
 	// 카르텔 및 회원가입 정보의 각종 상태에 따른 오류 확인
-	if err = getErrorMsgForCartState(err, cartNBrdNEnty.CartRegId, cartNBrdNEnty.CartStCd); err != nil {
+	if _, err = getErrorMsgForCartState(err, cartNBrdNEnty.CartRegId, cartNBrdNEnty.CartStCd); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartNBrdNEnty", err.Error())
 		return cartNBrdNEnty, err
 	}
 
 	// 카르텔 및 회원가입 정보의 각종 상태에 따른 오류 확인
-	if err = getErrorMsgForCartNtrySt(err, cartNBrdNEnty.MmbRegId, cartNBrdNEnty.CartNtryStCd, cartNBrdNEnty.NtryApvYn); err != nil {
+	if _, err = getErrorMsgForCartNtrySt(err, cartNBrdNEnty.MmbRegId, cartNBrdNEnty.CartNtryStCd, cartNBrdNEnty.NtryApvYn); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartNBrdNEnty", err.Error())
 		return cartNBrdNEnty, err
 	}
@@ -192,45 +192,15 @@ func getCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember > cartNEnty %+v", cartNEnty)
 
-	if err = getErrorMsgForCartState(err, cartNEnty.CartRegId, cartNEnty.CartStCd); err != nil {
+	if _, err = getErrorMsgForCartState(err, cartNEnty.CartRegId, cartNEnty.CartStCd); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember cartNEnty", err.Error())
 		return cartNEnty, err
 	}
 
-	if err = getErrorMsgForCartNtrySt(err, cartNEnty.MmbRegId, cartNEnty.CartNtryStCd, cartNEnty.NtryApvYn); err != nil {
+	if _, err = getErrorMsgForCartNtrySt(err, cartNEnty.MmbRegId, cartNEnty.CartNtryStCd, cartNEnty.NtryApvYn); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember cartNEnty", err.Error())
 		return cartNEnty, err
 	}
-
-	return cartNEnty, err
-}
-
-// checkMmbCart
-// @Summary : 카르텔 맴버 여부 확인
-// @Description : 게시판 번호가 없기 때문에 게시판조회가 필요 없는 곳에서 사용
-// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string
-// @Return bmlmafiacart.CartNEnty, error
-func getCartNEntryNonCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string) (bmlmafiacart.CartNEnty, error) {
-	var (
-		err error
-
-		cartNEnty bmlmafiacart.CartNEnty
-	)
-
-	err = db.Select(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart.cart_st_cd, cart.cart_credt, cart.cur_mmb_cnt, cart.cart_destn, cart.cncrn_sphr_cd
-			, cart.cart_lvl_cd, cart.ntry_apv_yn, mmb_ntry_cart.mmb_reg_id, mmb_ntry_cart.cart_ntry_st_cd
-			, mmb_ntry_cart.ntry_reqdt, mmb_ntry_cart.ntry_aprdt, mmb_ntry_cart.stop_strdt, mmb_ntry_cart.stop_enddt, mmb_ntry_cart.stop_reledt, mmb_ntry_cart.wtddt
-			, mmb_ntry_cart.cart_acqs_scor, mmb_ntry_cart.act_info_rlse_yn, mmb_ntry_cart.noti_notc_yn, mmb_ntry_cart.coment_notc_yn, mmb_ntry_cart.cart_mmb_grd_cd
-			, mmb_ntry_cart.undbos_appott_st_cd, mmb_ntry_cart.undbos_auth_regdt, mmb_ntry_cart.undbos_auth_dtdissl`).
-		Table("(select * from mmb_info where mmb_reg_id = ? or mmb_no = ?) mmb_info", pMmbRegId, pMmbNo).
-		Joins("left join mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id").
-		Joins("left join (select * from cart where cart_no = ?) cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id", pCartNo).
-		Limit(1).Find(&cartNEnty).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember cartNEnty", err.Error())
-		return cartNEnty, err
-	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember > cartNEnty %+v", cartNEnty)
 
 	return cartNEnty, err
 }
@@ -268,11 +238,13 @@ func getCartNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, p
 // @Description :
 // @Param err error, cartRegId string, cartStCd string
 // @Return error
-func getErrorMsgForCartState(err error, cartRegId string, cartStCd string) error {
+func getErrorMsgForCartState(err error, cartRegId string, cartStCd string) (string, error) {
+	var errCode string
 	// 카르텔 존재여부
 	if strings.EqualFold(cartRegId, "") {
 		err = errors.New("존재하지 않는 카르텔입니다. 카르텔번호를 확인해주시기 바랍니다.")
-		return err
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	}
 
 	// 카르텔의 상태
@@ -280,14 +252,21 @@ func getErrorMsgForCartState(err error, cartRegId string, cartStCd string) error
 		switch cartStCd {
 		case bcnmafiacart.CartReg:
 			err = errors.New("해당 카르텔은 등록 요청되었지만, 아직 승인 대기중입니다. 고객센터에 문의 바랍니다.")
+			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+			return errCode, err
 		case bcnmafiacart.CartSuspend:
 			err = errors.New("해당 카르텔은 운영 중지된 카르텔입니다. 다른 카르텔을 이용해주시기 바랍니다.")
+			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+			return errCode, err
 		case bcnmafiacart.CartLockOut:
 			err = errors.New("해당 카르텔은 폐쇄된 카르텔입니다. 다른 카르텔을 이용해주시기 바랍니다.")
+			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+			return errCode, err
 		}
-		return err
+		return "", err
 	}
-	return err
+
+	return "", err
 }
 
 // getErrorMsgForCartNtrySt
@@ -295,38 +274,51 @@ func getErrorMsgForCartState(err error, cartRegId string, cartStCd string) error
 // @Description :
 // @Param err error, cartRegId string, cartStCd string
 // @Return error
-func getErrorMsgForCartNtrySt(err error, ntryMmbRegId string, cartNtryStCd string, ntryApvYn string) error {
-
+func getErrorMsgForCartNtrySt(err error, ntryMmbRegId string, cartNtryStCd string, ntryApvYn string) (string, error) {
+	var errCode string
 	// 카르텔 회원여부
 	if strings.EqualFold(ntryMmbRegId, "") || strings.EqualFold(cartNtryStCd, "") {
 		err = errors.New("가입하지 않은 카르텔입니다. 카르텔에 가입 후 이용 바랍니다.")
-		return err
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	}
 
 	// 카르텔 가입상태코드
 	switch cartNtryStCd {
 	case bcnmafiacart.CartNtryStJoinReq:
 		err = errors.New("해당 카르텔에 가입신청이 접수 완료되었습니다. 가입심사 후 승인이 완료되면 이용 가능합니다.")
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	case bcnmafiacart.CartNtryStJoinReview:
 		err = errors.New("해당 카르텔에서 가입심사 중에 있습니다. 가입심사 후 승인이 완료되면 이용 가능합니다.")
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	case bcnmafiacart.CartNtryStJoinReject:
 		err = errors.New("해당 카르텔에 가입이 불가합니다. 강제탈퇴된 경우 재가입이 불가합니다. 강제탈퇴되지 않으셨다면 카르텔 관리자에게 문의 바랍니다.")
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	case bcnmafiacart.CartNtryStSuspended:
 		err = errors.New("카르텔 회원활동 정지 상태입니다. 정지를 해제 후 이용하시기 바랍니다.")
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	case bcnmafiacart.CartNtryStWithdrawal:
 		err = errors.New("카르텔에서 탈퇴하신 회원입니다. 재가입 후 이용하시기 바랍니다.")
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	case bcnmafiacart.CartNtryStBanned:
 		err = errors.New("카르텔에서 강제탈퇴하신 회원은 카르텔 이용 및 재가입이 불가합니다.")
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	}
-	return err
 
 	// 가입승인여부
 	if strings.EqualFold(ntryApvYn, bcnmafiacart.FlagN) {
 		err = errors.New("해당 카르텔에 가입승인이 완료되지 않았습니다. 카르텔 관리자에게 문의바랍니다.")
-		return err
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
+		return errCode, err
 	}
 
-	return err
+	return "", err
 }
 
 // CartlMainUnifySearch
@@ -862,16 +854,25 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		cartNEnty   bmlmafiacart.CartNEnty
 		mmbNtryCart dbmlmafiacart.MmbNtryCart
 		err         error
+		errCode     string
 		srvrTime    time.Time
 	)
 
 	// 카르텔 맴버 여부 확인
-	cartNEnty, err = getCartNEntryNonCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
+	err = db.Select(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart.cart_st_cd, cart.cart_credt, cart.cur_mmb_cnt, cart.cart_destn, cart.cncrn_sphr_cd
+			, cart.cart_lvl_cd, cart.ntry_apv_yn, mmb_ntry_cart.mmb_reg_id, mmb_ntry_cart.cart_ntry_st_cd
+			, mmb_ntry_cart.ntry_reqdt, mmb_ntry_cart.ntry_aprdt, mmb_ntry_cart.stop_strdt, mmb_ntry_cart.stop_enddt, mmb_ntry_cart.stop_reledt, mmb_ntry_cart.wtddt
+			, mmb_ntry_cart.cart_acqs_scor, mmb_ntry_cart.act_info_rlse_yn, mmb_ntry_cart.noti_notc_yn, mmb_ntry_cart.coment_notc_yn, mmb_ntry_cart.cart_mmb_grd_cd
+			, mmb_ntry_cart.undbos_appott_st_cd, mmb_ntry_cart.undbos_auth_regdt, mmb_ntry_cart.undbos_auth_dtdissl`).
+		Table("(select * from mmb_info where mmb_reg_id = ? or mmb_no = ?) mmb_info", pMmbInfo.MmbRegId, pRequest.MmbNo).
+		Joins("left join mmb_ntry_cart on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id").
+		Joins("left join (select * from cart where cart_no = ?) cart on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id", pRequest.CartNo).
+		Limit(1).Find(&cartNEnty).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInfoInquiry getCartAfterCheckAuth", err.Error())
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlEntryRequest > cartNEnty %+v", cartNEnty)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember > cartNEnty %+v", cartNEnty)
 
 	if strings.EqualFold(cartNEnty.CartRegId, "") {
 		err = errors.New("존재하지 않는 카르텔입니다.")
@@ -911,9 +912,9 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		}
 	} else {
 		// 카르텔에 가입요청했꺼나 이미 회원일 때 가입상태에 따른 오류 반환
-		err = getErrorMsgForCartNtrySt(err, cartNEnty.MmbRegId, cartNEnty.CartNtryStCd, cartNEnty.NtryApvYn)
+		errCode, err = getErrorMsgForCartNtrySt(err, cartNEnty.MmbRegId, cartNEnty.CartNtryStCd, cartNEnty.NtryApvYn)
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart select", err.Error())
-		return reply, false, "", err.Error()
+		return reply, false, errCode, err.Error()
 	}
 
 	return reply, true, "", ""
