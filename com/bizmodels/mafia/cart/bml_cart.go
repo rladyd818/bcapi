@@ -1006,6 +1006,7 @@ type PostMovingRequestReply struct {
 type NoticemttrsListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	BrdNo      string `json:"board_number" binding:"required"`  //게시판번호
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
