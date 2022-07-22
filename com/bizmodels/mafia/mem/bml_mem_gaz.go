@@ -72,11 +72,11 @@ type PrCncrnSphrList struct {
 
 // ProfInfoSaveReq : 프로필정보 저장요청
 type ProfInfoSaveReq struct {
-	MmbNo           string            `json:"member_number" binding:"required"`   //회원번호
-	NftCrdNo        string            `json:"nft_card_number" binding:"required"` //NFT카드번호
-	Nick            string            `json:"nickname" binding:"required"`        //닉네임
-	StMsg           string            `json:"state_message" binding:"omitempty"`  //상태메시지
-	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                //관심분야목록
+	MmbNo           string            `json:"member_number" binding:"required"`    //회원번호
+	NftCrdNo        string            `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
+	Nick            string            `json:"nickname" binding:"required"`         //닉네임
+	StMsg           string            `json:"state_message" binding:"omitempty"`   //상태메시지
+	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                 //관심분야목록
 }
 
 // 친구목록정보회신 - 친구목록

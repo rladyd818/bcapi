@@ -114,8 +114,10 @@ type TrsnTrmsCommInqReply struct {
 
 //	MmbInfoReq :  회원 정보 요청
 type MmbInfoReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"omitempty"` //카르텔번호
+	MmbNo    string `json:"member_number" binding:"required"`         //회원번호
+	InqMmbNo string `json:"inquiry_member_number" binding:"required"` //조회회원번호
+	CartNo   string `json:"cartl_number" binding:"omitempty"`         //카르텔번호
+
 }
 
 // 회원정보회신 - 관심분야목록
@@ -138,9 +140,10 @@ type MmbInfoReply struct {
 
 // MmbNtryCartListReq : 회원가입카르텔목록요청
 type MmbNtryCartListReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
+	InqMmbNo   string `json:"inquiry_member_number" binding:"required"` //조회회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`           //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
 }
 
 // 회원가입카르텔목록회신 : 카르텔검색결과
