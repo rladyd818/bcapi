@@ -22,6 +22,7 @@ type NftCrd struct {
 	TrsnId             string         `json:"transaction_id" gorm:"column:trsn_id"`                            //트랜잭션ID
 	NftTknId           int            `json:"nft_token_id" gorm:"column:nft_tkn_id"`                           //NFT토큰ID
 	CurOwnrMmbRegId    string         `json:"current_owner_member_reg_id" gorm:"column:cur_ownr_mmb_reg_id"`   //현재소유자회원등록ID
+	NftCrdHoldDvCd     string         `json:"nft_card_holding_div_code" gorm:"column:nft_crd_hold_dv_cd"`      //NFT카드보유구분코드
 	UtltyCrdMontYn     string         `json:"utilty_card_mount_fg" gorm:"column:utlty_crd_mont_yn"`            //유틸리티카드장착여부
 	UtltyCrdIstdt      sql.NullTime   `json:"utilty_card_installationdate" gorm:"column:utlty_crd_istdt"`      //유틸리티카드장착일
 	UtltyCrdMontReledt sql.NullTime   `json:"utilty_card_mount_relesdate" gorm:"column:utlty_crd_mont_reledt"` //유틸리티카드장착해제일
