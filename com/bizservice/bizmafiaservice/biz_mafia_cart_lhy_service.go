@@ -234,47 +234,40 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 // CartUndbosReg : 카르텔 언더보스 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
-func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
-	var (
-		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
-	)
-	return cartUndbosTgtrInqReply, true, "", ""
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq *bmlmafiacart.CartUndbosRegReq
+// @Return bool, string, string
+func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq *bmlmafiacart.CartUndbosRegReq) (bool, string, string) {
+
+	return true, "", ""
 }
 
 // CartUndbosDissl : 카르텔 언더보스 해임
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
-func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
-	var (
-		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
-	)
-	return cartUndbosTgtrInqReply, true, "", ""
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq
+// @Return bool, string, string
+func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq) (bool, string, string) {
+
+	return true, "", ""
 }
 
 // CartUndbosAuthPlcyInq : 카르텔 언더보스 권한 정책 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
-func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthPlcyInqReq *bmlmafiacart.CartUndbosAuthPlcyInqReq
+// @Return bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string
+func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthPlcyInqReq *bmlmafiacart.CartUndbosAuthPlcyInqReq) (bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string) {
 	var (
-		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
+		cartUndbosAuthPlcyInqReply bmlmafiacart.CartUndbosAuthPlcyInqReply
 	)
-	return cartUndbosTgtrInqReply, true, "", ""
+	return cartUndbosAuthPlcyInqReply, true, "", ""
 }
 
 // CartUndbosAuthSave : 카르텔 언더보스 권한 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
-func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
-	var (
-		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
-	)
-	return cartUndbosTgtrInqReply, true, "", ""
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthSaveReq *bmlmafiacart.CartUndbosAuthSaveReq
+// @Return bool, string, string
+func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthSaveReq *bmlmafiacart.CartUndbosAuthSaveReq) (bool, string, string) {
+	return true, "", ""
 }

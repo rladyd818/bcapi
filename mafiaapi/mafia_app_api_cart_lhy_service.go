@@ -81,21 +81,20 @@ func CartUndbosRegReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		cartUndbosTgtrInqReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosTgtrInqReq)}
-		if err := c.BindJSON(&cartUndbosTgtrInqReq); err != nil {
+		cartUndbosRegReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosRegReq)}
+		if err := c.BindJSON(&cartUndbosRegReq); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// 카르텔  언더보스  대상자  조회
-		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosReg(db, mmbInfo, cartUndbosTgtrInqReq.D.(*bmlmafiacart.CartUndbosTgtrInqReq))
+		// 카르텔 언더보스 등록
+		resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosReg(db, mmbInfo, cartUndbosRegReq.D.(*bmlmafiacart.CartUndbosRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   CartUndbosTgtrInqReply,
 			})
 			return
 		} else {
@@ -129,21 +128,20 @@ func CartUndbosDisslReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		cartUndbosTgtrInqReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosTgtrInqReq)}
-		if err := c.BindJSON(&cartUndbosTgtrInqReq); err != nil {
+		cartUndbosDisslReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosDisslReq)}
+		if err := c.BindJSON(&cartUndbosDisslReq); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// 카르텔  언더보스  대상자  조회
-		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosDissl(db, mmbInfo, cartUndbosTgtrInqReq.D.(*bmlmafiacart.CartUndbosTgtrInqReq))
+		// 카르텔 언더보스 해임
+		resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosDissl(db, mmbInfo, cartUndbosDisslReq.D.(*bmlmafiacart.CartUndbosDisslReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   CartUndbosTgtrInqReply,
 			})
 			return
 		} else {
@@ -177,14 +175,14 @@ func CartUndbosAuthPlcyInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		cartUndbosTgtrInqReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosTgtrInqReq)}
-		if err := c.BindJSON(&cartUndbosTgtrInqReq); err != nil {
+		cartUndbosAuthPlcyInqReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosAuthPlcyInqReq)}
+		if err := c.BindJSON(&cartUndbosAuthPlcyInqReq); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// 카르텔  언더보스  대상자  조회
-		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosAuthPlcyInq(db, mmbInfo, cartUndbosTgtrInqReq.D.(*bmlmafiacart.CartUndbosTgtrInqReq))
+		// 카르텔 언더보스 권한 정책 조회
+		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosAuthPlcyInq(db, mmbInfo, cartUndbosAuthPlcyInqReq.D.(*bmlmafiacart.CartUndbosAuthPlcyInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -225,21 +223,20 @@ func CartUndbosAuthSaveReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		cartUndbosTgtrInqReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosTgtrInqReq)}
-		if err := c.BindJSON(&cartUndbosTgtrInqReq); err != nil {
+		cartUndbosAuthSaveReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartUndbosAuthSaveReq)}
+		if err := c.BindJSON(&cartUndbosAuthSaveReq); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// 카르텔  언더보스  대상자  조회
-		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosAuthSave(db, mmbInfo, cartUndbosTgtrInqReq.D.(*bmlmafiacart.CartUndbosTgtrInqReq))
+		// 카르텔 언더보스 권한 저장
+		resultFlag, errCd, errMsg := bizmafiaservice.CartUndbosAuthSave(db, mmbInfo, cartUndbosAuthSaveReq.D.(*bmlmafiacart.CartUndbosAuthSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   CartUndbosTgtrInqReply,
 			})
 			return
 		} else {
