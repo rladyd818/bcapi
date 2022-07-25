@@ -248,6 +248,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMmbInfo : 회원 정보 조회
+// TODO : mmb_info DB 스키마 변경에 따른 오류로 조회되는 해당 컬럼을 임시 주석처리 함. 'mmb_info.all_coment_notc_yn'
 func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
@@ -280,8 +281,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn,
-					mi.all_coment_notc_yn
+					mi.stk_notc_yn/*,
+					mi.all_coment_notc_yn*/
 				`)
 	dMmbInfo = dMmbInfo.Table(`(SELECT
 					mmb_reg_id,
@@ -306,8 +307,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
-					stk_notc_yn,
-					all_coment_notc_yn
+					stk_notc_yn/*,
+					all_coment_notc_yn*/
 		FROM mmb_info
 		WHERE mmb_reg_id = ?
 		AND mmb_st_cd = 'MB00500005') mi`, pTokenMmbRegID)
