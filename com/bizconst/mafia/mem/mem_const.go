@@ -12,7 +12,7 @@ type Status string
 
 const (
 	// 회원상태코드
-	Nothing               = Status("")           // 비회원 또는 회원등록완료(핀번호설정마침)
+	Nothing               = Status("")           //Nothing 비회원
 	Socialcertfccompl     = Status("MB00500001") //socialcertfccompl	소셜인증완료
 	Smscertfccompl        = Status("MB00500002") //smscertfccompl	sms인증완료
 	Concernsphereregcompl = Status("MB00500003") //concernsphereregcompl	관심분야등록완료
