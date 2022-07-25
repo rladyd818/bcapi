@@ -185,11 +185,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlwithddt", CartWtddtReq) // CART-07-001	카르텔  탈퇴  요청
 		rgAppApiCart.POST("/cartlclose", CartClseReq)    // CART-08-001	카르텔  폐쇄  요청
 		// 카르텔 언더보스 관리
-		//rgAppApiCart.POST("/cartlundrbostargeterinquiry", cartlUndrbosTargeterInquiryReq) // CART-09-001	카르텔  언더보스  대상자  조회
-		//rgAppApiCart.POST("/cartlundrbosregrequest", cartlUndrbosRegRequestReq) // CART-09-002	카르텔  언더보스  등록  요청
-		//rgAppApiCart.POST("/cartlundrbosdismsalrequest", cartlUndrbosDismsalRequestReq) // CART-09-003	카르텔  언더보스  해임  요청
-		//rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", cartlUndrbosAuthorityPolicyInquiryReq) // CART-09-004	카르텔  언더보스  권한  정책 조회
-		//rgAppApiCart.POST("/cartlundrbosauthoritysave", cartlUndrbosAuthoritySaveReq) // CART-09-005	카르텔  언더보스  권한  저장
+		rgAppApiCart.POST("/cartlundrbostargeterinquiry", CartUndbosTgtrInqReq)            // CART-09-001	카르텔  언더보스  대상자  조회 요청
+		rgAppApiCart.POST("/cartlundrbosreg", CartUndbosRegReq)                            // CART-09-002	카르텔 언더보스 등록 요청
+		rgAppApiCart.POST("/cartlundrbosdismsal", CartUndbosDisslReq)                      // CART-09-003	카르텔 언더보스 해임 요청
+		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq) // CART-09-004	카르텔 언더보스 권한 정책 조회
+		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq)                       // CART-10-001	게시판  목록  조회
 		rgAppApiCart.POST("/boardreg", cartlBoardRegRequestReq)                                // CART-10-002	게시판  등록  요청

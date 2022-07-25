@@ -17,11 +17,12 @@ func init() {
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCartRegReq *bmlmafiacart.CartRegReq
-// @Return bool, string, string
-func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacart.CartRegReq) (bool, string, string) {
+// @Return bmlmafiacart.CartRegReply, bool, string, string
+func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacart.CartRegReq) (bmlmafiacart.CartRegReply, bool, string, string) {
 
 	var (
 		nftStarCrdCnt int64 = 0 // nft 스타카드 보유 카운트
+		cartRegReply  bmlmafiacart.CartRegReply
 	)
 
 	// 회원 정보가 있으면 카르텔 생성
@@ -55,7 +56,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := db.Select("cnft.fn_get_biz_no(999999999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
-				return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
+				return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 			}
 
 			// 카르텔 생성
@@ -77,7 +78,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := tx.Create(&cart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.Cart", err.Error())
 				tx.Rollback()
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 카르텔 이미지 정보 생성
@@ -93,7 +94,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := tx.Create(&cartImg).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg", err.Error())
 				tx.Rollback()
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 회원 가입 카르텔 정보 생성
@@ -113,7 +114,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := tx.Create(&mmbNtryCart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.mmbNtryCart", err.Error())
 				tx.Rollback()
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 회원카르텔권한정보 생성
@@ -131,7 +132,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := tx.Create(&cartAuthInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->dbmlmafiacart.cartAuthInfo", err.Error())
 				tx.Rollback()
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 기본 게시판 생성
@@ -165,7 +166,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 기본 게시판 권한 생성
@@ -197,7 +198,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd_auth", err)
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 트랜잭션 COMMIT or 오류시 Rollback
@@ -205,15 +206,75 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if txErr != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return cartRegReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 		} else {
-			return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
+			return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 		}
 	} else {
-		return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
+		return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 	}
 
-	return true, "", ""
+	return cartRegReply, true, "", ""
+}
+
+// CartUndbosTgtrInq : 카르텔언더보스대상자조회요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
+// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
+func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
+	var (
+		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
+	)
+	return cartUndbosTgtrInqReply, true, "", ""
+}
+
+// CartUndbosReg : 카르텔 언더보스 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
+// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
+func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
+	var (
+		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
+	)
+	return cartUndbosTgtrInqReply, true, "", ""
+}
+
+// CartUndbosDissl : 카르텔 언더보스 해임
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
+// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
+func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
+	var (
+		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
+	)
+	return cartUndbosTgtrInqReply, true, "", ""
+}
+
+// CartUndbosAuthPlcyInq : 카르텔 언더보스 권한 정책 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
+// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
+func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
+	var (
+		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
+	)
+	return cartUndbosTgtrInqReply, true, "", ""
+}
+
+// CartUndbosAuthSave : 카르텔 언더보스 권한 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
+// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
+func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
+	var (
+		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply
+	)
+	return cartUndbosTgtrInqReply, true, "", ""
 }
