@@ -76,6 +76,7 @@ import (
 	"gorm.io/gorm/clause"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -1214,7 +1215,7 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 
 	// -------------2. 핀번호 해시 변환
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
-	pinHash = sha512.Sum512([]byte(mmbInfo.MmbRegId + string(pPinNumberSave.Pin_No)))
+	pinHash = sha512.Sum512([]byte(mmbInfo.MmbRegId + strconv.FormatInt(pPinNumberSave.Pin_No, 10)))
 	pinHashStr = hexutil.Encode(pinHash[:])[2:]
 	// -------------3. 핀번호 저장
 	err = tx.Model(&mmbInfo).Update("pin_no", pinHashStr).Error
@@ -1477,7 +1478,7 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 
 	// -------------2. 핀번호 해시 변환
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
-	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, string(pLoginPinNumberConfirmationReq.Pin_No))
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, strconv.FormatInt(pLoginPinNumberConfirmationReq.Pin_No, 10))
 
 	if mmbInfo.PinNo != pinHashStr {
 		utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("mmbInfo.PinNo["+mmbInfo.PinNo+"] pinHashStr["+pinHashStr+"]"))
