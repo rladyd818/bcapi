@@ -1746,6 +1746,7 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartlBoardDeleteRequestReq) (bmlmafiacart.CartlBoardDeleteRequestReply, bool, string, string) {
 	var (
 		reply         bmlmafiacart.CartlBoardDeleteRequestReply
+		cartBrd       dbmlmafiacart.CartBrd
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		err           error
 	)
@@ -1755,7 +1756,37 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardChangeRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth > cartNBrdNEnty %+v", cartNBrdNEnty)
+
+	// 게시물 조회
+	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
+	cartBrd.BrdNo = pRequest.BrdNo
+	err = db.Take(&cartBrd, &cartBrd).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartBrd", "select 실패")
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth > Select cartBrd %+v", cartBrd)
+
+	if strings.EqualFold(cartBrd.CartRegId, "") {
+		err = errors.New("존재하지 않는 게시판 입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartBrd.CartRegId", err.Error()+cartBrd.CartRegId)
+		return reply, false, "", err.Error()
+	}
+
+	if !(strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) || strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder)) {
+		err = errors.New("요청자가 관리자인 경우만 삭제 가능합니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartNBrdNEnty.CartMmbGrdCd", err.Error()+cartNBrdNEnty.CartMmbGrdCd)
+		return reply, false, "", err.Error()
+	}
+
+	// 게시물 스키마에 삭제코드 적용
+	cartBrd.BrdStCd = bcnmafiacart.CartBrdUnused
+	err = db.Updates(&cartBrd).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartBrd", "update 실패")
+		return reply, false, "", err.Error()
+	}
 
 	return reply, true, "", ""
 }
@@ -1907,6 +1938,7 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.ComentNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
 	comment.ComentRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdComment, bcnmafiacart.SuffixRegIdComment)
 	comment.MmbRegId = pMmbInfo.MmbRegId
+	comment.DelYn = bcnmafiacart.FlagN
 	comment.PrtsComentRegId = prtsComentRegId
 	comment.Regdt = srvrTime
 	err = db.Create(&comment).Error
@@ -1974,8 +2006,70 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentDeleteRequestReq) (bmlmafiacart.CommentDeleteRequestReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CommentDeleteRequestReply
+		reply       bmlmafiacart.CommentDeleteRequestReply
+		commentInfo bmlmafiacart.CommentInfoForCommentDeleteRequestReq
+		postComment dbmlmafiacart.PostComent
+		srvrTime    time.Time
+		err         error
 	)
+
+	// 댓글 조회
+	err = db.Select(`pc.coment_reg_id, pc.coment_no, pc.prts_coment_reg_id, pc.cart_post_reg_id, pc.coment_lvl, pc.mmb_reg_id
+					, pc.coment, pc.del_yn, pc.regdt, pc.moddt, pc.coment_img_url, mnc.cart_mmb_grd_cd`).
+		Table(`(select * from cart where cart_no = ?/*카르텔번호*/) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?/*게시판번호*/) cb on c.cart_reg_id = cb.cart_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?/*게시물번호*/) cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, pRequest.BltnNo).
+		Joins(`inner join (select * from post_coment where coment_no = ?/*댓글번호*/) pc on pc.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.ComentNo).
+		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?/*요청자의 회원등록아이디 - 관리자 권한 확인용*/) mnc on mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Scan(&commentInfo).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentDeleteRequest commentInfo", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CommentDeleteRequest > Select commentInfo %+v", commentInfo)
+
+	if strings.EqualFold(commentInfo.ComentRegId, "") {
+		err = errors.New("존재하지 않는 댓글입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest commentInfo.ComentRegId", err.Error()+commentInfo.ComentRegId)
+		return reply, false, "", err.Error()
+	}
+
+	if strings.EqualFold(commentInfo.DelYn, bcnmafiacart.FlagY) {
+		err = errors.New("이미 삭제된 댓글입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest commentInfo.ComentRegId", err.Error()+commentInfo.ComentRegId)
+		return reply, false, "", err.Error()
+	}
+
+	// 요청자 본인의 댓글이 아니거나 요청자의 카르텔 등급이 보스, 언더보스가 아니면 삭제 불가
+	if !strings.EqualFold(commentInfo.MmbRegId, pMmbInfo.MmbRegId) ||
+		!(strings.EqualFold(commentInfo.ReqrCartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) || strings.EqualFold(commentInfo.ReqrCartMmbGrdCd, bcnmafiacart.CartMmbLvUnder)) {
+		err = errors.New("댓글 등록자와 삭제요청자가 동일한 회원이 아닙니다. 본인의 댓글 또는 요청자가 관리자인 경우만 삭제 가능합니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest commentInfo.ComentRegId", err.Error()+commentInfo.ComentRegId)
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 댓글 삭제
+	postComment.ComentRegId = commentInfo.ComentRegId
+	postComment.ComentNo = commentInfo.ComentNo
+	postComment.PrtsComentRegId = commentInfo.PrtsComentRegId
+	postComment.CartPostRegId = commentInfo.CartPostRegId
+	postComment.ComentLvl = commentInfo.ComentLvl
+	postComment.MmbRegId = commentInfo.MmbRegId
+	postComment.Coment = commentInfo.Coment
+	postComment.DelYn = bcnmafiacart.FlagY
+	postComment.Regdt = commentInfo.Regdt
+	postComment.Moddt = sql.NullTime{Time: srvrTime}
+	postComment.ComentImgUrl = commentInfo.ComentImgUrl
+
+	err = db.Updates(&postComment).Error
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest postComment delete Failed!!!! postComment.ComentRegId", postComment.ComentRegId)
+		return reply, false, "", err.Error()
+	}
 
 	return reply, true, "", ""
 }
@@ -2760,31 +2854,54 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply         bmlmafiacart.PostDeleteRequestReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		cartPost      dbmlmafiacart.CartPost
+		srvrTime      time.Time
 		err           error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "PostDeleteRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
 
-	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
-	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`inner join (select * from cart_brd where brd_no = ?/*게시판번호*/) cart_brd
-				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
-		Joins(`inner join (select * from cart where cart_no = ?/*카르텔번호*/) cart
-				on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-		Find(&cartPost).Error
+	// 게시물 조회
+	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	cartPost.BltnNo = pRequest.BltnNo
+	err = db.Take(&cartPost, &cartPost).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost Select", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost", "게시물 select 실패")
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "PostDeleteRequest > Select cartPost %+v", cartPost)
+
 	if strings.EqualFold(cartPost.CartPostRegId, "") {
-		err = errors.New("해당 게시물이 존재하지 않습니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost Select", err.Error())
+		err = errors.New("존재하지 않는 게시물 입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
+		return reply, false, "", err.Error()
+	}
+
+	if !strings.EqualFold(cartPost.Regr, pMmbInfo.MmbRegId) {
+		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
+		return reply, false, "", err.Error()
+	}
+	if !(strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) || strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder)) {
+		err = errors.New("요청자가 관리자인 경우만 삭제 가능합니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 게시물 스키마에 삭제코드 적용
+	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
+	cartPost.Moddt = sql.NullTime{Time: srvrTime}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	err = db.Updates(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost", "게시물 update 실패")
 		return reply, false, "", err.Error()
 	}
 
@@ -3662,10 +3779,8 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply         bmlmafiacart.NoticemttrsDeleteRequestReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		cartPost      dbmlmafiacart.CartPost
-
-		tx *gorm.DB
-
-		err error
+		srvrTime      time.Time
+		err           error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3673,47 +3788,48 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardChangeRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
 
-	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
-	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`inner join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
-					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeNoticemttrs, pRequest.BrdNo).
-		Joins(`inner join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-		Find(&cartPost).Error
+	// 게시물 조회
+	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	cartPost.BltnNo = pRequest.BltnNo
+	err = db.Take(&cartPost, &cartPost).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost Select", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost", "공지사항 select 실패")
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest > Select cartPost %+v", cartPost)
+
 	if strings.EqualFold(cartPost.CartPostRegId, "") {
-		err = errors.New("해당 게시물은 존재하지 않습니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost Select", err.Error())
+		err = errors.New("존재하지 않는 게시물 입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		return reply, false, "", err.Error()
 	}
 
-	// 공지사항 게시글 및 하위 관련 모든 데이터 삭제 - 공감삭제가 안되었음. 동작하지 않는듯함.
-	err = tx.Exec(`delete from mpd, mpcd, mps, pc, pf, mpvl, pvif, pvi, pv, cp
-       using cart_post cp
-           inner join (select * from cart_brd where cart_brd_reg_id = ?/*게시판등록아이디*/ and brd_typ_cd = ?/*공지사항*/) cb
-               on cb.cart_brd_reg_id = cp.cart_brd_reg_id
-           inner join (select * from cart where cart_reg_id = ?/*카르텔등록아이디*/) c on c.cart_reg_id = cb.cart_reg_id
-           left join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id
-           left join post_vot_item pvi on pvi.post_vot_reg_id = pv.cart_post_reg_id
-           left join post_vot_item_file pvif on pvi.vot_item_reg_id = pvif.vot_item_reg_id
-           left join mmb_post_vot_log mpvl on pv.post_vot_reg_id = mpvl.post_vot_reg_id and mpvl.post_vot_reg_id = pv.post_vot_reg_id and mpvl.vot_item_reg_id = pvi.vot_item_reg_id
-           left join post_file pf on pf.cart_post_reg_id = cp.cart_post_reg_id
-           left join post_coment pc on pc.cart_post_reg_id = cp.cart_post_reg_id
-           left join mmb_post_sympty mps on pc.cart_post_reg_id = mps.cart_post_reg_id
-           left join mmb_post_coment_dcl mpcd on pc.coment_reg_id = mpcd.coment_reg_id
-           left join mmb_post_dcl mpd on mps.cart_post_reg_id = mpd.cart_post_reg_id
-       where cp.cart_post_reg_id = ?/*게시물등록아이디*/`,
-		cartPost.CartBrdRegId, bcnmafiacart.CartBrdTypeNoticemttrs, cartNBrdNEnty.CartRegId, cartPost.CartPostRegId,
-	).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest Delete", "게시물 삭제 실패")
+	if !strings.EqualFold(cartPost.Regr, pMmbInfo.MmbRegId) {
+		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		return reply, false, "", err.Error()
 	}
+	if !(strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) || strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder)) {
+		err = errors.New("요청자가 관리자인 경우만 삭제 가능합니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 게시물 스키마에 삭제코드 적용
+	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
+	cartPost.Moddt = sql.NullTime{Time: srvrTime}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	err = db.Updates(&cartPost).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost", "공지사항 update 실패")
+		return reply, false, "", err.Error()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -4030,6 +4146,7 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply         bmlmafiacart.OnelincheerDeleteRequestReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		cartPost      dbmlmafiacart.CartPost
+		srvrTime      time.Time
 		err           error
 	)
 
@@ -4038,35 +4155,45 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardChangeRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
 
-	// 한줄응원 게시판여부 확인
-	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
-		err = errors.New("요청한 게시판은 한줄응원 게시판이 아닙니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest getCartNBrdNEntryAfterCheckAuth", err.Error())
-		return reply, false, "", err.Error()
-	}
-
-	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
-	err = db.Table(`(select * from cart_post where bltn_no = ?/*게시물번호*/) cart_post`, pRequest.BltnNo).
-		Joins(`inner join (select * from (select * from cart_brd where cart_brd.brd_typ_cd = ?/*공지사항*/) cart_brd where brd_no = ?/*게시판번호*/) cart_brd
-					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, bcnmafiacart.CartBrdTypeSingleLine, pRequest.BrdNo).
-		Joins(`inner join (select * from cart where cart_no = ?/*카르텔번호*/) cart on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-		Find(&cartPost).Error
+	// 게시물 조회
+	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	cartPost.BltnNo = pRequest.BltnNo
+	err = db.Take(&cartPost, &cartPost).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost", "한줄응원 select 실패")
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest > Select cartPost %+v", cartPost)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest > Select cartPost %+v", cartPost)
+
 	if strings.EqualFold(cartPost.CartPostRegId, "") {
-		err = errors.New("존재하지 않는 한줄응원. 요청에 실패 하였습니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost Select", err.Error())
+		err = errors.New("존재하지 않는 게시물 입니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		return reply, false, "", err.Error()
 	}
 
-	err = db.Delete(&cartPost).Error
+	if !strings.EqualFold(cartPost.Regr, pMmbInfo.MmbRegId) {
+		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
+		return reply, false, "", err.Error()
+	}
+	if !(strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) || strings.EqualFold(cartNBrdNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder)) {
+		err = errors.New("요청자가 관리자인 경우만 삭제 가능합니다.")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
+		return reply, false, "", err.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 한줄응원 게시물 스키마에 삭제코드 적용
+	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
+	cartPost.Moddt = sql.NullTime{Time: srvrTime}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	err = db.Updates(&cartPost).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost Delete", "한줄응원 삭제 실패")
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost", "한줄응원 update 실패")
 		return reply, false, "", err.Error()
 	}
 

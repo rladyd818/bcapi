@@ -2,6 +2,7 @@ package cart
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"time"
 )
 
@@ -683,6 +684,11 @@ type CommentDeleteRequestReq struct {
 }
 type CommentDeleteRequestReply struct {
 	// nothing
+}
+
+type CommentInfoForCommentDeleteRequestReq struct {
+	dbmlmafiacart.PostComent
+	ReqrCartMmbGrdCd string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"` //삭제 요청자의 카르텔회원등급코드 - 보스, 언더보스 확인용
 }
 
 // CommentDeclarationRequestReq "CART-15-005	댓글 신고 요청"
