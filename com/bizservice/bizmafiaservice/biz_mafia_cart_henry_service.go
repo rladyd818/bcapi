@@ -14,6 +14,7 @@ import (
 	"github.com/mashingan/smapping"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"sort"
 	"strings"
 	"time"
 )
@@ -117,13 +118,13 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth > cartNBrdNEnty %+v", cartNBrdNEnty)
 
-	// 카르텔 및 회원가입 정보의 각종 상태에 따른 오류 확인
+	// 카르텔 상태에 따른 오류 확인
 	if _, err = getErrorMsgForCartState(err, cartNBrdNEnty.CartRegId, cartNBrdNEnty.CartStCd); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartNBrdNEnty", err.Error())
 		return cartNBrdNEnty, err
 	}
 
-	// 카르텔 및 회원가입 정보의 각종 상태에 따른 오류 확인
+	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
 	if _, err = getErrorMsgForCartNtrySt(err, cartNBrdNEnty.MmbRegId, cartNBrdNEnty.CartNtryStCd, cartNBrdNEnty.NtryApvYn); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth cartNBrdNEnty", err.Error())
 		return cartNBrdNEnty, err
@@ -136,6 +137,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 		return cartNBrdNEnty, err
 	}
 
+	// TODO 해당 게시판의 권한정보가 없을 경우에 아래 기본값으로 체크하지만, 현재 게시판 생성시 권한정보가 필수로 들어가므로 이 경우는 없음. 그러므로 게시판의 권한정보를 조회해서 체크해야 함.
 	// 카르텔에서 설정한 해당 게시판의 권한 확인
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
@@ -1540,6 +1542,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartlBoardRegRequestReq) (bmlmafiacart.CartlBoardRegRequestReply, bool, string, string) {
 	var (
 		reply            bmlmafiacart.CartlBoardRegRequestReply
+		brdAuth          bmlmafiacart.BrdAuthForCartlBoardRegRequest
 		cartNEnty        bmlmafiacart.CartNEnty
 		cart             dbmlmafiacart.Cart
 		cartBrd          dbmlmafiacart.CartBrd
@@ -1551,6 +1554,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		err, txErr error
 		brdCount   int64
+		idx        int
 	)
 
 	// 카르텔 맴버 여부 확인
@@ -1627,13 +1631,6 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
-	// 권한정보가 없을 경우 오류
-	if len(pRequest.BrdAuth) == 0 {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest 요청에 게시판 권한 정보가 누락", pRequest.BrdAuth)
-		return reply, false, "", "요청에 게시판 권한 정보가 누락되었습니다."
-	}
-
 	// 기본 게시판 권한 설정 정보
 	err = db.Scan(&cartBaseBrdAuths).Error
 	if err != nil {
@@ -1642,26 +1639,21 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest > cartBaseBrdAuths %+v", cartBaseBrdAuths)
 
-	//for _, cartBaseBrdAuth := range cartBaseBrdAuths {
-	//	cartBrdAuth.InitCartBrdAuth()
-	//	cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId //카르텔게시판등록ID
-	//
-	//}
+	// 개별권한 > 전체권한 > 기본권한 의 우선순위로 적용 - 풀어서 말하자면 개별권한이 있다면 개별권한이 가장 우선순위가 되어 적용됨. 개별, 전체 권한이 없으면 기본권한설정이 적용됨
+	for _, cartBaseBrdAuth := range cartBaseBrdAuths {
+		cartBrdAuth.InitCartBrdAuth()
+		cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId //카르텔게시판등록ID
+		// 기본 권한 설정 후 하단에서 개별등급권한 또는 전체권한으로 덮어씌움
+		cartBrdAuth.CartMmbGrdCd = cartBaseBrdAuth.CartMmbGrdCd
+		cartBrdAuth.Reg = cartBaseBrdAuth.Reg               //등록
+		cartBrdAuth.Inq = cartBaseBrdAuth.Inq               //조회
+		cartBrdAuth.Chg = cartBaseBrdAuth.Chg               //수정
+		cartBrdAuth.Del = cartBaseBrdAuth.Del               //삭제
+		cartBrdAuth.Mvg = cartBaseBrdAuth.Mvg               //이동
+		cartBrdAuth.AdmnAuthYn = cartBaseBrdAuth.AdmnAuthYn //관리자권한여부
 
-	//var reqBrdAuth bmlmafiacart.CartlBrdAuth
-	for _, reqBrdAuth := range pRequest.BrdAuth {
-		cartBrdAuth.CartMmbGrdCd = reqBrdAuth.CartMmbGrdCd //카르텔회원등급코드
-
-		// 권한 기본값으로 설정
-		//cartBrdAuth.Reg = cartBaseBrdAuths.Reg               //등록
-		//cartBrdAuth.Inq = cartBaseBrdAuths.Inq               //조회
-		//cartBrdAuth.Chg = cartBaseBrdAuths.Chg               //수정
-		//cartBrdAuth.Del = cartBaseBrdAuths.Del               //삭제
-		//cartBrdAuth.Mvg = cartBaseBrdAuths.Mvg               //이동
-		//cartBrdAuth.AdmnAuthYn = cartBaseBrdAuths.AdmnAuthYn //관리자권한여부
-
-		// 전체권한에 따른 설정
-		if pRequest.AllRdYn == bcnmafiacart.FlagY {
+		// 전체권한 적용
+		if strings.EqualFold(pRequest.AllWritYn, bcnmafiacart.FlagY) {
 			cartBrdAuth.Inq = bcnmafiacart.FlagY
 			if pRequest.AllWritYn == bcnmafiacart.FlagY {
 				cartBrdAuth.Reg = bcnmafiacart.FlagY
@@ -1670,13 +1662,23 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			}
 		}
 
-		// 개발 게시판 권한 설정
-		cartBrdAuth.Reg = reqBrdAuth.RegYn             //등록
-		cartBrdAuth.Inq = reqBrdAuth.InqYn             //조회
-		cartBrdAuth.Chg = reqBrdAuth.ChgYn             //수정
-		cartBrdAuth.Del = reqBrdAuth.DelYn             //삭제
-		cartBrdAuth.Mvg = reqBrdAuth.MvgYn             //이동
-		cartBrdAuth.AdmnAuthYn = reqBrdAuth.AdmnAuthYn //관리자권한여부
+		// 요청에 개별 권한이 있다면
+		if len(pRequest.BrdAuth) > 0 {
+			idx = sort.Search(len(pRequest.BrdAuth), func(i int) bool {
+				return strings.EqualFold(pRequest.BrdAuth[i].CartMmbGrdCd, cartBaseBrdAuth.CartMmbGrdCd)
+			})
+			if idx > -1 {
+				brdAuth.InitBrdAuthForCartlBoardRegRequest()
+				brdAuth = pRequest.BrdAuth[idx]
+				cartBrdAuth.CartMmbGrdCd = brdAuth.CartMmbGrdCd
+				cartBrdAuth.Reg = brdAuth.RegYn             //등록
+				cartBrdAuth.Inq = brdAuth.InqYn             //조회
+				cartBrdAuth.Chg = brdAuth.ChgYn             //수정
+				cartBrdAuth.Del = brdAuth.DelYn             //삭제
+				cartBrdAuth.Mvg = brdAuth.MvgYn             //이동
+				cartBrdAuth.AdmnAuthYn = brdAuth.AdmnAuthYn //관리자권한여부
+			}
+		}
 
 		// 게시판 권한 생성
 		err = tx.Model(&cartBrdAuth).Create(&cartBrdAuth).Error
@@ -1703,7 +1705,6 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Description :
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartlBoardChangeRequestReq
 // @Return bmlmafiacart.CartlBoardChangeRequestReply, bool, string, string
-// TODO 전체 권한 관련하여 아직 최종 기획안이 결정되지 않은 관계로 로직 누락되어 있음.
 func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartlBoardChangeRequestReq) (bmlmafiacart.CartlBoardChangeRequestReply, bool, string, string) {
 	var (
@@ -1718,11 +1719,13 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
+	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyAdm)
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardChangeRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
+
+	// TODO: 게시판의 상태에 따라서 수정하지 못할 수 있는지 확인 필요
 
 	// 게시판 및 권한 등록
 	tx = db.Begin()
@@ -1740,12 +1743,18 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 게시판 정보
 	cartBrd.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
+	cartBrd.BrdTypCd = cartNBrdNEnty.BrdTypCd
+	cartBrd.BrdNo = cartNBrdNEnty.BrdNo
 	cartBrd.BrdNm = pRequest.BrdNm //게시판명
-	//cartBrd.BrdStCd = bcnmafiacart.CartBrdReg   //게시판상태코드 TODO 게시판 상태에 따른 수정 가능 여부가 필요한지 확인 필요
+	cartBrd.BrdStCd = cartNBrdNEnty.BrdStCd
+	cartBrd.ApndImgFileCnt = cartNBrdNEnty.ApndImgFileCnt
+	cartBrd.ApndVideoFileCnt = cartNBrdNEnty.ApndVideoFileCnt
+	cartBrd.SrtSeq = cartNBrdNEnty.SrtSeq
 	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
 
-	// 카르텔 보드 생성
-	err = tx.Model(&cartBrd).Updates(&cartBrd).Error
+	// 카르텔 보드 업데이트
+	err = tx.Updates(&cartBrd).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest Updates cartBrd", err.Error())
