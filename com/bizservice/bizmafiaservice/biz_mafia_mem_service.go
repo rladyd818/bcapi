@@ -613,10 +613,11 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		memberStatusWithSocial bmlmafiamem.MmbStWithSocial
 		socialCertfcReply      bmlmafiamem.SocialCertfcReply
 
-		comCdInfo dbmlcommon.ComCdInfo
-		mmbInfo   dbmlmafiamem.MmbInfo
-		msgi      dbmlmafiamem.MmbSocGearInfo
-		mmbDvic   dbmlmafiamem.MmbDvic
+		comCdInfo  dbmlcommon.ComCdInfo
+		mmbInfo    dbmlmafiamem.MmbInfo
+		mmbInfoTmp dbmlmafiamem.MmbInfo
+		msgi       dbmlmafiamem.MmbSocGearInfo
+		mmbDvic    dbmlmafiamem.MmbDvic
 
 		rClient utility.RedisClient
 	)
@@ -706,10 +707,12 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		mmbInfo.Ntrydt = srvrTime
 		// 회원등록
 		// 동일회원 존재여부 확인
-		mmbInfoTmp := dbmlmafiamem.MmbInfo{}
-		err = tx.Model(&mmbInfoTmp).
-			Joins(`inner join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`).
-			Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", mmbInfo.Eml, msgi.MmbSocCertCd).Find(&mmbInfoTmp).Error
+		tx1 := tx.Table(`(select * from mmb_info where eml = ''/*이메일*/) mi`)
+		if strings.EqualFold(msgi.MmbSocCertCd, "") {
+			err = tx1.Joins(`inner join msgi on msgi.mmb_reg_id = mi.mmb_reg_id`).Error
+		} else {
+			err = tx1.Joins(`inner join (select * from mmb_soc_gear_info where mmb_soc_cert_cd = ?/*회원 소셜 인증 코드*/) msgi on msgi.mmb_reg_id = mi.mmb_reg_id`, msgi.MmbSocCertCd).Error
+		}
 		if err != nil {
 			return socialCertfcReply, false, "", err.Error()
 		}
