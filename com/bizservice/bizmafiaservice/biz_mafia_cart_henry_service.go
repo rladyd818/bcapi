@@ -242,7 +242,7 @@ func getErrorMsgForCartState(err error, cartRegId string, cartStCd string) (stri
 	var errCode string
 	// 카르텔 존재여부
 	if strings.EqualFold(cartRegId, "") {
-		err = errors.New("존재하지 않는 카르텔입니다. 카르텔번호를 확인해주시기 바랍니다.")
+		err = errors.New("가입하지 않은 카르텔입니다. 카르텔 가입 후 이용해주시기 바랍니다.")
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
 		return errCode, err
 	}
@@ -349,7 +349,8 @@ func CartlMainUnifySearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 	reply.UsrSrchRslt = users
 
-	err = db.Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm, cart_img.img_logic_path CartImgUrl,
+	err = db.Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm,
+				cart_img.img_logic_path CartImgUrl, cart.cart_ntry_st_cd CartNtryStCd,
        			count(distinct(cart_post.cart_post_reg_id)) AllAtclCnt, count(distinct(cart_post_new.cart_post_reg_id)) NpotCnt`).
 		Table(`(select * from cart where cart_nm like ?/*카르텔명*/) cart`, getLikeSearchSrchw(pRequest.Srchw)).
 		Joins(`left join cart_img on cart_img.cart_reg_id = cart.cart_reg_id`).
@@ -430,7 +431,7 @@ func AllCartlListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	)
 
 	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart.regdt desc"}
-	db.Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm, cart_img.img_logic_path CartImgUrl,
+	db.Select(`cart.cart_reg_id, cart.cart_no CartNo, cart.cart_nm CartNm, cart_img.img_logic_path CartImgUrl, cart.cart_ntry_st_cd CartNtryStCd,
        			count(distinct(cart_post.cart_post_reg_id)) AllAtclCnt, count(distinct(cart_post_new.cart_post_reg_id)) NpotCnt`).
 		Table(`(select * from cart where cart_nm like ?/*카르텔명*/) cart`, getLikeSearchSrchw(pRequest.Srchw)).
 		Count(&pageInfo.TotalRows)
@@ -1612,11 +1613,12 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBrdAuth.InitCartBrdAuth()
 		cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId    //카르텔게시판등록ID
 		cartBrdAuth.CartMmbGrdCd = reqBrdAuth.CartMmbGrdCd //카르텔회원등급코드
-		cartBrdAuth.Reg = reqBrdAuth.WritYn                //등록
-		cartBrdAuth.Inq = reqBrdAuth.RdYn                  //조회
+		cartBrdAuth.Reg = reqBrdAuth.RegYn                 //등록
+		cartBrdAuth.Inq = reqBrdAuth.InqYn                 //조회
 		cartBrdAuth.Chg = reqBrdAuth.ChgYn                 //수정
 		cartBrdAuth.Del = reqBrdAuth.DelYn                 //삭제
-		cartBrdAuth.Mvg = reqBrdAuth.WritYn                //이동
+		cartBrdAuth.Mvg = reqBrdAuth.MvgYn                 //이동
+		cartBrdAuth.AdmnAuthYn = reqBrdAuth.AdmnAuthYn     //관리자권한여부
 
 		// 게시판 권한 생성
 		err = tx.Model(&cartBrdAuth).Create(&cartBrdAuth).Error
@@ -1707,11 +1709,12 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBrdAuth.InitCartBrdAuth()
 		cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId    //카르텔게시판등록ID
 		cartBrdAuth.CartMmbGrdCd = reqBrdAuth.CartMmbGrdCd //카르텔회원등급코드
-		cartBrdAuth.Reg = reqBrdAuth.WritYn                //등록
-		cartBrdAuth.Inq = reqBrdAuth.RdYn                  //조회
+		cartBrdAuth.Reg = reqBrdAuth.RegYn                 //등록
+		cartBrdAuth.Inq = reqBrdAuth.InqYn                 //조회
 		cartBrdAuth.Chg = reqBrdAuth.ChgYn                 //수정
 		cartBrdAuth.Del = reqBrdAuth.DelYn                 //삭제
-		cartBrdAuth.Mvg = reqBrdAuth.WritYn                //이동
+		cartBrdAuth.Mvg = reqBrdAuth.MvgYn                 //이동
+		cartBrdAuth.AdmnAuthYn = reqBrdAuth.AdmnAuthYn     //관리자권한여부
 
 		// 게시판 권한 생성
 		err = tx.Model(&cartBrdAuth).Updates(&cartBrdAuth).Error
@@ -1766,16 +1769,31 @@ func CartlBoardauthoritypolicyinquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartlBoardauthoritypolicyinquiryReq) (bmlmafiacart.CartlBoardauthoritypolicyinquiryReply, bool, string, string) {
 	var (
 		reply         bmlmafiacart.CartlBoardauthoritypolicyinquiryReply
+		brdsAuth      []bmlmafiacart.BrdAuthForCartlBoardauthoritypolicyinquiry
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		cartBrdAuth   dbmlmafiacart.CartBrdAuth
 		err           error
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq) // TODO Adm 이어야 함
 	if err != nil {
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardChangeRequest > cartNBrdNEnty %+v", cartNBrdNEnty)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardauthoritypolicyinquiry > cartNBrdNEnty %+v", cartNBrdNEnty)
+
+	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+	err = db.Select(`cart_brd_auth.cart_mmb_grd_cd CartMmbGrdCd, cart_brd_auth.reg RegYn, cart_brd_auth.inq InqYn
+				, cart_brd_auth.chg ChgYn, cart_brd_auth.del DelYn, cart_brd_auth.mvg MvgYn, cart_brd_auth.admn_auth_yn AdmnAuthYn`).
+		Model(&cartBrdAuth).
+		Scan(&brdsAuth).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardauthoritypolicyinquiry cartBrdAuth", err.Error())
+		return reply, false, "", err.Error()
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlBoardauthoritypolicyinquiry > cartBrdAuth %+v", cartBrdAuth)
+
+	reply.BrdAuth = brdsAuth
 
 	return reply, true, "", ""
 }

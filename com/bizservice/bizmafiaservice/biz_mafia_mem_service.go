@@ -579,6 +579,7 @@ func MembersTipList(db *gorm.DB) (bmlmafiamem.MembersTipListReply, bool, string,
 		})
 	}
 	membersTipListReply.StplList = membersTips
+	utility.SprintfLog(bcncommon.SystemLogDebug, "MembersTipList > membersTipListReply %+v", membersTipListReply)
 
 	return membersTipListReply, true, "", ""
 }
