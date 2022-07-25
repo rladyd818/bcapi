@@ -557,6 +557,16 @@ type BrdAuthForCartlBoardRegRequest struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
+func (brdAuthForCartlBoardRegRequest BrdAuthForCartlBoardRegRequest) InitBrdAuthForCartlBoardRegRequest() {
+	brdAuthForCartlBoardRegRequest.CartMmbGrdCd = ""
+	brdAuthForCartlBoardRegRequest.RegYn = ""
+	brdAuthForCartlBoardRegRequest.InqYn = ""
+	brdAuthForCartlBoardRegRequest.ChgYn = ""
+	brdAuthForCartlBoardRegRequest.DelYn = ""
+	brdAuthForCartlBoardRegRequest.MvgYn = ""
+	brdAuthForCartlBoardRegRequest.AdmnAuthYn = ""
+}
+
 // CartlBoardChangeRequestReq "CART-10-003	게시판 수정 요청"
 type CartlBoardChangeRequestReq struct {
 	MmbNo     string                              `json:"member_number" binding:"required"`    //회원번호
