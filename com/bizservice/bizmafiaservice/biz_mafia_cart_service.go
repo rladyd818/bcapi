@@ -375,6 +375,11 @@ func CartMmbApvDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfoReq 
 // @Return bool, string, string
 func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string) {
 
+	var (
+		endDt  time.Time
+		dayNum int = 0
+	)
+
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->GetSrvrTime")
@@ -382,7 +387,18 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		return false, "", bcnmafiacommon.E000800011Msg
 	}
 
-	var endDt time.Time
+	switch pMmbStopInfoReq.CartStopTrmCd {
+	case "CA01600001":
+		dayNum = 7
+	case "CA01600002":
+		dayNum = 15
+	case "CA01600003":
+		dayNum = 30
+	default:
+		return false, "", ""
+	}
+
+	endDt = srvrTime.AddDate(0, 0, dayNum)
 
 	resp, err := bosUnbos(db, pMmbStopInfoReq.CartNo, pMmbStopInfoReq.MmbNo)
 	if err != nil {
@@ -392,15 +408,6 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 
 	// 보스일 경우 해당 회원정지
 	if resp.BsUnBsSt == "CA00400001" {
-
-		switch pMmbStopInfoReq.CartStopTrmCd {
-		case "CA01600001":
-			endDt = srvrTime.AddDate(0, 0, 7)
-		case "CA01600002":
-			endDt = srvrTime.AddDate(0, 0, 15)
-		case "CA01600003":
-			endDt = srvrTime.AddDate(0, 0, 30)
-		}
 
 		dbMmbStop := db.Exec(`
 		UPDATE mmb_ntry_cart mnc
@@ -420,15 +427,6 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 
 		// 언더보스일 경우 해당회원 정지
 	} else if resp.BsUnBsSt == "CA00400002" && resp.UnbsSt == "CA00500001" {
-
-		switch pMmbStopInfoReq.CartStopTrmCd {
-		case "CA01600001":
-			endDt = srvrTime.AddDate(0, 0, 7)
-		case "CA01600002":
-			endDt = srvrTime.AddDate(0, 0, 15)
-		case "CA01600003":
-			endDt = srvrTime.AddDate(0, 0, 30)
-		}
 
 		dbMmbStop := db.Exec(`
 		UPDATE mmb_ntry_cart mnc

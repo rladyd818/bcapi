@@ -24,6 +24,7 @@ type MmbNtryCart struct {
 	UndbosAppottStCd  sql.NullString `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"`    //언더보스임명상태코드
 	UndbosAuthRegdt   sql.NullTime   `json:"undrbos_authority_registdate" gorm:"column:undbos_auth_regdt"`    //언더보스권한등록일
 	UndbosAuthDtdissl sql.NullTime   `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` //언더보스권한해임일
+	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 }
 
@@ -433,4 +434,35 @@ type CartMmbGrdInfo struct {
 // TableName : cart_mmb_grd_info
 func (CartMmbGrdInfo) TableName() string {
 	return "cart_mmb_grd_info"
+}
+
+// CartBaseBrdAuthSettp : 카르텔기본게시판권한설정
+type CartBaseBrdAuthSettp struct {
+	BrdTypCd     string `json:"board_type_code" gorm:"primary_key; column:brd_typ_cd"` //게시판유형코드
+	CartMmbGrdCd string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"` //카르텔회원등급코드
+	Reg          string `json:"reg" gorm:"column:reg"`                                 //등록
+	Inq          string `json:"inquiry" gorm:"column:inq"`                             //조회
+	Chg          string `json:"change" gorm:"column:chg"`                              //수정
+	Del          string `json:"delete" gorm:"column:del"`                              //삭제
+	Mvg          string `json:"moving" gorm:"column:mvg"`                              //이동
+	AdmnAuthYn   string `json:"admin_authority_fg" gorm:"column:admn_auth_yn"`         //관리자권한여부
+}
+
+// TableName : cart_base_brd_auth_settp
+func (CartBaseBrdAuthSettp) TableName() string {
+	return "cart_base_brd_auth_settp"
+}
+
+// CartBaseBrd : 카르텔기본게시판
+type CartBaseBrd struct {
+	BrdNm            string `json:"board_name" gorm:"primary_key; column:brd_nm"`                //게시판명
+	ApndImgFileCnt   int64  `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`     //첨부이미지파일수
+	ApndVideoFileCnt int64  `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` //첨부동영상파일수
+	SrtSeq           int64  `json:"sort_seqen" gorm:"column:srt_seq"`                            //정렬순서
+	RlseYn           string `json:"release_fg" gorm:"column:rlse_yn"`                            //공개여부
+}
+
+// TableName : cart_base_brd
+func (CartBaseBrd) TableName() string {
+	return "cart_base_brd"
 }

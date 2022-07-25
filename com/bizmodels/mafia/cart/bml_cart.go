@@ -2,6 +2,7 @@ package cart
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"time"
 )
 
@@ -45,11 +46,12 @@ type UsrSrchRsltForCartlMainUnifySearch struct {
 
 //CartSrchRslt 카르텔검색결과
 type CartSrchRsltForCartlMainUnifySearch struct {
-	CartNo     string `json:"cartl_number"`       //카르텔번호
-	CartNm     string `json:"cartl_name"`         //카르텔명
-	CartImgUrl string `json:"cartl_img_url"`      //카르텔이미지URL
-	AllAtclCnt int64  `json:"all_articles_count"` //전체글수
-	NpotCnt    int64  `json:"nwpost_count"`       //새글수
+	CartNo       string `json:"cartl_number"`           //카르텔번호
+	CartNm       string `json:"cartl_name"`             //카르텔명
+	CartImgUrl   string `json:"cartl_img_url"`          //카르텔이미지URL
+	AllAtclCnt   int64  `json:"all_articles_count"`     //전체글수
+	NpotCnt      int64  `json:"nwpost_count"`           //새글수
+	CartNtryStCd int64  `json:"cartl_entry_state_code"` //카르텔가입상태코드
 }
 
 // AllMemberListSearchReq "CART-01-002	전체 회원 목록 검색"
@@ -94,11 +96,12 @@ type AllCartlListInquiryReply struct {
 
 // CartForAllCartlListInquiry 카르텔목록
 type CartForAllCartlListInquiry struct {
-	CartNo     string `json:"cartl_number"`       //카르텔번호
-	CartNm     string `json:"cartl_name"`         //카르텔명
-	CartImgUrl string `json:"cartl_img_url"`      //카르텔이미지URL
-	AllAtclCnt int64  `json:"all_articles_count"` //전체글수
-	NpotCnt    int64  `json:"nwpost_count"`       //새글수
+	CartNo       string `json:"cartl_number"`           //카르텔번호
+	CartNm       string `json:"cartl_name"`             //카르텔명
+	CartImgUrl   string `json:"cartl_img_url"`          //카르텔이미지URL
+	AllAtclCnt   int64  `json:"all_articles_count"`     //전체글수
+	NpotCnt      int64  `json:"nwpost_count"`           //새글수
+	CartNtryStCd int64  `json:"cartl_entry_state_code"` //카르텔가입상태코드
 }
 
 // PageInfoForAllCartlListInquiry 페이지정보
@@ -546,10 +549,11 @@ type CartlBoardRegRequestReply struct {
 // BrdAuthForCartlBoardRegRequest 게시판권한
 type BrdAuthForCartlBoardRegRequest struct {
 	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"required"` //카르텔회원등급코드
-	RdYn         string `json:"read_fg" binding:"required"`                 //읽기여부
-	WritYn       string `json:"write_fg" binding:"required"`                //쓰기여부
-	ChgYn        string `json:"change_fg" binding:"required"`               //수정여부
-	DelYn        string `json:"delete_fg" binding:"required"`               //삭제여부
+	RegYn        string `json:"reg_fg"`                                     //등록여부
+	InqYn        string `json:"inquiry_fg"`                                 //조회여부
+	ChgYn        string `json:"change_fg"`                                  //수정여부
+	DelYn        string `json:"delete_fg"`                                  //삭제여부
+	MvgYn        string `json:"moving_fg"`                                  //이동여부
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
@@ -571,11 +575,11 @@ type CartlBoardChangeRequestReply struct {
 // BrdAuthForCartlBoardChangeRequest 게시판권한
 type BrdAuthForCartlBoardChangeRequest struct {
 	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"required"` //카르텔회원등급코드
-	AllYn        string `json:"all_fg" binding:"required"`                  //전체여부
-	RdYn         string `json:"read_fg" binding:"required"`                 //읽기여부
-	WritYn       string `json:"write_fg" binding:"required"`                //쓰기여부
-	ChgYn        string `json:"change_fg" binding:"required"`               //수정여부
-	DelYn        string `json:"delete_fg" binding:"required"`               //삭제여부
+	RegYn        string `json:"reg_fg"`                                     //등록여부
+	InqYn        string `json:"inquiry_fg"`                                 //조회여부
+	ChgYn        string `json:"change_fg"`                                  //수정여부
+	DelYn        string `json:"delete_fg"`                                  //삭제여부
+	MvgYn        string `json:"moving_fg"`                                  //이동여부
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
@@ -600,11 +604,13 @@ type CartlBoardauthoritypolicyinquiryReply struct {
 }
 
 type BrdAuthForCartlBoardauthoritypolicyinquiry struct {
-	RdYn       string `json:"read_fg"`                               //읽기여부
-	WritYn     string `json:"write_fg"`                              //쓰기여부
-	ChgYn      string `json:"change_fg"`                             //수정여부
-	DelYn      string `json:"delete_fg"`                             //삭제여부
-	AdmnAuthYn string `json:"admin_authority_fg" binding:"required"` //관리자권한여부
+	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"required"` //카르텔회원등급코드
+	RegYn        string `json:"reg_fg"`                                     //등록여부
+	InqYn        string `json:"inquiry_fg"`                                 //조회여부
+	ChgYn        string `json:"change_fg"`                                  //수정여부
+	DelYn        string `json:"delete_fg"`                                  //삭제여부
+	MvgYn        string `json:"moving_fg"`                                  //이동여부
+	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
 // CommentListInquiryReq "CART-15-001	댓글 목록 조회"
@@ -678,6 +684,11 @@ type CommentDeleteRequestReq struct {
 }
 type CommentDeleteRequestReply struct {
 	// nothing
+}
+
+type CommentInfoForCommentDeleteRequestReq struct {
+	dbmlmafiacart.PostComent
+	ReqrCartMmbGrdCd string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"` //삭제 요청자의 카르텔회원등급코드 - 보스, 언더보스 확인용
 }
 
 // CommentDeclarationRequestReq "CART-15-005	댓글 신고 요청"
@@ -1006,6 +1017,7 @@ type PostMovingRequestReply struct {
 type NoticemttrsListInquiryReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	BrdNo      string `json:"board_number" binding:"required"`  //게시판번호
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
