@@ -387,6 +387,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		return false, "", bcnmafiacommon.E000800011Msg
 	}
 
+	// 정지 기간
 	switch pMmbStopInfoReq.CartStopTrmCd {
 	case "CA01600001":
 		dayNum = 7
@@ -398,6 +399,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		return false, "", ""
 	}
 
+	// 정지 만료일
 	endDt = srvrTime.AddDate(0, 0, dayNum)
 
 	resp, err := bosUnbos(db, pMmbStopInfoReq.CartNo, pMmbStopInfoReq.MmbNo)
@@ -862,17 +864,18 @@ func CartNtryApvCnfm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvInfo
 	}
 
 	// 가입대기인원 cnt - cntApvWatgMmb
-	cntErr := db.Select("mnc.mmb_reg_id").Table("cart c").Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300001'", pCartNtryApvInfoReq.CartNo).Count(&cntApvWatgMmb)
+	dbCntApvWatgMmb := db.Select("mnc.mmb_reg_id").Table("cart c").Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300001'", pCartNtryApvInfoReq.CartNo).Count(&cntApvWatgMmb)
 
-	if cntErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "cntApvWatgMmb-->Select", cntErr.Error())
+	if dbCntApvWatgMmb.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbCntApvWatgMmb-->Select", dbCntApvWatgMmb.Error.Error())
 		return false, "", "", bmlmafiacart.CartNtryApvInfoReply{}
 	}
-	// 카르텔 현재 가입승인여부 - ntryApvYn
-	apvYnErr := db.Select("ntry_apv_yn").Table("cart").Where("cart_no = ?", pCartNtryApvInfoReq.CartNo).Find(&ntryApvYn)
 
-	if apvYnErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ntryApvYN-->Select", apvYnErr.Error())
+	// 카르텔 현재 가입승인여부 - ntryApvYn
+	dbNtryApvYn := db.Select("ntry_apv_yn").Table("cart").Where("cart_no = ?", pCartNtryApvInfoReq.CartNo).Find(&ntryApvYn)
+
+	if dbNtryApvYn.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbNtryApvYn-->Select", dbNtryApvYn.Error.Error())
 		return false, "", "", bmlmafiacart.CartNtryApvInfoReply{}
 	}
 
