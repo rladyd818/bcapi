@@ -38,8 +38,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
-		rgAppApiCom.POST("/appendixfileregurl", ApndFileRegUrlReq)               // COM-05-003 첨부 파일 등록 URL 요청
-		rgAppApiCom.POST("/appendixfilereg", ApndFileReg)                        // COM-05-003 첨부 파일 등록
+	}
+
+	rgAppApiComFile := r.Group("/com").Use(FileValidator())
+	{
+		rgAppApiComFile.POST("/appendixfileregurl", ApndFileRegUrlReq) // COM-05-003 첨부 파일 등록 URL 요청
+		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-003 첨부 파일 등록
 	}
 
 	// 회원
@@ -387,6 +391,65 @@ func Validator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 			c.Set("mmbInfo", mmbInfo)
+
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+			utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+
+			if !tokenCheck {
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
+				c.AbortWithStatus(400)
+				return
+			}
+
+			c.Set("tokenInfo", tokenInfo)
+
+		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			c.AbortWithStatus(400)
+			return
+		} else {
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		c.Next()
+	}
+}
+
+// FileValidator : 파일용 세션토큰 및 회원정보 확인하는 미들웨어
+func FileValidator() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		db := c.MustGet("db").(*gorm.DB)
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+
+		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
+		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+			if !tokenCheck {
+				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+				c.AbortWithStatus(400)
+				return
+			}
+
+			// c.Request.Body 복사
+			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
+			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
+
+			c.Set("tokenInfo", tokenInfo)
 
 		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
