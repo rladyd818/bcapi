@@ -819,7 +819,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 // @Param c *gin.Context, db *gorm.DB, pSmsSelfCertfcInfoReq *bmlmafiamem.SmsSelfCertfcInfoReq
 // @Return bmlmafiamem.SmsSelfCertfcInfoReply, bool, string, string
 func SmsSelfCertfcInfo(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pSmsSelfCertfcInfoReq *bmlmafiamem.SmsSelfCertfcInfoReq) (bmlmafiamem.SmsSelfCertfcInfoReply, bool, string, string) {
+	pRequest *bmlmafiamem.SmsSelfCertfcInfoReq) (bmlmafiamem.SmsSelfCertfcInfoReply, bool, string, string) {
 
 	var (
 		err           error
@@ -871,7 +871,7 @@ func SmsSelfCertfcInfo(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.
 // @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.SmsSelfCertfcResultConfirmationReq
 // @Return bmlmafiamem.SmsSelfCertfcResultConfirmationReply, bool, string, string
 func SmsSelfCertfcResultConfirmation(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pNicknameSave *bmlmafiamem.SmsSelfCertfcResultConfirmationReq) (bmlmafiamem.SmsSelfCertfcResultConfirmationReply, bool, string, string) {
+	pRequest *bmlmafiamem.SmsSelfCertfcResultConfirmationReq) (bmlmafiamem.SmsSelfCertfcResultConfirmationReply, bool, string, string) {
 
 	var (
 		err             error
@@ -964,7 +964,7 @@ func SmsSelfCertfcResultConfirmation(tokenString string, webAppTokenInfo bmlmafi
 // @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
 // @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
+	pRequest *bmlmafiamem.CncrnSphrSaveReq) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
 
 	var (
 		err      error
@@ -1017,7 +1017,7 @@ func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 	// 대상회원의 관심분야공통코드목록을 모두를 다시 생성
-	for _, v := range pCncrnSphrSave.CncrnSphrCds {
+	for _, v := range pRequest.CncrnSphrCds {
 		if err = tx.Create(dbmlmafiamem.MmbCncrnSphr{
 			MmbRegId:    mmbInfo.MmbRegId,
 			CncrnSphrCd: v.CncrnSphrCd,
@@ -1054,7 +1054,7 @@ func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 // @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.NicknameSaveReq
 // @Return bmlmafiamem.NicknameSaveReply, bool, string, string
 func NicknameSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pNicknameSave *bmlmafiamem.NicknameSaveReq) (bmlmafiamem.NicknameSaveReply, bool, string, string) {
+	pRequest *bmlmafiamem.NicknameSaveReq) (bmlmafiamem.NicknameSaveReply, bool, string, string) {
 
 	var (
 		err     error
@@ -1093,7 +1093,9 @@ func NicknameSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		return nicknameSaveReply, false, "", err.Error()
 	}
 
-	err = tx.Model(&mmbInfo).Update("nick", pNicknameSave.Nick).Error
+	mmbInfo.Nick = pRequest.Nick
+	mmbInfo.StMsg = pRequest.StMsg
+	err = tx.Model(&mmbInfo).Updates(&mmbInfo).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", err.Error())
 		return nicknameSaveReply, false, "", err.Error()
@@ -1124,7 +1126,7 @@ func NicknameSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 // @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.PinNumberSaveReq
 // @Return bmlmafiamem.PinNumberSaveReply, bool, string, string
 func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pPinNumberSave *bmlmafiamem.PinNumberSaveReq) (bmlmafiamem.PinNumberSaveReply, bool, string, string) {
+	pRequest *bmlmafiamem.PinNumberSaveReq) (bmlmafiamem.PinNumberSaveReply, bool, string, string) {
 
 	var (
 		err        error
@@ -1155,8 +1157,8 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 	defer rClient.Close()
 
 	// 핀번호 일치 여부 확인
-	if pPinNumberSave.Pin_No != pPinNumberSave.CnfmPin_No {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error PinNumberSave not equals pin number : ", pPinNumberSave.Pin_No, pPinNumberSave.CnfmPin_No)
+	if pRequest.Pin_No != pRequest.CnfmPin_No {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error PinNumberSave not equals pin number : ", pRequest.Pin_No, pRequest.CnfmPin_No)
 		return pinNumberSaveReply, false, "", "핀번호가 일치하지 않습니다."
 	}
 
@@ -1183,7 +1185,7 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 
 	// -------------2. 핀번호 해시 변환
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
-	pinHash = sha512.Sum512([]byte(mmbInfo.MmbRegId + strconv.FormatInt(pPinNumberSave.Pin_No, 10)))
+	pinHash = sha512.Sum512([]byte(mmbInfo.MmbRegId + strconv.FormatInt(pRequest.Pin_No, 10)))
 	pinHashStr = hexutil.Encode(pinHash[:])[2:]
 	// -------------3. 핀번호 저장
 	err = tx.Model(&mmbInfo).Update("pin_no", pinHashStr).Error
@@ -1238,7 +1240,7 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 // @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LoginSocialCertfcReq
 // @Return bmlmafiamem.LoginSocialCertfcReply, bool, string, string
 func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, tokenString string, db *gorm.DB,
-	pLoginSocialCertfc *bmlmafiamem.LoginSocialCertfcReq) (bmlmafiamem.LoginSocialCertfcReply, bool, string, string) {
+	pRequest *bmlmafiamem.LoginSocialCertfcReq) (bmlmafiamem.LoginSocialCertfcReply, bool, string, string) {
 	var (
 		err       error
 		errCode   string
@@ -1265,7 +1267,7 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
 	// -------------3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
-	errCode, err = takeSocialToken(httpReqNRes, &user, pLoginSocialCertfc)
+	errCode, err = takeSocialToken(httpReqNRes, &user, pRequest)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "take access token failed", err.Error())
 		return loginSocialCertfcReply, false, errCode, err.Error()
@@ -1390,7 +1392,7 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LoginPinNumberConfirmationReq
 // @Return bmlmafiamem.LoginPinNumberConfirmationReply, bool, string, string
 func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pLoginPinNumberConfirmationReq *bmlmafiamem.LoginPinNumberConfirmationReq) (bmlmafiamem.LoginPinNumberConfirmationReply, bool, string, string) {
+	pRequest *bmlmafiamem.LoginPinNumberConfirmationReq) (bmlmafiamem.LoginPinNumberConfirmationReply, bool, string, string) {
 	var (
 		err        error
 		errCode    string
@@ -1441,7 +1443,7 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 
 	// -------------2. 핀번호 해시 변환
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
-	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, strconv.FormatInt(pLoginPinNumberConfirmationReq.Pin_No, 10))
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, strconv.FormatInt(pRequest.Pin_No, 10))
 
 	if mmbInfo.PinNo != pinHashStr {
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("mmbInfo.PinNo["+mmbInfo.PinNo+"] pinHashStr["+pinHashStr+"]"))
@@ -1541,7 +1543,7 @@ func validateState(c *gin.Context, sess goth.Session) error {
 // @Description :
 // @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
 // @Return gin.H
-func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) (dbmlmafiamem.MmbInfo, bool, string, string) {
+func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (dbmlmafiamem.MmbInfo, bool, string, string) {
 	var (
 		err      error
 		errCode  string
@@ -1570,20 +1572,20 @@ func DelMbrReq(db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq) (dbmlmafi
 
 	tx1 := tx.Model(&mmbInfo)
 	switch {
-	case len(pDelMbrInfoReq.MmbRegID) > 0 && len(pDelMbrInfoReq.SocialUserEmail) == 0 && len(pDelMbrInfoReq.SocialPrvd) == 0:
+	case len(pRequest.MmbRegID) > 0 && len(pRequest.SocialUserEmail) == 0 && len(pRequest.SocialPrvd) == 0:
 		// 조건1 회원등록아이디로만 삭제
-		tx1 = tx1.Where("mmb_info.mmb_reg_id=?", pDelMbrInfoReq.MmbRegID)
-	case len(pDelMbrInfoReq.MmbRegID) > 0 && len(pDelMbrInfoReq.SocialUserEmail) > 0 && len(pDelMbrInfoReq.SocialPrvd) > 0:
+		tx1 = tx1.Where("mmb_info.mmb_reg_id=?", pRequest.MmbRegID)
+	case len(pRequest.MmbRegID) > 0 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) > 0:
 		// 조건2 회원등록아이디, 이메일, 소셜공급자로 삭제
 		tx1 = tx1.Joins(`inner join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)
-		tx1 = tx1.Where("mmb_info.mmb_reg_id=? and mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pDelMbrInfoReq.MmbRegID, pDelMbrInfoReq.SocialUserEmail, providerLoginDvCd[pDelMbrInfoReq.SocialPrvd])
-	case len(pDelMbrInfoReq.MmbRegID) == 0 && len(pDelMbrInfoReq.SocialUserEmail) > 0 && len(pDelMbrInfoReq.SocialPrvd) == 0:
+		tx1 = tx1.Where("mmb_info.mmb_reg_id=? and mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.MmbRegID, pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
+	case len(pRequest.MmbRegID) == 0 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) == 0:
 		// 조건3 이메일로만 삭제
-		tx1 = tx1.Where("mmb_info.eml=?", pDelMbrInfoReq.SocialUserEmail)
-	case len(pDelMbrInfoReq.MmbRegID) == 0 && len(pDelMbrInfoReq.SocialUserEmail) > 0 && len(pDelMbrInfoReq.SocialPrvd) > 0:
+		tx1 = tx1.Where("mmb_info.eml=?", pRequest.SocialUserEmail)
+	case len(pRequest.MmbRegID) == 0 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) > 0:
 		// 조건4 이메일, 소셜공급자로만 삭제
 		tx1 = tx1.Joins(`inner join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)
-		tx1 = tx1.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pDelMbrInfoReq.SocialUserEmail, providerLoginDvCd[pDelMbrInfoReq.SocialPrvd])
+		tx1 = tx1.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
 	default:
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("삭제조건 불충분으로 오류 발생"))
 		return mmbInfo, false, errCode, err.Error()

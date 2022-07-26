@@ -109,8 +109,9 @@ type CncrnSphrSaveReply struct {
 
 // NicknameSaveReq MEM-04-002 닉네임 저장 요청
 type NicknameSaveReq struct {
-	MmbNo string `json:"member_number"`               //회원번호
-	Nick  string `json:"nickname" binding:"required"` //닉네임
+	MmbNo string `json:"member_number"`                    //회원번호
+	Nick  string `json:"nickname" binding:"required"`      //닉네임
+	StMsg string `json:"state_message" binding:"required"` //상태메시지
 }
 type NicknameSaveReply struct {
 }
