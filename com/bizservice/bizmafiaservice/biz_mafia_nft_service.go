@@ -762,6 +762,18 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	return true, "", "", ret
 }
 
+// NftCrdMing : KNFT카드민팅
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq
+// @Return bmlmafianft.NftCrdMingReply, bool, string, string
+func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq) (bmlmafianft.NftCrdMingReply, bool, string, string) {
+	var (
+		nftCrdMingReply bmlmafianft.NftCrdMingReply
+	)
+	return nftCrdMingReply, true, "", ""
+}
+
 // klaytnsdkservice.ExecTx를 이용한 스마트컨트랙트 함수 호출 예제
 func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, string) {
 

@@ -24,7 +24,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 앱 세션 토큰 발행
 	rgAppApib := r.Group("/b")
 	{
-		rgAppApib.POST("/appsessiontoken", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
+		rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
 	// 공통
@@ -134,6 +134,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)             // NFT-05-004 회원 유틸리티 NFT 카드 등록
 		rgAppApiNft.POST("/giftrequest", KlytGftReq)                                  // NFT-06-001 Klaytn 선물 요청
 		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)                    // NFT-07-001 Klaytn NFT 거래 요청
+
+		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq) // NFT-08-001  NFT 카드 민팅 요청
 	}
 
 	// Drops

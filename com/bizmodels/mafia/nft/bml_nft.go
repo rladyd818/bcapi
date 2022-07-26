@@ -190,3 +190,24 @@ type KlytNftTrscReqReply struct {
 	TrsnId   string `json:"transaction_id"`  //트랜잭션ID
 	NftTknId string `json:"nft_token_id"`    //NFT토큰ID
 }
+
+// NftCrdMingReq : KNFT카드민팅 요청
+type NftCrdMingReq struct {
+	NftCrdDvCd     string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
+	NftCrdGrdCd    string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
+	NftCrdAfltCd   string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
+	NftCrdNm       string `json:"nft_card_name" binding:"required"`           //NFT카드명
+	NftCrdDestn    string `json:"nft_card_desctn" binding:"required"`         //NFT카드설명
+	NftCrdStCd     string `json:"nft_card_state_code" binding:"required"`     //NFT카드상태코드
+	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
+	SmctrtRegId    string `json:"smartcontract_reg_id" binding:"omitempty"`   //스마트컨트랙트등록ID
+	TrsnId         string `json:"transaction_id" binding:"omitempty"`         //트랜잭션ID
+	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
+}
+
+// NftCrdMingReply : NFT카드민팅 회신
+type NftCrdMingReply struct {
+	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
+	TrsnId   string `json:"transaction_id"`  //트랜잭션ID
+	NftTknId string `json:"nft_token_id"`    //NFT토큰ID
+}
