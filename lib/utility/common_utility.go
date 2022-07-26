@@ -345,7 +345,7 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode string, format string, a ...any) {
 	PrintLog(pLogMode, format)
-	s := fmt.Sprintf(format+"\n", a...)
+	s := fmt.Sprintln(a...)
 	_, err := io.WriteString(os.Stdout, s)
 	if err != nil {
 		fmt.Println("err WriteString failed")

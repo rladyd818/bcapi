@@ -22,6 +22,11 @@ type CartRegReq struct {
 	CartImgUrl  string `json:"cartl_img_url" binding:"required"`       //카르텔이미지URL
 }
 
+// CartRegReply : 카르텔등록회신
+type CartRegReply struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+}
+
 // NewCartNoInfo : 신규 CART NO
 type NewCartNoInfo struct {
 	NewCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호

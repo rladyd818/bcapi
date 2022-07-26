@@ -1,0 +1,92 @@
+package cart
+
+import bmlcommon "bcapi/com/bizmodels/common"
+
+// CartUndbosTgtrInqReq : 카르텔언더보스대상자조회 요청
+type CartUndbosTgtrInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"required"`      //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// CurUndbosInfo : 현재언더보스정보
+type CurUndbosInfo struct {
+	UndbosMmbNo            string `json:"undrbos_member_number"`           //언더보스회원번호
+	UndbosProfNftCrdImgUrl string `json:"undrbos_profle_nft_card_img_url"` //언더보스프로필NFT카드이미지URL
+	UndbosNick             string `json:"undrbos_nickname"`                //언더보스닉네임
+}
+
+// UndbosTgtrList : 언더보스대상자목록
+type UndbosTgtrList struct {
+	MmbNo            string `json:"member_number"`           //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
+}
+
+// CartUndbosTgtrInqReply : 카르텔언더보스대상자조회 회신
+type CartUndbosTgtrInqReply struct {
+	CurUndbosInfo  CurUndbosInfo          `json:"current_undrbos_info"`  //현재언더보스정보
+	UndbosTgtrList []UndbosTgtrList       `json:"undrbos_targeter_list"` //언더보스대상자목록
+	PageInfoDtls   bmlcommon.PageDtlsInfo `json:"page_info"`             //페이지상세정보
+	//PageInfo       bmlcommon.PageInfo //페이지정보
+}
+
+// CartUndbosRegReq : 카르텔언더보스등록 요청
+type CartUndbosRegReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`          //카르텔번호
+	UndbosMmbNo string `json:"undrbos_member_number" binding:"required"` //언더보스회원번호
+}
+
+// CartUndbosDisslReq : 카르텔언더보스해임 요청
+type CartUndbosDisslReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`          //카르텔번호
+	UndbosMmbNo string `json:"undrbos_member_number" binding:"required"` //언더보스회원번호
+}
+
+// CartUndbosAuthPlcyInqReq : 카르텔언더보스권한정책조회 요청
+type CartUndbosAuthPlcyInqReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// BrdDelAuthList : 게시판삭제권한목록
+type BrdDelAuthList struct {
+	BrdNo string `json:"board_number"` //게시판번호
+	BrdNm string `json:"board_name"`   //게시판명
+	DelYn string `json:"delete_fg"`    //삭제여부
+}
+
+// CartUndbosAuthPlcyInqReply : 카르텔언더보스권한정책조회 회신
+type CartUndbosAuthPlcyInqReply struct {
+	UndbosMgntYn   string         `json:"undrbos_mangement_fg"`        //언더보스관리여부
+	MmbMgntYn      string         `json:"member_mangement_fg"`         //회원관리여부
+	NotiMttrRegYn  string         `json:"notice_mttrs_reg_fg"`         //공지사항등록여부
+	BrdCreYn       string         `json:"board_creation_fg"`           //게시판생성여부
+	BrdDelAuthList BrdDelAuthList `json:"board_delete_authority_list"` //게시판삭제권한목록
+}
+
+// CartUndbosAuthSaveReq : 카르텔언더보스권한저장 요청
+type CartUndbosAuthSaveReq struct {
+	MmbNo          string         `json:"member_number" binding:"required"`               //회원번호
+	CartNo         string         `json:"cartl_number" binding:"required"`                //카르텔번호
+	UndbosMgntYn   string         `json:"undrbos_mangement_fg" binding:"required"`        //언더보스관리여부
+	MmbMgntYn      string         `json:"member_mangement_fg" binding:"required"`         //회원관리여부
+	NotiMttrRegYn  string         `json:"notice_mttrs_reg_fg" binding:"required"`         //공지사항등록여부
+	BrdCreYn       string         `json:"board_creation_fg" binding:"required"`           //게시판생성여부
+	BrdDelAuthList BrdDelAuthList `json:"board_delete_authority_list" binding:"required"` //게시판삭제권한목록
+}
+
+//// Req : 요청
+//type Req struct {
+//
+//}
+//
+//// Reply : 회신
+//type Reply struct {
+//
+//}

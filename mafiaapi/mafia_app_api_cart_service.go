@@ -51,14 +51,14 @@ func CartRegReq(c *gin.Context) {
 		}
 
 		// 카르텔 등록
-		resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, mmbInfo, cartRegReq.D.(*bmlmafiacart.CartRegReq))
+		cartRegReply, resultFlag, errCd, errMsg := bizmafiaservice.CartReg(db, mmbInfo, cartRegReq.D.(*bmlmafiacart.CartRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
+				bcncommon.CommonResultD:   cartRegReply,
 			})
 			return
 		} else {
