@@ -851,6 +851,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq) (bmlmafi
 		return nftCrdMingReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
+	// 회신 정보 생성
 	nftCrdMingReply.NftCrdNo = newNoInfo.NewNo
 	nftCrdMingReply.NftTknId = newNftTknIdInfo.NftTknId
 	nftCrdMingReply.TrsnId = pNftCrdMingReq.TrsnId
