@@ -251,3 +251,16 @@ type PushCM00900009 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 }
+
+// AppVerInfoReq : 앱버전정보요청
+type AppVerInfoReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	AppVer string `json:"app_version" binding:"required"`   //앱버전
+}
+
+// AppVerInfoReply : 앱버전정보회신
+type AppVerInfoReply struct {
+	UpdateCd  string `json:"update_code"`  //업데이트코드
+	VerInfo   string `json:"version_info"` //버전정보
+	UpdateUrl string `json:"update_url"`   //업데이트URL
+}

@@ -38,6 +38,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)             // COM-05-006 앱버전 정보조회 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(FileValidator())
