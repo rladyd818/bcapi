@@ -315,7 +315,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.K
 		TrscCoinQnt:     coin,                    // 코인혹은 토큰
 		TrscCommCoinQnt: decimal.NewFromFloat(0), // 내부거래이므로 수수료 0으로 고정
 		TrscAmt:         0,
-		NftTknId:        int(nftTknId),
+		NftTknId:        nftTknId,
 		PchTrsnId:       "",
 	}
 
@@ -617,7 +617,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		TrscCoinQnt:     coin,                          // 코인혹은 토큰
 		TrscCommCoinQnt: decimal.NewFromFloat(0.00525), // 고정
 		TrscAmt:         0,
-		NftTknId:        int(nftTknId),
+		NftTknId:        nftTknId,
 		PchTrsnId:       "",
 	}
 
