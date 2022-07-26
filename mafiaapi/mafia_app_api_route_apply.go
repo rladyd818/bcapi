@@ -38,6 +38,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)             // COM-05-006 앱버전 정보조회 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(FileValidator())
@@ -185,11 +186,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlwithddt", CartWtddtReq) // CART-07-001	카르텔  탈퇴  요청
 		rgAppApiCart.POST("/cartlclose", CartClseReq)    // CART-08-001	카르텔  폐쇄  요청
 		// 카르텔 언더보스 관리
-		//rgAppApiCart.POST("/cartlundrbostargeterinquiry", cartlUndrbosTargeterInquiryReq) // CART-09-001	카르텔  언더보스  대상자  조회
-		//rgAppApiCart.POST("/cartlundrbosregrequest", cartlUndrbosRegRequestReq) // CART-09-002	카르텔  언더보스  등록  요청
-		//rgAppApiCart.POST("/cartlundrbosdismsalrequest", cartlUndrbosDismsalRequestReq) // CART-09-003	카르텔  언더보스  해임  요청
-		//rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", cartlUndrbosAuthorityPolicyInquiryReq) // CART-09-004	카르텔  언더보스  권한  정책 조회
-		//rgAppApiCart.POST("/cartlundrbosauthoritysave", cartlUndrbosAuthoritySaveReq) // CART-09-005	카르텔  언더보스  권한  저장
+		rgAppApiCart.POST("/cartlundrbostargeterinquiry", CartUndbosTgtrInqReq)            // CART-09-001	카르텔  언더보스  대상자  조회 요청
+		rgAppApiCart.POST("/cartlundrbosreg", CartUndbosRegReq)                            // CART-09-002	카르텔 언더보스 등록 요청
+		rgAppApiCart.POST("/cartlundrbosdismsal", CartUndbosDisslReq)                      // CART-09-003	카르텔 언더보스 해임 요청
+		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq) // CART-09-004	카르텔 언더보스 권한 정책 조회
+		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", cartlBoardListInquiryReq)                       // CART-10-001	게시판  목록  조회
 		rgAppApiCart.POST("/boardreg", cartlBoardRegRequestReq)                                // CART-10-002	게시판  등록  요청
@@ -208,7 +209,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 회원 정지
 		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // CART-12-001 카르텔 정지 회원 목록 조회 요청
-		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // CART-12-001 카르텔 정지 회원 해제 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // CART-12-002 카르텔 정지 회원 해제 요청
 
 		// 게시판  공통
 		// 댓글
@@ -241,6 +242,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/onelincheerreg", onelincheerRegRequestReq)          // CART-20-003	한줄응원  등록  요청
 		rgAppApiCart.POST("/onelincheerchange", onelincheerChangeRequestReq)    // CART-20-004	한줄응원  수정  요청
 		rgAppApiCart.POST("/onelincheerdelete", onelincheerDeleteRequestReq)    // CART-20-005	한줄응원  삭제  요청
+
+		// 카르텔 수정
+		rgAppApiCart.POST("/cartlchange", CartChgReq)                            // CART-23-001	카르텔 수정 요청
+		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq) // CART-23-002 카르텔 가입 승인 확인 요청
 	}
 
 	// 앱 세션 토큰 발행
@@ -252,7 +257,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMmbInfo : 회원 정보 조회
-// TODO : mmb_info DB 스키마 변경에 따른 오류로 조회되는 해당 컬럼을 임시 주석처리 함. 'mmb_info.all_coment_notc_yn'
 func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
@@ -285,8 +289,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn/*,
-					mi.all_coment_notc_yn*/
+					mi.stk_notc_yn
 				`)
 	dMmbInfo = dMmbInfo.Table(`(SELECT
 					mmb_reg_id,
@@ -311,8 +314,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
-					stk_notc_yn/*,
-					all_coment_notc_yn*/
+					stk_notc_yn
 		FROM mmb_info
 		WHERE mmb_reg_id = ?
 		AND mmb_st_cd = 'MB00500005') mi`, pTokenMmbRegID)

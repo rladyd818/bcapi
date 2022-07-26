@@ -34,7 +34,7 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 	// 회원 프로필이미지, 닉네임, 상태메시지 정보
 	dbMainInfo := db.Select(`
 						IFNULL(nci.img_logic_path, ''),
-						mi.nick, 
+						mi.nick,
 						IFNULL(mi.st_msg, '')
 					`)
 	dbMainInfo = dbMainInfo.Table("mmb_info mi")
@@ -86,12 +86,11 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 댓글알림, 활동정보 알림
 	dbMmbInfo := db.Select(`
 			IFNULL(nci.img_logic_path, ''),
-			mi.nick, 
+			mi.nick,
 			IFNULL(mi.st_msg, ''),
 			mi.sys_noti_notc_yn,
 			mi.stk_notc_yn,
-			mi.all_coment_notc_yn,
-			mi.act_info_rlse_yn 
+			mi.act_info_rlse_yn
 		`)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
@@ -103,7 +102,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
 	}
 
-	err := row.Scan(&mpagMmbInfoReply.ProfNftCrdImgUrl, &mpagMmbInfoReply.Nick, &mpagMmbInfoReply.StMsg, &mpagMmbInfoReply.NotiNotcYn, &mpagMmbInfoReply.StkNotcYn, &mpagMmbInfoReply.AllComentNotcYn, &mpagMmbInfoReply.ActInfoRlseYn)
+	err := row.Scan(&mpagMmbInfoReply.ProfNftCrdImgUrl, &mpagMmbInfoReply.Nick, &mpagMmbInfoReply.StMsg, &mpagMmbInfoReply.NotiNotcYn, &mpagMmbInfoReply.StkNotcYn, &mpagMmbInfoReply.ActInfoRlseYn)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->Scan", err.Error())
 		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
@@ -352,7 +351,7 @@ func NotiNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCar
 	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
 	//공지글알림카르텔목록
 	dbNotiNotcCartList := db.Select(`
-	c.cart_no, c.cart_nm, mnc.noti_notc_yn	
+	c.cart_no, c.cart_nm, mnc.noti_notc_yn
 	`)
 	dbNotiNotcCartList = dbNotiNotcCartList.Table(`cart c`)
 	dbNotiNotcCartList = dbNotiNotcCartList.Joins(`INNER JOIN mmb_ntry_cart ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'`)
@@ -410,7 +409,7 @@ func ComentNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNot
 	var comentNotcCartListReply bmlmafiamem.ComentNotcCartListReply
 	// 댓글알림카르텔목록
 	dbCmtNotcCartList := db.Select(`
-	c.cart_no, c.cart_nm, mnc.coment_notc_yn	
+	c.cart_no, c.cart_nm, mnc.coment_notc_yn
 	`)
 	dbCmtNotcCartList = dbCmtNotcCartList.Table(`cart c`)
 	dbCmtNotcCartList = dbCmtNotcCartList.Joins(`INNER JOIN mmb_ntry_cart ON c.cart_reg_id = mnc.cart_reg_id`)
@@ -438,18 +437,16 @@ func ComentNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNot
 func ComentNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
-	regRlsYn := strings.ToUpper(pComentNotcReq.ComentNotcYn)
-	switch regRlsYn {
-	case "Y", "N":
-	default:
-		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", "'AllComentNotcYn' is not Y or N")
+	if len(strings.TrimSpace(pComentNotcReq.ComentNotcYn)) == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", "'ComentNotcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
+
 	// 댓글알림설정
 	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pComentNotcReq.CartNo)
 	dbComentNotc := db.Table("mmb_ntry_cart")
 	dbComentNotc = dbComentNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
-	dbComentNotc = dbComentNotc.Update("coment_notc_yn", pComentNotcReq.ComentNotcYn)
+	dbComentNotc = dbComentNotc.Update("coment_notc_yn", strings.ToUpper(pComentNotcReq.ComentNotcYn))
 	// 에러
 	if dbComentNotc.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", dbComentNotc.Error.Error())

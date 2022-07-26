@@ -22,6 +22,11 @@ type CartRegReq struct {
 	CartImgUrl  string `json:"cartl_img_url" binding:"required"`       //카르텔이미지URL
 }
 
+// CartRegReply : 카르텔등록회신
+type CartRegReply struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+}
+
 // NewCartNoInfo : 신규 CART NO
 type NewCartNoInfo struct {
 	NewCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
@@ -1479,13 +1484,6 @@ type CartMmbStopRlsReq struct {
 	RlsMmbNo string `json:"release_member_number" binding:"required"` //해제회원번호
 }
 
-//// CartComentNotcReq : 카르텔댓글알림요청
-//type CartComentNotcReq struct {
-//	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
-//	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
-//	ComentNotcYn string `json:"comment_note_fg" binding:"required"` //댓글알림여부
-//}
-
 // CartWtddtInfoReq : 카르텔탈퇴정보요청
 type CartWtddtInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -1496,4 +1494,28 @@ type CartWtddtInfoReq struct {
 type CartClseInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// CartChgInfoReq : 카르텔수정정보요청
+type CartChgInfoReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	CartNm      string `json:"cartl_name" binding:"required"`          //카르텔명
+	CartDestn   string `json:"cartl_desctn" binding:"required"`        //카르텔설명
+	NtryApvYn   string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
+	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
+	CartImgUrl  string `json:"cartl_img_url" binding:"required"`       //카르텔이미지URL
+}
+
+// CartNtryApvInfoReq : 카르텔가입승인정보요청
+type CartNtryApvInfoReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
+	CartNo    string `json:"cartl_number" binding:"required"`      //카르텔번호
+	NtryApvYn string `json:"entry_approval_fg" binding:"required"` //가입승인여부
+}
+
+// CartNtryApvInfoReply : 카르텔가입승인정보회신
+type CartNtryApvInfoReply struct {
+	NtryApvChgYn      string `json:"entry_approval_chg_fg"`                   //가입승인변경여부
+	NtryApvChgCnfmMsg string `json:"entry_approval_chg_confirmation_message"` //가입승인변경확인메시지
 }

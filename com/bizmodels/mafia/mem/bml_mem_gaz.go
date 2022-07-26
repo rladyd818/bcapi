@@ -41,7 +41,6 @@ type MpagMmbInfoReply struct {
 	StMsg            string          `json:"state_message"`            //상태메시지
 	NotiNotcYn       string          `json:"notice_note_fg"`           //공지알림여부
 	StkNotcYn        string          `json:"stakg_note_fg"`            //스테이킹알림여부
-	AllComentNotcYn  string          `json:"all_comment_note_fg"`      //전체댓글알림여부
 	ActInfoRlseYn    string          `json:"activity_info_release_fg"` //활동정보공개여부
 	CncrnSphrList    []CncrnSphrList `json:"concern_sphere_list"`      //관심분야목록
 }
