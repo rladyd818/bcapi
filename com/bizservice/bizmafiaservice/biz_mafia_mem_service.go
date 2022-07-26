@@ -369,8 +369,8 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, mmbRegId string, mmbInf
 func getMmbInfoNSocial(db *gorm.DB, email string, provider string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo, mmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) error {
 	var err error
 	err = db.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no
-				, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn, mi.stk_notc_yn, mi.cart_coment_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr
-				, mi.cart_noti_notc_yn, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.soc_gear_ky, msgi.moddt`).
+				, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr
+				, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.soc_gear_ky, msgi.moddt`).
 		Table(`(select * from mmb_info where eml = ?/*이메일*/) mi`, email).
 		Joins(`left join (select * from mmb_soc_gear_info where soc_gear_ky = ?/*소셜연동키(이메일)*/ and mmb_soc_cert_cd = ?/*회원 소셜 인증 코드(공급자)*/) msgi
 				on msgi.mmb_reg_id = mi.mmb_reg_id`, email, provider).
@@ -399,13 +399,11 @@ func getMmbInfoNSocial(db *gorm.DB, email string, provider string, mmbInfo *dbml
 	mmbInfo.ProfNftCrdRegId = mmbInfoNSocial.ProfNftCrdRegId
 	mmbInfo.ActInfoRlseYn = mmbInfoNSocial.ActInfoRlseYn
 	mmbInfo.SysNotiNotcYn = mmbInfoNSocial.SysNotiNotcYn
-	mmbInfo.CartComentNotcYn = mmbInfoNSocial.CartComentNotcYn
 	mmbInfo.Ntrydt = mmbInfoNSocial.Ntrydt
 	mmbInfo.Wtddt = mmbInfoNSocial.Wtddt
 	mmbInfo.Inactdt = mmbInfoNSocial.Inactdt
 	mmbInfo.Moddt = mmbInfoNSocial.Moddt
 	mmbInfo.Modifr = mmbInfoNSocial.Modifr
-	mmbInfo.CartNotiNotcYn = mmbInfoNSocial.CartNotiNotcYn
 
 	msgi.MmbRegId = mmbInfoNSocial.MmbRegId
 	msgi.MmbSocCertCd = mmbInfoNSocial.MmbSocCertCd
