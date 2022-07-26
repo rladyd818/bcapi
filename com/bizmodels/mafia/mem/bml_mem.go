@@ -75,7 +75,6 @@ type MmbInfoNSocial struct {
 	MmbSocCertCd    string         `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"`  //회원소셜인증코드
 	SocGearKy       string         `json:"social_prtl_key" gorm:"column:soc_gear_ky"`                //소셜연동키
 	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                           //등록일
-	CartNotiNotcYn  string         `json:"cartl_notice_note_fg" gorm:"column:cart_noti_notc_yn"`     //카르텔공지알림여부
 }
 
 // SmsSelfCertfcInfoReq MEM-03-001 SMS 본인인증 정보 요청
