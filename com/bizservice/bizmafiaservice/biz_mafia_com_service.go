@@ -915,3 +915,12 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 
 	return true, "", ""
 }
+
+// AppVerInq : 앱버전조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcReq *bmlmafiacommon.AppVerInfoReq) (bool, string, string, bmlmafiacommon.AppVerInfoReq) {
+	return true, "", "", bmlmafiacommon.AppVerInfoReq{}
+}

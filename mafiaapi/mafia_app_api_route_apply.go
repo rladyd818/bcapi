@@ -38,6 +38,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)             // COM-05-006 앱버전 정보조회 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(FileValidator())
@@ -208,7 +209,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 회원 정지
 		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // CART-12-001 카르텔 정지 회원 목록 조회 요청
-		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // CART-12-001 카르텔 정지 회원 해제 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // CART-12-002 카르텔 정지 회원 해제 요청
 
 		// 게시판  공통
 		// 댓글
@@ -241,6 +242,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/onelincheerreg", onelincheerRegRequestReq)          // CART-20-003	한줄응원  등록  요청
 		rgAppApiCart.POST("/onelincheerchange", onelincheerChangeRequestReq)    // CART-20-004	한줄응원  수정  요청
 		rgAppApiCart.POST("/onelincheerdelete", onelincheerDeleteRequestReq)    // CART-20-005	한줄응원  삭제  요청
+
+		// 카르텔 수정
+		rgAppApiCart.POST("/cartlchange", CartChgReq)                            // CART-23-001	카르텔 수정 요청
+		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq) // CART-23-002 카르텔 가입 승인 확인 요청
 	}
 
 	// 앱 세션 토큰 발행
