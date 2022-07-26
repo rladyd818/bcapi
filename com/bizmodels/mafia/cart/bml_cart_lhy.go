@@ -28,10 +28,9 @@ type UndbosTgtrList struct {
 
 // CartUndbosTgtrInqReply : 카르텔언더보스대상자조회 회신
 type CartUndbosTgtrInqReply struct {
-	CurUndbosInfo  CurUndbosInfo          `json:"current_undrbos_info"`  //현재언더보스정보
-	UndbosTgtrList []UndbosTgtrList       `json:"undrbos_targeter_list"` //언더보스대상자목록
-	PageInfoDtls   bmlcommon.PageDtlsInfo `json:"page_info"`             //페이지상세정보
-	//PageInfo       bmlcommon.PageInfo //페이지정보
+	CurUndbosInfo      CurUndbosInfo    `json:"current_undrbos_info"`  //현재언더보스정보
+	UndbosTgtrList     []UndbosTgtrList `json:"undrbos_targeter_list"` //언더보스대상자목록
+	bmlcommon.PageInfo                  //페이지정보
 }
 
 // CartUndbosRegReq : 카르텔언더보스등록 요청
