@@ -27,7 +27,6 @@ type MmbNtryCart struct {
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     //수정일
 	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                     //수정자
-
 }
 
 // TableName : mmb_ntry_cart
