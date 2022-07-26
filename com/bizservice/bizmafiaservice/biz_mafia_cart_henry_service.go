@@ -11,7 +11,6 @@ import (
 	"bcapi/lib/utility"
 	"database/sql"
 	"errors"
-	"github.com/mashingan/smapping"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"sort"
@@ -1001,7 +1000,6 @@ func CartlInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		notiMttrList  []bmlmafiacart.NotiMttrForCartlInfoInquiry
 		postNFileList []bmlmafiacart.PostNFilesForCartlInfoInquiry
 		cartPost      dbmlmafiacart.CartPost
-		mapped        smapping.Mapped
 		err           error
 		postNum       int64 // 게시글번호
 		countComment  int64 // 댓글수
@@ -1041,11 +1039,12 @@ func CartlInfoInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlInfoInquiry > cartInfo %+v", cartInfo)
 
-	mapped = smapping.MapFields(&cartInfo)
-	err = smapping.FillStruct(&reply.CartInfoForCartlInfoInquiry, mapped)
-	if err != nil {
-		return reply, false, "", err.Error()
-	}
+	reply.CartInfoForCartlInfoInquiry.CartNm = cartInfo.CartNm
+	reply.CartInfoForCartlInfoInquiry.CartNtryStNm = cartInfo.CartNtryStNm
+	reply.CartInfoForCartlInfoInquiry.CartLvlNm = cartInfo.CartLvlNm
+	reply.CartInfoForCartlInfoInquiry.CurMmbCnt = cartInfo.CurMmbCnt
+	reply.CartInfoForCartlInfoInquiry.CartCncrnSphrCd = cartInfo.CartCncrnSphrCd
+
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlInfoInquiry > reply %+v", reply)
 
 	// 공지사항 목록 조회
