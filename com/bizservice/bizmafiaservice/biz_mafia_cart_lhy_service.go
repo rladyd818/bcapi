@@ -99,16 +99,16 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 
 			// 회원 가입 카르텔 정보 생성
 			mmbNtryCart := dbmlmafiacart.MmbNtryCart{
-				MmbRegId:      pMmbInfo.MmbRegId, //회원등록ID
-				CartRegId:     cartRegId,         //카르텔등록ID
-				CartNtryStCd:  "CA00300004",      //카르텔가입상태코드
-				NtryReqdt:     srvrTime,          //가입요청일
-				CartAcqsScor:  0,                 //카르텔취득점수
-				ActInfoRlseYn: "Y",               //활동정보공개여부
-				NotiNotcYn:    "Y",               //공지글알림여부
-				ComentNotcYn:  "Y",               //댓글알림여부
-				CartMmbGrdCd:  "CA00400001",      //카르텔회원등급코드
-				VistTcnt:      0,                 //방문횟수
+				MmbRegId:     pMmbInfo.MmbRegId, //회원등록ID
+				CartRegId:    cartRegId,         //카르텔등록ID
+				CartNtryStCd: "CA00300004",      //카르텔가입상태코드
+				NtryReqdt:    srvrTime,          //가입요청일
+				CartAcqsScor: 0,                 //카르텔취득점수
+				//ActInfoRlseYn: "Y",               //활동정보공개여부
+				NotiNotcYn:   "Y",          //공지글알림여부
+				ComentNotcYn: "Y",          //댓글알림여부
+				CartMmbGrdCd: "CA00400001", //카르텔회원등급코드
+				VistTcnt:     0,            //방문횟수
 			}
 
 			if err := tx.Create(&mmbNtryCart).Error; err != nil {
