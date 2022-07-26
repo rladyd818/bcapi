@@ -437,21 +437,16 @@ func ComentNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNot
 func ComentNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
-	// if len(string.pComentNotcReq.ComentNotcYn) == 0 {
-
-	// }
-
-	switch strings.ToUpper(pComentNotcReq.ComentNotcYn) {
-	case "Y", "N":
-	default:
+	if len(strings.TrimSpace(pComentNotcReq.ComentNotcYn)) == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", "'ComentNotcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
+
 	// 댓글알림설정
 	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pComentNotcReq.CartNo)
 	dbComentNotc := db.Table("mmb_ntry_cart")
 	dbComentNotc = dbComentNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
-	dbComentNotc = dbComentNotc.Update("coment_notc_yn", pComentNotcReq.ComentNotcYn)
+	dbComentNotc = dbComentNotc.Update("coment_notc_yn", strings.ToUpper(pComentNotcReq.ComentNotcYn))
 	// 에러
 	if dbComentNotc.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcSettp-->Update", dbComentNotc.Error.Error())
