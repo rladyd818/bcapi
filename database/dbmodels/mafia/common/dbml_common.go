@@ -10,6 +10,7 @@ type AppVerInfo struct {
 	MbleOsCd         string         `json:"mobile_opsys_code" gorm:"primary_key; column:mble_os_cd"` //모바일OS코드
 	AppVer           string         `json:"app_version" gorm:"primary_key; column:app_ver"`          //앱버전
 	AppVerStCd       string         `json:"app_version_state_code" gorm:"column:app_ver_st_cd"`      //앱버전상태코드
+	AppExecCd        string         `json:"app_execu_code" gorm:"column:app_exec_cd"`                //앱실행코드
 	UpdateCd         string         `json:"update_code" gorm:"column:update_cd"`                     //업데이트코드
 	LnkCd            string         `json:"lnk_code" gorm:"column:lnk_cd"`                           //링크코드
 	LnkScrnCd        string         `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"`               //링크화면코드
