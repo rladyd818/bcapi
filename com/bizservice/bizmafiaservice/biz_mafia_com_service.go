@@ -159,8 +159,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn,
-					mi.all_coment_notc_yn
+					mi.stk_notc_yn
 				`)
 		dMmbInfo = dMmbInfo.Table(`(SELECT
 					mmb_reg_id,
@@ -185,8 +184,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
-					stk_notc_yn,
-					all_coment_notc_yn
+					stk_notc_yn
 		FROM mmb_info
 		WHERE mmb_reg_id = ?) mi`, pTokenMmbRegID)
 		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
@@ -226,8 +224,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn,
-					mi.all_coment_notc_yn
+					mi.stk_notc_yn
 				`)
 		dMmbInfo = dMmbInfo.Table(`(SELECT
 					mmb_reg_id,
@@ -252,8 +249,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
-					stk_notc_yn,
-					all_coment_notc_yn
+					stk_notc_yn
 		FROM mmb_info
 		WHERE mmb_reg_id = ?) mi`, pTokenMmbRegID)
 		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
@@ -292,8 +288,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn,
-					mi.all_coment_notc_yn
+					mi.stk_notc_yn
 				`)
 		dMmbInfo = dMmbInfo.Table(`(SELECT
 					mmb_reg_id,
@@ -318,8 +313,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
-					stk_notc_yn,
-					all_coment_notc_yn
+					stk_notc_yn
 		FROM mmb_info
 		WHERE mmb_no = ?) mi`, pMmbNo)
 		dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
