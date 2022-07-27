@@ -773,6 +773,8 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq) (bmlmafi
 		nftCrdMingReply bmlmafianft.NftCrdMingReply
 	)
 
+	// 업무지갑 계정으로 민팅
+
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
 
