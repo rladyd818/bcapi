@@ -265,3 +265,8 @@ type AppVerInfoReply struct {
 	VerInfo   string `json:"version_info"` //버전정보
 	UpdateUrl string `json:"update_url"`   //업데이트URL
 }
+
+// NewNoInfo : 신규 번호
+type NewNoInfo struct {
+	NewNo string `json:"new_number" gorm:"column:new_no"` //신규번호
+}
