@@ -294,9 +294,6 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 		d1 = d1.Where("mi.nick like ?", "%"+pCartUndbosTgtrInqReq.Srchw+"%")
 	}
 
-	// 정렬 순서
-	d2 = d2.Order("mhc.gen_crd_hold_cnt desc")
-
 	// 언더보스	대상자 목록 검색
 	if err := d2.Scan(&undbosTgtrList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosTgtrInq-->undbosTgtrList", err.Error())
