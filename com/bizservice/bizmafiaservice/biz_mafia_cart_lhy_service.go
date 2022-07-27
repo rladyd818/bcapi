@@ -298,7 +298,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	d2 = d2.Order("mhc.gen_crd_hold_cnt desc")
 
 	// 언더보스	대상자 목록 검색
-	if err := d1.Scan(&undbosTgtrList).Error; err != nil {
+	if err := d2.Scan(&undbosTgtrList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosTgtrInq-->undbosTgtrList", err.Error())
 		return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
