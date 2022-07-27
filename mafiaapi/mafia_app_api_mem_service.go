@@ -8,6 +8,7 @@ import (
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -78,15 +79,25 @@ func socialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		// tokenInfo 존재 유무 확인
-		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
-		val, ok := c.Get("tokenInfo")
-		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
-		} else {
-			// tokenInfo 가져오기
-			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
 		}
+
+		//// tokenInfo 존재 유무 확인
+		//var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		//val, ok := c.Get("tokenInfo")
+		//if !ok || val == nil || val == "" {
+		//	utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		//} else {
+		//	// tokenInfo 가져오기
+		//	appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		//}
 
 		httpReqNRes := bmlmafiamem.HttpReqNRes{
 			Req: c.Request,
@@ -431,16 +442,25 @@ func loginSocialCertfcReq(c *gin.Context) {
 			return
 		}
 
-		// tokenInfo 존재 유무 확인
-		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
-		val, ok := c.Get("tokenInfo")
-		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
-		} else {
-			// tokenInfo 가져오기
-			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
-			utility.SprintfLog(bcncommon.SystemLogDebug, "loginSocialCertfcReq > appTokenInfo %+v", appTokenInfo)
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
 		}
+
+		//// tokenInfo 존재 유무 확인
+		//var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		//val, ok := c.Get("tokenInfo")
+		//if !ok || val == nil || val == "" {
+		//	utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		//} else {
+		//	// tokenInfo 가져오기
+		//	appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		//}
 
 		httpReqNRes := bmlmafiamem.HttpReqNRes{
 			Req: c.Request,

@@ -386,10 +386,10 @@ func Validator() gin.HandlerFunc {
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
 			if !resultFlag {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
 				c.AbortWithStatus(400)
 				return
 			}
@@ -399,10 +399,10 @@ func Validator() gin.HandlerFunc {
 
 		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-			utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
 				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
@@ -411,13 +411,14 @@ func Validator() gin.HandlerFunc {
 			}
 
 			c.Set("tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		} else {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -443,7 +444,7 @@ func FileValidator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 				return
 			}
@@ -458,13 +459,13 @@ func FileValidator() gin.HandlerFunc {
 
 		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-			utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 				return
 			}
@@ -472,11 +473,11 @@ func FileValidator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		} else {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}

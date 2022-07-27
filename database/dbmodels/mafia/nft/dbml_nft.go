@@ -26,6 +26,7 @@ type NftCrd struct {
 	UtltyCrdMontYn     string         `json:"utilty_card_mount_fg" gorm:"column:utlty_crd_mont_yn"`            //유틸리티카드장착여부
 	UtltyCrdIstdt      sql.NullTime   `json:"utilty_card_installationdate" gorm:"column:utlty_crd_istdt"`      //유틸리티카드장착일
 	UtltyCrdMontReledt sql.NullTime   `json:"utilty_card_mount_relesdate" gorm:"column:utlty_crd_mont_reledt"` //유틸리티카드장착해제일
+	BizWltRegId        string         `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`                  //업무지갑등록ID
 	Regdt              time.Time      `json:"registdate" gorm:"column:regdt"`                                  //등록일
 	Regr               string         `json:"regusr" gorm:"column:regr"`                                       //등록자
 	Moddt              sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     //수정일

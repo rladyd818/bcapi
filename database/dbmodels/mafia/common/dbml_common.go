@@ -141,12 +141,23 @@ func (MmbNotc) TableName() string {
 	return "mmb_notc"
 }
 
-// // FunctionName : 테스트
-// type FunctionName struct {
+// BizWlt : 업무지갑
+type BizWlt struct {
+	BizWltRegId string `json:"biz_wallet_reg_id" gorm:"primary_key; column:biz_wlt_reg_id"` //업무지갑등록ID
+	BlkchnDvCd  string `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"` //블록체인구분코드
+	WltNm       string `json:"wallet_name" gorm:"column:wlt_nm"`                            //지갑명
+	WltStCd     string `json:"wallet_state_code" gorm:"column:wlt_st_cd"`                   //지갑상태코드
+	WltAddr     string `json:"wallet_address" gorm:"column:wlt_addr"`                       //지갑주소
+	WltPsw      string `json:"wallet_passwd" gorm:"column:wlt_psw"`                         //지갑암호
+	HoldCoinQnt string `json:"holding_coin_quantity" gorm:"column:hold_coin_qnt"`           //보유코인수량
+	HoldTknQnt  string `json:"holding_token_quantity" gorm:"column:hold_tkn_qnt"`           //보유토큰수량
+	Regdt       string `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr        string `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt       string `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr      string `json:"modusr" gorm:"column:modifr"`                                 //수정자
+}
 
-// }
-
-// // TableName : table_name
-// func (FunctionName) TableName() string {
-// 	return "table_name"
-// }
+// TableName : biz_wlt
+func (BizWlt) TableName() string {
+	return "biz_wlt"
+}

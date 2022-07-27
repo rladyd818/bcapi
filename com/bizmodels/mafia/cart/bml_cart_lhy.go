@@ -6,24 +6,24 @@ import bmlcommon "bcapi/com/bizmodels/common"
 type CartUndbosTgtrInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
-	Srchw      string `json:"srchtext" binding:"required"`      //검색어
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
 // CurUndbosInfo : 현재언더보스정보
 type CurUndbosInfo struct {
-	UndbosMmbNo            string `json:"undrbos_member_number"`           //언더보스회원번호
-	UndbosProfNftCrdImgUrl string `json:"undrbos_profle_nft_card_img_url"` //언더보스프로필NFT카드이미지URL
-	UndbosNick             string `json:"undrbos_nickname"`                //언더보스닉네임
+	UndbosMmbNo            string `json:"undrbos_member_number" gorm:"column:undbos_mmb_no"`                         //언더보스회원번호
+	UndbosProfNftCrdImgUrl string `json:"undrbos_profle_nft_card_img_url" gorm:"column:undbos_prof_nft_crd_img_url"` //언더보스프로필NFT카드이미지URL
+	UndbosNick             string `json:"undrbos_nickname" gorm:"column:undbos_nick"`                                //언더보스닉네임
 }
 
 // UndbosTgtrList : 언더보스대상자목록
 type UndbosTgtrList struct {
-	MmbNo            string `json:"member_number"`           //회원번호
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname"`                //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                         //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:prof_nft_crd_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                                //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`      //카르텔회원등급명
 }
 
 // CartUndbosTgtrInqReply : 카르텔언더보스대상자조회 회신
