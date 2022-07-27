@@ -2,6 +2,7 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/batch"
 	"bcapi/lib/utility"
@@ -10,6 +11,8 @@ import (
 	"github.com/go-redis/redis"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"io"
+	"strings"
 	"sync"
 	"time"
 )
@@ -17,7 +20,6 @@ import (
 const stakingRewardPeriod = 1500 * time.Millisecond
 const stakingRewardMaxRoutineNum = 128
 const stakingRewardRedisKey string = "BAT_stakingRewardInfo"
-const stakingRewardAt = "09h00m00s"
 
 var rewardCoinQnt = map[string]int{
 	"NF00200005": 120, // union: consigliere
@@ -44,6 +46,7 @@ type stakingRewardCtx struct {
 	total        uint
 	beginTm      time.Time
 	endTm        time.Time
+	finishTm     time.Time
 	nextUpdateTm time.Time
 	cumErrNum    uint
 }
@@ -55,7 +58,17 @@ type stakingRewardInfo struct {
 	CumErrNum uint      `json:"cum_err_num"`
 }
 
-func SetWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error) {
+func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
+	s, err = b.NewPeriodicWorkSchedule("daily", "09h00m00s", setWork4StakingReward, tag)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "setSchedule4StakingReward->NewPeriodicWorkSchedule", err)
+		return nil, err
+	}
+
+	return s, nil
+}
+
+func setWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error) {
 	defer func(err *error) {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)
@@ -63,32 +76,41 @@ func SetWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error
 		}
 	}(&err)
 
-	now := time.Now()
-	dur, _ := time.ParseDuration(stakingRewardAt)
-	if err != nil {
-		return nil, err
-	}
-
 	workCtx := stakingRewardCtx{}
-	workCtx.endTm = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).Add(dur)
-	workCtx.beginTm = workCtx.endTm.AddDate(0, 0, -1)
-
 	db := b.MustGet("db").(*gorm.DB)
-	db = db.Table("mmb_info mmb")
-	db = db.Select("mmb.mmb_reg_id, stk_notc_yn = 'Y' AS stk_notc")
-	db = db.Where("mmb_st_cd = 'MB00500005' OR mmb_st_cd = 'MB00500006' OR mmb_st_cd = 'MB00500008'") // MB00500005:가입완료, ...6:정지, ...8:휴면
-	db = db.Where("ntrydt < ?", workCtx.beginTm)
-	db = db.Where("(SELECT count(*) FROM mmb_nft_crd_stk_hist hist WHERE hist.mmb_reg_id = mmb.mmb_reg_id) > 0")
-	db = db.Where("(SELECT IFNULL(MAX(rwrd.regdt), '1970-01-01 00:00:01') FROM mmb_nft_crd_stk_rwrd rwrd WHERE rwrd.mmb_reg_id = mmb.mmb_reg_id) < ?", workCtx.endTm)
-	db = db.Order("ntrydt ASC")
-	tx := db.Scan(&workCtx.mmbList)
-	if tx.Error != nil || len(workCtx.mmbList) < 0 {
-		return nil, err
+
+	// get launch time
+	workCtx.endTm = b.MustGet(tag + "_EndTime").(time.Time)
+	workCtx.beginTm = workCtx.endTm.AddDate(0, 0, -1)
+	workCtx.finishTm = workCtx.endTm.AddDate(0, 0, 1)
+
+	// get member list
+	limit := 100
+	for offset := 0; true; offset += limit {
+		var mmbList []dbmlmafiamem.MmbInfo
+		d := db.Model(&dbmlmafiamem.MmbInfo{}).Table("mmb_info mmb")
+		d = d.Select("mmb_reg_id, mmb_st_cd, stk_notc_yn")
+		d = d.Where("mmb.ntrydt < ?", workCtx.beginTm)
+		d = d.Where("(SELECT count(*) FROM mmb_nft_crd_stk_hist hist WHERE hist.mmb_reg_id = mmb.mmb_reg_id AND hist.regdt < ?) > 0", workCtx.beginTm)
+		d = d.Order("mmb.ntrydt DESC").Offset(offset).Limit(limit)
+		tx := d.Find(&mmbList)
+		if tx.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward->Find", "Failed to find member list", err)
+		}
+
+		for idx := 0; idx < len(mmbList); idx++ {
+			if strings.Compare(mmbList[idx].MmbStCd, "MB00500005") == 0 || strings.Compare(mmbList[idx].MmbStCd, "MB00500006") == 0 || strings.Compare(mmbList[idx].MmbStCd, "MB00500008") == 0 {
+				workCtx.mmbList = append(workCtx.mmbList, mmbInfoForReward{mmbList[idx].MmbRegId, mmbList[idx].StkNotcYn == "Y"})
+			}
+		}
+
+		if len(mmbList) < limit {
+			break
+		}
 	}
 
 	workCtx.done = 0
 	workCtx.total = uint(len(workCtx.mmbList))
-	workCtx.nextUpdateTm = now
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -102,7 +124,7 @@ func SetWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error
 		return nil, rErr
 	}
 
-	w, err = b.NewPeriodicWork(stakingRewardPeriod, stakingRewardPeriodicFunc, stakingRewardListFunc, stakingRewardMaxRoutineNum, tag)
+	w, err = b.NewPeriodicWork(stakingRewardPeriod, stakingRewardPeriodicFunc, stakingRewardListFunc, stakingRewardMaxRoutineNum, tag, false)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward->NewPeriodicWork", err)
 		return nil, err
@@ -131,6 +153,10 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 	}
 
 	workCtx := w.GetArg().(*stakingRewardCtx)
+
+	if workCtx.total == workCtx.done {
+		return nil, io.EOF
+	}
 
 	workCtx.mu.Lock()
 	var fromListLen, fromRetryListLen int
@@ -219,6 +245,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	d1 = d1.Joins("LEFT OUTER JOIN mmb_wlt wlt ON wlt.mmb_reg_id = hist.mmb_reg_id AND wlt.blkchn_dv_cd = crd.blkchn_dv_cd AND wlt.coin_tkn_cd = 'BC00200003'")
 	d1 = d1.Where("hist.mmb_reg_id = ?", mmbInfo.MmbRegId)
 	d1 = d1.Where("stk_regdt < ? AND (nft_crd_stk_st_cd = 'NF00400001' OR stk_reledt >= ?)", workCtx.beginTm, workCtx.endTm)
+	d1 = d1.Where("(SELECT count(*) FROM mmb_nft_crd_stk_rwrd rwrd WHERE rwrd.mmb_reg_id = ? AND rwrd.nft_crd_reg_id = hist.nft_crd_reg_id AND rwrd.regdt >= ?) = 0", mmbInfo.MmbRegId, workCtx.endTm)
 	tx := d1.Find(&stkHist)
 	if tx.Error != nil { // move the mmbInfo to the retryList
 		workCtx.mu.Lock()

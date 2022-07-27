@@ -40,11 +40,19 @@ const (
 )
 
 type workContext struct {
-	name    string
-	setFunc func(*batch.Batch, string) (*batch.Work, error)
-	req     workReq
-	status  workStatus
-	w       *batch.Work
+	name       string
+	setFunc    func(*batch.Batch, string) (*batch.Work, error)
+	req        workReq
+	status     workStatus
+	w          *batch.Work
+	bAutoStart bool
+}
+
+type scheContext struct {
+	name        string
+	setScheFunc func(*batch.Batch, string) (*batch.Schedule, error)
+	status      workStatus
+	s           *batch.Schedule
 }
 
 type workReq struct {
@@ -57,33 +65,55 @@ type workStatus struct {
 	TmAtStat string `json:"status_time"`
 }
 
-//////////////////////////////////////////////////////////////////////
+var mgrWork *batch.Work
+
+//////////////////////////////////////////////////////////////////////////////////////
 // REGISTER WORKS HERE!!!
-var workList = [4]workContext{
-	{name: "EthNodeSync", setFunc: SetWork4EthNodeSync},
-	{name: "KlaytnNodeSync", setFunc: SetWork4KlaytnNodeSync},
-	{name: "KlaytnTrsnMonitor", setFunc: SetWork4KlaytnTrsnMoni},
-	{name: "StakingRewardCalc", setFunc: SetWork4StakingReward},
+var workList = []workContext{
+	{name: "AccountSync", setFunc: setWork4AccountSync, bAutoStart: true},
+	{name: "EthNodeSync", setFunc: setWork4EthNodeSync},
+	{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync},
+	{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni},
 }
 
-//////////////////////////////////////////////////////////////////////
+var scheList = []scheContext{
+	{name: "StakingRewardCalc", setScheFunc: setSchedule4StakingReward},
+}
+
+/////////////////////////////////////////////////////////////////////////////////////
 
 func SetWorks(b *batch.Batch) error {
 	var err error
+	now := time.Now().Format(timeFormatString)
 
 	// init workList status
 	for idx := 0; idx < len(workList); idx++ {
 		workList[idx].status.Stat = "stopped"
-		workList[idx].status.TmAtStat = time.Now().Format(timeFormatString)
+		workList[idx].status.TmAtStat = now
+		if workList[idx].bAutoStart {
+			workList[idx].req.Req = "run"
+			workList[idx].w, err = workList[idx].setFunc(b, workList[idx].name)
+			if err == nil {
+				workList[idx].status.Stat = workList[idx].w.GetStateString()
+			} else {
+				utility.PrintLog(bcncommon.SystemLogError, "SetWorks->setFunc:"+workList[idx].name, err)
+				workList[idx].status.Stat = "error"
+			}
+		}
 	}
 
-	// sync member/account list, then run node sync function!!
-	_, err = setWork4AccountSync(b)
-	if err != nil {
-		return err
+	// run scheList
+	for idx := 0; idx < len(scheList); idx++ {
+		scheList[idx].s, err = scheList[idx].setScheFunc(b, scheList[idx].name)
+		if err == nil {
+			//scheList[idx].status.Stat = scheList[idx].s.GetStateString()
+		} else {
+			utility.PrintLog(bcncommon.SystemLogError, "SetWorks->setScheFunc:"+scheList[idx].name, err)
+			scheList[idx].status.Stat = "error"
+		}
 	}
 
-	_, err = b.NewTimerWork(1*time.Second, workMgrTimerFunc, "WorkMgr")
+	mgrWork, err = b.NewTimerWork(1*time.Second, workMgrTimerFunc, "WorkMgr")
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
 		return err

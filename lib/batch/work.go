@@ -17,12 +17,13 @@ type routineCtx struct {
 }
 
 type Work struct {
-	batch *Batch
+	batch    *Batch
+	schedule *Schedule
 
-	//-> not protected by mutex... DO NOT USE in PeriodicFunc/TimerFunc!
+	//-> not protected by mutex... DO NOT CHANGE in PeriodicFunc/TimerFunc!
 	tag string
 	arg interface{}
-	//<- not protected by mutex... DO NOT USE in PeriodicFunc/TimerFunc!
+	//<- not protected by mutex... DO NOT CHANGE in PeriodicFunc/TimerFunc!
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -51,6 +52,7 @@ func newPeriodicWork(b *Batch, period time.Duration, pf PeriodicFunc, lf ListFun
 
 	w := Work{
 		batch:       b,
+		schedule:    nil,
 		ctx:         nil,
 		cancel:      nil,
 		pf:          pf,
@@ -136,8 +138,8 @@ func (w *Work) MustGet(key string) interface{} {
 }
 
 func (w *Work) setState(state int) {
-	w.mu.RLock()
-	defer w.mu.RUnlock()
+	w.mu.Lock()
+	defer w.mu.Unlock()
 
 	w.state = state
 }
@@ -165,7 +167,7 @@ func (w *Work) Run() error {
 		return errors.New("this work is not created properly")
 	}
 
-	if w.state != stateInited && w.state != stateStopped {
+	if w.state != stateInited && w.state != stateStopped && w.state != stateDone {
 		w.mu.Unlock()
 		return errors.New("wrong state to run")
 	}
@@ -247,9 +249,14 @@ loop:
 				} else if err == io.EOF {
 					ticker.Stop()
 
-					if err = w.Stop(); err != nil {
-						logef("Failed stop work at EOF: %s", err)
-					}
+					logtf("Work(%p,%s) - Received EOF from ListFunc... set status as Done", w, w.tag)
+
+					w.cancel()
+					w.ctx = nil
+
+					w.setState(stateDone)
+
+					break loop
 				} else {
 					logef("ListFunc returned error(%s)", err)
 				}

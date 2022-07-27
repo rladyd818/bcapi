@@ -46,7 +46,7 @@ type klaytnQueryResult struct {
 	err error
 }
 
-func SetWork4KlaytnNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
+func setWork4KlaytnNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->RedisInit", "failed to initialize REDIS")
@@ -184,8 +184,6 @@ func klaytnTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) 
 			err = redisErr
 		}
 	}
-
-	//w.SetArg(workCtx) // no need to set the "pointer" which is the same with the old one
 
 	return delay, nil
 }
