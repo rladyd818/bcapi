@@ -439,6 +439,7 @@ func loginSocialCertfcReq(c *gin.Context) {
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+			utility.SprintfLog(bcncommon.SystemLogDebug, "loginSocialCertfcReq > appTokenInfo %+v", appTokenInfo)
 		}
 
 		httpReqNRes := bmlmafiamem.HttpReqNRes{
