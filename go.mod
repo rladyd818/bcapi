@@ -20,7 +20,6 @@ require (
 	github.com/hyperledger/fabric-sdk-go v1.0.0
 	github.com/imdario/mergo v0.3.13
 	github.com/markbates/goth v1.72.0
-	github.com/mashingan/smapping v0.1.14
 	github.com/shopspring/decimal v1.3.1
 	github.com/sirupsen/logrus v1.8.1
 	github.com/swaggo/swag v1.8.2

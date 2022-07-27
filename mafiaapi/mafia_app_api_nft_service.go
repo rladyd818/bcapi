@@ -528,3 +528,49 @@ func KlytNftTrscReq(c *gin.Context) {
 		return
 	}
 }
+
+// NftCrdMingReq : NFT-08-001  NFT 카드 민팅 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func NftCrdMingReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		nftCrdMingReq := bmlcommon.WrapRequestD{D: new(bmlmafianft.NftCrdMingReq)}
+		if err := c.BindJSON(&nftCrdMingReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// KNFT카드민팅
+		NftCrdMingReply, resultFlag, errCd, errMsg := bizmafiaservice.NftCrdMing(db, nftCrdMingReq.D.(*bmlmafianft.NftCrdMingReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   NftCrdMingReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

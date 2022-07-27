@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafianft "bcapi/com/bizmodels/mafia/nft"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
@@ -511,7 +512,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 
 	var (
 		nftCrdRegId, mmbRegId, giftMmbRegId string
-		nftTknId                            int
+		nftTknId                            int64
 		nowTime                             = srvrTime
 	)
 
@@ -760,6 +761,104 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	}
 
 	return true, "", "", ret
+}
+
+// NftCrdMing : KNFT카드민팅
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq
+// @Return bmlmafianft.NftCrdMingReply, bool, string, string
+func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq) (bmlmafianft.NftCrdMingReply, bool, string, string) {
+	var (
+		nftCrdMingReply bmlmafianft.NftCrdMingReply
+	)
+
+	// 업무지갑 계정으로 민팅
+
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 등록ID 생성
+	nftCrdRegId := utility.MakeBizID("NC", 4)
+	utility.PrintLog(bcncommon.SystemLogDebug, "nftCrdRegId=", nftCrdRegId)
+
+	// NFT카드번호 생성
+	var newNoInfo bmlmafiacommon.NewNoInfo
+	if err := db.Select("cnft.fn_get_biz_no(999999999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->bmlmafiacommon.NewNoInfo", err.Error())
+		return nftCrdMingReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// NFT토큰ID 생성
+	var newNftTknIdInfo bmlmafianft.NewNftTknIdInfo
+	if err := db.Select("cnft.fn_get_nft_token_seq_no() as nft_tkn_id").Table("dummy").Find(&newNftTknIdInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->bmlmafianft.NewNftTknIdInfo", err.Error())
+		return nftCrdMingReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// NFT카드 생성
+	cart := dbmlmafianft.NftCrd{
+		NftCrdRegId:    nftCrdRegId,                   //NFT카드등록ID
+		NftCrdNo:       newNoInfo.NewNo,               //NFT카드번호
+		NftCrdDvCd:     pNftCrdMingReq.NftCrdDvCd,     //NFT카드구분코드
+		NftCrdGrdCd:    pNftCrdMingReq.NftCrdGrdCd,    //NFT카드등급코드
+		NftCrdAfltCd:   pNftCrdMingReq.NftCrdAfltCd,   //NFT카드계열코드
+		NftCrdNm:       pNftCrdMingReq.NftCrdNm,       //NFT카드명
+		NftCrdDestn:    pNftCrdMingReq.NftCrdDestn,    //NFT카드설명
+		NftCrdStCd:     pNftCrdMingReq.NftCrdStCd,     //NFT카드상태코드
+		BlkchnDvCd:     pNftCrdMingReq.BlkchnDvCd,     //블록체인구분코드
+		SmctrtRegId:    pNftCrdMingReq.SmctrtRegId,    //스마트컨트랙트등록ID
+		TrsnId:         pNftCrdMingReq.TrsnId,         //트랜잭션ID
+		NftTknId:       newNftTknIdInfo.NftTknId,      //NFT토큰ID
+		UtltyCrdMontYn: pNftCrdMingReq.UtltyCrdMontYn, //유틸리티카드장착여부
+		Regdt:          srvrTime,                      //등록일
+		Regr:           "",                            //등록자
+	}
+
+	if err := tx.Create(&cart).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->dbmlmafianft.NftCrd", err.Error())
+		tx.Rollback()
+		return nftCrdMingReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// NFT카드 이미지 정보 생성
+	cartImg := dbmlmafianft.NftCrdImg{
+		NftCrdRegId:  nftCrdRegId,                 //카르텔등록ID
+		ImgResolCd:   "CM00300001",                //이미지해상도코드
+		ImgPhycPath:  "",                          //이미지물리경로
+		ImgLogicPath: pNftCrdMingReq.NftCrdImgUrl, //이미지논리경로
+		Regdt:        srvrTime,                    //등록일
+		Regr:         "",                          //등록자
+	}
+
+	if err := tx.Create(&cartImg).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->ddbmlmafianft.NftCrdImg", err.Error())
+		tx.Rollback()
+		return nftCrdMingReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->Commit Error", txErr.Error())
+		return nftCrdMingReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 회신 정보 생성
+	nftCrdMingReply.NftCrdNo = newNoInfo.NewNo
+	nftCrdMingReply.NftTknId = newNftTknIdInfo.NftTknId
+	nftCrdMingReply.TrsnId = pNftCrdMingReq.TrsnId
+
+	return nftCrdMingReply, true, "", ""
 }
 
 // klaytnsdkservice.ExecTx를 이용한 스마트컨트랙트 함수 호출 예제

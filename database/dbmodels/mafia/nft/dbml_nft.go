@@ -20,7 +20,7 @@ type NftCrd struct {
 	BlkchnDvCd         string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                  //블록체인구분코드
 	SmctrtRegId        string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`                //스마트컨트랙트등록ID
 	TrsnId             string         `json:"transaction_id" gorm:"column:trsn_id"`                            //트랜잭션ID
-	NftTknId           int            `json:"nft_token_id" gorm:"column:nft_tkn_id"`                           //NFT토큰ID
+	NftTknId           int64          `json:"nft_token_id" gorm:"column:nft_tkn_id"`                           //NFT토큰ID
 	CurOwnrMmbRegId    string         `json:"current_owner_member_reg_id" gorm:"column:cur_ownr_mmb_reg_id"`   //현재소유자회원등록ID
 	NftCrdHoldDvCd     string         `json:"nft_card_holding_div_code" gorm:"column:nft_crd_hold_dv_cd"`      //NFT카드보유구분코드
 	UtltyCrdMontYn     string         `json:"utilty_card_mount_fg" gorm:"column:utlty_crd_mont_yn"`            //유틸리티카드장착여부
@@ -84,8 +84,8 @@ type NftCrdTrscInfo struct {
 	TrscCoinTknCd   string          `json:"transaction_coin_token_code" gorm:"column:trsc_coin_tkn_cd"`        //거래코인토큰코드
 	TrscCoinQnt     decimal.Decimal `json:"transaction_coin_quantity" gorm:"column:trsc_coin_qnt"`             //거래코인수량
 	TrscCommCoinQnt decimal.Decimal `json:"transaction_commis_coin_quantity" gorm:"column:trsc_comm_coin_qnt"` //거래수수료코인수량
-	TrscAmt         int             `json:"transaction_amount" gorm:"column:trsc_amt"`                         //거래금액
-	NftTknId        int             `json:"nft_token_id" gorm:"column:nft_tkn_id"`                             //NFT토큰ID
+	TrscAmt         int64           `json:"transaction_amount" gorm:"column:trsc_amt"`                         //거래금액
+	NftTknId        int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`                             //NFT토큰ID
 	PchTrsnId       string          `json:"purchase_transaction_id" gorm:"column:pch_trsn_id"`                 //구매트랜잭션ID
 }
 
@@ -102,7 +102,7 @@ type NftCrdGftTrscInfo struct {
 	UdtkMmbRegId string    `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`              //양수회원등록ID
 	GftTrddy     time.Time `json:"gift_trdigday" gorm:"column:gft_trddy"`                              //선물거래일
 	GftTrscStCd  string    `json:"gift_transaction_state_code" gorm:"column:gft_trsc_st_cd"`           //선물거래상태코드
-	NftTknId     int       `json:"nft_token_id" gorm:"column:nft_tkn_id"`                              //NFT토큰ID
+	NftTknId     int64     `json:"nft_token_id" gorm:"column:nft_tkn_id"`                              //NFT토큰ID
 	GftTrscNo    string    `json:"gift_transaction_number" gorm:"column:gft_trsc_no"`                  //선물거래번호
 }
 
