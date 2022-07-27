@@ -914,6 +914,7 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CartlEntryRequest > cartNEnty %+v", cartNEnty)
 
+	// 카르텔가입상태코드가 없다면 아직 카르텔에 가입하지 않은 것으로 간주
 	if len(cartNEnty.CartNtryStCd) < 1 {
 
 		// 카르텔 정보 조회
@@ -964,12 +965,19 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 			return reply, false, "", err.Error()
 		}
 
-		err = tx.Create(&mmbNtryCart).Error
+		tx1 := tx.Create(&mmbNtryCart)
+		err = tx1.Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
 			return reply, false, "", err.Error()
 		}
+		if tx1.RowsAffected < 1 {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
+			return reply, false, "", err.Error()
+		}
+
 		// 등록 직후의 승인은 아직 안된 상태임
 		reply.NtryApvYn = bcnmafiacart.FlagN
 
