@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	dbmlcommon "bcapi/database/dbmodels/common"
 	"math/big"
 	"strings"
 
@@ -920,15 +921,14 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 // @Return bool, string, string
 func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pFrndNpotNotcReq *bmlmafiacommon.AppVerInfoReq) (bool, string, string, bmlmafiacommon.AppVerInfoReply) {
 	var (
-		//appVerInfoReply bmlmafiacommon.AppVerInfoReply
+		VrInfo    dbmlcommon.ComCdInfo
 		SrvAppVer string
-		MmbAppVer string
 	)
 
 	// 사용중인 최신 서버앱버전
-	subQuery := db.Select("mble_os_cd").Table("mmb_dvic").Where("udid = ?", pWebAppTokenInfo.TokenUDID)
+	subQuery1 := db.Select("mble_os_cd").Table("mmb_dvic").Where("udid = ?", pWebAppTokenInfo.TokenUDID)
 	dbSrvAppVer := db.Select("avi.app_ver").Table("app_ver_info avi")
-	dbSrvAppVer = dbSrvAppVer.Joins("INNER JOIN mmb_dvic md ON md.mble_os_cd = avi.mble_os_cd AND md.mble_os_cd = (?) AND avi.app_ver_st_cd = 'AP00200002'", subQuery)
+	dbSrvAppVer = dbSrvAppVer.Joins("INNER JOIN mmb_dvic md ON md.mble_os_cd = avi.mble_os_cd AND md.mble_os_cd = (?) AND avi.app_ver_st_cd = 'AP00200002'", subQuery1)
 	dbSrvAppVer = dbSrvAppVer.Where("md.mmb_reg_id = ?", pMmbInfo.MmbRegId).Order("avi.app_ver DESC LIMIT 1").Find(&SrvAppVer)
 	// 에러
 	if dbSrvAppVer.Error != nil {
@@ -936,29 +936,39 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 		return false, "", "", bmlmafiacommon.AppVerInfoReply{}
 	}
 
-	// 회원앱버전
-	dbMmbAppVer := db.Select("app_ver").Table("mmb_dvic").Where("mmb_reg_id = ? AND udid = ?", pMmbInfo.MmbRegId, pWebAppTokenInfo.TokenUDID).Find(&MmbAppVer)
-	// 에러
-	if dbMmbAppVer.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "dbMmbAppVer-->Select", dbMmbAppVer.Error.Error())
+	// 업데이트 코드
+	subQuery2 := db.Select("com_cd, refn_value_1").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'AP003' AND cci.use_yn = 'Y'")
+	dbUpdtCd := db.Select("cc.com_cd, cc.refn_value_1").Table("(?) AS cc", subQuery2)
+	dbUpdtCd = dbUpdtCd.Joins("INNER JOIN app_ver_info avi ON cc.com_cd = avi.update_cd").Where("avi.app_ver = ? AND avi.mble_os_cd = (?)", pFrndNpotNotcReq.AppVer, subQuery1)
+	row := dbUpdtCd.Row()
+
+	if err := row.Err(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbUpdtCd-->Row", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, "", "", bmlmafiacommon.AppVerInfoReply{}
+	}
+
+	err := row.Scan(&VrInfo.ComCd, &VrInfo.RefnValue1)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbUpdtCd-->Scan", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, "", "", bmlmafiacommon.AppVerInfoReply{}
 	}
 
 	if strings.Compare(pFrndNpotNotcReq.AppVer, SrvAppVer) == 0 {
 
 		res := bmlmafiacommon.AppVerInfoReply{
-			UpdateCd:  "AP00300001",
-			VerInfo:   MmbAppVer,
-			UpdateUrl: "",
+			UpdateCd:  VrInfo.ComCd,
+			UpdateMsg: VrInfo.RefnValue1,
 		}
 
 		return true, "", "", res
 
-	} else if strings.Compare(pFrndNpotNotcReq.AppVer, MmbAppVer) > 0 {
+	} else if strings.Compare(pFrndNpotNotcReq.AppVer, SrvAppVer) < 0 {
 
 		res := bmlmafiacommon.AppVerInfoReply{
-			UpdateCd:  "AP00300003",
-			VerInfo:   MmbAppVer,
+			UpdateCd:  VrInfo.ComCd,
+			UpdateMsg: VrInfo.RefnValue1,
 			UpdateUrl: "",
 		}
 
