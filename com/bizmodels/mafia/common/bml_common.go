@@ -260,7 +260,7 @@ type AppVerInfoReq struct {
 
 // AppVerInfoReply : 앱버전정보회신
 type AppVerInfoReply struct {
-	UpdateCd  string `json:"update_code"`  //업데이트코드
-	VerInfo   string `json:"version_info"` //버전정보
-	UpdateUrl string `json:"update_url"`   //업데이트URL
+	UpdateCd  string `json:"update_code" gorm:"update_cd"` //업데이트코드
+	VerInfo   string `json:"version_info" gorm:"app_ver"`  //버전정보
+	UpdateUrl string `json:"update_url" gorm:"lnk_url"`    //업데이트URL
 }

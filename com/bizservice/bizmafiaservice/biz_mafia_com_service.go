@@ -892,10 +892,7 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 		return false, "", ""
 	}
 	// 요청으로 들어온 등록해제여부 값 체크
-	regRlsYn := strings.ToUpper(pFrndNpotNotcReq.NotcYn)
-	switch regRlsYn {
-	case "Y", "N":
-	default:
+	if len(strings.TrimSpace(pFrndNpotNotcReq.NotcYn)) == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "FrndNpotNotcSettp-->Update", "'NotcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
@@ -921,6 +918,52 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcReq *bmlmafiacommon.AppVerInfoReq) (bool, string, string, bmlmafiacommon.AppVerInfoReq) {
-	return true, "", "", bmlmafiacommon.AppVerInfoReq{}
+func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pFrndNpotNotcReq *bmlmafiacommon.AppVerInfoReq) (bool, string, string, bmlmafiacommon.AppVerInfoReply) {
+	var (
+		//appVerInfoReply bmlmafiacommon.AppVerInfoReply
+		SrvAppVer string
+		MmbAppVer string
+	)
+
+	// 사용중인 최신 서버앱버전
+	subQuery := db.Select("mble_os_cd").Table("mmb_dvic").Where("udid = ?", pWebAppTokenInfo.TokenUDID)
+	dbSrvAppVer := db.Select("avi.app_ver").Table("app_ver_info avi")
+	dbSrvAppVer = dbSrvAppVer.Joins("INNER JOIN mmb_dvic md ON md.mble_os_cd = avi.mble_os_cd AND md.mble_os_cd = (?) AND avi.app_ver_st_cd = 'AP00200002'", subQuery)
+	dbSrvAppVer = dbSrvAppVer.Where("md.mmb_reg_id = ?", pMmbInfo.MmbRegId).Order("avi.app_ver DESC LIMIT 1").Find(&SrvAppVer)
+	// 에러
+	if dbSrvAppVer.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbSrvAppVer-->Select", dbSrvAppVer.Error.Error())
+		return false, "", "", bmlmafiacommon.AppVerInfoReply{}
+	}
+
+	// 회원앱버전
+	dbMmbAppVer := db.Select("app_ver").Table("mmb_dvic").Where("mmb_reg_id = ? AND udid = ?", pMmbInfo.MmbRegId, pWebAppTokenInfo.TokenUDID).Find(&MmbAppVer)
+	// 에러
+	if dbMmbAppVer.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbMmbAppVer-->Select", dbMmbAppVer.Error.Error())
+		return false, "", "", bmlmafiacommon.AppVerInfoReply{}
+	}
+
+	if strings.Compare(pFrndNpotNotcReq.AppVer, SrvAppVer) == 0 {
+
+		res := bmlmafiacommon.AppVerInfoReply{
+			UpdateCd:  "AP00300001",
+			VerInfo:   MmbAppVer,
+			UpdateUrl: "",
+		}
+
+		return true, "", "", res
+
+	} else if strings.Compare(pFrndNpotNotcReq.AppVer, MmbAppVer) > 0 {
+
+		res := bmlmafiacommon.AppVerInfoReply{
+			UpdateCd:  "AP00300003",
+			VerInfo:   MmbAppVer,
+			UpdateUrl: "",
+		}
+
+		return true, "", "", res
+
+	}
+	return true, "", "", bmlmafiacommon.AppVerInfoReply{}
 }
