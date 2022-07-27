@@ -129,9 +129,6 @@ func cmpltUsrAthtcn(c *gin.Context) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
-	// TODO 버전 처리로 향후 변경 예정. 현재는 헤더에 버전 정보가 없으므로...
-	bizmafiaservice.CmpltUsrAuthtctn(db, c)
-
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:

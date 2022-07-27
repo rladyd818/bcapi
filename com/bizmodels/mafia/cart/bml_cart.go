@@ -52,11 +52,12 @@ type UsrSrchRsltForCartlMainUnifySearch struct {
 
 //CartSrchRslt 카르텔검색결과
 type CartSrchRsltForCartlMainUnifySearch struct {
-	CartNo     string `json:"cartl_number"`       //카르텔번호
-	CartNm     string `json:"cartl_name"`         //카르텔명
-	CartImgUrl string `json:"cartl_img_url"`      //카르텔이미지URL
-	AllAtclCnt int64  `json:"all_articles_count"` //전체글수
-	NpotCnt    int64  `json:"nwpost_count"`       //새글수
+	CartNo       string `json:"cartl_number"`           //카르텔번호
+	CartNm       string `json:"cartl_name"`             //카르텔명
+	CartImgUrl   string `json:"cartl_img_url"`          //카르텔이미지URL
+	AllAtclCnt   int64  `json:"all_articles_count"`     //전체글수
+	NpotCnt      int64  `json:"nwpost_count"`           //새글수
+	CartNtryStCd string `json:"cartl_entry_state_code"` //카르텔가입상태코드
 }
 
 // AllMemberListSearchReq "CART-01-002	전체 회원 목록 검색"
@@ -161,12 +162,14 @@ type CartPostNFileForCartlUnifySearch struct {
 	Nick             string `json:"nickname"`                //닉네임
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	Ctt              string `json:"contents"`                //내용
-	Regdt            string `json:"registdate"`              //등록일
-	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
-	FileUrl          string `json:"file_url"`                //파일URL
-	BlockDate        string // 회원 차단일
-	FileTotal        int    // 파일의 총 개수
-	FileSeq          int    // 파일 순번
+	//SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
+	Regdt        string `json:"registdate"`             //등록일
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+	BlockDate    string // 회원 차단일
+	FileTotal    int    // 파일의 총 개수
+	FileSeq      int    // 파일 순번
 }
 
 // CartlMemberSearchReq "CART-02-002	카르텔 회원 검색"
@@ -239,13 +242,13 @@ type PostNFileForCartlPostSearch struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	Ctt              string `json:"contents"`                //내용
-	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
-	ComentCnt        int64  `json:"comment_count"`           //댓글수
-	Regdt            string `json:"registdate"`              //등록일
-	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
-	FileUrl          string `json:"file_url"`                //파일URL
-	FileTotal        int    // 파일의 총 개수
-	FileSeq          int    // 파일 순번
+	//SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
+	Regdt        string `json:"registdate"`             //등록일
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+	FileTotal    int    // 파일의 총 개수
+	FileSeq      int    // 파일 순번
 }
 
 // PageInfoForCartlPostSearch 페이지정보
@@ -663,13 +666,13 @@ type PageInfoForCommentListInquiry struct {
 
 // CommentRegRequestReq "CART-15-002	댓글 등록 요청"
 type CommentRegRequestReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`        //회원번호
-	CartNo       string `json:"cartl_number" binding:"required"`         //카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`         //게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"`      //게시번호
-	UprComentNo  string `json:"upper_comment_number" binding:"required"` //상위댓글번호
-	Coment       string `json:"comment" binding:"required"`              //댓글
-	ComentImgUrl string `json:"comment_img_url" binding:"required"`      //댓글이미지URL
+	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`    //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"` //게시번호
+	UprComentNo  string `json:"upper_comment_number"`               //가
+	Coment       string `json:"comment" binding:"required"`         //댓글
+	ComentImgUrl string `json:"comment_img_url" binding:"required"` //댓글이미지URL
 }
 type CommentRegRequestReply struct {
 	ComentNo string `json:"comment_number"` //댓글번호

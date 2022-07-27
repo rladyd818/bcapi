@@ -63,8 +63,8 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"crypto/sha512"
+	"database/sql"
 	"errors"
-	"github.com/gin-gonic/gin"
 	"github.com/gochain/gochain/v3/common/hexutil"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -317,6 +317,7 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, mmbRegId string, mmbInf
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
 func getMmbInfoNSocial(db *gorm.DB, email string, provider string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo, mmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) error {
+	utility.SprintfLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial > user.Email %s, provider %s", email, provider)
 	var err error
 	err = db.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml, mi.cphone_cnty_no, mi.cphone_no
 				, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr
@@ -497,7 +498,7 @@ func CheckSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep bcnmafiam
 	case string(bcnmafiamem.Memberstateinatvt): // 회원상태휴면
 		err = errors.New("회원이 휴면 상태입니다. 관리자에게 문의 바랍니다.")
 	default:
-		if !strings.EqualFold(mmbStCd, string(conditionStep)) {
+		if !(mmbStCd == string(conditionStep)) {
 			switch bcnmafiamem.Status(mmbStCd) {
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
@@ -659,7 +660,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		}
 
 		// 탈퇴 회원이 재가입할 수 있도록 하기 위해 임의로 회원의 가입상태코드를 초기화 함. 단, DB와 동기화 하지 않고, 새로 요청파라미터로 받은 값으로 신규 등록(insert)함.
-		if strings.EqualFold(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) {
+		if mmbInfo.MmbStCd == string(bcnmafiamem.Memberstatewithddt) {
 			if isAfterDate(db, mmbInfo.Wtddt, 7) {
 				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
 			}
@@ -714,7 +715,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 			return socialCertfcReply, false, errCode, err.Error()
 		}
 
-		err = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "st_msg", "korn_nm", "eml", "mmb_grd_cd", "ntrydt").Create(&mmbInfo).Error
+		err = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "korn_nm", "eml", "mmb_grd_cd", "ntrydt").Create(&mmbInfo).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "create member info", err.Error())
@@ -749,10 +750,18 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		}
 
 		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
+		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
+		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, webAppTokenInfo.TokenUDID).Find(&mmbDvic).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "[ERROR] select mmbDvic", err.Error())
+			return socialCertfcReply, false, "", err.Error()
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "select mmbDvic %+v, ~ udid %s", mmbDvic, webAppTokenInfo.TokenUDID)
+
 		// 회원 디바이스 정보
 		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Udid = webAppTokenInfo.TokenUDID
-		mmbDvic.Regdt = srvrTime
+		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
 
 		switch {
 		case len(mmbDvic.MmbRegId) == 0:
@@ -764,15 +773,23 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		}
 
 		// 디바이스 정보 조회 후 없을 시 생성
-		err = tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "mmb_reg_id"}},
-			DoUpdates: clause.AssignmentColumns([]string{"udid"}),
-		}).Create(&mmbDvic).Error
+		updateDvic := tx.Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "udid"}},
+			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+		}).Create(&mmbDvic)
+		err = updateDvic.Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "error update Udid", err.Error())
 			return socialCertfcReply, false, "", err.Error()
 		}
+		if updateDvic.RowsAffected < 1 {
+			tx.Rollback()
+			err = errors.New("디바이스 정보가 업데이트되지 않았습니다.")
+			utility.PrintLog(bcncommon.SystemLogDebug, "mmb_dvic update failed!!!", err.Error())
+			return socialCertfcReply, false, "", err.Error()
+		}
+
 	case string(bcnmafiamem.Pinnumbersettupcompl), string(bcnmafiamem.Memberstatestop), string(bcnmafiamem.Memberstatewithddt), string(bcnmafiamem.Memberstateinatvt):
 		// 등록된 회원은 p토큰
 		tokenType = bcnmafiamem.TokenTypeP
@@ -788,7 +805,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 	}
 
 	// -------------3-5-3. 기타 상태 메시지 반환
-	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
@@ -1497,45 +1514,6 @@ func SocialLogout(pHttp bmlmafiamem.HttpReqNRes) error {
 	pHttp.Res.Header().Set("Location", "/")
 	pHttp.Res.WriteHeader(http.StatusTemporaryRedirect)
 	return err
-}
-
-// validateState 인증상태값 유효성 확인
-// @Summary : 인증코드발급시의 인증상태값과 엑세스토큰 발급시의 인증상태값이 동일한지의 여부를 확인
-// @Description : 디버깅/테스트용도로 남겨둠
-// @Param c *gin.Context, sess goth.Session
-// @Return error
-func validateState(c *gin.Context, sess goth.Session) error {
-	var (
-		req           *http.Request
-		rawAuthURL    string
-		authURL       *url.URL
-		reqState      string
-		originalState string
-		err           error
-	)
-
-	req = c.Request
-	rawAuthURL, err = sess.GetAuthURL()
-	if err != nil {
-		return err
-	}
-
-	authURL, err = url.Parse(rawAuthURL)
-	if err != nil {
-		return err
-	}
-
-	reqState = gothic.GetState(req)
-
-	originalState = authURL.Query().Get("state")
-
-	utility.PrintLog(bcncommon.SystemLogDebug, "originalState", originalState)
-	utility.PrintLog(bcncommon.SystemLogDebug, "reqState", reqState)
-
-	if !(len(originalState) == 0 && strings.EqualFold(originalState, reqState)) {
-		return errors.New("state token mismatch")
-	}
-	return nil
 }
 
 // DelMbrReq : member hard delete
