@@ -317,6 +317,7 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, mmbRegId string, mmbInf
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
 func getMmbInfoNSocial(db *gorm.DB, email string, provider string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo, mmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) error {
+	utility.SprintfLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial > user.Email %s, provider %s", email, provider)
 	var err error
 	err = db.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml, mi.cphone_cnty_no, mi.cphone_no
 				, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr
@@ -772,19 +773,20 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		}
 
 		// 디바이스 정보 조회 후 없을 시 생성
-		tx1 := tx.Clauses(clause.OnConflict{
+		updateDvic := tx.Clauses(clause.OnConflict{
 			Columns:   []clause.Column{{Name: "udid"}},
 			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
 		}).Create(&mmbDvic)
-		if rowCnt := tx1.RowsAffected; rowCnt < 1 {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "mmb_dvic update failed!!!", err.Error())
-			return socialCertfcReply, false, "", err.Error()
-		}
-		err = tx1.Error
+		err = updateDvic.Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "error update Udid", err.Error())
+			return socialCertfcReply, false, "", err.Error()
+		}
+		if updateDvic.RowsAffected < 1 {
+			tx.Rollback()
+			err = errors.New("디바이스 정보가 업데이트되지 않았습니다.")
+			utility.PrintLog(bcncommon.SystemLogDebug, "mmb_dvic update failed!!!", err.Error())
 			return socialCertfcReply, false, "", err.Error()
 		}
 
