@@ -220,6 +220,16 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 		return "", err
 	}
 
+	sess, err = provider.BeginAuth(gothic.SetState(httpReqNRes.Req))
+	if err != nil {
+		return "", err
+	}
+
+	err = gothic.StoreInSession(providerName, sess.Marshal(), httpReqNRes.Req, httpReqNRes.Res)
+	if err != nil {
+		return "", err
+	}
+
 	// 세션으로부터 이전에 저장된 공급자 정보값을 검색합니다. 지정된 키에 이전에 값이 저장되지 않은 경우 오류를 반환합니다.
 	value, err = gothic.GetFromSession(providerName, httpReqNRes.Req)
 	utility.PrintLog(bcncommon.SystemLogDebug, "***3 GetFromSession value", value)
@@ -503,13 +513,13 @@ func CheckSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep bcnmafiam
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. SMS본인인증을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 SMS본인인증 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Smscertfccompl: // sms인증완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 관심분야등록을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 관심분야등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 닉네임등록을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 닉네임등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Nicknameregcompl: // 닉네임등록완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 핀번호설정을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 핀번호설정 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Pinnumbersettupcompl: // 핀번호설정완료(회원등록완료)
 			}
 		}
