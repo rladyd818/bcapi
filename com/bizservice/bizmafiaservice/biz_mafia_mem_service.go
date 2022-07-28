@@ -89,9 +89,9 @@ var (
 	}
 	// 소셜 인증 공급자별 로그인 구분 코드
 	providerLoginDvCd = map[string]string{
-		"kakao":  "MB00200001",
-		"apple":  "MB00200002",
-		"google": "MB00200003",
+		"kakao":  "MB00400001",
+		"apple":  "MB00400002",
+		"google": "MB00400003",
 	}
 	// 소셜 로그인 성공여부의 코드
 	stLoginSocial = map[string]string{
