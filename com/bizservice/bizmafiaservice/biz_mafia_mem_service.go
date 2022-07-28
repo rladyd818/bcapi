@@ -288,8 +288,9 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 	switch {
 	case len(user.AccessToken) == 0:
 		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take AccessToken failed"))
-	case len(user.UserID) == 0:
-		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take UserID failed"))
+	// UserID가 없는 계정이 있으므로 제외함.
+	//case len(user.UserID) == 0:
+	//	return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take UserID failed"))
 	case len(user.Email) == 0:
 		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take Email failed"))
 	}
