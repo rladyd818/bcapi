@@ -220,7 +220,8 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 		return "", err
 	}
 
-	sess, err = provider.BeginAuth(gothic.SetState(httpReqNRes.Req))
+	// state를 세션에 설정
+	sess, err = provider.BeginAuth(pRequest.SocCertStateInfo)
 	if err != nil {
 		return "", err
 	}
@@ -233,12 +234,6 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 	// 세션으로부터 이전에 저장된 공급자 정보값을 검색합니다. 지정된 키에 이전에 값이 저장되지 않은 경우 오류를 반환합니다.
 	value, err = gothic.GetFromSession(providerName, httpReqNRes.Req)
 	utility.PrintLog(bcncommon.SystemLogDebug, "***3 GetFromSession value", value)
-	if err != nil {
-		return "", err
-	}
-
-	// state를 세션에 설정
-	sess, err = provider.BeginAuth(pRequest.SocCertStateInfo)
 	if err != nil {
 		return "", err
 	}
