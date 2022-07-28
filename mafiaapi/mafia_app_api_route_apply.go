@@ -255,6 +255,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 		rgAppApiTest.POST("/pushsend", PushTest)                        // COM-01-001 앱 세션 토큰 요청
+		rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // COM-01-002 업무 지갑 생성
 	}
 }
 

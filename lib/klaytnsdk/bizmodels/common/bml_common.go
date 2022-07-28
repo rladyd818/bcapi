@@ -93,6 +93,7 @@ type ExecTxInfo struct {
 	FuncName     string // 호출할 함수 이름
 	Path         string // 키 경로
 	ContractType string // 호출할 컨트랙트의 표준(ex. "ERC20", "ERC721", "ERC1155", "staking")
+	Bucket       int    // 사용할 버킷
 }
 
 type SendCoinInfo struct {
@@ -101,4 +102,5 @@ type SendCoinInfo struct {
 	RegID   string
 	Path    string
 	Value   string
+	Bucket  int
 }

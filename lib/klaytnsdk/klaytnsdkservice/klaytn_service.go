@@ -7,7 +7,9 @@ import (
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	utility "bcapi/lib/utility"
+	"bytes"
 	"context"
+	"path/filepath"
 	"strings"
 
 	// "encoding/hex"
@@ -58,22 +60,50 @@ func init() {
 	}
 }
 
+// // s3에 저장하는 방식 v2
+// func CreateAccount(ingredient string) (bool, string, accounts.Account) {
+// 	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
+// 	password, errMsg := klaytnsdkutility.GetPassword(ingredient)
+// 	if strings.Compare(errMsg, "") != 0 {
+// 		return false, errMsg, accounts.Account{}
+// 	}
+
+// 	ks := keystore.NewKeyStore(localKeystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
+// 	account, err := ks.NewAccount(password)
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err.Error())
+// 		return false, err.Error(), accounts.Account{}
+// 	}
+
+// 	return true, "", account
+// }
+
 // s3에 저장하는 방식 v2
-func CreateAccount(ingredient string) (bool, string, accounts.Account) {
+func CreateAccount(ingredients ...string) (bool, string, accounts.Account, string) {
+	if ingredients == nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->ingredients", ingredients)
+		return false, "", accounts.Account{}, ""
+	}
+
+	ingredient := filepath.Join(ingredients...)
+
+	ingredientsBuf := bytes.NewBuffer(make([]byte, 0))
+	ingredientsBuf.WriteString(ingredient)
+
 	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
-	password, errMsg := klaytnsdkutility.GetPassword(ingredient)
+	hashed, errMsg := klaytnsdkutility.MakeHash(ingredient)
 	if strings.Compare(errMsg, "") != 0 {
-		return false, errMsg, accounts.Account{}
+		return false, errMsg, accounts.Account{}, ""
 	}
 
 	ks := keystore.NewKeyStore(localKeystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
-	account, err := ks.NewAccount(password)
+	account, err := ks.NewAccount(hashed)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err.Error())
-		return false, err.Error(), accounts.Account{}
+		return false, err.Error(), accounts.Account{}, ""
 	}
 
-	return true, "", account
+	return true, "", account, hashed
 }
 
 // func DeployContract(m klaytnmodel.DeployContractForm, client web3.Client) (*web3.Transaction, string) {
@@ -280,8 +310,8 @@ func BlockNumber() (uint64, error) {
 // @Description :
 // @Param account string, to string, regId string, value int64, client web3.Client
 // @Return *web3.Transaction, string
-func SendCoin(account string, to string, regId string, path string, value *big.Int, client web3.Client) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(regId, path, client)
+func SendCoin(account string, to string, regId string, path string, value *big.Int, bucket int, client web3.Client) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(regId, path, bucket, bcnmafiacommon.Wk, client)
 	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
@@ -344,7 +374,7 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 // @Param klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
 // @Return *web3.Transaction, string
 func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.RegID, execTxInfo.Path, client)
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.RegID, execTxInfo.Path, execTxInfo.Bucket, bcnmafiacommon.Wk, client)
 	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}

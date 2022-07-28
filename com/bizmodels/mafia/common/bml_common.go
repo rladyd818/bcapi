@@ -270,3 +270,8 @@ type AppVerInfoReply struct {
 type NewNoInfo struct {
 	NewNo string `json:"new_number" gorm:"column:new_no"` //신규번호
 }
+
+// BizWltCre : 업무지갑생성
+type BizWltCre struct {
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+}
