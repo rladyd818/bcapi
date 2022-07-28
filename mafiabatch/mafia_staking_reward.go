@@ -46,7 +46,6 @@ type stakingRewardCtx struct {
 	total        uint
 	beginTm      time.Time
 	endTm        time.Time
-	finishTm     time.Time
 	nextUpdateTm time.Time
 	cumErrNum    uint
 }
@@ -82,7 +81,6 @@ func setWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error
 	// get launch time
 	workCtx.endTm = b.MustGet(tag + "_EndTime").(time.Time)
 	workCtx.beginTm = workCtx.endTm.AddDate(0, 0, -1)
-	workCtx.finishTm = workCtx.endTm.AddDate(0, 0, 1)
 
 	// get member list
 	limit := 100
@@ -245,7 +243,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	d1 = d1.Joins("LEFT OUTER JOIN mmb_wlt wlt ON wlt.mmb_reg_id = hist.mmb_reg_id AND wlt.blkchn_dv_cd = crd.blkchn_dv_cd AND wlt.coin_tkn_cd = 'BC00200003'")
 	d1 = d1.Where("hist.mmb_reg_id = ?", mmbInfo.MmbRegId)
 	d1 = d1.Where("stk_regdt < ? AND (nft_crd_stk_st_cd = 'NF00400001' OR stk_reledt >= ?)", workCtx.beginTm, workCtx.endTm)
-	d1 = d1.Where("(SELECT count(*) FROM mmb_nft_crd_stk_rwrd rwrd WHERE rwrd.mmb_reg_id = ? AND rwrd.nft_crd_reg_id = hist.nft_crd_reg_id AND rwrd.regdt >= ?) = 0", mmbInfo.MmbRegId, workCtx.endTm)
+	d1 = d1.Where("!EXISTS (SELECT * FROM mmb_nft_crd_stk_rwrd rwrd WHERE rwrd.mmb_reg_id = ? AND rwrd.nft_crd_reg_id = hist.nft_crd_reg_id AND rwrd.regdt = ?)", mmbInfo.MmbRegId, workCtx.endTm)
 	tx := d1.Find(&stkHist)
 	if tx.Error != nil { // move the mmbInfo to the retryList
 		workCtx.mu.Lock()
@@ -277,7 +275,6 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 
 	// insert staking reward records
 	rwrdList := make([]dbmlmafiastk.MmbNftCrdStkRwrd, len(stkHist), len(stkHist))
-	now := time.Now()
 	for idx, hist := range stkHist {
 		rwrdList[idx].MmbRegId = mmbInfo.MmbRegId
 		rwrdList[idx].NftCrdRegId = hist.NftCrdRegId
@@ -287,8 +284,8 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		rwrdList[idx].RwrdCoinTknCd = "BC00200003" // Mafi
 		rwrdList[idx].RwrdCoinQnt = decimal.NewFromFloat(weight * float64(rewardCoinQnt[hist.NftCrdGrdCd]))
 		rwrdList[idx].RwrdWltAddr = hist.WltAddr
-		rwrdList[idx].Regdt = now
-		rwrdList[idx].Regr = "BATCH"
+		rwrdList[idx].Regdt = workCtx.endTm
+		rwrdList[idx].Regr = ""
 	}
 
 	tx = db.Model(&dbmlmafiastk.MmbNftCrdStkRwrd{}).Create(rwrdList)
