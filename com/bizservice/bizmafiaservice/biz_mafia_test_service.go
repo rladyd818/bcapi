@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
@@ -13,6 +14,8 @@ import (
 	"context"
 	"math/big"
 	"net/http"
+	"path/filepath"
+	"strings"
 
 	"gorm.io/gorm"
 
@@ -20,6 +23,7 @@ import (
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/rpc"
 	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 )
 
 func init() {
@@ -456,4 +460,87 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 	appSessTknReplyInfo.LnkUrl = ""
 
 	return true, "", "", appSessTknReplyInfo
+}
+
+// BizWltCreReqInfo : 업무 지갑 생성 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB
+// @Return bool, string, string
+func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, string, string) {
+	bizWltRegID := utility.MakeBizID("BW", 4)
+
+	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pBizWltCre.BlkchnDvCd, bizWltRegID)
+	if !isOk {
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->CreateBizAccount", isOk, errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+	address := account.Address.Hex()
+
+	LocalkeyPath := account.URL.Path
+	utility.PrintLog(bcncommon.SystemLogDebug, "BizWltCreReqInfo->account.URL.Path", LocalkeyPath)
+
+	// api 성공 실패여부와 관계없이 로컬에 생성된 키파일 삭제
+	defer klaytnsdkutility.DeleteLocalKeyFile(LocalkeyPath)
+
+	// Presigned업로드 URL가져옴
+	keyPath := filepath.Join(pBizWltCre.BlkchnDvCd, address, address+".json")
+	isOkURL, err, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyPath, bcnmafiacommon.MafiaBucketBwKeyFile)
+	if !isOkURL {
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetKeyUploadURL", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		return false, "", ""
+	}
+
+	// 키파일 업로드
+	ok, errMsg := klaytnsdkutility.UploadKeyFile(LocalkeyPath, uploadURL)
+	if !ok {
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->UploadKeyFile", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	var wltNm string
+	switch pBizWltCre.BlkchnDvCd {
+	case "BC00100001":
+		wltNm = "Klaytn"
+	case "BC00100002":
+		wltNm = "Eth"
+	}
+
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if strings.Compare(errMsg, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
+		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	// 암호화된 비밀번호
+	password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.Wk)
+
+	// biz_wlt 테이블에 생성될 데이터셋
+	bizWltData := dbmlmafiacommon.BizWlt{
+		BizWltRegId: bizWltRegID,
+		BlkchnDvCd:  "BC00100001",
+		WltNm:       wltNm,
+		WltStCd:     "WL00100001",
+		WltAddr:     address[2:],
+		WltPsw:      password,
+		HoldCoinQnt: decimal.Decimal{},
+		HoldTknQnt:  decimal.Decimal{},
+		Regdt:       srvrTime,
+		Regr:        "kd",
+	}
+
+	// 업무지갑 생성
+	if err := db.Create(&bizWltData).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->Create", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	return true, "", ""
 }

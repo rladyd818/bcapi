@@ -92,44 +92,45 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 	return rtx
 }
 
-// ingredient를 매개로 패스워드를 생성하여 반환함
-func GetPassword(ingredient string) (string, string) {
-	if ingredient == "" {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword-->parameter", ingredient)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, ingredient)
+func MakeHash(ingredients ...string) (string, string) {
+	if ingredients == nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "MakePassword-->parameter", ingredients)
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, ingredients)
 		return "", bcnmafiacommon.E000300001Msg
 	}
-	password := sha512.Sum512([]byte(ingredient))
 
-	return hexutil.Encode(password[:])[2:], ""
+	targetString := bytes.NewBuffer(make([]byte, 0))
+	for _, data := range ingredients {
+		targetString.WriteString(data)
+	}
+
+	// 평문을 해쉬로 만듬
+	hashedByte := sha512.Sum512(targetString.Bytes())
+
+	return hexutil.Encode(hashedByte[:])[2:], ""
 }
 
-// // key파일 이름에 해당하는 경로를 반환함
-// func GetKeystorePath(keyPath string) (string, error) {
-// 	if keyPath == "" {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetKeystorePath-->path", keyPath)
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300002, keyPath)
-// 		return "", errors.New(bcnmafiacommon.E000300002Msg)
-// 	}
+// ingredient를 매개로 패스워드를 생성하여 반환함
+func GetPassword(encStr string, key string) (string, string) {
+	if strings.Compare(encStr, "") == 0 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword-->parameter", encStr)
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, encStr)
+		return "", bcnmafiacommon.E000300001Msg
+	}
 
-// 	bucketName := useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
-// 	bucketURL := "https://" + bucketName + ".s3.ap-northeast-2.amazonaws.com"
+	hashed, errCd := utility.Ase256cbcDec(encStr, key)
+	if strings.Compare(errCd, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword-->Ase256cbcDec", errCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, errCd)
+		return "", bcnmafiacommon.E000300001Msg
+	}
 
-// 	u, err := url.Parse(bucketURL)
-// 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetKeystorePath-->Parse", err.Error())
-// 		return "", err
-// 	}
-
-// 	u.Path = path.Join(u.Path, keyPath+".json")
-// 	// u.Path = path.Join(u.Path, filepath.Base(code), foldername, filename+".json")
-
-// 	return u.String(), nil
-// }
+	return hashed, ""
+}
 
 // 계정에 해당하는 키를 반환함
-func GetKey(ingredient string, keyPath string) (*keystore.Key, error) {
-	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath)
+func GetKey(ingredient string, keyPath string, bucket int, aesKey string) (*keystore.Key, error) {
+	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
 	if !resultFlag {
 		return &keystore.Key{}, err
 	}
@@ -150,7 +151,7 @@ func GetKey(ingredient string, keyPath string) (*keystore.Key, error) {
 		return &keystore.Key{}, err
 	}
 
-	password, errMsg := GetPassword(ingredient)
+	password, errMsg := GetPassword(ingredient, aesKey)
 	if strings.Compare(errMsg, "") != 0 {
 		return &keystore.Key{}, errors.New(errMsg)
 	}
@@ -266,8 +267,8 @@ func GetContractData(name string) (string, string) {
 	return binData, abiData
 }
 
-func GetCommonTxData(nickname string, keyPath string, client web3.Client) (klaytn_model.CommonTxData, string) {
-	key, err := GetKey(nickname, keyPath)
+func GetCommonTxData(nickname string, keyPath string, bucket int, aesKey string, client web3.Client) (klaytn_model.CommonTxData, string) {
+	key, err := GetKey(nickname, keyPath, bucket, aesKey)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetKey", err.Error())
 		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300011, err.Error())
@@ -369,9 +370,9 @@ func GetTxFee(gasPrice int64, gasUsed int64) string {
 	return ret
 }
 
-func GetKeyUploadURL(keyFilePath string) (bool, error, string) {
+func GetKeyUploadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
-	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile], keyFilePath)
+	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 업로드 URL생성 실패")
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeyUploadURL->AwsS3PresingnUpLoadFile", err)
@@ -381,9 +382,9 @@ func GetKeyUploadURL(keyFilePath string) (bool, error, string) {
 	return true, err, uploadUrl
 }
 
-func GetKeyDownLoadURL(keyFilePath string) (bool, error, string) {
+func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile], keyFilePath)
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
@@ -393,9 +394,9 @@ func GetKeyDownLoadURL(keyFilePath string) (bool, error, string) {
 	return true, err, downloadUrl
 }
 
-func DeleteRemoteKeyFile(keyFilePath string, ingredient, address string) bool {
+func DeleteRemoteKeyFile(keyFilePath string, ingredient, address string, bucket int) bool {
 	psKey := filepath.Join(filepath.Base(keyFilePath), ingredient, address+".json")
-	resultFlag := utility.AwsS3DeleteFile(useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile], psKey)
+	resultFlag := utility.AwsS3DeleteFile(useConfig.AwsBlockBucketInfoBucketName[bucket], psKey)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->AwsS3DeleteFile", "s3 지갑키 파일 삭제 실패")
 		return false

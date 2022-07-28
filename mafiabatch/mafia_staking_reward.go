@@ -223,6 +223,8 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		}
 	}(&err)
 
+	_ = ctx // don't need Context here!
+
 	mmbInfo := arg.(*mmbInfoForReward)
 	workCtx := w.GetArg().(*stakingRewardCtx)
 	db := w.MustGet("db").(*gorm.DB)
@@ -243,7 +245,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	d1 = d1.Joins("LEFT OUTER JOIN mmb_wlt wlt ON wlt.mmb_reg_id = hist.mmb_reg_id AND wlt.blkchn_dv_cd = crd.blkchn_dv_cd AND wlt.coin_tkn_cd = 'BC00200003'")
 	d1 = d1.Where("hist.mmb_reg_id = ?", mmbInfo.MmbRegId)
 	d1 = d1.Where("stk_regdt < ? AND (nft_crd_stk_st_cd = 'NF00400001' OR stk_reledt >= ?)", workCtx.beginTm, workCtx.endTm)
-	d1 = d1.Where("!EXISTS (SELECT * FROM mmb_nft_crd_stk_rwrd rwrd WHERE rwrd.mmb_reg_id = ? AND rwrd.nft_crd_reg_id = hist.nft_crd_reg_id AND rwrd.regdt = ?)", mmbInfo.MmbRegId, workCtx.endTm)
+	d1 = d1.Where("!EXISTS (SELECT * FROM mmb_nft_crd_stk_rwrd rwrd WHERE rwrd.mmb_reg_id = ? AND rwrd.nft_crd_reg_id = hist.nft_crd_reg_id AND DATE(rwrd.regdt) = DATE(?))", mmbInfo.MmbRegId, workCtx.endTm)
 	tx := d1.Find(&stkHist)
 	if tx.Error != nil { // move the mmbInfo to the retryList
 		workCtx.mu.Lock()
