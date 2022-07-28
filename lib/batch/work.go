@@ -221,12 +221,14 @@ func (w *Work) Stop() error {
 }
 
 func (w *Work) loop() {
-	ticker := time.NewTicker(w.period)
+	timer := time.NewTimer(w.period)
 
 loop:
 	for {
 		select {
-		case <-ticker.C:
+		case <-timer.C:
+			beginTm := time.Now()
+
 			avail := -1
 			if w.maxRoutines > 0 {
 				w.mu.RLock()
@@ -247,12 +249,14 @@ loop:
 						go w.workLauncher(arg)
 					}
 				} else if err == io.EOF {
-					ticker.Stop()
+					timer.Stop()
 
 					logtf("Work(%p,%s) - Received EOF from ListFunc... set status as Done", w, w.tag)
 
 					w.cancel()
+
 					w.ctx = nil
+					w.cancel = nil
 
 					w.setState(stateDone)
 
@@ -262,8 +266,10 @@ loop:
 				}
 			}
 
+			timer.Reset(w.period - (time.Now().Sub(beginTm)))
+
 		case <-w.ctx.Done():
-			ticker.Stop()
+			timer.Stop()
 
 			w.setState(stateStopping)
 
@@ -276,7 +282,7 @@ loop:
 			break loop
 
 		case wait := <-w.stop:
-			ticker.Stop()
+			timer.Stop()
 
 			logtf("Work(%p,%s) received \"stop\" command", w, w.tag)
 
@@ -382,28 +388,32 @@ func (w *Work) timerLauncher() (delay time.Duration, err error) {
 }
 
 func (w *Work) checkStopped( /*waitTimeInSec int*/ ) {
-	ticker := time.NewTicker(50 * time.Millisecond)
-	//timer := time.NewTimer(time.Duration(waitTimeInSec) * time.Second)
+	timer := time.NewTimer(200 * time.Millisecond)
+	//waitTimer := time.NewTimer(time.Duration(waitTimeInSec) * time.Second)
 
 	for {
 		select {
-		case <-ticker.C:
+		case <-timer.C:
 			w.mu.RLock()
 			working := w.routineList.Len()
 			w.mu.RUnlock()
 
 			if working == 0 {
 				w.cancel()
+
 				w.ctx = nil
+				w.cancel = nil
 
 				w.setState(stateStopped)
 
 				logtf(" Work(%p,%s): All routines are done... exiting", w, w.tag)
 				return
+			} else {
+				timer.Reset(200 * time.Millisecond)
 			}
 
-			//case <-timer.C:
-			//	ticker.Stop()
+			//case <-waitTimer.C:
+			//	timer.Stop()
 			//
 			//	w.mu.RLock()
 			//	working := w.routineList.Len()

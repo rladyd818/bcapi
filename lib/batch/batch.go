@@ -279,11 +279,11 @@ func (b *Batch) Report() {
 }
 
 func (b *Batch) checkStopped() {
-	ticker := time.NewTicker(100 * time.Millisecond)
+	timer := time.NewTimer(200 * time.Millisecond)
 
 	for {
 		select {
-		case <-ticker.C:
+		case <-timer.C:
 			stoppedNum := 0
 			for _, work := range b.works { // length of b.works can't be changed while it's stopping state. so no need mutex lock here!
 				workState := work.GetState()
@@ -305,10 +305,14 @@ func (b *Batch) checkStopped() {
 				b.mu.Unlock()
 
 				b.cancel()
+
 				b.ctx = nil
+				b.cancel = nil
 
 				logt("All works and schedules are stopped --> BATCH STOPPED")
 				return
+			} else {
+				timer.Reset(200 * time.Millisecond)
 			}
 		}
 	}

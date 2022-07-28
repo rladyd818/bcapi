@@ -142,6 +142,7 @@ loop:
 		case <-checkTimer.C:
 			if s.work.GetState() == stateDone {
 				if s.setNextScheduleTime() == nil {
+					s.work = nil
 					launchTimer.Reset(s.nextScheTime.Sub(time.Now()))
 				} else {
 					checkTimer.Reset(watchPeriod)
