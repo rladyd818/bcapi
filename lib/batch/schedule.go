@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"github.com/go-redis/redis"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -47,36 +48,82 @@ func NewSchedule(batch *Batch, mode string, at string, sf SetWorkFunc, tag strin
 		return nil, errors.New("wrong parameter(s)")
 	}
 
-	var err error
-	now := time.Now()
 	s := Schedule{batch: batch, sf: sf, tag: tag}
 
-	dur, err := time.ParseDuration(at)
+	var err error
+	var dur time.Duration
+	var day2comp int
+	mode = strings.ToLower(mode)
+	at = strings.ToLower(at)
+
+	if strings.Compare(mode, "sunday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Sunday)
+	} else if strings.Compare(mode, "monday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Monday)
+	} else if strings.Compare(mode, "tuesday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Tuesday)
+	} else if strings.Compare(mode, "wednesday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Wednesday)
+	} else if strings.Compare(mode, "thursday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Thursday)
+	} else if strings.Compare(mode, "friday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Friday)
+	} else if strings.Compare(mode, "saturday") == 0 {
+		mode = "weekly"
+		day2comp = int(time.Saturday)
+	}
+
+	if strings.Compare(mode, "monthly") == 0 {
+		idx := strings.Index(at, "d")
+		if idx < 0 {
+			return nil, errors.New("wrong parameter - day('d') info missed")
+		}
+
+		if day2comp, err = strconv.Atoi(at[:idx]); err == nil {
+			if day2comp < 1 || day2comp > 28 {
+				return nil, errors.New("wrong parameter - day('d') should be between 1 and 28")
+			}
+
+			at = at[idx+1:]
+		} else {
+			return nil, err
+		}
+	}
+
+	dur, err = time.ParseDuration(at)
 	if err != nil {
 		return nil, err
 	}
 
-	switch strings.ToLower(mode) {
+	now := time.Now()
+
+	switch mode {
 	case "daily":
 		s.mode = modeDaily
 		s.nextScheTime = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).Add(dur)
 		if now.After(s.nextScheTime) {
 			s.nextScheTime = s.nextScheTime.AddDate(0, 0, 1)
 		}
-	/* todo...
+
 	case "weekly":
 		s.mode = modeWeekly
-		s.nextScheTime = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).Add(dur)
+		s.nextScheTime = time.Date(now.Year(), now.Month(), now.Day()-int(now.Weekday())+day2comp, 0, 0, 0, 0, now.Location()).Add(dur)
 		if now.After(s.nextScheTime) {
 			s.nextScheTime = s.nextScheTime.AddDate(0, 0, 7)
 		}
+
 	case "monthly":
 		s.mode = modeMonthly
-		s.nextScheTime = time.Date(now.Year(), now.Month(), 0, 0, 0, 0, 0, now.Location()).Add(dur)
+		s.nextScheTime = time.Date(now.Year(), now.Month(), day2comp, 0, 0, 0, 0, now.Location()).Add(dur)
 		if now.After(s.nextScheTime) {
-			s.nextScheTime = s.nextScheTime.AddDate(0, 1, 0)
+			s.nextScheTime = s.nextScheTime.AddDate(0, 2, 0)
 		}
-	*/
 
 	default:
 		return nil, errors.New("wrong parameter - unknown mode")
