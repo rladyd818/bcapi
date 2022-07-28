@@ -503,13 +503,13 @@ func CheckSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep bcnmafiam
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
-				err = errors.New("회원가입이 완료되지 않았습니다. SMS본인인증을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. SMS본인인증을 진행하시기 바랍니다.")
 			case bcnmafiamem.Smscertfccompl: // sms인증완료
-				err = errors.New("회원가입이 완료되지 않았습니다. 관심분야등록을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 관심분야등록을 진행하시기 바랍니다.")
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
-				err = errors.New("회원가입이 완료되지 않았습니다. 닉네임등록을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 닉네임등록을 진행하시기 바랍니다.")
 			case bcnmafiamem.Nicknameregcompl: // 닉네임등록완료
-				err = errors.New("회원가입이 완료되지 않았습니다. 핀번호설정을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 핀번호설정을 진행하시기 바랍니다.")
 			case bcnmafiamem.Pinnumbersettupcompl: // 핀번호설정완료(회원등록완료)
 			}
 		}
@@ -1364,8 +1364,9 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 		}
 
 		// 상태코드 메시지
-		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+		err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 			return loginSocialCertfcReply, false, "", err.Error()
 		}
@@ -1471,8 +1472,16 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	sessTkn, err = deleteAndMakeAppSessionToken(tokenString, db, &rClient, err, bcnmafiamem.TokenTypeP, webAppTokenInfo, &mmbInfo, &msgi)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
 		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
+		return loginPinNumberConfirmationReply, false, "", err.Error()
+	}
+
+	// 상태코드 메시지
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 		return loginPinNumberConfirmationReply, false, "", err.Error()
 	}
 
@@ -1481,13 +1490,6 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	if txErr != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
-		return loginPinNumberConfirmationReply, false, "", err.Error()
-	}
-
-	// 상태코드 메시지
-	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 		return loginPinNumberConfirmationReply, false, "", err.Error()
 	}
 
