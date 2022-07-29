@@ -275,27 +275,38 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	//	left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id
 	//	inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id
 
+	//d2 := db.Select(`
+	//	mi.mmb_no,
+	//	nci.img_logic_path as prof_nft_crd_img_url,
+	//	mi.nick,
+	//	cc1.com_cd_nm as cart_mmb_grd_nm
+	//`)
+	//d2 = d2.Table("mmb_info mi")
+	//d2 = d2.Joins("inner join mmb_hold_crd mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.gen_crd_hold_cnt > 3")
+	//d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400003'")
+	//d2 = d2.Joins("inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = ?", pCartUndbosTgtrInqReq.CartNo)
+	//d2 = d2.Joins("inner join (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA004' AND use_yn = 'Y') cc1 ON cc1.com_cd = mnc.cart_mmb_grd_cd")
+	//d2 = d2.Joins("left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
+	//d2 = d2.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id")
+
 	d2 := db.Select(`
 		mi.mmb_no,
-		nci.img_logic_path as prof_nft_crd_img_url,
+		"" as prof_nft_crd_img_url,
 		mi.nick,
-		cc1.com_cd_nm as cart_mmb_grd_nm
+		"" as cart_mmb_grd_nm
 	`)
 	d2 = d2.Table("mmb_info mi")
-	d2 = d2.Joins("inner join mmb_hold_crd mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.gen_crd_hold_cnt > 3")
-	d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400003'")
-	d2 = d2.Joins("inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = ?", pCartUndbosTgtrInqReq.CartNo)
-	d2 = d2.Joins("inner join (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA004' AND use_yn = 'Y') cc1 ON cc1.com_cd = mnc.cart_mmb_grd_cd")
-	d2 = d2.Joins("left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-	d2 = d2.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id")
 
 	// 닉네임 검색
 	if len(strings.TrimSpace(pCartUndbosTgtrInqReq.Srchw)) > 0 {
-		d1 = d1.Where("mi.nick like ?", "%"+pCartUndbosTgtrInqReq.Srchw+"%")
+		d2 = d2.Where("mi.nick like ?", "%"+pCartUndbosTgtrInqReq.Srchw+"%")
 	}
 
+	// 페이징
+	d2.Scopes(utility.MblePaginate(pCartUndbosTgtrInqReq.PageNo, pCartUndbosTgtrInqReq.Pagerecnum, "mi.nick"))
+
 	// 언더보스	대상자 목록 검색
-	if err := d2.Scan(&undbosTgtrList).Error; err != nil {
+	if err := d2.Find(&undbosTgtrList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosTgtrInq-->undbosTgtrList", err.Error())
 		return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -306,6 +317,11 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	// 페이징 정보
 
 	return cartUndbosTgtrInqReply, true, "", ""
+}
+
+// countRecords :
+func countRecords(db *gorm.DB, anyType interface{}, count *int64) {
+	db.Model(anyType).Count(count)
 }
 
 // CartUndbosReg : 카르텔 언더보스 등록
