@@ -110,19 +110,6 @@ func (MmbStplAgrm) TableName() string {
 	return "mmb_cncrn_sphr"
 }
 
-// MmbSmsSefCertReqInfo : 회원 SMS 본인 인증 요청 정보
-type MmbSmsSefCertReqInfo struct {
-	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	CertReqKy string    `json:"certfc_request_key" gorm:"column:cert_req_ky"`        //인증요청키
-	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
-	Certdt    time.Time `json:"certfdate" gorm:"column:certdt"`                      //인증일
-}
-
-// TableName : mmb_sms_sef_cert_req_info
-func (MmbSmsSefCertReqInfo) TableName() string {
-	return "mmb_sms_sef_cert_req_info"
-}
-
 // MmbHoldCrd : 회원보유카드
 type MmbHoldCrd struct {
 	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                   //회원등록ID
