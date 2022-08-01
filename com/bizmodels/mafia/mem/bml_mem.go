@@ -147,13 +147,7 @@ type LoginPinNumberConfirmationReply struct {
 
 }
 
-// ProviderIndex : 인증 공급자
-// TODO : 인증 개발용 더미. 삭제 예정
-type ProviderIndex struct {
-	Providers    []string
-	ProvidersMap map[string]string
-}
-
+// HttpReqNRes 소셜인증용
 type HttpReqNRes struct {
 	Req *http.Request
 	Res gin.ResponseWriter
