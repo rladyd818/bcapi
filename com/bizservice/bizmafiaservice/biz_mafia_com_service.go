@@ -195,7 +195,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 
 		// 회원 정보 검색
 		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
 		}
 	} else if len(pTokenMmbRegID) > 0 && len(pMmbNo) == 0 {
@@ -259,7 +259,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 
 		// 회원 정보 검색
 		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
 		}
 	} else if len(pTokenMmbRegID) == 0 && len(pMmbNo) > 0 {
@@ -323,7 +323,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 
 		// 회원 정보 검색
 		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "CartReg-->mmbInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
 		}
 	}
