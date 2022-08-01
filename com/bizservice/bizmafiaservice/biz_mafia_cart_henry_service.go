@@ -89,7 +89,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	// 카르텔에서 설정한 해당 게시판의 권한 확인
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
-	err = db.Find(&cartBrdAuth, &cartBrdAuth).Error
+	err = db.Limit(1).Find(&cartBrdAuth, &cartBrdAuth).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartBrdAuth", err.Error())
 		return cartNBrdNEnty, err
@@ -1448,7 +1448,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 				return reply, false, "", err.Error()
 			}
 		} else {
-			crdValid = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk)
+			crdValid = db.Limit(1).Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk)
 			if crdValid.RowsAffected < 1 {
 				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔 메뉴 즐겨찾기 삭제 실패)"))
 				return reply, false, errCode, err.Error()
@@ -1556,7 +1556,7 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	// 초대 대상 회원정보 조회
-	err = db.Find(&mmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
+	err = db.Limit(1).Find(&mmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest CheckSignUpProcessStep", err.Error())
 		return reply, false, "", err.Error()
@@ -1714,7 +1714,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 카르텔 번호로 등록아이디 찾기
 	cart.CartNo = pRequest.CartNo
-	err = db.Find(&cart, &cart).Error
+	err = db.Limit(1).Find(&cart, &cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
 		return reply, false, "", err.Error()
@@ -1744,7 +1744,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 기본 게시판 설정 정보
-	err = db.Model(&cartBaseBrd).Scan(&cartBaseBrd).Error
+	err = db.Model(&cartBaseBrd).Limit(1).Find(&cartBaseBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBaseBrd", err.Error())
 		return reply, false, "", err.Error()
@@ -2202,14 +2202,14 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// TODO 나의 게시글에 차단된 회원이 댓글을 달려고 한다? 가능? 불가능?
 	post.BltnNo = pRequest.BltnNo
-	err = db.Find(&post, &post).Error
+	err = db.Limit(1).Find(&post, &post).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
 	// 상위댓글번호로 상위댓글등록아이디 조회
 	comment.ComentNo = pRequest.UprComentNo
-	err = db.Find(&comment, &comment).Error
+	err = db.Limit(1).Find(&comment, &comment).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2271,7 +2271,7 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	post.BltnNo = pRequest.BltnNo
-	err = db.Find(&post, &post).Error
+	err = db.Limit(1).Find(&post, &post).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2407,7 +2407,7 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 댓글번호로 댓글등록아이디 가져오기
 	comment.ComentNo = pRequest.ComentNo
-	err = db.Find(&comment, &comment).Error
+	err = db.Limit(1).Find(&comment, &comment).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentDeclarationRequest Find", err.Error())
 		return reply, false, "", err.Error()
@@ -2465,7 +2465,7 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 게시물번호로 게시물등록아이디 조회
 	post.BltnNo = pRequest.BltnNo
-	err = db.Find(&post, &post).Error
+	err = db.Limit(1).Find(&post, &post).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -3096,7 +3096,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		// 기존 투표정보 조회
 		postVot.CartPostRegId = cartPost.CartPostRegId
-		err = tx.Find(&postVot, &postVot).Error
+		err = tx.Limit(1).Find(&postVot, &postVot).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest cartPost select", err.Error())
@@ -4123,7 +4123,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		// 기존 투표정보 조회
 		postVot.CartPostRegId = cartPost.CartPostRegId
-		err = tx.Find(&postVot, &postVot).Error
+		err = tx.Limit(1).Find(&postVot, &postVot).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest cartPost select", err.Error())

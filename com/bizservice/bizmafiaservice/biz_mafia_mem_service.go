@@ -265,12 +265,12 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 // @Return error
 func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo) error {
 	// 등록된 사용자 정보 조회
-	err = db.Model(&mmbInfo).Where("mmb_reg_id = ?", mmbRegId).Find(&mmbInfo).Error
+	err = db.Model(&mmbInfo).Where("mmb_reg_id = ?", mmbRegId).Limit(1).Find(&mmbInfo).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 	}
 	// 등록된 사용자의 소셜연동정보 조회
-	err = db.Model(&msgi).Where("mmb_reg_id = ?", mmbRegId).Find(&msgi).Error
+	err = db.Model(&msgi).Where("mmb_reg_id = ?", mmbRegId).Limit(1).Find(&msgi).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : select member info", err.Error())
 	}
@@ -730,7 +730,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 
 		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
-		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, webAppTokenInfo.TokenUDID).Find(&mmbDvic).Error
+		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, webAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "[ERROR] select mmbDvic", err.Error())
@@ -782,7 +782,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 	}
 
 	// -------------3-5-3. 기타 상태 메시지 반환
-	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
@@ -1237,7 +1237,7 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 		}
 
 		// 상태코드 메시지
-		err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+		err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
@@ -1350,7 +1350,7 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	}
 
 	// 상태코드 메시지
-	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
