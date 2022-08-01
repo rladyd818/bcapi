@@ -298,7 +298,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq *bmlmafiacart.CartUndbosRegReq) (bool, string, string) {
 	var (
 		genCrdCnt             int64                        = 0 // 일반카드 장 수
-		bossACrdCnt           int64                        = 0 // 보스 A카드 장 수
+		bosACrdCnt            int64                        = 0 // 보스 A카드 장 수
 		undbosACrdCnt         int64                        = 0 // 언더보스 A카드 장 수
 		undbosCartAuthInfoCnt int64                        = 0 // 언더보스 회원 카르텔 권한 정보 카운트
 		mmbCartAuthInfo       bmlmafiacart.MmbCartAuthInfo     // 회원 카르텔 권한 정보
@@ -310,9 +310,9 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 	// 대상 회원 일반카드 보유 카드 수 조회
 	// 일반카드 보유 카드 수가 4장 이하면 오류
-	d1 := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
-	d1 = d1.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100003' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-	d1 = d1.Count(&genCrdCnt)
+	dGenCrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
+	dGenCrdCnt = dGenCrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100003' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+	dGenCrdCnt = dGenCrdCnt.Count(&genCrdCnt)
 
 	if genCrdCnt < 4 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
@@ -321,13 +321,13 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 	}
 
 	// 카르텔 설정 보스 회원 정보 조회
-	d2 := db.Select(`
+	dCartBosInfo := db.Select(`
 	mi.mmb_reg_id
 	`)
-	d2 = d2.Table("mmb_info mi")
-	d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mnc.cart_mmb_grd_cd = 'CA00400001'")
-	d2 = d2.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosRegReq.CartNo)
-	if err := d2.Find(&cartBosInfo).Error; err != nil {
+	dCartBosInfo = dCartBosInfo.Table("mmb_info mi")
+	dCartBosInfo = dCartBosInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mnc.cart_mmb_grd_cd = 'CA00400001'")
+	dCartBosInfo = dCartBosInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosRegReq.CartNo)
+	if err := dCartBosInfo.Find(&cartBosInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->undbosTgtrList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -350,7 +350,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 	// 권한 체크
 	// 로그인 회원이 보스 또는 언더보스이며 언더보스 관리여부가 Y이고 임명 상태일 경우 변경 가능
-	d3 := db.Select(`
+	dMmbCartAuthInfo := db.Select(`
 		ct.cart_reg_id,
 		mnc.cart_mmb_grd_cd,
 		mnc.undbos_appott_st_cd,
@@ -360,11 +360,11 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 		cai.noti_mttr_reg_yn,
 		cai.brd_cre_yn
 	`)
-	d3 = d3.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
-	d3 = d3.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
-	d3 = d3.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosRegReq.CartNo)
-	d3 = d3.Joins("inner join cart_auth_info cai on cai.mmb_reg_id = mi.mmb_reg_id and cai.cart_reg_id = mnc.cart_reg_id ")
-	if err := d3.Find(&mmbCartAuthInfo).Error; err != nil {
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosRegReq.CartNo)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_auth_info cai on cai.mmb_reg_id = mi.mmb_reg_id and cai.cart_reg_id = mnc.cart_reg_id ")
+	if err := dMmbCartAuthInfo.Find(&mmbCartAuthInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->undbosTgtrList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -372,19 +372,19 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 	if strings.Compare(mmbCartAuthInfo.CartMmbGrdCd, "CA00400001") == 0 || (strings.Compare(mmbCartAuthInfo.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(mmbCartAuthInfo.UndbosMgntYn, "Y") == 0 && strings.Compare(mmbCartAuthInfo.UndbosAppottStCd, "CA00500001") == 0) {
 
 		// 보스 회원 A카드 보유 수 조회
-		d3 := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
-		d3 = d3.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-		d3 = d3.Count(&bossACrdCnt)
+		dBosACrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
+		dBosACrdCnt = dBosACrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+		dBosACrdCnt = dBosACrdCnt.Count(&bosACrdCnt)
 
 		// 언더보스 대상 회원 A카드 보유 수 조회
-		d4 := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
-		d4 = d4.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-		d4 = d4.Count(&undbosACrdCnt)
+		dUndbosACrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
+		dUndbosACrdCnt = dUndbosACrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+		dUndbosACrdCnt = dUndbosACrdCnt.Count(&undbosACrdCnt)
 
-		if bossACrdCnt > 0 || undbosACrdCnt > 0 {
+		if bosACrdCnt > 0 || undbosACrdCnt > 0 {
 
 			// 보스 nft카드 정보 조회
-			d5 := db.Select(`
+			dBosNftCrd := db.Select(`
 				nc.nft_crd_reg_id, 
 				nc.nft_crd_no, 
 				nc.nft_crd_dv_cd, 
@@ -408,15 +408,15 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				nc.moddt, 
 				nc.modifr			
 			`)
-			d5 = d5.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
-			d5 = d5.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-			if err := d5.Find(&bosNftCrd).Error; err != nil {
+			dBosNftCrd = dBosNftCrd.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
+			dBosNftCrd = dBosNftCrd.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+			if err := dBosNftCrd.Find(&bosNftCrd).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 보스 지갑 주소 조회
-			d6 := db.Select(`
+			dBosMmbWlt := db.Select(`
 				mw.mmb_reg_id,
 				mw.wlt_reg_seq,
 				mw.blkchn_dv_cd,
@@ -432,15 +432,15 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				mw.moddt,
 				mw.modifr
 			`)
-			d6 = d6.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
-			d6 = d6.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
-			if err := d6.Find(&bosMmbWlt).Error; err != nil {
+			dBosMmbWlt = dBosMmbWlt.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
+			dBosMmbWlt = dBosMmbWlt.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
+			if err := dBosMmbWlt.Find(&bosMmbWlt).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 언더보스 지갑 주소 조회
-			d7 := db.Select(`
+			dUndbosMmbWlt := db.Select(`
 				mw.mmb_reg_id,
 				mw.wlt_reg_seq,
 				mw.blkchn_dv_cd,
@@ -456,9 +456,9 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				mw.moddt,
 				mw.modifr
 			`)
-			d7 = d7.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", undbosMmbInfo.MmbRegId)
-			d7 = d7.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
-			if err := d7.Find(&undbosMmbWlt).Error; err != nil {
+			dUndbosMmbWlt = dUndbosMmbWlt.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", undbosMmbInfo.MmbRegId)
+			dUndbosMmbWlt = dUndbosMmbWlt.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
+			if err := dUndbosMmbWlt.Find(&undbosMmbWlt).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
@@ -472,12 +472,12 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			}()
 
 			// 보스 A카드 존재 시 언더보스에게 양도 처리
-			if bossACrdCnt > 0 {
+			if bosACrdCnt > 0 {
 				srvrTime, _ := utility.GetSrvrTime(db)
 
 				// nft카드 정보 변경
-				d8 := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", bosNftCrd.NftCrdRegId)
-				err := d8.Updates(map[string]interface{}{
+				dNftCrd := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", bosNftCrd.NftCrdRegId)
+				err := dNftCrd.Updates(map[string]interface{}{
 					"cur_ownr_mmb_reg_id": undbosMmbInfo.MmbRegId, // 현재 보유 회원 등록 id
 					"nft_crd_hold_dv_cd":  "NF00900003",           // NFT카드보유구분코드
 					"moddt":               srvrTime,               // 수정일
@@ -520,8 +520,8 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 			// 회원 가입 카르텔 정보에 언더보스 대상 회원에 대한 임명 정보 업데이트
 			srvrTime, _ := utility.GetSrvrTime(db)
-			d9 := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
-			err := d9.Updates(map[string]interface{}{
+			dMmbNtryCart := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+			err := dMmbNtryCart.Updates(map[string]interface{}{
 				"cart_mmb_grd_cd":       "CA00400002",          // 카르텔회원등급코드
 				"undbos_appott_st_cd":   "CA00500001",          // 언더보스임명상태코드
 				"undbos_auth_regdt":     srvrTime,              // 언더보스권한등록일
@@ -536,10 +536,10 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			}
 
 			// 언더보스 카르텔 권한 정보 존재 여부 카운트
-			d10 := db.Table("cart_auth_info")
-			d10 = d10.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
-			d10 = d10.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
-			d10 = d10.Count(&undbosCartAuthInfoCnt)
+			dCartAuthInfo := db.Table("cart_auth_info")
+			dCartAuthInfo = dCartAuthInfo.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
+			dCartAuthInfo = dCartAuthInfo.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+			dCartAuthInfo = dCartAuthInfo.Count(&undbosCartAuthInfoCnt)
 
 			// 언더보스 카트텔 권한 정보 없으면 등록
 			if undbosCartAuthInfoCnt <= 0 {
