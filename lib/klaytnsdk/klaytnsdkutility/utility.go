@@ -129,7 +129,7 @@ func GetPassword(encStr string, key string) (string, string) {
 }
 
 // 계정에 해당하는 키를 반환함
-func GetKey(ingredient string, keyPath string, bucket int, aesKey string) (*keystore.Key, error) {
+func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
 	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
 	if !resultFlag {
 		return &keystore.Key{}, err
@@ -149,11 +149,6 @@ func GetKey(ingredient string, keyPath string, bucket int, aesKey string) (*keys
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->ReadAll", err.Error())
 		return &keystore.Key{}, err
-	}
-
-	password, errMsg := GetPassword(ingredient, aesKey)
-	if strings.Compare(errMsg, "") != 0 {
-		return &keystore.Key{}, errors.New(errMsg)
 	}
 
 	key, err := keystore.DecryptKey(keyData, password)
@@ -267,8 +262,8 @@ func GetContractData(name string) (string, string) {
 	return binData, abiData
 }
 
-func GetCommonTxData(nickname string, keyPath string, bucket int, aesKey string, client web3.Client) (klaytn_model.CommonTxData, string) {
-	key, err := GetKey(nickname, keyPath, bucket, aesKey)
+func GetCommonTxData(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
+	key, err := GetKey(keyPath, bucket, password)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetKey", err.Error())
 		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300011, err.Error())
