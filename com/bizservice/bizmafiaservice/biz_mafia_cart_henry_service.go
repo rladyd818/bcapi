@@ -1569,7 +1569,7 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 초대 요청자가 7일 이내 누군갈 초대 했는지 여부 확인. mmb_cart_frnd_ivtn 회원카르텔친구초대 테이블에 내가 마지막으로 초대한 날짜로 확인
-	err = db.First(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Order("nrst_invdt desc").Error
+	err = db.Limit(1).Find(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Order("nrst_invdt desc").Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest invite frndIvtn", err.Error())
 		return reply, false, "", err.Error()
@@ -2039,7 +2039,7 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
 	cartBrd.BrdNo = pRequest.BrdNo
-	err = db.Take(&cartBrd, &cartBrd).Error
+	err = db.Limit(1).Find(&cartBrd, &cartBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardDeleteRequest cartBrd", "select 실패")
 		return reply, false, "", err.Error()
@@ -3282,7 +3282,7 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Take(&cartPost, &cartPost).Error
+	err = db.Limit(1).Find(&cartPost, &cartPost).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost", "게시물 select 실패")
 		return reply, false, "", err.Error()
@@ -4311,7 +4311,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Take(&cartPost, &cartPost).Error
+	err = db.Limit(1).Find(&cartPost, &cartPost).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost", "공지사항 select 실패")
 		return reply, false, "", err.Error()
@@ -4707,7 +4707,7 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Take(&cartPost, &cartPost).Error
+	err = db.Limit(1).Find(&cartPost, &cartPost).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost", "한줄응원 select 실패")
 		return reply, false, "", err.Error()
