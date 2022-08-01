@@ -690,6 +690,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (소셜 로그인 후 계정 생성 실패)"))
 		}
 		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "create member info", err.Error())
@@ -722,6 +723,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 소셜정보 등록 실패)"))
 		}
 		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "create member social gear", err.Error())
@@ -761,6 +763,7 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 디바이스 정보가 업데이트 실패)"))
 		}
 		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "error update Udid", err.Error())
@@ -864,6 +867,7 @@ func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 관심분야 삭제 실패)"))
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : Delete MmbCncrnSphr", err.Error())
@@ -883,6 +887,7 @@ func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 관심분야 공통코드목록 생성 실패)"))
 		}
 		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : Create MmbCncrnSphr", err.Error())
@@ -897,6 +902,7 @@ func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원상태 변경 실패)"))
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
@@ -968,6 +974,7 @@ func NicknameSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 닉네임 및 상태메시지 변경 실패)"))
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", err.Error())
 		return nicknameSaveReply, false, "", err.Error()
@@ -980,6 +987,7 @@ func NicknameSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 상태 변경 실패)"))
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
@@ -1071,6 +1079,7 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (핀번호 저장 실패)"))
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", err.Error())
 		return pinNumberSaveReply, false, "", err.Error()
@@ -1083,6 +1092,7 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 상태 변경 실패)"))
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())

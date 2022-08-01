@@ -966,14 +966,14 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 			return reply, false, "", err.Error()
 		}
 
-		tx1 := tx.Create(&mmbNtryCart)
+		crdValid = tx.Create(&mmbNtryCart)
 		if crdValid.RowsAffected < 1 {
 			tx.Rollback()
 			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔가입정보 등록 실패)"))
 			return reply, false, "", err.Error()
 		}
 		err = crdValid.Error
-		err = tx1.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
@@ -998,6 +998,7 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 				return reply, false, "", err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart update", err.Error())
@@ -1443,6 +1444,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Create mmbCartBrdBkmk", err.Error())
 				return reply, false, "", err.Error()
@@ -1454,6 +1456,7 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Delete mmbCartBrdBkmk", err.Error())
 				return reply, false, "", err.Error()
@@ -1771,6 +1774,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1836,6 +1840,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1917,6 +1922,7 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest Updates cartBrd", err.Error())
@@ -1947,6 +1953,7 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1993,6 +2000,7 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -2066,6 +2074,7 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardDeleteRequest cartBrd", "update 실패")
 		return reply, false, "", err.Error()
@@ -2237,6 +2246,7 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2293,6 +2303,7 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2376,6 +2387,7 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest postComment delete Failed!!!! postComment.ComentRegId", postComment.ComentRegId)
 		return reply, false, "", err.Error()
@@ -2434,6 +2446,7 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2487,6 +2500,7 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2783,6 +2797,7 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartPost create", "게시물 생성 실패")
@@ -2817,6 +2832,7 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -2867,6 +2883,7 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			return reply, false, errCode, err.Error()
 		}
 		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVot create", err.Error())
@@ -2896,6 +2913,7 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVotItem create", err.Error())
@@ -2918,6 +2936,7 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVotItemFile create", err.Error())
@@ -3032,6 +3051,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest cartPost upsert", "게시물 수정 실패")
@@ -3048,6 +3068,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postFile Delete", "첨부파일 목록 삭제 실패")
@@ -3076,6 +3097,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -3165,6 +3187,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVot create", err.Error())
@@ -3194,6 +3217,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					return reply, false, errCode, err.Error()
 				}
 				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVotItem create", err.Error())
@@ -3216,6 +3240,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					return reply, false, errCode, err.Error()
 				}
 				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVotItemFile create", err.Error())
@@ -3319,6 +3344,7 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost", "게시물 update 실패")
 		return reply, false, "", err.Error()
@@ -3435,6 +3461,7 @@ func PostMovingRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostMovingRequest update post", err.Error())
@@ -3804,6 +3831,7 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost create", "게시물 생성 실패")
@@ -3838,6 +3866,7 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -3888,6 +3917,7 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			return reply, false, errCode, err.Error()
 		}
 		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVot create", err.Error())
@@ -3917,6 +3947,7 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVotItem create", err.Error())
@@ -3939,6 +3970,7 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVotItemFile create", err.Error())
@@ -4053,6 +4085,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest cartPost create", "게시물 수정 실패")
@@ -4075,6 +4108,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postFile Delete", "첨부파일 목록 삭제 실패")
@@ -4103,6 +4137,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -4195,6 +4230,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				return reply, false, errCode, err.Error()
 			}
 			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVot create", err.Error())
@@ -4224,6 +4260,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					return reply, false, errCode, err.Error()
 				}
 				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVotItem create", err.Error())
@@ -4246,6 +4283,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					return reply, false, errCode, err.Error()
 				}
 				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVotItemFile create", err.Error())
@@ -4348,6 +4386,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost", "공지사항 update 실패")
 		return reply, false, "", err.Error()
@@ -4577,6 +4616,7 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartPost create", "게시물 생성 실패")
 		return reply, false, "", err.Error()
@@ -4669,6 +4709,7 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost create", "한줄응원 수정 실패")
 		return reply, false, "", err.Error()
@@ -4744,6 +4785,7 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost", "한줄응원 update 실패")
 		return reply, false, "", err.Error()
