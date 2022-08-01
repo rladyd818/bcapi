@@ -17,8 +17,7 @@ import (
 func init() {
 }
 
-// MEM-01-001 회원 약관 목록 조회
-// membersTipListReq
+// mmbStplListReq : MEM-01-001 회원 약관 목록 조회
 // @Summary :
 // @Description DB에 있는 회원 약관을 조회. 약관 텍스트는 파일로 저장되어 있음.
 // @Accept  json
@@ -26,13 +25,13 @@ func init() {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func membersTipListReq(c *gin.Context) {
+func mmbStplListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		membersTipListReply, resultFlag, errCd, errMsg := bizmafiaservice.MembersTipList(db)
+		membersTipListReply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -56,8 +55,7 @@ func membersTipListReq(c *gin.Context) {
 	}
 }
 
-// MEM-02-001 소셜 인증 요청
-// socialCertfcReq
+// socCertReq : MEM-02-001 소셜 인증 요청
 // @Summary :
 // @Description 회원가입시 소셜 인증 요청. 소셜 인증 후 회원을 등록(DB insert)
 // @Accept  json
@@ -65,14 +63,14 @@ func membersTipListReq(c *gin.Context) {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func socialCertfcReq(c *gin.Context) {
+func socCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocialCertfcReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -104,7 +102,7 @@ func socialCertfcReq(c *gin.Context) {
 			Res: c.Writer,
 		}
 		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
-		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocialCertfc(tokenString, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocialCertfcReq))
+		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenString, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
 		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
@@ -133,8 +131,7 @@ func socialCertfcReq(c *gin.Context) {
 	}
 }
 
-// MEM-04-001 관심분야 저장 요청
-// concernSphereSaveReq
+// cncrnSphrSaveReq : MEM-04-001 관심분야 저장 요청
 // @Summary :
 // @Description 회원 가입시 설정하는 관심분야를 저장하도록 요청
 // @Accept  json
@@ -142,7 +139,7 @@ func socialCertfcReq(c *gin.Context) {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func concernSphereSaveReq(c *gin.Context) {
+func cncrnSphrSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -190,8 +187,7 @@ func concernSphereSaveReq(c *gin.Context) {
 	}
 }
 
-// MEM-04-002 닉네임 저장 요청
-// nicknameSaveReq
+// nickSaveReq : MEM-04-002 닉네임 저장 요청
 // @Summary :
 // @Description 회원 가입시 닉네임을 저장
 // @Accept  json
@@ -199,14 +195,14 @@ func concernSphereSaveReq(c *gin.Context) {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func nicknameSaveReq(c *gin.Context) {
+func nickSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NicknameSaveReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -223,7 +219,7 @@ func nicknameSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NicknameSave(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.NicknameSaveReq))
+		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NickSave(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.NickSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -247,8 +243,7 @@ func nicknameSaveReq(c *gin.Context) {
 	}
 }
 
-// MEM-04-003 핀번호 저장 요청
-// pinNumberSaveReq
+// pin_NoSaveReq : MEM-04-003 핀번호 저장 요청
 // @Summary :
 // @Description 회원 가입시 핀번호를 저장
 // @Accept  json
@@ -256,14 +251,14 @@ func nicknameSaveReq(c *gin.Context) {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func pinNumberSaveReq(c *gin.Context) {
+func pin_NoSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNumberSaveReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -281,7 +276,7 @@ func pinNumberSaveReq(c *gin.Context) {
 		}
 
 		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
-		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.PinNumberSave(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNumberSaveReq))
+		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -305,8 +300,7 @@ func pinNumberSaveReq(c *gin.Context) {
 	}
 }
 
-// MEM-05-001 로그인 소셜 인증 요청
-// loginSocialCertfcReq
+// lgnSocCertReq MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description 기가입회원의 로그인. 소셜 인증 요청.
 // @Accept  json
@@ -314,14 +308,14 @@ func pinNumberSaveReq(c *gin.Context) {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func loginSocialCertfcReq(c *gin.Context) {
+func lgnSocCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LoginSocialCertfcReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -354,7 +348,7 @@ func loginSocialCertfcReq(c *gin.Context) {
 		}
 		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginSocialCertfc(&httpReqNRes, appTokenInfo, tokenString, db, reqInfo.D.(*bmlmafiamem.LoginSocialCertfcReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(&httpReqNRes, appTokenInfo, tokenString, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -378,8 +372,7 @@ func loginSocialCertfcReq(c *gin.Context) {
 	}
 }
 
-// MEM-05-002 로그인 핀번호 확인 요청
-// loginPinNumberConfirmationReq
+// LgnPin_NoCnfmReq : MEM-05-002 로그인 핀번호 확인 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -387,14 +380,14 @@ func loginSocialCertfcReq(c *gin.Context) {
 // @Param c *gin.Context
 // @Success 200 {object}
 // @Failure 400 {string}
-func loginPinNumberConfirmationReq(c *gin.Context) {
+func LgnPin_NoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LoginPinNumberConfirmationReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPin_NoCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -413,7 +406,7 @@ func loginPinNumberConfirmationReq(c *gin.Context) {
 
 		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LoginPinNumberConfirmation(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LoginPinNumberConfirmationReq))
+		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

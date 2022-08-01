@@ -7,11 +7,11 @@ import (
 	"time"
 )
 
-// MembersTipListReply MEM-01-001 회원 약관 목록 조회
-type MembersTipListReply struct {
-	StplList []MembersTip `json:"stip_list"` //약관목록
+// MmbStplListReply MEM-01-001 회원 약관 목록 조회
+type MmbStplListReply struct {
+	StplList []MmbStp `json:"stip_list"` //약관목록
 }
-type MembersTip struct {
+type MmbStp struct {
 	StplNo      string `json:"stip_number"`     //약관번호
 	StplNm      string `json:"stip_name"`       //약관명
 	MdtyYn      string `json:"mdtry_fg"`        //필수여부
@@ -20,8 +20,8 @@ type MembersTip struct {
 	StplFileUrl string `json:"stip_file_url"`   //약관파일URL
 }
 
-// SocialCertfcReq MEM-02-001 소셜 인증 요청
-type SocialCertfcReq struct {
+// SocCertReq MEM-02-001 소셜 인증 요청
+type SocCertReq struct {
 	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
@@ -31,7 +31,7 @@ type SocialCertfcReq struct {
 	SocialPrvd       string `json:"social_prvd"`
 	SocialFake       string `json:"social_fake"`
 }
-type SocialCertfcReply struct {
+type SocCertReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
@@ -88,47 +88,46 @@ type CncrnSphrCd struct {
 type CncrnSphrSaveReply struct {
 }
 
-// NicknameSaveReq MEM-04-002 닉네임 저장 요청
-type NicknameSaveReq struct {
+// NickSaveReq MEM-04-002 닉네임 저장 요청
+type NickSaveReq struct {
 	MmbNo string `json:"member_number"`                    //회원번호
 	Nick  string `json:"nickname" binding:"required"`      //닉네임
 	StMsg string `json:"state_message" binding:"required"` //상태메시지
 }
-type NicknameSaveReply struct {
+type NickSaveReply struct {
 }
 
-// PinNumberSaveReq MEM-04-003 핀번호 저장 요청
-type PinNumberSaveReq struct {
+// Pin_NoSaveReq MEM-04-003 핀번호 저장 요청
+type Pin_NoSaveReq struct {
 	Pin_No     int64 `json:"pinnumber" binding:"required"`              //핀번호
 	CnfmPin_No int64 `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
 }
-type PinNumberSaveReply struct {
+type Pin_NoSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// LoginSocialCertfcReq MEM-05-001 로그인 소셜 인증 요청
-type LoginSocialCertfcReq = SocialCertfcReq
-type LoginSocialCertfcReply struct {
+// LgnSocCertReq MEM-05-001 로그인 소셜 인증 요청
+type LgnSocCertReq = SocCertReq
+type LgnSocCertReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
 }
 
-// LoginPinNumberConfirmationReq MEM-05-002 로그인 핀번호 확인 요청
-type LoginPinNumberConfirmationReq struct {
+// LgnPin_NoCnfmReq MEM-05-002 로그인 핀번호 확인 요청
+type LgnPin_NoCnfmReq struct {
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	KkoCertCd    string `json:"kako_certfc_code" binding:"required"`          //카카오인증코드
 	Pin_No       int64  `json:"pinnumber" binding:"required"`                 //핀번호
 }
-type LoginPinNumberConfirmationReply struct {
+type LgnPin_NoCnfmReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
-
 }
 
-// HttpReqNRes 소셜인증용
+// HttpReqNRes 소셜인증용 http request, response
 type HttpReqNRes struct {
 	Req *http.Request
 	Res gin.ResponseWriter
