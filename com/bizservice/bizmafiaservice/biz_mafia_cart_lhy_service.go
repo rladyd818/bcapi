@@ -319,6 +319,12 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 		return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
 	}
 
+	// 보스 회원 정보 조회
+	//select
+	//	*
+	//		from mmb_info mi
+	//	inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mnc.cart_mmb_grd_cd = 'CA00400001'
+
 	// 권한 체크
 	// 로그인 회원이 보스 또는 언더보스이며 언더보스 관리여부가 Y이고 임명 상태일 경우 변경 가능
 	d2 := db.Select(`
@@ -570,15 +576,247 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq
 // @Return bool, string, string
 func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq) (bool, string, string) {
+	//var (
+	//	genCrdCnt             int64                        = 0 // 일반카드 장 수
+	//	bossACrdCnt           int64                        = 0 // 보스 A카드 장 수
+	//	undbosCartAuthInfoCnt int64                        = 0 // 언더보스 회원 카르텔 권한 정보 카운트
+	//	mmbCartAuthInfo       bmlmafiacart.MmbCartAuthInfo     // 회원 카르텔 권한 정보
+	//	bosNftCrd             dbmlmafianft.NftCrd              // 보스 NFT 카드 정보
+	//	bosMmbWlt             dbmlmafiawlt.MmbWlt              // 언더보스 회원 지갑 정보
+	//	undbosMmbWlt          dbmlmafiawlt.MmbWlt              // 언더보스 회원 지갑 정보
+	//	mmbNtryCart           dbmlmafiacart.MmbNtryCart        // 회원가입카르텔 정보
+	//)
 
-	// 회원 가입 카르텔 정보 조회
+	// 보스 회원 정보 조회
 
-	// 권한 체크
-	// 로그인 회원이 보스가 아니거나 언더보스 관리여부가 N일 경우 권한 없음
-
-	// 언더보스 임명 시 사용된 A카드 일 경우 언더보스 -> 보스로 A카드 회수 처리 : NFT 거래 정보 생성
-
-	// 현재 임명된 언더보스 해임 처리
+	//// 언더보스 회원 정보 조회
+	//resultFlag, errCd, errMsg, undbosMmbInfo := GetMmbInfo(db, "", pCartUndbosDisslReq.UndbosMmbNo)
+	//if !resultFlag {
+	//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->GetMmbInfo-->errCd", errCd)
+	//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->GetMmbInfo-->errMsg", errMsg)
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
+	//
+	//// 권한 체크
+	//// 로그인 회원이 보스 또는 언더보스이며 언더보스 관리여부가 Y이고 임명 상태일 경우 변경 가능
+	//d1 := db.Select(`
+	//	ct.cart_reg_id,
+	//	mnc.cart_mmb_grd_cd,
+	//	mnc.undbos_appott_st_cd,
+	//	cai.all_auth_yn,
+	//	cai.undbos_mgnt_yn,
+	//	cai.mmb_mgnt_yn,
+	//	cai.noti_mttr_reg_yn,
+	//	cai.brd_cre_yn
+	//`)
+	//d1 = d1.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
+	//d1 = d1.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
+	//d1 = d1.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosDisslReq.CartNo)
+	//d1 = d1.Joins("inner join cart_auth_info cai on cai.mmb_reg_id = mi.mmb_reg_id and cai.cart_reg_id = mnc.cart_reg_id ")
+	//if err := d1.Find(&mmbCartAuthInfo).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->undbosTgtrList", err.Error())
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
+	//
+	//// 회원 가입 카르텔 정보 조회
+	//d2 := db.Select(`
+	//	mnc.mmb_reg_id,
+	//	mnc.cart_reg_id,
+	//	mnc.cart_ntry_st_cd,
+	//	mnc.ntry_reqdt,
+	//	mnc.ntry_aprdt,
+	//	mnc.stop_strdt,
+	//	mnc.stop_enddt,
+	//	mnc.stop_reledt,
+	//	mnc.wtddt,
+	//	mnc.cart_acqs_scor,
+	//	mnc.noti_notc_yn,
+	//	mnc.coment_notc_yn,
+	//	mnc.cart_mmb_grd_cd,
+	//	mnc.undbos_appott_st_cd,
+	//	mnc.undbos_auth_regdt,
+	//	mnc.undbos_auth_dtdissl,
+	//	mnc.undbos_nft_crd_reg_id,
+	//	mnc.vist_tcnt,
+	//	mnc.moddt,
+	//	mnc.modifr
+	//`)
+	//d2 = d2.Table("(mmb_ntry_cart mnc")
+	//d2 = d2.Where("mnc.mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
+	//d2 = d2.Where("mnc.cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+	//if err := d2.Find(&mmbNtryCart).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->undbosTgtrList", err.Error())
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
+	//
+	//if strings.Compare(mmbCartAuthInfo.CartMmbGrdCd, "CA00400001") == 0 || (strings.Compare(mmbCartAuthInfo.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(mmbCartAuthInfo.UndbosMgntYn, "Y") == 0 && strings.Compare(mmbCartAuthInfo.UndbosAppottStCd, "CA00500001") == 0) {
+	//
+	//		// 보스 지갑 주소 조회
+	//		d6 := db.Select(`
+	//			mw.mmb_reg_id,
+	//			mw.wlt_reg_seq,
+	//			mw.blkchn_dv_cd,
+	//			mw.coin_tkn_cd,
+	//			mw.wlt_nm,
+	//			mw.wlt_st_cd,
+	//			mw.prvkey_file_path,
+	//			mw.wlt_addr,
+	//			mw.wlt_psw,
+	//			mw.hold_coin_qnt,
+	//			mw.regdt,
+	//			mw.regr,
+	//			mw.moddt,
+	//			mw.modifr
+	//		`)
+	//		d6 = d6.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
+	//		d6 = d6.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
+	//		if err := d6.Find(&bosMmbWlt).Error; err != nil {
+	//			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
+	//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//		}
+	//
+	//		// 언더보스 지갑 주소 조회
+	//		d7 := db.Select(`
+	//			mw.mmb_reg_id,
+	//			mw.wlt_reg_seq,
+	//			mw.blkchn_dv_cd,
+	//			mw.coin_tkn_cd,
+	//			mw.wlt_nm,
+	//			mw.wlt_st_cd,
+	//			mw.prvkey_file_path,
+	//			mw.wlt_addr,
+	//			mw.wlt_psw,
+	//			mw.hold_coin_qnt,
+	//			mw.regdt,
+	//			mw.regr,
+	//			mw.moddt,
+	//			mw.modifr
+	//		`)
+	//		d7 = d7.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", undbosMmbInfo.MmbRegId)
+	//		d7 = d7.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
+	//		if err := d7.Find(&undbosMmbWlt).Error; err != nil {
+	//			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
+	//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//		}
+	//
+	//		// 트랜잭션 Start
+	//		tx := db.Begin()
+	//		defer func() {
+	//			if r := recover(); r != nil {
+	//				tx.Rollback()
+	//			}
+	//		}()
+	//
+	//		// 언더보스 임명 시 양도된 A카드 이면 회수 절차 진행
+	//		if bossACrdCnt > 0 {
+	//			srvrTime, _ := utility.GetSrvrTime(db)
+	//
+	//			// nft카드 정보 변경
+	//			d8 := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", bosNftCrd.NftCrdRegId)
+	//			err := d8.Updates(map[string]interface{}{
+	//				"cur_ownr_mmb_reg_id": pMmbInfo.MmbRegId, // 현재 보유 회원 등록 id
+	//				"nft_crd_hold_dv_cd":  "NF00900003",           // NFT카드보유구분코드
+	//				"moddt":               srvrTime,               // 수정일
+	//				"modifr":              pMmbInfo.MmbRegId,      // 수정자
+	//			}).Error
+	//			if err != nil {
+	//				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->Updates", err.Error())
+	//				tx.Rollback()
+	//				return false, "CM00000001", bcncommon.E000100001Msg
+	//			}
+	//
+	//			// nft카드 거래 내역 생성
+	//			crdTrscData := dbmlmafianft.NftCrdTrscInfo{
+	//				NftTrscRegId:    utility.MakeBizID("N", 5), //NFT거래등록ID
+	//				NftCrdRegId:     bosNftCrd.NftCrdRegId,     //NFT카드등록ID
+	//				InoutDvCd:       "CM00600001",              //내외부구분코드
+	//				TrscDvCd:        "NF00800003",              //거래구분코드
+	//				TnsfMmbRegId:    pMmbInfo.MmbRegId,         //양도회원등록ID
+	//				TnsfWltAddr:     bosMmbWlt.WltAddr,         //양도지갑주소
+	//				UdtkMmbRegId:    undbosMmbInfo.MmbRegId,    //양수회원등록ID
+	//				UdtkWltAddr:     undbosMmbWlt.WltAddr,      //양수지갑주소
+	//				Trddy:           srvrTime,                  //거래일
+	//				TrscCpldt:       srvrTime,                  //거래완료일
+	//				NftTrscStCd:     "NF00700008",              //NFT거래상태코드
+	//				TrscBlkchnDvCd:  bosNftCrd.BlkchnDvCd,      //거래블록체인구분코드
+	//				TrscCoinTknCd:   "",                        //거래코인토큰코드
+	//				TrscCoinQnt:     decimal.NewFromFloat(0.0), //거래코인수량
+	//				TrscCommCoinQnt: decimal.NewFromFloat(0.0), //거래수수료코인수량
+	//				TrscAmt:         0,                         //거래금액
+	//				NftTknId:        bosNftCrd.NftTknId,        //NFT토큰ID
+	//				PchTrsnId:       "",                        //구매트랜잭션ID
+	//			}
+	//
+	//			if err := tx.Create(&crdTrscData).Error; err != nil {
+	//				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->crdTrscData", err.Error())
+	//				tx.Rollback()
+	//				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//			}
+	//		}
+	//
+	//		// 회원 가입 카르텔 정보에 언더보스 대상 회원에 대한 임명 정보 업데이트
+	//		srvrTime, _ := utility.GetSrvrTime(db)
+	//		d9 := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+	//		err := d9.Updates(map[string]interface{}{
+	//			"cart_mmb_grd_cd":       "CA00400002",          // 카르텔회원등급코드
+	//			"undbos_appott_st_cd":   "CA00500001",          // 언더보스임명상태코드
+	//			"undbos_auth_regdt":     srvrTime,              // 언더보스권한등록일
+	//			"undbos_nft_crd_reg_id": bosNftCrd.NftCrdRegId, // 언더보스NFT카드등록ID
+	//			"moddt":                 srvrTime,              // 수정일
+	//			"modifr":                pMmbInfo.MmbRegId,     // 수정자
+	//		}).Error
+	//		if err != nil {
+	//			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->Updates", err.Error())
+	//			tx.Rollback()
+	//			return false, "CM00000001", bcncommon.E000100001Msg
+	//		}
+	//
+	//		// 언더보스 카르텔 권한 정보 존재 여부 카운트
+	//		d10 := db.Table("cart_auth_info")
+	//		d10 = d10.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
+	//		d10 = d10.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+	//		d10 = d10.Count(&undbosCartAuthInfoCnt)
+	//
+	//		// 언더보스 카트텔 권한 정보 없으면 등록
+	//		if undbosCartAuthInfoCnt <= 0 {
+	//			srvrTime, _ := utility.GetSrvrTime(db)
+	//			cartAuthInfo := dbmlmafiacart.CartAuthInfo{
+	//				MmbRegId:      undbosMmbInfo.MmbRegId,    //회원등록ID
+	//				CartRegId:     mmbCartAuthInfo.CartRegId, //카르텔등록ID
+	//				AllAuthYn:     "N",                       //전체권한여부
+	//				UndbosMgntYn:  "N",                       //언더보스관리여부
+	//				MmbMgntYn:     "N",                       //회원관리여부
+	//				NotiMttrRegYn: "N",                       //공지사항등록여부
+	//				BrdCreYn:      "N",                       //게시판생성여부
+	//				Regdt:         srvrTime,                  //등록일
+	//				Regr:          pMmbInfo.MmbRegId,         //등록자
+	//			}
+	//
+	//			if err := tx.Create(&cartAuthInfo).Error; err != nil {
+	//				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->cartAuthInfo", err.Error())
+	//				tx.Rollback()
+	//				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//			}
+	//		}
+	//
+	//		// 트랜잭션 COMMIT or 오류시 Rollback
+	//		txErr := tx.Commit().Error
+	//		if txErr != nil {
+	//			tx.Rollback()
+	//			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg->Commit Error", txErr.Error())
+	//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//		}
+	//
+	//	} else {
+	//		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
+	//		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
+	//		return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
+	//	}
+	//} else {
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->mmbCartAuthInfo", mmbCartAuthInfo)
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
+	//	return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
+	//}
 
 	return true, "", ""
 }
