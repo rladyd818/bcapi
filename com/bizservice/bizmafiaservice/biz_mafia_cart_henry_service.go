@@ -986,6 +986,7 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
 		utility.SprintfLog(bcncommon.SystemLogDebug, "CartlEntryRequest > cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY))
 		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY) {
+			// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
 			reply.NtryApvYn = bcnmafiacart.FlagY
 			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
 			crdValid = tx.Clauses(clause.OnConflict{
@@ -2196,14 +2197,15 @@ func CommentListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentRegRequestReq) (bmlmafiacart.CommentRegRequestReply, bool, string, string) {
 	var (
-		reply    bmlmafiacart.CommentRegRequestReply
-		comment  dbmlmafiacart.PostComent
-		post     dbmlmafiacart.CartPost
-		srvrTime time.Time
-		err      error
-		errCode  string
+		reply      bmlmafiacart.CommentRegRequestReply
+		comment    dbmlmafiacart.PostComent
+		post       dbmlmafiacart.CartPost
+		srvrTime   time.Time
+		err, txErr error
+		errCode    string
 
 		crdValid *gorm.DB
+		tx       *gorm.DB
 	)
 
 	// DB 시간 조회
@@ -2215,6 +2217,10 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
+	}
+	if len(post.CartPostRegId) < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("존재하지 않는 게시물 입니다. 게시물 번호를 다시 확인 바랍니다."))
+		return reply, false, errCode, err.Error()
 	}
 	// 상위댓글번호로 상위댓글등록아이디 조회
 	comment.ComentNo = pRequest.UprComentNo
@@ -2229,6 +2235,20 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
+	// 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return reply, false, "", err.Error()
+	}
+
 	// insert할 댓글 초기화
 	comment.InitPostComment()
 	comment.CartPostRegId = post.CartPostRegId
@@ -2240,19 +2260,44 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.DelYn = bcnmafiacart.FlagN
 	comment.PrtsComentRegId = pRequest.UprComentNo
 	comment.Regdt = srvrTime
-	crdValid = db.Create(&comment)
+	crdValid = tx.Create(&comment)
 	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 등록 실패)"))
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
 	crdValid = nil
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
 
-	// TODO 댓글 등록시 cart_post에 댓글 수 증가 시켜야 함
+	// cart_post에 댓글 수 증가
+	post.ComentTotCnt = post.ComentTotCnt + 1
+	crdValid = tx.Updates(&post)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest ComentTotCnt update", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 종료
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
+	}
 
 	reply.ComentNo = comment.ComentNo
 	return reply, true, "", ""
@@ -2323,10 +2368,12 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply       bmlmafiacart.CommentDeleteRequestReply
 		commentInfo bmlmafiacart.CommentInfoForCommentDeleteRequestReq
 		postComment dbmlmafiacart.PostComent
+		post        dbmlmafiacart.CartPost
 		srvrTime    time.Time
-		err         error
+		err, txErr  error
 		errCode     string
 
+		tx       *gorm.DB
 		crdValid *gorm.DB
 	)
 
@@ -2365,6 +2412,20 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
+	// 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return reply, false, "", err.Error()
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -2381,16 +2442,59 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	postComment.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	postComment.ComentImgUrl = commentInfo.ComentImgUrl
 
-	crdValid = db.Updates(&postComment)
+	crdValid = tx.Updates(&postComment)
 	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 삭제 상태코드 업데이트 실패)"))
 		return reply, false, errCode, err.Error()
 	}
 	err = crdValid.Error
 	crdValid = nil
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest postComment delete Failed!!!! postComment.ComentRegId", postComment.ComentRegId)
 		return reply, false, "", err.Error()
+	}
+
+	// 게시물 조회
+	post.CartPostRegId = commentInfo.CartPostRegId
+	post.BltnNo = pRequest.BltnNo
+	err = tx.Limit(1).Find(&post, &post).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+	if len(post.CartPostRegId) < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("존재하지 않는 게시물 입니다. 게시물 번호를 다시 확인 바랍니다."))
+		return reply, false, errCode, err.Error()
+	}
+
+	// cart_post에 댓글 수 증가
+	post.CartPostRegId = commentInfo.CartPostRegId
+	post.ComentTotCnt = post.ComentTotCnt - 1
+	crdValid = tx.Updates(&post)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest ComentTotCnt update", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 종료
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
 	}
 
 	return reply, true, "", ""
