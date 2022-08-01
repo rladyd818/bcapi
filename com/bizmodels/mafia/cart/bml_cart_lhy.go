@@ -40,6 +40,18 @@ type CartUndbosRegReq struct {
 	UndbosMmbNo string `json:"undrbos_member_number" binding:"required"` //언더보스회원번호
 }
 
+// MmbCartAuthInfo : 회원카르텔권한정보
+type MmbCartAuthInfo struct {
+	CartRegId        string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          //카르텔등록ID
+	CartMmbGrdCd     string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`        //카르텔회원등급코드
+	UndbosAppottStCd string `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"` //언더보스임명상태코드
+	AllAuthYn        string `json:"all_authority_fg" gorm:"column:all_auth_yn"`                   //전체권한여부
+	UndbosMgntYn     string `json:"undrbos_mangement_fg" gorm:"column:undbos_mgnt_yn"`            //언더보스관리여부
+	MmbMgntYn        string `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`                //회원관리여부
+	NotiMttrRegYn    string `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`           //공지사항등록여부
+	BrdCreYn         string `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                   //게시판생성여부
+}
+
 // CartUndbosDisslReq : 카르텔언더보스해임 요청
 type CartUndbosDisslReq struct {
 	MmbNo       string `json:"member_number" binding:"required"`         //회원번호

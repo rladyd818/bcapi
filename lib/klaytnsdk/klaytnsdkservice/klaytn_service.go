@@ -5,6 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
+	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	utility "bcapi/lib/utility"
 	"bytes"
@@ -60,24 +61,6 @@ func init() {
 	}
 }
 
-// // s3에 저장하는 방식 v2
-// func CreateAccount(ingredient string) (bool, string, accounts.Account) {
-// 	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
-// 	password, errMsg := klaytnsdkutility.GetPassword(ingredient)
-// 	if strings.Compare(errMsg, "") != 0 {
-// 		return false, errMsg, accounts.Account{}
-// 	}
-
-// 	ks := keystore.NewKeyStore(localKeystorePath, keystore.StandardScryptN, keystore.StandardScryptP)
-// 	account, err := ks.NewAccount(password)
-// 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->NewAccount", err.Error())
-// 		return false, err.Error(), accounts.Account{}
-// 	}
-
-// 	return true, "", account
-// }
-
 // s3에 저장하는 방식 v2
 func CreateAccount(ingredients ...string) (bool, string, accounts.Account, string) {
 	if ingredients == nil {
@@ -127,73 +110,6 @@ func CreateAccount(ingredients ...string) (bool, string, accounts.Account, strin
 // 	}
 
 // 	return tx, ""
-// }
-
-func GetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (int64, string) {
-	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "getPrice")
-	if errMsg != "" {
-		var emptyRet int64
-		return emptyRet, errMsg
-	}
-	callMsgData := klaytnmodel.CallMsgData{
-		Client:   client,
-		FromAddr: common.HexToAddress(m.Account),
-		ToAddr:   common.HexToAddress(m.To),
-		Input:    input,
-		Value:    big.NewInt(0),
-	}
-
-	out, errMsg := klaytnsdkutility.CallMsg(callMsgData)
-	ret := big.NewInt(0).SetBytes(out).Int64()
-
-	return ret, errMsg
-}
-
-// func SetPrice(m klaytnmodel.CallFuncForm, client web3.Client) (*web3.Transaction, string) {
-// 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(m.Account, m.Nickname, client)
-// 	if errMsg != "" {
-// 		return nil, errMsg
-// 	}
-
-// 	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "setPrice", big.NewInt(m.Price))
-// 	if errMsg != "" {
-// 		return nil, errMsg
-// 	}
-
-// 	txData := klaytnmodel.TxData{
-// 		CommonTxData: commonTxData,
-// 		Client:       client,
-// 		ToAddr:       m.To,
-// 		FromAddr:     m.Account,
-// 		Input:        input,
-// 		Value:        big.NewInt(0),
-// 	}
-
-// 	return klaytnsdkutility.SendTx(txData)
-// }
-
-// func Mint(m klaytnmodel.MintForm, client web3.Client) (*web3.Transaction, string) {
-// 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(m.Account, m.Nickname, client)
-// 	if errMsg != "" {
-// 		return nil, errMsg
-// 	}
-
-// 	fromAddress := common.HexToAddress(m.Account)
-// 	input, errMsg := klaytnsdkutility.GetInputData(PriceABI, "mint", fromAddress, big.NewInt(m.TokenID))
-// 	if errMsg != "" {
-// 		return nil, errMsg
-// 	}
-
-// 	txData := klaytnmodel.TxData{
-// 		CommonTxData: commonTxData,
-// 		Client:       client,
-// 		ToAddr:       m.To,
-// 		FromAddr:     m.Account,
-// 		Input:        input,
-// 		Value:        big.NewInt(0),
-// 	}
-
-// 	return klaytnsdkutility.SendTx(txData)
 // }
 
 func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, string) {
@@ -310,8 +226,8 @@ func BlockNumber() (uint64, error) {
 // @Description :
 // @Param account string, to string, regId string, value int64, client web3.Client
 // @Return *web3.Transaction, string
-func SendCoin(account string, to string, regId string, path string, value *big.Int, bucket int, client web3.Client) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(regId, path, bucket, bcnmafiacommon.Wk, client)
+func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
 	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
@@ -319,8 +235,8 @@ func SendCoin(account string, to string, regId string, path string, value *big.I
 	txData := klaytnmodel.TxData{
 		CommonTxData: commonTxData,
 		Client:       client,
-		ToAddr:       to,
-		FromAddr:     account,
+		ToAddr:       sendCoinInfo.To,
+		FromAddr:     sendCoinInfo.Account,
 		Input:        make([]byte, 0),
 		Value:        value,
 	}
@@ -374,7 +290,7 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 // @Param klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
 // @Return *web3.Transaction, string
 func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
-	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.RegID, execTxInfo.Path, execTxInfo.Bucket, bcnmafiacommon.Wk, client)
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.Path, execTxInfo.Bucket, execTxInfo.Password, client)
 	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
