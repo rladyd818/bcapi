@@ -11,7 +11,6 @@ import (
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
-	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"fmt"
 	"math/big"
@@ -47,17 +46,10 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 // @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
 func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytAddrInfoInqReply) {
 
-	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId, bcnmafiacommon.Wk)
-	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
-		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafianft.KlytAddrInfoInqReply{}
-	}
-
 	var ret bmlmafianft.KlytAddrInfoInqReply
 	dbWltAddrtx := db.Select("wlt_addr")
 	dbWltAddrtx = dbWltAddrtx.Table("mmb_wlt")
-	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ? AND wlt_psw = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001", password)
+	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd, "WL00100001")
 	if tx := dbWltAddrtx.Find(&ret); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
