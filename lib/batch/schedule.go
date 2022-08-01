@@ -222,7 +222,7 @@ func (s *Schedule) Stop() error {
 
 func (s *Schedule) workLauncher() error {
 	// set period end time
-	s.batch.Use(s.tag+"_EndTime", s.nextScheTime)
+	s.batch.Use(s.tag+"_ScheTime", s.nextScheTime)
 
 	w, err := s.sf(s.batch, s.tag)
 	if err != nil {
