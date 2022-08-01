@@ -89,7 +89,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	// 카르텔에서 설정한 해당 게시판의 권한 확인
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrdAuth.CartMmbGrdCd = cartNBrdNEnty.CartMmbGrdCd
-	err = db.Find(&cartBrdAuth, &cartBrdAuth).Error
+	err = db.Limit(1).Find(&cartBrdAuth, &cartBrdAuth).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartBrdAuth", err.Error())
 		return cartNBrdNEnty, err
@@ -891,7 +891,8 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		mmbNtryCart dbmlmafiacart.MmbNtryCart
 		cart        dbmlmafiacart.Cart
 
-		tx *gorm.DB
+		tx       *gorm.DB
+		crdValid *gorm.DB
 
 		err, txErr error
 		errCode    string
@@ -965,14 +966,15 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 			return reply, false, "", err.Error()
 		}
 
-		tx1 := tx.Create(&mmbNtryCart)
-		err = tx1.Error
-		if err != nil {
+		crdValid = tx.Create(&mmbNtryCart)
+		if crdValid.RowsAffected < 1 {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
+			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔가입정보 등록 실패)"))
 			return reply, false, "", err.Error()
 		}
-		if tx1.RowsAffected < 1 {
+		err = crdValid.Error
+		crdValid = nil
+		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest mmbNtryCart Create", err.Error())
 			return reply, false, "", err.Error()
@@ -984,12 +986,20 @@ func CartlEntryRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
 		utility.SprintfLog(bcncommon.SystemLogDebug, "CartlEntryRequest > cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY))
 		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY) {
+			// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
 			reply.NtryApvYn = bcnmafiacart.FlagY
 			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
-			err = tx.Clauses(clause.OnConflict{
+			crdValid = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id"}},
 				DoUpdates: clause.Assignments(map[string]interface{}{"cur_mmb_cnt": cart.CurMmbCnt + 1}),
-			}).Create(&cart).Error
+			}).Create(&cart)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔가입에 따른 회원수 업데이트 실패)"))
+				return reply, false, "", err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartlEntryRequest cart update", err.Error())
@@ -1386,6 +1396,8 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 		cartNBrdNEnty  bmlmafiacart.CartNBrdNEnty
 		mmbCartBrdBkmk dbmlmafiacart.MmbCartBrdBkmk
 		err            error
+		errCode        string
+		crdValid       *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -1427,22 +1439,34 @@ func CartlMenuBookmarkRegReleaseRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 				return reply, false, "", err.Error()
 			}
 			utility.SprintfLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest > mmbCartBrdBkmk %+v", mmbCartBrdBkmk)
-			err = db.Create(&mmbCartBrdBkmk).Error
+			crdValid = db.Create(&mmbCartBrdBkmk)
+			if crdValid.RowsAffected < 1 {
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔 메뉴 즐겨찾기 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Create mmbCartBrdBkmk", err.Error())
 				return reply, false, "", err.Error()
 			}
 		} else {
-			err = db.Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Error
+			crdValid = db.Limit(1).Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk)
+			if crdValid.RowsAffected < 1 {
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔 메뉴 즐겨찾기 삭제 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Delete mmbCartBrdBkmk", err.Error())
 				return reply, false, "", err.Error()
 			}
 		}
 	} else {
 		// 이전에 즐겨찾기 등록이 이미 되어 있었다면,
 		err = errors.New("이미 즐겨찾기 등롣이 되어 있습니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest Find mmbCartBrdBkmk", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartlMenuBookmarkRegReleaseRequest early favorite mmbCartBrdBkmk", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -1536,7 +1560,7 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	// 초대 대상 회원정보 조회
-	err = db.Find(&mmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
+	err = db.Limit(1).Find(&mmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest CheckSignUpProcessStep", err.Error())
 		return reply, false, "", err.Error()
@@ -1549,7 +1573,7 @@ func CartlInvitationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 초대 요청자가 7일 이내 누군갈 초대 했는지 여부 확인. mmb_cart_frnd_ivtn 회원카르텔친구초대 테이블에 내가 마지막으로 초대한 날짜로 확인
-	err = db.First(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Order("nrst_invdt desc").Error
+	err = db.Limit(1).Find(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Order("nrst_invdt desc").Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlInvitationRequest invite frndIvtn", err.Error())
 		return reply, false, "", err.Error()
@@ -1676,8 +1700,10 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBaseBrdAuths []dbmlmafiacart.CartBaseBrdAuthSettp
 		cartBaseBrd      dbmlmafiacart.CartBaseBrd
 
-		tx *gorm.DB
+		tx       *gorm.DB
+		crdValid *gorm.DB
 
+		errCode    string
 		err, txErr error
 		brdCount   int64
 	)
@@ -1692,7 +1718,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 카르텔 번호로 등록아이디 찾기
 	cart.CartNo = pRequest.CartNo
-	err = db.Find(&cart, &cart).Error
+	err = db.Limit(1).Find(&cart, &cart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cart", err.Error())
 		return reply, false, "", err.Error()
@@ -1722,7 +1748,7 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 기본 게시판 설정 정보
-	err = db.Model(&cartBaseBrd).Scan(&cartBaseBrd).Error
+	err = db.Model(&cartBaseBrd).Limit(1).Find(&cartBaseBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest cartBaseBrd", err.Error())
 		return reply, false, "", err.Error()
@@ -1742,7 +1768,14 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartBrd.RlseYn = pRequest.BrdRlseYn                                                                      //공개여부
 
 	// 카르텔 보드 생성
-	err = tx.Model(&cartBrd).Create(&cartBrd).Error
+	crdValid = tx.Model(&cartBrd).Create(&cartBrd)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔 메뉴 즐겨찾기 등록 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1802,7 +1835,13 @@ func CartlBoardRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 게시판 권한 한번에 생성
-	err = tx.Model(&cartBrdAuths).Create(&cartBrdAuths).Error
+	crdValid = tx.Model(&cartBrdAuths).Create(&cartBrdAuths)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시판의 권한 정책 등록 실패)"))
+		return reply, false, "", err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1834,9 +1873,11 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBrdAuth      dbmlmafiacart.CartBrdAuth
 		cartBaseBrdAuths []dbmlmafiacart.CartBaseBrdAuthSettp
 
-		tx *gorm.DB
+		tx       *gorm.DB
+		crdValid *gorm.DB
 
 		err, txErr error
+		errCode    string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -1875,7 +1916,14 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
 
 	// 카르텔 보드 업데이트
-	err = tx.Updates(&cartBrd).Error
+	crdValid = tx.Updates(&cartBrd)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시판 수정 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest Updates cartBrd", err.Error())
@@ -1899,7 +1947,14 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			cartBrdAuth.AdmnAuthYn = brdAuth.AdmnAuthYn //관리자권한여부
 
 			// 게시판 권한 한번에 생성
-			err = tx.Model(&cartBrdAuth).Updates(&cartBrdAuth).Error
+			crdValid = tx.Model(&cartBrdAuth).Updates(&cartBrdAuth)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시판 수정시 요청정보의 권한정책 업데이트 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1940,6 +1995,13 @@ func CartlBoardChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 			// 게시판 권한 한번에 생성
 			err = tx.Model(&cartBrdAuth).Updates(&cartBrdAuth).Error
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시판 수정시 기본 권한정책 수정 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardRegRequest insert cart", err.Error())
@@ -1971,6 +2033,9 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBrd       dbmlmafiacart.CartBrd
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		err           error
+		errCode       string
+
+		crdValid *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -1983,7 +2048,7 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
 	cartBrd.BrdNo = pRequest.BrdNo
-	err = db.Take(&cartBrd, &cartBrd).Error
+	err = db.Limit(1).Find(&cartBrd, &cartBrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardDeleteRequest cartBrd", "select 실패")
 		return reply, false, "", err.Error()
@@ -2002,9 +2067,15 @@ func CartlBoardDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
-	// 게시물 스키마에 삭제코드 적용
+	// 게시판 스키마에 삭제코드 적용
 	cartBrd.BrdStCd = bcnmafiacart.CartBrdUnused
-	err = db.Updates(&cartBrd).Error
+	crdValid = db.Updates(&cartBrd)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시판 삭제 상태코드 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartlBoardDeleteRequest cartBrd", "update 실패")
 		return reply, false, "", err.Error()
@@ -2126,11 +2197,15 @@ func CommentListInquiry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CommentRegRequestReq) (bmlmafiacart.CommentRegRequestReply, bool, string, string) {
 	var (
-		reply    bmlmafiacart.CommentRegRequestReply
-		comment  dbmlmafiacart.PostComent
-		post     dbmlmafiacart.CartPost
-		srvrTime time.Time
-		err      error
+		reply      bmlmafiacart.CommentRegRequestReply
+		comment    dbmlmafiacart.PostComent
+		post       dbmlmafiacart.CartPost
+		srvrTime   time.Time
+		err, txErr error
+		errCode    string
+
+		crdValid *gorm.DB
+		tx       *gorm.DB
 	)
 
 	// DB 시간 조회
@@ -2138,14 +2213,18 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// TODO 나의 게시글에 차단된 회원이 댓글을 달려고 한다? 가능? 불가능?
 	post.BltnNo = pRequest.BltnNo
-	err = db.Find(&post, &post).Error
+	err = db.Limit(1).Find(&post, &post).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
+	if len(post.CartPostRegId) < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("존재하지 않는 게시물 입니다. 게시물 번호를 다시 확인 바랍니다."))
+		return reply, false, errCode, err.Error()
+	}
 	// 상위댓글번호로 상위댓글등록아이디 조회
 	comment.ComentNo = pRequest.UprComentNo
-	err = db.Find(&comment, &comment).Error
+	err = db.Limit(1).Find(&comment, &comment).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2153,6 +2232,20 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if len(comment.ComentRegId) < 1 {
 		err = errors.New("존재하지 않는 상위 댓글입니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
 		return reply, false, "", err.Error()
 	}
 
@@ -2167,13 +2260,44 @@ func CommentRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.DelYn = bcnmafiacart.FlagN
 	comment.PrtsComentRegId = pRequest.UprComentNo
 	comment.Regdt = srvrTime
-	err = db.Create(&comment).Error
+	crdValid = tx.Create(&comment)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 등록 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
 	}
 
-	// TODO 댓글 등록시 cart_post에 댓글 수 증가 시켜야 함
+	// cart_post에 댓글 수 증가
+	post.ComentTotCnt = post.ComentTotCnt + 1
+	crdValid = tx.Updates(&post)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest ComentTotCnt update", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 종료
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
+	}
 
 	reply.ComentNo = comment.ComentNo
 	return reply, true, "", ""
@@ -2192,14 +2316,17 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		post            dbmlmafiacart.CartPost
 		srvrTime        time.Time
 		err             error
+		errCode         string
 		prtsComentRegId string
+
+		crdValid *gorm.DB
 	)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	post.BltnNo = pRequest.BltnNo
-	err = db.Find(&post, &post).Error
+	err = db.Limit(1).Find(&post, &post).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2215,7 +2342,13 @@ func CommentChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.MmbRegId = pMmbInfo.MmbRegId
 	comment.PrtsComentRegId = prtsComentRegId
 	comment.Regdt = srvrTime
-	err = db.Updates(&comment).Error
+	crdValid = db.Updates(&comment)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 수정 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2235,8 +2368,13 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply       bmlmafiacart.CommentDeleteRequestReply
 		commentInfo bmlmafiacart.CommentInfoForCommentDeleteRequestReq
 		postComment dbmlmafiacart.PostComent
+		post        dbmlmafiacart.CartPost
 		srvrTime    time.Time
-		err         error
+		err, txErr  error
+		errCode     string
+
+		tx       *gorm.DB
+		crdValid *gorm.DB
 	)
 
 	// 댓글 조회
@@ -2274,6 +2412,20 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, "", err.Error()
 	}
 
+	// 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
+		return reply, false, "", err.Error()
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -2290,11 +2442,59 @@ func CommentDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	postComment.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	postComment.ComentImgUrl = commentInfo.ComentImgUrl
 
-	err = db.Updates(&postComment).Error
-
+	crdValid = tx.Updates(&postComment)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 삭제 상태코드 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest postComment delete Failed!!!! postComment.ComentRegId", postComment.ComentRegId)
 		return reply, false, "", err.Error()
+	}
+
+	// 게시물 조회
+	post.CartPostRegId = commentInfo.CartPostRegId
+	post.BltnNo = pRequest.BltnNo
+	err = tx.Limit(1).Find(&post, &post).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
+		return reply, false, "", err.Error()
+	}
+	if len(post.CartPostRegId) < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("존재하지 않는 게시물 입니다. 게시물 번호를 다시 확인 바랍니다."))
+		return reply, false, errCode, err.Error()
+	}
+
+	// cart_post에 댓글 수 증가
+	post.CartPostRegId = commentInfo.CartPostRegId
+	post.ComentTotCnt = post.ComentTotCnt - 1
+	crdValid = tx.Updates(&post)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest ComentTotCnt update", err.Error())
+		return reply, false, "", err.Error()
+	}
+
+	// 트랜잭션 종료
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
+		tx.Rollback()
+		return reply, false, "", txErr.Error()
 	}
 
 	return reply, true, "", ""
@@ -2313,6 +2513,9 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		comment    dbmlmafiacart.PostComent
 		srvrTime   time.Time
 		err        error
+		errCode    string
+
+		crdValid *gorm.DB
 	)
 
 	// DB 시간 조회
@@ -2320,7 +2523,7 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 댓글번호로 댓글등록아이디 가져오기
 	comment.ComentNo = pRequest.ComentNo
-	err = db.Find(&comment, &comment).Error
+	err = db.Limit(1).Find(&comment, &comment).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentDeclarationRequest Find", err.Error())
 		return reply, false, "", err.Error()
@@ -2338,11 +2541,16 @@ func CommentDeclarationRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	commentDcl.Rptdt = srvrTime
 	//err = db.Create(&commentDcl).Error
 	// 댓글신고사유코드를 변경하여 신고할 경우를 대응하기 위한 upsert
-	err = db.Clauses(clause.OnConflict{
+	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "coment_reg_id"}, {Name: "mmb_reg_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"coment_dcl_rsn_cd"}),
-	}).Create(&commentDcl).Error
-
+	}).Create(&commentDcl)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (댓글신고 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2364,6 +2572,9 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		sympty   dbmlmafiacart.MmbPostSympty
 		srvrTime time.Time
 		err      error
+		errCode  string
+
+		crdValid *gorm.DB
 	)
 
 	// DB 시간 조회
@@ -2371,7 +2582,7 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 게시물번호로 게시물등록아이디 조회
 	post.BltnNo = pRequest.BltnNo
-	err = db.Find(&post, &post).Error
+	err = db.Limit(1).Find(&post, &post).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2384,11 +2595,16 @@ func SympatyRegChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	sympty.Regdt = srvrTime
 	sympty.Regr = pMmbInfo.MmbRegId
 	// upsert 공감아이콘
-	err = db.Clauses(clause.OnConflict{
+	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "cart_post_reg_id"}, {Name: "mmb_reg_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"sympty_icon_cd"}),
-	}).Create(&sympty).Error
-
+	}).Create(&sympty)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공감 등록 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CommentRegRequest insert", err.Error())
 		return reply, false, "", err.Error()
@@ -2629,9 +2845,11 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 
 		tx       *gorm.DB
+		crdValid *gorm.DB
 		srvrTime time.Time
 
 		err, txErr error
+		errCode    string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -2676,7 +2894,14 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
-	err = tx.Model(&cartPost).Create(&cartPost).Error
+	crdValid = tx.Model(&cartPost).Create(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 등록 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartPost create", "게시물 생성 실패")
@@ -2704,7 +2929,14 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			err = tx.Model(&postFile).Create(&postFile).Error
+			crdValid = tx.Model(&postFile).Create(&postFile)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 등록시 첨부파일 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -2748,7 +2980,14 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
 		// 투표정보 등록
-		err = tx.Model(&postVot).Create(&postVot).Error
+		crdValid = tx.Model(&postVot).Create(&postVot)
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 등록시 투표정보 등록 실패)"))
+			return reply, false, errCode, err.Error()
+		}
+		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVot create", err.Error())
@@ -2771,7 +3010,14 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
-			err = tx.Model(&postVotItem).Create(&postVotItem).Error
+			crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 등록시 투표항목 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVotItem create", err.Error())
@@ -2787,7 +3033,14 @@ func PostRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItemFile.Regdt = srvrTime
 			postVotItemFile.Regr = pMmbInfo.MmbRegId
 			// 투표항목의 첨부파일 등록
-			err = tx.Model(&postVotItemFile).Create(&postVotItemFile).Error
+			crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 등록시 투표항목의 첨부파일 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest postVotItemFile create", err.Error())
@@ -2822,9 +3075,11 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postFile      dbmlmafiacart.PostFile
 
 		tx       *gorm.DB
+		crdValid *gorm.DB
 		srvrTime time.Time
 
 		err, txErr error
+		errCode    string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -2890,10 +3145,17 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
 	// upsert
-	err = tx.Clauses(clause.OnConflict{
+	crdValid = tx.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "cart_post_reg_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"ctt", "file_apnd_yn", "vot_yn", "file_tot_cnt", "moddt", "modifr"}),
-	}).Create(&cartPost).Error
+	}).Create(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest cartPost upsert", "게시물 수정 실패")
@@ -2904,7 +3166,13 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 첨부파일 목록 삭제
 	postFile.InitPostFile()
 	postFile.CartPostRegId = cartPost.CartPostRegId
-	err = tx.Delete(&postFile, &postFile).Error
+	crdValid = tx.Delete(&postFile, &postFile)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 첨부파일 목록 삭제 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postFile Delete", "첨부파일 목록 삭제 실패")
@@ -2926,7 +3194,14 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			err = tx.Model(&postFile).Create(&postFile).Error
+			crdValid = tx.Model(&postFile).Create(&postFile)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 첨부파일 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -2947,7 +3222,7 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		// 기존 투표정보 조회
 		postVot.CartPostRegId = cartPost.CartPostRegId
-		err = tx.Find(&postVot, &postVot).Error
+		err = tx.Limit(1).Find(&postVot, &postVot).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest cartPost select", err.Error())
@@ -3006,11 +3281,17 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVot.VotEnddt = endDt
 			postVot.VotTypCd = pRequest.VotInfo.VotTypCd
 			// upsert
-			err = tx.Clauses(clause.OnConflict{
+			crdValid = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "post_vot_reg_id"}},
 				DoUpdates: clause.AssignmentColumns([]string{"post_vot_no", "vot_title", "vot_strdt", "vot_enddt", "vot_typ_cd", "moddt", "modifr"}),
-			}).Create(&postVot).Error
-			// TODO create에 다른 구조체를 넣었는데 오류가 발생하지 않았음!!!!??? 데이터가 업데이트 된것도 아니고....
+			}).Create(&postVot)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 투표정보 업데이트 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVot create", err.Error())
@@ -3033,7 +3314,14 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItem.SrtSeq = int64(i)
 				postVotItem.Regdt = srvrTime
 				// 투표항목 등록
-				err = tx.Model(&postVotItem).Create(&postVotItem).Error
+				crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 투표항목 등록 실패)"))
+					return reply, false, errCode, err.Error()
+				}
+				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVotItem create", err.Error())
@@ -3049,7 +3337,14 @@ func PostChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
-				err = tx.Model(&postVotItemFile).Create(&postVotItemFile).Error
+				crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 투표항목의 첨부파일 등록 실패)"))
+					return reply, false, errCode, err.Error()
+				}
+				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "PostChangeRequest postVotItemFile create", err.Error())
@@ -3101,6 +3396,9 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
+		errCode       string
+
+		crdValid *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3113,7 +3411,7 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Take(&cartPost, &cartPost).Error
+	err = db.Limit(1).Find(&cartPost, &cartPost).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost", "게시물 select 실패")
 		return reply, false, "", err.Error()
@@ -3144,7 +3442,13 @@ func PostDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-	err = db.Updates(&cartPost).Error
+	crdValid = db.Updates(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 삭제시 상태코드 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDeleteRequest cartPost", "게시물 update 실패")
 		return reply, false, "", err.Error()
@@ -3166,8 +3470,11 @@ func PostMovingRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		post          *dbmlmafiacart.CartPost
 		brdNm         string // 이동할 게시판종류명
 		err, txErr    error
-		tx            *gorm.DB
-		srvrTime      time.Time
+		errCode       string
+
+		tx       *gorm.DB
+		crdValid *gorm.DB
+		srvrTime time.Time
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3247,11 +3554,18 @@ func PostMovingRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 게시판 이동 업데이트
 	//post.CartBrdRegId = regIds.MvgBrdRegId
-	err = tx.Model(&post).Where("cart_post_reg_id", regIds.CartPostRegId).UpdateColumns(dbmlmafiacart.CartPost{
+	crdValid = tx.Model(&post).Where("cart_post_reg_id", regIds.CartPostRegId).UpdateColumns(dbmlmafiacart.CartPost{
 		CartBrdRegId: regIds.MvgBrdRegId,
 		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
 		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId},
-	}).Error
+	})
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 이동시 게시물의 게시판 등록아이디 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostMovingRequest update post", err.Error())
@@ -3564,9 +3878,11 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 
 		tx       *gorm.DB
+		crdValid *gorm.DB
 		srvrTime time.Time
 
 		err, txErr error
+		errCode    string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3612,7 +3928,14 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
 
-	err = tx.Model(&cartPost).Create(&cartPost).Error
+	crdValid = tx.Model(&cartPost).Create(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 등록 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest cartPost create", "게시물 생성 실패")
@@ -3640,7 +3963,14 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			err = tx.Model(&postFile).Create(&postFile).Error
+			crdValid = tx.Model(&postFile).Create(&postFile)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 등록시 첨부파일 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -3684,7 +4014,14 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
 		// 투표정보 등록
-		err = tx.Model(&postVot).Create(&postVot).Error
+		crdValid = tx.Model(&postVot).Create(&postVot)
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 등록시 투표정보 등록 실패)"))
+			return reply, false, errCode, err.Error()
+		}
+		err = crdValid.Error
+		crdValid = nil
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVot create", err.Error())
@@ -3707,7 +4044,14 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
-			err = tx.Model(&postVotItem).Create(&postVotItem).Error
+			crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 등록시 투표항목 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVotItem create", err.Error())
@@ -3723,7 +4067,14 @@ func NoticemttrsRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItemFile.Regdt = srvrTime
 			postVotItemFile.Regr = pMmbInfo.MmbRegId
 			// 투표항목의 첨부파일 등록
-			err = tx.Model(&postVotItemFile).Create(&postVotItemFile).Error
+			crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 등록시시 투표항목의 첨부파일 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsRegRequest postVotItemFile create", err.Error())
@@ -3759,9 +4110,11 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postFile      dbmlmafiacart.PostFile
 
 		tx       *gorm.DB
+		crdValid *gorm.DB
 		srvrTime time.Time
 
 		err, txErr error
+		errCode    string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3826,10 +4179,17 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
 
 	// upsert
-	err = tx.Clauses(clause.OnConflict{
+	crdValid = tx.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "cart_post_reg_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"ctt", "file_apnd_yn", "vot_yn", "file_tot_cnt", "moddt", "modifr"}),
-	}).Create(&cartPost).Error
+	}).Create(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest cartPost create", "게시물 수정 실패")
@@ -3845,7 +4205,14 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 첨부파일 목록 삭제
 	postFile.InitPostFile()
 	postFile.CartPostRegId = cartPost.CartPostRegId
-	err = tx.Delete(&postFile, &postFile).Error
+	crdValid = tx.Delete(&postFile, &postFile)
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 첨부파일 목록 삭제 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postFile Delete", "첨부파일 목록 삭제 실패")
@@ -3867,7 +4234,14 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			err = tx.Model(&postFile).Create(&postFile).Error
+			crdValid = tx.Model(&postFile).Create(&postFile)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 첨부파일 등록 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postFile create", "파일리스트 등록 실패 v.FileUrl : ", v.PostFileUrl)
@@ -3888,7 +4262,7 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		// 기존 투표정보 조회
 		postVot.CartPostRegId = cartPost.CartPostRegId
-		err = tx.Find(&postVot, &postVot).Error
+		err = tx.Limit(1).Find(&postVot, &postVot).Error
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest cartPost select", err.Error())
@@ -3950,11 +4324,17 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVot.Regdt = srvrTime
 			postVot.Regr = pMmbInfo.MmbRegId
 			// upsert
-			err = tx.Clauses(clause.OnConflict{
+			crdValid = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "post_vot_reg_id"}},
 				DoUpdates: clause.AssignmentColumns([]string{"post_vot_no", "vot_title", "vot_strdt", "vot_enddt", "vot_typ_cd", "moddt", "modifr"}),
-			}).Create(&postVot).Error
-			// TODO create에 다른 구조체를 넣었는데 오류가 발생하지 않았음!!!!??? 데이터가 업데이트 된것도 아니고....
+			}).Create(&postVot)
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 투표항목 수정 실패)"))
+				return reply, false, errCode, err.Error()
+			}
+			err = crdValid.Error
+			crdValid = nil
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVot create", err.Error())
@@ -3977,7 +4357,14 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItem.SrtSeq = int64(i)
 				postVotItem.Regdt = srvrTime
 				// 투표항목 등록
-				err = tx.Model(&postVotItem).Create(&postVotItem).Error
+				crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 투표항목 등록 실패)"))
+					return reply, false, errCode, err.Error()
+				}
+				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVotItem create", err.Error())
@@ -3993,7 +4380,14 @@ func NoticemttrsChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
-				err = tx.Model(&postVotItemFile).Create(&postVotItemFile).Error
+				crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 투표항목의 첨부파일 등록 실패)"))
+					return reply, false, errCode, err.Error()
+				}
+				err = crdValid.Error
+				crdValid = nil
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsChangeRequest postVotItemFile create", err.Error())
@@ -4044,6 +4438,9 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
+		errCode       string
+
+		crdValid *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4056,7 +4453,7 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Take(&cartPost, &cartPost).Error
+	err = db.Limit(1).Find(&cartPost, &cartPost).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost", "공지사항 select 실패")
 		return reply, false, "", err.Error()
@@ -4087,7 +4484,13 @@ func NoticemttrsDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-	err = db.Updates(&cartPost).Error
+	crdValid = db.Updates(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 삭제시 상태코드 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "NoticemttrsDeleteRequest cartPost", "공지사항 update 실패")
 		return reply, false, "", err.Error()
@@ -4270,6 +4673,9 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
+		errCode       string
+
+		crdValid *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4308,9 +4714,14 @@ func OnelincheerRegRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
-	err = db.Model(&cartPost).Create(&cartPost).Error
+	crdValid = db.Model(&cartPost).Create(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (한줄응원 등록 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
-		db.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostRegRequest cartPost create", "게시물 생성 실패")
 		return reply, false, "", err.Error()
 	}
@@ -4332,6 +4743,9 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
+		errCode       string
+
+		crdValid *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4390,10 +4804,16 @@ func OnelincheerChangeRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
 	// upsert
-	err = db.Clauses(clause.OnConflict{
+	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "cart_post_reg_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"ctt", "file_apnd_yn", "vot_yn", "file_tot_cnt", "moddt", "modifr"}),
-	}).Create(&cartPost).Error
+	}).Create(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (한줄응원 수정 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerChangeRequest cartPost create", "한줄응원 수정 실패")
 		return reply, false, "", err.Error()
@@ -4417,6 +4837,9 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
+		errCode       string
+
+		crdValid *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4429,7 +4852,7 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Take(&cartPost, &cartPost).Error
+	err = db.Limit(1).Find(&cartPost, &cartPost).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost", "한줄응원 select 실패")
 		return reply, false, "", err.Error()
@@ -4460,7 +4883,13 @@ func OnelincheerDeleteRequest(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-	err = db.Updates(&cartPost).Error
+	crdValid = db.Updates(&cartPost)
+	if crdValid.RowsAffected < 1 {
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (한줄응원 상태 삭제 코드 업데이트 실패)"))
+		return reply, false, errCode, err.Error()
+	}
+	err = crdValid.Error
+	crdValid = nil
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnelincheerDeleteRequest cartPost", "한줄응원 update 실패")
 		return reply, false, "", err.Error()
