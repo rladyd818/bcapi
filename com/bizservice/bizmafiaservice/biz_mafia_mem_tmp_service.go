@@ -53,7 +53,7 @@ body        { padding-top:70px; }
 // TODO : 인증 개발용 더미. 삭제 예정
 // 유저정보 페이지
 var userTemplate = `
-<p><a href="http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081/auth/logout/{{.Provider}}">logout</a></p>
+<p><a href="/logout/{{.Provider}}">logout</a></p>
 <p>Name: {{.Name}} [{{.LastName}}, {{.FirstName}}]</p>
 <p>Email: {{.Email}}</p>
 <p>NickName: {{.NickName}}</p>
@@ -64,6 +64,13 @@ var userTemplate = `
 <p>AccessToken: {{.AccessToken}}</p>
 <p>ExpiresAt: {{.ExpiresAt}}</p>
 <p>RefreshToken: {{.RefreshToken}}</p>
+`
+
+var logoutTemplate = `
+<p><a href="/logout/{{.Provider}}">logout</a></p>
+<p>Provider: {{.Provider}}</p>
+<p>Code: {{.Code}}</p>
+<p>State: {{.State}}</p>
 `
 
 // TODO : 인증 개발용 더미. 삭제 예정
@@ -116,12 +123,27 @@ func CalbkAuthtcn(c *gin.Context) {
 // 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
 // 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
 func CalbkAuthtcnEmpty(c *gin.Context) {
+	res := c.Writer
 	req := c.Request
-	utility.PrintLog(bcncommon.SystemLogDebug, "^^^^^ auth code", req.URL.RawQuery)
-	slice := strings.Split(req.URL.RawQuery, "=")
+	queryString := req.URL.RawQuery
+	type authCode struct {
+		Code  string
+		State string
+	}
+	slice := strings.Split(queryString, "=")
 	sliceCode := strings.Split(slice[1], "&")
-	utility.PrintLog(bcncommon.SystemLogDebug, "code", sliceCode[0])
-	utility.PrintLog(bcncommon.SystemLogDebug, "state", slice[2])
+	authCodeSt := authCode{
+		Code:  sliceCode[0],
+		State: slice[2],
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "AUTH Code %s", authCodeSt.Code)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "AUTH State %s", authCodeSt.State)
+	t, _ := template.New("foo").Parse(logoutTemplate)
+	err := t.Execute(res, authCodeSt)
+	if err != nil {
+		// TODO exception
+		return
+	}
 }
 
 // 소셜 인증 로그아웃

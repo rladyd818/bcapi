@@ -632,8 +632,10 @@ func AppVerInfoInqReq(c *gin.Context) {
 			return
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		webAppTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.AppVerInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.AppVerInfoReq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.AppVerInq(db, mmbInfo, webAppTokenInfo, reqInfo.D.(*bmlmafiacommon.AppVerInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -177,15 +177,10 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 		params       url.Values
 		provider     goth.Provider
 		sess         goth.Session
-		providerName string
-		value        string
-		err          error
 		fetchUser    goth.User
+		providerName string
+		err          error
 	)
-
-	utility.PrintLog(bcncommon.SystemLogDebug, "---------SocialCertfc", "provider", providersName[pRequest.MmbSocCertCd], "code", pRequest.SocCertCd)
-	utility.PrintLog(bcncommon.SystemLogDebug, "*** RawQuery", httpReqNRes.Req.URL.RawQuery)
-	utility.PrintLog(bcncommon.SystemLogDebug, "*** Path", httpReqNRes.Req.URL.Path)
 
 	q = httpReqNRes.Req.URL.Query()
 	// 공통코드에서 조회한 소셜 공급자명을 provider에 저장
@@ -196,25 +191,8 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 	q.Add("state", pRequest.SocCertStateInfo)
 	httpReqNRes.Req.URL.RawQuery = q.Encode()
 
-	/*
-		authUrl, err := gothic.GetAuthURL(httpReqNRes.Res, httpReqNRes.Req)
-		utility.PrintLog(bcncommon.SystemLogDebug, "*** authUrl", authUrl)
-		user, err := gothic.CompleteUserAuth(httpReqNRes.Res, httpReqNRes.Req)
-		if err != nil {
-			log.Println(httpReqNRes.Res, err)
-			return utility.MakeHResultInfo("", err.Error())
-		}
-	*/
-
-	// goth.provider를 가져오기 위해 공급자명을 추출
-	providerName, err = gothic.GetProviderName(httpReqNRes.Req)
-	utility.PrintLog(bcncommon.SystemLogDebug, "***1 providerName", providerName)
-	if err != nil {
-		return "", err
-	}
-
 	// goth.provider가져오기
-	provider, err = goth.GetProvider(providerName)
+	provider, err = goth.GetProvider(providersName[pRequest.MmbSocCertCd])
 	utility.PrintLog(bcncommon.SystemLogDebug, "***2 provider.name", provider.Name())
 	if err != nil {
 		return "", err
@@ -222,25 +200,7 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 
 	// state를 세션에 설정
 	sess, err = provider.BeginAuth(pRequest.SocCertStateInfo)
-	if err != nil {
-		return "", err
-	}
-
-	err = gothic.StoreInSession(providerName, sess.Marshal(), httpReqNRes.Req, httpReqNRes.Res)
-	if err != nil {
-		return "", err
-	}
-
-	// 세션으로부터 이전에 저장된 공급자 정보값을 검색합니다. 지정된 키에 이전에 값이 저장되지 않은 경우 오류를 반환합니다.
-	value, err = gothic.GetFromSession(providerName, httpReqNRes.Req)
-	utility.PrintLog(bcncommon.SystemLogDebug, "***3 GetFromSession value", value)
-	if err != nil {
-		return "", err
-	}
-
-	// JSON 문자열을 세션으로 비정렬화
-	sess, err = provider.UnmarshalSession(value)
-	utility.PrintLog(bcncommon.SystemLogDebug, "***4 UnmarshalSession sess", sess)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "sess %+v", &sess)
 	if err != nil {
 		return "", err
 	}
@@ -254,6 +214,7 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 		}
 		params = httpReqNRes.Req.Form
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "params %+v", params)
 
 	// 신규 엑세스토큰을 발행
 	_, err = sess.Authorize(provider, params)
@@ -288,9 +249,8 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 	switch {
 	case len(user.AccessToken) == 0:
 		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take AccessToken failed"))
-	// UserID가 없는 계정이 있으므로 제외함.
-	//case len(user.UserID) == 0:
-	//	return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take UserID failed"))
+	case len(user.UserID) == 0:
+		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take UserID failed"))
 	case len(user.Email) == 0:
 		return utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("take Email failed"))
 	}
@@ -1293,6 +1253,9 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 	errCode, err = takeSocialToken(httpReqNRes, &user, pRequest)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "take access token failed", err.Error())
+		if strings.Contains(err.Error(), "KOE320") {
+			err = errors.New("소셜 오류코드 KOE320 : 같은 인가코드를 사용하여 2번 이상 사용자 토큰을 요청했거나, 인가코드 값이 잘못된 경우 발생하는 에러입니다. " + err.Error())
+		}
 		return loginSocialCertfcReply, false, errCode, err.Error()
 	}
 
