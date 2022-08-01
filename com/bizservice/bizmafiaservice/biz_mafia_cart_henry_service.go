@@ -940,7 +940,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
 		mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
 		// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 y이면 가입상태는 자동으로 CartNtryStJoined(참여중)
-		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY) {
+		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagN) {
 			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
 			mmbNtryCart.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt)
@@ -985,7 +985,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
 		utility.SprintfLog(bcncommon.SystemLogDebug, "CartNtryReq > cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY))
-		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY) {
+		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagN) {
 			// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
 			reply.NtryApvYn = bcnmafiacart.FlagY
 			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
