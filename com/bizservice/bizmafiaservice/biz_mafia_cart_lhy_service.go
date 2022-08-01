@@ -237,16 +237,6 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	)
 
 	// 현재 언더보스 조회
-	//  select
-	//	mi.mmb_no as undbos_mmb_no,
-	//	nci.img_logic_path as undbos_prof_nft_crd_img_url,
-	//	mi.nick as undbos_nick
-	//	from mmb_info mi
-	//	inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400002'
-	//	inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = '6781935303785a6'
-	//	left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id
-	//	inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id
-
 	d1 := db.Select(`
 		mi.mmb_no as undbos_mmb_no,
 		nci.img_logic_path as undbos_prof_nft_crd_img_url,
@@ -266,19 +256,6 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 
 	// 현재 회원으로 가입된 회원 중 일반카드 4장 포함 이상 가지고 있는 회원
 	// 회원등급이 카포
-	//  select
-	//	mi.mmb_no,
-	//		nci.img_logic_path as prof_nft_crd_img_url,
-	//	mi.nick,
-	//	cc1.com_cd_nm as cart_mmb_grd_nm
-	//	from mmb_info mi
-	//	inner join mmb_hold_crd mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.gen_crd_hold_cnt > 3
-	//	inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400003'
-	//	inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = '6781935303785a6'
-	//	inner join (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA004' AND use_yn = 'Y') cc1 ON cc1.com_cd = mnc.cart_mmb_grd_cd
-	//	left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id
-	//	inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id
-
 	d2 := db.Select(`
 		mi.mmb_no,
 		nci.img_logic_path as prof_nft_crd_img_url,
@@ -328,8 +305,6 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 		bosNftCrd             dbmlmafianft.NftCrd              // 보스 NFT 카드 정보
 		bosMmbWlt             dbmlmafiawlt.MmbWlt              // 언더보스 회원 지갑 정보
 		undbosMmbWlt          dbmlmafiawlt.MmbWlt              // 언더보스 회원 지갑 정보
-		//nftCrdTrscInfo        dbmlmafianft.NftCrdTrscInfo      //NFT 거래 정보
-		//cartAuthInfo          dbmlmafiacart.CartAuthInfo       // 회원 카르텔 권한 정보
 	)
 
 	// 대상 회원 일반카드 보유 카드 수 조회
@@ -535,27 +510,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				return false, "CM00000001", bcncommon.E000100001Msg
 			}
 
-			// 언더보스 카르텔 권한 정보 조회
-			//d9 := db.Select(`
-			//	mmb_reg_id,
-			//	cart_reg_id,
-			//	all_auth_yn,
-			//	undbos_mgnt_yn,
-			//	mmb_mgnt_yn,
-			//	noti_mttr_reg_yn,
-			//	brd_cre_yn,
-			//	regdt,
-			//	regr,
-			//	moddt,
-			//	modifr
-			//`)
-			//d9 = d9.Table("cart_auth_info")
-			//d9 = d9.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
-			//d9 = d9.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
-			//if err := d9.First(&cartAuthInfo).Error; err != nil {
-			//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->cartAuthInfo", err.Error())
-			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			//}
+			// 언더보스 카르텔 권한 정보 존재 여부 카운트
 			d10 := db.Table("cart_auth_info")
 			d10 = d10.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
 			d10 = d10.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
