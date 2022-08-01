@@ -2,7 +2,6 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -408,13 +407,6 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 		dayNum int = 0
 	)
 
-	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->GetSrvrTime")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
-		return false, "", bcnmafiacommon.E000800011Msg
-	}
-
 	// 정지 기간
 	switch pMmbStopInfoReq.CartStopTrmCd {
 	case "CA01600001":
@@ -428,6 +420,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 	}
 
 	// 정지 만료일
+	srvrTime, _ := utility.GetSrvrTime(db)
 	endDt = srvrTime.AddDate(0, 0, dayNum)
 
 	resp, err := bosUnbos(db, pMmbStopInfoReq.CartNo, pMmbStopInfoReq.MmbNo)
@@ -805,12 +798,6 @@ func CartChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafi
 		}
 	}()
 
-	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "CartChg-->GetSrvrTime")
-		return false, "", ""
-	}
-
 	// 알림여부
 	ntryApvYn := strings.ToUpper(strings.TrimSpace(pCartChgInfoReq.NtryApvYn))
 
@@ -825,6 +812,8 @@ func CartChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafi
 		utility.PrintLog(bcncommon.SystemLogError, "bosUnbos-->ReadyForReturn", err.Error())
 		return false, "", ""
 	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
 
 	if resp.BsUnBsSt == "CA00400001" {
 

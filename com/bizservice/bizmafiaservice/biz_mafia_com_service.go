@@ -748,11 +748,6 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 		FrndRegId string
 	)
 
-	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
-		return false, "", ""
-	}
 	// 친구의 회원등록ID
 	dbFrndId := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndAddInfoReq.FrndMmbNo)
 
@@ -769,6 +764,8 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Update", "'notcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
 	// 친구추가
 	FrndAdd := dbmlmafiamem.MmbFrnd{
 		MmbRegId:     pMmbInfo.MmbRegId,
@@ -815,13 +812,6 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 		BlkRegId string
 	)
 
-	// 서버시간
-	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
-		return false, "", ""
-	}
-
 	// 차단할 회원의 등록ID
 	dbBlkRegId := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbBlkInfoReq.BlkMmbNo)
 
@@ -830,6 +820,7 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 		return false, "", ""
 	}
 
+	srvrTime, _ := utility.GetSrvrTime(db)
 	// 회원차단
 	MmbBlk := dbmlmafiamem.MmbBlk{
 		MmbRegId:    pMmbInfo.MmbRegId,
@@ -852,12 +843,6 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 // @Return bool, string, string
 func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcReq *bmlmafiacommon.FrndNpotNotcReq) (bool, string, string) {
 
-	// 서버시간
-	srvrTime, errMsg := utility.GetSrvrTime(db)
-	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "FrndNpotNotcSettp-->GetSrvrTime")
-		return false, "", ""
-	}
 	// 알림여부
 	notcYn := strings.ToUpper(strings.TrimSpace(pFrndNpotNotcReq.NotcYn))
 
@@ -867,6 +852,7 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 		return false, "", "요청이 올바르지 않습니다."
 	}
 
+	srvrTime, _ := utility.GetSrvrTime(db)
 	dbFrndNpotNotc := db.Model(&dbmlmafiamem.MmbFrnd{})
 	dbFrndNpotNotc = dbFrndNpotNotc.Where("mmb_reg_id = ? AND mmb_frnd_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbInfo.MmbRegId, pFrndNpotNotcReq.FrndMmbNo)
 	dbFrndNpotNotc = dbFrndNpotNotc.Updates(map[string]interface{}{
