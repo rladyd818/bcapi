@@ -9,6 +9,8 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
+	"github.com/shopspring/decimal"
+
 	"gorm.io/gorm"
 	"strings"
 )
@@ -323,9 +325,10 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 		undbosACrdCnt         int64                        = 0 // 언더보스 A카드 장 수
 		undbosCartAuthInfoCnt int64                        = 0 // 언더보스 회원 카르텔 권한 정보 카운트
 		mmbCartAuthInfo       bmlmafiacart.MmbCartAuthInfo     // 회원 카르텔 권한 정보
-		bossNftCrd            dbmlmafianft.NftCrd              // 보스 NFT 카드 정보
-		nftCrdTrscInfo        dbmlmafianft.NftCrdTrscInfo      //NFT 거래 정보
-		undbosMmbWlt          dbmlmafiawlt.MmbWlt              // 회원 지갑 정보
+		bosNftCrd             dbmlmafianft.NftCrd              // 보스 NFT 카드 정보
+		bosMmbWlt             dbmlmafiawlt.MmbWlt              // 언더보스 회원 지갑 정보
+		undbosMmbWlt          dbmlmafiawlt.MmbWlt              // 언더보스 회원 지갑 정보
+		//nftCrdTrscInfo        dbmlmafianft.NftCrdTrscInfo      //NFT 거래 정보
 		//cartAuthInfo          dbmlmafiacart.CartAuthInfo       // 회원 카르텔 권한 정보
 	)
 
@@ -399,7 +402,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			`)
 			d5 = d5.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
 			d5 = d5.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-			if err := d5.First(&bossNftCrd).Error; err != nil {
+			if err := d5.First(&bosNftCrd).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
@@ -412,7 +415,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
-			// 언더보스 지갑 주소 조회
+			// 보스 지갑 주소 조회
 			d6 := db.Select(`
 				mw.mmb_reg_id,
 				mw.wlt_reg_seq,
@@ -429,12 +432,37 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				mw.moddt,
 				mw.modifr
 			`)
-			d6 = d6.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
-			d6 = d6.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bossNftCrd.BlkchnDvCd)
-			if err := d6.First(&undbosMmbWlt).Error; err != nil {
+			d6 = d6.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
+			d6 = d6.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
+			if err := d6.First(&bosMmbWlt).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
+
+			// 언더보스 지갑 주소 조회
+			d7 := db.Select(`
+				mw.mmb_reg_id,
+				mw.wlt_reg_seq,
+				mw.blkchn_dv_cd,
+				mw.coin_tkn_cd,
+				mw.wlt_nm,
+				mw.wlt_st_cd,
+				mw.prvkey_file_path,
+				mw.wlt_addr,
+				mw.wlt_psw,
+				mw.hold_coin_qnt,
+				mw.regdt,
+				mw.regr,
+				mw.moddt,
+				mw.modifr
+			`)
+			d7 = d7.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", undbosMmbInfo.MmbRegId)
+			d7 = d7.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
+			if err := d7.First(&undbosMmbWlt).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
 			// 트랜잭션 Start
 			tx := db.Begin()
 			defer func() {
@@ -448,9 +476,10 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				srvrTime, _ := utility.GetSrvrTime(db)
 
 				// nft카드 정보 변경
-				d7 := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", bossNftCrd.NftCrdRegId)
-				err := d7.Updates(map[string]interface{}{
+				d8 := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", bosNftCrd.NftCrdRegId)
+				err := d8.Updates(map[string]interface{}{
 					"cur_ownr_mmb_reg_id": undbosMmbInfo.MmbRegId, // 현재 보유 회원 등록 id
+					"nft_crd_hold_dv_cd":  "NF00900003",           // NFT카드보유구분코드
 					"moddt":               srvrTime,               // 수정일
 					"modifr":              pMmbInfo.MmbRegId,      // 수정자
 				}).Error
@@ -462,24 +491,24 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 				// nft카드 거래 내역 생성
 				crdTrscData := dbmlmafianft.NftCrdTrscInfo{
-					NftTrscRegId:    utility.MakeBizID("N", 5),      //NFT거래등록ID
-					NftCrdRegId:     nftCrdTrscInfo.NftCrdRegId,     //NFT카드등록ID
-					InoutDvCd:       "CM00600001",                   //내외부구분코드
-					TrscDvCd:        "NF00800003",                   //거래구분코드
-					TnsfMmbRegId:    nftCrdTrscInfo.UdtkMmbRegId,    //양도회원등록ID
-					TnsfWltAddr:     nftCrdTrscInfo.UdtkWltAddr,     //양도지갑주소
-					UdtkMmbRegId:    undbosMmbInfo.MmbRegId,         //양수회원등록ID
-					UdtkWltAddr:     undbosMmbWlt.WltAddr,           //양수지갑주소
-					Trddy:           srvrTime,                       //거래일
-					TrscCpldt:       srvrTime,                       //거래완료일
-					NftTrscStCd:     "NF00700006",                   //NFT거래상태코드
-					TrscBlkchnDvCd:  nftCrdTrscInfo.TrscBlkchnDvCd,  //거래블록체인구분코드
-					TrscCoinTknCd:   nftCrdTrscInfo.TrscCoinTknCd,   //거래코인토큰코드
-					TrscCoinQnt:     nftCrdTrscInfo.TrscCoinQnt,     //거래코인수량
-					TrscCommCoinQnt: nftCrdTrscInfo.TrscCommCoinQnt, //거래수수료코인수량
-					TrscAmt:         nftCrdTrscInfo.TrscAmt,         //거래금액
-					NftTknId:        nftCrdTrscInfo.NftTknId,        //NFT토큰ID
-					PchTrsnId:       "",                             //구매트랜잭션ID
+					NftTrscRegId:    utility.MakeBizID("N", 5), //NFT거래등록ID
+					NftCrdRegId:     bosNftCrd.NftCrdRegId,     //NFT카드등록ID
+					InoutDvCd:       "CM00600001",              //내외부구분코드
+					TrscDvCd:        "NF00800003",              //거래구분코드
+					TnsfMmbRegId:    pMmbInfo.MmbRegId,         //양도회원등록ID
+					TnsfWltAddr:     bosMmbWlt.WltAddr,         //양도지갑주소
+					UdtkMmbRegId:    undbosMmbInfo.MmbRegId,    //양수회원등록ID
+					UdtkWltAddr:     undbosMmbWlt.WltAddr,      //양수지갑주소
+					Trddy:           srvrTime,                  //거래일
+					TrscCpldt:       srvrTime,                  //거래완료일
+					NftTrscStCd:     "NF00700006",              //NFT거래상태코드
+					TrscBlkchnDvCd:  bosNftCrd.BlkchnDvCd,      //거래블록체인구분코드
+					TrscCoinTknCd:   "",                        //거래코인토큰코드
+					TrscCoinQnt:     decimal.NewFromFloat(0.0), //거래코인수량
+					TrscCommCoinQnt: decimal.NewFromFloat(0.0), //거래수수료코인수량
+					TrscAmt:         0,                         //거래금액
+					NftTknId:        bosNftCrd.NftTknId,        //NFT토큰ID
+					PchTrsnId:       "",                        //구매트랜잭션ID
 				}
 
 				if err := tx.Create(&crdTrscData).Error; err != nil {
@@ -491,11 +520,14 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 			// 회원 가입 카르텔 정보에 언더보스 대상 회원에 대한 임명 정보 업데이트
 			srvrTime, _ := utility.GetSrvrTime(db)
-			d8 := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
-			err := d8.Updates(map[string]interface{}{
-				"cur_ownr_mmb_reg_id": undbosMmbInfo.MmbRegId, // 현재 보유 회원 등록 id
-				"moddt":               srvrTime,               // 수정일
-				"modifr":              pMmbInfo.MmbRegId,      // 수정자
+			d9 := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+			err := d9.Updates(map[string]interface{}{
+				"cart_mmb_grd_cd":       "CA00400002",          // 카르텔회원등급코드
+				"undbos_appott_st_cd":   "CA00500001",          // 언더보스임명상태코드
+				"undbos_auth_regdt":     srvrTime,              // 언더보스권한등록일
+				"undbos_nft_crd_reg_id": bosNftCrd.NftCrdRegId, // 언더보스NFT카드등록ID
+				"moddt":                 srvrTime,              // 수정일
+				"modifr":                pMmbInfo.MmbRegId,     // 수정자
 			}).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->Updates", err.Error())
@@ -524,11 +556,10 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->cartAuthInfo", err.Error())
 			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			//}
-
-			d9 := db.Table("cart_auth_info")
-			d9 = d9.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
-			d9 = d9.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
-			d9 = d9.Count(&undbosCartAuthInfoCnt)
+			d10 := db.Table("cart_auth_info")
+			d10 = d10.Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
+			d10 = d10.Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+			d10 = d10.Count(&undbosCartAuthInfoCnt)
 
 			// 언더보스 카트텔 권한 정보 없으면 등록
 			if undbosCartAuthInfoCnt <= 0 {
