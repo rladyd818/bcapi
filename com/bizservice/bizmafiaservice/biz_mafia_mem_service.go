@@ -56,6 +56,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -664,6 +665,9 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		mmbInfo.KornNm = user.Name
 		mmbInfo.Eml = user.Email
 		mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
+		mmbInfo.ActInfoRlseYn = bcnmafiacart.FlagY
+		mmbInfo.SysNotiNotcYn = bcnmafiacart.FlagY
+		mmbInfo.StkNotcYn = bcnmafiacart.FlagY
 		mmbInfo.Ntrydt = srvrTime
 
 		switch {
