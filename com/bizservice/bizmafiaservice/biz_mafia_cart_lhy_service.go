@@ -480,7 +480,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 					UdtkWltAddr:     undbosMmbWlt.WltAddr,      //양수지갑주소
 					Trddy:           srvrTime,                  //거래일
 					TrscCpldt:       srvrTime,                  //거래완료일
-					NftTrscStCd:     "NF00700006",              //NFT거래상태코드
+					NftTrscStCd:     "NF00700008",              //NFT거래상태코드
 					TrscBlkchnDvCd:  bosNftCrd.BlkchnDvCd,      //거래블록체인구분코드
 					TrscCoinTknCd:   "",                        //거래코인토큰코드
 					TrscCoinQnt:     decimal.NewFromFloat(0.0), //거래코인수량
