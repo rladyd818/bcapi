@@ -381,7 +381,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			`)
 			d5 = d5.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
 			d5 = d5.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-			if err := d5.First(&bosNftCrd).Error; err != nil {
+			if err := d5.Find(&bosNftCrd).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
@@ -413,7 +413,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			`)
 			d6 = d6.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
 			d6 = d6.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
-			if err := d6.First(&bosMmbWlt).Error; err != nil {
+			if err := d6.Find(&bosMmbWlt).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
@@ -437,7 +437,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			`)
 			d7 = d7.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", undbosMmbInfo.MmbRegId)
 			d7 = d7.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", bosNftCrd.BlkchnDvCd)
-			if err := d7.First(&undbosMmbWlt).Error; err != nil {
+			if err := d7.Find(&undbosMmbWlt).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->nftCrd", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
