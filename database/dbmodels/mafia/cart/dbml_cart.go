@@ -174,6 +174,7 @@ func (CartBrd) TableName() string {
 
 // CartAuthInfo : 카르텔권한정보
 type CartAuthInfo struct {
+	MmbRegId      string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
 	CartRegId     string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
 	AllAuthYn     string         `json:"all_authority_fg" gorm:"column:all_auth_yn"`          //전체권한여부
 	UndbosMgntYn  string         `json:"undrbos_mangement_fg" gorm:"column:undbos_mgnt_yn"`   //언더보스관리여부
