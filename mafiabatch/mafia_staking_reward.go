@@ -79,7 +79,11 @@ func setWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error
 	db := b.MustGet("db").(*gorm.DB)
 
 	// get launch time
-	workCtx.endTm = b.MustGet(tag + "_EndTime").(time.Time)
+	if value, exist := b.Get(tag + "_ScheTime"); exist {
+		workCtx.endTm = value.(time.Time)
+	} else {
+		workCtx.endTm = time.Now()
+	}
 	workCtx.beginTm = workCtx.endTm.AddDate(0, 0, -1)
 
 	// get member list
