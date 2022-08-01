@@ -48,8 +48,24 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 // @Param db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre
 // @Return bool, string, string, string
 func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
-	// 회원등록ID로 지갑 생성
-	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pMmbInfo.MmbRegId)
+
+	// db에서 지갑SEQ 가져옴
+	var wltRegSeq []int64
+	for i := 0; i < 2; i++ {
+		var seq int64
+		dbWltRegSeq := db.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
+		if err := dbWltRegSeq.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Take", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+		}
+
+		wltRegSeq = append(wltRegSeq, seq)
+	}
+
+	seqStr := strconv.FormatInt(wltRegSeq[0], 10)
+	// 회원등록ID로 지갑 생성(현재 ci없음)
+	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pMmbInfo.MmbRegId, seqStr, "BC00100001", pMmbInfo.Ci)
 	if !isOk {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
@@ -104,23 +120,12 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		}
 
 		// 암호화된 비밀번호
-		password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.Wk)
-
-		// db에서 지갑SEQ 가져옴
-		var wltRegSeq int64
-		dbWltRegSeq := dbTxInfo.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&wltRegSeq)
-		if err := dbWltRegSeq.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Scan", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-			dbTxInfo.Rollback()
-			klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, pMmbInfo.MmbRegId, address, bcnmafiacommon.MafiaBucketMmKeyFile) // 버킷에 생성된 지갑키 삭제
-			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-		}
+		password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
 
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
 			MmbRegId:    pMmbInfo.MmbRegId,
-			WltRegSeq:   wltRegSeq, // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
+			WltRegSeq:   wltRegSeq[i], // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
 			BlkchnDvCd:  "BC00100001",
 			CoinTknCd:   coinTknCd,
 			WltNm:       wltNm,
@@ -447,7 +452,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		keyPath := filepath.Join(blkchnDvCd, bizWltAddr, bizWltAddr+".json")
 
 		// password 복호화
-		password, errMsg := klaytnsdkutility.GetPassword(bizWlts[0].WltPsw, bcnmafiacommon.Wk)
+		password, errMsg := klaytnsdkutility.GetPassword(bizWlts[0].WltPsw, bcnmafiacommon.MWk)
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetPassword", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, errMsg)
