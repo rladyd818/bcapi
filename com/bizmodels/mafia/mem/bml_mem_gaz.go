@@ -4,8 +4,14 @@ import bmlcommon "bcapi/com/bizmodels/common"
 
 // MpagMainInfoReq : 마이페이지메인정보요청
 type MpagMainInfoReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	AppVer string `json:"app_version" binding:"required"`   //앱버전
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 마이페이지메인정보회신 - 기본정보
+type MyNormalInfo struct {
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"'`                         //닉네임
+	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
 }
 
 // 마이페이지메인정보회신 - 관심분야목록
@@ -15,16 +21,24 @@ type MyCncrnSphrList struct {
 
 // MpagMainInfoReply : 마이페이지메인정보회신
 type MpagMainInfoReply struct {
-	ProfNftCrdImgUrl string            `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
-	Nick             string            `json:"nickname" gorm:"column:nick"'`                         //닉네임
-	StMsg            string            `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
-	MyCncrnSphrList  []MyCncrnSphrList `json:"concern_sphere_list"`                                  //관심분야목록
-	VerInfo          string            `json:"version_info" gorm:"column:app_ver"`                   //버전정보
+	MyNormalInfo
+	MyCncrnSphrList []MyCncrnSphrList `json:"concern_sphere_list"` //관심분야목록
 }
 
 //	MpagMmbInfoReq : 마이페이지 회원 정보 요청
 type MpagMmbInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 마이페이지메인정보회신 - 기본정보
+type BasicInfo struct {
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`    //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                             //닉네임
+	StMsg            string `json:"state_message" gorm:"column:st_msg"`                      //상태메시지
+	NotiNotcYn       string `json:"notice_note_fg" gorm:"column:sys_noti_notc_yn""`          //공지알림여부
+	StkNotcYn        string `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                 //스테이킹알림여부
+	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
+	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
 }
 
 // 마이페이지회원정보회신 - 관심분야목록
@@ -36,13 +50,8 @@ type CncrnSphrList struct {
 
 // MpagMmbInfoReply: 마이페이지회원정보회신
 type MpagMmbInfoReply struct {
-	ProfNftCrdImgUrl string          `json:"profle_nft_card_img_url"`  //프로필NFT카드이미지URL
-	Nick             string          `json:"nickname"`                 //닉네임
-	StMsg            string          `json:"state_message"`            //상태메시지
-	NotiNotcYn       string          `json:"notice_note_fg"`           //공지알림여부
-	StkNotcYn        string          `json:"stakg_note_fg"`            //스테이킹알림여부
-	ActInfoRlseYn    string          `json:"activity_info_release_fg"` //활동정보공개여부
-	CncrnSphrList    []CncrnSphrList `json:"concern_sphere_list"`      //관심분야목록
+	BasicInfo
+	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"` //관심분야목록
 }
 
 // NftCrdListReq : NFT카드목록요청
@@ -73,7 +82,6 @@ type PrCncrnSphrList struct {
 type ProfInfoSaveReq struct {
 	MmbNo           string            `json:"member_number" binding:"required"`    //회원번호
 	NftCrdNo        string            `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
-	Nick            string            `json:"nickname" binding:"required"`         //닉네임
 	StMsg           string            `json:"state_message" binding:"omitempty"`   //상태메시지
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                 //관심분야목록
 }
@@ -202,10 +210,10 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    int64  `json:"notice_number" gorm:"column:noti_no"` //공지번호
-	NotiTitle string `json:"notice_title" gorm:"column:noti_ctt"` //공지제목
-	Regdt     string `json:"registdate" gorm:"column:regdt"`      //등록일
-	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`    //신규등록여부
+	NotiNo    int64  `json:"notice_number" gorm:"column:noti_no"`   //공지번호
+	NotiTitle string `json:"notice_title" gorm:"column:noti_title"` //공지제목
+	Regdt     string `json:"registdate" gorm:"column:regdt"`        //등록일
+	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
 }
 
 // NotiMttrListReply : 공지사항목록회신

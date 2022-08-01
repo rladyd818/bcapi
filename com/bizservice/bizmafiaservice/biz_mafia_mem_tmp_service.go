@@ -3,19 +3,25 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
-	"gorm.io/gorm"
 	"html/template"
 	"log"
 	"net/http"
+	"strings"
 )
 
 var ProvidersStringMap = make(map[string]string)
 var ProvidersKeyArray []string
+
+// ProviderIndex : 인증 공급자
+// TODO : 인증 개발용 더미. 삭제 예정
+type ProviderIndex struct {
+	Providers    []string
+	ProvidersMap map[string]string
+}
 
 // TODO : 인증 개발용 더미. 삭제 예정
 // 인덱스 페이지
@@ -35,9 +41,9 @@ body        { padding-top:70px; }
 <div class="jumbotron text-center text-success">
 <h1><span class="fa fa-lock"></span> Social Authentication</h1>
 <p>Login or Register with:</p>
-<a href="/mafiaa/mem/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
-<a href="/mafiaa/mem/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
-<a href="/mafiaa/mem/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
+<a href="/mafiaa/mem/auth/apple" class="btn btn-danger"><span class="fa fa-apple"></span> SignIn with apple</a>
+<a href="/mafiaa/mem/auth/kakao" class="btn btn-danger"><span class="fa fa-kakao"></span> SignIn with Kakao</a>
+<a href="/mafiaa/mem/auth/google" class="btn btn-danger"><span class="fa fa-google"></span> SignIn with Google</a>
 </div>
 </div>
 </body>
@@ -47,7 +53,7 @@ body        { padding-top:70px; }
 // TODO : 인증 개발용 더미. 삭제 예정
 // 유저정보 페이지
 var userTemplate = `
-<p><a href="http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081/auth/logout/{{.Provider}}">logout</a></p>
+<p><a href="/mafiaa/mem/logout/{{.Provider}}">logout</a></p>
 <p>Name: {{.Name}} [{{.LastName}}, {{.FirstName}}]</p>
 <p>Email: {{.Email}}</p>
 <p>NickName: {{.NickName}}</p>
@@ -60,9 +66,22 @@ var userTemplate = `
 <p>RefreshToken: {{.RefreshToken}}</p>
 `
 
+var (
+	logoutTemplate = `
+<p><a href="/mafiaa/mem/logout/{{.Provider}}">logout</a></p>
+<h3><span class="fa fa-lock"></span> ** Provider **</h3>
+<p>{{.Provider}}</p>
+<h3><span class="fa fa-lock"></span> ** Code **</h3>
+<p>{{.Code}}</p>
+<h3><span class="fa fa-lock"></span> ** State **</h3>
+<p>{{.State}}</p>
+`
+)
+
 // TODO : 인증 개발용 더미. 삭제 예정
 // 인증 첫페이지
-func ReqAuth(res http.ResponseWriter, providerIndex *mem.ProviderIndex) {
+func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
+	//gothic.StoreInSession(gothic.SessionName, "", nil, res)
 	t, _ := template.New("foo").Parse(indexTemplate)
 	err := t.Execute(res, providerIndex)
 	if err != nil {
@@ -109,8 +128,40 @@ func CalbkAuthtcn(c *gin.Context) {
 // 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
 // 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
 func CalbkAuthtcnEmpty(c *gin.Context) {
+	var (
+		err          error
+		providerName string
+	)
+
+	res := c.Writer
 	req := c.Request
-	utility.PrintLog(bcncommon.SystemLogDebug, "^^^^^ auth code", req.URL.RawQuery)
+	queryString := req.URL.RawQuery
+	type authCode struct {
+		Provider string
+		Code     string
+		State    string
+	}
+	providerName, err = gothic.GetProviderName(req)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProviderName", goth.User{}.UserID, err.Error())
+		return
+	}
+	slice := strings.Split(queryString, "=")
+	sliceCode := strings.Split(slice[1], "&")
+	authCodeSt := authCode{
+		Provider: providerName,
+		Code:     sliceCode[0],
+		State:    slice[2],
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "AUTH Code %s", authCodeSt.Code)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "AUTH State %s", authCodeSt.State)
+	t, _ := template.New("foo").Parse(logoutTemplate)
+	err = t.Execute(res, authCodeSt)
+	if err != nil {
+		// TODO exception
+		utility.SprintfLog(bcncommon.SystemLogDebug, "logoutTemplate Execute %+v", err)
+		return
+	}
 }
 
 // 소셜 인증 로그아웃
@@ -124,7 +175,7 @@ func Logout(c *gin.Context) {
 		log.Println("Logout ERROR", err.Error())
 		return
 	}
-	res.Header().Set("Location", "/")
+	res.Header().Set("Location", "/mafiaa/mem/test")
 	res.WriteHeader(http.StatusTemporaryRedirect)
 }
 
@@ -133,7 +184,7 @@ func Logout(c *gin.Context) {
 // @Description : 세션이 있다면 유저 정보를 가져오고, 없다면 인증(토큰) 요청
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CmpltUsrAuthtctn(db *gorm.DB, c *gin.Context) (bool, string, string) {
+func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	res := c.Writer
 	req := c.Request
 	q := c.Request.URL.Query()

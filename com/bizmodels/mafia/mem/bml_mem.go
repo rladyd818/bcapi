@@ -77,25 +77,6 @@ type MmbInfoNSocial struct {
 	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                           //등록일
 }
 
-// SmsSelfCertfcInfoReq MEM-03-001 SMS 본인인증 정보 요청
-type SmsSelfCertfcInfoReq struct {
-}
-type SmsSelfCertfcInfoReply struct {
-	SmsCertfcRequestKey string `json:"certfc_request_key"` // sms 인증 요청키
-}
-
-// SmsSelfCertfcResultConfirmationReq MEM-03-003 SMS 본인인증 결과 확인 요청
-type SmsSelfCertfcResultConfirmationReq struct {
-	SmsCertfcRequestKey    string `json:"certfc_request_key"`         // sms 인증 요청키
-	SmsSelfCertfcResultKey string `json:"sms_self_certfc_result_key"` // sms 본인인증 결과키
-	AgreeStipList          []struct {
-		StplNo string `json:"stip_number"` //약관번호
-	} `json:"agree_stip_list"`
-}
-type SmsSelfCertfcResultConfirmationReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
-}
-
 // CncrnSphrSaveReq MEM-04-001 관심분야 저장 요청
 type CncrnSphrSaveReq struct {
 	MmbNo        string        `json:"member_number"`                          //회원번호
@@ -147,13 +128,7 @@ type LoginPinNumberConfirmationReply struct {
 
 }
 
-// ProviderIndex : 인증 공급자
-// TODO : 인증 개발용 더미. 삭제 예정
-type ProviderIndex struct {
-	Providers    []string
-	ProvidersMap map[string]string
-}
-
+// HttpReqNRes 소셜인증용
 type HttpReqNRes struct {
 	Req *http.Request
 	Res gin.ResponseWriter
