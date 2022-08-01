@@ -56,6 +56,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -73,7 +74,6 @@ import (
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -469,8 +469,6 @@ func CheckSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep bcnmafiam
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 SMS본인인증 절차를 진행하시기 바랍니다.")
-			case bcnmafiamem.Smscertfccompl: // sms인증완료
 				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 관심분야등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
 				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 닉네임등록 절차를 진행하시기 바랍니다.")
@@ -494,13 +492,10 @@ func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbInfo 
 	err = getMmbInfoAndSocialGearInfo(db, err, mmbInfo.MmbRegId, mmbInfo, msgi)
 	if err != nil {
 		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("회원 소셜 연동정보 조회에 실패하였습니다. 재로그인 해주시기 바랍니다."))
+		return errCode, err
 	}
 	// 가입 단계를 체크
 	err = CheckSignUpProcessStep(db, mmbInfo.MmbStCd, conditionStep, mmbInfo.Wtddt)
-	if err != nil {
-		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "",
-			errors.New("checkSetpAndGetMmbInfoAndGetSocialGearInfo -> CheckSignUpProcessStep MmbStCd["+mmbInfo.MmbStCd+"], nowStep["+string(conditionStep)+"]"))
-	}
 	return errCode, err
 }
 
@@ -670,6 +665,9 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 		mmbInfo.KornNm = user.Name
 		mmbInfo.Eml = user.Email
 		mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
+		mmbInfo.ActInfoRlseYn = bcnmafiacart.FlagY
+		mmbInfo.SysNotiNotcYn = bcnmafiacart.FlagY
+		mmbInfo.StkNotcYn = bcnmafiacart.FlagY
 		mmbInfo.Ntrydt = srvrTime
 
 		switch {
@@ -796,151 +794,6 @@ func SocialCertfc(tokenString string, httpReqNRes *bmlmafiamem.HttpReqNRes, webA
 	return socialCertfcReply, true, "", ""
 }
 
-// SmsSelfCertfcInfo SMS 본인인증 정보 요청
-// @Summary :
-// @Description :
-// @Param c *gin.Context, db *gorm.DB, pSmsSelfCertfcInfoReq *bmlmafiamem.SmsSelfCertfcInfoReq
-// @Return bmlmafiamem.SmsSelfCertfcInfoReply, bool, string, string
-func SmsSelfCertfcInfo(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pRequest *bmlmafiamem.SmsSelfCertfcInfoReq) (bmlmafiamem.SmsSelfCertfcInfoReply, bool, string, string) {
-
-	var (
-		err           error
-		errCode       string
-		authReqKeyStr string
-
-		smsSelfCertfcInfoReply bmlmafiamem.SmsSelfCertfcInfoReply
-
-		mmbInfo dbmlmafiamem.MmbInfo
-		msgi    dbmlmafiamem.MmbSocGearInfo
-
-		rClient utility.RedisClient
-	)
-
-	if len(webAppTokenInfo.TokenMmbRegID) == 0 {
-		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
-		return smsSelfCertfcInfoReply, false, "", "로그인 후 사용해 주시기 바랍니다."
-	}
-
-	// 회원 정보 및 소셜연동정보 조회
-	err = getMmbInfoAndSocialGearInfo(db, err, webAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
-	if err != nil {
-		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
-		return smsSelfCertfcInfoReply, false, errCode, err.Error()
-	}
-
-	// 1. 인증요청키 생성 : SHA512 HASH(소셜인증세션토큰->회원등록ID + 소셜인증세션토큰->소셜연동키)
-	authReqKeyStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, msgi.SocGearKy)
-
-	// 2. 인증요청키  저장
-	// redis client
-	rClient = *utility.RedisInit()
-	defer rClient.Close()
-	err = rClient.SetKey("smsCertfcReqKey", authReqKeyStr, 0)
-	if err != nil {
-		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("SmsSelfCertfcInfo > redis set smsCertfcReqKey"))
-		return smsSelfCertfcInfoReply, false, errCode, err.Error()
-	}
-
-	smsSelfCertfcInfoReply = bmlmafiamem.SmsSelfCertfcInfoReply{
-		SmsCertfcRequestKey: authReqKeyStr,
-	}
-	return smsSelfCertfcInfoReply, true, "", ""
-}
-
-// SmsSelfCertfcResultConfirmation MEM-03-003 SMS 본인인증 결과 확인 요청
-// @Summary :
-// @Description :
-// @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.SmsSelfCertfcResultConfirmationReq
-// @Return bmlmafiamem.SmsSelfCertfcResultConfirmationReply, bool, string, string
-func SmsSelfCertfcResultConfirmation(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
-	pRequest *bmlmafiamem.SmsSelfCertfcResultConfirmationReq) (bmlmafiamem.SmsSelfCertfcResultConfirmationReply, bool, string, string) {
-
-	var (
-		err             error
-		errCode         string
-		smsCertfcReqKey string
-		sessTkn         string
-		tx              *gorm.DB
-
-		smsSelfCertfcResultConfirmationReply bmlmafiamem.SmsSelfCertfcResultConfirmationReply
-
-		mmbInfo dbmlmafiamem.MmbInfo
-		msgi    dbmlmafiamem.MmbSocGearInfo
-
-		rClient utility.RedisClient
-	)
-
-	if len(webAppTokenInfo.TokenMmbRegID) == 0 {
-		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
-		return smsSelfCertfcResultConfirmationReply, false, "", "로그인 후 사용해 주시기 바랍니다."
-	}
-
-	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
-	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
-	errCode, err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Socialcertfccompl)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error SmsSelfCertfcResultConfirmation checkSetpAndGetMmbInfoAndGetSocialGearInfo : ", err.Error())
-		return smsSelfCertfcResultConfirmationReply, false, errCode, err.Error()
-	}
-
-	// 1. 인증요청키 생성 : SHA512 HASH(소셜인증세션토큰->회원등록ID + 소셜인증세션토큰->소셜연동키)
-	//authReqKey := sha512.Sum512([]byte(mmbInfo.MmbRegId + msgi.SocGearKy))
-	//authReqKeyStr := hexutil.Encode(authReqKey[:])[2:]
-
-	// 인증요청기 조회
-	// redis client
-	rClient = *utility.RedisInit()
-	defer rClient.Close()
-	err = rClient.GetKey("smsCertfcReqKey", &smsCertfcReqKey)
-
-	// TODO : SMS 본인인증 API 이용하여 본인인증 후 CI 획득
-	// TODO : CI hash 생성
-
-	tx = db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-		}
-	}()
-
-	if err = tx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-		return smsSelfCertfcResultConfirmationReply, false, "", err.Error()
-	}
-
-	// TODO : 회원정보(성명, 생년월일, 성별, 이메일, 휴대폰번호, CI, 회원상태코드) 업데이트
-	err = tx.Model(&mmbInfo).Update("mmb_st_cd", bcnmafiamem.Smscertfccompl).Error
-	if err != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-		return smsSelfCertfcResultConfirmationReply, false, "", err.Error()
-	}
-
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr := tx.Commit().Error
-	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
-		tx.Rollback()
-		return smsSelfCertfcResultConfirmationReply, false, "", txErr.Error()
-	}
-
-	// -------------[Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
-	// -------------[Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, err = deleteAndMakeAppSessionToken(tokenString, db, &rClient, err, bcnmafiamem.TokenTypeB, webAppTokenInfo, &mmbInfo, &msgi)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
-		tx.Rollback()
-		return smsSelfCertfcResultConfirmationReply, false, "", err.Error()
-	}
-
-	smsSelfCertfcResultConfirmationReply = bmlmafiamem.SmsSelfCertfcResultConfirmationReply{
-		SessTkn: sessTkn,
-	}
-	return smsSelfCertfcResultConfirmationReply, true, "", ""
-}
-
 // CncrnSphrSave MEM-04-001 관심분야 저장 요청
 // @Summary :
 // @Description :
@@ -969,7 +822,7 @@ func CncrnSphrSave(webAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
-	errCode, err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Smscertfccompl)
+	errCode, err = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Socialcertfccompl)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error CncrnSphrSave checkSetpAndGetMmbInfoAndGetSocialGearInfo : ", err.Error())
 		return cncrnSphrSaveReply, false, errCode, err.Error()
@@ -1167,7 +1020,6 @@ func PinNumberSave(tokenString string, webAppTokenInfo bmlmafiacommon.WebAppToke
 	}
 
 	// -------------2. 핀번호 해시 변환
-	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
 	pinHash = sha512.Sum512([]byte(mmbInfo.MmbRegId + strconv.FormatInt(pRequest.Pin_No, 10)))
 	pinHashStr = hexutil.Encode(pinHash[:])[2:]
 	// -------------3. 핀번호 저장
@@ -1398,7 +1250,7 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	)
 
 	if len(webAppTokenInfo.TokenMmbRegID) == 0 {
-		utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogInfo, "LoginPinNumberConfirmation - 토큰이 유효하지 않습니다. 앱세션토큰에 회원등록아이디가 없음. 소셜인증 필요", mmbInfo.MmbRegId)
 		return loginPinNumberConfirmationReply, false, "", "로그인 후 사용해 주시기 바랍니다."
 	}
 
@@ -1410,7 +1262,7 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	mmbInfo.MmbRegId = webAppTokenInfo.TokenMmbRegID
 	err = getMmbInfoAndSocialGearInfo(db, err, webAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
 	if err != nil {
-		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("SmsSelfCertfcInfo > getMmbInfoAndSocialGearInfo"))
+		errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", errors.New("LoginPinNumberConfirmation > getMmbInfoAndSocialGearInfo"))
 		return loginPinNumberConfirmationReply, false, errCode, err.Error()
 	}
 
@@ -1429,7 +1281,6 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	}
 
 	// -------------2. 핀번호 해시 변환
-	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
 	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, strconv.FormatInt(pRequest.Pin_No, 10))
 
 	if mmbInfo.PinNo != pinHashStr {
@@ -1481,9 +1332,6 @@ func SocialLogout(pHttp bmlmafiamem.HttpReqNRes) error {
 	)
 
 	err = gothic.Logout(pHttp.Res, pHttp.Req)
-	// Temporary Redirect 처리
-	pHttp.Res.Header().Set("Location", "/")
-	pHttp.Res.WriteHeader(http.StatusTemporaryRedirect)
 	return err
 }
 

@@ -94,13 +94,15 @@ type ExecTxInfo struct {
 	Path         string // 키 경로
 	ContractType string // 호출할 컨트랙트의 표준(ex. "ERC20", "ERC721", "ERC1155", "staking")
 	Bucket       int    // 사용할 버킷
+	Password     string // 키를 가져올 때 사용할 암호
 }
 
 type SendCoinInfo struct {
-	Account string
-	To      string
-	RegID   string
-	Path    string
-	Value   string
-	Bucket  int
+	Account  string // 함소 호출자 계정(from)
+	To       string // 코인을 전송할 대상자 계정(to)
+	RegID    string // 호출자 회원등록ID
+	Path     string // 키 경로
+	Value    string // 전송할 밸런스 값
+	Bucket   int    // 사용할 버킷
+	Password string // 키를 가져올 때 사용할 암호
 }

@@ -51,15 +51,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiMem := r.Group("/mem").Use(Validator())
 	{
 		// 회원가입
-		rgAppApiMem.POST("/memberstiplist", membersTipListReq)                                   // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/socialcertfc", socialCertfcReq)                                       // MEM-02-001 소셜 인증 요청
-		rgAppApiMem.POST("/smsselfcertfcinfo", smsSelfCertfcInfoReq)                             // MEM-03-001 SMS 본인인증 정보 요청
-		rgAppApiMem.POST("/smsselfcertfcresultconfirmation", smsSelfCertfcResultConfirmationReq) // MEM-03-003 SMS 본인인증 결과 확인 요청
-		rgAppApiMem.POST("/concernspheresave", concernSphereSaveReq)                             // MEM-04-001 관심분야 저장 요청
-		rgAppApiMem.POST("/nicknamesave", nicknameSaveReq)                                       // MEM-04-002 닉네임 저장 요청
-		rgAppApiMem.POST("/pinnumbersave", pinNumberSaveReq)                                     // MEM-04-003 핀번호 저장 요청
-		rgAppApiMem.POST("/loginsocialcertfc", loginSocialCertfcReq)                             // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq)           // MEM-05-002 로그인 핀번호 확인 요청
+		rgAppApiMem.POST("/memberstiplist", membersTipListReq)                         // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/socialcertfc", socialCertfcReq)                             // MEM-02-001 소셜 인증 요청
+		rgAppApiMem.POST("/concernspheresave", concernSphereSaveReq)                   // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/nicknamesave", nicknameSaveReq)                             // MEM-04-002 닉네임 저장 요청
+		rgAppApiMem.POST("/pinnumbersave", pinNumberSaveReq)                           // MEM-04-003 핀번호 저장 요청
+		rgAppApiMem.POST("/loginsocialcertfc", loginSocialCertfcReq)                   // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/loginpinnumberconfirmation", loginPinNumberConfirmationReq) // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
@@ -103,12 +101,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/faqinfoinquiry", FaqInfoInqReq)          // MEM-16-003 FAQ 정보 조회 요청
 
 		// 회원 핀 번호 변경
-		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq) // SMS 본인인증 정보 요청
-		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)  // SMS 본인인증 결과 통보
-		//rgAppApiMem.POST("/smsselfcertfcresultconfirmation", SmsSefCertRsltCnfmReq) // SMS 본인인증 결과 확인 요청
 		//rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
-		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)                // 회원 로그아웃
-		//rgAppApiMem.POST("/smsselfcertfcinfo", SmsSefCertInfoReq)                // 회원 탈퇴
+		//rgAppApiMem.POST("/", )                // 회원 로그아웃
+		//rgAppApiMem.POST("/", )                // 회원 탈퇴
 		/*회원 로그아웃/탈퇴시 트랜잭션이 유효할 때 소셜 로그아웃 기능(bizmafiaservice.SocialLogout(c))을 추가 바랍니다. 함수에 필요한 인자는 컨텍스트(gin.Context) 입니다.*/
 	}
 

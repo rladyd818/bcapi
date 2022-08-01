@@ -4,7 +4,6 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	"bcapi/com/bizmodels/mafia/mem"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -18,19 +17,19 @@ func calbkAthtcn(c *gin.Context) {
 	bizmafiaservice.CalbkAuthtcn(c)
 }
 
-// lgout
-func lgout(c *gin.Context) {
+// logout : 로그아웃
+func logout(c *gin.Context) {
 	bizmafiaservice.Logout(c)
 }
 
-// cmpltUsrAthtcn 다시 인증하지 않고 사용자 정보 얻어오기. 세션정보가 없다면 신규 인증 요청함.
+// cmpltUsrAthtcn : 다시 인증하지 않고 사용자 정보 얻어오기. 세션정보가 없다면 신규 인증 요청함.
 func cmpltUsrAthtcn(c *gin.Context) {
 	bizmafiaservice.CmpltUsrAuthtctn(c)
 }
 
 // 인증 시작 페이지
 func reqAuth(c *gin.Context) {
-	bizmafiaservice.ReqAuth(c.Writer, &mem.ProviderIndex{Providers: bizmafiaservice.ProvidersKeyArray, ProvidersMap: bizmafiaservice.ProvidersStringMap})
+	bizmafiaservice.ReqAuth(c.Writer, &bizmafiaservice.ProviderIndex{Providers: bizmafiaservice.ProvidersKeyArray, ProvidersMap: bizmafiaservice.ProvidersStringMap})
 }
 func getAuthCode(c *gin.Context) {
 	bizmafiaservice.CalbkAuthtcnEmpty(c)
