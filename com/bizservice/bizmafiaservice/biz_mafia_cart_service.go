@@ -247,6 +247,17 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 // @Return bool, string, string
 func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string) {
 
+	var (
+		MmbGrdCd string
+	)
+
+	// 현재 회원등급코드
+	dbMmbGrdCd := db.Select("mmb_grd_cd").Table("mmb_info").Where("mmb_no = ?", pMmbApvInfoReq.ApvMmbNo).Find(&MmbGrdCd)
+	if dbMmbGrdCd.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbMmbGrdCd-->Select", dbMmbGrdCd.Error.Error())
+		return false, "", ""
+	}
+
 	resp, err := bosUnbos(db, pMmbApvInfoReq.CartNo, pMmbApvInfoReq.MmbNo)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "bosUnbos-->ReadyForReturn", err.Error())
@@ -260,9 +271,10 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlma
 		UPDATE mmb_ntry_cart mnc
 		SET
 		mnc.cart_ntry_st_cd = 'CA00300004',
-		mnc.ntry_aprdt = NOW()
+		mnc.ntry_aprdt = NOW(),
+		mnc.cart_mmb_grd_cd = ?
 		WHERE mnc.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
-		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
+		`, MmbGrdCd, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
 
 		if dbMmbApv.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
@@ -290,9 +302,10 @@ func CartMmbApv(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlma
 		UPDATE mmb_ntry_cart mnc
 		SET
 		mnc.cart_ntry_st_cd = 'CA00300004',
-		mnc.ntry_aprdt = NOW()
+		mnc.ntry_aprdt = NOW(),
+		mnc.cart_mmb_grd_cd = ?
 		WHERE mnc.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
-		`, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
+		`, MmbGrdCd, pMmbApvInfoReq.ApvMmbNo, pMmbApvInfoReq.CartNo)
 
 		if dbMmbApv.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbApv-->Exec", dbMmbApv.Error.Error())
@@ -855,11 +868,8 @@ func CartNtryApvCnfm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvInfo
 	)
 
 	// 요청으로 들어온 등록해제여부 값 체크
-	regRlsYn := strings.ToUpper(pCartNtryApvInfoReq.NtryApvYn)
-	switch regRlsYn {
-	case "Y", "N":
-	default:
-		utility.PrintLog(bcncommon.SystemLogError, "CartNtryApvCnfm-->Update", "'NtryApvYn' is not Y or N")
+	if len(strings.TrimSpace(pCartNtryApvInfoReq.NtryApvYn)) == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNtryApvCnfm-->Update", "'StkNotcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다.", bmlmafiacart.CartNtryApvInfoReply{}
 	}
 

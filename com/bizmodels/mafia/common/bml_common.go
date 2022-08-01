@@ -122,6 +122,16 @@ type MmbInfoReq struct {
 }
 
 // 회원정보회신 - 관심분야목록
+type MmbBasicInfo struct {
+	MmbNo         string `json:"member_number" gorm:"column:mmb_no"`               //회원번호
+	ProfNftCrdImg string `json:"profle_nft_card_img" gorm:"column:img_logic_path"` //프로필NFT카드이미지
+	Nick          string `json:"nickname" gorm:"column:nick"`                      //닉네임
+	StMsg         string `json:"state_message" gorm:"column:st_msg"`               //상태메시지
+	VstCnt        int64  `json:"visitor_count" gorm:"column:vist_tcnt"`            //방문자수
+	WrtgAtclCnt   int64  `json:"writing_articles_count" gorm:"column:cc"`          //작성글수
+}
+
+// 회원정보회신 - 관심분야목록
 type CncrnSphrList struct {
 	CncrnSphrCd     string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
 	CncrnSphrNm     string `json:"concern_sphere_name" gorm:"column:com_cd_nm"`     //관심분야명
@@ -130,13 +140,8 @@ type CncrnSphrList struct {
 
 // MmbInfoReply : 회원 정보 회신
 type MmbInfoReply struct {
-	MmbNo         string          `json:"member_number" gorm:"column:mmb_no"`               //회원번호
-	ProfNftCrdImg string          `json:"profle_nft_card_img" gorm:"column:img_logic_path"` //프로필NFT카드이미지
-	Nick          string          `json:"nickname" gorm:"column:nick"`                      //닉네임
-	StMsg         string          `json:"state_message" gorm:"column:st_msg"`               //상태메시지
-	VstCnt        int64           `json:"visitor_count" gorm:"column:vist_tcnt"`            //방문자수
-	WrtgAtclCnt   int64           `json:"writing_articles_count" gorm:"column:cc"`          //작성글수
-	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"`                              //관심분야목록
+	MmbBasicInfo  MmbBasicInfo
+	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"` //관심분야목록
 }
 
 // MmbNtryCartListReq : 회원가입카르텔목록요청
