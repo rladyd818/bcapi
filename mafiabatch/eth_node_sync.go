@@ -42,7 +42,7 @@ type ethQueryResult struct {
 	err error
 }
 
-func SetWork4EthNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
+func setWork4EthNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->RedisInit", "failed to initialize REDIS")
@@ -200,8 +200,6 @@ func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 			err = redisErr
 		}
 	}
-
-	//w.SetArg(workCtx) // no need to set the "pointer"
 
 	return delay, nil
 }

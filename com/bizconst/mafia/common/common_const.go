@@ -17,6 +17,12 @@ const (
 	MafiaBucketFile    = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
 )
 
+// 페이징
+const (
+	MaxPaginateListCnt = 9999 // 최대 목록 수
+	DfltListCnt        = 10   // 기본 목록 수
+)
+
 //  오류코드
 const (
 

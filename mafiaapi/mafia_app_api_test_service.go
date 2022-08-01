@@ -6,9 +6,10 @@ import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
 )
 
 // TestAppSessTknCreReq : 테스트용 앱 세션 토큰 생성 요청
@@ -304,3 +305,49 @@ func PushTest(c *gin.Context) {
 //
 //	}
 //}
+
+// BizWltCreReq : 업무 지갑 생성
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func BizWltCreReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.BizWltCre)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 테스트용 토큰 발행
+		resultFlag, errCd, errMsg := bizmafiaservice.BizWltCreReqInfo(db, reqInfo.D.(*bmlmafiacommon.BizWltCre))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

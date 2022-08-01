@@ -89,9 +89,9 @@ var (
 	}
 	// 소셜 인증 공급자별 로그인 구분 코드
 	providerLoginDvCd = map[string]string{
-		"kakao":  "MB00200001",
-		"apple":  "MB00200002",
-		"google": "MB00200003",
+		"kakao":  "MB00400001",
+		"apple":  "MB00400002",
+		"google": "MB00400003",
 	}
 	// 소셜 로그인 성공여부의 코드
 	stLoginSocial = map[string]string{
@@ -177,15 +177,10 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 		params       url.Values
 		provider     goth.Provider
 		sess         goth.Session
-		providerName string
-		value        string
-		err          error
 		fetchUser    goth.User
+		providerName string
+		err          error
 	)
-
-	utility.PrintLog(bcncommon.SystemLogDebug, "---------SocialCertfc", "provider", providersName[pRequest.MmbSocCertCd], "code", pRequest.SocCertCd)
-	utility.PrintLog(bcncommon.SystemLogDebug, "*** RawQuery", httpReqNRes.Req.URL.RawQuery)
-	utility.PrintLog(bcncommon.SystemLogDebug, "*** Path", httpReqNRes.Req.URL.Path)
 
 	q = httpReqNRes.Req.URL.Query()
 	// 공통코드에서 조회한 소셜 공급자명을 provider에 저장
@@ -196,46 +191,16 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 	q.Add("state", pRequest.SocCertStateInfo)
 	httpReqNRes.Req.URL.RawQuery = q.Encode()
 
-	/*
-		authUrl, err := gothic.GetAuthURL(httpReqNRes.Res, httpReqNRes.Req)
-		utility.PrintLog(bcncommon.SystemLogDebug, "*** authUrl", authUrl)
-		user, err := gothic.CompleteUserAuth(httpReqNRes.Res, httpReqNRes.Req)
-		if err != nil {
-			log.Println(httpReqNRes.Res, err)
-			return utility.MakeHResultInfo("", err.Error())
-		}
-	*/
-
-	// goth.provider를 가져오기 위해 공급자명을 추출
-	providerName, err = gothic.GetProviderName(httpReqNRes.Req)
-	utility.PrintLog(bcncommon.SystemLogDebug, "***1 providerName", providerName)
-	if err != nil {
-		return "", err
-	}
-
 	// goth.provider가져오기
-	provider, err = goth.GetProvider(providerName)
+	provider, err = goth.GetProvider(providersName[pRequest.MmbSocCertCd])
 	utility.PrintLog(bcncommon.SystemLogDebug, "***2 provider.name", provider.Name())
-	if err != nil {
-		return "", err
-	}
-
-	// 세션으로부터 이전에 저장된 공급자 정보값을 검색합니다. 지정된 키에 이전에 값이 저장되지 않은 경우 오류를 반환합니다.
-	value, err = gothic.GetFromSession(providerName, httpReqNRes.Req)
-	utility.PrintLog(bcncommon.SystemLogDebug, "***3 GetFromSession value", value)
 	if err != nil {
 		return "", err
 	}
 
 	// state를 세션에 설정
 	sess, err = provider.BeginAuth(pRequest.SocCertStateInfo)
-	if err != nil {
-		return "", err
-	}
-
-	// JSON 문자열을 세션으로 비정렬화
-	sess, err = provider.UnmarshalSession(value)
-	utility.PrintLog(bcncommon.SystemLogDebug, "***4 UnmarshalSession sess", sess)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "sess %+v", &sess)
 	if err != nil {
 		return "", err
 	}
@@ -249,6 +214,7 @@ func takeSocialToken(httpReqNRes *bmlmafiamem.HttpReqNRes, user *goth.User, pReq
 		}
 		params = httpReqNRes.Req.Form
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "params %+v", params)
 
 	// 신규 엑세스토큰을 발행
 	_, err = sess.Authorize(provider, params)
@@ -503,13 +469,13 @@ func CheckSignUpProcessStep(db *gorm.DB, mmbStCd string, conditionStep bcnmafiam
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
-				err = errors.New("회원가입이 완료되지 않았습니다. SMS본인인증을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 SMS본인인증 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Smscertfccompl: // sms인증완료
-				err = errors.New("회원가입이 완료되지 않았습니다. 관심분야등록을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 관심분야등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
-				err = errors.New("회원가입이 완료되지 않았습니다. 닉네임등록을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 닉네임등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Nicknameregcompl: // 닉네임등록완료
-				err = errors.New("회원가입이 완료되지 않았습니다. 핀번호설정을 진행하시기 바랍니다.")
+				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 핀번호설정 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Pinnumbersettupcompl: // 핀번호설정완료(회원등록완료)
 			}
 		}
@@ -1287,6 +1253,9 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 	errCode, err = takeSocialToken(httpReqNRes, &user, pRequest)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "take access token failed", err.Error())
+		if strings.Contains(err.Error(), "KOE320") {
+			err = errors.New("소셜 오류코드 KOE320 : 같은 인가코드를 사용하여 2번 이상 사용자 토큰을 요청했거나, 인가코드 값이 잘못된 경우 발생하는 에러입니다. " + err.Error())
+		}
 		return loginSocialCertfcReply, false, errCode, err.Error()
 	}
 
@@ -1364,8 +1333,9 @@ func LoginSocialCertfc(httpReqNRes *bmlmafiamem.HttpReqNRes, webAppTokenInfo bml
 		}
 
 		// 상태코드 메시지
-		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+		err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 			return loginSocialCertfcReply, false, "", err.Error()
 		}
@@ -1471,8 +1441,16 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	sessTkn, err = deleteAndMakeAppSessionToken(tokenString, db, &rClient, err, bcnmafiamem.TokenTypeP, webAppTokenInfo, &mmbInfo, &msgi)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
 		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error to set redis appToken", err.Error())
+		return loginPinNumberConfirmationReply, false, "", err.Error()
+	}
+
+	// 상태코드 메시지
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 		return loginPinNumberConfirmationReply, false, "", err.Error()
 	}
 
@@ -1481,13 +1459,6 @@ func LoginPinNumberConfirmation(tokenString string, webAppTokenInfo bmlmafiacomm
 	if txErr != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
-		return loginPinNumberConfirmationReply, false, "", err.Error()
-	}
-
-	// 상태코드 메시지
-	err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Find(&comCdInfo).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Nothing common code ref value", mmbInfo.MmbStCd)
 		return loginPinNumberConfirmationReply, false, "", err.Error()
 	}
 

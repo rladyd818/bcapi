@@ -103,15 +103,15 @@ real_service:
       apple:
         ky:
         secrt:
-        rdrt_path: "/mafiaa/mem/apple/callback"
+        rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
-        rdrt_path: "/mafiaa/mem/google/callback"
+        rdrt_path: "/mafiaa/mem/auth/google/callback"
       kakao:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-        rdrt_path: "/mafiaa/mem/kakao/callback"
+        rdrt_path: "/mafiaa/mem/auth/kakao/callback"
 dev_service:
   service_name: dev
   service_network:
@@ -207,15 +207,15 @@ dev_service:
       apple:
         ky:
         secrt:
-        rdrt_path: "/mafiaa/mem/apple/callback"
+        rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
-        rdrt_path: "/mafiaa/mem/google/callback"
+        rdrt_path: "/mafiaa/mem/auth/google/callback"
       kakao:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-        rdrt_path: "/mafiaa/mem/kakao/callback"
+        rdrt_path: "/mafiaa/mem/auth/kakao/callback"
 local_service:
   service_name: local
   service_network:
@@ -311,12 +311,12 @@ local_service:
       apple:
         ky:
         secrt:
-        rdrt_path: "/mafiaa/mem/apple/callback"
+        rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
-        rdrt_path: "/mafiaa/mem/google/callback"
+        rdrt_path: "/mafiaa/mem/auth/google/callback"
       kakao:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
-        rdrt_path: "/mafiaa/mem/kakao/callback"
+        rdrt_path: "/mafiaa/mem/auth/kakao/callback"

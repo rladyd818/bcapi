@@ -73,7 +73,7 @@ type klaytnMoniInfo struct {
 	CumErrNum uint      `json:"cum_err_num"`
 }
 
-func SetWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err error) {
+func setWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err error) {
 	workCtx := klaytnTrsnMoniCtx{trsnList: make([]*trsnItem, 0, 2*klaytnMoniMaxRoutineNum)}
 
 	defer func(err *error) {
@@ -101,7 +101,7 @@ func SetWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err erro
 		return nil, err
 	}
 
-	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniPeriodicFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, tag)
+	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniPeriodicFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, tag, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnTrsnMoni->NewPeriodicWork", err)
 		return nil, err
@@ -332,7 +332,7 @@ func updateDBWithTrackResult(w *batch.Work, trsnId string, rslt *trackResult) er
 			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult->Updates", "Failed to update transaction info with trsnId:0x"+trsnId)
 		}
 		return tx.Error
-	} else { //if tx.RowsAffected > 1 { // find the same and update
+	} else { //if tx.RowsAffected > 1 { // find the same one and update it
 		var fromHex, toHex string
 		if rslt.from != nil {
 			fromHex = rslt.from.Hex()[2:]

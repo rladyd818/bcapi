@@ -2,6 +2,8 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/batch"
 	"bcapi/lib/utility"
 	"context"
@@ -35,7 +37,7 @@ type accountWorkCtx struct {
 	lastSmctrtSyncTime time.Time
 }
 
-func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
+func setWork4AccountSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	db := b.MustGet("db").(*gorm.DB)
 
 	arg := accountWorkCtx{}
@@ -52,42 +54,51 @@ func setWork4AccountSync(b *batch.Batch) (*batch.Work, error) {
 		return nil, errors.New(errMsg)
 	}
 
-	// get member account list
-	d := db.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd")
-	d = d.Table("mmb_wlt")
-	d = d.Where("wlt_st_cd = \"WL00100001\" AND ((blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?))", blkchnDvCdEth, coinTknCdEth, blkchnDvCdKlaytn, coinTknCdKlaytn)
-	//d = d.Where("wlt_st_cd = \"WL00100001\" AND (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchn_Klaytn, coinTkn_Klaytn)
-	d = d.Where("regdt < ? OR moddt < ?", curdt, curdt)
-	rows, err := d.Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
-		return nil, err
-	}
+	// get wallet address (member account) list
+	limit := 100
+	for offset := 0; true; offset += limit {
+		var wltList []dbmlmafiawlt.MmbWlt
+		d := db.Model(&dbmlmafiawlt.MmbWlt{})
+		d = d.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd, moddt")
+		d = d.Where("(blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchnDvCdEth, coinTknCdEth, blkchnDvCdKlaytn, coinTknCdKlaytn)
+		d = d.Where("regdt < ?", curdt)
+		d = d.Order("regdt ASC").Offset(offset).Limit(limit)
+		tx := d.Find(&wltList)
+		if tx.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->Find", "Failed to find wltAddr", tx.Error)
+			return nil, tx.Error
+		}
 
-	var wltAddr, blkchnDvCd, mmbRegId string
-	for rows.Next() {
-		err = rows.Scan(&mmbRegId, &wltAddr, &blkchnDvCd)
-		insertAccount(wltAddr, blkchnDvCd, mmbRegId)
+		for idx := 0; idx < len(wltList); idx++ {
+			if strings.Compare(wltList[idx].WltStCd, "WL00100001") == 0 {
+				if wltList[idx].Moddt.Valid == false || wltList[idx].Moddt.Time.Before(curdt) {
+					insertAccount(wltList[idx].WltAddr, wltList[idx].BlkchnDvCd, wltList[idx].MmbRegId)
+				}
+			}
+		}
+
+		if len(wltList) < limit {
+			break
+		}
 	}
 
 	// get smart contract list
-	d = db.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd")
-	d = d.Table("smctrt_info")
+	var smctrtList []dbmlmafianft.SmctrtInfo
+	d := db.Model(&dbmlmafianft.SmctrtInfo{})
+	d = d.Select("smctrt_addr, blkchn_dv_cd, smctrt_cd")
 	d = d.Where("smctrt_st_cd = \"BC00400001\"")
 	d = d.Where("regdt < ? OR moddt < ?", curdt, curdt)
-	rows, err = d.Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "db.Rows", err)
-		return nil, err
+	tx := d.Find(&smctrtList)
+	if tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->Find", "Failed to find smart contract", tx.Error)
+		return nil, tx.Error
 	}
 
-	var smctrtRegId, smctrtAddr, smctrtCd string
-	for rows.Next() {
-		err = rows.Scan(&smctrtRegId, &smctrtAddr, &blkchnDvCd, &smctrtCd)
-		insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd)
+	for idx := 0; idx < len(smctrtList); idx++ {
+		insertSmctrt(smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd)
 	}
 
-	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, "AccountSync")
+	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, tag, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
 		return nil, err

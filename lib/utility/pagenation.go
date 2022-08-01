@@ -1,6 +1,7 @@
 package utility
 
 import (
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"errors"
 	"gorm.io/gorm"
 )
@@ -80,5 +81,27 @@ func (p *Pagination) ReadyForReturn() error {
 func Paginate(p *Pagination) func(db *gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB {
 		return db.Offset(int(p.Offset)).Limit(int(p.PageSize)).Order(p.Sort)
+	}
+}
+
+// MblePaginate : 모바일용 페이징
+// @Summary :
+// @Description :
+// @Param page int, pageSize int, orderString string
+// @Return *gorm.DB
+func MblePaginate(pPage int, pPageSize int, pOrderString string) func(db *gorm.DB) *gorm.DB {
+	return func(db *gorm.DB) *gorm.DB {
+		if pPage == 0 {
+			pPage = 1
+		}
+		switch {
+		case pPageSize > bcnmafiacommon.MaxPaginateListCnt:
+			pPageSize = bcnmafiacommon.MaxPaginateListCnt
+		case pPageSize <= 0:
+			pPageSize = bcnmafiacommon.DfltListCnt
+		}
+		offset := (pPage - 1) * pPageSize
+
+		return db.Offset(offset).Limit(pPageSize).Order(pOrderString)
 	}
 }

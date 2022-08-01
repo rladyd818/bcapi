@@ -47,7 +47,7 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 // @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
 func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytAddrInfoInqReply) {
 
-	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId)
+	password, errMsg := klaytnsdkutility.GetPassword(pMmbInfo.MmbRegId, bcnmafiacommon.Wk)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->GetPassword", errMsg)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
