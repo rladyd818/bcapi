@@ -52,6 +52,11 @@ type MmbCartAuthInfo struct {
 	BrdCreYn         string `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                   //게시판생성여부
 }
 
+// CartBosInfo : 카르텔 보스 정보
+type CartBosInfo struct {
+	MmbRegId string `json:"member_reg_id" gorm:"column:mmb_reg_id"` //회원등록ID
+}
+
 // CartUndbosDisslReq : 카르텔언더보스해임 요청
 type CartUndbosDisslReq struct {
 	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
