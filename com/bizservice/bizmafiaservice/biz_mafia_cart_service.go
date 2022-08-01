@@ -31,6 +31,21 @@ func bosUnbos(db *gorm.DB, cartNo, mmbNo string) (bmlmafiacart.BsUnBs, error) {
 	return bsUbsCd, nil
 }
 
+// 카르텔 회원관리 여부
+func mmbMgntYn(db *gorm.DB, cartNo string) (bmlmafiacart.MmbMgnt, error) {
+	var mmbMgnt bmlmafiacart.MmbMgnt
+
+	subQuery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", cartNo)
+	dbMmbMgnt := db.Select("mmb_mgnt_yn").Table("cart_auth_info").Where("cart_reg_id = (?)", subQuery)
+
+	if err := dbMmbMgnt.Find(&mmbMgnt).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "mmbMgntYn-->ReadyForReturn", dbMmbMgnt.Error.Error())
+		return mmbMgnt, err
+	}
+
+	return mmbMgnt, nil
+}
+
 // ApvWatgMmbListInq : 승인대기회원목록조회
 // @Summary :
 // @Description :
@@ -796,12 +811,12 @@ func CartChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafi
 		return false, "", ""
 	}
 
-	// 요청으로 들어온 등록해제여부 값 체크
-	regRlsYn := strings.ToUpper(pCartChgInfoReq.NtryApvYn)
-	switch regRlsYn {
-	case "Y", "N":
-	default:
-		utility.PrintLog(bcncommon.SystemLogError, "ActInfoRlseSettp-->Update", "'ActInfoRlseYn' is not Y or N")
+	// 알림여부
+	ntryApvYn := strings.ToUpper(strings.TrimSpace(pCartChgInfoReq.NtryApvYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(ntryApvYn, "Y") != 0 && strings.Compare(ntryApvYn, "N") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "CartChg-->Update", "'ntryApvYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
 

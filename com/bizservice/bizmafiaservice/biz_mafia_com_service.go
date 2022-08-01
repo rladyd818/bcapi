@@ -744,43 +744,40 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 // @Return bool, string, string
 func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafiacommon.FrndAddInfoReq) (bool, string, string) {
 
+	var (
+		FrndRegId string
+	)
+
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
 		return false, "", ""
 	}
 	// 친구의 회원등록ID
-	var FrndRegId string
 	dbFrndId := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndAddInfoReq.FrndMmbNo)
-	row := dbFrndId.Row()
 
-	if err := row.Err(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FrndRegId-->Row", err.Error())
+	if err := dbFrndId.Find(&FrndRegId).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbFrndId-->ReadyForReturn", dbFrndId.Error.Error())
 		return false, "", ""
 	}
 
-	err := row.Scan(&FrndRegId)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FrndRegId-->Scan", err.Error())
-		return false, "", ""
-	}
-	// 요청으로 들어온 등록해제여부 값 체크
-	regRlsYn := strings.ToUpper(pFrndAddInfoReq.NotcYn)
-	switch regRlsYn {
-	case "Y", "N":
-	default:
-		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", "'NotcYn' is not Y or N")
+	// 알림여부
+	notcYn := strings.ToUpper(strings.TrimSpace(pFrndAddInfoReq.NotcYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(notcYn, "Y") != 0 && strings.Compare(notcYn, "N") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Update", "'notcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
 	// 친구추가
 	FrndAdd := dbmlmafiamem.MmbFrnd{
 		MmbRegId:     pMmbInfo.MmbRegId,
 		MmbFrndRegId: FrndRegId,
-		NotcYn:       pFrndAddInfoReq.NotcYn,
+		NotcYn:       notcYn,
 		Regdt:        srvrTime,
 	}
 
-	if tx := db.Create(&FrndAdd); tx.Error != nil {
+	if err := db.Create(&FrndAdd).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
 		return false, "", ""
 	}
@@ -814,6 +811,10 @@ func FrndDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndDelInfoReq *bmlmafi
 // @Return bool, string, string
 func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiacommon.MmbBlkInfoReq) (bool, string, string) {
 
+	var (
+		BlkRegId string
+	)
+
 	// 서버시간
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
@@ -822,18 +823,10 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 	}
 
 	// 차단할 회원의 등록ID
-	var BlkRegId string
 	dbBlkRegId := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbBlkInfoReq.BlkMmbNo)
-	row := dbBlkRegId.Row()
 
-	if err := row.Err(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlkRegId-->Row", err.Error())
-		return false, "", ""
-	}
-
-	err := row.Scan(&BlkRegId)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlkRegId-->Scan", err.Error())
+	if err := dbBlkRegId.Find(&BlkRegId).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "dbBlkRegId-->ReadyForReturn", dbBlkRegId.Error.Error())
 		return false, "", ""
 	}
 
@@ -844,7 +837,7 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 		Blkfrddt:    srvrTime,
 	}
 
-	if tx := db.Create(&MmbBlk); tx.Error != nil {
+	if err := db.Create(&MmbBlk).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbBlk-->Create", err.Error())
 		return false, "", ""
 	}
@@ -865,16 +858,19 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 		utility.PrintLog(bcncommon.SystemLogError, "FrndNpotNotcSettp-->GetSrvrTime")
 		return false, "", ""
 	}
-	// 요청으로 들어온 등록해제여부 값 체크
-	if len(strings.TrimSpace(pFrndNpotNotcReq.NotcYn)) == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "FrndNpotNotcSettp-->Update", "'NotcYn' is not Y or N")
+	// 알림여부
+	notcYn := strings.ToUpper(strings.TrimSpace(pFrndNpotNotcReq.NotcYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(notcYn, "Y") != 0 && strings.Compare(notcYn, "N") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndNpotNotcSettp-->Update", "'notcYn' is not Y or N")
 		return false, "", "요청이 올바르지 않습니다."
 	}
 
 	dbFrndNpotNotc := db.Model(&dbmlmafiamem.MmbFrnd{})
 	dbFrndNpotNotc = dbFrndNpotNotc.Where("mmb_reg_id = ? AND mmb_frnd_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbInfo.MmbRegId, pFrndNpotNotcReq.FrndMmbNo)
 	dbFrndNpotNotc = dbFrndNpotNotc.Updates(map[string]interface{}{
-		"notc_yn": pFrndNpotNotcReq.NotcYn,
+		"notc_yn": notcYn,
 		"moddt":   srvrTime,
 	})
 

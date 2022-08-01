@@ -13,6 +13,11 @@ type BsUnBs struct {
 	UnbsSt   string `gorm:"column:undbos_appott_st_cd"`
 }
 
+// 회원관리여부
+type MmbMgnt struct {
+	MmbMgntYn string `gorm:"column:mmb_mgnt_yn"`
+}
+
 // CartRegReq : 카르텔등록요청
 type CartRegReq struct {
 	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
