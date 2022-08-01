@@ -322,16 +322,20 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 	// 권한 체크
 	// 로그인 회원이 보스 또는 언더보스이며 언더보스 관리여부가 Y이고 임명 상태일 경우 변경 가능
 	d2 := db.Select(`
-		ct.cartl_reg_id,
+		ct.cart_reg_id,
 		mnc.cart_mmb_grd_cd,
 		mnc.undbos_appott_st_cd,
-		cai.undbos_mgnt_yn
+		cai.all_auth_yn,
+		cai.undbos_mgnt_yn,
+		cai.mmb_mgnt_yn,
+		cai.noti_mttr_reg_yn,
+		cai.brd_cre_yn
 	`)
 	d2 = d2.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
 	d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
 	d2 = d2.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosRegReq.CartNo)
 	d2 = d2.Joins("inner join cart_auth_info cai on cai.mmb_reg_id = mi.mmb_reg_id and cai.cart_reg_id = mnc.cart_reg_id ")
-	if err := d2.First(&mmbCartAuthInfo).Error; err != nil {
+	if err := d2.Find(&mmbCartAuthInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->undbosTgtrList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
