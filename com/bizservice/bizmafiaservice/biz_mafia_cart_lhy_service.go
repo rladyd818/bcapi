@@ -245,8 +245,8 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	d1 = d1.Table("mmb_info mi")
 	d1 = d1.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400002'")
 	d1 = d1.Joins("inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = ?", pCartUndbosTgtrInqReq.CartNo)
-	d1 = d1.Joins("left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-	d1 = d1.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id")
+	d1 = d1.Joins("left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_reg_id = mnc.undbos_nft_crd_reg_id")
+	d1 = d1.Joins("left outer join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id")
 
 	// 정보 검색
 	if err := d1.Scan(&curUndbosList).Error; err != nil {
