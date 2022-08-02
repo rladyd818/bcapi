@@ -353,20 +353,6 @@ type NotiMttrForCartInfoInq struct {
 	NotiMttrRegdt string `json:"notice_mttrs_registdate"` //공지사항등록일
 }
 
-// CartInfoWithNotiMttrForCartInfoInq : 카르텔 정보 + 공지사항목록
-type CartInfoWithNotiMttrForCartInfoInq struct {
-	CartNm          string `json:"cartl_name"`                //카르텔명
-	CartNtryStNm    string `json:"cartl_entry_state_name"`    //카르텔가입상태명
-	CartLvlNm       string `json:"cartl_level_name"`          //카르텔레벨명
-	CurMmbCnt       string `json:"current_member_count"`      //현재회원수
-	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
-	MmbImgUrl       string `json:"member_img_url"`            //회원이미지URL
-	BltnNo          string `json:"bulletin_number"`           //게시번호
-	PostTitle       string `json:"post_title"`                //게시물제목
-	NewPostYn       string `json:"new_post_fg"`               //신규게시물여부
-	NotiMttrRegdt   string `json:"notice_mttrs_registdate"`   //공지사항등록일
-}
-
 // PostForCartInfoInq 게시물목록
 type PostForCartInfoInq struct {
 	BltnNo       string                   `json:"bulletin_number"` //게시번호
