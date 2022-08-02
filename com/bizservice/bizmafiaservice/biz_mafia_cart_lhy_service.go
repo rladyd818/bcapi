@@ -839,7 +839,7 @@ func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDissl
 		srvrTime, _ := utility.GetSrvrTime(db)
 		dMmbNtryCart := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
 		err := dMmbNtryCart.Updates(map[string]interface{}{
-			"cart_mmb_grd_cd":       mmbGrdCd,          // 카르텔회원등급코드
+			"cart_mmb_grd_cd":       mmbGrdCd.MmbGrdCd, // 카르텔회원등급코드
 			"undbos_appott_st_cd":   "CA00500002",      // 언더보스임명상태코드
 			"undbos_auth_regdt":     srvrTime,          // 언더보스권한등록일
 			"undbos_nft_crd_reg_id": "",                // 언더보스NFT카드등록ID
