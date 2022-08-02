@@ -659,7 +659,7 @@ func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDissl
 		mnc.moddt,
 		mnc.modifr
 	`)
-	dMmbNtryCart = dMmbNtryCart.Table("(mmb_ntry_cart mnc")
+	dMmbNtryCart = dMmbNtryCart.Table("mmb_ntry_cart mnc")
 	dMmbNtryCart = dMmbNtryCart.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosDisslReq.CartNo)
 	dMmbNtryCart = dMmbNtryCart.Where("mnc.mmb_reg_id = ?", undbosMmbInfo.MmbRegId)
 
