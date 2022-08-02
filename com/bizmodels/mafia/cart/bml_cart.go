@@ -373,6 +373,8 @@ type PostFileForCartInfoInq struct {
 type PostNFilesForCartInfoInq struct {
 	BltnNo       string `json:"bulletin_number"`        //게시번호
 	Ctt          string `json:"contents"`               //내용
+	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
 	Regdt        string `json:"registdate"`             //등록일
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
 	FileUrl      string `json:"file_url"`               //파일URL
@@ -407,6 +409,8 @@ type PostInfoForBltnAtclListInq struct {
 	PostRegId string
 	BltnNo    string `json:"bulletin_number"` //게시번호
 	Ctt       string `json:"contents"`        //내용
+	SymptyCnt int64  `json:"sympaty_count"`   //공감수
+	ComentCnt int64  `json:"comment_count"`   //댓글수
 	Regdt     string `json:"registdate"`      //등록일
 }
 
@@ -938,9 +942,10 @@ type CartNBrdNEnty struct {
 	UndbosAuthDtdissl sql.NullTime   `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` //언더보스권한해임일
 	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
+	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
 }
 
-// CartNBrdNEnty 게시판 및 회원의 카르텔가입정보
+// CartNEnty 게시판 및 회원의 카르텔가입정보
 type CartNEnty struct {
 	CartRegId         string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`             //카르텔등록ID
 	CartNo            string         `json:"cartl_number" gorm:"column:cart_no"`                              //카르텔번호
@@ -969,6 +974,7 @@ type CartNEnty struct {
 	UndbosAuthDtdissl sql.NullTime   `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` //언더보스권한해임일
 	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
+	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
 }
 
 // PostChgReq "CART-17-004	게시물 수정 요청"
