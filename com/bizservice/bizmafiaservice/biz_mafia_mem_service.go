@@ -462,7 +462,7 @@ func CheckSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 		err = errors.New("회원이 정지 상태입니다. 관리자에게 문의 바랍니다.")
 	case string(bcnmafiamem.Memberstatewithddt): // 회원상태탈퇴
 		// 탈퇴 후 7일 경과되지 않은 회원의 경우에만 안내
-		if !isAfterDate(db, pWithdrawalDt, 7) {
+		if !nowIsAfterDays(db, pWithdrawalDt, 7) {
 			err = errors.New("회원이 탈퇴 7일이 경과되지 않은 상태입니다. 탈퇴 7일 경과 후 회원가입을 진행해 주시기 바랍니다.")
 		}
 	case string(bcnmafiamem.Memberstateinatvt): // 회원상태휴면
@@ -503,15 +503,15 @@ func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, pMmbInfo
 	return errCode, err
 }
 
-// isAfterDate 현재 시간이 targetT 시간보다 rangeDt 날짜만큼 이후인지 확인
+// nowIsAfterDays 현재 시간이 targetT 시간보다 rangeDt 날짜만큼 이후인지 확인
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, targetT time.Time, rangeDt int
 // @Return bool
-func isAfterDate(db *gorm.DB, targetT time.Time, rangeDt int) bool {
+func nowIsAfterDays(db *gorm.DB, targetT time.Time, pDuration int) bool {
 	var rtlBool bool = false
 
-	destDt := targetT.AddDate(0, 0, +rangeDt)
+	destDt := targetT.AddDate(0, 0, +pDuration)
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
 
@@ -627,7 +627,7 @@ func SocCert(pTokenString string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebApp
 
 		// 탈퇴 회원이 재가입할 수 있도록 하기 위해 임의로 회원의 가입상태코드를 초기화 함. 단, DB와 동기화 하지 않고, 새로 요청파라미터로 받은 값으로 신규 등록(insert)함.
 		if mmbInfo.MmbStCd == string(bcnmafiamem.Memberstatewithddt) {
-			if isAfterDate(db, mmbInfo.Wtddt, 7) {
+			if nowIsAfterDays(db, mmbInfo.Wtddt, 7) {
 				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
 			}
 		}
