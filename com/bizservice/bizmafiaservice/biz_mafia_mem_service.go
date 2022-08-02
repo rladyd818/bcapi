@@ -473,11 +473,11 @@ func CheckSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 관심분야등록 절차를 진행하시기 바랍니다.")
+				err = errors.New("회원이 가입 절차가 완료되지 않았습니다. 로그인 후 관심분야등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 닉네임등록 절차를 진행하시기 바랍니다.")
+				err = errors.New("회원이 가입 절차가 완료되지 않았습니다. 로그인 후 닉네임등록 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Nicknameregcompl: // 닉네임등록완료
-				err = errors.New("회원가입 절차가 완료되지 않았습니다. 로그인 후 핀번호설정 절차를 진행하시기 바랍니다.")
+				err = errors.New("회원이 가입 절차가 완료되지 않았습니다. 로그인 후 핀번호설정 절차를 진행하시기 바랍니다.")
 			case bcnmafiamem.Pinnumbersettupcompl: // 핀번호설정완료(회원등록완료)
 			}
 		}

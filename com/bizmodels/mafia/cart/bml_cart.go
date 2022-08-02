@@ -943,6 +943,8 @@ type CartNBrdNEnty struct {
 	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
+	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
+	MmbWtddt          time.Time      `json:"withddt" gorm:"column:mmb_wtddt"`                                 //탈퇴일
 }
 
 // CartNEnty 게시판 및 회원의 카르텔가입정보
@@ -975,6 +977,8 @@ type CartNEnty struct {
 	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
+	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
+	MmbWtddt          time.Time      `json:"withddt" gorm:"column:mmb_wtddt"`                                 //탈퇴일
 }
 
 // PostChgReq "CART-17-004	게시물 수정 요청"
