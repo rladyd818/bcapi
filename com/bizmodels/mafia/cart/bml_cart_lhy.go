@@ -96,15 +96,15 @@ type BrdDelAuthChgList struct {
 
 // CartUndbosAuthSaveReq : 카르텔언더보스권한저장 요청
 type CartUndbosAuthSaveReq struct {
-	MmbNo             string            `json:"member_number" binding:"required"`                      //회원번호
-	CartNo            string            `json:"cartl_number" binding:"required"`                       //카르텔번호
-	UndbosMmbNo       string            `json:"undrbos_member_number" binding:"required"`              //언더보스회원번호
-	AllAuthYn         string            `json:"all_authority_fg" binding:"required"`                   //전체권한여부
-	UndbosMgntYn      string            `json:"undrbos_mangement_fg" binding:"required"`               //언더보스관리여부
-	MmbMgntYn         string            `json:"member_mangement_fg" binding:"required"`                //회원관리여부
-	NotiMttrRegYn     string            `json:"notice_mttrs_reg_fg" binding:"required"`                //공지사항등록여부
-	BrdCreYn          string            `json:"board_creation_fg" binding:"required"`                  //게시판생성여부
-	BrdDelAuthChgList BrdDelAuthChgList `json:"board_delete_authority_change_list" binding:"required"` //게시판삭제권한수정목록
+	MmbNo             string              `json:"member_number" binding:"required"`                      //회원번호
+	CartNo            string              `json:"cartl_number" binding:"required"`                       //카르텔번호
+	UndbosMmbNo       string              `json:"undrbos_member_number" binding:"required"`              //언더보스회원번호
+	AllAuthYn         string              `json:"all_authority_fg" binding:"required"`                   //전체권한여부
+	UndbosMgntYn      string              `json:"undrbos_mangement_fg" binding:"required"`               //언더보스관리여부
+	MmbMgntYn         string              `json:"member_mangement_fg" binding:"required"`                //회원관리여부
+	NotiMttrRegYn     string              `json:"notice_mttrs_reg_fg" binding:"required"`                //공지사항등록여부
+	BrdCreYn          string              `json:"board_creation_fg" binding:"required"`                  //게시판생성여부
+	BrdDelAuthChgList []BrdDelAuthChgList `json:"board_delete_authority_change_list" binding:"required"` //게시판삭제권한수정목록
 }
 
 //// Req : 요청
