@@ -409,6 +409,8 @@ type PostInfoForBltnAtclListInq struct {
 	PostRegId string
 	BltnNo    string `json:"bulletin_number"` //게시번호
 	Ctt       string `json:"contents"`        //내용
+	SymptyCnt int64  `json:"sympaty_count"`   //공감수
+	ComentCnt int64  `json:"comment_count"`   //댓글수
 	Regdt     string `json:"registdate"`      //등록일
 }
 

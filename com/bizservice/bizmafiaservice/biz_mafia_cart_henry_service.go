@@ -1305,10 +1305,6 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		cartNEnty    bmlmafiacart.CartNEnty
 		postList     []bmlmafiacart.PostInfoForBltnAtclListInq
 		postFileList []bmlmafiacart.PostFileForBltnAtclListInq
-		cart         dbmlmafiacart.Cart
-		cartPost     dbmlmafiacart.CartPost
-		postFile     dbmlmafiacart.PostFile
-		postFiles    []dbmlmafiacart.PostFile
 		err          error
 		countComment int64 // 댓글수
 		countSympty  int64 // 공감수
@@ -1317,24 +1313,24 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	// 카르텔 맴버 여부 확인
 	cartNEnty, err = getCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq getCartAfterCheckAuth", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq getCartAfterCheckAuth", err.Error())
 		return reply, false, "", err.Error()
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "BrdChg > cartNEnty %+v", cartNEnty)
 
-	// TODO 퀀한 체크 없이 권한에 따른 게시물을 조회해야 함. 각종 게시물 조회시 권한 테이블로 필터링
-
-	pageInfo := utility.Pagination{Offset: (pRequest.PageNo - 1) * pRequest.Pagerecnum, Page: pRequest.PageNo, PageSize: pRequest.Pagerecnum, Sort: "cart_post.regdt desc"}
-	db.Model(&cartPost).
-		Joins(`inner join cart_brd on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
-		Joins(`inner join cart on cart.cart_reg_id = cart_brd.cart_reg_id`).
-		Where("cart.cart_no", pRequest.CartNo).
-		Count(&pageInfo.TotalRows)
-	err = db.Scopes(utility.Paginate(&pageInfo)).Select(`cart_post.cart_post_reg_id PostRegId, cart_post.bltn_no BltnNo, cart_post.ctt Ctt, cart_post.regdt Regdt`).
-		Model(&cart).
-		Where("cart.cart_no", pRequest.CartNo).
-		Joins(`inner join cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`).
-		Joins(`inner join cart_post on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`).
+	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).Select(`cp.cart_post_reg_id PostRegId, cp.bltn_no BltnNo, cp.ctt Ctt
+					, count(mps.cart_post_reg_id) over (partition by mps.cart_post_reg_id) SymptyCnt, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt`).
+		// 카르텔 상태 운영중
+		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
+		// 게시판 종류 공지사항이 아닌 게시판
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd != ?) cb on cb.cart_reg_id = c.cart_reg_id`, cartNEnty.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs).
+		// 게시물 상태 게시중
+		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ? and mmb_reg_id = ?) mnc on mnc.cart_reg_id = c.cart_reg_id`, cartNEnty.CartRegId, pMmbInfo.MmbRegId).
+		// 카르텔 회원의 그룹에 따른 게시판 권한
+		Joins(`inner join (select * from cart_brd_auth where inq = ?) cba on cba.cart_brd_reg_id = cb.cart_brd_reg_id and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
+		Joins(`left join mmb_post_sympty mps on mps.cart_post_reg_id = cp.cart_post_reg_id`).
 		Scan(&postList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq postList", err.Error())
@@ -1343,39 +1339,19 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	utility.SprintfLog(bcncommon.SystemLogDebug, "BltnAtclListInq > postList %+v", postList)
 
 	for _, v := range postList {
-		// 첨부파일 구조체 초기화 - 이전 루프에서의 잔존하는 값을 초기화함.
-		postFile.InitPostFile()
-		postFileList = nil
-		// 첨부파일목록 조회
-		err = db.Model(&postFiles).Where("cart_post_reg_id", v.PostRegId).Scan(&postFiles).Error
+		err = db.Select(`pf.apnd_file_dv_cd ApndFileDvCd, pf.file_logic_path FileUrl`).
+			Table(`(select * from post_file where cart_post_reg_id = ?) pf`, v.PostRegId).
+			Scan(&postFileList).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq postFiles", err.Error())
+			utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq postFileList", err.Error())
 			return reply, false, "", err.Error()
 		}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "BltnAtclListInq > postFiles %+v", postFiles)
-		// 첨부파일 목록
-		for _, v1 := range postFiles {
-			postFileList = append(postFileList, bmlmafiacart.PostFileForBltnAtclListInq{
-				ApndFileDvCd: v1.ApndFileDvCd,
-				FileUrl:      v1.FileLogicPath,
-			})
+		utility.SprintfLog(bcncommon.SystemLogDebug, "BltnAtclListInq > postFileList %+v", postFileList)
+
+		if len(postFileList) < 1 || postFileList == nil {
+			postFileList = make([]bmlmafiacart.PostFileForBltnAtclListInq, 0)
 		}
-		err = db.Model(&cartPost).
-			Joins(`inner join post_coment on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
-			Where(`cart_post.bltn_no = ?`, v.BltnNo).
-			Count(&countComment).Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq countComment", err.Error())
-			return reply, false, "", err.Error()
-		}
-		err = db.Model(&cartPost).
-			Joins(`inner join mmb_post_sympty on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).
-			Where(`cart_post.bltn_no = ?`, v.BltnNo).
-			Count(&countSympty).Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq countSympty", err.Error())
-			return reply, false, "", err.Error()
-		}
+
 		reply.PostList = append(reply.PostList, bmlmafiacart.PostForBltnAtclListInq{
 			BltnNo:       v.BltnNo,
 			Ctt:          v.Ctt,
@@ -1390,17 +1366,6 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		reply.PostList = make([]bmlmafiacart.PostForBltnAtclListInq, 0)
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "BltnAtclListInq > reply %+v", reply)
-
-	if err = pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
-		return reply, false, "", err.Error()
-	}
-
-	reply.PageInfo.BefPage = pageInfo.PrevPage
-	reply.PageInfo.NextPage = pageInfo.NextPage
-	reply.PageInfo.Page = pageInfo.Page
-	reply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	reply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return reply, true, "", ""
 }
