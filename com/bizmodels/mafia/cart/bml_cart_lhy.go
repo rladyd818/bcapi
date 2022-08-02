@@ -11,8 +11,8 @@ type CartUndbosTgtrInqReq struct {
 	Pagerecnum int    `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
-// CurUndbosInfo : 현재언더보스정보
-type CurUndbosInfo struct {
+// CurUndbosList : 현재언더보스목록
+type CurUndbosList struct {
 	UndbosMmbNo            string `json:"undrbos_member_number" gorm:"column:undbos_mmb_no"`                         //언더보스회원번호
 	UndbosProfNftCrdImgUrl string `json:"undrbos_profle_nft_card_img_url" gorm:"column:undbos_prof_nft_crd_img_url"` //언더보스프로필NFT카드이미지URL
 	UndbosNick             string `json:"undrbos_nickname" gorm:"column:undbos_nick"`                                //언더보스닉네임
@@ -28,7 +28,7 @@ type UndbosTgtrList struct {
 
 // CartUndbosTgtrInqReply : 카르텔언더보스대상자조회 회신
 type CartUndbosTgtrInqReply struct {
-	CurUndbosInfo      CurUndbosInfo    `json:"current_undrbos_info"`  //현재언더보스정보
+	CurUndbosList      []CurUndbosList  `json:"current_undrbos_list"`  //현재언더보스정보
 	UndbosTgtrList     []UndbosTgtrList `json:"undrbos_targeter_list"` //언더보스대상자목록
 	bmlcommon.PageInfo                  //페이지정보
 }

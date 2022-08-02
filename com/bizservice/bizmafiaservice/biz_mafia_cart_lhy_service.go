@@ -231,7 +231,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 // @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
 func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
 	var (
-		curUndbosInfo          bmlmafiacart.CurUndbosInfo          //현재언더보스정보
+		curUndbosList          []bmlmafiacart.CurUndbosList        //현재언더보스정보
 		undbosTgtrList         []bmlmafiacart.UndbosTgtrList       //언더보스대상자목록
 		cartUndbosTgtrInqReply bmlmafiacart.CartUndbosTgtrInqReply // 회신정보
 	)
@@ -249,7 +249,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	d1 = d1.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id")
 
 	// 정보 검색
-	if err := d1.Find(&curUndbosInfo).Error; err != nil {
+	if err := d1.Scan(&curUndbosList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosTgtrInq-->curUndbosInfo", err.Error())
 		return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -292,7 +292,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 		return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	cartUndbosTgtrInqReply.CurUndbosInfo = curUndbosInfo
+	cartUndbosTgtrInqReply.CurUndbosList = curUndbosList
 	cartUndbosTgtrInqReply.UndbosTgtrList = undbosTgtrList
 
 	return cartUndbosTgtrInqReply, true, "", ""
