@@ -88,14 +88,14 @@ func MpagMainInfoInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 마이페이지 메인 정보 조회
-		resultFlag, errCd, errMsg, mpagMain := bizmafiaservice.MpagMainInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMainInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MpagMainInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMainInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mpagMain,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -139,14 +139,14 @@ func MpagMmbInfoInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 마이페이지 회원정보조회
-		resultFlag, errCd, errMsg, mpagMmbInfoReply := bizmafiaservice.MpagMmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMmbInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MpagMmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MpagMmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mpagMmbInfoReply,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -189,14 +189,14 @@ func NftCrdListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// NFT카드목록 조회
-		resultFlag, errCd, errMsg, nftCardList := bizmafiaservice.NftCrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.NftCrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   nftCardList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -290,14 +290,14 @@ func FrndListInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 친구목록조회
-		resultFlag, errCd, errMsg, frndList := bizmafiaservice.FrndListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FrndListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.FrndListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FrndListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   frndList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -438,14 +438,14 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공지글알림카르텔목록조회
-		resultFlag, errCd, errMsg, notiNotcCartList := bizmafiaservice.NotiNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiNotcCartListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.NotiNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   notiNotcCartList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -538,14 +538,14 @@ func ComentNotcCartListInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 마이페이지 회원정보조회
-		resultFlag, errCd, errMsg, comentNotcCartList := bizmafiaservice.ComentNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcCartListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.ComentNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   comentNotcCartList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -686,14 +686,14 @@ func BlkMmbListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 차단회원목록조회
-		resultFlag, errCd, errMsg, blkMmbList := bizmafiaservice.BlkMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.BlkMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.BlkMmbListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   blkMmbList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -785,14 +785,14 @@ func NotiMttrListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공지사항목록조회
-		resultFlag, errCd, errMsg, notiMttrList := bizmafiaservice.NotiMttrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.NotiMttrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   notiMttrList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -835,14 +835,14 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 공지사항정보조회
-		resultFlag, errCd, errMsg, notiMttrInfo := bizmafiaservice.NotiMttrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.NotiMttrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiMttrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   notiMttrInfo,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -885,14 +885,14 @@ func FaqCtgrListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리목록조회
-		resultFlag, errCd, errMsg, ctgrList := bizmafiaservice.FaqCtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CtgrListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.FaqCtgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ctgrList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -935,14 +935,14 @@ func FaqListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리별FAQ목록조회
-		resultFlag, errCd, errMsg, faqCtgrList := bizmafiaservice.FaqListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.FaqListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   faqCtgrList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -985,14 +985,14 @@ func FaqInfoInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 카테고리별FAQ정보조회
-		resultFlag, errCd, errMsg, faqCtgrInfo := bizmafiaservice.FaqInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.FaqInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.FaqCtgrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   faqCtgrInfo,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
