@@ -39,11 +39,12 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 						
 					`)
 	dbMainInfo = dbMainInfo.Table("mmb_info mi")
-	dbMainInfo = dbMainInfo.Joins("INNER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
+	dbMainInfo = dbMainInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
+	dbMainInfo = dbMainInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
 	dbMainInfo = dbMainInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
 
 	if err := dbMainInfo.Find(&mpagMainInfoReply.MyNormalInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "bosUnbos-->ReadyForReturn", dbMainInfo.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->ReadyForReturn", dbMainInfo.Error.Error())
 		return false, "", "", bmlmafiamem.MpagMainInfoReply{}
 	}
 
@@ -76,7 +77,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 
 	var mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
 
-	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 활동정보공개, 차단회운 수
+	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 활동정보공개, 차단회원 수
 	dbMmbInfo := db.Select(`
 			IFNULL(nci.img_logic_path, '') as img_logic_path,
 			mi.nick,
@@ -87,7 +88,8 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			(SELECT COUNT(blk_mmb_reg_id) FROM mmb_blk WHERE mmb_reg_id = ?) as blk_cnt
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-	dbMmbInfo = dbMmbInfo.Joins("INNER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
+	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_card nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
+	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
 	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
 
 	if err := dbMmbInfo.Find(&mpagMmbInfoReply.BasicInfo).Error; err != nil {
@@ -236,13 +238,13 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 	pageInfo := utility.Pagination{Offset: offset, Page: pFrndListReq.PageNo, PageSize: pFrndListReq.Pagerecnum, Sort: "mf.regdt ASC"}
 	db.Select("mf.mmb_frnd_reg_id").Table("mmb_frnd mf").Joins("INNER JOIN mmb_info mi ON mf.mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ?", pFrndListReq.MmbNo).Count(&pageInfo.TotalRows)
 
-	subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
+	subQuery := db.Select("mmb_reg_id, mmb_no, nick, st_msg, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 	dbFrndList := db.Scopes(utility.Paginate(&pageInfo))
-	dbFrndList = dbFrndList.Select("cc1.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, cc1.nick, IFNULL(cc1.st_msg, '') as st_msg,  mf.notc_yn")
-	dbFrndList = dbFrndList.Table("(?) as cc1", subQuery)
-	dbFrndList = dbFrndList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd IN ('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005')")
-	dbFrndList = dbFrndList.Joins("INNER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
-	dbFrndList = dbFrndList.Joins("INNER JOIN mmb_frnd mf ON mf.mmb_frnd_reg_id = cc1.mmb_reg_id AND mf.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbFrndList = dbFrndList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn")
+	dbFrndList = dbFrndList.Table("(?) as mi", subQuery)
+	dbFrndList = dbFrndList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd IN ('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005') AND cur_ownr_mmb_reg_id = mi.mmb_reg_id")
+	dbFrndList = dbFrndList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+	dbFrndList = dbFrndList.Joins("INNER JOIN mmb_frnd mf ON mf.mmb_frnd_reg_id = mi.mmb_reg_id AND mf.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	dbFrndList = dbFrndList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mf.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005'", pFrndListReq.MmbNo)
 	dbFrndList = dbFrndList.Scan(&frndListReply.FrndList)
 	if dbFrndList.Error != nil {
