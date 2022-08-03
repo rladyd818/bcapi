@@ -134,13 +134,13 @@ func (SmctrtInfo) TableName() string {
 
 // NftCrdPriceInfo : NFT카드가격정보
 type NftCrdPriceInfo struct {
-	BlkchnDvCd    string `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"` //블록체인구분코드
-	SaleCoinTknCd string `json:"sl_coin_token_code" gorm:"column:sale_coin_tkn_cd"`           //판매코인토큰코드
-	SaleCoinQnt   string `json:"sl_coin_quantity" gorm:"column:sale_coin_qnt"`                //판매코인수량
-	Regdt         string `json:"registdate" gorm:"column:regdt"`                              //등록일
-	Regr          string `json:"regusr" gorm:"column:regr"`                                   //등록자
-	Moddt         string `json:"moddate" gorm:"column:moddt"`                                 //수정일
-	Modifr        string `json:"modusr" gorm:"column:modifr"`                                 //수정자
+	BlkchnDvCd    string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"` //블록체인구분코드
+	SaleCoinTknCd string          `json:"sl_coin_token_code" gorm:"column:sale_coin_tkn_cd"`           //판매코인토큰코드
+	SaleCoinQnt   decimal.Decimal `json:"sl_coin_quantity" gorm:"column:sale_coin_qnt"`                //판매코인수량
+	Regdt         string          `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr          string          `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt         string          `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr        string          `json:"modusr" gorm:"column:modifr"`                                 //수정자
 }
 
 // TableName : nft_crd_price_info

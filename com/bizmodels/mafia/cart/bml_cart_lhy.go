@@ -11,8 +11,8 @@ type CartUndbosTgtrInqReq struct {
 	Pagerecnum int    `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
-// CurUndbosInfo : 현재언더보스정보
-type CurUndbosInfo struct {
+// CurUndbosList : 현재언더보스목록
+type CurUndbosList struct {
 	UndbosMmbNo            string `json:"undrbos_member_number" gorm:"column:undbos_mmb_no"`                         //언더보스회원번호
 	UndbosProfNftCrdImgUrl string `json:"undrbos_profle_nft_card_img_url" gorm:"column:undbos_prof_nft_crd_img_url"` //언더보스프로필NFT카드이미지URL
 	UndbosNick             string `json:"undrbos_nickname" gorm:"column:undbos_nick"`                                //언더보스닉네임
@@ -28,7 +28,7 @@ type UndbosTgtrList struct {
 
 // CartUndbosTgtrInqReply : 카르텔언더보스대상자조회 회신
 type CartUndbosTgtrInqReply struct {
-	CurUndbosInfo      CurUndbosInfo    `json:"current_undrbos_info"`  //현재언더보스정보
+	CurUndbosList      []CurUndbosList  `json:"current_undrbos_list"`  //현재언더보스정보
 	UndbosTgtrList     []UndbosTgtrList `json:"undrbos_targeter_list"` //언더보스대상자목록
 	bmlcommon.PageInfo                  //페이지정보
 }
@@ -52,6 +52,11 @@ type MmbCartAuthInfo struct {
 	BrdCreYn         string `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                   //게시판생성여부
 }
 
+// CartBosInfo : 카르텔 보스 정보
+type CartBosInfo struct {
+	MmbRegId string `json:"member_reg_id" gorm:"column:mmb_reg_id"` //회원등록ID
+}
+
 // CartUndbosDisslReq : 카르텔언더보스해임 요청
 type CartUndbosDisslReq struct {
 	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
@@ -61,8 +66,9 @@ type CartUndbosDisslReq struct {
 
 // CartUndbosAuthPlcyInqReq : 카르텔언더보스권한정책조회 요청
 type CartUndbosAuthPlcyInqReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`          //카르텔번호
+	UndbosMmbNo string `json:"undrbos_member_number" binding:"required"` //언더보스회원번호
 }
 
 // BrdDelAuthList : 게시판삭제권한목록
@@ -74,6 +80,7 @@ type BrdDelAuthList struct {
 
 // CartUndbosAuthPlcyInqReply : 카르텔언더보스권한정책조회 회신
 type CartUndbosAuthPlcyInqReply struct {
+	AllAuthYn      string         `json:"all_authority_fg"`            //전체권한여부
 	UndbosMgntYn   string         `json:"undrbos_mangement_fg"`        //언더보스관리여부
 	MmbMgntYn      string         `json:"member_mangement_fg"`         //회원관리여부
 	NotiMttrRegYn  string         `json:"notice_mttrs_reg_fg"`         //공지사항등록여부
@@ -81,15 +88,23 @@ type CartUndbosAuthPlcyInqReply struct {
 	BrdDelAuthList BrdDelAuthList `json:"board_delete_authority_list"` //게시판삭제권한목록
 }
 
+// BrdDelAuthChgList : 게시판삭제권한수정목록
+type BrdDelAuthChgList struct {
+	BrdNo string `json:"board_number"` //게시판번호
+	DelYn string `json:"delete_fg"`    //삭제여부
+}
+
 // CartUndbosAuthSaveReq : 카르텔언더보스권한저장 요청
 type CartUndbosAuthSaveReq struct {
-	MmbNo          string         `json:"member_number" binding:"required"`               //회원번호
-	CartNo         string         `json:"cartl_number" binding:"required"`                //카르텔번호
-	UndbosMgntYn   string         `json:"undrbos_mangement_fg" binding:"required"`        //언더보스관리여부
-	MmbMgntYn      string         `json:"member_mangement_fg" binding:"required"`         //회원관리여부
-	NotiMttrRegYn  string         `json:"notice_mttrs_reg_fg" binding:"required"`         //공지사항등록여부
-	BrdCreYn       string         `json:"board_creation_fg" binding:"required"`           //게시판생성여부
-	BrdDelAuthList BrdDelAuthList `json:"board_delete_authority_list" binding:"required"` //게시판삭제권한목록
+	MmbNo             string              `json:"member_number" binding:"required"`                      //회원번호
+	CartNo            string              `json:"cartl_number" binding:"required"`                       //카르텔번호
+	UndbosMmbNo       string              `json:"undrbos_member_number" binding:"required"`              //언더보스회원번호
+	AllAuthYn         string              `json:"all_authority_fg" binding:"required"`                   //전체권한여부
+	UndbosMgntYn      string              `json:"undrbos_mangement_fg" binding:"required"`               //언더보스관리여부
+	MmbMgntYn         string              `json:"member_mangement_fg" binding:"required"`                //회원관리여부
+	NotiMttrRegYn     string              `json:"notice_mttrs_reg_fg" binding:"required"`                //공지사항등록여부
+	BrdCreYn          string              `json:"board_creation_fg" binding:"required"`                  //게시판생성여부
+	BrdDelAuthChgList []BrdDelAuthChgList `json:"board_delete_authority_change_list" binding:"required"` //게시판삭제권한수정목록
 }
 
 //// Req : 요청
