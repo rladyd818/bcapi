@@ -68,8 +68,7 @@ type AllMmbListSrchReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type AllMmbListSrchReply struct {
-	MmbList  []MmbForAllMmbListSrch    `json:"member_list"` //회원목록
-	PageInfo PageInfoForAllMmbListSrch `json:"page_info"`   //페이지정보
+	MmbList []MmbForAllMmbListSrch `json:"member_list"` //회원목록
 }
 
 // MmbForAllMmbListSrch 회원목록
@@ -77,15 +76,6 @@ type MmbForAllMmbListSrch struct {
 	MmbNo            string `json:"member_number"`           //회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
-}
-
-// PageInfoForAllMmbListSrch 페이지정보
-type PageInfoForAllMmbListSrch struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // AllCartListInqReq "CART-01-003	전체 카르텔 목록 조회"
@@ -96,8 +86,7 @@ type AllCartListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type AllCartListInqReply struct {
-	CartList []CartForAllCartListInq   `json:"cartl_list"` //카르텔목록
-	PageInfo PageInfoForAllCartListInq `json:"page_info"`  //페이지정보
+	CartList []CartForAllCartListInq `json:"cartl_list"` //카르텔목록
 }
 
 // CartForAllCartListInq 카르텔목록
@@ -108,15 +97,6 @@ type CartForAllCartListInq struct {
 	AllAtclCnt   int64  `json:"all_articles_count"`     //전체글수
 	NpotCnt      int64  `json:"nwpost_count"`           //새글수
 	CartNtryStCd string `json:"cartl_entry_state_code"` //카르텔가입상태코드
-}
-
-// PageInfoForAllCartListInq 페이지정보
-type PageInfoForAllCartListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // CartUnfySrchReq "CART-02-001	카르텔 통합 검색"
@@ -181,8 +161,7 @@ type CartMmbSrchReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartMmbSrchReply struct {
-	MmbList  []MmbForCartMmbSrch    `json:"member_list"` //회원목록
-	PageInfo PageInfoForCartMmbSrch `json:"page_info"`   //페이지정보
+	MmbList []MmbForCartMmbSrch `json:"member_list"` //회원목록
 }
 
 // MmbForCartMmbSrch 회원목록
@@ -191,15 +170,6 @@ type MmbForCartMmbSrch struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
-}
-
-// PageInfoForCartMmbSrch 페이지정보
-type PageInfoForCartMmbSrch struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // CartPostSrchReq "CART-02-003	카르텔 게시물 검색"
@@ -211,8 +181,7 @@ type CartPostSrchReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartPostSrchReply struct {
-	PostList []PostForCartPostSrch   `json:"post_list"` //게시물목록
-	PageInfo PageInfoForCartPostSrch `json:"page_info"` //페이지정보
+	PostList []PostForCartPostSrch `json:"post_list"` //게시물목록
 }
 
 // PostForCartPostSrch 게시물목록
@@ -251,15 +220,6 @@ type PostNFileForCartPostSrch struct {
 	FileSeq      int    // 파일 순번
 }
 
-// PageInfoForCartPostSrch 페이지정보
-type PageInfoForCartPostSrch struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
-}
-
 // CartMainInfoInqReq "CART-03-001	카르텔 메인 정보 조회"
 type CartMainInfoInqReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -293,7 +253,6 @@ type RcmdCartListInqReq struct {
 }
 type RcmdCartListInqReply struct {
 	RcmdCartList []RcmdCartForRcmdCartListInq `json:"recom_cartl_list"` //추천카르텔목록
-	PageInfo     PageInfoForRcmdCartListInq   `json:"page_info"`        //페이지정보
 }
 
 // RcmdCartForRcmdCartListInq 추천카르텔목록
@@ -304,15 +263,6 @@ type RcmdCartForRcmdCartListInq struct {
 	AllAtclCnt int64  `json:"all_articles_count"` //전체글수
 	NpotCnt    int64  `json:"nwpost_count"`       //새글수
 	NtryApvYn  string `json:"entry_approval_fg"`  //가입승인여부
-}
-
-// PageInfoForRcmdCartListInq 페이지정보
-type PageInfoForRcmdCartListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // CartNtryReqReq "CART-03-003	카르텔 가입 요청"
@@ -390,8 +340,7 @@ type BltnAtclListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type BltnAtclListInqReply struct {
-	PostList []PostForBltnAtclListInq   `json:"post_list"` //게시물목록
-	PageInfo PageInfoForBltnAtclListInq `json:"page_info"` //페이지정보
+	PostList []PostForBltnAtclListInq `json:"post_list"` //게시물목록
 }
 
 // PostForBltnAtclListInq 게시물목록
@@ -420,15 +369,6 @@ type PostFileForBltnAtclListInq struct {
 	FileUrl      string `json:"file_url"`               //파일URL
 }
 
-// PageInfoForBltnAtclListInq 페이지정보
-type PageInfoForBltnAtclListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
-}
-
 // CartMenuInqReq "CART-04-003	카르텔 메뉴 조회"
 type CartMenuInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -443,9 +383,10 @@ type CartMenuInqReply struct {
 
 // ProfileForCartMenuInq 프로필 정보
 type ProfileForCartMenuInq struct {
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname"`                //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
+	CartNtryStCd     string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"`                              //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                                             //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name"`                              //카르텔회원등급명
 }
 
 // BrdForCartMenuInq 게시판목록
@@ -484,8 +425,7 @@ type CartIvtnMmbListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartIvtnMmbListInqReply struct {
-	MmbList  []MmbForCartIvtnMmbListInq    `json:"member_list"` //회원목록
-	PageInfo PageInfoForCartIvtnMmbListInq `json:"page_info"`   //페이지정보
+	MmbList []MmbForCartIvtnMmbListInq `json:"member_list"` //회원목록
 }
 
 // MmbForCartIvtnMmbListInq 회원목록
@@ -494,15 +434,6 @@ type MmbForCartIvtnMmbListInq struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	IvtnPosbYn       string `json:"invitation_possible_fg"`  //초대가능여부
-}
-
-// PageInfoForCartIvtnMmbListInq 페이지정보
-type PageInfoForCartIvtnMmbListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // CartIvtnReqReq "CART-05-002	 카르텔 초대 요청"
@@ -523,8 +454,7 @@ type BrdListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type BrdListInqReply struct {
-	BrdList  []CartBrdForBrdListInq `json:"board_list"` //게시판목록
-	PageInfo PageInfoForBrdListInq  `json:"page_info"`  //페이지정보
+	BrdList []CartBrdForBrdListInq `json:"board_list"` //게시판목록
 }
 
 // CartBrdForBrdListInq 게시판목록
@@ -533,15 +463,6 @@ type CartBrdForBrdListInq struct {
 	BrdTypCd string `json:"board_type_code"` //게시판유형코드
 	BrdTypNm string `json:"board_type_name"` //게시판유형명
 	BrdNm    string `json:"board_name"`      //게시판명
-}
-
-// PageInfoForBrdListInq 페이지정보
-type PageInfoForBrdListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // BrdRegReq "CART-10-002	게시판 등록 요청"
@@ -646,7 +567,6 @@ type PostComentListInqReq struct {
 }
 type PostComentListInqReply struct {
 	ComentList []ComentForPostComentListInq `json:"comment_list"` //댓글목록
-	PageInfo   PageInfoForPostComentListInq `json:"page_info"`    //페이지정보
 }
 
 // ComentForPostComentListInq 댓글목록
@@ -657,15 +577,6 @@ type ComentForPostComentListInq struct {
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
 	Coment                    string `json:"comment"`                                //댓글
 	Regdt                     string `json:"registdate"`                             //등록일
-}
-
-// PageInfoForPostComentListInq 페이지정보
-type PageInfoForPostComentListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // PostComentRegReq "CART-15-002	댓글 등록 요청"
@@ -944,7 +855,7 @@ type CartNBrdNEnty struct {
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
 	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
-	MmbWtddt          time.Time      `json:"withddt" gorm:"column:mmb_wtddt"`                                 //탈퇴일
+	MmbWtddt          time.Time      `json:"mmb_withddt" gorm:"column:mmb_wtddt"`                             //탈퇴일
 }
 
 // CartNEnty 게시판 및 회원의 카르텔가입정보
@@ -978,7 +889,7 @@ type CartNEnty struct {
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
 	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
-	MmbWtddt          time.Time      `json:"withddt" gorm:"column:mmb_wtddt"`                                 //탈퇴일
+	MmbWtddt          time.Time      `json:"mmb_withddt" gorm:"column:mmb_wtddt"`                             //탈퇴일
 }
 
 // PostChgReq "CART-17-004	게시물 수정 요청"
@@ -1052,8 +963,7 @@ type CartNotiMttrListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartNotiMttrListInqReply struct {
-	PostList []PostForCartNotiMttrListInq   `json:"post_list"` //게시물목록
-	PageInfo PageInfoForCartNotiMttrListInq `json:"page_info"` //페이지정보
+	PostList []PostForCartNotiMttrListInq `json:"post_list"` //게시물목록
 }
 
 // PostForCartNotiMttrListInq 게시물목록
@@ -1086,15 +996,6 @@ type PostNFileForCartNotiMttrListInq struct {
 	FileUrl       string `json:"file_url"`               //파일URL
 	FileTotal     int    // 파일의 총 개수
 	FileSeq       int    // 파일 순번
-}
-
-// PageInfoForCartNotiMttrListInq 페이지정보
-type PageInfoForCartNotiMttrListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // CartNotiMttrInfoInqReq "CART-19-001	 공지사항 정보 조회"
@@ -1291,8 +1192,7 @@ type OnlneCherListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type OnlneCherListInqReply struct {
-	PostList []PostForOnlneCherListInq   `json:"post_list"` //게시물목록
-	PageInfo PageInfoForOnlneCherListInq `json:"page_info"` //페이지정보
+	PostList []PostForOnlneCherListInq `json:"post_list"` //게시물목록
 }
 
 // PostForOnlneCherListInq 게시물목록
@@ -1302,15 +1202,6 @@ type PostForOnlneCherListInq struct {
 	SymptyCnt int64  `json:"sympaty_count"`   //공감수
 	ComentCnt int64  `json:"comment_count"`   //댓글수
 	Regdt     string `json:"registdate"`      //등록일
-}
-
-// PageInfoForOnlneCherListInq 페이지정보
-type PageInfoForOnlneCherListInq struct {
-	TotRecCnt  int64 `json:"tot_record_count"` //총레코드수
-	TotPageCnt int64 `json:"tot_page_count"`   //총페이지수
-	Page       int64 `json:"page"`             //페이지
-	BefPage    int64 `json:"before_page"`      //전페이지
-	NextPage   int64 `json:"next_page"`        //다음페이지
 }
 
 // OnlneCherInfoInqReq "CART-20-002	한줄응원 정보 조회"

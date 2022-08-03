@@ -449,14 +449,14 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 	return "", err
 }
 
-// CheckSignUpProcessStep 회원가입 단계 수행 중 회원정보를 조회하여 회원상태보다 이전 이전단계를 요청했을 때 예외처리
+// checkSignUpProcessStep 회원가입 단계 수행 중 회원정보를 조회하여 회원상태보다 이전 이전단계를 요청했을 때 예외처리
 // @Summary :
 // @Description : nowStep 기수행 조건임 - 이 단계를 완료해야지만 진행할 수 있으므로 이 단계가 아닌 경우 예외처리됨.
 // @Param db *gorm.DB, mmbStCd string, conditionStep bcnmafiamem.Status, withdrawalDt time.Time
 // @Return error
-func CheckSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafiamem.Status, pWithdrawalDt time.Time) error {
+func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafiamem.Status, pWithdrawalDt time.Time) error {
 	var err error = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "CheckSignUpProcessStep", pMmbStCd)
+	utility.PrintLog(bcncommon.SystemLogDebug, "checkSignUpProcessStep", pMmbStCd)
 	switch pMmbStCd {
 	case string(bcnmafiamem.Memberstatestop): // 회원상태정지
 		err = errors.New("회원이 정지 상태입니다. 관리자에게 문의 바랍니다.")
@@ -499,7 +499,7 @@ func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, pMmbInfo
 		return errCode, err
 	}
 	// 가입 단계를 체크
-	err = CheckSignUpProcessStep(db, pMmbInfo.MmbStCd, pConditionStep, pMmbInfo.Wtddt)
+	err = checkSignUpProcessStep(db, pMmbInfo.MmbStCd, pConditionStep, pMmbInfo.Wtddt)
 	return errCode, err
 }
 
@@ -618,7 +618,7 @@ func SocCert(pTokenString string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebApp
 	// 이미 회원인 경우
 	if len(mmbInfo.MmbRegId) > 0 {
 		// 회원 상태에 따른 에러 메시지
-		err = CheckSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt)
+		err = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt)
 		if err != nil {
 			errCode, err = utility.ErrWithPrintLog(bcncommon.SystemLogDebug, "", err)
 			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert > mmbInfo.MmbStCd", mmbInfo.MmbStCd)
