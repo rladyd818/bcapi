@@ -30,8 +30,8 @@ type StkMainInfoInqReply struct {
 
 // 스테이킹NFT목록조회 - 스테이킹NFT카드목록
 type StkNftCrdList struct {
-	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`     //NFT카드번호
-	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_phyc_path"` //NFT카드이미지URL
+	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //NFT카드번호
+	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_logic_path"` //NFT카드이미지URL
 }
 
 // 스테이킹NFT목록조회 요청

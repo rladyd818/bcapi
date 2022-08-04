@@ -109,7 +109,7 @@ type KlytUtltyNftDtlsInfoInqReply struct {
 type MafCrdInfo struct {
 	MafNftCrdNo     string `json:"mafi_nft_card_number" gorm:"column:nft_crd_no"`              //마피아NFT카드번호
 	MafNftCrdNm     string `json:"mafi_nft_card_name" gorm:"column:nft_crd_nm"`                //마피아NFT카드명
-	MafNftCrdImgUrl string `json:"mafi_nft_card_img_url" gorm:"column:img_phyc_path"`          //마피아NFT카드이미지URL
+	MafNftCrdImgUrl string `json:"mafi_nft_card_img_url" gorm:"column:img_logic_path"`         //마피아NFT카드이미지URL
 	MafNftCrdDvCd   string `json:"mafi_nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //마피아NFT카드구분코드
 	MafNftCrdGrdCd  string `json:"mafi_nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //마피아NFT카드등급코드
 	MafNftCrdAfltCd string `json:"mafi_nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //마피아NFT카드계열코드
@@ -117,15 +117,15 @@ type MafCrdInfo struct {
 
 // NFT메인정보조회 - 유틸리티카드목록
 type UtltyCrdList struct {
-	UtltyNftCrdNo     string `json:"utilty_nft_card_number" gorm:"column:nft_crd_no"`     //유틸리티NFT카드번호
-	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url" gorm:"column:img_phyc_path"` //유틸리티NFT카드이미지URL
+	UtltyNftCrdNo     string `json:"utilty_nft_card_number" gorm:"column:nft_crd_no"`      //유틸리티NFT카드번호
+	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url" gorm:"column:img_logic_path"` //유틸리티NFT카드이미지URL
 }
 
 // NFT메인정보조회 - 보유마피아카드목록
 type HoldMafCrdList struct {
 	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`              //NFT카드번호
 	NftCrdNm     string `json:"nft_card_name" gorm:"column:nft_crd_nm"`                //NFT카드명
-	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_phyc_path"`          //NFT카드이미지URL
+	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_logic_path"`         //NFT카드이미지URL
 	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
 	NftCrdGrdCd  string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
 	NftCrdAfltCd string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
@@ -148,7 +148,7 @@ type NftMainInfoInqReply struct {
 type UtltyNftCrdList struct {
 	UtltyNftCrdNo     string `json:"utilty_nft_card_number" gorm:"column:nft_crd_no"`       //유틸리티NFT카드번호
 	UtltyNftCrdNm     string `json:"utilty_nft_card_name" gorm:"column:nft_crd_nm"`         //유틸리티NFT카드명
-	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url" gorm:"column:img_phyc_path"`   //유틸리티NFT카드이미지URL
+	UtltyNftCrdImgUrl string `json:"utilty_nft_card_img_url" gorm:"column:img_logic_path"`  //유틸리티NFT카드이미지URL
 	NftCrdDvCd        string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
 	NftCrdGrdCd       string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
 	NftCrdAfltCd      string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
