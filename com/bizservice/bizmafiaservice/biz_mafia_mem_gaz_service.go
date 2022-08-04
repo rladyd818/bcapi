@@ -88,7 +88,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			(SELECT COUNT(blk_mmb_reg_id) FROM mmb_blk WHERE mmb_reg_id = ?) as blk_cnt
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_card nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
+	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
 	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
 
