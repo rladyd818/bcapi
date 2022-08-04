@@ -389,6 +389,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 		dUndbosACrdCnt = dUndbosACrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
 		dUndbosACrdCnt = dUndbosACrdCnt.Count(&undbosACrdCnt)
 
+		// 보스나 언더보스가 A카드를 가지고 있으면 임명 처리
 		if bosACrdCnt > 0 || undbosACrdCnt > 0 {
 
 			// 보스 nft카드 정보 조회
@@ -479,8 +480,8 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				}
 			}()
 
-			// 보스 A카드 존재 시 언더보스에게 양도 처리
-			if bosACrdCnt > 0 {
+			// 보스 A카드 존재하고 언더보스 대상 회원이 보유한 A카드가 없으면 언더보스 대상 회원에게 양도 처리
+			if bosACrdCnt > 0 && undbosACrdCnt == 0 {
 				srvrTime, _ := utility.GetSrvrTime(db)
 
 				// nft카드 정보 변경
