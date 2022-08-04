@@ -599,8 +599,8 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
 
 	var (
-		wltAddr, smctrtAddr, blkchnDvCd, targetRegId, bizWltRegId string
-		holdCoinQnt                                               decimal.Decimal
+		wltAddr, smctrtAddr, blkchnDvCd, targetRegId string
+		holdCoinQnt                                  decimal.Decimal
 	)
 	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = 'BC00200002'", pKlytGftReq.WltAddr).Find(&targetRegId)
 	if err := dbMmbInfo.Error; err != nil {
@@ -609,13 +609,13 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300003' AND smctrt_st_cd = 'BC00400001' AND smctrt_nm = 'Mafia1155'")
-	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, biz_wlt_reg_id, (?)", smctrtSubQuery)
+	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 	dbMmbWltInfo = dbMmbWltInfo.Where("coin_tkn_cd = 'BC00200002' AND pin_no = ?", hashPinNo)
 	row := dbMmbWltInfo.Row()
 
-	err := row.Scan(&wltAddr, &holdCoinQnt, &blkchnDvCd, &bizWltRegId, &smctrtAddr)
+	err := row.Scan(&wltAddr, &holdCoinQnt, &blkchnDvCd, &smctrtAddr)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -627,7 +627,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	// 출금하려는 카드 정보 가져옴
 	// 해당 카드가 프로필로 사용중인지, 유틸리티카드라면 장착중인지 확인
 	var nftCrdInfo dbmlmafianft.NftCrd
-	dbCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
+	dbCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id, biz_wlt_reg_id")
 	dbCrdInfo = dbCrdInfo.Table("nft_crd")
 	dbCrdInfo = dbCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND prof_nft_crd_reg_id != nft_crd.nft_crd_reg_id AND (utlty_crd_mont_yn = 'N' OR utlty_crd_mont_yn IS NULL)", pKlytGftReq.NftCrdNo, pMmbInfo.MmbRegId)
@@ -702,7 +702,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 
 		// 업무지갑 가져옴 (현재는 임의로 첫 번째 업무지갑 가져옴)
 		var bizWlt dbmlmafiacommon.BizWlt
-		dbBizWltInfo := db.Select("wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = 'BC00100001' AND biz_wlt_reg_id = ?", bizWltRegId).Scan(&bizWlt)
+		dbBizWltInfo := db.Select("wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = 'BC00100001' AND biz_wlt_reg_id = ?", nftCrdInfo.BizWltRegId).Scan(&bizWlt)
 		if err := dbBizWltInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->dbBizWltInfo.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -820,8 +820,6 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		// 트랜잭션 수수료
 		transferFee := new(big.Float)
 		transferFee.SetString(out)
-
-		fmt.Println(transferFee)
 
 		// 체인에 트랜잭션 수수료로 지불할 실제 밸런스 보유 확인
 		isOkRealBalance := IsEnoughRealCoins(bizWltAddr, transferFee, client)
