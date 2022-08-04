@@ -668,6 +668,7 @@ func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDissl
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
+	// 해임 언더보스 권한 체크
 	if strings.Compare(undBosMmbCartAuthInfo.CartMmbGrdCd, "CA00400002") != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosDissl-->mmbCartAuthInfo", undBosMmbCartAuthInfo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosDissl-->undBosMmbCartAuthInfo", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
