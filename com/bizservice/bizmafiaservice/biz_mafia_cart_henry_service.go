@@ -3776,7 +3776,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply            bmlmafiacart.CartNotiMttrInfoInqReply
 		cartNBrdNEnty    bmlmafiacart.CartNBrdNEnty
-		noticemttrs      bmlmafiacart.NoticemttrsInfoForCartNotiMttrInfoInq
+		noticemttr       bmlmafiacart.NoticemttrsInfoForCartNotiMttrInfoInq
 		votsNItems       []bmlmafiacart.VotNItemForCartNotiMttrInfoInq
 		symptyList       []bmlmafiacart.SymptyForCartNotiMttrInfoInq
 		comments         []bmlmafiacart.ComentForCartNotiMttrInfoInq
@@ -3812,27 +3812,27 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Joins(`left join post_vot on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`).
-		Find(&noticemttrs).Error
+		Find(&noticemttr).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq Select", err.Error())
 		return reply, false, "", err.Error()
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq > Select noticemttrs %+v", noticemttrs)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq > Select noticemttr %+v", noticemttr)
 
-	reply.BltnNo = noticemttrs.BltnNo                                   //게시번호
-	reply.PostCtt = noticemttrs.PostCtt                                 //게시물내용
-	reply.PostMmbNo = noticemttrs.PostMmbNo                             //게시물회원번호
-	reply.PostMmbProfNftCrdImgUrl = noticemttrs.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
-	reply.PostMmbNick = noticemttrs.PostMmbNick                         //게시물회원닉네임
-	reply.PostRegdt = noticemttrs.PostRegdt                             //게시물등록일
-	reply.FileApndYn = noticemttrs.FileApndYn                           //파일첨부여부
-	reply.VotYn = noticemttrs.VotYn                                     //투표여부
-	reply.FileTotCnt = noticemttrs.FileTotCnt                           //파일총수
-	reply.ComentTotCnt = noticemttrs.ComentTotCnt                       //댓글총수
-	reply.ComentWrtgYn = noticemttrs.ComentWrtgYn                       //댓글작성여부
+	reply.BltnNo = noticemttr.BltnNo                                   //게시번호
+	reply.PostCtt = noticemttr.PostCtt                                 //게시물내용
+	reply.PostMmbNo = noticemttr.PostMmbNo                             //게시물회원번호
+	reply.PostMmbProfNftCrdImgUrl = noticemttr.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
+	reply.PostMmbNick = noticemttr.PostMmbNick                         //게시물회원닉네임
+	reply.PostRegdt = noticemttr.PostRegdt                             //게시물등록일
+	reply.FileApndYn = noticemttr.FileApndYn                           //파일첨부여부
+	reply.VotYn = noticemttr.VotYn                                     //투표여부
+	reply.FileTotCnt = noticemttr.FileTotCnt                           //파일총수
+	reply.ComentTotCnt = noticemttr.ComentTotCnt                       //댓글총수
+	reply.ComentWrtgYn = noticemttr.ComentWrtgYn                       //댓글작성여부
 
 	// 게시물 첨부파일목록
-	postFile.CartPostRegId = noticemttrs.CartPostRegId
+	postFile.CartPostRegId = noticemttr.CartPostRegId
 	err = db.Select(`post_file.apnd_file_dv_cd PostApndFileDvCd, post_file.file_logic_path PostFileUrl, post_file.file_nm PostFileNm`).
 		Model(&postFile).Scan(&noticemttrsFiles).Error
 	if err != nil {
@@ -3850,7 +3850,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	err = db.Select(`post_vot.post_vot_no PostVotNo, post_vot.vot_title VotTitle, post_vot.vot_strdt VotStrDtm
 				, post_vot.vot_enddt VotEndDtm, post_vot.vot_typ_cd VotTypCd, post_vot_item.vot_item_no VotItemNo
 				, post_vot_item.item_nm VotItemNm, post_vot_item.vot_cnt VotCnt, post_vot_item_file.file_logic_path VotImgUrl`).
-		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, noticemttrs.CartPostRegId).
+		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, noticemttr.CartPostRegId).
 		Joins(`inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
 		Joins(`inner join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
 		Scan(&votsNItems).Error
@@ -3884,7 +3884,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no SymptyMmbNo, nft_crd_img.img_logic_path SymptyMmbProfNftCrdImgUrl, mmb_post_sympty.sympty_icon_cd SymptyIconCd`).
-		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, noticemttrs.CartPostRegId).
+		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, noticemttr.CartPostRegId).
 		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Scan(&symptyList).Error
@@ -3899,18 +3899,20 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply.SymptyList = make([]bmlmafiacart.SymptyForCartNotiMttrInfoInq, 0)
 	}
 
-	// 댓글목록 조회
-	err = db.Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+	if noticemttr.ComentTotCnt > 0 {
+		// 댓글목록 조회
+		err = db.Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
      			, post_coment.coment_lvl ComentLvl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl`).
-		Table(`(select * from post_coment where cart_post_reg_id = ?) post_coment`, noticemttrs.CartPostRegId).
-		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
-		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Scan(&comments).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq comments Select", err.Error())
-		return reply, false, "", err.Error()
+			Table(`(select * from post_coment where cart_post_reg_id = ?) post_coment`, noticemttr.CartPostRegId).
+			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
+			Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+			Scan(&comments).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq comments Select", err.Error())
+			return reply, false, "", err.Error()
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq > Select comments %+v", comments)
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq > Select comments %+v", comments)
 
 	reply.ComentList = comments
 	if len(reply.ComentList) < 1 || reply.ComentList == nil {
@@ -4507,8 +4509,6 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid *gorm.DB
 	)
 
-	//TODO : 여기서부터 작업 시작해야 함.
-
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, err = getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if err != nil {
@@ -4523,7 +4523,7 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, cartNBrdNEnty.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ? and mmb_reg_id = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, cartNBrdNEnty.CartRegId, pMmbInfo.MmbRegId).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
@@ -4706,14 +4706,16 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			reply.PostRegdt = v.PostRegdt
 			reply.ComentTotCnt = v.ComentTotCnt
 		}
-		reply.ComentList = append(reply.ComentList, bmlmafiacart.ComentForOnlneCherInfoInq{
-			ComentNo:                  v.ComentNo,
-			ComentMmbNo:               v.ComentMmbNo,
-			ComentMmbProfNftCrdImgUrl: v.ComentMmbProfNftCrdImgUrl,
-			ComentLvl:                 v.ComentLvl,
-			Coment:                    v.Coment,
-			ComentImgUrl:              v.ComentImgUrl,
-		})
+		if v.ComentTotCnt > 0 {
+			reply.ComentList = append(reply.ComentList, bmlmafiacart.ComentForOnlneCherInfoInq{
+				ComentNo:                  v.ComentNo,
+				ComentMmbNo:               v.ComentMmbNo,
+				ComentMmbProfNftCrdImgUrl: v.ComentMmbProfNftCrdImgUrl,
+				ComentLvl:                 v.ComentLvl,
+				Coment:                    v.Coment,
+				ComentImgUrl:              v.ComentImgUrl,
+			})
+		}
 	}
 	if len(reply.ComentList) < 1 || reply.ComentList == nil {
 		reply.ComentList = make([]bmlmafiacart.ComentForOnlneCherInfoInq, 0)
@@ -4831,7 +4833,7 @@ func OnlneCherChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, cartNBrdNEnty.CartRegId, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ? and mmb_reg_id = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, cartNBrdNEnty.CartRegId, pMmbInfo.MmbRegId).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
@@ -4926,7 +4928,7 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, cartNBrdNEnty.CartRegId, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ? and mmb_reg_id = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, cartNBrdNEnty.CartRegId, pMmbInfo.MmbRegId).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
