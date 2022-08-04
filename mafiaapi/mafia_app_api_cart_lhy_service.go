@@ -252,3 +252,50 @@ func CartUndbosAuthSaveReq(c *gin.Context) {
 		return
 	}
 }
+
+// PostVotReq : CART-22-001 게시물 투표 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func PostVotReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		postVotReq := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostVotReq)}
+		if err := c.BindJSON(&postVotReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 카르텔 언더보스 권한 저장
+		resultFlag, errCd, errMsg := bizmafiaservice.PostVotReq(db, mmbInfo, postVotReq.D.(*bmlmafiacart.PostVotReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
