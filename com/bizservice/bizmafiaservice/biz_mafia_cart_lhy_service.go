@@ -1137,7 +1137,7 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 
 		dPostVotItem := tx.Raw(`
 			update post_vot_item set
-			vot_cnt = vot_cnt + 1
+			vot_cnt = vot_cnt + 1,
 			moddt = now()
 			where post_vot_reg_id = ?
 			and vot_item_reg_id = ?
