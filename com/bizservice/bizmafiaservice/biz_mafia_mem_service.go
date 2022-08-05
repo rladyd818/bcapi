@@ -1393,17 +1393,30 @@ func LgnPin_NoCnfm(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 	return reply, true, "", ""
 }
 
-// SocialLogout 소셜 로그아웃
+// SocLgoutWithDelAppSessTkn 소셜 로그아웃 및 앱세션토큰 삭제
 // @Summary :
 // @Description : 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃
 // @Param c *gin.Context
 // @Return error
-func SocialLogout(pHttp bmlmafiamem.HttpReqNRes) error {
+func SocLgoutWithDelAppSessTkn(pMmbRegId string, pHttp bmlmafiamem.HttpReqNRes) error {
 	var (
-		err error
+		err     error
+		rClient utility.RedisClient
 	)
 
+	// 소셜 로그아웃
 	err = gothic.Logout(pHttp.Res, pHttp.Req)
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// 앱세션토큰삭제 레디스
+	err = rClient.DelKey(pMmbRegId)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
+	}
+
 	return err
 }
 
