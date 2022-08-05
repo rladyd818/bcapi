@@ -104,7 +104,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
 		//rgAppApiMem.POST("/", )                // 회원 로그아웃
 		//rgAppApiMem.POST("/", )                // 회원 탈퇴
-		/*회원 로그아웃/탈퇴시 트랜잭션이 유효할 때 소셜 로그아웃 기능(bizmafiaservice.SocialLogout(c))을 추가 바랍니다. 함수에 필요한 인자는 컨텍스트(gin.Context) 입니다.*/
+		/*회원 로그아웃/탈퇴시 트랜잭션이 유효할 때 소셜 로그아웃 기능(bizmafiaservice.SocLgoutWithDelAppSessTkn())을 추가 바랍니다. 함수에 필요한 인자는 컨텍스트(gin.Context) 입니다.*/
 	}
 
 	// 지갑

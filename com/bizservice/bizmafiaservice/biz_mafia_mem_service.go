@@ -1395,8 +1395,8 @@ func LgnPin_NoCnfm(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 
 // SocLgoutWithDelAppSessTkn 소셜 로그아웃 및 앱세션토큰 삭제
 // @Summary :
-// @Description : 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃
-// @Param c *gin.Context
+// @Description : 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃. 소셜 로그아웃을 했다는 것은 플랫폼을 다시 이용하기 위해서는 소셜로그인이 반드시 필요하기 때문에 앱세션토큰을 삭제하여 플랫폼 로그인을 유도하기 위함.
+// @Param pMmbRegId string, c *gin.Context
 // @Return error
 func SocLgoutWithDelAppSessTkn(pMmbRegId string, pHttp bmlmafiamem.HttpReqNRes) error {
 	var (
