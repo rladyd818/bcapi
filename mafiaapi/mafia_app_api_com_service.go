@@ -3,11 +3,12 @@ package mafiaapi
 import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	"net/http"
+	"path/filepath"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"net/http"
-	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -20,6 +21,7 @@ import (
 	"bcapi/lib/utility"
 
 	"context"
+
 	"github.com/gochain/web3"
 )
 
@@ -582,9 +584,11 @@ func TrsnTrmsCommInqReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.TrsnTrmsCommInqReqInfo(db, reqInfo.D.(*bmlmafiacommon.TrsnTrmsCommInq), client)
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.TrsnTrmsCommInqReqInfo(db, reqInfo.D.(*bmlmafiacommon.TrsnTrmsCommInq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
