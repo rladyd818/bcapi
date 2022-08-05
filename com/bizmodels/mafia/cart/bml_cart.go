@@ -712,6 +712,7 @@ type PostInfoInqReply struct {
 }
 type PostInfoForPostInfoInq struct {
 	CartPostRegId           string
+	CartPostStCd            string
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
@@ -855,6 +856,16 @@ type CartNBrdNEnty struct {
 	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
+	Reg               string         `json:"reg" gorm:"column:reg"`                                           //등록
+	Inq               string         `json:"inquiry" gorm:"column:inq"`                                       //조회
+	Chg               string         `json:"change" gorm:"column:chg"`                                        //수정
+	Del               string         `json:"delete" gorm:"column:del"`                                        //삭제
+	Mvg               string         `json:"moving" gorm:"column:mvg"`                                        //이동
+	AllAuthYn         string         `json:"all_authority_fg" gorm:"column:all_auth_yn"`                      //전체권한여부
+	UndbosMgntYn      string         `json:"undrbos_mangement_fg" gorm:"column:undbos_mgnt_yn"`               //언더보스관리여부
+	MmbMgntYn         string         `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`                   //회원관리여부
+	NotiMttrRegYn     string         `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`              //공지사항등록여부
+	BrdCreYn          string         `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                      //게시판생성여부
 	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
 	MmbWtddt          time.Time      `json:"mmb_withddt" gorm:"column:mmb_wtddt"`                             //탈퇴일
 }
