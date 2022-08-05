@@ -1097,22 +1097,20 @@ func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAu
 // @Return bool, string, string
 func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafiacart.PostVotReq) (bool, string, string) {
 	var (
-		mmbCartAuthInfo bmlmafiacart.MmbCartAuthInfo // 회원 카르텔 권한 정보
+		postVotItem dbmlmafiacart.PostVotItem // 회원 카르텔 권한 정보
 	)
 
 	// 권한 체크
-	// 로그인 회원이 해당 카르텔 회원인지
-	//select *
-	//	from (select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = 'M20220727122001GWGwZ' and mmb_st_cd = 'MB00500005') mi
-	//	inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'
-	//	inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = '6781935303785a6'
-	//	inner join cart_brd cb on cb.cart_reg_id  = ct.cart_reg_id and cb.brd_st_cd = 'CA00800002' and cb.brd_no = '41886971035e962'
-	//	inner join cart_post cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id and cp.post_st_cd = 'CA00900002' and cp.bltn_no = '24339622640167840'
-	//	inner join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id and pv.vot_st_cd = 'CA01500002'
-	//	inner join post_vot_item pvi on pvi.post_vot_reg_id = pv.post_vot_reg_id
-	//	where  now() between pv.vot_strdt and pv.vot_enddt
+	// 로그인 회원이 해당 카르텔 회원인지 조회
 	dMmbCartAuthInfo := db.Select(`
-		
+		pvi.vot_item_reg_id,
+		pvi.post_vot_reg_id,
+		pvi.vot_item_no,
+		pvi.item_nm,
+		pvi.srt_seq,
+		pvi.vot_cnt,
+		pvi.regdt,
+		pvi.moddt	
 	`)
 	dMmbCartAuthInfo = dMmbCartAuthInfo.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbNo)
 	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
@@ -1121,58 +1119,46 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_post cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id and cp.post_st_cd = 'CA00900002' and cp.bltn_no = ?", pPostVotReq.BltnNo)
 	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id and pv.vot_st_cd = 'CA01500002' and pv.post_vot_no = ?", pPostVotReq.PostVotNo)
 	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join post_vot_item pvi on pvi.post_vot_reg_id = pv.post_vot_reg_id and pvi.vot_item_no = ?", pPostVotReq.VotItemNo)
-	if err := dMmbCartAuthInfo.Find(&mmbCartAuthInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosAuthSave-->mmbCartAuthInfo", err.Error())
+	if err := dMmbCartAuthInfo.Find(&postVotItem).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PostVotReq-->dMmbCartAuthInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	if strings.Compare(mmbCartAuthInfo.CartMmbGrdCd, "CA00400001") == 0 || (strings.Compare(mmbCartAuthInfo.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(mmbCartAuthInfo.UndbosMgntYn, "Y") == 0 && strings.Compare(mmbCartAuthInfo.UndbosAppottStCd, "CA00500001") == 0) {
+	// 가입된 카르텔의 게시판 게시물의 투표 항목인지 체크
+	if strings.Compare(postVotItem.VotItemNo, pPostVotReq.VotItemNo) == 0 {
 
-		//// 언더보스 회원 정보 조회
-		//resultFlag, errCd, errMsg, undbosMmbInfo := GetMmbInfo(db, "", pPostVotReq.UndbosMmbNo)
-		//if !resultFlag {
-		//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosAuthSave-->undbosMmbInfo-->GetMmbInfo-->errCd", errCd)
-		//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosAuthSave-->undbosMmbInfo-->GetMmbInfo-->errMsg", errMsg)
-		//	return false, "CM00000001", bcncommon.E000100001Msg
-		//}
-		//
-		//// 트랜잭션 Start
-		//tx := db.Begin()
-		//defer func() {
-		//	if r := recover(); r != nil {
-		//		tx.Rollback()
-		//	}
-		//}()
-		//
-		//srvrTime, _ := utility.GetSrvrTime(db)
-		//dCartAuthInfo := tx.Table("cart_auth_info").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
-		//err := dCartAuthInfo.Updates(map[string]interface{}{
-		//	"all_auth_yn":      pCartUndbosAuthSaveReq.AllAuthYn,     // 전체권한여부
-		//	"undbos_mgnt_yn":   pCartUndbosAuthSaveReq.UndbosMgntYn,  // 언더보스관리여부
-		//	"mmb_mgnt_yn":      pCartUndbosAuthSaveReq.MmbMgntYn,     // 회원관리여부
-		//	"noti_mttr_reg_yn": pCartUndbosAuthSaveReq.NotiMttrRegYn, // 공지사항등록여부
-		//	"brd_cre_yn":       pCartUndbosAuthSaveReq.BrdCreYn,      // 게시판생성여부
-		//	"moddt":            srvrTime,                             // 수정일
-		//	"modifr":           pMmbInfo.MmbRegId,                    // 수정자
-		//}).Error
-		//if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosAuthSave-->dCartAuthInfo-->Updates", err.Error())
-		//	tx.Rollback()
-		//	return false, "CM00000001", bcncommon.E000100001Msg
-		//}
-		//
-		//// 트랜잭션 COMMIT or 오류시 Rollback
-		//txErr := tx.Commit().Error
-		//if txErr != nil {
-		//	tx.Rollback()
-		//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosAuthSave->Commit Error", txErr.Error())
-		//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//}
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		dPostVotItem := tx.Raw(`
+			update post_vot_item set
+			vot_cnt = vot_cnt + 1
+			moddt = now()
+			where post_vot_reg_id = ?
+			and vot_item_reg_id = ?
+		`, postVotItem.PostVotRegId, postVotItem.VotItemRegId)
+		if dPostVotItem.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "PostVotReq-->dPostVotItem-->Error", dPostVotItem.Error)
+			tx.Rollback()
+			return false, "CM00000001", bcncommon.E000100001Msg
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "PostVotReq->Commit Error", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 
 	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosAuthSave-->mmbCartAuthInfo", mmbCartAuthInfo)
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosAuthSave-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
-		return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostVotReq-->dMmbCartAuthInfo", dMmbCartAuthInfo)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	return true, "", ""
