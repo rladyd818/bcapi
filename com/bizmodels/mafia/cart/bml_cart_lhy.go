@@ -107,6 +107,16 @@ type CartUndbosAuthSaveReq struct {
 	BrdDelAuthChgList []BrdDelAuthChgList `json:"board_delete_authority_change_list" binding:"required"` //게시판삭제권한수정목록
 }
 
+// PostVotReq : 게시물투표 요청
+type PostVotReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
+	CartNo    string `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo     string `json:"board_number" binding:"required"`     //게시판번호
+	BltnNo    string `json:"bulletin_number" binding:"required"`  //게시번호
+	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotItemNo string `json:"vote_item_number" binding:"required"` //투표항목번호
+}
+
 //// Req : 요청
 //type Req struct {
 //

@@ -12,7 +12,6 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -474,7 +473,7 @@ func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFile
 // @Description :
 // @Param db *gorm.DB, client web3.Client
 // @Return bool, string, string, string
-func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, client web3.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
+func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
 
 	var (
 		value   = hexutil.EncodeUint64(0)
@@ -484,8 +483,23 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		ret     bmlmafiacommon.TrsnTrmsCommInqReply
 	)
 
+	// 회원 지갑에 맵핑된 업무지갑 가져옴
+	wltSubQuery := db.Select("biz_wlt_reg_id").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd)
+	dbBizWltInfo := db.Select("wlt_addr").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = (?)", pTrsnTrmsCommInq.BlkchnDvCd, wltSubQuery).Take(&wltAddr)
+	if err := dbBizWltInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbBizWltInfo.Take", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+
+	if dbBizWltInfo.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbBizWltInfo.Take")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, dbBizWltInfo.RowsAffected)
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+
 	// from
-	wltAddr = bcnmafiawlt.MasterAccounts[0]
+	wltAddr = "0x" + wltAddr
 	from := common.HexToAddress(wltAddr)
 
 	prefixedAddr := pTrsnTrmsCommInq.RcvWltAddr
@@ -493,6 +507,21 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		prefixedAddr = "0x" + prefixedAddr
 	}
 	receiveAddr := common.HexToAddress(prefixedAddr)
+
+	// 입금대상자 회원정보 찾음
+	var targetRegId string
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd).Scan(&targetRegId)
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+
+	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+	if strings.Compare(targetRegId, "") != 0 {
+		ret.TrmsComm = "0"
+		return true, "", "", ret
+	}
 
 	switch pTrsnTrmsCommInq.CoinTknCd {
 	case "BC00200002":
@@ -505,26 +534,11 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	case "BC00200003":
 		// 토큰전송
 
-		// 입금대상자 회원정보 찾음
-		var targetRegId string
-		dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd).Scan(&targetRegId)
-		if err := dbMmbInfo.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
-
-		// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
-		if strings.Compare(targetRegId, "") != 0 {
-			ret.TrmsComm = "0"
-			return true, "", "", ret
-		}
-
 		var smctrtInfo map[string]interface{}
 		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001' AND smctrt_nm = 'Mafia20'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan", err.Error())
