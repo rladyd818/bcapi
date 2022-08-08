@@ -514,17 +514,33 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 		case "BC00200003":
 
+			var abiName string
+			dbComCdInfo := db.Select("refn_value_1").Table("com_cd").Where("com_cd = 'BC00300001'").Take(&abiName)
+			if err := dbComCdInfo.Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->dbComCdInfo.Take", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+				return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+			}
+
+			abiPath := filepath.Join(smctrtAddr, abiName)
+			abi, err := klaytnsdkutility.GetAbi(abiPath)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetAbi", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+				return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+			}
+
 			// Mafi
 			trmsDvCd = "WL00200002"
 			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-				Account:      bizWltAddr,
-				To:           smctrtAddr,
-				RegID:        pMmbInfo.MmbRegId,
-				FuncName:     "transfer",
-				Path:         keyPath,
-				ContractType: "ERC20",
-				Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
-				Password:     password,
+				Account:  bizWltAddr,
+				To:       smctrtAddr,
+				RegID:    pMmbInfo.MmbRegId,
+				FuncName: "transfer",
+				Path:     keyPath,
+				Abi:      abi,
+				Bucket:   bcnmafiacommon.MafiaBucketBwKeyFile,
+				Password: password,
 			}
 
 			// 업무지갑에서 보유한 토큰 밸런스
@@ -792,7 +808,7 @@ func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr str
 		To:      smctrtAddr,
 	}
 
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
+	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.Abi, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
 		return false
@@ -837,7 +853,7 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr, value strin
 		To:      smctrtAddr,
 	}
 
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
+	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.Abi, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->BalanceOf", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg

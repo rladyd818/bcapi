@@ -7,8 +7,6 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
-	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
-	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"strconv"
@@ -41,7 +39,7 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 	var ret bmlmafiadrp.MafNftCrdSaleInfoInqReply
 
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
-	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
+	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, hold_coin_qnt, (?)", smctrtSubQuery)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
@@ -54,8 +52,11 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 	defer rows.Close()
 
 	for rows.Next() {
-		var wltAddr, smctrtAddr, coinTknCd string
-		err := rows.Scan(&wltAddr, &coinTknCd, &smctrtAddr)
+		var (
+			wltAddr, smctrtAddr, coinTknCd string
+			holdCoinQnt                    decimal.Decimal
+		)
+		err := rows.Scan(&wltAddr, &coinTknCd, &holdCoinQnt, &smctrtAddr)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
@@ -64,14 +65,8 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 
 		wltAddr = "0x" + wltAddr
 
-		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
-			Account: wltAddr,
-			To:      smctrtAddr,
-		}
-
 		// var coinTknBalance *big.Float
 		var coinTknBalance string
-
 		switch coinTknCd {
 		case "BC00200002":
 			balance, err := client.GetBalance(context.Background(), wltAddr, nil)
@@ -102,24 +97,14 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 
 		case "BC00200003":
 			// Mafi
-			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
-			if strings.Compare(errMsg, "") != 0 {
-				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->BalanceOf", errMsg)
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100004, errMsg)
-				return false, bcnmafiacommon.E001100004, bcnmafiacommon.E001100004Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
-			}
-
-			// balance := new(big.Float)
-			// balance.SetInt64(holdTkn)
-
-			coinTknBalance = strconv.FormatInt(holdTkn, 10)
+			coinTknBalance = holdCoinQnt.String()
 		}
 
 		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함
 		var saleCoinQntDec decimal.Decimal
 		dbCrdPrice := db.Select("sale_coin_qnt")
 		dbCrdPrice = dbCrdPrice.Table("nft_crd_price_info")
-		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100005' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
+		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = 'NF00100003' AND sale_coin_tkn_cd = ?", coinTknCd) // 임시로 고정
 		dbCrdPrice = dbCrdPrice.Take(&saleCoinQntDec)
 		if err := dbCrdPrice.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->dbCrdPrice.Scan", err.Error())
@@ -354,7 +339,7 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 	var ret bmlmafiadrp.UtltyNftCrdSaleInfoInqReply
 
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
-	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, (?)", smctrtSubQuery)
+	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, hold_coin_qnt, (?)", smctrtSubQuery)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
@@ -367,8 +352,11 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 	defer rows.Close()
 
 	for rows.Next() {
-		var wltAddr, smctrtAddr, coinTknCd string
-		err := rows.Scan(&wltAddr, &coinTknCd, &smctrtAddr)
+		var (
+			wltAddr, smctrtAddr, coinTknCd string
+			holdCoinQnt                    decimal.Decimal
+		)
+		err := rows.Scan(&wltAddr, &coinTknCd, &holdCoinQnt, &smctrtAddr)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
@@ -377,13 +365,7 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 
 		wltAddr = "0x" + wltAddr
 
-		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
-			Account: wltAddr,
-			To:      smctrtAddr,
-		}
-
 		var coinTknBalance string
-
 		switch coinTknCd {
 		case "BC00200002":
 			balance, err := client.GetBalance(context.Background(), wltAddr, nil)
@@ -401,14 +383,7 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 
 		case "BC00200003":
 			// Mafi
-			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
-			if strings.Compare(errMsg, "") != 0 {
-				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->BalanceOf", errMsg)
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100004, errMsg)
-				return false, bcnmafiacommon.E001100004, bcnmafiacommon.E001100004Msg, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply{}
-			}
-
-			coinTknBalance = strconv.FormatInt(holdTkn, 10)
+			coinTknBalance = holdCoinQnt.String()
 		}
 
 		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함

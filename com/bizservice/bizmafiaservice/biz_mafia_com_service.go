@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"math/big"
+	"path/filepath"
 	"strings"
 
 	"github.com/ethereum/go-ethereum/common/hexutil"
@@ -535,7 +536,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		// 토큰전송
 
 		var smctrtInfo map[string]interface{}
-		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm")
+		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm, refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
 		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001' AND smctrt_nm = 'Mafia20'")
@@ -560,6 +561,13 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 		}
 
+		abiName, ok := smctrtInfo["refn_value_1"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->refn_value_1", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
 		var funcName string
 		switch comCdNm {
 		case "ERC20":
@@ -569,8 +577,15 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 			funcName = "safeTransferFrom"
 		}
 
-		abiMap := klaytnsdkservice.GetAbiMap()
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[comCdNm], funcName, receiveAddr, big.NewInt(1))
+		abiPath := filepath.Join(smctrtAddr, abiName)
+		abi, err := klaytnsdkutility.GetAbi(abiPath)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetAbi", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		input, errMsg := klaytnsdkutility.GetInputData(abi, funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
