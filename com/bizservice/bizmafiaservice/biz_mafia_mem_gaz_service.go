@@ -719,3 +719,26 @@ func FaqInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrInfoIReq *bml
 //
 //return true, "", ""
 //}
+
+// MmbLgout : 회원로그아웃
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func MmbLgout(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgoutReqInfo *bmlmafiamem.LgoutReqInfo) (bool, string, string) {
+	// 회원상태체크
+	// 소셜로그아웃
+	return true, "", ""
+}
+
+// MmbWtddt : 회원탈퇴
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo) (bool, string, string) {
+	//회원상태체크
+	//소셜로그아웃
+	//회원탈퇴로
+	return true, "", ""
+}
