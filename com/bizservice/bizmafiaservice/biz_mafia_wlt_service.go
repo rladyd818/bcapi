@@ -96,8 +96,47 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
-	// mmb_wlt 테이블에 쓸 데이터 작성
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	var idx int
+	getKeyErr := rClient.GetKey("BWMWBC00100001", &idx) // 업무 지갑 회원 지갑 생성용 라우팅키
+	if getKeyErr != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->rClient.GetKey", getKeyErr.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, getKeyErr.Error())
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	var bizWlts []dbmlmafiacommon.BizWlt
+	dbBizWlts := db.Select("wlt_addr").Table("biz_wlt").Order("regdt").Scan(&bizWlts)
+	if err := dbBizWlts.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbBizWlts.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	if dbBizWlts.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbBizWlts.Scan result", dbBizWlts.RowsAffected)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, dbBizWlts.RowsAffected)
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	// redis에서 찾은 지갑번호(idx)가 실제 운영중인 업무지갑 갯수보다 큰 경우
+	if idx > len(bizWlts) {
+		idx = 0
+	}
+
+	bizWltAddr := bizWlts[idx].WltAddr
+
+	// 트랜잭션 생성
 	dbTxInfo := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			dbTxInfo.Rollback()
+		}
+	}()
+
+	// mmb_wlt 테이블에 쓸 데이터 작성
 	var mmbWltData []dbmlmafiawlt.MmbWlt
 	for i := 0; i < 2; i++ {
 
@@ -133,6 +172,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 			WltAddr:     address[2:],
 			WltPsw:      password,
 			HoldCoinQnt: decimal.Decimal{},
+			BizWltRegId: bizWltAddr,
 			Regdt:       srvrTime,
 			Regr:        "kd",
 		})
@@ -153,10 +193,22 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
+	// 다음 업무지갑을 가져올 수 있도록 idx를 1만큼 증가
+	idx += 1
+	setKeyErr := rClient.SetKey("BWMWBC00100001", idx, 0)
+	if setKeyErr != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->rClient.SetKey", setKeyErr.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, setKeyErr.Error())
+		dbTxInfo.Rollback()
+		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, pMmbInfo.MmbRegId, address, bcnmafiacommon.MafiaBucketMmKeyFile) // 버킷에 생성된 지갑키 삭제
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
 	// 모든 과정에서 문제가 없으므로 커밋
 	if err := dbTxInfo.Commit().Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbTxInfo.Commit", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		dbTxInfo.Rollback()
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, pMmbInfo.MmbRegId, address, bcnmafiacommon.MafiaBucketMmKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
