@@ -111,31 +111,31 @@ func BalanceOf(c *gin.Context) {
 	})
 }
 
-// OwnerOf Price컨트랙트의 ownerOf함수 호출(erc721)
-func OwnerOf(c *gin.Context) {
-	var ownerOfForm klaytnmodel.OwnerOfForm
-	if err := c.BindJSON(&ownerOfForm); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
+// // OwnerOf Price컨트랙트의 ownerOf함수 호출(erc721)
+// func OwnerOf(c *gin.Context) {
+// 	var ownerOfForm klaytnmodel.OwnerOfForm
+// 	if err := c.BindJSON(&ownerOfForm); err != nil {
+// 		c.AbortWithStatus(400)
+// 		return
+// 	}
 
-	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+// 	clients := c.MustGet("client").([]web3.Client)
+// 	client := clients[0]
 
-	ret, errMsg := klaytnsdkservice.OwnerOf(ownerOfForm, client)
-	if errMsg != "" {
-		c.JSON(http.StatusOK, gin.H{
-			"result": errMsg,
-			"data":   ret,
-		})
-		return
-	}
+// 	ret, errMsg := klaytnsdkservice.OwnerOf(ownerOfForm, client)
+// 	if errMsg != "" {
+// 		c.JSON(http.StatusOK, gin.H{
+// 			"result": errMsg,
+// 			"data":   ret,
+// 		})
+// 		return
+// 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"result": "ok",
-		"data":   ret,
-	})
-}
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result": "ok",
+// 		"data":   ret,
+// 	})
+// }
 
 // GetTxByHash klaytn 노드에 eth_getTransactionByHash메서드 요청
 func GetTxByHash(c *gin.Context) {

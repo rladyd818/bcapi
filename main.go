@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis"
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
 	"gopkg.in/yaml.v2"
@@ -231,6 +232,9 @@ func main() {
 		log.Println("----------------------------------------------------------------------")
 		log.Println("MAFI API System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
+
+		// 초기 업무지갑용 키 설정
+		setBizWltRedisKeys()
 
 		// db 생성
 		db, err := database.Initialize(dbTarget)
@@ -568,3 +572,25 @@ func corsHeader() gin.HandlerFunc {
 //
 //	return nil
 //}
+
+func setBizWltRedisKeys() {
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	// 업무 지갑 회원 지갑 생성용 라우팅키 & 업무 지갑 트랜잭션용 라우팅키
+	bizWltKeyList := []string{"BWMWBC00100001", "BWTXBC00100001", "BWMWBC00100002", "BWTXBC00100002"}
+
+	for _, key := range bizWltKeyList {
+
+		var value int64
+		err := rClient.GetKey(key, &value)
+		if err == redis.Nil {
+			setKeyErr := rClient.SetKey(key, 0, 0)
+			if setKeyErr != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
+			}
+		} else if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
+		}
+	}
+}

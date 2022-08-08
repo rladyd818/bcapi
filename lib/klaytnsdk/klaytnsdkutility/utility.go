@@ -439,3 +439,40 @@ func UploadKeyFile(keyFilePath string, uploadURL string) (bool, string) {
 
 	return true, ""
 }
+
+func GetAbiURL(abiPath string) (bool, error, string) {
+	var err error
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[0], abiPath)
+	if !resultFlag {
+		err = errors.New("abi 파일 다운로드 URL생성 실패")
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetAbiURL->AwsS3PresingnDownLoadFile", err)
+		return false, err, ""
+	}
+
+	return true, err, downloadUrl
+}
+
+func GetAbi(abiPath string) (string, error) {
+	resultFlag, err, abiURL := GetAbiURL(abiPath)
+	if !resultFlag {
+		return "", err
+	}
+
+	resp, err := http.Get(abiURL)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetAbi-->Get", err.Error())
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	// 결과 출력
+	abiData, err := ioutil.ReadAll(resp.Body)
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetAbi-->ReadAll KeyData", string(abiData))
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetAbi-->ReadAll", err.Error())
+		return "", err
+	}
+
+	return string(abiData), nil
+}

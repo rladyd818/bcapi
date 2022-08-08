@@ -123,12 +123,12 @@ type MmbInfoReq struct {
 
 // 회원정보회신 - 관심분야목록
 type MmbBasicInfo struct {
-	MmbNo         string `json:"member_number" gorm:"column:mmb_no"`               //회원번호
-	ProfNftCrdImg string `json:"profle_nft_card_img" gorm:"column:img_logic_path"` //프로필NFT카드이미지
-	Nick          string `json:"nickname" gorm:"column:nick"`                      //닉네임
-	StMsg         string `json:"state_message" gorm:"column:st_msg"`               //상태메시지
-	VstCnt        int64  `json:"visitor_count" gorm:"column:vist_tcnt"`            //방문자수
-	WrtgAtclCnt   int64  `json:"writing_articles_count" gorm:"column:cc"`          //작성글수
+	MmbNo         string `json:"member_number" gorm:"column:mmb_no"`                 //회원번호
+	ProfNftCrdImg string `json:"profle_nft_card_img" gorm:"column:img_logic_path"`   //프로필NFT카드이미지
+	Nick          string `json:"nickname" gorm:"column:nick"`                        //닉네임
+	StMsg         string `json:"state_message" gorm:"column:st_msg"`                 //상태메시지
+	VstCnt        int64  `json:"visitor_count" gorm:"column:vist_tcnt"`              //방문자수
+	WrtgAtclCnt   int64  `json:"writing_articles_count" gorm:"column:cart_post_cnt"` //작성글수
 }
 
 // 회원정보회신 - 관심분야목록

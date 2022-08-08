@@ -3,7 +3,6 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafianft "bcapi/com/bizmodels/mafia/nft"
@@ -742,11 +741,11 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		from := common.HexToAddress(bizWltAddr)
 
 		var smctrtInfo map[string]interface{}
-		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm")
+		dbSmctrtInfo := db.Select("smctrt_addr, refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
 		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300003' AND smctrt_st_cd = 'BC00400001'")
-		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
+		dbSmctrtInfo = dbSmctrtInfo.Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbSmctrtInfo.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -760,15 +759,22 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 		}
 
-		comCdNm, ok := smctrtInfo["com_cd_nm"].(string)
+		abiName, ok := smctrtInfo["refn_value_1"].(string)
 		if !ok {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->com_cd_nm", "'com_cd_nm' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->refn_value_1", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, ok)
 			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 		}
 
-		abiMap := klaytnsdkservice.GetAbiMap()
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[comCdNm], "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		abiPath := filepath.Join(smctrtAddr, abiName)
+		abi, err := klaytnsdkutility.GetAbi(abiPath)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetAbi", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+		}
+
+		input, errMsg := klaytnsdkutility.GetInputData(abi, "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetInputData", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
@@ -804,14 +810,14 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
 
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-			Account:      bizWltAddr,
-			To:           smctrtAddr,
-			RegID:        pMmbInfo.MmbRegId,
-			FuncName:     "safeTransferFrom",
-			Path:         keyPath,
-			ContractType: "ERC1155",
-			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
-			Password:     password,
+			Account:  bizWltAddr,
+			To:       smctrtAddr,
+			RegID:    pMmbInfo.MmbRegId,
+			FuncName: "safeTransferFrom",
+			Path:     keyPath,
+			Abi:      abi,
+			Bucket:   bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password: password,
 		}
 
 		// 업무지갑에서 보유한 밸런스
@@ -1024,79 +1030,79 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq) (bmlmafi
 }
 
 // klaytnsdkservice.ExecTx를 이용한 스마트컨트랙트 함수 호출 예제
-func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, string) {
+// func GetRemainTokenExample(db *gorm.DB, client web3.Client) (bool, string, string) {
 
-	var smctrtAddr string
-	// staking컨트랙트 주소 찾음
-	dbSmctrtInfo := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300004'").Scan(&smctrtAddr)
-	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
-	}
+// 	var smctrtAddr string
+// 	// staking컨트랙트 주소 찾음
+// 	dbSmctrtInfo := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300004'").Scan(&smctrtAddr)
+// 	if err := dbSmctrtInfo.Error; err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", err.Error())
+// 		utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+// 		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
+// 	}
 
-	keyPath := filepath.Join("BC00100001", "Italy", bcnmafiawlt.MasterAccounts[0]+".json")
+// 	keyPath := filepath.Join("BC00100001", "Italy", bcnmafiawlt.MasterAccounts[0]+".json")
 
-	// 트랜잭션에 사용할 데이터들을 담음
-	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-		Account:      bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
-		To:           smctrtAddr,                    // 컨트랙트 주소
-		RegID:        "Italy",                       // 마스터 회원등록ID <-- 임시로 사용
-		FuncName:     "remain",                      // 호출할 함수 이름
-		Path:         keyPath,
-		ContractType: "Staking", // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
-	}
+// 	// 트랜잭션에 사용할 데이터들을 담음
+// 	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+// 		Account:  bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
+// 		To:       smctrtAddr,                    // 컨트랙트 주소
+// 		RegID:    "Italy",                       // 마스터 회원등록ID <-- 임시로 사용
+// 		FuncName: "remain",                      // 호출할 함수 이름
+// 		Path:     keyPath,
+// 		// ContractType: "Staking", // 컨트랙트 타입 <-- klaytnsdkutility.GetInputData에서 abi를 읽을 때 사용함
+// 	}
 
-	tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client)
-	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, "", errMsg)
-		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
-	}
+// 	tx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client)
+// 	if strings.Compare(errMsg, "") != 0 {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->Scan", errMsg)
+// 		utility.PrintLog(bcncommon.SystemLogError, "", errMsg)
+// 		return false, "", "일일 스테이킹 토큰을 가져오는 중에 오류가 발생했습니다."
+// 	}
 
-	// 트랜잭션 상태 확인
-	// WL00300001:전송중, WL00300002:성공, WL00300003:실패
-	// 3초동안만 확인하고 그 안에 성공처리가 되지 않았을 경우엔 전송중으로 반환함
-	txStatus := CheckTxStatus(tx, client)
+// 	// 트랜잭션 상태 확인
+// 	// WL00300001:전송중, WL00300002:성공, WL00300003:실패
+// 	// 3초동안만 확인하고 그 안에 성공처리가 되지 않았을 경우엔 전송중으로 반환함
+// 	txStatus := CheckTxStatus(tx, client)
 
-	switch txStatus {
-	case "WL00300001":
-		/*
-			트랜잭션 pending중일 때 처리
-			Do something...
-		*/
-		return false, "", "트랜잭션이 아직 처리되지 않았습니다."
+// 	switch txStatus {
+// 	case "WL00300001":
+// 		/*
+// 			트랜잭션 pending중일 때 처리
+// 			Do something...
+// 		*/
+// 		return false, "", "트랜잭션이 아직 처리되지 않았습니다."
 
-	case "WL00300003":
-		/*
-			트랜잭션 실패일 때 처리
-			Do something...
-		*/
-		return false, "", "트랜잭션 처리중에 오류가 발생했습니다."
-	}
+// 	case "WL00300003":
+// 		/*
+// 			트랜잭션 실패일 때 처리
+// 			Do something...
+// 		*/
+// 		return false, "", "트랜잭션 처리중에 오류가 발생했습니다."
+// 	}
 
-	balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
-		Account: bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
-		To:      smctrtAddr,                    // 컨트랙트 주소
-	}
+// 	balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+// 		Account: bcnmafiawlt.MasterAccounts[0], // 마스터 지갑
+// 		To:      smctrtAddr,                    // 컨트랙트 주소
+// 	}
 
-	// 마스터 계정의 토큰 보유량 확인
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
-	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->BalanceOf", errMsg)
-		return false, "", "토큰을 변환하는 중에 오류가 발생했습니다."
-	}
+// 	// 마스터 계정의 토큰 보유량 확인
+// 	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
+// 	if strings.Compare(errMsg, "") != 0 {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetRemainTokenExample-->BalanceOf", errMsg)
+// 		return false, "", "토큰을 변환하는 중에 오류가 발생했습니다."
+// 	}
 
-	utility.PrintLog(bcncommon.SystemLogInfo, "GetRemainTokenExample-->holdTkn", holdTkn)
+// 	utility.PrintLog(bcncommon.SystemLogInfo, "GetRemainTokenExample-->holdTkn", holdTkn)
 
-	/*
-		현재까지의 스탭
-			1. remain함수의 호출이 후에 트랜잭션 처리확인
-			2. 마스터 계정의 토큰 보유량 확인
+// 	/*
+// 		현재까지의 스탭
+// 			1. remain함수의 호출이 후에 트랜잭션 처리확인
+// 			2. 마스터 계정의 토큰 보유량 확인
 
-		해당 작업들이 모두 문제가 없을 때 이후 처리 코드 추가하여서 사용하시면 될 것 같습니다.
-	*/
+// 		해당 작업들이 모두 문제가 없을 때 이후 처리 코드 추가하여서 사용하시면 될 것 같습니다.
+// 	*/
 
-	return true, "", ""
+// 	return true, "", ""
 
-}
+// }

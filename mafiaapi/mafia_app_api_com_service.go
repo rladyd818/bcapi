@@ -162,14 +162,14 @@ func MmbInfoInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 회원정보조회
-		resultFlag, errCd, errMsg, mmbInfoReply := bizmafiaservice.MmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mmbInfoReply,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -212,14 +212,14 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 회원가입카르텔목록조회
-		resultFlag, errCd, errMsg, mmbNtryCartList := bizmafiaservice.MmbNtryCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNtryCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   mmbNtryCartList,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -639,14 +639,14 @@ func AppVerInfoInqReq(c *gin.Context) {
 		webAppTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.AppVerInq(db, mmbInfo, webAppTokenInfo, reqInfo.D.(*bmlmafiacommon.AppVerInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.AppVerInq(db, mmbInfo, webAppTokenInfo, reqInfo.D.(*bmlmafiacommon.AppVerInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {

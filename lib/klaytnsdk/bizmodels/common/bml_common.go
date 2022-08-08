@@ -87,14 +87,15 @@ type S3Info struct {
 
 // 컨트랙트 함수 호출에 사용
 type ExecTxInfo struct {
-	Account      string // 함수 호출자 계정(from)
-	To           string // 컨트랙트 주소
-	RegID        string // 호출자 회원등록ID
-	FuncName     string // 호출할 함수 이름
-	Path         string // 키 경로
-	ContractType string // 호출할 컨트랙트의 표준(ex. "ERC20", "ERC721", "ERC1155", "staking")
-	Bucket       int    // 사용할 버킷
-	Password     string // 키를 가져올 때 사용할 암호
+	Account  string // 함수 호출자 계정(from)
+	To       string // 컨트랙트 주소
+	RegID    string // 호출자 회원등록ID
+	FuncName string // 호출할 함수 이름
+	Path     string // 키 경로
+	// ContractType string // 호출할 컨트랙트의 표준(ex. "ERC20", "ERC721", "ERC1155", "staking")
+	Abi      string // abi
+	Bucket   int    // 사용할 버킷
+	Password string // 키를 가져올 때 사용할 암호
 }
 
 type SendCoinInfo struct {
