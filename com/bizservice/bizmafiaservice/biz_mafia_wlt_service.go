@@ -628,30 +628,54 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 		}
 
-		var afterReceiveQnt *big.Float
-		switch pKlytWltWdrwReq.CoinTknCd {
-		case "BC00200002":
-			afterReceiveQnt = big.NewFloat(0).Sub(bizWlts[0].HoldCoinQnt.BigFloat(), rcvCoinQntFloat)
-		case "BC00200003":
-			afterReceiveQnt = big.NewFloat(0).Sub(bizWlts[0].HoldTknQnt.BigFloat(), rcvCoinQntFloat)
-		}
-
-		updateReceiverCoin, err := decimal.NewFromString(afterReceiveQnt.String())
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
-			return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-		}
-
+		/*
+			실제 체인상의 코인 혹은 토큰 밸런스 가져오는 프로세스
+		*/
 		updateMap := map[string]interface{}{
 			"moddt":  srvrTime,
 			"modifr": "KD",
 		}
+
 		switch pKlytWltWdrwReq.CoinTknCd {
 		case "BC00200002":
-			updateMap["hold_coin_qnt"] = updateReceiverCoin
+			// 체인상 코인 가져옴
+			balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetBalance", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+			}
+
+			balanceStr := balance.String()
+			base := balanceStr[:len(balanceStr)-18]
+			back := balanceStr[len(base):]
+
+			coinTknBalance := base + "." + back
+
+			holdBalance, err := decimal.NewFromString(coinTknBalance)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+			}
+			updateMap["hold_coin_qnt"] = holdBalance
+
 		case "BC00200003":
-			updateMap["hold_tkn_qnt"] = updateReceiverCoin
+			// 체인상 토큰 가져옴
+			balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+				Account: bizWltAddr,
+				To:      smctrtAddr,
+			}
+
+			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
+			if strings.Compare(errMsg, "") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, errMsg)
+				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+			}
+
+			// 보유 토큰
+			updateMap["hold_tkn_qnt"] = decimal.NewFromInt(holdTkn)
 		}
 
 		// 업무 지갑에 보유코인수량 변경 반영

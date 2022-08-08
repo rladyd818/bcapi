@@ -172,7 +172,7 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	db.Table("mmb_nft_crd_stk_hist mncsh").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = mncsh.nft_crd_reg_id").Joins("JOIN nft_crd_img nci ON nci.nft_crd_reg_id = mncsh.nft_crd_reg_id").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001'", pMmbInfo.MmbRegId).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
 
 	dbStkHist := db.Scopes(utility.Paginate(&pageInfo))
-	dbStkHist = dbStkHist.Select("nc.nft_crd_no, nci.img_phyc_path")
+	dbStkHist = dbStkHist.Select("nc.nft_crd_no, nci.img_logic_path")
 	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_hist mncsh")
 	dbStkHist = dbStkHist.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsh.nft_crd_reg_id")
 	dbStkHist = dbStkHist.Joins("JOIN nft_crd_img nci ON nci.nft_crd_reg_id = mncsh.nft_crd_reg_id")

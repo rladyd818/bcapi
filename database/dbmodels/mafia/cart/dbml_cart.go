@@ -74,6 +74,14 @@ func (MmbCartBrdBkmk) TableName() string {
 	return "mmb_cart_brd_bkmk"
 }
 
+// InitMmbCartBrdBkmk : MmbCartBrdBkmk{} 초기화
+func (mmbCartBrdBkmk *MmbCartBrdBkmk) InitMmbCartBrdBkmk() {
+	mmbCartBrdBkmk.MmbRegId = ""
+	mmbCartBrdBkmk.CartBrdRegId = ""
+	mmbCartBrdBkmk.Regdt = time.Time{}
+	mmbCartBrdBkmk.Regr = ""
+}
+
 // MmbPostSympty : 회원게시물공감
 type MmbPostSympty struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
