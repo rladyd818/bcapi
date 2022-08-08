@@ -2236,7 +2236,6 @@ func CartMmbApvReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -2288,7 +2287,6 @@ func CartMmbApvDelReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -2548,7 +2546,6 @@ func CartWtddtReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
