@@ -10,7 +10,7 @@ type MpagMainInfoReq struct {
 // 마이페이지메인정보회신 - 기본정보
 type MyNormalInfo struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname" gorm:"column:nick"'`                         //닉네임
+	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
 	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
 }
 
@@ -35,7 +35,7 @@ type BasicInfo struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`    //프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                             //닉네임
 	StMsg            string `json:"state_message" gorm:"column:st_msg"`                      //상태메시지
-	NotiNotcYn       string `json:"notice_note_fg" gorm:"column:sys_noti_notc_yn""`          //공지알림여부
+	NotiNotcYn       string `json:"notice_note_fg" gorm:"column:sys_noti_notc_yn"`           //공지알림여부
 	StkNotcYn        string `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                 //스테이킹알림여부
 	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
@@ -275,4 +275,14 @@ type FaqCtgrInfoReq struct {
 // FaqCtgrInfoReply : FAQ카테고리별FAQ정보회신
 type FaqCtgrInfoReply struct {
 	FaqCtt string `json:"faq_contents" gorm:"column:ctt"` //FAQ내용
+}
+
+// LgoutReqInfo : 로그아웃요청정보
+type LgoutReqInfo struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// WtddtReqInfo : 회원탈퇴요청정보
+type WtddtReqInfo struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }

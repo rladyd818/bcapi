@@ -102,8 +102,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 회원 핀 번호 변경
 		//rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
-		//rgAppApiMem.POST("/", )                // 회원 로그아웃
-		//rgAppApiMem.POST("/", )                // 회원 탈퇴
+		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)  // 회원 로그아웃
+		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq) // 회원 탈퇴
 		/*회원 로그아웃/탈퇴시 트랜잭션이 유효할 때 소셜 로그아웃 기능(bizmafiaservice.SocLgoutWithDelAppSessTkn())을 추가 바랍니다. 함수에 필요한 인자는 컨텍스트(gin.Context) 입니다.*/
 	}
 
@@ -253,6 +253,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 카르텔 수정
 		rgAppApiCart.POST("/cartlchange", CartChgReq)                            // CART-23-001	카르텔 수정 요청
 		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq) // CART-23-002 카르텔 가입 승인 확인 요청
+
+		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq) // CART-24-001	카르텔 설정 정보 조회
+		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)     // CART-25-001	카르텔 전체 회원 검색 요청
 	}
 
 	// 앱 세션 토큰 발행
