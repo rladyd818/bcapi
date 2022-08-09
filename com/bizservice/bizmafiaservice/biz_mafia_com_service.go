@@ -721,13 +721,13 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 	var mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
 
-	offset := (pMmbNtryCartListReq.PageNo - 1) * pMmbNtryCartListReq.Pagerecnum
+	//offset := (pMmbNtryCartListReq.PageNo - 1) * pMmbNtryCartListReq.Pagerecnum
+	//
+	//pageInfo := utility.Pagination{Offset: offset, Page: pMmbNtryCartListReq.PageNo, PageSize: pMmbNtryCartListReq.Pagerecnum, Sort: "mnc.ntry_aprdt ASC"}
+	//db.Select("mnc.cart_reg_id").Table("mmb_ntry_cart mnc").Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("mnc.mmb_reg_id = (?)", subQuery).Count(&pageInfo.TotalRows)
 
-	pageInfo := utility.Pagination{Offset: offset, Page: pMmbNtryCartListReq.PageNo, PageSize: pMmbNtryCartListReq.Pagerecnum, Sort: "mnc.ntry_aprdt ASC"}
 	subQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbNtryCartListReq.InqMmbNo)
-	db.Select("mnc.cart_reg_id").Table("mmb_ntry_cart mnc").Joins("INNER JOIN cart c ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'").Where("mnc.mmb_reg_id = (?)", subQuery).Count(&pageInfo.TotalRows)
-
-	dbMmbNtryCartList := db.Scopes(utility.Paginate(&pageInfo))
+	dbMmbNtryCartList := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnc.ntry_aprdt ASC"))
 	dbMmbNtryCartList = dbMmbNtryCartList.Select("c.cart_no, c.cart_nm, ci.img_logic_path").Table("cart c").Joins("INNER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
 	dbMmbNtryCartList = dbMmbNtryCartList.Joins("INNER JOIN mmb_ntry_cart mnc ON mnc.cart_reg_id = c.cart_reg_id AND mnc.mmb_reg_id = (?) AND mnc.cart_ntry_st_cd = 'CA00300004'", subQuery)
 	dbMmbNtryCartList = dbMmbNtryCartList.Scan(&mmbNtryCartListReply.CartSrchRslt)
@@ -737,21 +737,21 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 		return false, "", "", bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbNtryCartListInq-->ReadyForReturn", err.Error())
-		return false, "", "", bmlmafiacommon.MmbNtryCartListReply{}
-	}
+	//if err := pageInfo.ReadyForReturn(); err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "MmbNtryCartListInq-->ReadyForReturn", err.Error())
+	//	return false, "", "", bmlmafiacommon.MmbNtryCartListReply{}
+	//}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if mmbNtryCartListReply.CartSrchRslt == nil {
 		mmbNtryCartListReply.CartSrchRslt = make([]bmlmafiacommon.CartSrchRslt, 0)
 	}
 
-	mmbNtryCartListReply.PageInfo.BefPage = pageInfo.PrevPage
-	mmbNtryCartListReply.PageInfo.NextPage = pageInfo.NextPage
-	mmbNtryCartListReply.PageInfo.Page = pageInfo.Page
-	mmbNtryCartListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	mmbNtryCartListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
+	//mmbNtryCartListReply.PageInfo.BefPage = pageInfo.PrevPage
+	//mmbNtryCartListReply.PageInfo.NextPage = pageInfo.NextPage
+	//mmbNtryCartListReply.PageInfo.Page = pageInfo.Page
+	//mmbNtryCartListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
+	//mmbNtryCartListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", mmbNtryCartListReply
 }
