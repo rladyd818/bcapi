@@ -1,10 +1,11 @@
 package cart
 
 import (
-	bmlcommon "bcapi/com/bizmodels/common"
-	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"database/sql"
 	"time"
+
+	bmlcommon "bcapi/com/bizmodels/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 )
 
 // BsUnBs 보스, 언더보스 상태보기
@@ -907,6 +908,11 @@ type CartNEnty struct {
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
 	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
 	MmbWtddt          time.Time      `json:"mmb_withddt" gorm:"column:mmb_wtddt"`                             //탈퇴일
+	AllAuthYn         string         `json:"all_authority_fg" gorm:"column:all_auth_yn"`                      //전체권한여부
+	UndbosMgntYn      string         `json:"undrbos_mangement_fg" gorm:"column:undbos_mgnt_yn"`               //언더보스관리여부
+	MmbMgntYn         string         `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`                   //회원관리여부
+	NotiMttrRegYn     string         `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`              //공지사항등록여부
+	BrdCreYn          string         `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                      //게시판생성여부
 }
 
 // PostChgReq "CART-17-004	게시물 수정 요청"

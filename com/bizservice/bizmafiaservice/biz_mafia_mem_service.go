@@ -55,6 +55,14 @@
 package bizmafiaservice
 
 import (
+	"crypto/sha512"
+	"database/sql"
+	"errors"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
@@ -63,9 +71,6 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
-	"crypto/sha512"
-	"database/sql"
-	"errors"
 	"github.com/gochain/gochain/v3/common/hexutil"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -74,10 +79,6 @@ import (
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"net/url"
-	"strconv"
-	"strings"
-	"time"
 )
 
 var (
@@ -1265,6 +1266,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
 			return reply, false, enc.Code(), enc.Error()
 		}
+		// TODO 로그인시 기존세션이 삭제되는지 확인 필요. 삭제가 안된다면 하나의 기기에서 여러 세션이 생성되게 됨.
 
 		// 트랜잭션 COMMIT and 오류시 Rollback
 		txErr := tx.Commit().Error
