@@ -282,7 +282,16 @@ type LgoutReqInfo struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-// WtddtReqInfo : 회원탈퇴요청정보
+// WtddtReqInfo : 탈퇴요청정보
 type WtddtReqInfo struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// WtddtMmbNtryCartInfo : 탈퇴회원가입카르텔정보
+type WtddtMmbNtryCartInfos struct {
+	CartRegId         string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          //카르텔등록ID
+	CartNo            string `json:"cartl_number" gorm:"column:cart_no"`                           //카르텔번호
+	CartMmbGrdCd      string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`        //카르텔회원등급코드
+	UndbosAppottStCd  string `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"` //언더보스임명상태코드
+	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
 }
