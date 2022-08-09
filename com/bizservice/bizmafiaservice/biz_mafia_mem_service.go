@@ -1418,50 +1418,50 @@ func SocLgoutWithDelAppSessTkn(pMmbRegId string, pHttp bmlmafiamem.HttpReqNRes) 
 // @Description :
 // @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
 // @Return gin.H
-func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (dbmlmafiamem.MmbInfo, bool, string, string) {
+func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (bmlmafiamem.MmbInfoForDel, bool, string, string) {
 	var (
-		err      error
-		errCode  string
-		mmbInfos []dbmlmafiamem.MmbInfo
-		mmbInfo  dbmlmafiamem.MmbInfo
-		msgi     dbmlmafiamem.MmbSocGearInfo
-		mmbDvic  dbmlmafiamem.MmbDvic
-		rClient  utility.RedisClient
+		err            error
+		mmbInfoForDels []bmlmafiamem.MmbInfoForDel
+		mmbInfo        dbmlmafiamem.MmbInfo
+		msgi           dbmlmafiamem.MmbSocGearInfo
+		mmbDvic        dbmlmafiamem.MmbDvic
+		rClient        utility.RedisClient
+		testDb         *gorm.DB
 	)
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
-	// 회원조회
 
-	db = db.Model(&mmbInfo)
+	// 회원조회
+	testDb = db.Select(`mmb_info.mmb_reg_id, mmb_info.mmb_st_cd, mmb_info.eml, mmb_soc_gear_info.mmb_soc_cert_cd, mmb_soc_gear_info.soc_gear_ky, mmb_dvic.udid`).Model(&mmbInfo)
+	testDb = testDb.Joins(`left join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)
+	testDb = testDb.Joins(`left join mmb_dvic ON mmb_dvic.mmb_reg_id = mmb_info.mmb_reg_id`)
 	switch {
 	case len(pRequest.MmbRegID) > 0 && len(pRequest.SocialUserEmail) < 1 && len(pRequest.SocialPrvd) < 1:
 		// 조건1 회원등록아이디로만 삭제
-		db = db.Where("mmb_info.mmb_reg_id=?", pRequest.MmbRegID)
+		testDb = testDb.Where("mmb_info.mmb_reg_id=?", pRequest.MmbRegID)
 	case len(pRequest.MmbRegID) > 0 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) > 0:
 		// 조건2 회원등록아이디, 이메일, 소셜공급자로 삭제
-		db = db.Joins(`inner join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)
-		db = db.Where("mmb_info.mmb_reg_id=? and mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.MmbRegID, pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
+		testDb = testDb.Where("mmb_info.mmb_reg_id=? and mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.MmbRegID, pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
 	case len(pRequest.MmbRegID) < 1 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) < 1:
 		// 조건3 이메일로만 삭제
-		db = db.Where("mmb_info.eml=?", pRequest.SocialUserEmail)
+		testDb = testDb.Where("mmb_info.eml=?", pRequest.SocialUserEmail)
 	case len(pRequest.MmbRegID) < 1 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) > 0:
 		// 조건4 이메일, 소셜공급자로만 삭제
-		db = db.Joins(`inner join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)
-		db = db.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
+		testDb = testDb.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
 	default:
 		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("삭제조건 불충분으로 오류 발생"))
-		return mmbInfo, false, errCode, err.Error()
+		return mmbInfoForDels[0], false, "", err.Error()
 	}
-	db = db.Find(&mmbInfos)
-	if db.RowsAffected < 1 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "[]mmbInfo select", "nothing {}")
-		return mmbInfo, false, "", "회원정보 조회 실패. 회원이 아닙니다."
-	}
-	err = db.Error
+	testDb = testDb.Find(&mmbInfoForDels)
+	err = testDb.Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "[]mmbInfo select", err.Error())
-		return mmbInfo, false, "", err.Error()
+		utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfoNSocial select", err.Error())
+		return mmbInfoForDels[0], false, "", err.Error()
+	}
+	if testDb.RowsAffected < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfoNSocial select", "nothing {}")
+		return mmbInfoForDels[0], false, "", "회원정보 조회 실패. 회원이 아닙니다."
 	}
 
 	tx := db.Begin()
@@ -1474,36 +1474,71 @@ func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (dbmlmafiamem.M
 
 	if err = tx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.Error", err.Error())
-		return mmbInfo, false, "", err.Error()
+		return mmbInfoForDels[0], false, "", err.Error()
 	}
-	// 반복하며 삭제
-	for _, mmbInfo = range mmbInfos {
-		// 디바이스정보 삭제
-		if len(mmbInfo.MmbRegId) > 0 {
-			err = tx.Model(&mmbDvic).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&mmbDvic).Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
-				return mmbInfo, false, "", err.Error()
+
+	for i, v := range mmbInfoForDels {
+
+		if len(v.MmbRegId) > 0 {
+			// 사용자의 디바이스 정보가 여러개 일 수 있으므로 모두 삭제
+			if len(v.Udid) > 0 {
+				mmbDvic.MmbRegId = v.MmbRegId
+				mmbDvic.Udid = v.Udid
+				// 디바이스정보 삭제
+				testDb = tx.Delete(&mmbDvic)
+				err = testDb.Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
+					return mmbInfoForDels[0], false, "", err.Error()
+				}
+				if testDb.RowsAffected < 1 {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
+					return mmbInfoForDels[0], false, "", err.Error()
+				}
 			}
-			// 소셜연동정보 삭제
-			err = tx.Model(&msgi).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&msgi).Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
-				return mmbInfo, false, "", err.Error()
-			}
-			// 회원정보 삭제
-			err = tx.Model(&mmbInfo).Where("mmb_reg_id=?", mmbInfo.MmbRegId).Delete(&mmbInfo).Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
-				return mmbInfo, false, "", err.Error()
-			}
-			// 앱세션토큰삭제 레디스
-			err = rClient.DelKey(mmbInfo.MmbRegId)
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
+
+			if i == 0 {
+
+				if len(v.MmbSocCertCd) > 0 {
+					msgi.MmbRegId = v.MmbRegId
+					msgi.MmbSocCertCd = v.MmbSocCertCd
+					// 소셜연동정보 삭제
+					testDb = tx.Delete(&msgi)
+					err = testDb.Error
+					if err != nil {
+						tx.Rollback()
+						utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
+						return mmbInfoForDels[0], false, "", err.Error()
+					}
+					if testDb.RowsAffected < 1 {
+						tx.Rollback()
+						utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
+						return mmbInfoForDels[0], false, "", err.Error()
+					}
+				}
+
+				mmbInfo.MmbRegId = v.MmbRegId
+				// 회원정보 삭제
+				testDb = tx.Delete(&mmbInfo)
+				err = testDb.Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
+					return mmbInfoForDels[0], false, "", err.Error()
+				}
+				if testDb.RowsAffected < 1 {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
+					return mmbInfoForDels[0], false, "", err.Error()
+				}
+
+				// 앱세션토큰삭제 레디스
+				err = rClient.DelKey(v.MmbRegId)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
+				}
 			}
 		}
 	}
@@ -1513,8 +1548,8 @@ func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (dbmlmafiamem.M
 	if txErr != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave Commit", txErr.Error())
 		tx.Rollback()
-		return mmbInfo, false, "", txErr.Error()
+		return mmbInfoForDels[0], false, "", txErr.Error()
 	}
 
-	return mmbInfo, false, "", err.Error()
+	return mmbInfoForDels[0], true, "", ""
 }
