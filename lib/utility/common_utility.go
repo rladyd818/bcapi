@@ -334,7 +334,15 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 				logrus.Println("")
 				fmt.Println("")
 			case "P":
-				log.Println(pLogKey, args)
+				var c int
+				if args == nil || len(args) < 1 {
+					c = 1
+				} else {
+					c = len(args)
+				}
+
+				pc, fn, line, _ := runtime.Caller(c)
+				log.Println(runtime.FuncForPC(pc).Name()+"()", "'"+fn+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
 			default:
 			}
 		}

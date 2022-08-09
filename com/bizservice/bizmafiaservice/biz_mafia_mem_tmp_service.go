@@ -153,13 +153,13 @@ func CalbkAuthtcnEmpty(c *gin.Context) {
 		Code:     sliceCode[0],
 		State:    slice[2],
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "AUTH Code %s", authCodeSt.Code)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "AUTH State %s", authCodeSt.State)
+	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH Code %s", authCodeSt.Code)
+	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH State %s", authCodeSt.State)
 	t, _ := template.New("foo").Parse(logoutTemplate)
 	err = t.Execute(res, authCodeSt)
 	if err != nil {
 		// TODO exception
-		utility.SprintfLog(bcncommon.SystemLogDebug, "logoutTemplate Execute %+v", err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "logoutTemplate Execute %+v", err)
 		return
 	}
 }

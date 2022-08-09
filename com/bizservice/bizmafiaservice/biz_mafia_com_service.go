@@ -538,7 +538,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001' AND smctrt_nm = 'Mafia20'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan", err.Error())
@@ -564,13 +564,15 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		switch comCdNm {
 		case "ERC20":
 			funcName = "transfer"
+			// transferFrom을 사용할 경우 아래쪽의 GetInputData호출시 파라미터를 transferFrom에 맞게 바꿔줘야함
 			// funcName = "transferFrom"
 		case "ERC1155":
 			funcName = "safeTransferFrom"
 		}
 
 		abiMap := klaytnsdkservice.GetAbiMap()
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[comCdNm], funcName, receiveAddr, big.NewInt(1))
+
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300001"], funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)

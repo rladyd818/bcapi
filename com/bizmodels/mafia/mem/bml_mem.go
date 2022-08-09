@@ -77,6 +77,15 @@ type MmbInfoNSocial struct {
 	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                           //등록일
 }
 
+type MmbInfoForDel struct {
+	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
+	MmbStCd      string `json:"member_state_code" gorm:"column:mmb_st_cd"`               //회원상태코드
+	Eml          string `json:"email" gorm:"column:eml"`                                 //이메일
+	MmbSocCertCd string `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
+	SocGearKy    string `json:"social_prtl_key" gorm:"column:soc_gear_ky"`               //소셜연동키
+	Udid         string `json:"uniq_device_id" gorm:"primary_key; column:udid"`          //UDID
+}
+
 // CncrnSphrSaveReq MEM-04-001 관심분야 저장 요청
 type CncrnSphrSaveReq struct {
 	MmbNo        string        `json:"member_number"`                          //회원번호

@@ -92,7 +92,7 @@ type ExecTxInfo struct {
 	RegID        string // 호출자 회원등록ID
 	FuncName     string // 호출할 함수 이름
 	Path         string // 키 경로
-	ContractType string // 호출할 컨트랙트의 표준(ex. "ERC20", "ERC721", "ERC1155", "staking")
+	ContractType string // 호출할 컨트랙트의 표준(ex. "BC00300001", "BC00300002", "BC00300003", "BC00300004", "BC00300005")
 	Bucket       int    // 사용할 버킷
 	Password     string // 키를 가져올 때 사용할 암호
 }

@@ -2,8 +2,9 @@ package wlt
 
 import (
 	"database/sql"
-	"github.com/shopspring/decimal"
 	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 // MmbWlt : 회원지갑
@@ -18,7 +19,7 @@ type MmbWlt struct {
 	WltAddr        string          `json:"wallet_address" gorm:"column:wlt_addr"`                //지갑주소
 	WltPsw         string          `json:"wallet_passwd" gorm:"column:wlt_psw"`                  //지갑암호
 	HoldCoinQnt    decimal.Decimal `json:"holding_coin_quantity" gorm:"column:hold_coin_qnt"`    //보유코인수량
-	BizWltRegId    float64         `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`       //업무지갑등록ID
+	BizWltRegId    string          `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`       //업무지갑등록ID
 	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                       //등록일
 	Regr           string          `json:"regusr" gorm:"column:regr"`                            //등록자
 	Moddt          sql.NullTime    `json:"moddate" gorm:"column:moddt"`                          //수정일
