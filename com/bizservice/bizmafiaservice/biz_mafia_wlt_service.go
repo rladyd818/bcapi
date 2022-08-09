@@ -341,7 +341,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	dbWltInfo = dbWltInfo.Table("mmb_wlt")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Joins("JOIN smctrt_info ON smctrt_info.blkchn_dv_cd = mmb_wlt.blkchn_dv_cd")
-	dbWltInfo = dbWltInfo.Where("mmb_no = ? AND pin_no = ? AND smctrt_cd = 'BC00300001' AND smctrt_nm = 'Mafia20' AND smctrt_st_cd = 'BC00400001' AND coin_tkn_cd = ?", pKlytWltWdrwReq.MmbNo, hashPinNo, pKlytWltWdrwReq.CoinTknCd)
+	dbWltInfo = dbWltInfo.Where("mmb_no = ? AND pin_no = ? AND smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001' AND coin_tkn_cd = ?", pKlytWltWdrwReq.MmbNo, hashPinNo, pKlytWltWdrwReq.CoinTknCd)
 	row := dbWltInfo.Row()
 
 	if err := row.Err(); err != nil {
@@ -566,33 +566,17 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 		case "BC00200003":
 
-			var abiName string
-			dbComCdInfo := db.Select("refn_value_1").Table("com_cd").Where("com_cd = 'BC00300001'").Take(&abiName)
-			if err := dbComCdInfo.Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->dbComCdInfo.Take", err.Error())
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-				return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-			}
-
-			abiPath := filepath.Join(smctrtAddr, abiName)
-			abi, err := klaytnsdkutility.GetAbi(abiPath)
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetAbi", err.Error())
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-				return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-			}
-
 			// Mafi
 			trmsDvCd = "WL00200002"
 			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-				Account:  bizWltAddr,
-				To:       smctrtAddr,
-				RegID:    pMmbInfo.MmbRegId,
-				FuncName: "transfer",
-				Path:     keyPath,
-				Abi:      abi,
-				Bucket:   bcnmafiacommon.MafiaBucketBwKeyFile,
-				Password: password,
+				Account:      bizWltAddr,
+				To:           smctrtAddr,
+				RegID:        pMmbInfo.MmbRegId,
+				FuncName:     "transfer",
+				Path:         keyPath,
+				ContractType: "BC00300001",
+				Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+				Password:     password,
 			}
 
 			// 업무지갑에서 보유한 토큰 밸런스
@@ -735,7 +719,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				To:      smctrtAddr,
 			}
 
-			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC20", client)
+			holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "BC00300001", client)
 			if strings.Compare(errMsg, "") != 0 {
 				utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, errMsg)
@@ -860,7 +844,7 @@ func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr str
 		To:      smctrtAddr,
 	}
 
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.Abi, client)
+	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
 		return false
@@ -905,7 +889,7 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr, value strin
 		To:      smctrtAddr,
 	}
 
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.Abi, client)
+	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->BalanceOf", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg

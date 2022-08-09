@@ -467,9 +467,9 @@ func GetAbi(abiPath string) (string, error) {
 
 	// 결과 출력
 	abiData, err := ioutil.ReadAll(resp.Body)
-	utility.PrintLog(bcncommon.SystemLogInfo, "GetAbi-->ReadAll KeyData", string(abiData))
 
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetAbi-->abiData", string(abiData))
 		utility.PrintLog(bcncommon.SystemLogError, "GetAbi-->ReadAll", err.Error())
 		return "", err
 	}

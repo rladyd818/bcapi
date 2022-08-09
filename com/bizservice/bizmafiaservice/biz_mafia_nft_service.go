@@ -741,7 +741,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		from := common.HexToAddress(bizWltAddr)
 
 		var smctrtInfo map[string]interface{}
-		dbSmctrtInfo := db.Select("smctrt_addr, refn_value_1")
+		dbSmctrtInfo := db.Select("smctrt_addr")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
 		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300003' AND smctrt_st_cd = 'BC00400001'")
@@ -759,22 +759,9 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 		}
 
-		abiName, ok := smctrtInfo["refn_value_1"].(string)
-		if !ok {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->refn_value_1", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, ok)
-			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
-		}
+		abiMap := klaytnsdkservice.GetAbiMap()
 
-		abiPath := filepath.Join(smctrtAddr, abiName)
-		abi, err := klaytnsdkutility.GetAbi(abiPath)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetAbi", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
-		}
-
-		input, errMsg := klaytnsdkutility.GetInputData(abi, "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300003"], "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetInputData", errMsg)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
@@ -810,14 +797,14 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
 
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-			Account:  bizWltAddr,
-			To:       smctrtAddr,
-			RegID:    pMmbInfo.MmbRegId,
-			FuncName: "safeTransferFrom",
-			Path:     keyPath,
-			Abi:      abi,
-			Bucket:   bcnmafiacommon.MafiaBucketBwKeyFile,
-			Password: password,
+			Account:      bizWltAddr,
+			To:           smctrtAddr,
+			RegID:        pMmbInfo.MmbRegId,
+			FuncName:     "safeTransferFrom",
+			Path:         keyPath,
+			ContractType: "BC00300003",
+			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password:     password,
 		}
 
 		// 업무지갑에서 보유한 밸런스

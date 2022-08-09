@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/database"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -12,6 +13,8 @@ import (
 	"context"
 	"path/filepath"
 	"strings"
+	"sync"
+	"time"
 
 	// "encoding/hex"
 	"math/big"
@@ -21,6 +24,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/common/hexutil"
+	"gorm.io/gorm"
 
 	// "github.com/gochain/gochain/v3/crypto"
 	"github.com/gochain/gochain/v3/rpc"
@@ -31,6 +35,8 @@ var (
 	GasLimit  = uint64(8500000)
 	useConfig bmlcommon.SysUseConfig // 환경설정
 	s3Info    klaytnmodel.S3Info
+	abiMap    = make(map[string]string)
+	loadFlag  = false
 )
 
 type PSFileInfo struct {
@@ -46,6 +52,24 @@ func init() {
 		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
 		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
 	}
+
+	db, err := database.Initialize(useConfig.DataBaseTarget)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->database.Initialize", err)
+	}
+
+	// 서버실행시 최초 1회 실행
+	getLatestAbiMap(db)
+
+	go func() {
+		ticker := time.NewTicker(time.Minute * 5)
+		for {
+			select {
+			case <-ticker.C:
+				getLatestAbiMap(db)
+			}
+		}
+	}()
 }
 
 // s3에 저장하는 방식 v2
@@ -99,9 +123,9 @@ func CreateAccount(ingredients ...string) (bool, string, accounts.Account, strin
 // 	return tx, ""
 // }
 
-func BalanceOf(m klaytnmodel.BalanceOfForm, abi string, client web3.Client) (int64, string) {
+func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, string) {
 	fromAddr := common.HexToAddress(m.Account)
-	input, errMsg := klaytnsdkutility.GetInputData(abi, "balanceOf", fromAddr)
+	input, errMsg := klaytnsdkutility.GetInputData(abiMap[contractType], "balanceOf", fromAddr)
 	if strings.Compare(errMsg, "") != 0 {
 		var emptyRet int64
 		return emptyRet, errMsg
@@ -282,7 +306,7 @@ func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...inter
 		return nil, errMsg
 	}
 
-	input, errMsg := klaytnsdkutility.GetInputData(execTxInfo.Abi, execTxInfo.FuncName, args...)
+	input, errMsg := klaytnsdkutility.GetInputData(abiMap[execTxInfo.ContractType], execTxInfo.FuncName, args...)
 	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
 	}
@@ -297,4 +321,64 @@ func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...inter
 	}
 
 	return klaytnsdkutility.SendTx(txData)
+}
+
+// getLatestAbiMap : Get latest abi info from s3 bucket
+// @Summary : This function is automatically called by goroutin every 5minutes to get the latest abi information from the s3 bucket
+// @Description :
+// @Param kdb *gorm.DB
+// @Return
+func getLatestAbiMap(db *gorm.DB) {
+	utility.PrintLog(bcncommon.SystemLogInfo, "getLatestAbiMap-->Notice", "abi최신화 시작")
+
+	// 스마트컨트랙트정보와 스마트컨트랙트구분코드에 해당하는 참조값 모두 가져옴
+	var smctrtInfo []map[string]interface{}
+	dbSmctrtInfo := db.Select("smctrt_addr, smctrt_cd, refn_value_1")
+	dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
+	dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
+	dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
+	dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
+	if err := dbSmctrtInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap->dbSmctrtInfo.Scan", err.Error())
+		return
+	}
+
+	mutex := new(sync.Mutex)
+	for _, info := range smctrtInfo {
+		smctrtAddr, ok := info["smctrt_addr"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->smctrtAddr", "'smctrt_addr' interface타입을 string으로 변환에 실패했습니다.")
+			return
+		}
+
+		mapKey, ok := info["smctrt_cd"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->smctrt_cd", "'smctrt_cd' interface타입을 string으로 변환에 실패했습니다.")
+			return
+		}
+
+		abiName, ok := info["refn_value_1"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->refn_value_1", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
+			return
+		}
+
+		abiPath := filepath.Join(smctrtAddr, abiName)
+		abi, err := klaytnsdkutility.GetAbi(abiPath)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->GetAbi", err.Error())
+			return
+		}
+
+		prevAbi := abiMap[mapKey]
+		if strings.Compare(prevAbi, abi) != 0 {
+			mutex.Lock()
+			abiMap[mapKey] = abi
+			mutex.Unlock()
+		}
+	}
+}
+
+func GetAbiMap() map[string]string {
+	return abiMap
 }
