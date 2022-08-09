@@ -1034,8 +1034,14 @@ func MmbLgoutReq(c *gin.Context) {
 			return
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// HttpReqNRes 로구아웃용 http request, response
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
 		// 카테고리별FAQ정보조회
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbLgout(db, mmbInfo, reqInfo.D.(*bmlmafiamem.LgoutReqInfo))
+		resultFlag, errCd, errMsg := bizmafiaservice.MmbLgout(db, mmbInfo, reqInfo.D.(*bmlmafiamem.LgoutReqInfo), httpReqNRes)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1083,8 +1089,13 @@ func MmbWtddtReq(c *gin.Context) {
 			return
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
 		// 카테고리별FAQ정보조회
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbWtddt(db, mmbInfo, reqInfo.D.(*bmlmafiamem.WtddtReqInfo))
+		resultFlag, errCd, errMsg := bizmafiaservice.MmbWtddt(db, mmbInfo, reqInfo.D.(*bmlmafiamem.WtddtReqInfo), httpReqNRes)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

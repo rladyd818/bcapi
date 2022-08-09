@@ -483,33 +483,12 @@ func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsRe
 func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq) (bool, string, string) {
 
 	var (
-		mmbCartAuthInfo   bmlmafiacart.MmbCartAuthInfo   // 회원 카르텔 권한 정보
 		undBosNftCrd      dbmlmafianft.NftCrd            // 언더보스 NFT 카드 정보
 		bosMmbWlt         dbmlmafiawlt.MmbWlt            // 언더보스 회원 지갑 정보
 		undbosMmbWlt      dbmlmafiawlt.MmbWlt            // 언더보스 회원 지갑 정보
 		cartBosInfo       bmlmafiacart.CartBosInfo       // 카르텔 보스 정보
 		cartWtddtMmbGrdCd bmlmafiacart.CartWtddtMmbGrdCd // 카르텔탈퇴회원등급코드
 	)
-
-	// 카르텔 설정 보스 회원 정보 조회
-	dCartBosInfo := db.Select(`
-	mi.mmb_reg_id
-	`)
-	dCartBosInfo = dCartBosInfo.Table("mmb_info mi")
-	dCartBosInfo = dCartBosInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mnc.cart_mmb_grd_cd = 'CA00400001'")
-	dCartBosInfo = dCartBosInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartWtddtInfoReq.CartNo)
-	if err := dCartBosInfo.Find(&cartBosInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->cartBosInfo", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
-
-	// 보스 회원 정보 조회
-	resultFlag, errCd, errMsg, bosMmbInfo := GetMmbInfo(db, cartBosInfo.MmbRegId, "")
-	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->bosMmbInfo-->GetMmbInfo-->errCd", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->bosMmbInfo-->GetMmbInfo-->errMsg", errMsg)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
 
 	// 탈퇴하고자 하는 회원 정보 조회
 	resultFlag, errCd, errMsg, wtddtMmbInfo := GetMmbInfo(db, "", pMmbInfo.MmbNo)
@@ -535,29 +514,28 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	// 권한 체크
-	// 로그인 회원이 보스 또는 언더보스이며 언더보스 관리여부가 Y이고 임명 상태일 경우 변경 가능
-	dMmbCartAuthInfo := db.Select(`
-		ct.cart_reg_id,
-		mnc.cart_mmb_grd_cd,
-		mnc.undbos_appott_st_cd,
-		cai.all_auth_yn,
-		cai.undbos_mgnt_yn,
-		cai.mmb_mgnt_yn,
-		cai.noti_mttr_reg_yn,
-		cai.brd_cre_yn
-	`)
-	dMmbCartAuthInfo = dMmbCartAuthInfo.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
-	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
-	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartWtddtInfoReq.CartNo)
-	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_auth_info cai on cai.mmb_reg_id = mi.mmb_reg_id and cai.cart_reg_id = mnc.cart_reg_id ")
-	if err := dMmbCartAuthInfo.Find(&mmbCartAuthInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->mmbCartAuthInfo", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
-
 	// 카르텔 탈퇴자가 언더보스인 경우
 	if strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(cartWtddtMmbGrdCd.UndbosAppottStCd, "CA00500001") == 0 {
+
+		// 카르텔 설정 보스 회원 정보 조회
+		dCartBosInfo := db.Select(`
+			mi.mmb_reg_id
+		`)
+		dCartBosInfo = dCartBosInfo.Table("mmb_info mi")
+		dCartBosInfo = dCartBosInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mnc.cart_mmb_grd_cd = 'CA00400001'")
+		dCartBosInfo = dCartBosInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartWtddtInfoReq.CartNo)
+		if err := dCartBosInfo.Find(&cartBosInfo).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->cartBosInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 보스 회원 정보 조회
+		resultFlag, errCd, errMsg, bosMmbInfo := GetMmbInfo(db, cartBosInfo.MmbRegId, "")
+		if !resultFlag {
+			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->bosMmbInfo-->GetMmbInfo-->errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosDissl-->bosMmbInfo-->GetMmbInfo-->errMsg", errMsg)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 
 		// 언더보스 nft카드 정보 조회
 		dBosNftCrd := db.Select(`
@@ -705,7 +683,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 
 		// 회원가입 카르텔 정보에 탈퇴 정보 업데이트
 		srvrTime, _ := utility.GetSrvrTime(db)
-		dMmbNtryCart := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+		dMmbNtryCart := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", cartWtddtMmbGrdCd.CartRegId)
 		err := dMmbNtryCart.Updates(map[string]interface{}{
 			"cart_mmb_grd_cd":       mmbGrdCd.CartMmbGrdCd, // 카르텔회원등급코드
 			"undbos_appott_st_cd":   "CA00500002",          // 언더보스임명상태코드
@@ -722,7 +700,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 			return false, "CM00000001", bcncommon.E000100001Msg
 		}
 		// 언더보스 탈퇴시 해당회원의 카르텔권한 업데이트
-		dCartAuthInfo := tx.Table("cart_auth_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
+		dCartAuthInfo := tx.Table("cart_auth_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", cartWtddtMmbGrdCd.CartRegId)
 		err = dCartAuthInfo.Updates(map[string]interface{}{
 			"all_auth_yn":      "N",               // 전체권한여부
 			"undbos_mgnt_yn":   "N",               // 언더보스관리여부
