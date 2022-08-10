@@ -96,6 +96,14 @@ func (MmbPostSympty) TableName() string {
 	return "mmb_post_sympty"
 }
 
+func (mmbPostSympty MmbPostSympty) InitMmbPostSympty() {
+	mmbPostSympty.CartPostRegId = ""
+	mmbPostSympty.MmbRegId = ""
+	mmbPostSympty.SymptyIconCd = ""
+	mmbPostSympty.Regdt = time.Time{}
+	mmbPostSympty.Regr = ""
+}
+
 // MmbPostDcl : 회원게시물신고
 type MmbPostDcl struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID

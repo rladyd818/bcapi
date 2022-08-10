@@ -2741,9 +2741,6 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid *gorm.DB
 	)
 
-	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(db)
-
 	// 게시물번호로 게시물등록아이디 조회
 	post.BltnNo = pRequest.BltnNo
 	err = db.Limit(1).Find(&post, &post).Error
@@ -2757,8 +2754,9 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	// TODO 다른 upsert도 동일한 문제 확인 필요
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
+	sympty.CartPostRegId = post.CartPostRegId
+	sympty.MmbRegId = post.MmbRegId
 	err = db.Find(&sympty).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg crdValid.RowsAffected=0, sympty select", err.Error())
@@ -2770,7 +2768,11 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
 	// 등록할 테이블 스키마 데이터
+	sympty.InitMmbPostSympty()
 	sympty.CartPostRegId = post.CartPostRegId
 	sympty.MmbRegId = pMmbInfo.MmbRegId
 	sympty.SymptyIconCd = pRequest.SymptyIconCd
@@ -3342,6 +3344,15 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다")
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		enc = enc.NewErrNCode(bcnmafiacart.E001200089, errors.New(bcnmafiacart.E001200089Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// TODO upsert시 moddt 가 달라지는데, 과연 이 과정이 필요한지 다시 확인 필요.
+
+	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
+	if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 && strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 &&
+		strings.Compare(cartPost.VotYn, pRequest.VotYn) == 0 && cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
+		enc = enc.NewErrNCode(bcnmafiacart.E001200046, errors.New(bcnmafiacart.E001200046Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 
