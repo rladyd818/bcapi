@@ -129,12 +129,6 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 func NftCrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReq) (bool, string, string, bmlmafiamem.NftCrdListReply) {
 
 	var nftCrdListReply bmlmafiamem.NftCrdListReply
-	//
-	//offset := (pNftCrdListReq.PageNo - 1) * pNftCrdListReq.Pagerecnum
-	//
-	//pageInfo := utility.Pagination{Offset: offset, Page: pNftCrdListReq.PageNo, PageSize: pNftCrdListReq.Pagerecnum, Sort: "nc.nft_crd_grd_cd ASC"}
-	//// 회원보유의 nft카드 카운팅
-	//db.Select("nc.nft_crd_no").Table("nft_crd nc").Joins("INNER JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ? AND nc.nft_crd_st_cd = 'NF00300004' AND nc.nft_crd_dv_cd IN('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005') ", pNftCrdListReq.MmbNo).Count(&pageInfo.TotalRows)
 
 	dbNftCrdList := db.Scopes(utility.MblePaginate(int(pNftCrdListReq.PageNo), int(pNftCrdListReq.Pagerecnum), "nc.nft_crd_grd_cd ASC"))
 	dbNftCrdList = dbNftCrdList.Select("nc.nft_crd_no, nci.img_logic_path").Table("nft_crd nc")
@@ -152,17 +146,6 @@ func NftCrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bm
 	if nftCrdListReply.NftCrdList == nil {
 		nftCrdListReply.NftCrdList = make([]bmlmafiamem.NftCrdList, 0)
 	}
-
-	//if err := pageInfo.ReadyForReturn(); err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "NftCrdList-->ReadyForReturn", err.Error())
-	//	return false, "", "", bmlmafiamem.NftCrdListReply{}
-	//}
-	//
-	//nftCrdListReply.PageInfo.BefPage = pageInfo.PrevPage
-	//nftCrdListReply.PageInfo.NextPage = pageInfo.NextPage
-	//nftCrdListReply.PageInfo.Page = pageInfo.Page
-	//nftCrdListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	//nftCrdListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", nftCrdListReply
 }
@@ -242,11 +225,6 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 
 	var frndListReply bmlmafiamem.FrndListReply
 
-	//offset := (pFrndListReq.PageNo - 1) * pFrndListReq.Pagerecnum
-	//
-	//pageInfo := utility.Pagination{Offset: offset, Page: pFrndListReq.PageNo, PageSize: pFrndListReq.Pagerecnum, Sort: "mf.regdt ASC"}
-	//db.Select("mf.mmb_frnd_reg_id").Table("mmb_frnd mf").Joins("INNER JOIN mmb_info mi ON mf.mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ?", pFrndListReq.MmbNo).Count(&pageInfo.TotalRows)
-
 	subQuery := db.Select("mmb_reg_id, mmb_no, nick, st_msg, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 	dbFrndList := db.Scopes(utility.MblePaginate(int(pFrndListReq.PageNo), int(pFrndListReq.Pagerecnum), "mf.regdt ASC"))
 	dbFrndList = dbFrndList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn")
@@ -260,22 +238,11 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 		utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", dbFrndList.Error.Error())
 		return false, "", "", bmlmafiamem.FrndListReply{}
 	}
-	//
-	//if err := pageInfo.ReadyForReturn(); err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", err.Error())
-	//	return false, "", "", bmlmafiamem.FrndListReply{}
-	//}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if frndListReply.FrndList == nil {
 		frndListReply.FrndList = make([]bmlmafiamem.FrndList, 0)
 	}
-
-	//frndListReply.PageInfo.BefPage = pageInfo.PrevPage
-	//frndListReply.PageInfo.NextPage = pageInfo.NextPage
-	//frndListReply.PageInfo.Page = pageInfo.Page
-	//frndListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	//frndListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", frndListReply
 }
@@ -358,10 +325,10 @@ func NotiNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCar
 	dbNotiNotcCartList := db.Select(`
 	c.cart_no, c.cart_nm, mnc.noti_notc_yn
 	`)
-	dbNotiNotcCartList = dbNotiNotcCartList.Table(`cart c`)
-	dbNotiNotcCartList = dbNotiNotcCartList.Joins(`INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'`)
-	dbNotiNotcCartList = dbNotiNotcCartList.Joins(`INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
-	dbNotiNotcCartList = dbNotiNotcCartList.Where(`mi.mmb_no = ? and mnc.cart_ntry_st_cd = 'CA00300004'`, pNotiNotcCartListReq.MmbNo)
+	dbNotiNotcCartList = dbNotiNotcCartList.Table("cart c")
+	dbNotiNotcCartList = dbNotiNotcCartList.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
+	dbNotiNotcCartList = dbNotiNotcCartList.Joins("INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbNotiNotcCartList = dbNotiNotcCartList.Where("mi.mmb_no = ? and mnc.cart_ntry_st_cd = 'CA00300004' ORDER BY ntry_aprdt ASC", pNotiNotcCartListReq.MmbNo)
 	dbNotiNotcCartList = dbNotiNotcCartList.Scan(&notiNotcCartListReply.NotiCartList)
 	if dbNotiNotcCartList.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiNotcCartList-->ReadyForReturn", dbNotiNotcCartList.Error.Error())
@@ -423,10 +390,10 @@ func ComentNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNot
 	dbCmtNotcCartList := db.Select(`
 	c.cart_no, c.cart_nm, mnc.coment_notc_yn
 	`)
-	dbCmtNotcCartList = dbCmtNotcCartList.Table(`cart c`)
-	dbCmtNotcCartList = dbCmtNotcCartList.Joins(`INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id`)
-	dbCmtNotcCartList = dbCmtNotcCartList.Joins(`INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
-	dbCmtNotcCartList = dbCmtNotcCartList.Where(`mi.mmb_no = ? and mnc.cart_ntry_st_cd = 'CA00300004'`, pComentNotcCartListReq.MmbNo)
+	dbCmtNotcCartList = dbCmtNotcCartList.Table("cart c")
+	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id")
+	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbCmtNotcCartList = dbCmtNotcCartList.Where("mi.mmb_no = ? AND mnc.cart_ntry_st_cd = 'CA00300004' ORDER BY ntry_aprdt ASC", pComentNotcCartListReq.MmbNo)
 	dbCmtNotcCartList = dbCmtNotcCartList.Scan(&comentNotcCartListReply.ComentCartList)
 	if dbCmtNotcCartList.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcCartListInq-->ReadyForReturn", dbCmtNotcCartList.Error.Error())
@@ -519,17 +486,12 @@ func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bm
 
 	var blkMmbListReply bmlmafiamem.BlkMmbListReply
 
-	//offset := (pBlkMmbListReq.PageNo - 1) * pBlkMmbListReq.Pagerecnum
-	//
-	//pageInfo := utility.Pagination{Offset: offset, Page: pBlkMmbListReq.PageNo, PageSize: pBlkMmbListReq.Pagerecnum, Sort: "mb.blkfrddt ASC"}
-	//db.Select("mb.blk_mmb_reg_id").Table("mmb_blk mb").Joins("INNER JOIN mmb_info mi ON mb.mmb_reg_id = mi.mmb_reg_id").Where("mmb_no = ?", pBlkMmbListReq.MmbNo).Count(&pageInfo.TotalRows)
-
 	subQuery := db.Select("mi.mmb_reg_id, mi.mmb_no, mi.nick, mi.st_msg, mi.prof_nft_crd_reg_id").Table("mmb_info mi").Where("mi.mmb_st_cd = 'MB00500005'")
 	dbNblkMmbList := db.Scopes(utility.MblePaginate(int(pBlkMmbListReq.PageNo), int(pBlkMmbListReq.Pagerecnum), "mb.blkfrddt ASC"))
 	dbNblkMmbList = dbNblkMmbList.Select("cc1.mmb_no, cc1.nick, cc1.st_msg, nci.img_logic_path")
 	dbNblkMmbList = dbNblkMmbList.Table("(?) as cc1", subQuery)
-	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd IN('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005')")
-	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON cc1.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.nft_crd_dv_cd IN('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005')")
+	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = cc1.mmb_reg_id AND mb.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005'", pBlkMmbListReq.MmbNo)
 	dbNblkMmbList = dbNblkMmbList.Scan(&blkMmbListReply.BlkMmbList)
@@ -537,22 +499,11 @@ func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bm
 		utility.PrintLog(bcncommon.SystemLogError, "BlkMmbList-->ReadyForReturn", dbNblkMmbList.Error.Error())
 		return false, "", "", bmlmafiamem.BlkMmbListReply{}
 	}
-	//
-	//if err := pageInfo.ReadyForReturn(); err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "Frndlistinquiry-->ReadyForReturn", err.Error())
-	//	return false, "", "", bmlmafiamem.BlkMmbListReply{}
-	//}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if blkMmbListReply.BlkMmbList == nil {
 		blkMmbListReply.BlkMmbList = make([]bmlmafiamem.BlkMmbList, 0)
 	}
-
-	//blkMmbListReply.PageInfo.BefPage = pageInfo.PrevPage
-	//blkMmbListReply.PageInfo.NextPage = pageInfo.NextPage
-	//blkMmbListReply.PageInfo.Page = pageInfo.Page
-	//blkMmbListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	//blkMmbListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", blkMmbListReply
 }
@@ -587,11 +538,6 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 		notiMttrListReply bmlmafiamem.NotiMttrListReply
 	)
 
-	//offset := (pNotiMttrListReq.PageNo - 1) * pNotiMttrListReq.Pagerecnum
-	//
-	//pageInfo := utility.Pagination{Offset: offset, Page: pNotiMttrListReq.PageNo, PageSize: pNotiMttrListReq.Pagerecnum, Sort: "nm.regdt DESC"}
-	//db.Table("noti_mttr nm").Count(&pageInfo.TotalRows)
-
 	srvrTime, _ := utility.GetSrvrTime(db)
 	dbNotiMttrList := db.Scopes(utility.MblePaginate(int(pNotiMttrListReq.PageNo), int(pNotiMttrListReq.Pagerecnum), "nm.regdt DESC"))
 	dbNotiMttrList = dbNotiMttrList.Select("nm.noti_no, nm.noti_title, nm.regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm")
@@ -600,17 +546,6 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 		utility.PrintLog(bcncommon.SystemLogError, "dbNotiMttrList-->ReadyForReturn", dbNotiMttrList.Error.Error())
 		return false, "", "", bmlmafiamem.NotiMttrListReply{}
 	}
-
-	//if err := pageInfo.ReadyForReturn(); err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "dbNotiMttrList-->ReadyForReturn", err.Error())
-	//	return false, "", "", bmlmafiamem.NotiMttrListReply{}
-	//}
-	//
-	//notiMttrListReply.PageInfo.BefPage = pageInfo.PrevPage
-	//notiMttrListReply.PageInfo.NextPage = pageInfo.NextPage
-	//notiMttrListReply.PageInfo.Page = pageInfo.Page
-	//notiMttrListReply.PageInfo.TotPageCnt = pageInfo.TotalPages
-	//notiMttrListReply.PageInfo.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", notiMttrListReply
 }
