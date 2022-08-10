@@ -418,22 +418,22 @@ func klaytnClient(wc []web3.Client) gin.HandlerFunc {
 func corsHeader() gin.HandlerFunc {
 	return func(c *gin.Context) {
 
-		//allowURLList := []string{"https://bcapi.ly/", "https://www.bcapi.ly/", "https://mng.bcapi.ly/", "https://devweb.bcapi.ly/", "http://localhost:8081/", "http://localhost:3000/", "http://localhost:3001/"}
-		////allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
-		//contentType := c.Request.Header.Get("Content-Type")
-		//requestMehtod := c.Request.Header.Get("Access-Control-Request-Method")
-		//accessOrigin := c.Request.Header.Get("Access-Origin")
-		//referer := c.Request.Referer()
-		//domainParts := strings.Split(c.Request.Host, ".")
-		//isACRH := c.Request.Header.Get("Access-Control-Request-Headers")
-		//
-		//fmt.Println("c.Request.Header Content-Type:", contentType)
-		//fmt.Println("c.Request.Header Access-Control-Request-Method:", requestMehtod)
-		//fmt.Println("c.Request.Header Access-Origin:", accessOrigin)
-		//fmt.Println("c.Request.Header Referer:", referer)
-		//fmt.Println("c.Request.Header Request.Host:", domainParts)
-		//fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
-		//
+		//allowURLList := []string{"https://mafinft.com/", "http://localhost:8081/", "http://localhost:8080/"}
+		//allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
+		contentType := c.Request.Header.Get("Content-Type")
+		requestMehtod := c.Request.Header.Get("Access-Control-Request-Method")
+		accessOrigin := c.Request.Header.Get("Access-Origin")
+		referer := c.Request.Referer()
+		domainParts := strings.Split(c.Request.Host, ".")
+		isACRH := c.Request.Header.Get("Access-Control-Request-Headers")
+
+		fmt.Println("c.Request.Header Content-Type:", contentType)
+		fmt.Println("c.Request.Header Access-Control-Request-Method:", requestMehtod)
+		fmt.Println("c.Request.Header Access-Origin:", accessOrigin)
+		fmt.Println("c.Request.Header Referer:", referer)
+		fmt.Println("c.Request.Header Request.Host:", domainParts)
+		fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
+
 		//var allowURL string = ""
 		//for _, url := range allowURLList {
 		//	if strings.Compare(url, accessOrigin) == 0 {
@@ -443,47 +443,47 @@ func corsHeader() gin.HandlerFunc {
 		//	}
 		//}
 		//
-		//// urlLen := len(allowURL) - 1
-		//// fmt.Println("allowURL Final:", allowURL[:urlLen])
-		//
-		//c.Header("Access-Control-Allow-Origin", "*")
-		//
-		//if c.Request.Method == "OPTIONS" {
-		//	if strings.Compare(contentType, "multipart/form-data") == 0 {
-		//		c.Header("Access-Control-Allow-Methods", "POST")
-		//		c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
-		//		c.Header("Access-Control-Allow-Credentials", "true")
-		//		c.Header("Content-Type", "multipart/form-data")
-		//		fmt.Println("OPTIONS multipart/form-data Set")
-		//	} else {
-		//		c.Header("Access-Control-Allow-Methods", "*")
-		//		c.Header("Access-Control-Allow-Headers", "*")
-		//		c.Header("Content-Type", "application/json")
-		//		fmt.Println("OPTIONS application/json Set")
-		//	}
-		//	fmt.Println("OPTIONS Set")
-		//} else {
-		//	if strings.Compare(contentType, "multipart/form-data") == 0 {
-		//		c.Header("Access-Control-Allow-Methods", "POST")
-		//		c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
-		//		c.Header("Access-Control-Allow-Credentials", "true")
-		//		c.Header("Content-Type", "multipart/form-data")
-		//		fmt.Println("multipart/form-data Set")
-		//	} else {
-		//		c.Header("Access-Control-Allow-Methods", "*")
-		//		c.Header("Access-Control-Allow-Headers", "*")
-		//		c.Header("Content-Type", "application/json")
-		//		fmt.Println("application/json Set")
-		//	}
-		//}
-		//
-		//c.Header("Access-Control-Max-Age", "3600")
-		//
-		//if c.Request.Method != "OPTIONS" {
-		//	c.Next()
-		//} else {
-		//	c.AbortWithStatus(http.StatusNoContent)
-		//}
+		//urlLen := len(allowURL) - 1
+		//fmt.Println("allowURL Final:", allowURL[:urlLen])
+
+		c.Header("Access-Control-Allow-Origin", "*")
+
+		if c.Request.Method == "OPTIONS" {
+			if strings.Compare(contentType, "multipart/form-data") == 0 {
+				c.Header("Access-Control-Allow-Methods", "POST")
+				c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
+				c.Header("Access-Control-Allow-Credentials", "true")
+				c.Header("Content-Type", "multipart/form-data")
+				fmt.Println("OPTIONS multipart/form-data Set")
+			} else {
+				c.Header("Access-Control-Allow-Methods", "*")
+				c.Header("Access-Control-Allow-Headers", "*")
+				c.Header("Content-Type", "application/json")
+				fmt.Println("OPTIONS application/json Set")
+			}
+			fmt.Println("OPTIONS Set")
+		} else {
+			if strings.Compare(contentType, "multipart/form-data") == 0 {
+				c.Header("Access-Control-Allow-Methods", "POST")
+				c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
+				c.Header("Access-Control-Allow-Credentials", "true")
+				c.Header("Content-Type", "multipart/form-data")
+				fmt.Println("multipart/form-data Set")
+			} else {
+				c.Header("Access-Control-Allow-Methods", "*")
+				c.Header("Access-Control-Allow-Headers", "*")
+				c.Header("Content-Type", "application/json")
+				fmt.Println("application/json Set")
+			}
+		}
+
+		c.Header("Access-Control-Max-Age", "3600")
+
+		if c.Request.Method != "OPTIONS" {
+			c.Next()
+		} else {
+			c.AbortWithStatus(http.StatusNoContent)
+		}
 
 	}
 }
