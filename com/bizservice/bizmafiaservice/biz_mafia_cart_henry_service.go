@@ -2331,6 +2331,12 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 	}
 
+	// 댓글 등록 비활성화 확인
+	if strings.EqualFold(post.ComentWrtgYn, bcnmafiacart.FlagN) {
+		enc = enc.NewErrNCode(bcnmafiacart.E001200095, errors.New(bcnmafiacart.E001200095Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
 	// 트랜잭션 시작
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -4028,7 +4034,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`inner join (select * from cart_brd_auth where inq = ?) cba
 					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
-		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`left join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Joins(`left join post_vot on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`).
 		Find(&noticemttr).Error
@@ -4038,6 +4044,12 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Select noticemttr %+v", noticemttr)
+
+	// TODO : 쿼리에서의 필터링이 아닌 로직상에서의 에러를 반환하도록 수정필요. 이는 전체에 해당함.
+
+	if len(noticemttr.CartPostRegId) < 1 {
+		return reply, true, "", ""
+	}
 
 	reply.BltnNo = noticemttr.BltnNo                                   //게시번호
 	reply.PostCtt = noticemttr.PostCtt                                 //게시물내용
@@ -4211,6 +4223,8 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
+
+	// TODO : 댓글 작성여부가 노 일 때 댓글이 작성안되게 되어 있는지 확인 필요
 
 	crdValid = tx.Model(&cartPost).Create(&cartPost)
 	err = crdValid.Error
