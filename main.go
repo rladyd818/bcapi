@@ -418,7 +418,7 @@ func klaytnClient(wc []web3.Client) gin.HandlerFunc {
 func corsHeader() gin.HandlerFunc {
 	return func(c *gin.Context) {
 
-		allowURLList := []string{"https://mafinft.com/", "http://localhost:8081/", "http://localhost:8080/"}
+		//allowURLList := []string{"https://mafinft.com/", "http://localhost:8081/", "http://localhost:8080/"}
 		//allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
 		contentType := c.Request.Header.Get("Content-Type")
 		requestMehtod := c.Request.Header.Get("Access-Control-Request-Method")
@@ -434,17 +434,17 @@ func corsHeader() gin.HandlerFunc {
 		fmt.Println("c.Request.Header Request.Host:", domainParts)
 		fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
 
-		var allowURL string = ""
-		for _, url := range allowURLList {
-			if strings.Compare(url, accessOrigin) == 0 {
-				allowURL = url
-				fmt.Println("{\"allowURL set\": " + allowURL + "}")
-				break
-			}
-		}
-
-		urlLen := len(allowURL) - 1
-		fmt.Println("allowURL Final:", allowURL[:urlLen])
+		//var allowURL string = ""
+		//for _, url := range allowURLList {
+		//	if strings.Compare(url, accessOrigin) == 0 {
+		//		allowURL = url
+		//		fmt.Println("{\"allowURL set\": " + allowURL + "}")
+		//		break
+		//	}
+		//}
+		//
+		//urlLen := len(allowURL) - 1
+		//fmt.Println("allowURL Final:", allowURL[:urlLen])
 
 		c.Header("Access-Control-Allow-Origin", "*")
 
