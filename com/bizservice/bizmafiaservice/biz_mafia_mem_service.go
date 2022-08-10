@@ -55,6 +55,14 @@
 package bizmafiaservice
 
 import (
+	"crypto/sha512"
+	"database/sql"
+	"errors"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
@@ -63,9 +71,6 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
-	"crypto/sha512"
-	"database/sql"
-	"errors"
 	"github.com/gochain/gochain/v3/common/hexutil"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -74,10 +79,6 @@ import (
 	"github.com/markbates/goth/providers/kakao"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"net/url"
-	"strconv"
-	"strings"
-	"time"
 )
 
 var (
@@ -367,10 +368,11 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 // @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
 // @Param c *gin.Context, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return token string, error
-func deleteAndMakeAppSessionToken(pTokenString string, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string,
+func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string,
 	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (encToken string, enc *bmlmafiacommon.ErrNCode) {
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
-	err = rClient.DelKey(pTokenString)
+	// 해당 키가 없더라도 무관할 것으로 생각됨. 있다면 삭제하고 없다고 해도 오류를 클라이언트까지 응답을 반환하지 않아도 됨.
+	err = rClient.DelKey(pTokenKey)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "deleteAndMakeAppSessionToken --> Error to delete redis appToken", err.Error())
 		return encToken, enc.NewErrNCode(bcnmafiamem.E000400004, errors.New(bcnmafiamem.E000400004Msg))
@@ -595,7 +597,7 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 //"social_acs_tkn": "qwert12345",
 //"social_prvd": "kakao"
 //"social_fake": "Y"
-func SocCert(pTokenString string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	db *gorm.DB, pRequest *bmlmafiamem.SocCertReq) (bmlmafiamem.SocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -779,7 +781,7 @@ func SocCert(pTokenString string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebApp
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenString, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 	if enc != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
@@ -1005,7 +1007,7 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
 // @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
-func Pin_NoSave(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
+func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.Pin_NoSaveReq) (bmlmafiamem.Pin_NoSaveReply, bool, string, string) {
 
 	var (
@@ -1107,7 +1109,7 @@ func Pin_NoSave(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenString, db, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi)
 	if enc != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave --> deleteAndMakeAppSessionToken bcnmafiamem.TokenTypeP", bcnmafiamem.TokenTypeP,
@@ -1136,7 +1138,7 @@ func Pin_NoSave(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
 // @Return bmlmafiamem.LgnSocCertReply, bool, string, string
-func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenString string, db *gorm.DB,
+func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB,
 	pRequest *bmlmafiamem.LgnSocCertReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
 		err       error
@@ -1259,12 +1261,13 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		// redis client
 		rClient = *utility.RedisInit()
 		defer rClient.Close()
-		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenString, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 		if enc != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
 			return reply, false, enc.Code(), enc.Error()
 		}
+		// TODO 로그인시 기존세션이 삭제되는지 확인 필요. 삭제가 안된다면 하나의 기기에서 여러 세션이 생성되게 됨.
 
 		// 트랜잭션 COMMIT and 오류시 Rollback
 		txErr := tx.Commit().Error
@@ -1295,7 +1298,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func LgnPin_NoCnfm(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
+func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.LgnPin_NoCnfmReq) (bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string) {
 	var (
 		enc        *bmlmafiacommon.ErrNCode
@@ -1352,7 +1355,7 @@ func LgnPin_NoCnfm(pTokenString string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenString, tx, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi)
 	if enc != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "LgnPin_NoCnfm --> deleteAndMakeAppSessionToken bcnmafiamem.TokenTypeP", bcnmafiamem.TokenTypeP,

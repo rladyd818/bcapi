@@ -1,14 +1,15 @@
 package mafiaapi
 
 import (
+	"net/http"
+	"strings"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
-	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -101,8 +102,8 @@ func socCertReq(c *gin.Context) {
 			Req: c.Request,
 			Res: c.Writer,
 		}
-		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
-		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenString, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
 		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
@@ -275,8 +276,8 @@ func pin_NoSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
-		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -346,9 +347,9 @@ func lgnSocCertReq(c *gin.Context) {
 			Req: c.Request,
 			Res: c.Writer,
 		}
-		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(&httpReqNRes, appTokenInfo, tokenString, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(&httpReqNRes, appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -404,9 +405,9 @@ func LgnPin_NoCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenString := c.Request.Header.Get(bcncommon.HeaderA)
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenString, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
+		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
