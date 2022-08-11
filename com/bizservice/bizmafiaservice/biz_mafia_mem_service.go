@@ -185,6 +185,7 @@ func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *b
 		}
 		return enc.NewErrNCode("", err)
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> response.StatusCode", response.StatusCode)
 
 	//if response.StatusCode != http.StatusOK {
 	//	return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
@@ -194,6 +195,7 @@ func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *b
 	if err != nil {
 		return enc.NewErrNCode("", err)
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> ReadAll", bits)
 
 	u := struct {
 		ID         int `json:"id"`
