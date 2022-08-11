@@ -62,7 +62,7 @@ func init() {
 	getLatestAbiMap(db)
 
 	go func() {
-		ticker := time.NewTicker(time.Minute * 5)
+		ticker := time.NewTicker(time.Hour * 24)
 		for {
 			select {
 			case <-ticker.C:
