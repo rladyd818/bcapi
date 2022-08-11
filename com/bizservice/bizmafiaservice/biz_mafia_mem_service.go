@@ -146,6 +146,74 @@ func (usr *User) GetSocFetchUsrForGoogle(acsTkn string) {
 
 }
 
+func (usr *User) GetSocFetchUsrForKakaoRaw(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
+	token := "Bearer " + acsTkn
+
+	client := &http.Client{}
+
+	// 카카오 유저 정보 가져오기
+	//req, _ := http.NewRequest("GET", "https://kapi.kakao.com/v1/api/talk/profile", nil)
+	req, _ := http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
+
+	req.Header.Set("Host", "kapi.kakao.com")
+
+	req.Header.Set("Authorization", token)
+
+	// naver user
+	//req, _ := http.NewRequest("GET", "https://openapi.naver.com/v1/nid/me", nil)
+	//
+	//req.Header.Set("Host", "openapi.naver.com")
+	//req.Header.Set("Pragma", "no-cache")
+	//req.Header.Set("Authorization", token)
+	//req.Header.Set("Accept", "*/*")
+
+	fmt.Println(req)
+
+	res, err := client.Do(req)
+
+	if err != nil {
+		fmt.Println(err)
+		return enc.NewErrNCode("", err)
+	}
+	defer res.Body.Close()
+
+	body, err := ioutil.ReadAll(res.Body)
+	if err != nil {
+		fmt.Printf("ReadAll: %s\n", err)
+		return enc.NewErrNCode("", err)
+	}
+
+	fmt.Println(res)
+	fmt.Printf("parseResponseBody: \n%s\n", string(body))
+
+	u := struct {
+		ID         int `json:"id"`
+		Properties struct {
+			Nickname       string `json:"nickname"`
+			ThumbnailImage string `json:"thumbnail_image"`
+			ProfileImage   string `json:"profile_image"`
+		} `json:"properties"`
+		KakaoAccount struct {
+			Email string `json:"email"`
+		} `json:"kakao_account"`
+	}{}
+
+	if err = json.NewDecoder(bytes.NewReader(body)).Decode(&u); err != nil {
+		return enc.NewErrNCode("", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> u", u)
+
+	id := strconv.Itoa(u.ID)
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> id", id)
+
+	usr.NickName = u.Properties.Nickname
+	usr.AvatarURL = u.Properties.ProfileImage
+	usr.UserID = id
+	usr.Email = u.KakaoAccount.Email
+
+	return enc.NewErrNCode("", nil)
+}
+
 func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
 	var (
 		err      error
@@ -1267,8 +1335,8 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
 
-		user goth.User // 소셜 인증 후 사용자 조회한 결과값
-		//user     User
+		//user goth.User // 소셜 인증 후 사용자 조회한 결과값
+		user     User
 		tx       *gorm.DB
 		srvrTime time.Time
 
@@ -1289,17 +1357,23 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
 	// -------------3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
-	enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
-	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
-		return reply, false, enc.Code(), enc.Error()
-	}
+	//enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
+	//if enc != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
+	//	return reply, false, enc.Code(), enc.Error()
+	//}
 	//enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	//if len(user.UserID) < 1 || len(user.Email) < 1 {
 	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao", enc.Error())
 	//	return reply, false, enc.Code(), enc.Error()
 	//}
 	//utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
+	enc = user.GetSocFetchUsrForKakaoRaw(pRequest.SocCertCd, pRequest.MmbSocCertCd)
+	if len(user.UserID) < 1 || len(user.Email) < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao", enc.Error())
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
