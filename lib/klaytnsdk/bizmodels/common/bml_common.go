@@ -106,3 +106,15 @@ type SendCoinInfo struct {
 	Bucket   int    // 사용할 버킷
 	Password string // 키를 가져올 때 사용할 암호
 }
+
+type Param struct {
+	Name  string
+	Value string
+	Type  string
+}
+
+type EventLogs struct {
+	Name    string
+	Params  []Param
+	Address common.Address
+}
