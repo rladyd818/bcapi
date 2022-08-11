@@ -146,20 +146,28 @@ func (usr *User) GetSocFetchUsrForGoogle(acsTkn string) {
 
 }
 
-func (usr *User) GetSocFetchUsrForKakao(acsTkn string) (enc *bmlmafiacommon.ErrNCode) {
-	var err error
+func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
+	var (
+		err      error
+		provider goth.Provider
+		c        *http.Client
+		req      *http.Request
+		response *http.Response
+	)
+
+	provider, err = goth.GetProvider(providersName[socCertCd])
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "takeSocialToken() --> GetProvider()", err.Error())
+		return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
+	}
+	p := provider.(*kakao.Provider)
 
 	if acsTkn == "" {
 		// data is not yet retrieved since accessToken is still empty
 		return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
 	}
 
-	var (
-		c        *http.Client = http.DefaultClient
-		req      *http.Request
-		response *http.Response
-	)
-
+	c = p.Client()
 	req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
 	if err != nil {
 		return enc.NewErrNCode("", err)
@@ -730,7 +738,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> takeSocialToken", enc.Error())
 	//	return reply, false, enc.Code(), enc.Error()
 	//}
-	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd)
+	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
@@ -1278,7 +1286,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
 	//	return reply, false, enc.Code(), enc.Error()
 	//}
-	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd)
+	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
