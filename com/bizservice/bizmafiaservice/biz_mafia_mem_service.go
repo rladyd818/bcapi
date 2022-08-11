@@ -186,9 +186,9 @@ func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *b
 		return enc.NewErrNCode("", err)
 	}
 
-	if response.StatusCode != http.StatusOK {
-		return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
-	}
+	//if response.StatusCode != http.StatusOK {
+	//	return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
+	//}
 
 	bits, err := ioutil.ReadAll(response.Body)
 	if err != nil {
