@@ -732,7 +732,6 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//}
 	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
-		enc = enc.NewErrNCode("", errors.New("소셜 로그인 오류"))
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
@@ -1281,7 +1280,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//}
 	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
-		enc = enc.NewErrNCode("", errors.New("소셜 로그인 오류"))
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
