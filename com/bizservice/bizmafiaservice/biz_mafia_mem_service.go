@@ -55,9 +55,14 @@
 package bizmafiaservice
 
 import (
+	"bytes"
 	"crypto/sha512"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"io/ioutil"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -112,6 +117,98 @@ var (
 		"MB00500008": "회원상태휴면",
 	}
 )
+
+// User 소셜 회원정보
+type User struct {
+	RawData           map[string]interface{}
+	Provider          string
+	Email             string
+	Name              string
+	FirstName         string
+	LastName          string
+	NickName          string
+	Description       string
+	UserID            string
+	AvatarURL         string
+	Location          string
+	AccessToken       string
+	AccessTokenSecret string
+	RefreshToken      string
+	ExpiresAt         time.Time
+	IDToken           string
+}
+
+func (usr *User) GetSocFetchUsrForApple(acsTkn string) {
+
+}
+
+func (usr *User) GetSocFetchUsrForGoogle(acsTkn string) {
+
+}
+
+func (usr *User) GetSocFetchUsrForKakao(acsTkn string) (enc *bmlmafiacommon.ErrNCode) {
+	var err error
+
+	if acsTkn == "" {
+		// data is not yet retrieved since accessToken is still empty
+		return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
+	}
+
+	var (
+		c        *http.Client = http.DefaultClient
+		req      *http.Request
+		response *http.Response
+	)
+
+	req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
+	if err != nil {
+		return enc.NewErrNCode("", err)
+	}
+
+	req.Header.Add("Authorization", "Bearer "+acsTkn)
+
+	response, err = c.Do(req)
+	if err != nil {
+		if response != nil {
+			response.Body.Close()
+		}
+		return enc.NewErrNCode("", err)
+	}
+
+	if response.StatusCode != http.StatusOK {
+		return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
+	}
+
+	bits, err := ioutil.ReadAll(response.Body)
+	if err != nil {
+		return enc.NewErrNCode("", err)
+	}
+
+	u := struct {
+		ID         int `json:"id"`
+		Properties struct {
+			Nickname       string `json:"nickname"`
+			ThumbnailImage string `json:"thumbnail_image"`
+			ProfileImage   string `json:"profile_image"`
+		} `json:"properties"`
+		KakaoAccount struct {
+			Email string `json:"email"`
+		} `json:"kakao_account"`
+	}{}
+
+	if err = json.NewDecoder(bytes.NewReader(bits)).Decode(&u); err != nil {
+		return enc.NewErrNCode("", err)
+	}
+
+	id := strconv.Itoa(u.ID)
+
+	usr.NickName = u.Properties.Nickname
+	usr.AvatarURL = u.Properties.ProfileImage
+	usr.UserID = id
+	usr.Email = u.KakaoAccount.Email
+
+	return enc.NewErrNCode("", err)
+}
 
 func init() {
 	initAuthProviders() // 소셜 인증 관련 초기화
@@ -602,10 +699,10 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	var (
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
-		user      goth.User // 소셜 인증 후 사용자 조회한 결과값
-		srvrTime  time.Time
-		tx        *gorm.DB
-		crdValid  *gorm.DB
+		//user      goth.User // 소셜 인증 후 사용자 조회한 결과값
+		srvrTime time.Time
+		tx       *gorm.DB
+		crdValid *gorm.DB
 
 		reply          bmlmafiamem.SocCertReply
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
@@ -618,6 +715,8 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		rClient utility.RedisClient
 		enc     *bmlmafiacommon.ErrNCode
 		err     error
+
+		user User
 	)
 
 	// 토큰타입을 기본적으로 b토큰이지만, 등록된 회원이라면 p토큰이어야 함.
@@ -626,11 +725,18 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
 	// -------------3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
-	enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
-	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> takeSocialToken", enc.Error())
+	//enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
+	//if enc != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> takeSocialToken", enc.Error())
+	//	return reply, false, enc.Code(), enc.Error()
+	//}
+	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd)
+	if len(user.UserID) < 1 || len(user.Email) < 1 {
+		enc = enc.NewErrNCode("", errors.New("소셜 로그인 오류"))
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
+	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
@@ -721,7 +827,8 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		msgi.MmbRegId = mmbInfo.MmbRegId
 		msgi.MmbSocCertCd = providerLoginDvCd[user.Provider]
 		// 소셜연동키 = 사용자 이메일 주소
-		msgi.SocGearKy = user.Email
+		//msgi.SocGearKy = user.Email
+		msgi.SocGearKy = user.UserID
 		msgi.Regdt = srvrTime
 
 		crdValid = tx.Model(&msgi).Create(&msgi)
@@ -1145,7 +1252,8 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
 
-		user     goth.User // 소셜 인증 후 사용자 조회한 결과값
+		//user     goth.User // 소셜 인증 후 사용자 조회한 결과값
+		user     User
 		tx       *gorm.DB
 		srvrTime time.Time
 
@@ -1166,11 +1274,18 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
 	// -------------3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
-	enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
-	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
+	//enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
+	//if enc != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
+	//	return reply, false, enc.Code(), enc.Error()
+	//}
+	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd)
+	if len(user.UserID) < 1 || len(user.Email) < 1 {
+		enc = enc.NewErrNCode("", errors.New("소셜 로그인 오류"))
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
+	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.

@@ -7,6 +7,12 @@ const (
 	MmbGrdCommon   = "MB00700003" //	시민
 )
 
+const (
+	AppleIdTokenVerificationKeyEndpoint string = "https://appleid.apple.com/auth/keys"
+	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
+	KakaoEndpointUser                   string = "https://kapi.kakao.com/v2/user/me"
+)
+
 // 회원 상태 코드
 type Status string
 
