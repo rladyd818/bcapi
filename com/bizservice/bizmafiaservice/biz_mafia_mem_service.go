@@ -56,8 +56,12 @@ package bizmafiaservice
 
 import (
 	"bytes"
+	"context"
+	"crypto/rsa"
+	"crypto/sha256"
 	"crypto/sha512"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -77,11 +81,14 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"github.com/gochain/gochain/v3/common/hexutil"
+	"github.com/golang-jwt/jwt/v4"
+	"github.com/lestrrat-go/jwx/jwk"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/apple"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
+	"golang.org/x/oauth2"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -138,14 +145,228 @@ type User struct {
 	IDToken           string
 }
 
-func (usr *User) GetSocFetchUsrForApple(acsTkn string) {
+// GetSocFetchUsr 소셜 공급자별 사용자정보 가져오기
+func (usr *User) GetSocFetchUsr(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
+	var (
+		err      error
+		provider goth.Provider
+	)
 
+	switch {
+	case strings.Compare(providersName[socCertCd], "apple") == 0:
+		var token *oauth2.Token
+
+		type IDTokenClaims struct {
+			jwt.StandardClaims
+			AccessTokenHash string `json:"at_hash"`
+			AuthTime        int    `json:"auth_time"`
+			Email           string `json:"email"`
+			IsPrivateEmail  bool   `json:"is_private_email,string"`
+		}
+
+		provider, err = goth.GetProvider(providersName[socCertCd])
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
+			return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
+		}
+		p := provider.(*apple.Provider)
+
+		if acsTkn == "" {
+			// Data is not yet retrieved, since accessToken is still empty.
+			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "google"))
+		}
+
+		//s.AccessToken = token.AccessToken
+		//s.RefreshToken = token.RefreshToken
+		//s.ExpiresAt = token.Expiry
+
+		if idToken := token.Extra("id_token"); idToken != nil {
+			idToken, err := jwt.ParseWithClaims(idToken.(string), &IDTokenClaims{}, func(t *jwt.Token) (interface{}, error) {
+				kid := t.Header["kid"].(string)
+				claims := t.Claims.(*IDTokenClaims)
+				vErr := new(jwt.ValidationError)
+				if !claims.VerifyAudience(p.ClientId(), true) {
+					vErr.Inner = fmt.Errorf("audience is incorrect")
+					vErr.Errors |= jwt.ValidationErrorAudience
+				}
+				if !claims.VerifyIssuer(bcnmafiamem.AppleAudOrIss, true) {
+					vErr.Inner = fmt.Errorf("issuer is incorrect")
+					vErr.Errors |= jwt.ValidationErrorIssuer
+				}
+				if vErr.Errors > 0 {
+					return nil, vErr
+				}
+
+				// per OpenID Connect Core 1.0 §3.2.2.9, Access Token Validation
+				hash := sha256.Sum256([]byte(acsTkn))
+				halfHash := hash[0:(len(hash) / 2)]
+				encodedHalfHash := base64.RawURLEncoding.EncodeToString(halfHash)
+				if encodedHalfHash != claims.AccessTokenHash {
+					vErr.Inner = fmt.Errorf(`identity token invalid`)
+					vErr.Errors |= jwt.ValidationErrorClaimsInvalid
+					return nil, vErr
+				}
+
+				// get the public key for verifying the identity token signature
+				set, err := jwk.Fetch(context.Background(), bcnmafiamem.AppleIdTokenVerificationKeyEndpoint, jwk.WithHTTPClient(p.Client()))
+				if err != nil {
+					return nil, err
+				}
+				selectedKey, found := set.LookupKeyID(kid)
+				if !found {
+					return nil, errors.New("could not find matching public key")
+				}
+				pubKey := &rsa.PublicKey{}
+				err = selectedKey.Raw(pubKey)
+				if err != nil {
+					return nil, err
+				}
+				return pubKey, nil
+			})
+			if err != nil {
+				return enc.NewErrNCode("", err)
+			}
+
+			usr.Email = idToken.Claims.(*IDTokenClaims).Email
+			usr.UserID = idToken.Claims.(*IDTokenClaims).Subject
+		}
+		return enc.NewErrNCode("", err)
+	case strings.Compare(providersName[socCertCd], "google") == 0:
+		var (
+			response      *http.Response
+			responseBytes []byte
+		)
+
+		provider, err = goth.GetProvider(providersName[socCertCd])
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
+			return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
+		}
+		p := provider.(*google.Provider)
+
+		if acsTkn == "" {
+			// Data is not yet retrieved, since accessToken is still empty.
+			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "google"))
+		}
+
+		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(acsTkn))
+		if err != nil {
+			return enc.NewErrNCode("", err)
+		}
+		defer response.Body.Close()
+
+		if response.StatusCode != http.StatusOK {
+			return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "google", response.StatusCode))
+		}
+
+		responseBytes, err = ioutil.ReadAll(response.Body)
+		if err != nil {
+			return enc.NewErrNCode("", err)
+		}
+
+		type googleUser struct {
+			ID        string `json:"id"`
+			Email     string `json:"email"`
+			Name      string `json:"name"`
+			FirstName string `json:"given_name"`
+			LastName  string `json:"family_name"`
+			Link      string `json:"link"`
+			Picture   string `json:"picture"`
+		}
+
+		var u googleUser
+		if err := json.Unmarshal(responseBytes, &u); err != nil {
+			return enc.NewErrNCode("", err)
+		}
+
+		// Extract the user data we got from Google into our goth.User.
+		usr.Name = u.Name
+		usr.FirstName = u.FirstName
+		usr.LastName = u.LastName
+		usr.NickName = u.Name
+		usr.Email = u.Email
+		usr.AvatarURL = u.Picture
+		usr.UserID = u.ID
+		// Google provides other useful fields such as 'hd'; get them from RawData
+		if err := json.Unmarshal(responseBytes, &usr.RawData); err != nil {
+			return enc.NewErrNCode("", err)
+		}
+
+		return enc.NewErrNCode("", err)
+	case strings.Compare(providersName[socCertCd], "kakao") == 0:
+		var (
+			c        *http.Client
+			req      *http.Request
+			response *http.Response
+			bits     []byte
+		)
+
+		provider, err = goth.GetProvider(providersName[socCertCd])
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
+			return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
+		}
+		p := provider.(*kakao.Provider)
+
+		if acsTkn == "" {
+			// data is not yet retrieved since accessToken is still empty
+			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
+		}
+
+		c = p.Client()
+		req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
+		if err != nil {
+			return enc.NewErrNCode("", err)
+		}
+
+		req.Header.Add("Authorization", "Bearer "+acsTkn)
+
+		response, err = c.Do(req)
+		if err != nil {
+			if response != nil {
+				response.Body.Close()
+			}
+			return enc.NewErrNCode("", err)
+		}
+
+		if response.StatusCode != http.StatusOK {
+			return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
+		}
+
+		bits, err = ioutil.ReadAll(response.Body)
+		if err != nil {
+			return enc.NewErrNCode("", err)
+		}
+
+		u := struct {
+			ID         int `json:"id"`
+			Properties struct {
+				Nickname       string `json:"nickname"`
+				ThumbnailImage string `json:"thumbnail_image"`
+				ProfileImage   string `json:"profile_image"`
+			} `json:"properties"`
+			KakaoAccount struct {
+				Email string `json:"email"`
+			} `json:"kakao_account"`
+		}{}
+
+		if err = json.NewDecoder(bytes.NewReader(bits)).Decode(&u); err != nil {
+			return enc.NewErrNCode("", err)
+		}
+
+		id := strconv.Itoa(u.ID)
+
+		usr.NickName = u.Properties.Nickname
+		usr.AvatarURL = u.Properties.ProfileImage
+		usr.UserID = id
+		usr.Email = u.KakaoAccount.Email
+
+		return enc.NewErrNCode("", err)
+	}
+	return enc.NewErrNCode("", err)
 }
 
-func (usr *User) GetSocFetchUsrForGoogle(acsTkn string) {
-
-}
-
+// GetSocFetchUsrForKakaoRaw 카카오 사용자정보 가져오기
 func (usr *User) GetSocFetchUsrForKakaoRaw(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
 	token := "Bearer " + acsTkn
 
@@ -211,85 +432,6 @@ func (usr *User) GetSocFetchUsrForKakaoRaw(acsTkn string, socCertCd string) (enc
 	usr.Email = u.KakaoAccount.Email
 
 	return enc.NewErrNCode("", nil)
-}
-
-func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
-	var (
-		err      error
-		provider goth.Provider
-		c        *http.Client
-		req      *http.Request
-		response *http.Response
-	)
-
-	provider, err = goth.GetProvider(providersName[socCertCd])
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
-		return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> provider", provider)
-	p := provider.(*kakao.Provider)
-
-	if acsTkn == "" {
-		// data is not yet retrieved since accessToken is still empty
-		return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> p", p)
-
-	c = p.Client()
-	req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
-	if err != nil {
-		return enc.NewErrNCode("", err)
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> req", req)
-
-	req.Header.Add("Authorization", "Bearer "+acsTkn)
-
-	response, err = c.Do(req)
-	if err != nil {
-		if response != nil {
-			response.Body.Close()
-		}
-		return enc.NewErrNCode("", err)
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> response.StatusCode", response.StatusCode)
-
-	//if response.StatusCode != http.StatusOK {
-	//	return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
-	//}
-
-	bits, err := ioutil.ReadAll(response.Body)
-	if err != nil {
-		return enc.NewErrNCode("", err)
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> ReadAll", bits)
-
-	u := struct {
-		ID         int `json:"id"`
-		Properties struct {
-			Nickname       string `json:"nickname"`
-			ThumbnailImage string `json:"thumbnail_image"`
-			ProfileImage   string `json:"profile_image"`
-		} `json:"properties"`
-		KakaoAccount struct {
-			Email string `json:"email"`
-		} `json:"kakao_account"`
-	}{}
-
-	if err = json.NewDecoder(bytes.NewReader(bits)).Decode(&u); err != nil {
-		return enc.NewErrNCode("", err)
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> u", u)
-
-	id := strconv.Itoa(u.ID)
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> id", id)
-
-	usr.NickName = u.Properties.Nickname
-	usr.AvatarURL = u.Properties.ProfileImage
-	usr.UserID = id
-	usr.Email = u.KakaoAccount.Email
-
-	return enc.NewErrNCode("", err)
 }
 
 func init() {
@@ -813,7 +955,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> takeSocialToken", enc.Error())
 	//	return reply, false, enc.Code(), enc.Error()
 	//}
-	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd, pRequest.MmbSocCertCd)
+	enc = user.GetSocFetchUsr(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
@@ -1361,7 +1503,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
 	//	return reply, false, enc.Code(), enc.Error()
 	//}
-	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd, pRequest.MmbSocCertCd)
+	enc = user.GetSocFetchUsr(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()

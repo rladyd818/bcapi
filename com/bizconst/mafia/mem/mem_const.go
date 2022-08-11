@@ -8,6 +8,7 @@ const (
 )
 
 const (
+	AppleAudOrIss                       string = "https://appleid.apple.com"
 	AppleIdTokenVerificationKeyEndpoint string = "https://appleid.apple.com/auth/keys"
 	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
 	KakaoEndpointUser                   string = "https://kapi.kakao.com/v2/user/me"
