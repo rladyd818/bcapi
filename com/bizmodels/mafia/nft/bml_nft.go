@@ -205,10 +205,10 @@ type NftCrdMingReq struct {
 	NftCrdDestn    string `json:"nft_card_desctn" binding:"required"`         //NFT카드설명
 	NftCrdStCd     string `json:"nft_card_state_code" binding:"required"`     //NFT카드상태코드
 	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
-	SmctrtRegId    string `json:"smartcontract_reg_id" binding:"omitempty"`   //스마트컨트랙트등록ID
 	TrsnId         string `json:"transaction_id" binding:"omitempty"`         //트랜잭션ID
 	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
 	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"required"`        //NFT카드이미지URL
+	SmctrtCd       string `json:"smartcontract_code" binding:"required"`      //스마트컨트랙트코드
 }
 
 // NftCrdMingReply : NFT카드민팅 회신
