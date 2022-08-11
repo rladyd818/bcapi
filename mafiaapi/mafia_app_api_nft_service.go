@@ -550,8 +550,11 @@ func NftCrdMingReq(c *gin.Context) {
 			return
 		}
 
+		clients := c.MustGet("client").([]web3.Client)
+		client := clients[1]
+
 		// KNFT카드민팅
-		NftCrdMingReply, resultFlag, errCd, errMsg := bizmafiaservice.NftCrdMing(db, nftCrdMingReq.D.(*bmlmafianft.NftCrdMingReq))
+		NftCrdMingReply, resultFlag, errCd, errMsg := bizmafiaservice.NftCrdMing(db, nftCrdMingReq.D.(*bmlmafianft.NftCrdMingReq), client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

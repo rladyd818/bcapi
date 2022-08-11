@@ -173,6 +173,16 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	return privateKey, nil
 }
 
+func GetParsedAbi(abiStr string) (abi.ABI, error) {
+	parsed, err := abi.JSON(strings.NewReader(abiStr))
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetParsedAbi-->JSON", err.Error())
+		return abi.ABI{}, err
+	}
+
+	return parsed, nil
+}
+
 // 트랜잭션에 담을 inputData를 만들어서 반환함
 func GetInputData(abiStr string, method string, parameters ...interface{}) ([]byte, string) {
 	parsed, err := abi.JSON(strings.NewReader(abiStr))
