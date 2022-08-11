@@ -212,8 +212,10 @@ func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *b
 	if err = json.NewDecoder(bytes.NewReader(bits)).Decode(&u); err != nil {
 		return enc.NewErrNCode("", err)
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> u", u)
 
 	id := strconv.Itoa(u.ID)
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> id", id)
 
 	usr.NickName = u.Properties.Nickname
 	usr.AvatarURL = u.Properties.ProfileImage
