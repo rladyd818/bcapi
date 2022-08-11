@@ -417,7 +417,6 @@ func klaytnClient(wc []web3.Client) gin.HandlerFunc {
 // corsHeader :
 func corsHeader() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		return
 
 		//allowURLList := []string{"https://mafinft.com/", "http://localhost:8081/", "http://localhost:8080/"}
 		//allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
