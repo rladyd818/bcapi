@@ -157,21 +157,24 @@ func (usr *User) GetSocFetchUsrForKakao(acsTkn string, socCertCd string) (enc *b
 
 	provider, err = goth.GetProvider(providersName[socCertCd])
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "takeSocialToken() --> GetProvider()", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
 		return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> provider", provider)
 	p := provider.(*kakao.Provider)
 
 	if acsTkn == "" {
 		// data is not yet retrieved since accessToken is still empty
 		return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> p", p)
 
 	c = p.Client()
 	req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
 	if err != nil {
 		return enc.NewErrNCode("", err)
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> req", req)
 
 	req.Header.Add("Authorization", "Bearer "+acsTkn)
 
@@ -1288,10 +1291,10 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//}
 	enc = user.GetSocFetchUsrForKakao(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
-	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
+	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
