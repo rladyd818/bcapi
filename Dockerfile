@@ -10,7 +10,7 @@ RUN go mod download
 
 COPY . ./
 
-RUN CGO_ENABLED=0 GOOS=linux go build -o main main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o main main.go
 
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
