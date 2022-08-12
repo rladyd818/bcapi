@@ -133,7 +133,7 @@ func MmbWltListInqReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -230,7 +230,7 @@ func KlytWltWdrwReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
