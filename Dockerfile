@@ -6,16 +6,11 @@ RUN mkdir -p /upload
 WORKDIR /app
 
 COPY go.* ./
-RUN go mod tidy
+RUN go mod tidy && go mod vendor
 
 COPY . ./
 
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o main main.go
-
-### Executable Image
-FROM alpine
-
-COPY --from=builder /app .
 
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
