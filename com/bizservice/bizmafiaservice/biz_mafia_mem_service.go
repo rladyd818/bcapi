@@ -959,7 +959,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	enc = user.GetSocFetchUsr(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr", enc.Error())
-		return reply, false, enc.Code(), enc.Error()
+		return reply, false, bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr user.UserID", user.UserID, "user.Email", user.Email)
 
@@ -1536,7 +1536,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	enc = user.GetSocFetchUsr(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsr", enc.Error())
-		return reply, false, enc.Code(), enc.Error()
+		return reply, false, bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsr user.UserID", user.UserID, "user.Email", user.Email)
 
