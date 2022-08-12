@@ -82,7 +82,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 
 	// 회원의 가입상태 확인
 	enc = checkSignUpProcessStep(db, cartNBrdNEnty.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, cartNBrdNEnty.MmbWtddt)
-	if err != nil {
+	if enc != nil {
 		return cartNBrdNEnty, enc
 	}
 
@@ -176,12 +176,12 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 	}
 
 	// 카르텔 상태에 따른 오류 확인
-	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); err != nil {
+	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
 		return cartNEnty, enc
 	}
 
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	if enc = getErrorMsgForCartNtrySt(cartNEnty.CartNtryStCd); err != nil {
+	if enc = getErrorMsgForCartNtrySt(cartNEnty.CartNtryStCd); enc != nil {
 		return cartNEnty, enc
 	}
 
@@ -235,12 +235,12 @@ func getCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 	}
 
 	// 카르텔 상태에 따른 오류 확인
-	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); err != nil {
+	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
 		return cartNEnty, enc
 	}
 
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	if enc = getErrorMsgForCartNtrySt(cartNEnty.CartNtryStCd); err != nil {
+	if enc = getErrorMsgForCartNtrySt(cartNEnty.CartNtryStCd); enc != nil {
 		return cartNEnty, enc
 	}
 
@@ -1333,7 +1333,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
@@ -1412,7 +1412,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
@@ -1437,7 +1437,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	// 회원의 가입상태 확인
 	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 
@@ -1599,7 +1599,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
@@ -1658,7 +1658,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	// 초대 대상 회원의 가입상태 확인
 	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 
@@ -1793,7 +1793,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
 	cartNEnty, enc = /*CART-10-002 게시판 등록 요청*/ getCartNEntryWithCheckBrdAdm(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
@@ -2750,7 +2750,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.PostStCd); err != nil {
+	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.PostStCd); enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 
@@ -2908,7 +2908,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-17-002	게시물  정보  조회*/ getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
-	if err != nil {
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty %+v", cartNBrdNEnty)
@@ -2940,7 +2940,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Error()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.CartPostStCd); err != nil {
+	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.CartPostStCd); enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
 
