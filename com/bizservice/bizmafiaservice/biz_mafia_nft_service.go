@@ -136,19 +136,14 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, string, string, bmlmafianft.GftListInqReqInfoReply) {
 	var ret bmlmafianft.GftListInqReqInfoReply
 
-	offset := (pGftListInq.PageNo - 1) * pGftListInq.Pagerecnum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pGftListInq.PageNo, PageSize: pGftListInq.Pagerecnum, Sort: "gft_trddy ASC"}
-	db.Table("nft_crd_gft_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id").Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id").Where("nft_crd_no = ? AND mmb_no = ?", pGftListInq.NftCrdNo, pGftListInq.MmbNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
-
 	subQuery1 := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = tnsf_mmb_reg_id")
 	subQuery2 := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id")
-	giftTx := db.Scopes(utility.Paginate(&pageInfo))
-	giftTx = giftTx.Select("gft_trddy, (?) as nick, (?) as nick, gft_trsc_st_cd", subQuery1, subQuery2)
+	giftTx := db.Select("gft_trddy, (?) as nick, (?) as nick, gft_trsc_st_cd", subQuery1, subQuery2)
 	giftTx = giftTx.Table("nft_crd_gft_trsc_info")
 	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id")
 	giftTx = giftTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	giftTx = giftTx.Where("nft_crd_no = ? AND mmb_no = ?", pGftListInq.NftCrdNo, pGftListInq.MmbNo)
+	giftTx = giftTx.Scopes(utility.MblePaginate(int(pGftListInq.PageNo), int(pGftListInq.Pagerecnum), "gft_trddy"))
 	giftTx = giftTx.Scan(&ret.NftCrdGftTrscList)
 	if giftTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GftListInqReqInfo-->ReadyForReturn", giftTx.Error.Error())
@@ -161,18 +156,6 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 		ret.NftCrdGftTrscList = make([]bmlmafianft.NftCrdGftTrscList, 0)
 	}
 
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GftListInqReqInfo-->ReadyForReturn", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
-		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg, bmlmafianft.GftListInqReqInfoReply{}
-	}
-
-	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
-	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
-	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
-	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
-
 	return true, "", "", ret
 }
 
@@ -184,18 +167,13 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscListInq) (bool, string, string, bmlmafianft.NftTrscListInqReply) {
 	var ret bmlmafianft.NftTrscListInqReply
 
-	offset := (pNftTrscListInq.PageNo - 1) * pNftTrscListInq.Pagerecnum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pNftTrscListInq.PageNo, PageSize: pNftTrscListInq.Pagerecnum, Sort: "trddy ASC"}
-	db.Table("nft_crd_trsc_info").Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id").Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id").Where("nft_crd_no = ? AND mmb_no = ?", pNftTrscListInq.NftCrdNo, pNftTrscListInq.MmbNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
-
 	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
-	crdTrscTx := db.Scopes(utility.Paginate(&pageInfo))
-	crdTrscTx = crdTrscTx.Select("trddy, pch_trsn_id, (?) as nick, nft_trsc_st_cd", subQuery)
+	crdTrscTx := db.Select("trddy, pch_trsn_id, (?) as nick, nft_trsc_st_cd", subQuery)
 	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
 	crdTrscTx = crdTrscTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
 	crdTrscTx = crdTrscTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	crdTrscTx = crdTrscTx.Where("nft_crd_no = ? AND mmb_no = ?", pNftTrscListInq.NftCrdNo, pNftTrscListInq.MmbNo)
+	crdTrscTx = crdTrscTx.Scopes(utility.MblePaginate(int(pNftTrscListInq.PageNo), int(pNftTrscListInq.Pagerecnum), "trddy"))
 	crdTrscTx = crdTrscTx.Scan(&ret.NftCrdTrscList)
 	if crdTrscTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftTrscListInqReqInfo-->ReadyForReturn", crdTrscTx.Error.Error())
@@ -207,18 +185,6 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 	if ret.NftCrdTrscList == nil {
 		ret.NftCrdTrscList = make([]bmlmafianft.NftCrdTrscList, 0)
 	}
-
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftTrscListInqReqInfo-->ReadyForReturn", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
-		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg, bmlmafianft.NftTrscListInqReply{}
-	}
-
-	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
-	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
-	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
-	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -330,14 +296,8 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.MmbUtltyNftCrdListInq) (bool, string, string, bmlmafianft.MmbUtltyNftCrdListInqReply) {
 	var ret bmlmafianft.MmbUtltyNftCrdListInqReply
 
-	offset := (pMmbUtltyNftCrdListInq.PageNo - 1) * pMmbUtltyNftCrdListInq.Pagerecnum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pMmbUtltyNftCrdListInq.PageNo, PageSize: pMmbUtltyNftCrdListInq.Pagerecnum, Sort: "nft_tkn_id ASC"}
-	db.Table("nft_crd").Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id").Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id").Where("mmb_no = ? AND nft_crd_dv_cd = ?", pMmbUtltyNftCrdListInq.MmbNo, "NF00100002").Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
-
 	// 회원이 가진 유틸리티 NFT카드 목록
-	utilCrdInfoTx := db.Scopes(utility.Paginate(&pageInfo))
-	utilCrdInfoTx = utilCrdInfoTx.Select(`
+	utilCrdInfoTx := db.Select(`
 		nft_crd.nft_crd_no,
 		nft_crd.nft_crd_nm,
 		nft_crd_img.img_logic_path,
@@ -358,6 +318,7 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	utilCrdInfoTx = utilCrdInfoTx.Where("mmb_no = ? AND nft_crd_dv_cd = ?", pMmbUtltyNftCrdListInq.MmbNo, "NF00100004")
+	utilCrdInfoTx = utilCrdInfoTx.Scopes(utility.MblePaginate(int(pMmbUtltyNftCrdListInq.PageNo), int(pMmbUtltyNftCrdListInq.Pagerecnum), "nft_tkn_id"))
 	utilCrdInfoTx = utilCrdInfoTx.Scan(&ret.UtltyNftCrdList)
 	if utilCrdInfoTx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdListInqInfo-->Select", utilCrdInfoTx.Error.Error())
@@ -369,18 +330,6 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 	if ret.UtltyNftCrdList == nil {
 		ret.UtltyNftCrdList = make([]bmlmafianft.UtltyNftCrdList, 0)
 	}
-
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbUtltyNftCrdListInqInfo-->ReadyForReturn", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
-		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg, bmlmafianft.MmbUtltyNftCrdListInqReply{}
-	}
-
-	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
-	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
-	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
-	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }

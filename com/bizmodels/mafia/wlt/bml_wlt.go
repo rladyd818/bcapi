@@ -1,9 +1,5 @@
 package wlt
 
-import (
-	bmlcommon "bcapi/com/bizmodels/common"
-)
-
 // 클레이튼지갑생성 요청
 type KlytWltCre struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -44,8 +40,8 @@ type MmbWltDptwdlListInq struct {
 
 // 회원지갑입출금목록조회 응답
 type MmbWltDptwdlListInqReply struct {
-	DptwdlList         []DptwdlList `json:"deptwidal_list"` //입출금목록
-	bmlcommon.PageInfo              //페이지정보
+	DptwdlList []DptwdlList `json:"deptwidal_list"` //입출금목록
+	// bmlcommon.PageInfo              //페이지정보
 }
 
 // 클레이튼지갑출금요청 요청

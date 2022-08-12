@@ -1,9 +1,5 @@
 package stk
 
-import (
-	bmlcommon "bcapi/com/bizmodels/common"
-)
-
 // Klaytn스테이킹요청 요청
 type KlytStkReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
@@ -43,8 +39,8 @@ type StkNftListInq struct {
 
 // 스테이킹NFT목록조회 응답
 type StkNftListInqReply struct {
-	StkNftCrdList      []StkNftCrdList `json:"stakg_nft_card_list"` //스테이킹NFT카드목록
-	bmlcommon.PageInfo                 //페이지정보
+	StkNftCrdList []StkNftCrdList `json:"stakg_nft_card_list"` //스테이킹NFT카드목록
+	// bmlcommon.PageInfo                 //페이지정보
 }
 
 // 스테이킹이력목록조회 - 스테이킹NFT카드보상목록
@@ -62,6 +58,6 @@ type StkHistListInq struct {
 
 // 스테이킹이력목록조회 응답
 type StkHistListInqReply struct {
-	StkNftCrdRwrdList  []StkNftCrdRwrdList `json:"stakg_nft_card_reward_list"` //스테이킹NFT카드보상목록
-	bmlcommon.PageInfo                     //페이지정보
+	StkNftCrdRwrdList []StkNftCrdRwrdList `json:"stakg_nft_card_reward_list"` //스테이킹NFT카드보상목록
+	// bmlcommon.PageInfo                     //페이지정보
 }

@@ -95,7 +95,7 @@ func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -146,7 +146,7 @@ func KlytMafNftCrdPchReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -197,7 +197,7 @@ func UtltyNftCrdSaleInfoInqReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -248,7 +248,7 @@ func KlytUtltyNftCrdPchReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 

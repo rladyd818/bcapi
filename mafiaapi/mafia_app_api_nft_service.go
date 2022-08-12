@@ -501,7 +501,7 @@ func KlytNftTrscReq(c *gin.Context) {
 			return
 		}
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
