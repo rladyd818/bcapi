@@ -1,8 +1,9 @@
 package common
 
 import (
-	bmlcommon "bcapi/com/bizmodels/common"
 	"time"
+
+	bmlcommon "bcapi/com/bizmodels/common"
 
 	"github.com/gin-gonic/gin"
 )

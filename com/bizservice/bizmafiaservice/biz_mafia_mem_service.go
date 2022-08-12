@@ -166,7 +166,7 @@ func (usr *User) GetSocFetchUsr(acsTkn string, socCertCd string) (enc *bmlmafiac
 
 		provider, err = goth.GetProvider(providersName[socCertCd])
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> GetProvider()", err.Error())
 			return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
 		}
 		p := provider.(*apple.Provider)
@@ -239,7 +239,7 @@ func (usr *User) GetSocFetchUsr(acsTkn string, socCertCd string) (enc *bmlmafiac
 
 		provider, err = goth.GetProvider(providersName[socCertCd])
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> GetProvider()", err.Error())
 			return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
 		}
 		p := provider.(*google.Provider)
@@ -303,7 +303,7 @@ func (usr *User) GetSocFetchUsr(acsTkn string, socCertCd string) (enc *bmlmafiac
 
 		provider, err = goth.GetProvider(providersName[socCertCd])
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> GetProvider()", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> GetProvider()", err.Error())
 			return enc.NewErrNCode(bcnmafiamem.E001400001, errors.New(bcnmafiamem.E001400001Msg))
 		}
 		p := provider.(*kakao.Provider)
@@ -366,8 +366,8 @@ func (usr *User) GetSocFetchUsr(acsTkn string, socCertCd string) (enc *bmlmafiac
 	return enc.NewErrNCode("", err)
 }
 
-// GetSocFetchUsrForKakaoRaw 카카오 사용자정보 가져오기
-func (usr *User) GetSocFetchUsrForKakaoRaw(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
+// GetSocFetchUsrRaw 카카오 사용자정보 가져오기
+func (usr *User) GetSocFetchUsrRaw(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
 	token := "Bearer " + acsTkn
 
 	client := &http.Client{}
@@ -421,10 +421,10 @@ func (usr *User) GetSocFetchUsrForKakaoRaw(acsTkn string, socCertCd string) (enc
 	if err = json.NewDecoder(bytes.NewReader(body)).Decode(&u); err != nil {
 		return enc.NewErrNCode("", err)
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> u", u)
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> u", u)
 
 	id := strconv.Itoa(u.ID)
-	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsrForKakao() --> id", id)
+	utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> id", id)
 
 	usr.NickName = u.Properties.Nickname
 	usr.AvatarURL = u.Properties.ProfileImage
@@ -957,10 +957,10 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//}
 	enc = user.GetSocFetchUsr(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
-	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
+	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
@@ -971,22 +971,59 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
 	// 이미 회원인 경우
 	if len(mmbInfo.MmbRegId) > 0 {
-		// 회원 상태에 따른 에러 메시지
-		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt)
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep", enc.Error())
-			return reply, false, enc.Code(), enc.Error()
-		}
-
 		// 탈퇴 회원이 재가입할 수 있도록 하기 위해 임의로 회원의 가입상태코드를 초기화 함. 단, DB와 동기화 하지 않고, 새로 요청파라미터로 받은 값으로 신규 등록(insert)함.
+		// 회원 상태 에 따른 에러 응답시 정상 가입할 수 있도록 미리 상태 변경
 		if mmbInfo.MmbStCd == string(bcnmafiamem.Memberstatewithddt) {
 			if nowIsAfterDays(db, mmbInfo.Wtddt, 7) {
 				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
 			}
 		}
+
+		// 회원 상태에 따른 에러 메시지
+		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt)
+		if enc != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep", enc.Error())
+
+			// 반환할 회원 상태에 따른 메시지
+			rtnEnc := enc
+
+			// TODO 다음 절차를 진행할 수 있도록 에러가 아닌 정상응답으로 토큰과 상태코드를 반환
+
+			// 상태코드 메시지
+			err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+			if err != nil {
+				db.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> Limit(1).Find(&comCdInfo)", err.Error(), "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+				enc = enc.NewErrNCode(bcnmafiamem.E000400025, errors.New(bcnmafiamem.E000400025Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+
+			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+			// -------------3-9. [Redis] 앱세션토큰 저장
+			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+			if enc != nil {
+				db.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
+				return reply, false, enc.Code(), enc.Error()
+			}
+
+			reply.SessTkn = sessTkn
+			reply.MmbStCd = mmbInfo.MmbStCd
+			reply.MmbNtryStMsg = comCdInfo.RefnValue1
+
+			return reply, true, rtnEnc.Code(), rtnEnc.Error()
+		}
 	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+	utility.PrintLog(bcncommon.SystemLogDebug, "서버 시간", srvrTime)
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -1002,14 +1039,6 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		enc = enc.NewErrNCode(bcnmafiamem.E000499998, errors.New(bcnmafiamem.E000499998Msg))
 		return reply, false, "", err.Error()
 	}
-
-	// redis client
-	rClient = *utility.RedisInit()
-	defer rClient.Close()
-
-	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(tx)
-	utility.PrintLog(bcncommon.SystemLogDebug, "서버 시간", srvrTime)
 
 	// 회원정보가 없거나 회원정보가 있지만, 탈퇴된지 7일 이상이면 신규생성(탈퇴 회원은 신규로 회원등록아이디를 재발급함.기존 회원등록아이디는 사용하지 않음)
 	switch mmbInfo.MmbStCd {
@@ -1505,10 +1534,10 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//}
 	enc = user.GetSocFetchUsr(pRequest.SocCertCd, pRequest.MmbSocCertCd)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsr", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
 	}
-	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsrForKakao user.UserID", user.UserID, "user.Email", user.Email)
+	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> GetSocFetchUsr user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
