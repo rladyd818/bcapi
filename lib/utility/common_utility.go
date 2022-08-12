@@ -342,11 +342,20 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 				}
 
 				pc, fn, line, _ := runtime.Caller(c)
-				log.Println(runtime.FuncForPC(pc).Name()+"()", "'"+fn+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
+
+				log.Println(getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
 			default:
 			}
 		}
 	}
+}
+
+func getTail(str string, div string) string {
+	if str == "" {
+		return ""
+	}
+	funcStrs := strings.Split(str, "/")
+	return funcStrs[len(funcStrs)-1]
 }
 
 // SprintfLog example:
