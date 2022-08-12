@@ -6,7 +6,7 @@ RUN mkdir -p /upload
 WORKDIR /app
 
 COPY go.* ./
-RUN go mod tidy && go mod vendor
+RUN go mod download
 
 COPY . ./
 
