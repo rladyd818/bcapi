@@ -15,8 +15,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o main .
 ### Executable Image
 FROM alpine
 
-COPY --from=builder /app/main /main
+COPY --from=builder /app .
 
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
-CMD [ "/main", "MAFIAAPPAPI", "REL" ]
+CMD [ "main", "MAFIAAPPAPI", "REL" ]
