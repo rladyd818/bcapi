@@ -1,4 +1,4 @@
-FROM golang:1.18-alpine3.16 as builder
+FROM golang:1.18
 
 RUN mkdir /app
 RUN mkdir -p /upload
@@ -6,17 +6,12 @@ RUN mkdir -p /upload
 WORKDIR /app
 
 COPY go.* ./
-RUN go mod tidy && go mod vendor
+RUN go mod download
 
-COPY . .
+COPY . ./
 
-RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o main .
-
-### Executable Image
-FROM alpine
-
-COPY --from=builder /app .
-
+RUN CGO_ENABLED=0 GOOS=linux go build -o main main.go
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
-ENTRYPOINT [ "./main", "MAFIAAPPAPI", "REL" ]
+CMD ["/app/main", "MAFIAAPPAPI", "REL"]
+#ENTRYPOINT [ "main", "IOTAPI", "REL" ]
