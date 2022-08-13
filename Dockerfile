@@ -10,7 +10,7 @@ RUN go mod tidy && go mod vendor
 
 COPY . ./
 
-RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o bin/main cmd/server/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o bin/main cmd/server/main
 
 ### Executable Image
 FROM alpine
