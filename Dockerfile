@@ -19,4 +19,4 @@ COPY --from=builder /app .
 
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
-ENTRYPOINT [ "main", "MAFIAAPPAPI", "REL" ]
+ENTRYPOINT [ "./main", "MAFIAAPPAPI", "REL" ]
