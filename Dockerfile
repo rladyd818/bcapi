@@ -1,9 +1,11 @@
 FROM golang:1.18-alpine3.16 as builder
 
 RUN mkdir /app
+RUN mkdir -p /upload
 
 WORKDIR /app
 
+COPY go.* .
 RUN go mod tidy && go mod vendor
 
 COPY . .
