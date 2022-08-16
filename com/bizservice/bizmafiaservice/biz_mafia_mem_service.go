@@ -181,9 +181,10 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 		p := provider.(*apple.Provider)
 
-		if pRequest.SocCertCd == "" {
+		if len(pRequest.SocCertCd) < 1 {
 			// Data is not yet retrieved, since accessToken is still empty.
-			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "google"))
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> SocCertCd", "엑세스 토큰 누락으로 인증 요청할 수 없습니다.")
+			return enc.NewErrNCode(bcnmafiacommon.E001400011, errors.New(bcnmafiacommon.E001400011Msg))
 		}
 
 		//s.AccessToken = token.AccessToken
@@ -234,7 +235,8 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 				return pubKey, nil
 			})
 			if err != nil {
-				return enc.NewErrNCode("", err)
+				utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ew(jwt.ValidationError)", err.Error())
+				return enc.NewErrNCode(bcnmafiacommon.E001400012, errors.New(bcnmafiacommon.E001400012Msg))
 			}
 
 			usr.Email = idToken.Claims.(*IDTokenClaims).Email
@@ -254,24 +256,28 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 		p := provider.(*google.Provider)
 
-		if pRequest.SocCertCd == "" {
+		if len(pRequest.SocCertCd) < 1 {
 			// Data is not yet retrieved, since accessToken is still empty.
-			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "google"))
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> SocCertCd", "엑세스 토큰 누락으로 인증 요청할 수 없습니다.")
+			return enc.NewErrNCode(bcnmafiacommon.E001400011, errors.New(bcnmafiacommon.E001400011Msg))
 		}
 
 		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pRequest.SocCertCd))
 		if err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile)", pRequest.SocCertCd)
+			return enc.NewErrNCode(bcnmafiacommon.E001400013, errors.New(bcnmafiacommon.E001400013Msg))
 		}
 		defer response.Body.Close()
 
 		if response.StatusCode != http.StatusOK {
-			return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "google", response.StatusCode))
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "google", response.StatusCode))
+			return enc.NewErrNCode(bcnmafiacommon.E001400014, errors.New(bcnmafiacommon.E001400014Msg))
 		}
 
 		responseBytes, err = ioutil.ReadAll(response.Body)
 		if err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400015, errors.New(bcnmafiacommon.E001400015Msg))
 		}
 		utility.SprintfLog(bcncommon.SystemLogDebug, "googleUser responseBytes", responseBytes)
 
@@ -287,7 +293,8 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 
 		var u googleUser
 		if err = json.Unmarshal(responseBytes, &u); err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> json.Unmarshal(responseBytes, &u)", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400016, errors.New(bcnmafiacommon.E001400016Msg))
 		}
 
 		// Extract the user data we got from Google into our goth.User.
@@ -300,7 +307,8 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		usr.UserID = u.ID
 		// Google provides other useful fields such as 'hd'; get them from RawData
 		if err := json.Unmarshal(responseBytes, &usr.RawData); err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> json.Unmarshal(responseBytes, &usr.RawData)", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400016, errors.New(bcnmafiacommon.E001400016Msg))
 		}
 
 		return enc.NewErrNCode("", err)
@@ -319,15 +327,17 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 		p := provider.(*kakao.Provider)
 
-		if pRequest.SocCertCd == "" {
-			// data is not yet retrieved since accessToken is still empty
-			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
+		if len(pRequest.SocCertCd) < 1 {
+			// Data is not yet retrieved, since accessToken is still empty.
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> SocCertCd", "엑세스 토큰 누락으로 인증 요청할 수 없습니다.")
+			return enc.NewErrNCode(bcnmafiacommon.E001400011, errors.New(bcnmafiacommon.E001400011Msg))
 		}
 
 		c = p.Client()
 		req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
 		if err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> bcnmafiamem.KakaoEndpointUser", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400013, errors.New(bcnmafiacommon.E001400013Msg))
 		}
 
 		req.Header.Add("Authorization", "Bearer "+pRequest.SocCertCd)
@@ -337,16 +347,20 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 			if response != nil {
 				response.Body.Close()
 			}
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> req", req)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do(req)", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400013, errors.New(bcnmafiacommon.E001400013Msg))
 		}
 
 		if response.StatusCode != http.StatusOK {
-			return enc.NewErrNCode("", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
+			return enc.NewErrNCode(bcnmafiacommon.E001400014, errors.New(bcnmafiacommon.E001400014Msg))
 		}
 
 		bits, err = ioutil.ReadAll(response.Body)
 		if err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400015, errors.New(bcnmafiacommon.E001400015Msg))
 		}
 
 		u := struct {
@@ -362,7 +376,8 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}{}
 
 		if err = json.NewDecoder(bytes.NewReader(bits)).Decode(&u); err != nil {
-			return enc.NewErrNCode("", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> json.NewDecoder", err)
+			return enc.NewErrNCode(bcnmafiacommon.E001400016, errors.New(bcnmafiacommon.E001400016Msg))
 		}
 
 		id := strconv.Itoa(u.ID)
@@ -1877,7 +1892,7 @@ func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (bmlmafiamem.Mm
 					msgi.MmbRegId = v.MmbRegId
 					msgi.MmbSocCertCd = v.MmbSocCertCd
 					// 소셜연동정보 삭제
-					testDb = tx.Delete(&msgi)
+					testDb = tx.Delete(&msgi, &msgi)
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
@@ -1893,7 +1908,7 @@ func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (bmlmafiamem.Mm
 
 				mmbInfo.MmbRegId = v.MmbRegId
 				// 회원정보 삭제
-				testDb = tx.Delete(&mmbInfo)
+				testDb = tx.Delete(&mmbInfo, &mmbInfo)
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
