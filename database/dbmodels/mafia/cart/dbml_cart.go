@@ -61,6 +61,12 @@ func (MmbCartFrndIvtn) TableName() string {
 	return "mmb_cart_frnd_ivtn"
 }
 
+func (mcfi *MmbCartFrndIvtn) InitMmbCartFrndIvtn() {
+	mcfi.MmbRegId = ""
+	mcfi.CartRegId = ""
+	mcfi.NrstInvdt = time.Time{}
+}
+
 // MmbCartBrdBkmk : 회원카르텔게시판즐겨찾기
 type MmbCartBrdBkmk struct {
 	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`           //회원등록ID

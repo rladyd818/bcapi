@@ -1641,24 +1641,25 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartIvtnReqReq) (bmlmafiacart.CartIvtnReqReply, bool, string, string) {
 	var (
-		reply     bmlmafiacart.CartIvtnReqReply
-		cartNEnty bmlmafiacart.CartNEnty
-		mmbInfo   dbmlmafiamem.MmbInfo // 초대 대상회원정보
-		frndIvtn  dbmlmafiacart.MmbCartFrndIvtn
-		err       error
-		enc       *bmlmafiacommon.ErrNCode
-		srvrTime  time.Time
+		reply       bmlmafiacart.CartIvtnReqReply
+		cartNEnty   bmlmafiacart.CartNEnty
+		frndMmbInfo dbmlmafiamem.MmbInfo // 초대 대상회원정보
+		frndIvtn    dbmlmafiacart.MmbCartFrndIvtn
+		err         error
+		enc         *bmlmafiacommon.ErrNCode
+		srvrTime    time.Time
+		crdValid    *gorm.DB
 	)
 
 	// 초대 대상 회원정보 조회
-	err = db.Limit(1).Find(&mmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
+	err = db.Limit(1).Find(&frndMmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq checkSignUpProcessStep", err.Error())
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201050, errors.New(bcnmafiacommon.E001201050Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
+	enc = checkSignUpProcessStep(db, frndMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, frndMmbInfo.Wtddt)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Error()
 	}
@@ -1680,15 +1681,15 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 초대된 회원의 카르텔 참여중 여부 및 정보 확인
 	// 카르텔 맴버 여부 확인
-	cartNEnty, enc = getCartNEntryAfterCheckMember(db, mmbInfo.MmbRegId, mmbInfo.MmbNo, pRequest.CartNo)
+	cartNEnty, enc = getCartNEntryAfterCheckMember(db, frndMmbInfo.MmbRegId, frndMmbInfo.MmbNo, pRequest.CartNo)
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
 	if enc != nil {
 		// 참여중이 아님. 곧 초대가 가능함.
 		// 초대 목록에 초대대상회원이 존재하는지 확인
-		err = db.Model(&frndIvtn).
-			Joins(`inner join (select * from mmb_info where mmb_no = ?) mmb_info
-				on mmb_info.mmb_reg_id = mmb_cart_frnd_ivtn.mmb_reg_id`, pRequest.IvtnMmbNo).
-			Scan(&frndIvtn).Error
+		frndIvtn.InitMmbCartFrndIvtn()
+		err = db.Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+			Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
+			Limit(1).Find(&frndIvtn).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq frndIvtn MmbNo", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201053, errors.New(bcnmafiacommon.E001201053Msg))
@@ -1705,14 +1706,18 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		srvrTime, _ = utility.GetSrvrTime(db)
 
 		// 초대 등록
-		// TODO 리펙토링 필요
-		err = db.Exec(`insert into mmb_cart_frnd_ivtn
-			select (select mmb_reg_id from mmb_info where mmb_no = ?) as mmb_reg_id,
-					(select cart_reg_id from cart where cart_no = ?) as cart_reg_id,
-					? as nrst_invdt`, pRequest.MmbNo, pRequest.CartNo, srvrTime).Error
+		frndIvtn.MmbRegId = frndMmbInfo.MmbRegId
+		frndIvtn.CartRegId = cartNEnty.CartRegId
+		frndIvtn.NrstInvdt = srvrTime
+		crdValid = db.Create(&frndIvtn)
+		err = crdValid.Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq Exec", err.Error())
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq Create", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201055, errors.New(bcnmafiacommon.E001201055Msg))
+			return reply, false, enc.Code(), enc.Error()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201110, errors.New(bcnmafiacommon.E001201110Msg))
 			return reply, false, enc.Code(), enc.Error()
 		}
 	} else {
@@ -3472,10 +3477,12 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if strings.EqualFold(pRequest.VotYn, bcnmafiacart.FlagY) {
 		// !!!!!!중요!!!!!!! 기존 투표정보만 요청파라미터의 투표번호로 조회 후 그 정보를 이용하여 upsert하고, 하위의 투표항목과 파일들은 모두 삭제 후 요청파라미터로 신규 등록한다.
 		var (
-			startDt, endDt  time.Time
-			postVot         dbmlmafiacart.PostVot
-			postVotItem     dbmlmafiacart.PostVotItem
+			startDt, endDt time.Time
+			postVot        dbmlmafiacart.PostVot
+			postVotItem    dbmlmafiacart.PostVotItem
+			//postVotItems     []dbmlmafiacart.PostVotItem
 			postVotItemFile dbmlmafiacart.PostVotItemFile
+			//postVotItemFiles []dbmlmafiacart.PostVotItemFile
 		)
 
 		// 기존 투표정보 조회
@@ -3504,6 +3511,10 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					using (select * from post_vot where cart_post_reg_id = ?) post_vot
 					 	inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
 						left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
+			//postVotItem.PostVotRegId = postVot.PostVotRegId
+			//crdValid = tx.Delete(&postVotItem)
+			//Delete(&postVotItemFiles).
+			//	Joins(`inner join (select * from post_vot where post_vot_reg_id = ?) post_vot on post_vot.post_vot_reg_id = post_vot_item.post_vot_reg_id`, postVot.PostVotRegId)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostReg Delete", "투표항목 및 파일 삭제 실패")
