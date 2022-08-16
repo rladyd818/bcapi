@@ -1861,7 +1861,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartBrd.RlseYn = pRequest.BrdRlseYn                                                                      //공개여부
 
 	// 카르텔 보드 생성
-	crdValid = tx.Model(&cartBrd).Create(&cartBrd)
+	crdValid = tx.Create(&cartBrd)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -1931,7 +1931,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 게시판 권한 한번에 생성
-	crdValid = tx.Model(&cartBrdAuths).Create(&cartBrdAuths)
+	crdValid = tx.Create(&cartBrdAuths)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -3129,7 +3129,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
-	crdValid = tx.Model(&cartPost).Create(&cartPost)
+	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -3161,7 +3161,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			crdValid = tx.Model(&postFile).Create(&postFile)
+			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -3216,7 +3216,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
 		// 투표정보 등록
-		crdValid = tx.Model(&postVot).Create(&postVot)
+		crdValid = tx.Create(&postVot)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
@@ -3243,7 +3243,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
-			crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+			crdValid = tx.Create(&postVotItem)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -3268,7 +3268,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItemFile.Regdt = srvrTime
 			postVotItemFile.Regr = pMmbInfo.MmbRegId
 			// 투표항목의 첨부파일 등록
-			crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+			crdValid = tx.Create(&postVotItemFile)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -3504,20 +3504,20 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> select postVot %+v", postVot)
 
 		// 투표가 등록상태가 아니라면 수정할 수 없음.
-		if postVot.VotStCd != bcnmafiacart.VotReg {
+		if strings.Compare(postVot.VotStCd, bcnmafiacart.VotInProgress) == 0 {
 			tx.Rollback()
 			err = errors.New("투표가 진행중이므로 투표 정보를 수정할 수 없습니다.")
 			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg cartPost select", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201088, errors.New(bcnmafiacommon.E001201088Msg))
 			return reply, false, enc.Code(), enc.Error()
+		} else if strings.Compare(postVot.VotStCd, bcnmafiacart.VotEnded) == 0 {
+			tx.Rollback()
+			err = errors.New("투표가 종료되었으므로 투표 정보를 수정할 수 없습니다.")
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg cartPost select", err.Error())
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201088, errors.New(bcnmafiacommon.E001201088Msg))
+			return reply, false, enc.Code(), enc.Error()
 		} else {
-			// TODO 과연 삭제하는 것이 맞는지 확인 필요
 			// 투표정보는 제외하고(업데이트 해야하기 때문), 투표항목 및 파일 삭제
-			// TODO 리펙토링 필요
-			//err = tx.Exec(`delete from post_vot_item, post_vot_item_file
-			//		using (select * from post_vot where cart_post_reg_id = ?) post_vot
-			//		 	inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-			//			left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
 			// 투표 항목 조회
 			err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
 			if err != nil {
@@ -3530,7 +3530,8 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 			for _, v := range postVotItems {
 				// 투표 항목 파일 삭제
-				crdValid = tx.Where(`vot_item_reg_id = ?`, v.PostVotRegId).Delete(&postVotItemFile)
+				postVotItemFile.InitPostVotItemFile()
+				crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -3545,7 +3546,9 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					return reply, false, enc.Code(), enc.Error()
 				}
 				// 투표 항목 삭제
-				crdValid = tx.Where(`vot_item_reg_id = ?`, v.PostVotRegId).Delete(&postVotItem)
+				postVotItem.InitPostVotItem()
+				postVotItem.VotItemRegId = v.VotItemRegId
+				crdValid = tx.Delete(&postVotItem, &postVotItem)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -3627,7 +3630,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItem.SrtSeq = int64(i)
 				postVotItem.Regdt = srvrTime
 				// 투표항목 등록
-				crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+				crdValid = tx.Create(&postVotItem)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -3652,7 +3655,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
-				crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+				crdValid = tx.Create(&postVotItemFile)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -3670,18 +3673,57 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			}
 		}
 	} else {
-		// TODO 과연 삭제하는 것이 맞는지 확인 필요
 		// 투표정보가 없다면 투표정보, 투표항목, 파일까지 모두 삭제
-		// TODO 리펙토링 필요
-		err = tx.Exec(`delete from post_vot, post_vot_item, post_vot_item_file
-				using (select * from post_vot where cart_post_reg_id = ?) post_vot
-				 	inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-					left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
+		var (
+			postVot         dbmlmafiacart.PostVot
+			postVotItem     dbmlmafiacart.PostVotItem
+			postVotItems    []dbmlmafiacart.PostVotItem
+			postVotItemFile dbmlmafiacart.PostVotItemFile
+		)
+		// 투표 항목 조회
+		err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg post_vot, post_vot_item, post_vot_item_file Delete", "게시물 투표 삭제 실패")
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg Delete", "투표항목 조회 오류")
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201084Msg))
 			return reply, false, enc.Code(), enc.Error()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> select postVotItems %+v", postVotItems)
+
+		for _, v := range postVotItems {
+			// 투표 항목 파일 삭제
+			postVotItemFile.InitPostVotItemFile()
+			crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg Delete", "투표항목 삭제 오류")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201084Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg Delete", "투표항목 삭제 실패")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201085, errors.New(bcnmafiacommon.E001201085Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+			// 투표 항목 삭제
+			postVotItem.InitPostVotItem()
+			postVotItem.VotItemRegId = v.VotItemRegId
+			crdValid = tx.Delete(&postVotItem, &postVotItem)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg Delete", "투표항목 파일 삭제 오류")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201084Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg Delete", "투표항목 파일 삭제 실패")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201085, errors.New(bcnmafiacommon.E001201085Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
 		}
 	}
 
@@ -4288,7 +4330,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// TODO : 댓글 작성여부가 노 일 때 댓글이 작성안되게 되어 있는지 확인 필요
 
-	crdValid = tx.Model(&cartPost).Create(&cartPost)
+	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -4320,7 +4362,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			crdValid = tx.Model(&postFile).Create(&postFile)
+			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -4375,7 +4417,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
 		// 투표정보 등록
-		crdValid = tx.Model(&postVot).Create(&postVot)
+		crdValid = tx.Create(&postVot)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
@@ -4402,7 +4444,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
-			crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+			crdValid = tx.Create(&postVotItem)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -4427,7 +4469,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postVotItemFile.Regdt = srvrTime
 			postVotItemFile.Regr = pMmbInfo.MmbRegId
 			// 투표항목의 첨부파일 등록
-			crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+			crdValid = tx.Create(&postVotItemFile)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -4584,8 +4626,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 첨부파일 목록 삭제
 	postFile.InitPostFile()
-	postFile.CartPostRegId = cartPost.CartPostRegId
-	crdValid = tx.Delete(&postFile, &postFile)
+	crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -4616,7 +4657,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
-			crdValid = tx.Model(&postFile).Create(&postFile)
+			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
@@ -4641,6 +4682,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			startDt, endDt  time.Time
 			postVot         dbmlmafiacart.PostVot
 			postVotItem     dbmlmafiacart.PostVotItem
+			postVotItems    []dbmlmafiacart.PostVotItem
 			postVotItemFile dbmlmafiacart.PostVotItemFile
 		)
 
@@ -4650,31 +4692,70 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg cartPost select", err.Error())
-			enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201098Msg))
 			return reply, false, enc.Code(), enc.Error()
 		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> select cartPost %+v", cartPost)
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> select postVot %+v", postVot)
 
 		// 투표가 등록상태가 아니라면 수정할 수 없음.
-		if postVot.VotStCd != bcnmafiacart.VotReg {
-			err = errors.New("투표가 진행중이므로 투표 정보는 수정되지 않았습니다.")
+		if strings.Compare(postVot.VotStCd, bcnmafiacart.VotInProgress) == 0 {
+			tx.Rollback()
+			err = errors.New("투표가 진행중이므로 투표 정보를 수정할 수 없습니다.")
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg cartPost select", err.Error())
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201088, errors.New(bcnmafiacommon.E001201088Msg))
+			return reply, false, enc.Code(), enc.Error()
+		} else if strings.Compare(postVot.VotStCd, bcnmafiacart.VotEnded) == 0 {
+			tx.Rollback()
+			err = errors.New("투표가 종료되었으므로 투표 정보를 수정할 수 없습니다.")
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg cartPost select", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201088, errors.New(bcnmafiacommon.E001201088Msg))
 			return reply, false, enc.Code(), enc.Error()
 		} else {
-			// TODO 과연 삭제하는 것이 맞는지 확인 필요
 			// 투표정보는 제외하고(업데이트 해야하기 때문), 투표항목 및 파일 삭제
-			// TODO 리펙토링 필요
-			err = tx.Exec(`delete from post_vot_item, post_vot_item_file
-						using (select * from post_vot where cart_post_reg_id = ?) post_vot
-						 	inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-							left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).
-				Error
+			// 투표 항목 조회
+			err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 및 파일 삭제 실패")
-				enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 조회 오류")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201084Msg))
 				return reply, false, enc.Code(), enc.Error()
+			}
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> select postVotItems %+v", postVotItems)
+
+			for _, v := range postVotItems {
+				// 투표 항목 파일 삭제
+				postVotItemFile.InitPostVotItemFile()
+				crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
+				err = crdValid.Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 삭제 오류")
+					enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+					return reply, false, enc.Code(), enc.Error()
+				}
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 삭제 실패")
+					enc = enc.NewErrNCode(bcnmafiacommon.E001201099, errors.New(bcnmafiacommon.E001201099Msg))
+					return reply, false, enc.Code(), enc.Error()
+				}
+				// 투표 항목 삭제
+				postVotItem.InitPostVotItem()
+				postVotItem.VotItemRegId = v.VotItemRegId
+				crdValid = tx.Delete(&postVotItem, &postVotItem)
+				err = crdValid.Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 파일 삭제 오류")
+					enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+					return reply, false, enc.Code(), enc.Error()
+				}
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 파일 삭제 실패")
+					enc = enc.NewErrNCode(bcnmafiacommon.E001201099, errors.New(bcnmafiacommon.E001201099Msg))
+					return reply, false, enc.Code(), enc.Error()
+				}
 			}
 
 			// 투표시작시간
@@ -4745,7 +4826,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItem.SrtSeq = int64(i)
 				postVotItem.Regdt = srvrTime
 				// 투표항목 등록
-				crdValid = tx.Model(&postVotItem).Create(&postVotItem)
+				crdValid = tx.Create(&postVotItem)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -4770,7 +4851,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
-				crdValid = tx.Model(&postVotItemFile).Create(&postVotItemFile)
+				crdValid = tx.Create(&postVotItemFile)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -4788,18 +4869,57 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			}
 		}
 	} else {
-		// TODO 과연 삭제하는 것이 맞는지 확인 필요
 		// 투표정보가 없다면 투표정보, 투표항목, 파일까지 모두 삭제
-		// TODO 리펙토링 필요
-		err = tx.Exec(`delete from post_vot, post_vot_item, post_vot_item_file
-					using (select * from post_vot where cart_post_reg_id = ?) post_vot
-					 	inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id
-						left join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`, cartPost.CartPostRegId).Error
+		var (
+			postVot         dbmlmafiacart.PostVot
+			postVotItem     dbmlmafiacart.PostVotItem
+			postVotItems    []dbmlmafiacart.PostVotItem
+			postVotItemFile dbmlmafiacart.PostVotItemFile
+		)
+		// 투표 항목 조회
+		err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg post_vot, post_vot_item, post_vot_item_file Delete", "게시물 투표 삭제 실패")
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 조회 오류")
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
 			return reply, false, enc.Code(), enc.Error()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> select postVotItems %+v", postVotItems)
+
+		for _, v := range postVotItems {
+			// 투표 항목 파일 삭제
+			postVotItemFile.InitPostVotItemFile()
+			crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 삭제 오류")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 삭제 실패")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201099, errors.New(bcnmafiacommon.E001201099Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+			// 투표 항목 삭제
+			postVotItem.InitPostVotItem()
+			postVotItem.VotItemRegId = v.VotItemRegId
+			crdValid = tx.Delete(&postVotItem, &postVotItem)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 파일 삭제 오류")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg Delete", "투표항목 파일 삭제 실패")
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201099, errors.New(bcnmafiacommon.E001201099Msg))
+				return reply, false, enc.Code(), enc.Error()
+			}
 		}
 	}
 
@@ -5120,7 +5240,7 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
-	crdValid = db.Model(&cartPost).Create(&cartPost)
+	crdValid = db.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg cartPost create", "게시물 생성 실패")
