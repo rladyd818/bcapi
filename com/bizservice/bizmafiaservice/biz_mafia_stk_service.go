@@ -60,8 +60,8 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		NftCrdStkStCd: "NF00400001",
 		StkRegdt:      srvrTime,
 		Regdt:         srvrTime,
-		Regr:          "KD",
 	}
+
 	dbStkHistInfo := db.Omit("stk_reledt, moddt").Create(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
@@ -103,7 +103,6 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 		NftCrdStkStCd: "NF00400002",
 		StkReledt:     srvrTime,
 		Moddt:         nullTime,
-		//Modifr:        "KD",
 	}
 
 	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Where("nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", nftCrd.NftCrdRegId, pMmbInfo.MmbRegId).Updates(&stkHist)
@@ -131,7 +130,7 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	var ret bmlmafiastk.StkMainInfoInqReply
 
 	todayRwrdSubQuery := db.Select("SUM(rwrd_coin_qnt)").Table("mmb_nft_crd_stk_rwrd").Where(`DATE_FORMAT(regdt, "%Y-%m-%d") = CURDATE()`)
-	row := db.Select("SUM(rwrd_coin_qnt), (?)", todayRwrdSubQuery).Table("mmb_nft_crd_stk_rwrd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Row()
+	row := db.Select("IFNULL(SUM(rwrd_coin_qnt), '0'), IFNULL((?), '0')", todayRwrdSubQuery).Table("mmb_nft_crd_stk_rwrd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Row()
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Row", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
