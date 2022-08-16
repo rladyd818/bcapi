@@ -160,9 +160,10 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		provider goth.Provider
 	)
 	utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> REQUEST", pRequest)
+	usr.Provider = providersName[pRequest.MmbSocCertCd]
 
 	switch {
-	case strings.Compare(providersName[pRequest.MmbSocCertCd], "apple") == 0:
+	case strings.Compare(usr.Provider, "apple") == 0:
 		var token *oauth2.Token
 
 		type IDTokenClaims struct {
@@ -173,7 +174,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 			IsPrivateEmail  bool   `json:"is_private_email,string"`
 		}
 
-		provider, err = goth.GetProvider(providersName[pRequest.MmbSocCertCd])
+		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> GetProvider()", err.Error())
 			return enc.NewErrNCode(bcnmafiacommon.E001400001, errors.New(bcnmafiacommon.E001400001Msg))
@@ -240,13 +241,13 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 			usr.UserID = idToken.Claims.(*IDTokenClaims).Subject
 		}
 		return enc.NewErrNCode("", err)
-	case strings.Compare(providersName[pRequest.MmbSocCertCd], "google") == 0:
+	case strings.Compare(usr.Provider, "google") == 0:
 		var (
 			response      *http.Response
 			responseBytes []byte
 		)
 
-		provider, err = goth.GetProvider(providersName[pRequest.MmbSocCertCd])
+		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> GetProvider()", err.Error())
 			return enc.NewErrNCode(bcnmafiacommon.E001400001, errors.New(bcnmafiacommon.E001400001Msg))
@@ -303,7 +304,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 
 		return enc.NewErrNCode("", err)
-	case strings.Compare(providersName[pRequest.MmbSocCertCd], "kakao") == 0:
+	case strings.Compare(usr.Provider, "kakao") == 0:
 		var (
 			c        *http.Client
 			req      *http.Request
@@ -311,7 +312,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 			bits     []byte
 		)
 
-		provider, err = goth.GetProvider(providersName[pRequest.MmbSocCertCd])
+		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> GetProvider()", err.Error())
 			return enc.NewErrNCode(bcnmafiacommon.E001400001, errors.New(bcnmafiacommon.E001400001Msg))
