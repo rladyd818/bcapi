@@ -4999,13 +4999,6 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	// TODO 관리자 확인 리팩토링 필요
-	if !((cartNBrdNEnty.CartMmbGrdCd == bcnmafiacart.CartMmbLvBoss) || (cartNBrdNEnty.CartMmbGrdCd == bcnmafiacart.CartMmbLvUnder)) {
-		err = errors.New("요청자가 관리자인 경우만 삭제 가능합니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrDel cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
-		return reply, false, enc.Code(), enc.Error()
-	}
-
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -5421,13 +5414,6 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherDel cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201089, errors.New(bcnmafiacommon.E001201089Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	// TODO 관리자 확인 리팩토링 필요
-	if !((cartNBrdNEnty.CartMmbGrdCd == bcnmafiacart.CartMmbLvBoss) || (cartNBrdNEnty.CartMmbGrdCd == bcnmafiacart.CartMmbLvUnder)) {
-		err = errors.New("요청자가 관리자인 경우만 삭제 가능합니다.")
-		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherDel cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		return reply, false, enc.Code(), enc.Error()
 	}
 
