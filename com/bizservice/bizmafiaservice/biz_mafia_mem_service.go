@@ -1094,7 +1094,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		msgi.SocGearKy = user.UserID
 		msgi.Regdt = srvrTime
 
-		crdValid = tx.Model(&msgi).Create(&msgi)
+		crdValid = tx.Create(&msgi)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
