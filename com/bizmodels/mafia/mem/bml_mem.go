@@ -2,9 +2,10 @@ package mem
 
 import (
 	"database/sql"
-	"github.com/gin-gonic/gin"
 	"net/http"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 // MmbStplListReply MEM-01-001 회원 약관 목록 조회
@@ -108,8 +109,8 @@ type NickSaveReply struct {
 
 // Pin_NoSaveReq MEM-04-003 핀번호 저장 요청
 type Pin_NoSaveReq struct {
-	Pin_No     int64 `json:"pinnumber" binding:"required"`              //핀번호
-	CnfmPin_No int64 `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
 }
 type Pin_NoSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
@@ -128,7 +129,7 @@ type LgnSocCertReply struct {
 type LgnPin_NoCnfmReq struct {
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	KkoCertCd    string `json:"kako_certfc_code" binding:"required"`          //카카오인증코드
-	Pin_No       int64  `json:"pinnumber" binding:"required"`                 //핀번호
+	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
 }
 type LgnPin_NoCnfmReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰

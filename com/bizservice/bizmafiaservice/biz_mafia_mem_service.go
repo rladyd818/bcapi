@@ -59,7 +59,6 @@ import (
 	"context"
 	"crypto/rsa"
 	"crypto/sha256"
-	"crypto/sha512"
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
@@ -81,7 +80,6 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
-	"github.com/gochain/gochain/v3/common/hexutil"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/lestrrat-go/jwx/jwk"
 	"github.com/markbates/goth"
@@ -1375,7 +1373,6 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 		enc        *bmlmafiacommon.ErrNCode
 		err        error
 		sessTkn    string
-		pinHash    [64]byte
 		pinHashStr string
 		srvrTime   time.Time
 		tx         *gorm.DB
@@ -1425,8 +1422,8 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	}
 
 	// -------------2. 핀번호 해시 변환
-	pinHash = sha512.Sum512([]byte(mmbInfo.MmbRegId + strconv.FormatInt(pRequest.Pin_No, 10)))
-	pinHashStr = hexutil.Encode(pinHash[:])[2:]
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.Pin_No)
+
 	// -------------3. 핀번호 저장
 	crdValid = tx.Model(&mmbInfo).Update("pin_no", pinHashStr)
 	err = crdValid.Error
@@ -1698,7 +1695,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	}
 
 	// -------------2. 핀번호 해시 변환
-	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, strconv.FormatInt(pRequest.Pin_No, 10))
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.Pin_No)
 
 	if mmbInfo.PinNo != pinHashStr {
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> MakeHashForSignup mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
