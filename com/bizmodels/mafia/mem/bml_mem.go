@@ -26,9 +26,7 @@ type SocCertReq struct {
 	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
-	SocialUserID     string `json:"social_user_id"`
 	SocialUserEmail  string `json:"social_user_eml"`
-	SocialAcsTkn     string `json:"social_acs_tkn"`
 	SocialPrvd       string `json:"social_prvd"`
 	SocialFake       string `json:"social_fake"`
 }

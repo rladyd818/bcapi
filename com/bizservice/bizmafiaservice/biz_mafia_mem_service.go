@@ -150,10 +150,8 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 	// 임의로 소셜인증을 건너뛸 때
 	if pRequest.SocialFake == "Y" {
 		usr.Email = pRequest.SocialUserEmail
-		usr.UserID = pRequest.SocialUserID
-		usr.AccessToken = pRequest.SocialAcsTkn
+		usr.AccessToken = pRequest.SocCertCd
 		usr.Provider = pRequest.SocialPrvd
-		usr.NickName = pRequest.SocialUserID
 		return nil
 	}
 
@@ -161,6 +159,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		err      error
 		provider goth.Provider
 	)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> REQUEST", pRequest)
 
 	switch {
 	case strings.Compare(providersName[pRequest.MmbSocCertCd], "apple") == 0:
@@ -181,7 +180,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 		p := provider.(*apple.Provider)
 
-		if pRequest.SocialAcsTkn == "" {
+		if pRequest.SocCertCd == "" {
 			// Data is not yet retrieved, since accessToken is still empty.
 			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "google"))
 		}
@@ -208,7 +207,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 				}
 
 				// per OpenID Connect Core 1.0 §3.2.2.9, Access Token Validation
-				hash := sha256.Sum256([]byte(pRequest.SocialAcsTkn))
+				hash := sha256.Sum256([]byte(pRequest.SocCertCd))
 				halfHash := hash[0:(len(hash) / 2)]
 				encodedHalfHash := base64.RawURLEncoding.EncodeToString(halfHash)
 				if encodedHalfHash != claims.AccessTokenHash {
@@ -254,12 +253,12 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 		p := provider.(*google.Provider)
 
-		if pRequest.SocialAcsTkn == "" {
+		if pRequest.SocCertCd == "" {
 			// Data is not yet retrieved, since accessToken is still empty.
 			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "google"))
 		}
 
-		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pRequest.SocialAcsTkn))
+		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pRequest.SocCertCd))
 		if err != nil {
 			return enc.NewErrNCode("", err)
 		}
@@ -273,6 +272,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		if err != nil {
 			return enc.NewErrNCode("", err)
 		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "googleUser responseBytes", responseBytes)
 
 		type googleUser struct {
 			ID        string `json:"id"`
@@ -285,7 +285,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 
 		var u googleUser
-		if err := json.Unmarshal(responseBytes, &u); err != nil {
+		if err = json.Unmarshal(responseBytes, &u); err != nil {
 			return enc.NewErrNCode("", err)
 		}
 
@@ -318,7 +318,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		}
 		p := provider.(*kakao.Provider)
 
-		if pRequest.SocialAcsTkn == "" {
+		if pRequest.SocCertCd == "" {
 			// data is not yet retrieved since accessToken is still empty
 			return enc.NewErrNCode("", fmt.Errorf("%s cannot get user information without accessToken", "kakao"))
 		}
@@ -329,7 +329,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 			return enc.NewErrNCode("", err)
 		}
 
-		req.Header.Add("Authorization", "Bearer "+pRequest.SocialAcsTkn)
+		req.Header.Add("Authorization", "Bearer "+pRequest.SocCertCd)
 
 		response, err = c.Do(req)
 		if err != nil {
@@ -494,10 +494,8 @@ func takeSocialToken(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pUser *goth.User, pR
 	// 임의로 소셜인증을 건너뛸 때
 	if pRequest.SocialFake == "Y" {
 		pUser.Email = pRequest.SocialUserEmail
-		pUser.UserID = pRequest.SocialUserID
-		pUser.AccessToken = pRequest.SocialAcsTkn
+		pUser.AccessToken = pRequest.SocCertCd
 		pUser.Provider = pRequest.SocialPrvd
-		pUser.NickName = pRequest.SocialUserID
 		return nil
 	}
 
@@ -966,11 +964,12 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//	return reply, false, enc.Code(), enc.Error()
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
+	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr user.UserID", user.UserID)
+	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr user.Email", user.Email)
 	if len(user.UserID) < 1 || len(user.Email) < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr", enc.Error())
 		return reply, false, bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Msg
 	}
-	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr user.UserID", user.UserID, "user.Email", user.Email)
 
 	// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
 	// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
