@@ -1510,9 +1510,8 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB,
 	pRequest *bmlmafiamem.LgnSocCertReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
-		err       error
-		sessTkn   string // 반환할 세션 토큰
-		tokenType string
+		err     error
+		sessTkn string // 반환할 세션 토큰
 
 		//user goth.User // 소셜 인증 후 사용자 조회한 결과값
 		user     User
@@ -1529,9 +1528,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		rClient utility.RedisClient
 		enc     *bmlmafiacommon.ErrNCode
 	)
-
-	// 토큰타입을 기본적으로 b토큰이지만, 등록된 회원이라면 p토큰이어야 함.
-	tokenType = bcnmafiamem.TokenTypeB
 
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
@@ -1619,8 +1615,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 				return reply, false, enc.Code(), enc.Error()
 			}
 		case string(bcnmafiamem.Pinnumbersettupcompl), string(bcnmafiamem.Memberstatestop), string(bcnmafiamem.Memberstateinatvt), string(bcnmafiamem.Memberstatewithddt):
-			// 등록된 회원은 p토큰
-			tokenType = bcnmafiamem.TokenTypeP
 		default:
 		}
 
@@ -1637,13 +1631,13 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		// redis client
 		rClient = *utility.RedisInit()
 		defer rClient.Close()
-		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+		// 핀번호 확인 요청에서 최종 p토큰이 생성됨
+		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, bcnmafiamem.TokenTypeB, pWebAppTokenInfo, &mmbInfo, &msgi)
 		if enc != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
+			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> pWebAppTokenInfo", pWebAppTokenInfo)
 			return reply, false, enc.Code(), enc.Error()
 		}
-		// TODO 로그인시 기존세션이 삭제되는지 확인 필요. 삭제가 안된다면 하나의 기기에서 여러 세션이 생성되게 됨.
 
 		// 트랜잭션 COMMIT and 오류시 Rollback
 		txErr := tx.Commit().Error
@@ -1758,9 +1752,8 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	}
 
 	reply = bmlmafiamem.LgnPin_NoCnfmReply{
-		SessTkn:      sessTkn,
-		MmbStCd:      mmbInfo.MmbStCd,
-		MmbNtryStMsg: comCdInfo.RefnValue1, // 회원상태메시지 - 반환할 값
+		SessTkn: sessTkn,
+		MmbNo:   mmbInfo.MmbNo,
 	}
 	return reply, true, "", ""
 }
