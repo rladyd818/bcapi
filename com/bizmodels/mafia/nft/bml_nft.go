@@ -1,9 +1,5 @@
 package nft
 
-import (
-	bmlcommon "bcapi/com/bizmodels/common"
-)
-
 // pagination관련 요청
 type PageInfoReq struct {
 	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
@@ -43,8 +39,8 @@ type GftListInq struct {
 
 // 선물목록조회 응답
 type GftListInqReqInfoReply struct {
-	NftCrdGftTrscList  []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
-	bmlcommon.PageInfo                     //페이지정보
+	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	// bmlcommon.PageInfo                     //페이지정보
 }
 
 // NFT거래목록조회 겹치는 부분
@@ -64,8 +60,8 @@ type NftTrscListInq struct {
 
 // NFT거래목록조회 응답
 type NftTrscListInqReply struct {
-	NftCrdTrscList     []NftCrdTrscList `json:"nft_card_transaction_list"` //NFT카드거래목록
-	bmlcommon.PageInfo                  //페이지정보
+	NftCrdTrscList []NftCrdTrscList `json:"nft_card_transaction_list"` //NFT카드거래목록
+	// bmlcommon.PageInfo                  //페이지정보
 }
 
 // 클레이튼마피아NFT상세정보조회 요청
@@ -163,8 +159,8 @@ type MmbUtltyNftCrdListInq struct {
 
 // 회원유틸리티NFT카드목록조회 응답
 type MmbUtltyNftCrdListInqReply struct {
-	UtltyNftCrdList    []UtltyNftCrdList `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
-	bmlcommon.PageInfo                   //페이지정보
+	UtltyNftCrdList []UtltyNftCrdList `json:"utilty_nft_card_list"` //유틸리티NFT카드목록
+	// bmlcommon.PageInfo                   //페이지정보
 }
 
 // 회원유틸리티NFT카드등록
@@ -205,10 +201,10 @@ type NftCrdMingReq struct {
 	NftCrdDestn    string `json:"nft_card_desctn" binding:"required"`         //NFT카드설명
 	NftCrdStCd     string `json:"nft_card_state_code" binding:"required"`     //NFT카드상태코드
 	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
-	SmctrtRegId    string `json:"smartcontract_reg_id" binding:"omitempty"`   //스마트컨트랙트등록ID
 	TrsnId         string `json:"transaction_id" binding:"omitempty"`         //트랜잭션ID
 	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
 	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"required"`        //NFT카드이미지URL
+	SmctrtCd       string `json:"smartcontract_code" binding:"required"`      //스마트컨트랙트코드
 }
 
 // NftCrdMingReply : NFT카드민팅 회신

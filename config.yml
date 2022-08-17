@@ -202,7 +202,7 @@ dev_service:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
   auth_config:
-    svc_url: "http://ec2-15-164-195-182.ap-northeast-2.compute.amazonaws.com:8081"
+    svc_url: "http://15.164.215.90:8081"
     prvds:
       apple:
         ky:

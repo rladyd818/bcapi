@@ -94,7 +94,7 @@ func BalanceOf(c *gin.Context) {
 	}
 
 	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+	client := clients[1]
 
 	ret, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC721", client)
 	if errMsg != "" {
@@ -147,7 +147,7 @@ func GetTxByHash(c *gin.Context) {
 	}
 
 	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+	client := clients[1]
 
 	blockHash := common.HexToHash(reqTxForm.Hash)
 	tx, err := client.GetTransactionByHash(context.Background(), blockHash)
@@ -205,7 +205,7 @@ func GetBalance(c *gin.Context) {
 	}
 
 	clients := c.MustGet("client").([]web3.Client)
-	client := clients[0]
+	client := clients[1]
 
 	balance, err := client.GetBalance(context.Background(), reqGetBalance.Account, nil)
 	if err != nil {

@@ -1050,19 +1050,21 @@ type CartNotiMttrInfoInqReply struct {
 }
 type NoticemttrsInfoForCartNotiMttrInfoInq struct {
 	CartPostRegId           string
-	BltnNo                  string `json:"bulletin_number"`                     //게시번호
-	PostTitle               string `json:"post_title"`                          //게시물제목
-	PostCtt                 string `json:"post_contents"`                       //게시물내용
-	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
-	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
-	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
-	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
-	FileApndYn              string `json:"file_appendix_fg"`                    //파일첨부여부
-	VotYn                   string `json:"vote_fg"`                             //투표여부
-	FileTotCnt              int64  `json:"file_tot_count"`                      //파일총수
-	ComentTotCnt            int64  `json:"comment_tot_count"`                   //댓글총수
-	ComentWrtgYn            string `json:"comment_writing_fg"`                  //댓글작성여부
-	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"`     //투표참여인원수
+	CartPostStCd            string
+	BrdStCd                 string `json:"board_state_code" gorm:"column:brd_st_cd"` //게시판상태코드
+	BltnNo                  string `json:"bulletin_number"`                          //게시번호
+	PostTitle               string `json:"post_title"`                               //게시물제목
+	PostCtt                 string `json:"post_contents"`                            //게시물내용
+	PostMmbNo               string `json:"post_member_number"`                       //게시물회원번호
+	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"`      //게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string `json:"post_member_nickname"`                     //게시물회원닉네임
+	PostRegdt               string `json:"post_registdate"`                          //게시물등록일
+	FileApndYn              string `json:"file_appendix_fg"`                         //파일첨부여부
+	VotYn                   string `json:"vote_fg"`                                  //투표여부
+	FileTotCnt              int64  `json:"file_tot_count"`                           //파일총수
+	ComentTotCnt            int64  `json:"comment_tot_count"`                        //댓글총수
+	ComentWrtgYn            string `json:"comment_writing_fg"`                       //댓글작성여부
+	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"`          //투표참여인원수
 }
 
 // PostFileForCartNotiMttrInfoInq 게시물파일목록
@@ -1256,6 +1258,8 @@ type ComentForOnlneCherInfoInq struct {
 }
 
 type OnlnecherNComentForOnlneCherInfoInq struct {
+	PostRegId                 string
+	PostStCd                  string
 	BltnNo                    string `json:"bulletin_number"`                        //게시번호
 	PostCtt                   string `json:"post_contents"`                          //게시물내용
 	PostMmbNo                 string `json:"post_member_number"`                     //게시물회원번호

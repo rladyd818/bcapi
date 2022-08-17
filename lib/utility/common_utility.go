@@ -342,21 +342,34 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 				}
 
 				pc, fn, line, _ := runtime.Caller(c)
-				log.Println(runtime.FuncForPC(pc).Name()+"()", "'"+fn+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
+
+				log.Println(getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
 			default:
 			}
 		}
 	}
 }
 
+func getTail(str string, div string) string {
+	if str == "" {
+		return ""
+	}
+	funcStrs := strings.Split(str, "/")
+	return funcStrs[len(funcStrs)-1]
+}
+
 // SprintfLog example:
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode string, format string, a ...any) {
-	PrintLog(pLogMode, format)
-	s := fmt.Sprintln(a...)
-	_, err := io.WriteString(os.Stdout, s)
-	if err != nil {
-		fmt.Println("err WriteString failed")
+	PrintLog(pLogMode, format, a)
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
+			s := fmt.Sprintln(a...)
+			_, err := io.WriteString(os.Stdout, s)
+			if err != nil {
+				fmt.Println("err WriteString failed")
+			}
+		}
 	}
 }
 

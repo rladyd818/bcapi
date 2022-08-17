@@ -1,13 +1,14 @@
 package mafiaapi
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
 	"io/ioutil"
 	"strings"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	"bcapi/lib/utility"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -374,7 +375,7 @@ func Validator() gin.HandlerFunc {
 			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
+			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
 
 			type D struct {
 				MemberNumber string `json:"member_number"`
@@ -418,6 +419,12 @@ func Validator() gin.HandlerFunc {
 				c.AbortWithStatus(400)
 				return
 			}
+
+			// c.Request.Body 복사
+			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
+			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
 
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))

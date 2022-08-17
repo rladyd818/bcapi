@@ -95,7 +95,7 @@ func KlytStkReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -145,7 +145,7 @@ func KlytStkRlsReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -195,7 +195,7 @@ func StkMainInfoInqReq(c *gin.Context) {
 		}
 
 		clients := c.MustGet("client").([]web3.Client)
-		client := clients[0]
+		client := clients[1]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 

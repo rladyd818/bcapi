@@ -8,6 +8,7 @@ import (
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"context"
+	"fmt"
 	"math/big"
 	"path/filepath"
 	"strconv"
@@ -19,6 +20,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 
+	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
@@ -126,7 +128,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		idx = 0
 	}
 
-	bizWltAddr := bizWlts[idx].WltAddr
+	bizWltRegID := bizWlts[idx].BizWltRegId
 
 	// 트랜잭션 생성
 	dbTxInfo := db.Begin()
@@ -172,7 +174,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 			WltAddr:     address[2:],
 			WltPsw:      password,
 			HoldCoinQnt: decimal.Decimal{},
-			BizWltRegId: bizWltAddr,
+			BizWltRegId: bizWltRegID,
 			Regdt:       srvrTime,
 			Regr:        "kd",
 		})
@@ -284,15 +286,11 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq
 func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq) (bool, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply) {
 	var ret bmlmafiawlt.MmbWltDptwdlListInqReply
 
-	offset := (pMmbWltDptwdlListInq.PageNo - 1) * pMmbWltDptwdlListInq.Pagerecnum
-
-	pageInfo := utility.Pagination{Offset: offset, Page: pMmbWltDptwdlListInq.PageNo, PageSize: pMmbWltDptwdlListInq.Pagerecnum, Sort: "trmsdt ASC"}
-	db.Table("mmb_wlt_trsc_info").Joins("JOIN mmb_wlt ON mmb_wlt.coin_tkn_cd = mmb_wlt_trsc_info.coin_tkn_cd and mmb_wlt.wlt_addr = mmb_wlt_trsc_info.wdrw_wlt_addr or mmb_wlt.wlt_addr = mmb_wlt_trsc_info.rcv_wlt_addr").Where("mmb_wlt_trsc_info.coin_tkn_cd = ? and mmb_reg_id = (select mmb_reg_id from mmb_info where mmb_no = ?)", pMmbWltDptwdlListInq.CoinTknCd, pMmbWltDptwdlListInq.MmbNo).Count(&pageInfo.TotalRows) // 조건에 부합하는 레코드 총 개수 카운팅
-
 	dbWltTrscInfo := db.Select("trmsdt, trsn_id, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND com_cd = trms_st_cd) as trms_st_nm")
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt ON mmb_wlt.coin_tkn_cd = mmb_wlt_trsc_info.coin_tkn_cd and mmb_wlt.wlt_addr = mmb_wlt_trsc_info.wdrw_wlt_addr or mmb_wlt.wlt_addr = mmb_wlt_trsc_info.rcv_wlt_addr")
 	dbWltTrscInfo = dbWltTrscInfo.Where("mmb_wlt_trsc_info.coin_tkn_cd = ? and mmb_reg_id = (select mmb_reg_id from mmb_info where mmb_no = ?)", pMmbWltDptwdlListInq.CoinTknCd, pMmbWltDptwdlListInq.MmbNo)
+	dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltDptwdlListInq.PageNo), int(pMmbWltDptwdlListInq.Pagerecnum), "trmsdt"))
 
 	if tx := dbWltTrscInfo.Scan(&ret.DptwdlList); tx.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->Scan", tx.Error.Error())
@@ -302,18 +300,6 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiawlt.M
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltDptwdlListInqReqInfo-->Scan result", "회원 지갑 입출금 목록 없음")
 		return true, "", "", bmlmafiawlt.MmbWltDptwdlListInqReply{DptwdlList: make([]bmlmafiawlt.DptwdlList, 0)}
 	}
-
-	if err := pageInfo.ReadyForReturn(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->ReadyForReturn", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900007, err.Error())
-		return false, bcnmafiacommon.E000900007, bcnmafiacommon.E000900007Msg, bmlmafiawlt.MmbWltDptwdlListInqReply{}
-	}
-
-	ret.PageInfo.PageInfoDtls.BefPage = pageInfo.PrevPage
-	ret.PageInfo.PageInfoDtls.NextPage = pageInfo.NextPage
-	ret.PageInfo.PageInfoDtls.Page = pageInfo.Page
-	ret.PageInfo.PageInfoDtls.TotPageCnt = pageInfo.TotalPages
-	ret.PageInfo.PageInfoDtls.TotRecCnt = pageInfo.TotalRows
 
 	return true, "", "", ret
 }
@@ -924,6 +910,11 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 	for i := 0; i < 3; i++ {
 		time.Sleep(1 * time.Second)
 
+		/*
+			** 트랜잭션 해쉬에 있는 input data decode **
+			https://ethereum.stackexchange.com/questions/29809/how-to-decode-input-data-with-abi-using-golang
+		*/
+
 		txByHash, err := client.GetTransactionByHash(context.Background(), tx.Hash)
 		switch err {
 		case web3.NotFoundErr:
@@ -964,4 +955,106 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 	}
 
 	return txStatus
+}
+
+func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
+
+	/*
+		** 트랜잭션 해쉬에 있는 input data decode **
+		https://ethereum.stackexchange.com/questions/29809/how-to-decode-input-data-with-abi-using-golang
+	*/
+
+	var ret bool
+	txByHash, err := client.GetTransactionByHash(context.Background(), tx.Hash)
+	switch err {
+	case web3.NotFoundErr:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "block not created yet")
+
+	case nil:
+		if txByHash == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "txByHash is nil")
+		} else if txByHash.BlockNumber == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "transaction '"+tx.Hash.String()+"' is nil")
+		} else {
+			// 성공
+			ret = true
+		}
+	default:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", err.Error())
+	}
+
+	return ret
+}
+
+func GetTxStatusAndEventLogs(tx *web3.Transaction, abi string, client web3.Client) (string, []klaytnsdkbmlcommon.EventLogs) {
+	var logs []klaytnsdkbmlcommon.EventLogs
+	txStatus := "WL00300001" // 전송중
+
+	receipt, err := client.GetTransactionReceipt(context.Background(), tx.Hash)
+	switch err {
+	case web3.NotFoundErr:
+		utility.PrintLog(bcncommon.SystemLogInfo, "GetTxStatusAndEventLogs-->GetTransactionReceipt", "receipt not created yet")
+	case nil:
+		if receipt == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "GetTxStatusAndEventLogs-->GetTransactionReceipt", "transaction "+tx.Hash.String()+"'s receipt is nil")
+		}
+		if receipt.Status == 0 {
+			txStatus = "WL00300003" // 실패
+		} else if receipt.Status == 1 {
+			txStatus = "WL00300002" // 성공
+
+			parsedAbi, _ := klaytnsdkutility.GetParsedAbi(abi)
+			for _, logItem := range receipt.Logs {
+				log := klaytnsdkbmlcommon.EventLogs{}
+				log.Address = logItem.Address
+
+				topicZero := ethcommon.BytesToHash(logItem.Topics[0].Bytes())
+				event, err := parsedAbi.EventByID(topicZero)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->EventByID", err.Error())
+					utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->EventByID", "topicZero: "+topicZero.String())
+					return txStatus, []klaytnsdkbmlcommon.EventLogs{}
+				}
+				log.Name = event.Name
+				dataList, err := parsedAbi.Unpack(event.Name, logItem.Data)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->Unpack", err.Error())
+					utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->Unpack", "event.Name: "+event.Name)
+					return txStatus, []klaytnsdkbmlcommon.EventLogs{}
+				}
+
+				params := make([]klaytnsdkbmlcommon.Param, 0, len(event.Inputs))
+				topicIndex := 1 //indexed value are put in topic
+				dataIndex := 0  // no indexed value are put in data
+				for _, input := range event.Inputs {
+					param := klaytnsdkbmlcommon.Param{}
+
+					param.Name = input.Name
+					param.Type = input.Type.String()
+					var value interface{}
+					if input.Indexed {
+						value = logItem.Topics[topicIndex]
+						topicIndex++
+					} else {
+						value = dataList[dataIndex]
+						dataIndex++
+					}
+					param.Value = fmt.Sprintf("%v", value)
+
+					params = append(params, param)
+				}
+				log.Params = params
+
+				logs = append(logs, log)
+			}
+		}
+	default:
+		utility.PrintLog(bcncommon.SystemLogInfo, "GetTxStatusAndEventLogs-->GetTransactionReceipt", err.Error())
+	}
+
+	if logs == nil {
+		logs = make([]klaytnsdkbmlcommon.EventLogs, 0)
+	}
+
+	return txStatus, logs
 }

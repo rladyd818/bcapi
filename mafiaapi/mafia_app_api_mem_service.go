@@ -114,7 +114,7 @@ func socCertReq(c *gin.Context) {
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
 				bcncommon.CommonResultD:   socialCertfcReply,
 			})
 			return

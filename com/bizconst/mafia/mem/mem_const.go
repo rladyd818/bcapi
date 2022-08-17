@@ -7,6 +7,13 @@ const (
 	MmbGrdCommon   = "MB00700003" //	시민
 )
 
+const (
+	AppleAudOrIss                       string = "https://appleid.apple.com"
+	AppleIdTokenVerificationKeyEndpoint string = "https://appleid.apple.com/auth/keys"
+	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
+	KakaoEndpointUser                   string = "https://kapi.kakao.com/v2/user/me"
+)
+
 // 회원 상태 코드
 type Status string
 
@@ -169,4 +176,5 @@ const (
 	E001400009Msg = "소셜 인증 오류입니다. 고객센터에 문의 바랍니다. (소셜 인증 이메일 획득 실패)"
 	E001400010    = "E001400010"
 	E001400010Msg = "소셜 인증 오류입니다. 고객센터에 문의 바랍니다. (소셜 인증시 인가코드 재사용 불가 - KOE320)"
+	E000700012Msg = "해당 내용을 불러오는 중 오류가 발생했습니다."
 )
