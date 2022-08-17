@@ -391,8 +391,8 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 
 	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pBizWltCre.BlkchnDvCd, bizWltRegID)
 	if !isOk {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->CreateBizAccount", isOk, errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->CreateBizAccount")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, isOk, errMsg)
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 	address := account.Address.Hex()
@@ -407,9 +407,9 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	keyPath := filepath.Join(pBizWltCre.BlkchnDvCd, address, address+".json")
 	isOkURL, err, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyPath, bcnmafiacommon.MafiaBucketBwKeyFile)
 	if !isOkURL {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetKeyUploadURL", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetKeyUploadURL", "keyPath", keyPath, "bucket", bcnmafiacommon.MafiaBucketBwKeyFile)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-		return false, "", ""
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
 	// 키파일 업로드
@@ -431,7 +431,7 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetSrvrTime")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
@@ -455,7 +455,7 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 
 	// 업무지갑 생성
 	if err := db.Create(&bizWltData).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->Create", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->Create")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg

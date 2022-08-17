@@ -94,8 +94,8 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 
 func MakeHash(ingredients ...string) (string, string) {
 	if ingredients == nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "MakePassword-->parameter", ingredients)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, ingredients)
+		utility.PrintLog(bcncommon.SystemLogError, "MakePassword-->parameter", ingredients)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300001, ingredients)
 		return "", bcnmafiacommon.E000300001Msg
 	}
 
@@ -112,16 +112,17 @@ func MakeHash(ingredients ...string) (string, string) {
 
 // ingredient를 매개로 패스워드를 생성하여 반환함
 func GetPassword(encStr string, key string) (string, string) {
-	if strings.Compare(encStr, "") == 0 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword-->parameter", encStr)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, encStr)
-		return "", bcnmafiacommon.E000300001Msg
+	if strings.Compare(encStr, "") == 0 || strings.Compare(key, "") == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "GetPassword-->encStr", encStr)
+		utility.PrintLog(bcncommon.SystemLogError, "GetPassword-->key", key)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300015)
+		return "", bcnmafiacommon.E000300015Msg
 	}
 
 	hashed, errCd := utility.Ase256cbcDec(encStr, key)
 	if strings.Compare(errCd, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetPassword-->Ase256cbcDec", errCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300001, errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "GetPassword-->Ase256cbcDec", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300016)
 		return "", bcnmafiacommon.E000300001Msg
 	}
 
@@ -166,7 +167,7 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
 	privateKey, err := crypto.HexToECDSA(privateKeyHex)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetPrivateKey-->HexToECDSA", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKey-->HexToECDSA", err.Error())
 		return &ecdsa.PrivateKey{}, err
 	}
 
@@ -176,7 +177,7 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 func GetParsedAbi(abiStr string) (abi.ABI, error) {
 	parsed, err := abi.JSON(strings.NewReader(abiStr))
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetParsedAbi-->JSON", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetParsedAbi-->JSON", err.Error())
 		return abi.ABI{}, err
 	}
 
@@ -187,15 +188,15 @@ func GetParsedAbi(abiStr string) (abi.ABI, error) {
 func GetInputData(abiStr string, method string, parameters ...interface{}) ([]byte, string) {
 	parsed, err := abi.JSON(strings.NewReader(abiStr))
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData-->JSON", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300003, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetInputData-->JSON", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300003, err.Error())
 		return []byte{}, bcnmafiacommon.E000300003Msg
 	}
 
 	input, err := parsed.Pack(method, parameters...)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetInputData-->Pack", err)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300004, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetInputData-->Pack", err)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300004, err.Error())
 		return []byte{}, bcnmafiacommon.E000300004Msg
 	}
 
@@ -207,15 +208,15 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input
 	publicKey := privateKey.Public()
 	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
 	if !ok {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->publicKey.(*ecdsa.PublicKey)", ok)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300005, ok)
+		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->publicKey.(*ecdsa.PublicKey)", ok)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300005, ok)
 		return nil, bcnmafiacommon.E000300005Msg
 	}
 
 	gasPrice, err := client.GetGasPrice(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->GetGasPrice", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300006, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->GetGasPrice", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300006, err.Error())
 		return nil, bcnmafiacommon.E000300006Msg
 	}
 
@@ -224,8 +225,8 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client web3.Client, to string, input
 
 	nonce, err := client.GetPendingTransactionCount(context.Background(), fromAddress)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateTx-->GetPendingTransactionCount", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300007, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->GetPendingTransactionCount", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300007, err.Error())
 		return nil, bcnmafiacommon.E000300007Msg
 	}
 
@@ -275,22 +276,22 @@ func GetContractData(name string) (string, string) {
 func GetCommonTxData(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
 	key, err := GetKey(keyPath, bucket, password)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetKey", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300011, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetKey", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
 	}
 
 	privateKey, err := GetPrivateKey(key)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetPrivateKey", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300014, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
 	}
 
 	chainID, err := client.GetChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetCommonTxData-->GetChainID", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300008, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
 	}
 
@@ -300,28 +301,28 @@ func GetCommonTxData(keyPath string, bucket int, password string, client web3.Cl
 func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->CreateTx")
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->CreateTx")
 		return nil, creaTxErr
 	}
 
 	signedTx, err := types.SignTx(tx, types.NewEIP155Signer(txData.ChainID), txData.PrivateKey)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->SignTx", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300012, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SignTx", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
 		return nil, bcnmafiacommon.E000300012Msg
 	}
 
 	raw, err := rlp.EncodeToBytes(signedTx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->EncodeToBytes", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300013, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->EncodeToBytes", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300013, err.Error())
 		return nil, bcnmafiacommon.E000300013Msg
 	}
 
 	err = txData.Client.SendRawTransaction(context.Background(), raw)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "SendTx-->SendRawTransactino", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300009, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SendRawTransactino", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
 		return nil, bcnmafiacommon.E000300009Msg
 	}
 
@@ -334,8 +335,8 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	var emptyRet []byte
 	gasPrice, errGas := callMsgData.Client.GetGasPrice(context.Background())
 	if errGas != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg-->GetGasPrice", errGas.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300006, errGas.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CallMsg-->GetGasPrice", errGas.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300006, errGas.Error())
 		return emptyRet, bcnmafiacommon.E000300006Msg
 	}
 
@@ -343,8 +344,8 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 
 	out, err := callMsgData.Client.Call(context.Background(), msg)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CallMsg-->Call", err)
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiacommon.E000300010, errGas.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CallMsg-->Call", err)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300010, errGas.Error())
 		return emptyRet, bcnmafiacommon.E000300010Msg
 	}
 
@@ -380,7 +381,7 @@ func GetKeyUploadURL(keyFilePath string, bucket int) (bool, error, string) {
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 업로드 URL생성 실패")
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeyUploadURL->AwsS3PresingnUpLoadFile", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetKeyUploadURL->AwsS3PresingnUpLoadFile", err)
 		return false, err, ""
 	}
 
@@ -392,7 +393,7 @@ func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
 		return false, err, ""
 	}
 
@@ -403,7 +404,7 @@ func DeleteRemoteKeyFile(keyFilePath string, ingredient, address string, bucket 
 	psKey := filepath.Join(filepath.Base(keyFilePath), ingredient, address+".json")
 	resultFlag := utility.AwsS3DeleteFile(useConfig.AwsBlockBucketInfoBucketName[bucket], psKey)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->AwsS3DeleteFile", "s3 지갑키 파일 삭제 실패")
+		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->AwsS3DeleteFile", "s3 지갑키 파일 삭제 실패")
 		return false
 	}
 
@@ -455,7 +456,7 @@ func GetAbiURL(abiPath string) (bool, error, string) {
 	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[0], abiPath)
 	if !resultFlag {
 		err = errors.New("abi 파일 다운로드 URL생성 실패")
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetAbiURL->AwsS3PresingnDownLoadFile", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetAbiURL->AwsS3PresingnDownLoadFile", err)
 		return false, err, ""
 	}
 

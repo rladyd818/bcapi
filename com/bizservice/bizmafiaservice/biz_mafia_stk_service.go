@@ -202,8 +202,8 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdRwrdList)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000006, err.Error())
-		return false, bcnmafiacommon.E001000006, bcnmafiacommon.E001000006Msg, bmlmafiastk.StkHistListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkHistListInqReply{}
 	}
 
 	// null반환 방지 코드

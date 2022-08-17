@@ -487,7 +487,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	wltSubQuery := db.Select("biz_wlt_reg_id").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd)
 	dbBizWltInfo := db.Select("wlt_addr").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = (?)", pTrsnTrmsCommInq.BlkchnDvCd, wltSubQuery).Take(&wltAddr)
 	if err := dbBizWltInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbBizWltInfo.Take", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbBizWltInfo.Take", "mmb_reg_id", pMmbInfo.MmbRegId, "blockchain_div_code", pTrsnTrmsCommInq.BlkchnDvCd, "coin_token_code", pTrsnTrmsCommInq.CoinTknCd)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 	}
@@ -512,7 +512,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	var targetRegId string
 	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd).Scan(&targetRegId)
 	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", "wlt_addr", prefixedAddr[2:], "blockchain_div_code", pTrsnTrmsCommInq.BlkchnDvCd, "coin_token_code", pTrsnTrmsCommInq.CoinTknCd)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 	}
@@ -541,7 +541,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 		}
@@ -574,7 +574,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300001"], funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 		}
@@ -594,7 +594,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 	out, err := klaytnsdkservice.GetEstimateGas(msg, client)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 	}
