@@ -270,7 +270,7 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 
 	gasPrice, errGas := client.GetGasPrice(context.Background())
 	if errGas != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GetEstimateGas->GetGasPrice", errGas)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->GetGasPrice", errGas)
 		return emptyRet, errGas
 	}
 
