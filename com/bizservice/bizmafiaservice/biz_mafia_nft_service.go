@@ -360,7 +360,6 @@ func UpsertExample(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCr
 		NftUtltyCrdRegId: crdRegId,
 		NftCrdRegId:      crdRegId,
 		Regdt:            time.Now(),
-		Regr:             "KD",
 	}
 
 	// 회원이 가진 유틸리티 NFT카드를 장착
@@ -844,7 +843,6 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		dbBizWltUpdateTransfer := db.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = 'BC00100001'", bizWlt.BizWltRegId).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": holdBalance,
 			"moddt":         srvrTime,
-			"modifr":        "KD",
 		})
 
 		if err := dbBizWltUpdateTransfer.Error; err != nil {

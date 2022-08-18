@@ -521,7 +521,6 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	dbWltInfoUpdate := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pKlytMafNftCrdPchReq.CoinTknCd).UpdateColumns(map[string]interface{}{
 		"hold_coin_qnt": afterBuyQnt,
 		"moddt":         srvrTime,
-		"modifr":        "KD",
 	})
 
 	if err := dbWltInfoUpdate.Error; err != nil {
