@@ -51,7 +51,7 @@ type KlytWltWdrwReq struct {
 	RcvWltAddr string `json:"receive_wallet_address" binding:"required"` //입금지갑주소
 	RcvCoinQnt string `json:"receive_coin_quantity" binding:"required"`  //입금코인수량
 	TrmsComm   string `json:"tranmsn_commis" binding:"required"`         //전송수수료
-	Pin_No     int64  `json:"pinnumber" binding:"required"`              //핀번호
+	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
 }
 
 // 클레이튼지갑출금요청 응답

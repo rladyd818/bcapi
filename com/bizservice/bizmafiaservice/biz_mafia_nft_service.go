@@ -542,16 +542,21 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafianft.KlytNftTrscReqReply) {
 	var ret bmlmafianft.KlytNftTrscReqReply
 
-	pinNo := strconv.FormatInt(pKlytGftReq.Pin_No, 10)
-	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
 
 	var (
 		wltAddr, smctrtAddr, blkchnDvCd, targetRegId string
 		holdCoinQnt                                  decimal.Decimal
 	)
-	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = 'BC00200002'", pKlytGftReq.WltAddr).Find(&targetRegId)
+
+	targetWltAddr := pKlytGftReq.WltAddr
+	if !strings.HasPrefix(pKlytGftReq.WltAddr, "0x") {
+		targetWltAddr = "0x" + pKlytGftReq.WltAddr
+	}
+
+	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = 'BC00200002'", targetWltAddr[2:]).Find(&targetRegId)
 	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", "wallet_address", pKlytGftReq.WltAddr)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", "wallet_address", targetWltAddr[2:])
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
@@ -569,7 +574,6 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 	wltAddr = "0x" + wltAddr
-	targetWltAddr := "0x" + pKlytGftReq.WltAddr
 
 	// 출금하려는 카드 정보 가져옴
 	// 해당 카드가 프로필로 사용중인지, 유틸리티카드라면 장착중인지 확인
