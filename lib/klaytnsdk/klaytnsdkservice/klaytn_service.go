@@ -274,7 +274,15 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 		return emptyRet, errGas
 	}
 
-	msg["GasPrice"] = common.ToHex(gasPrice.Bytes())
+	gasPriceString := common.ToHex(gasPrice.Bytes())
+	for {
+		if strings.Compare(gasPriceString[:3], "0x0") == 0 {
+			gasPriceString = gasPriceString[:2] + gasPriceString[3:]
+		} else {
+			break
+		}
+	}
+	msg["GasPrice"] = gasPriceString
 	msg["Gas"] = hexutil.EncodeUint64(GasLimit)
 
 	var retHexStr string
