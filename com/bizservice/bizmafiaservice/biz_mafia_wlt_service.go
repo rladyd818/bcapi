@@ -51,6 +51,15 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 // @Return bool, string, string, string
 func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
+	// 회원에 해당하는 지갑이 이미 생성되어있는지 확인
+	var mmbWlts []dbmlmafiawlt.MmbWlt
+	dbExistsWlt := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = 'BC00100001'", pMmbInfo.MmbRegId).Scan(&mmbWlts)
+	if err := dbExistsWlt.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900003, err.Error())
+		return false, bcnmafiacommon.E000900003, bcnmafiacommon.E000900003Msg
+	}
+
 	// db에서 지갑SEQ 가져옴
 	var wltRegSeq []int64
 	for i := 0; i < 2; i++ {
@@ -110,7 +119,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	var bizWlts []dbmlmafiacommon.BizWlt
-	dbBizWlts := db.Select("wlt_addr").Table("biz_wlt").Order("regdt").Scan(&bizWlts)
+	dbBizWlts := db.Table("biz_wlt").Order("regdt").Scan(&bizWlts)
 	if err := dbBizWlts.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbBizWlts.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
@@ -124,7 +133,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	// redis에서 찾은 지갑번호(idx)가 실제 운영중인 업무지갑 갯수보다 큰 경우
-	if idx > len(bizWlts) {
+	if idx >= len(bizWlts) {
 		idx = 0
 	}
 
@@ -423,7 +432,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pKlytWltWdrwReq.CoinTknCd).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": updateSenderCoin,
 			"moddt":         srvrTime,
-			"modifr":        "KD",
 		})
 
 		if err := dbWltInfoUpdateTransfer.Error; err != nil {
@@ -443,7 +451,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		dbWltInfoUpdateReceiver := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = ?", targetRegId, pKlytWltWdrwReq.CoinTknCd, blkchnDvCd).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": updateReceiverCoin,
 			"moddt":         srvrTime,
-			"modifr":        "KD",
 		})
 
 		if err := dbWltInfoUpdateReceiver.Error; err != nil {
@@ -657,7 +664,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pKlytWltWdrwReq.CoinTknCd).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": updateSenderCoin,
 			"moddt":         srvrTime,
-			"modifr":        "KD",
 		})
 
 		if err := dbWltInfoUpdateTransfer.Error; err != nil {
@@ -670,8 +676,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			실제 체인상의 코인 혹은 토큰 밸런스 가져오는 프로세스
 		*/
 		updateMap := map[string]interface{}{
-			"moddt":  srvrTime,
-			"modifr": "KD",
+			"moddt": srvrTime,
 		}
 
 		switch pKlytWltWdrwReq.CoinTknCd {
