@@ -22,7 +22,7 @@ type MafNftCrdSaleInfoInqReply struct {
 // 마피아NFT카드구매요청 요청
 type KlytMafNftCrdPchReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`                    //회원번호
-	Pin_No          int64  `json:"pinnumber" binding:"required"`                        //핀번호
+	Pin_No          string `json:"pinnumber" binding:"required"`                        //핀번호
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
 	TrscCoinQnt     string `json:"transaction_coin_quantity" binding:"required"`        //거래코인수량
 	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity" binding:"required"` //거래수수료코인수량
@@ -52,7 +52,7 @@ type UtltyNftCrdSaleInfoInqReply struct {
 // Klaytn유틸리티NFT카드구매요청 요청
 type KlytUtltyNftCrdPchReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`                    //회원번호
-	Pin_No          int64  `json:"pinnumber" binding:"required"`                        //핀번호
+	Pin_No          string `json:"pinnumber" binding:"required"`                        //핀번호
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
 	TrscCoinQnt     string `json:"transaction_coin_quantity" binding:"required"`        //거래코인수량
 	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity" binding:"required"` //거래수수료코인수량

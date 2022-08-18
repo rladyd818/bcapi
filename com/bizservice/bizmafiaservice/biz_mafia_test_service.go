@@ -450,7 +450,6 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 		HoldCoinQnt: decimal.Decimal{},
 		HoldTknQnt:  decimal.Decimal{},
 		Regdt:       srvrTime,
-		Regr:        "kd",
 	}
 
 	// 업무지갑 생성

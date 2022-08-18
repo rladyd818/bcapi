@@ -9,7 +9,6 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 	"context"
-	"strconv"
 	"strings"
 
 	"github.com/gochain/web3"
@@ -142,8 +141,7 @@ func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp
 func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.KlytMafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytMafNftCrdPchReqReply) {
 	var ret bmlmafiadrp.KlytMafNftCrdPchReqReply
 
-	pinNo := strconv.FormatInt(pKlytMafNftCrdPchReq.Pin_No, 10)
-	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytMafNftCrdPchReq.Pin_No)
 
 	var (
 		wltAddr, smctrtAddr, blkchnDvCd string
@@ -431,8 +429,7 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytUtltyNftCrdPchReqReply) {
 	var ret bmlmafiadrp.KlytUtltyNftCrdPchReqReply
 
-	pinNo := strconv.FormatInt(pKlytMafNftCrdPchReq.Pin_No, 10)
-	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pinNo)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytMafNftCrdPchReq.Pin_No)
 
 	var (
 		wltAddr, smctrtAddr, blkchnDvCd string
@@ -521,7 +518,6 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	dbWltInfoUpdate := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pKlytMafNftCrdPchReq.CoinTknCd).UpdateColumns(map[string]interface{}{
 		"hold_coin_qnt": afterBuyQnt,
 		"moddt":         srvrTime,
-		"modifr":        "KD",
 	})
 
 	if err := dbWltInfoUpdate.Error; err != nil {

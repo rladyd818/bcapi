@@ -629,7 +629,7 @@ func takeSocialToken(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pUser *goth.User, pR
 }
 
 // getMmbInfoAndSocialGearInfo 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
-// @Summary :
+// @Summary : pMmbRegId로 조회
 // @Description : 회원등록아이디로 회원정보 및 소셜연동정보 조회
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
@@ -650,7 +650,7 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 }
 
 // getMmbInfoNSocial
-// @Summary : 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
+// @Summary : 공급자와 이메일로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Description : 회원탈퇴된 회원은 필터링하여 조회함.
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
@@ -661,8 +661,8 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 				, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn
 				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).
 		Table(`(select * from mmb_info where eml = ?) mi`, pEmail).
-		Joins(`left join (select * from mmb_soc_gear_info where soc_gear_ky = ? and mmb_soc_cert_cd = ?) pMsgi
-				on pMsgi.mmb_reg_id = mi.mmb_reg_id`, pEmail, pProvider). // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
+		Joins(`inner join (select * from mmb_soc_gear_info where mmb_soc_cert_cd = ?) pMsgi
+				on pMsgi.mmb_reg_id = mi.mmb_reg_id`, pProvider). // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
 		Limit(1).Find(&pMmbInfoNSocial).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
@@ -1756,6 +1756,8 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	utility.SprintfLog(bcncommon.SystemLogError, "LgnPin_NoCnfm --> pTokenKey", pTokenKey, "\npTokenInfo", pWebAppTokenInfo, "\npMmbInfo", &mmbInfo, "\npMsgi", &msgi)
+
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi)
@@ -1794,9 +1796,9 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 // SocLgoutWithDelAppSessTkn 소셜 로그아웃 및 앱세션토큰 삭제
 // @Summary :
 // @Description : 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃. 소셜 로그아웃을 했다는 것은 플랫폼을 다시 이용하기 위해서는 소셜로그인이 반드시 필요하기 때문에 앱세션토큰을 삭제하여 플랫폼 로그인을 유도하기 위함.
-// @Param pMmbRegId string, c *gin.Context
+// @Param pTokenKey string, c *gin.Context
 // @Return error
-func SocLgoutWithDelAppSessTkn(pMmbRegId string, pHttp bmlmafiamem.HttpReqNRes) error {
+func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) error {
 	var (
 		err     error
 		rClient utility.RedisClient
@@ -1810,7 +1812,7 @@ func SocLgoutWithDelAppSessTkn(pMmbRegId string, pHttp bmlmafiamem.HttpReqNRes) 
 	defer rClient.Close()
 
 	// 앱세션토큰삭제 레디스
-	err = rClient.DelKey(pMmbRegId)
+	err = rClient.DelKey(pTokenKey)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
 	}

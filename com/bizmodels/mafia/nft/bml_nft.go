@@ -181,7 +181,7 @@ type KlytGftReq struct {
 type KlytNftTrscReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
-	Pin_No   int64  `json:"pinnumber" binding:"required"`       //핀번호
+	Pin_No   string `json:"pinnumber" binding:"required"`       //핀번호
 	WltAddr  string `json:"wallet_address" binding:"required"`  //지갑주소
 }
 

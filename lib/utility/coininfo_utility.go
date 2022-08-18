@@ -152,6 +152,7 @@ func FloatStrToBigInt(floatStr string) *big.Int {
 	numberArray := strings.Split(floatStr, ".")
 	if len(numberArray) == 1 {
 		//
+		finalStr = numberArray[0] + "000000000000000000"
 	}
 	if len(numberArray) == 2 {
 		decLen := len(numberArray[1]) // 소수점 이하 자리
