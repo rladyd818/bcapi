@@ -100,11 +100,13 @@ type KlytUtltyNftDtlsInfoInq struct {
 
 // Klaytn유틸리티NFT정보조회 응답
 type KlytUtltyNftDtlsInfoInqReply struct {
-	NftCrdNm    string `json:"nft_card_name" gorm:"column:nft_crd_nm"`          //NFT카드명
-	NftCrdDestn string `json:"nft_card_desctn" gorm:"column:nft_crd_destn"`     //NFT카드설명
-	OwnrNick    string `json:"owner_nickname" gorm:"column:nick"`               //소유자닉네임
-	SmctrtAddr  string `json:"smartcontract_address" gorm:"column:smctrt_addr"` //스마트컨트랙트주소
-	NftTknId    string `json:"nft_token_id" gorm:"column:nft_tkn_id"`           //NFT토큰ID
+	NftCrdNm       string `json:"nft_card_name"`         //NFT카드명
+	NftCrdDestn    string `json:"nft_card_desctn"`       //NFT카드설명
+	NftCrdImgUrl   string `json:"nft_card_img_url"`      //NFT카드이미지URL
+	UtltyCrdMontYn string `json:"utilty_card_mount_fg"`  //유틸리티카드장착여부
+	OwnrNick       string `json:"owner_nickname"`        //소유자닉네임
+	SmctrtAddr     string `json:"smartcontract_address"` //스마트컨트랙트주소
+	NftTknId       string `json:"nft_token_id"`          //NFT토큰ID
 }
 
 // NFT메인정보조회 - 마피아카드정보

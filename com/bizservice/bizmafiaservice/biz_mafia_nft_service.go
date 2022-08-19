@@ -214,10 +214,11 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.KlytUtltyNftDtlsInfoInq) (bool, string, string, bmlmafianft.KlytUtltyNftDtlsInfoInqReply) {
 	var ret bmlmafianft.KlytUtltyNftDtlsInfoInqReply
 
-	nftCrdTx := db.Select("nft_crd.nft_crd_nm, nft_crd.nft_crd_destn, mmb_info.nick, smctrt_info.smctrt_addr, nft_crd.nft_tkn_id")
-	nftCrdTx = nftCrdTx.Table("nft_crd")
-	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info ON nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id")
-	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info ON nft_crd.smctrt_reg_id = smctrt_info.smctrt_reg_id")
+	nftCrdTx := db.Select("nc.nft_crd_nm, nc.nft_crd_destn, nci.img_logic_path as nft_crd_img_url, nc.utlty_crd_mont_yn, mi.nick as ownr_nick, si.smctrt_addr, nc.nft_tkn_id")
+	nftCrdTx = nftCrdTx.Table("nft_crd nc")
+	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
+	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info si ON nc.smctrt_reg_id = si.smctrt_reg_id")
+	nftCrdTx = nftCrdTx.Joins("JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
 	nftCrdTx = nftCrdTx.Where("mmb_no = ? AND nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytUtltyNftDtlsInfoInq.MmbNo, pKlytUtltyNftDtlsInfoInq.NftCrdNo, "NF00100004")
 	nftCrdTx = nftCrdTx.Find(&ret)
 	if err := nftCrdTx.Error; err != nil {
