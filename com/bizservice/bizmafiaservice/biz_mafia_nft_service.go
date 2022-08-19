@@ -76,7 +76,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	var ret bmlmafianft.KlytMafNftDtlsInfoInqReply
 
 	// 카드 정보
-	nftCrdTx := db.Select("nc.nft_crd_nm, nc.nft_crd_destn, nci.img_logic_path as nft_crd_img_url, nc.nft_crd_dv_cd, nc.nft_crd_grd_cd, nc.nft_crd_aflt_cd, si.smctrt_addr, nc.nft_tkn_id, mi.nick as ownr_nick, CASE WHEN mi.prof_nft_crd_reg_id != '' THEN 'Y' ELSE 'N' END as main_crd_yn")
+	nftCrdTx := db.Select("nc.nft_crd_nm, nc.nft_crd_destn, nci.img_logic_path as nft_crd_img_url, nc.nft_crd_dv_cd, nc.nft_crd_grd_cd, nc.nft_crd_aflt_cd, si.smctrt_addr, nc.nft_tkn_id, mi.nick as ownr_nick, CASE WHEN mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id THEN 'Y' ELSE 'N' END as main_crd_yn")
 	nftCrdTx = nftCrdTx.Table("nft_crd nc")
 	nftCrdTx = nftCrdTx.Joins("JOIN mmb_info mi ON nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
 	nftCrdTx = nftCrdTx.Joins("JOIN smctrt_info si ON nc.smctrt_reg_id = si.smctrt_reg_id")
@@ -511,7 +511,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq) (bool, stri
 		TnsfMmbRegId: mmbRegId,
 		UdtkMmbRegId: giftMmbRegId,
 		GftTrddy:     nowTime,
-		GftTrscStCd:  "완료",
+		GftTrscStCd:  "NF00600002",
 		NftTknId:     nftTknId,
 		GftTrscNo:    utility.MakeBizNumber("P", 19),
 	}
