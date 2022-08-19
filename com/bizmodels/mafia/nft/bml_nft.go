@@ -72,11 +72,17 @@ type KlytMafNftDtlsInfo struct {
 
 // 클레이튼마피아NFT상세정보조회의 카드정보부분
 type KlytMafNftCrdInfo struct {
-	NftCrdNm    string `json:"nft_card_name"`         //NFT카드명
-	NftCrdDestn string `json:"nft_card_desctn"`       //NFT카드설명
-	OwnrNick    string `json:"owner_nickname"`        //소유자닉네임
-	SmctrtAddr  string `json:"smartcontract_address"` //스마트컨트랙트주소
-	NftTknId    string `json:"nft_token_id"`
+	NftCrdNm     string `json:"nft_card_name"`           //NFT카드명
+	NftCrdDestn  string `json:"nft_card_desctn"`         //NFT카드설명
+	NftCrdImgUrl string `json:"nft_card_img_url"`        //NFT카드이미지URL
+	NftCrdDvCd   string `json:"nft_card_div_code"`       //NFT카드구분코드
+	NftCrdGrdCd  string `json:"nft_card_grade_code"`     //NFT카드등급코드
+	NftCrdAfltCd string `json:"nft_card_affiliate_code"` //NFT카드계열코드
+	MainCrdYn    string `json:"main_card_fg"`            //메인카드여부
+	OwnrNick     string `json:"owner_nickname"`          //소유자닉네임
+	SmctrtAddr   string `json:"smartcontract_address"`   //스마트컨트랙트주소
+	NftTknId     string `json:"nft_token_id"`            //NFT토큰ID
+	StkYn        string `json:"stakg_fg"`                //스테이킹여부
 }
 
 // 클레이튼마피아NFT상세정보조회 응답

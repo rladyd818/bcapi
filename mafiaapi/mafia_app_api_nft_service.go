@@ -133,7 +133,9 @@ func KlytMafNftDtlsInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytMafNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytMafNftDtlsInfo))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytMafNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytMafNftDtlsInfo), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
