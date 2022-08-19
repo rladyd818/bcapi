@@ -92,7 +92,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	// 스테이킹여부
 	// 스테이킹중인지 확인 - 해당 카드의 스테이킹 이력이 아예 없는 경우도 있으므로 따로 뺌
 	var targetCrdStkCnt int64
-	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mmb_nft_crd_stk_hist.nft_crd_reg_id").Where("nc.nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", pKlytMafNftDtlsInfo.NftCrdNo, pMmbInfo.MmbRegId).Count(&targetCrdStkCnt)
+	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mmb_nft_crd_stk_hist.nft_crd_reg_id").Where("nc.nft_crd_no = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", pKlytMafNftDtlsInfo.NftCrdNo, pMmbInfo.MmbRegId).Count(&targetCrdStkCnt)
 	if err := dbStkHistInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Count", "nft_crd_no", pKlytMafNftDtlsInfo.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
@@ -108,11 +108,11 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	// 선물 내역
 	giftTnsfNickSubQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = tnsf_mmb_reg_id")
 	giftUdtkNickSubQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id")
-	giftTx := db.Order("gft_trddy ASC")
+	giftTx := db.Order("gft_trddy DESC")
 	giftTx = giftTx.Select("gft_trddy, (?) as nick, (?) as nick, gft_trsc_st_cd", giftTnsfNickSubQuery, giftUdtkNickSubQuery)
 	giftTx = giftTx.Table("nft_crd_gft_trsc_info")
 	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id")
-	giftTx = giftTx.Where("nft_crd_no = ?", pKlytMafNftDtlsInfo.NftCrdNo).Limit(3)
+	giftTx = giftTx.Where("nft_crd_no = ?", pKlytMafNftDtlsInfo.NftCrdNo)
 	giftTx = giftTx.Scan(&ret.NftCrdGftTrscList)
 	if err := giftTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytMafNftDtlsInfoInqReqInfo-->Select", "card_number", pKlytMafNftDtlsInfo.NftCrdNo)
@@ -126,11 +126,11 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 
 	// 입출금 내역
 	crdUdtkNickSubQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id")
-	crdTrscTx := db.Order("trddy asc")
-	crdTrscTx = crdTrscTx.Select("trddy, (?) as nick, nft_trsc_st_cd", crdUdtkNickSubQuery)
+	crdTrscTx := db.Order("trddy DESC")
+	crdTrscTx = crdTrscTx.Select("trddy, (?) as nick, nft_trsc_st_cd, pch_trsn_id", crdUdtkNickSubQuery)
 	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
 	crdTrscTx = crdTrscTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
-	crdTrscTx = crdTrscTx.Where("nft_crd_no = ?", pKlytMafNftDtlsInfo.NftCrdNo).Limit(3)
+	crdTrscTx = crdTrscTx.Where("nft_crd_no = ?", pKlytMafNftDtlsInfo.NftCrdNo)
 	crdTrscTx = crdTrscTx.Scan(&ret.NftCrdTrscList)
 	if err := crdTrscTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytMafNftDtlsInfoInqReqInfo-->Select", "card_number", pKlytMafNftDtlsInfo.NftCrdNo)
@@ -235,7 +235,7 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlma
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string, bmlmafianft.NftMainInfoInqReply
-func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.NftMainInfoInq) (bool, string, string, bmlmafianft.NftMainInfoInqReply) {
+func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.NftMainInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.NftMainInfoInqReply) {
 	var ret bmlmafianft.NftMainInfoInqReply
 
 	// 프로필로 사용한 NFT카드 정보
@@ -243,10 +243,10 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	profileCrdTx = profileCrdTx.Table("nft_crd")
 	profileCrdTx = profileCrdTx.Joins("JOIN mmb_info ON mmb_info.prof_nft_crd_reg_id = nft_crd.nft_crd_reg_id AND mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
 	profileCrdTx = profileCrdTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
-	profileCrdTx = profileCrdTx.Where("mmb_no = ? AND nft_crd_dv_cd = ?", pKlytUtltyNftDtlsInfoInq.MmbNo, "NF00100001") // 카드구분코드가 "NFT 마피아 카드"이어야 함
+	profileCrdTx = profileCrdTx.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId) // 카드구분코드가 "NFT 마피아 카드"이어야 함
 	profileCrdTx = profileCrdTx.Find(&ret.MafCrdInfo)
 	if err := profileCrdTx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", "member_number", pKlytUtltyNftDtlsInfoInq.MmbNo)
+		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", "mmb_reg_id", pMmbInfo.MmbRegId)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
 		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
 	}
@@ -256,10 +256,10 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	utilityInfoTx = utilityInfoTx.Table("nft_crd")
 	utilityInfoTx = utilityInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	utilityInfoTx = utilityInfoTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
-	utilityInfoTx = utilityInfoTx.Where("mmb_no = ? AND nft_crd_dv_cd = ?", pKlytUtltyNftDtlsInfoInq.MmbNo, "NF00100004") // 카드구분코드가 "NFT 마피아 유틸리티 카드"이어야 함
+	utilityInfoTx = utilityInfoTx.Where("mmb_reg_id = ? AND nft_crd_dv_cd = ?", pMmbInfo.MmbRegId, "NF00100004") // 카드구분코드가 "NFT 마피아 유틸리티 카드"이어야 함
 	utilityInfoTx = utilityInfoTx.Scan(&ret.UtltyCrdList)
 	if err := utilityInfoTx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", "member_number", pKlytUtltyNftDtlsInfoInq.MmbNo)
+		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", "mmb_reg_id", pMmbInfo.MmbRegId)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
 		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
 	}
@@ -277,23 +277,14 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 		nft_crd.nft_crd_dv_cd,
 		nft_crd.nft_crd_grd_cd,
 		nft_crd.nft_crd_aflt_cd,
-		(CASE nft_crd.nft_crd_st_cd
-			WHEN 'NF00300001' THEN '등록'
-			WHEN 'NF00300002' THEN '발행'
-			WHEN 'NF00300003' THEN '판매'
-		 	WHEN 'NF00300004' THEN '보유중'
-		 	WHEN 'NF00300005' THEN '스테이킹중'
-			WHEN 'NF00300006' THEN '폐기'
-			WHEN 'NF00300007' THEN '거래중지'
-			ELSE '상태누락'
-		END) AS nft_crd_st_cd`)
+		CASE (SELECT count(*) FROM mmb_nft_crd_stk_hist WHERE nft_crd_reg_id = nft_crd.nft_crd_reg_id AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_nft_crd_stk_hist.mmb_reg_id = mmb_info.mmb_reg_id) WHEN 0 THEN 'N' ELSE 'Y' END as stk_yn`)
 	mafCrdInfoTx = mafCrdInfoTx.Table("nft_crd")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
-	mafCrdInfoTx = mafCrdInfoTx.Where("mmb_no = ? AND nft_crd.nft_crd_no != ?", pKlytUtltyNftDtlsInfoInq.MmbNo, ret.MafNftCrdNo) // 카드구분코드가 "NFT 마피아 유틸리티 카드"이어야 함
+	mafCrdInfoTx = mafCrdInfoTx.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	mafCrdInfoTx = mafCrdInfoTx.Find(&ret.HoldMafCrdList)
 	if err := mafCrdInfoTx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", "card_number", ret.MafNftCrdNo, "member_number", pKlytUtltyNftDtlsInfoInq.MmbNo)
+		utility.PrintLog(bcncommon.SystemLogError, "NftMainInfoInqReqInfo-->Select", "card_number", ret.MafNftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
 		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.NftMainInfoInqReply{}
 	}
@@ -321,17 +312,7 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 		nft_crd_img.img_logic_path,
 		nft_crd.nft_crd_dv_cd,
 		nft_crd.nft_crd_grd_cd,
-		nft_crd.nft_crd_aflt_cd,
-		(CASE nft_crd.nft_crd_st_cd
-			WHEN 'NF00300001' THEN '등록'
-			WHEN 'NF00300002' THEN '발행'
-			WHEN 'NF00300003' THEN '판매'
-		 	WHEN 'NF00300004' THEN '보유중'
-		 	WHEN 'NF00300005' THEN '스테이킹중'
-			WHEN 'NF00300006' THEN '폐기'
-			WHEN 'NF00300007' THEN '거래중지'
-			ELSE '상태누락'
-		END) AS stk_yn`)
+		nft_crd.nft_crd_aflt_cd`)
 	utilCrdInfoTx = utilCrdInfoTx.Table("nft_crd")
 	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")

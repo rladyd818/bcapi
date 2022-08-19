@@ -45,10 +45,10 @@ type GftListInqReqInfoReply struct {
 
 // NFT거래목록조회 겹치는 부분
 type NftCrdTrscList struct {
-	DptwdlDtm string `json:"deptwidal_daytime" gorm:"column:trddy"`              //입출금일시
-	TrscId    string `json:"transaction_id,omitempty" gorm:"column:pch_trsn_id"` //거래ID
-	ToNick    string `json:"to_nickname" gorm:"column:nick"`                     //TO닉네임
-	StNm      string `json:"state_name" gorm:"column:nft_trsc_st_cd"`            //상태명
+	DptwdlDtm string `json:"deptwidal_daytime" gorm:"column:trddy"`    //입출금일시
+	TrscId    string `json:"transaction_id" gorm:"column:pch_trsn_id"` //거래ID
+	ToNick    string `json:"to_nickname" gorm:"column:nick"`           //TO닉네임
+	StNm      string `json:"state_name" gorm:"column:nft_trsc_st_cd"`  //상태명
 }
 
 // NFT거래목록조회 요청
@@ -133,7 +133,7 @@ type HoldMafCrdList struct {
 	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
 	NftCrdGrdCd  string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
 	NftCrdAfltCd string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
-	StkYn        string `json:"stakg_fg" gorm:"column:nft_crd_st_cd"`                  //스테이킹여부
+	StkYn        string `json:"stakg_fg" gorm:"column:stk_yn"`                         //스테이킹여부
 }
 
 // NFT메인정보조회 요청
@@ -156,7 +156,7 @@ type UtltyNftCrdList struct {
 	NftCrdDvCd        string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
 	NftCrdGrdCd       string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
 	NftCrdAfltCd      string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
-	StkYn             string `json:"stakg_fg" gorm:"column:stk_yn"`                         //스테이킹여부
+	// StkYn             string `json:"stakg_fg" gorm:"column:stk_yn"`                         //스테이킹여부
 }
 
 // 회원유틸리티NFT카드목록조회 요청

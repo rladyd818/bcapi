@@ -38,10 +38,10 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	var nftCrd dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ?", pKlytGftReq.NftCrdNo)
+	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd != 'NF00100004'", pKlytGftReq.NftCrdNo)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytGftReq.NftCrdNo)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
@@ -53,10 +53,18 @@ func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
+	var regSeq int64
+	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
+	if err := dbSeqInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
 	stkHist := dbmlmafiastk.MmbNftCrdStkHist{
 		MmbRegId:      pMmbInfo.MmbRegId,
 		NftCrdRegId:   nftCrd.NftCrdRegId,
-		RegSeq:        "2",
+		RegSeq:        regSeq,
 		NftCrdStkStCd: "NF00400001",
 		StkRegdt:      srvrTime,
 		Regdt:         srvrTime,
