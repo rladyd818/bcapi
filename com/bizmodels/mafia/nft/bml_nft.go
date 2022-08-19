@@ -143,9 +143,9 @@ type NftMainInfoInq struct {
 
 // NFT메인정보조회 응답
 type NftMainInfoInqReply struct {
-	MafCrdInfo                      //마피아카드정보
-	UtltyCrdList   []UtltyCrdList   `json:"utilty_card_list"`       //유틸리티카드목록
-	HoldMafCrdList []HoldMafCrdList `json:"holding_mafi_card_list"` //보유마피아카드목록
+	MafCrdInfo     `json:"mafi_card_info"` //마피아카드정보
+	UtltyCrdList   []UtltyCrdList          `json:"utilty_card_list"`       //유틸리티카드목록
+	HoldMafCrdList []HoldMafCrdList        `json:"holding_mafi_card_list"` //보유마피아카드목록
 }
 
 // 회원유틸리티NFT카드목록
