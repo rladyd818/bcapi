@@ -152,7 +152,7 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
-	cntSubQuery := db.Select("nft_crd_reg_id").Table("mmb_nft_crd_stk_hist").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400002'", pMmbInfo.MmbRegId).Group("nft_crd_reg_id")
+	cntSubQuery := db.Select("nft_crd_reg_id").Table("mmb_nft_crd_stk_hist").Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001'", pMmbInfo.MmbRegId).Group("nft_crd_reg_id")
 	dbStkHist := db.Select("COUNT(nft_crd_reg_id) as cnt")
 	dbStkHist = dbStkHist.Table("(?) as cc", cntSubQuery)
 	dbStkHist = dbStkHist.Find(&ret.StkCoinCnt)
