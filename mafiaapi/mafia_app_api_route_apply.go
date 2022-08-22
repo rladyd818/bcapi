@@ -124,14 +124,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
-		rgAppApiNft.POST("/klaytnutiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)   // NFT-03-001 유틸리티 NFT 상세 정보 조회
+		rgAppApiNft.POST("/utiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)         // NFT-03-001 유틸리티 NFT 상세 정보 조회
 		rgAppApiNft.POST("/nftmaininfoinquiry", NftMainInfoInqReq)                    // NFT-05-001 NFT 메인 정보 조회
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq) // NFT-05-002 회원 유틸리티 NFT 카드 목록 조회
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)             // NFT-05-004 회원 유틸리티 NFT 카드 등록
 		rgAppApiNft.POST("/giftrequest", KlytGftReq)                                  // NFT-06-001 Klaytn 선물 요청
 		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)                    // NFT-07-001 Klaytn NFT 거래 요청
+		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                     // NFT-09-001 프로필 NFT 카드 저장
+		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                              // NFT-08-001  NFT 카드 민팅 요청
 
-		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq) // NFT-08-001  NFT 카드 민팅 요청
 	}
 
 	// Drops
