@@ -1162,3 +1162,45 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 
 	return nftCrdMingReply, true, "", ""
 }
+
+// ProfNftCrdSaveReqInfo : 프로필 NFT 카드 저장
+// @Summary : 요청한 NFT 카드를 회원의 프로필로 등록한다
+// @Description :
+// @Param db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftCrdSaveReq
+// @Return bool, string, string, string
+func ProfNftCrdSaveReqInfo(db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftCrdSaveReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+
+	var crdRegId string
+	dbCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd != 'NF00100004'", pProfNftCrdSaveReq.NftCrdNo, pMmbInfo.MmbRegId).Take(&crdRegId)
+	if err := dbCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfNftCrdSaveReqInfo->dbCrdInfo.Take", "card_number", pProfNftCrdSaveReq.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg
+	}
+
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if strings.Compare(errMsg, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfNftCrdSaveReqInfo-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, errMsg)
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg
+	}
+
+	dbUpdateMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).UpdateColumns(map[string]interface{}{
+		"prof_nft_crd_reg_id": crdRegId,
+		"moddt":               srvrTime,
+	})
+
+	if err := dbUpdateMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfNftCrdSaveReqInfo-->dbUpdateMmbInfo.UpdateColumns", "mmb_reg_id", pMmbInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, err.Error())
+		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg
+	}
+
+	if dbUpdateMmbInfo.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfNftCrdSaveReqInfo-->dbUpdateMmbInfo.UpdateColumns")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, dbUpdateMmbInfo.RowsAffected)
+		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg
+	}
+
+	return true, "", ""
+}
