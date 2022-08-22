@@ -222,3 +222,9 @@ type NftCrdMingReply struct {
 	TrsnId   string `json:"transaction_id"`  //트랜잭션ID
 	NftTknId int64  `json:"nft_token_id"`    //NFT토큰ID
 }
+
+// 프로필NFT카드저장요청 요청
+type ProfNftCrdSaveReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
