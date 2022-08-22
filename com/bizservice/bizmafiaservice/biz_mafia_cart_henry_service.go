@@ -741,7 +741,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 			err = db.Model(&cartPost).Joins(`inner join mmb_post_sympty on mmb_post_sympty.cart_post_reg_id = cart_post.cart_post_reg_id`).Where(`cart_post.bltn_no = ?`, v.BltnNo).Count(&countSympty).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartPostSrch countSympty", err.Error())
-				enc = enc.NewErrNCode(bcnmafiacommon.E001201028, errors.New(bcnmafiacommon.E001201028Msg))
+				enc = enc.NewErrNCode(bcnmafiacommon.E001201111, errors.New(bcnmafiacommon.E001201111Msg))
 				return reply, false, enc.Code(), enc.Error()
 			}
 			// 파일 순번이 1 일때만 게시물을 추가
@@ -1302,12 +1302,12 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartInfoInq cur_mmb_cnt update", err.Error())
-		enc = enc.NewErrNCode(bcnmafiacommon.E001299998, errors.New(bcnmafiacommon.E001299998Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201998, errors.New(bcnmafiacommon.E001201998Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 	if crdValid.RowsAffected < 1 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (회원의 카르텔 방문에 따른 방문수 업데이트 실패)"))
-		enc = enc.NewErrNCode(bcnmafiacommon.E001299999, errors.New(bcnmafiacommon.E001299999Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201999, errors.New(bcnmafiacommon.E001201999Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 	crdValid = nil
