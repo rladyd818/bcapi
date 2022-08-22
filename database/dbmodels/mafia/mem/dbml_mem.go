@@ -60,6 +60,7 @@ type MmbInfo struct {
 	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
 	Wtddt           time.Time      `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
 	Inactdt         time.Time      `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
+	GoglOtimpKy     string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
 	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
 }
