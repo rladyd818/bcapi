@@ -11,7 +11,7 @@ import (
 type MmbNftCrdStkHist struct {
 	MmbRegId      string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`       //회원등록ID
 	NftCrdRegId   string         `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
-	RegSeq        string         `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                //등록SEQ
+	RegSeq        int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                //등록SEQ
 	NftCrdStkStCd string         `json:"nft_card_stakg_state_code" gorm:"column:nft_crd_stk_st_cd"` //NFT카드스테이킹상태코드
 	StkRegdt      time.Time      `json:"stakg_registdate" gorm:"column:stk_regdt"`                  //스테이킹등록일
 	StkReledt     time.Time      `json:"stakg_relesdate" gorm:"column:stk_reledt"`                  //스테이킹해제일
