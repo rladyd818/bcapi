@@ -587,7 +587,7 @@ func FaqListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlm
 	dbFaqCtgrList = dbFaqCtgrList.Where("fi.prts_faq_reg_id = (SELECT faq_reg_id FROM faq_info WHERE faq_no = ?) AND fi.faq_dv_cd = 'CR00100002'", pFaqCtgrListReq.FaqNo).Order("fi.srt_seq asc")
 	if err := dbFaqCtgrList.Scan(&faqCtgrListReply.FaqList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "FaqListInq-->faqList", dbFaqCtgrList.Error.Error())
-		return false, "", "", bmlmafiamem.FaqCtgrListReply{}
+		return false, bcnmafiacommon.E000700014, bcnmafiacommon.E000700014Msg, bmlmafiamem.FaqCtgrListReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -595,7 +595,7 @@ func FaqListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlm
 		faqCtgrListReply.FaqList = make([]bmlmafiamem.FaqList, 0)
 	}
 
-	return true, bcnmafiacommon.E000700014, bcnmafiacommon.E000700014Msg, faqCtgrListReply
+	return true, "", "", faqCtgrListReply
 }
 
 // FaqInfoInq : FAQ정보조회
@@ -649,7 +649,7 @@ func FaqInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrInfoIReq *bml
 // MmbLgout : 회원로그아웃
 // @Summary : MAF_111
 // @Description : 계정 로그아웃
-// @Param db *gorm.DB,
+// @Param pMmbInfo bmlmafiamem.MmbInfo, pHttp bmlmafiamem.HttpReqNRes
 // @Return bool, string, string
 func MmbLgout(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgoutReqInfo *bmlmafiamem.LgoutReqInfo, pHttp bmlmafiamem.HttpReqNRes) (bool, string, string) {
 
@@ -667,8 +667,8 @@ func MmbLgout(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgoutReqInfo *bmlmafia
 
 // MmbWtddt : 회원탈퇴
 // @Summary : MAF_111-2
-// @Description :
-// @Param db *gorm.DB,
+// @Description : MAF_111-2(체크전),(체크후)
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pHttp bmlmafiamem.HttpReqNRes
 // @Return bool, string, string
 func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes) (bool, string, string) {
 	//가입한카르텔, 가입한카르텔별등급확인
@@ -917,15 +917,15 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 					return false, "CM00000001", bcncommon.E000100001Msg
 				}
 				// 탈퇴한 카르텔 멤버 수 -1
-				dbCartMmbCnt := tx.Exec(`
+				err = tx.Exec(`
 				UPDATE cart c
 				SET
 				c.cur_mmb_cnt = cur_mmb_cnt - 1
 				WHERE c.cart_no = ?
-			`, wtddtMmbNtryCartInfo.CartNo)
+			`, wtddtMmbNtryCartInfo.CartNo).Error
 
-				if dbCartMmbCnt.Error != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", dbCartMmbCnt.Error.Error())
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
 					return false, "", ""
 				}
 
@@ -996,15 +996,15 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 					return false, "CM00000001", bcncommon.E000100001Msg
 				}
 				// 탈퇴한 카르텔 멤버 수 -1
-				dbCartMmbCnt := db.Exec(`
+				err = db.Exec(`
 					UPDATE cart c
 					SET
 					c.cur_mmb_cnt = cur_mmb_cnt - 1
 					WHERE c.cart_no = ?
-				`, wtddtMmbNtryCartInfo.CartNo)
+				`, wtddtMmbNtryCartInfo.CartNo).Error
 
-				if dbCartMmbCnt.Error != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", dbCartMmbCnt.Error.Error())
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
 					return false, "", ""
 				}
 

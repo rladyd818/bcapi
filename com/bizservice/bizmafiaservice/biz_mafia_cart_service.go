@@ -309,7 +309,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 // CartMmbCmplsWtddt : 카르텔회원강제탈퇴
 // @Summary : MAF_091-7, 092-1
 // @Description : 활동하는 회원중 선택한 회원 강제탈퇴
-// @Param db *gorm.DB,
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddtInfoReq *bmlmafiacart.MmbCmplsWtddtInfoReq
 // @Return bool, string, string
 func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddtInfoReq *bmlmafiacart.MmbCmplsWtddtInfoReq) (bool, string, string) {
 

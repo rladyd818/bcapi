@@ -605,8 +605,8 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 // MmbInfoInq : 회원정보조회
 // @Summary : MAF_098, MAF_098-1
-// @Description :
-// @Param db *gorm.DB,
+// @Description : 타회원의 정보조회
+// @Param db *gorm.DB, pMmbInfoReq *bmlmafiacommon.MmbInfoReq
 // @Return bool, string, string
 func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
 	var (
@@ -675,7 +675,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 								CASE WHEN ISNULL(mcs.cncrn_sphr_cd) = 0 THEN cc.refn_value_1 ELSE cc.refn_value_2 END AS img_url`)
 			dbCncrnSphr = dbCncrnSphr.Table("(?) as cc", subQuery3)
 			dbCncrnSphr = dbCncrnSphr.Joins("INNER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = (?)", subQuery1)
-			if err := dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList).Error; err != nil {
+			if err = dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(Y)-->CartNo(N)-->CncrnSphr-->Scan", dbCncrnSphr.Error.Error())
 				return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiacommon.MmbInfoReply{}
 			}
@@ -779,7 +779,7 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 		NotcYn:       notcYn,
 		Regdt:        srvrTime,
 	}
-	if err := db.Create(&FrndAdd).Error; err != nil {
+	if err = db.Create(&FrndAdd).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
 		return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
 	}
@@ -906,7 +906,7 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 		utility.PrintLog(bcncommon.SystemLogError, "UpdtCd-->Scan", err.Error())
 		return false, bcnmafiacommon.E000700021, bcnmafiacommon.E000700021Msg, bmlmafiacommon.AppVerInfoReply{}
 	}
-
+	// 서버앱버전과 현재앱버전이 같을 떄
 	if strings.Compare(pFrndNpotNotcReq.AppVer, SrvAppVer) == 0 {
 
 		res := bmlmafiacommon.AppVerInfoReply{
@@ -916,6 +916,7 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 
 		return true, "", "", res
 
+		// 서버앱버전이 현재앱버전보다 높을 떄
 	} else if strings.Compare(pFrndNpotNotcReq.AppVer, SrvAppVer) < 0 {
 
 		res := bmlmafiacommon.AppVerInfoReply{
@@ -925,7 +926,6 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 		}
 
 		return true, "", "", res
-
 	}
 	return true, "", "", bmlmafiacommon.AppVerInfoReply{}
 }
