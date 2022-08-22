@@ -156,6 +156,7 @@ type UtltyNftCrdList struct {
 	NftCrdDvCd        string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
 	NftCrdGrdCd       string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
 	NftCrdAfltCd      string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
+	UtltyCrdMontYn    string `json:"utilty_card_mount_fg" gorm:"utlty_crd_mont_yn"`         //유틸리티카드장착여부
 	// StkYn             string `json:"stakg_fg" gorm:"column:stk_yn"`                         //스테이킹여부
 }
 

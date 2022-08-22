@@ -333,7 +333,8 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbUtltyNftCrdListInq *bmlmafianft.
 		nft_crd_img.img_logic_path,
 		nft_crd.nft_crd_dv_cd,
 		nft_crd.nft_crd_grd_cd,
-		nft_crd.nft_crd_aflt_cd`)
+		nft_crd.nft_crd_aflt_cd,
+		utlty_crd_mont_yn`)
 	utilCrdInfoTx = utilCrdInfoTx.Table("nft_crd")
 	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
 	utilCrdInfoTx = utilCrdInfoTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
