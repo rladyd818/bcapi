@@ -64,9 +64,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/pquerna/otp"
 	"io/ioutil"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -87,6 +89,7 @@ import (
 	"github.com/markbates/goth/providers/apple"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
+	"github.com/pquerna/otp/totp"
 	"golang.org/x/oauth2"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -1197,6 +1200,52 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	reply.SessTkn = sessTkn
 	reply.MmbStCd = mmbInfo.MmbStCd
 	reply.MmbNtryStMsg = comCdInfo.RefnValue1
+
+	return reply, true, "", ""
+}
+
+// generateKeyOnGotp MEM-04-004 Google OTP 키 조회
+// @Summary :
+// @Description :
+// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
+// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
+func generateKeyOnGotp(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
+	var reply bmlmafiamem.CncrnSphrSaveReply
+
+	key, err := totp.Generate(totp.GenerateOpts{
+		Issuer:      "Example.com",
+		AccountName: "alice@example.com",
+	})
+	if err != nil {
+		panic(err)
+	}
+	key.String()
+	// key를 해당 사용자의 유일키로 데이터베이스에 저장
+
+	return reply, true, "", ""
+}
+
+// validateGotp MEM-04-005 Google OTP 인증
+// @Summary :
+// @Description :
+// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
+// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
+func validateGotp(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
+	var (
+		reply    bmlmafiamem.CncrnSphrSaveReply
+		passcode string
+		key      *otp.Key
+	)
+
+	// 디비에 저장된 키를 다시 꺼내옴
+	valid := totp.Validate(passcode, key.Secret())
+	if valid {
+		println("Valid passcode!")
+		os.Exit(0)
+	} else {
+		println("Invalid passcode!")
+		os.Exit(1)
+	}
 
 	return reply, true, "", ""
 }
