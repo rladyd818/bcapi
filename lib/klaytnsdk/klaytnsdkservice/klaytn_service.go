@@ -11,6 +11,7 @@ import (
 	utility "bcapi/lib/utility"
 	"bytes"
 	"context"
+	"errors"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -208,11 +209,29 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 	return receipt, nil
 }
 
+func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, error) {
+	rClient, err := rpc.Dial(useConfig.KlaytnServer[1])
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err.Error())
+		return &klaytnmodel.ReceiptNew{}, err
+	}
+
+	var receipt *klaytnmodel.ReceiptNew
+	callError := rClient.CallContext(context.TODO(), &receipt, "eth_getTransactionReceipt", txHash)
+	if err == nil {
+		if receipt == nil {
+			return nil, web3.NotFoundErr
+		}
+	}
+
+	return receipt, callError
+}
+
 func BlockNumber() (uint64, error) {
 	var emptyRet uint64
 	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err)
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err.Error())
 		return emptyRet, err
 	}
 
@@ -255,6 +274,29 @@ func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, clie
 	return klaytnsdkutility.SendTx(txData)
 }
 
+// function name : SendCoinNew
+// @Summary : 코인 전송에 사용 EIP-1559
+// @Description :
+// @Param account string, to string, regId string, value int64, client web3.Client
+// @Return *web3.Transaction, string
+func SendCoinNew(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := klaytnmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       sendCoinInfo.To,
+		FromAddr:     sendCoinInfo.Account,
+		Input:        make([]byte, 0),
+		Value:        value,
+	}
+
+	return klaytnsdkutility.SendNewTx(txData)
+}
+
 // function name : GetEstimateGas
 // @Summary : 실행 가스 추정
 // @Description :
@@ -283,22 +325,42 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 		}
 	}
 	msg["GasPrice"] = gasPriceString
+	// msg["maxPriorityFeePerGas"] = gasPriceString
+	// msg["maxFeePerGas"] = gasPriceString
 	msg["Gas"] = hexutil.EncodeUint64(GasLimit)
 
-	var retHexStr string
-	callError := rClient.CallContext(context.Background(), &retHexStr, "eth_estimateGas", msg)
+	var gasUsedHexStr string
+	callError := rClient.CallContext(context.TODO(), &gasUsedHexStr, "eth_estimateGas", msg)
 	if callError != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext", callError)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError)
 		return emptyRet, callError
 	}
 
-	retInt64, err := strconv.ParseInt(retHexStr, 0, 64)
+	gasUsedInt64, err := strconv.ParseInt(gasUsedHexStr, 0, 64)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err)
 		return emptyRet, err
 	}
 
-	ret := klaytnsdkutility.GetTxFee(gasPrice.Int64(), retInt64)
+	var feeHistory klaytnmodel.FeeHistory
+	historyError := rClient.CallContext(context.TODO(), &feeHistory, "eth_feeHistory", []interface{}{"0x1", "latest", make([]float64, 0)}...)
+	if historyError != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_feeHistory", historyError)
+		return emptyRet, historyError
+	}
+
+	if feeHistory.BaseFeePerGas == nil || len(feeHistory.BaseFeePerGas) == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->length check", callError)
+		return emptyRet, errors.New("length error")
+	}
+
+	gasInt64, err := strconv.ParseInt(feeHistory.BaseFeePerGas[0].String(), 0, 64)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err)
+		return emptyRet, err
+	}
+
+	ret := klaytnsdkutility.GetTxFee(gasInt64, gasUsedInt64)
 
 	return ret, nil
 }
@@ -329,6 +391,34 @@ func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...inter
 	}
 
 	return klaytnsdkutility.SendTx(txData)
+}
+
+// function name : ExecNewTx
+// @Summary : 컨트랙트에 EIP-1559 트랜잭션 실행
+// @Description :
+// @Param klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
+// @Return *web3.Transaction, string
+func ExecNewTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(execTxInfo.Path, execTxInfo.Bucket, execTxInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	input, errMsg := klaytnsdkutility.GetInputData(abiMap[execTxInfo.ContractType], execTxInfo.FuncName, args...)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := klaytnmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       execTxInfo.To,
+		FromAddr:     execTxInfo.Account,
+		Input:        input,
+		Value:        big.NewInt(0),
+	}
+
+	return klaytnsdkutility.SendNewTx(txData)
 }
 
 // getLatestAbiMap : Get latest abi info from s3 bucket
