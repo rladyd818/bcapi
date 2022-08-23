@@ -68,6 +68,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 		Joins(`left join (select * from cart_auth_info where mmb_reg_id = ?) cai on cai.cart_reg_id = c.cart_reg_id and cai.mmb_reg_id = mnc.mmb_reg_id`, pMmbRegId).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? and mmb_no = ?) mi on mi.mmb_reg_id = mnc.mmb_reg_id`, pMmbRegId, pMmbNo).
+		Order(`c.cart_reg_id desc, cb.cart_brd_reg_id desc`).
 		Limit(1).Find(&cartNBrdNEnty)
 	err = crdValid.Error
 	if err != nil {
@@ -193,6 +194,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 		Joins("left join (select * from cart where cart_no = ?) c on c.cart_reg_id = mnc.cart_reg_id", pCartNo).
 		// 카르텔 관리의 권한
 		Joins(`left join (select * from cart_auth_info where mmb_reg_id = ?) cai on cai.cart_reg_id = c.cart_reg_id and cai.mmb_reg_id = mnc.mmb_reg_id`, pMmbRegId).
+		Order(`c.cart_reg_id desc`).
 		Limit(1).Find(&cartNEnty)
 	err = crdValid.Error
 	if err != nil {
@@ -268,8 +270,9 @@ func getCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 					, mnc.noti_notc_yn, mnc.coment_notc_yn, mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd, mnc.undbos_auth_regdt, mnc.undbos_auth_dtdissl
 					, mnc.undbos_nft_crd_reg_id, mnc.vist_tcnt, mi.mmb_st_cd, mi.wtddt MmbWtddt`).
 		Table("(select * from mmb_info where mmb_reg_id = ? or mmb_no = ?) mi", pMmbRegId, pMmbNo).
-		Joins("left join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id").
+		Joins("left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc on mnc.mmb_reg_id = mi.mmb_reg_id", pMmbRegId).
 		Joins("left join (select * from cart where cart_no = ?) c on c.cart_reg_id = mnc.cart_reg_id", pCartNo).
+		Order(`c.cart_reg_id desc`).
 		Limit(1).Find(&cartNEnty)
 	err = crdValid.Error
 	if err != nil {
