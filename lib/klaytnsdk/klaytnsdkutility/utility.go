@@ -29,6 +29,10 @@ import (
 
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
+	ethcommon "github.com/ethereum/go-ethereum/common"
+	ethtypes "github.com/ethereum/go-ethereum/core/types"
+	ethcrypto "github.com/ethereum/go-ethereum/crypto"
+
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/common/hexutil"
 	"github.com/gochain/gochain/v3/core/types"
@@ -85,6 +89,22 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 	rtx.Value = tx.Value()
 	rtx.Input = tx.Data()
 	rtx.Hash = tx.Hash()
+	rtx.From = from
+	rtx.V, rtx.R, rtx.S = tx.RawSignatureValues()
+
+	return rtx
+}
+
+// types.Transaction의 트랜젝션 데이터들을 web3.Transaction으로 변환하여 반환함
+func ConvertTxEth(tx *ethtypes.Transaction, from common.Address) *web3.Transaction {
+	rtx := &web3.Transaction{}
+	rtx.Nonce = tx.Nonce()
+	rtx.GasPrice = tx.GasPrice()
+	rtx.GasLimit = tx.Gas()
+	rtx.To = (*common.Address)(tx.To())
+	rtx.Value = tx.Value()
+	rtx.Input = tx.Data()
+	rtx.Hash = common.Hash(tx.Hash())
 	rtx.From = from
 	rtx.V, rtx.R, rtx.S = tx.RawSignatureValues()
 
@@ -167,6 +187,19 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKey, err := crypto.HexToECDSA(privateKeyHex)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKey-->HexToECDSA", err.Error())
+		return &ecdsa.PrivateKey{}, err
+	}
+
+	return privateKey, nil
+}
+
+// key에서 eth암호화방식으로 privateKey를 추출하여 반환함
+func GetPrivateKeyEth(key *keystore.Key) (*ecdsa.PrivateKey, error) {
+	privateKeyByte := ethcrypto.FromECDSA(key.PrivateKey)
+	privateKeyHex := hex.EncodeToString(privateKeyByte)
+	privateKey, err := ethcrypto.HexToECDSA(privateKeyHex)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKey2-->HexToECDSA", err.Error())
 		return &ecdsa.PrivateKey{}, err
 	}
 
@@ -297,6 +330,32 @@ func GetCommonTxData(keyPath string, bucket int, password string, client web3.Cl
 	return klaytn_model.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
 }
 
+func GetCommonTxDataNew(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
+	key, err := GetKey(keyPath, bucket, password)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetKey", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
+	}
+
+	privateKey, err := GetPrivateKeyEth(key)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
+	}
+
+	chainID, err := client.GetChainID(context.Background())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
+	}
+
+	return klaytn_model.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
+}
+
+// Legacy
 func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
@@ -326,6 +385,55 @@ func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
 	}
 
 	rtx := ConvertTx(signedTx, common.HexToAddress(txData.FromAddr))
+
+	return rtx, ""
+}
+
+// EIP-1559
+func SendNewTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
+	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
+	if strings.Compare(creaTxErr, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->CreateTx")
+		return nil, creaTxErr
+	}
+
+	ethTx := ethtypes.NewTx(&ethtypes.DynamicFeeTx{
+		ChainID:   txData.ChainID,
+		Nonce:     tx.Nonce(),
+		GasTipCap: tx.GasPrice(),
+		GasFeeCap: tx.GasPrice(),
+		Gas:       GAS_LIMIT,
+		To:        (*ethcommon.Address)(tx.To()),
+		Value:     txData.Value,
+		Data:      txData.Input,
+	})
+
+	signedTx, err := ethtypes.SignTx(ethTx, ethtypes.LatestSignerForChainID(txData.ChainID), txData.PrivateKey)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SignTx", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
+		return nil, bcnmafiacommon.E000300012Msg
+	}
+
+	raw, err := rlp.EncodeToBytes(signedTx)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->EncodeToBytes", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300013, err.Error())
+		return nil, bcnmafiacommon.E000300013Msg
+	}
+
+	/*
+		** raw[2:]을 하는 이유 **
+		https://ethereum.stackexchange.com/questions/124447/eth-sendrawtransaction-with-dynamicfeetx-returns-expected-input-list-for-types
+	*/
+	err = txData.Client.SendRawTransaction(context.Background(), raw[2:])
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SendRawTransactino", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
+		return nil, bcnmafiacommon.E000300009Msg
+	}
+
+	rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
 
 	return rtx, ""
 }

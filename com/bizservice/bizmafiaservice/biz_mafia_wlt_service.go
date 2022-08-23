@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"math/rand"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -797,9 +798,30 @@ func IsEnoughCoinTkn(holdBalance *big.Float, sendBalance *big.Float, client web3
 func SendCoin2(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
 
 	sendBalance := utility.FloatStrToBigInt(sendCoinInfo.Value)
-	sendCoinTx, errMsg := klaytnsdkservice.SendCoin(sendCoinInfo, sendBalance, client)
+
+	var (
+		sendCoinTx *web3.Transaction
+		errMsg     string
+	)
+
+	s1 := rand.NewSource(time.Now().UnixNano())
+	r1 := rand.New(s1)
+
+	txType := r1.Intn(2)
+
+	switch txType {
+	case 0:
+		// Legacy
+		sendCoinTx, errMsg = klaytnsdkservice.SendCoin(sendCoinInfo, sendBalance, client)
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendCoin2-->SendCoin")
+	case 1:
+		// EIP-1559
+		sendCoinTx, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, sendBalance, client)
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendCoin2-->SendCoinNew")
+	}
+
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SendCoin2-->SendCoin", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "SendCoin2-->result", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 	coin := decimal.RequireFromString(sendCoinInfo.Value)
@@ -811,7 +833,7 @@ func SendCoin2(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client)
 func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
 	balance, err := client.GetBalance(context.Background(), sendCoinInfo.Account, nil)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SendKlaytnCoin-->GetBalance", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SendCoin-->GetBalance", err.Error())
 		return &web3.Transaction{}, decimal.Decimal{}, err.Error()
 	}
 	sendBalance := utility.FloatStrToBigInt(sendCoinInfo.Value)
@@ -819,13 +841,33 @@ func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) 
 	// 전송자가 가진 금액보다 전송하려는 금액이 더 큰 경우
 	if sendBalance.Cmp(balance) > 0 {
 		errMsg := "가진 금액보다 전송하려는 금액이 더 많음"
-		utility.PrintLog(bcncommon.SystemLogError, "KlaytnSendCoin-->balance check", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "SendCoin-->balance check", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 
-	sendCoinTx, errMsg := klaytnsdkservice.SendCoin(sendCoinInfo, sendBalance, client)
+	var (
+		sendCoinTx *web3.Transaction
+		errMsg     string
+	)
+
+	s1 := rand.NewSource(time.Now().UnixNano())
+	r1 := rand.New(s1)
+
+	txType := r1.Intn(2)
+
+	switch txType {
+	case 0:
+		// Legacy
+		sendCoinTx, errMsg = klaytnsdkservice.SendCoin(sendCoinInfo, sendBalance, client)
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendCoin-->SendCoin")
+	case 1:
+		// EIP-1559
+		sendCoinTx, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, sendBalance, client)
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendCoin-->SendCoinNew")
+	}
+
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlaytnSendCoin-->SendCoin", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "SendCoin-->result", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 	coin := decimal.RequireFromString(sendCoinInfo.Value)
@@ -859,7 +901,7 @@ func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr str
 	return true
 }
 
-func SendToken2(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, to, value string, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
+func SendToken2(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, to string, value string, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
 
 	sendBalance, err := strconv.ParseInt(value, 0, 64)
 	if err != nil {
@@ -867,9 +909,29 @@ func SendToken2(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, to, value string, clie
 		return &web3.Transaction{}, decimal.Decimal{}, err.Error()
 	}
 
-	sendTknTx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(to), big.NewInt(sendBalance))
+	var (
+		sendTknTx *web3.Transaction
+		errMsg    string
+	)
+
+	s1 := rand.NewSource(time.Now().UnixNano())
+	r1 := rand.New(s1)
+
+	txType := r1.Intn(2)
+
+	switch txType {
+	case 0:
+		// Legacy
+		sendTknTx, errMsg = klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(to), big.NewInt(sendBalance))
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendToken2-->ExecTx")
+	case 1:
+		// EIP-1559
+		sendTknTx, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(to), big.NewInt(sendBalance))
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendToken2-->ExecTxNew")
+	}
+
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SendToken2-->ExecTx", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "SendToken2-->result", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 
@@ -879,7 +941,7 @@ func SendToken2(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, to, value string, clie
 }
 
 // SendToken 토큰전송
-func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr, value string, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
+func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, value string, client web3.Client) (*web3.Transaction, decimal.Decimal, string) {
 	balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
 		Account: execTxInfo.Account,
 		To:      smctrtAddr,
@@ -904,10 +966,30 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr, value strin
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 
-	sendTknTx, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), big.NewInt(sendBalance))
-	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->ExecTx", errMsg)
-		return &web3.Transaction{}, decimal.Decimal{}, errMsg
+	var (
+		sendTknTx *web3.Transaction
+		txErrMsg  string
+	)
+
+	s1 := rand.NewSource(time.Now().UnixNano())
+	r1 := rand.New(s1)
+
+	txType := r1.Intn(2)
+
+	switch txType {
+	case 0:
+		// Legacy
+		sendTknTx, txErrMsg = klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), big.NewInt(sendBalance))
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendToken-->ExecTx")
+	case 1:
+		// EIP-1559
+		sendTknTx, txErrMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), big.NewInt(sendBalance))
+		utility.PrintLog(bcncommon.SystemLogInfo, "SendToken-->ExecTxNew")
+	}
+
+	if strings.Compare(txErrMsg, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->result", txErrMsg)
+		return &web3.Transaction{}, decimal.Decimal{}, txErrMsg
 	}
 	coin := decimal.NewFromInt(sendBalance)
 
@@ -941,7 +1023,8 @@ func CheckTxStatus(tx *web3.Transaction, client web3.Client) string {
 
 		// notFoundErr는 아직 receipt가 생성되지 않은 상태
 		// pending일지 fail일지 success일지 알 수 없으나 해당 api에서 처리할 수 없으므로 pending으로 간주함
-		receipt, err := client.GetTransactionReceipt(context.Background(), tx.Hash)
+		// receipt, err := client.GetTransactionReceipt(context.TODO(), tx.Hash)
+		receipt, err := klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
 		switch err {
 		case web3.NotFoundErr:
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "receipt not created yet")

@@ -2,11 +2,15 @@ package common
 
 import (
 	"crypto/ecdsa"
+	"encoding/json"
+	"errors"
 	"math/big"
 
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
 	"github.com/ethereum/go-ethereum/accounts/keystore"
+	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 )
@@ -117,4 +121,133 @@ type EventLogs struct {
 	Name    string
 	Params  []Param
 	Address common.Address
+}
+
+type Event struct {
+	Name   string                 `json:"name"`
+	Fields map[string]interface{} `json:"fields"`
+}
+type ReceiptNew struct {
+	PostState         []byte
+	Status            uint64
+	CumulativeGasUsed uint64
+	EffectiveGasPrice uint64
+	Bloom             types.Bloom
+	Logs              []*types.Log
+	TxHash            common.Hash
+	TxIndex           uint64
+	ContractAddress   common.Address
+	GasUsed           uint64
+	ParsedLogs        []Event
+	BlockHash         common.Hash
+	BlockNumber       uint64
+	From              common.Address
+	To                *common.Address
+}
+
+func (r *ReceiptNew) UnmarshalJSON(data []byte) error {
+	var rr rpcReceiptNew
+	err := json.Unmarshal(data, &rr)
+	if err != nil {
+		return err
+	}
+	return rr.copyTo(r)
+}
+
+func (r *ReceiptNew) MarshalJSON() ([]byte, error) {
+	var rr rpcReceiptNew
+	rr.copyFrom(r)
+	return json.Marshal(&rr)
+}
+
+type rpcReceiptNew struct {
+	PostState         *hexutil.Bytes  `json:"root"`
+	Status            *hexutil.Uint64 `json:"status"`
+	CumulativeGasUsed *hexutil.Uint64 `json:"cumulativeGasUsed"`
+	EffectiveGasPrice *hexutil.Uint64 `json:"effectiveGasPrice"`
+	Bloom             *types.Bloom    `json:"logsBloom"`
+	Logs              []*types.Log    `json:"logs"`
+	TxHash            *common.Hash    `json:"transactionHash"`
+	TxIndex           *hexutil.Uint64 `json:"transactionIndex"`
+	ContractAddress   *common.Address `json:"contractAddress"`
+	GasUsed           *hexutil.Uint64 `json:"gasUsed"`
+	ParsedLogs        *[]Event        `json:"parsedLogs"`
+	BlockHash         *common.Hash    `json:"blockHash"`
+	BlockNumber       *hexutil.Uint64 `json:"blockNumber"`
+	From              *common.Address `json:"from"`
+	To                *common.Address `json:"to"`
+}
+
+func (rr *rpcReceiptNew) copyTo(r *ReceiptNew) error {
+	if rr.PostState != nil {
+		r.PostState = *rr.PostState
+	}
+	if rr.Status != nil {
+		r.Status = uint64(*rr.Status)
+	}
+	if rr.CumulativeGasUsed == nil {
+		return errors.New("missing 'cumulativeGasUsed'")
+	}
+	r.CumulativeGasUsed = uint64(*rr.CumulativeGasUsed)
+	r.EffectiveGasPrice = uint64(*rr.EffectiveGasPrice)
+	r.Bloom = *rr.Bloom
+	if rr.Logs == nil {
+		return errors.New("missing 'logs'")
+	}
+	r.Logs = rr.Logs
+	if rr.TxHash == nil {
+		return errors.New("missing 'transactionHash'")
+	}
+	r.TxHash = *rr.TxHash
+	if rr.TxIndex == nil {
+		return errors.New("missing 'transactionIndex'")
+	}
+	r.TxIndex = uint64(*rr.TxIndex)
+	if rr.ContractAddress != nil {
+		r.ContractAddress = *rr.ContractAddress
+	}
+	if rr.GasUsed == nil {
+		return errors.New("missing 'gasUsed'")
+	}
+	r.GasUsed = uint64(*rr.GasUsed)
+	if rr.BlockHash == nil {
+		return errors.New("missing 'blockHash'")
+	}
+	r.BlockHash = *rr.BlockHash
+	if rr.BlockNumber == nil {
+		return errors.New("missing 'blockNumber'")
+	}
+	r.BlockNumber = uint64(*rr.BlockNumber)
+	if rr.From == nil {
+		return errors.New("missing 'from'")
+	}
+	r.From = *rr.From
+	if rr.To != nil {
+		r.To = rr.To
+	}
+	return nil
+}
+
+func (rr *rpcReceiptNew) copyFrom(r *ReceiptNew) {
+	rr.PostState = (*hexutil.Bytes)(&r.PostState)
+	rr.Status = (*hexutil.Uint64)(&r.Status)
+	rr.CumulativeGasUsed = (*hexutil.Uint64)(&r.CumulativeGasUsed)
+	rr.Bloom = &r.Bloom
+	rr.Logs = r.Logs
+	rr.TxHash = &r.TxHash
+	rr.TxIndex = (*hexutil.Uint64)(&r.TxIndex)
+	rr.ContractAddress = &r.ContractAddress
+	rr.GasUsed = (*hexutil.Uint64)(&r.GasUsed)
+	rr.ParsedLogs = &r.ParsedLogs
+	rr.BlockHash = &r.BlockHash
+	rr.BlockNumber = (*hexutil.Uint64)(&r.BlockNumber)
+	rr.From = &r.From
+	rr.To = r.To
+}
+
+type FeeHistory struct {
+	OldestBlock   *hexutil.Uint64     `json:"oldestBlock"`
+	BaseFeePerGas []*hexutil.Uint64   `json:"baseFeePerGas"`
+	GasUsedRatio  []*big.Int          `json:"gasUsedRatio"`
+	Reward        [][]*hexutil.Uint64 `json:"reward"`
 }
