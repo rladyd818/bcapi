@@ -88,16 +88,6 @@ func socCertReq(c *gin.Context) {
 			return
 		}
 
-		//// tokenInfo 존재 유무 확인
-		//var appTokenInfo bmlmafiacommon.WebAppTokenInfo
-		//val, ok := c.Get("tokenInfo")
-		//if !ok || val == nil || val == "" {
-		//	utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
-		//} else {
-		//	// tokenInfo 가져오기
-		//	appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
-		//}
-
 		httpReqNRes := bmlmafiamem.HttpReqNRes{
 			Req: c.Request,
 			Res: c.Writer,
@@ -116,6 +106,111 @@ func socCertReq(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
 				bcncommon.CommonResultD:   socialCertfcReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// goglOtimpKyInqReq : MEM-04-004 Google OTP 키 조회
+// @Summary :
+// @Description QR 코드 생성 후 반환
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func goglOtimpKyInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpKyInq(appTokenInfo, db)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// goglOtimpCertReq : MEM-04-005 Google OTP 인증
+// @Summary :
+// @Description 사용자가 인증기로부터 입력한 인증번호를 검증
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func goglOtimpCertReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpCertReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpCert(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpCertReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {

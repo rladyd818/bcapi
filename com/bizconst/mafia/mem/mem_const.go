@@ -1,5 +1,7 @@
 package mem
 
+const MafiaDomain = "mafianft.com"
+
 // 공통코드
 const (
 	MmbGrdCapo     = "MB00700001" //	카포
@@ -21,7 +23,7 @@ const (
 	// 회원상태코드
 	Nothing               = Status("")           //Nothing 비회원
 	Socialcertfccompl     = Status("MB00500001") //socialcertfccompl	소셜인증완료
-	Smscertfccompl        = Status("MB00500002") //smscertfccompl	sms인증완료
+	Otpcertfccompl        = Status("MB00500002") //otpcertfccompl	otp인증완료
 	Concernsphereregcompl = Status("MB00500003") //concernsphereregcompl	관심분야등록완료
 	Nicknameregcompl      = Status("MB00500004") //nicknameregcompl	닉네임등록완료
 	Pinnumbersettupcompl  = Status("MB00500005") //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
