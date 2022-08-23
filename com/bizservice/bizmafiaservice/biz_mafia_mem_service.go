@@ -64,6 +64,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/pquerna/otp"
+	"github.com/pquerna/otp/totp"
 	"io/ioutil"
 	"net/http"
 	"net/url"
@@ -846,6 +848,8 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 			case bcnmafiamem.Nothing: // 비회원
 				// 비회원이면 단계 확인 필요 없음
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
+				return enc.NewErrNCode(bcnmafiacommon.E000400043, errors.New(bcnmafiacommon.E000400043Msg))
+			case bcnmafiamem.Otpcertfccompl: // OTP인증완료
 				return enc.NewErrNCode(bcnmafiacommon.E000400015, errors.New(bcnmafiacommon.E000400015Msg))
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
 				return enc.NewErrNCode(bcnmafiacommon.E000400016, errors.New(bcnmafiacommon.E000400016Msg))
@@ -1201,6 +1205,134 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	return reply, true, "", ""
 }
 
+// GoglOtimpKyInq MEM-04-004 Google OTP 키 조회
+// @Summary :
+// @Description : QR 코드 생성 후 반환
+// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
+// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
+func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.GoglOtimpKyInqReply, bool, string, string) {
+	var (
+		enc      *bmlmafiacommon.ErrNCode
+		err      error
+		srvrTime time.Time
+		crdValid *gorm.DB
+		key      *otp.Key
+
+		reply   bmlmafiamem.GoglOtimpKyInqReply
+		mmbInfo dbmlmafiamem.MmbInfo
+		msgi    dbmlmafiamem.MmbSocGearInfo
+	)
+
+	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
+	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
+	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Socialcertfccompl)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpKyInq --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 3. OTP 키 생성
+	key, err = totp.Generate(totp.GenerateOpts{
+		Issuer:      bcnmafiamem.MafiaDomain,
+		AccountName: mmbInfo.Eml,
+		Algorithm:   otp.AlgorithmSHA512,
+	})
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "totp.Generate", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400041, errors.New(bcnmafiacommon.E000400041Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpKyInq --> key", key.String())
+	utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpKyInq --> code", key.Secret())
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 5. key를 해당 사용자의 데이터베이스에 저장
+	mmbInfo.GoglOtimpKy = key.Secret()
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	crdValid = db.Updates(&mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Updates(&mmbInfo)", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400039, errors.New(bcnmafiacommon.E000400039Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400040, errors.New(bcnmafiacommon.E000400040Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	crdValid = nil
+
+	// 8. 키 반환
+	reply.GoglOtimpKy = key.Secret()
+
+	return reply, true, "", ""
+}
+
+// GoglOtimpCert MEM-04-005 Google OTP 인증
+// @Summary :
+// @Description : 사용자가 인증기로부터 입력한 인증번호를 검증
+// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
+// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
+func GoglOtimpCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpCertReq) (bmlmafiamem.GoglOtimpCertReply, bool, string, string) {
+	var (
+		enc      *bmlmafiacommon.ErrNCode
+		err      error
+		srvrTime time.Time
+		crdValid *gorm.DB
+		valid    bool
+
+		reply   bmlmafiamem.GoglOtimpCertReply
+		mmbInfo dbmlmafiamem.MmbInfo
+		msgi    dbmlmafiamem.MmbSocGearInfo
+	)
+
+	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
+	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
+	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Socialcertfccompl)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpKyInq --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 1. 디비에 저장된 키를 다시 꺼내옴
+	// 2. 패스코드 검증
+	utility.PrintLog(bcncommon.SystemLogError, "pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
+	utility.PrintLog(bcncommon.SystemLogError, "mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
+	valid = totp.Validate(pRequest.GoglOtimpCertNo, mmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "OTP Invalid passcode!")
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400042, errors.New(bcnmafiacommon.E000400042Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	utility.PrintLog(bcncommon.SystemLogError, "OTP Valid passcode!")
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// -------------4. 회원상태 변경 저장
+	mmbInfo.MmbStCd = string(bcnmafiamem.Otpcertfccompl)
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	crdValid = db.Updates(&mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400028, errors.New(bcnmafiacommon.E000400028Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	if crdValid.RowsAffected < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "db.Updates(&mmbInfo)", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400029, errors.New(bcnmafiacommon.E000400029Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	crdValid = nil
+
+	return reply, true, "", ""
+}
+
 // CncrnSphrSave MEM-04-001 관심분야 저장 요청
 // @Summary :
 // @Description :
@@ -1224,7 +1356,7 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
-	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Socialcertfccompl)
+	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Otpcertfccompl)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CncrnSphrSave --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
 		return reply, false, enc.Code(), enc.Error()
@@ -1271,7 +1403,10 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	}
 
 	// 회원상태 변경
-	crdValid = tx.Model(&mmbInfo).Update("mmb_st_cd", bcnmafiamem.Concernsphereregcompl)
+	mmbInfo.MmbStCd = string(bcnmafiamem.Concernsphereregcompl)
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -1312,6 +1447,7 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		err      error
 		tx       *gorm.DB
 		crdValid *gorm.DB
+		srvrTime time.Time
 
 		reply bmlmafiamem.NickSaveReply
 
@@ -1341,9 +1477,16 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
 	mmbInfo.Nick = pRequest.Nick
 	mmbInfo.StMsg = pRequest.StMsg
-	crdValid = tx.Model(&mmbInfo).Updates(&mmbInfo)
+	// 회원상태 변경
+	mmbInfo.MmbStCd = string(bcnmafiamem.Nicknameregcompl)
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NickSave Updates(&mmbInfo)", err.Error())
@@ -1354,23 +1497,6 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "NickSave Updates(&mmbInfo)", err.Error(), "mmbInfo.Nick", mmbInfo.Nick, "mmbInfo.StMsg", mmbInfo.StMsg)
 		enc = enc.NewErrNCode(bcnmafiacommon.E000400031, errors.New(bcnmafiacommon.E000400031Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	crdValid = nil
-
-	// 회원상태 변경
-	crdValid = tx.Model(&mmbInfo).Update("mmb_st_cd", bcnmafiamem.Nicknameregcompl)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400028, errors.New(bcnmafiacommon.E000400028Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "NickSave Update(\"mmb_st_cd\", bcnmafiamem.Nicknameregcompl)", err.Error(),
-			"bcnmafiamem.Nicknameregcompl", bcnmafiamem.Nicknameregcompl)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400029, errors.New(bcnmafiacommon.E000400029Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 	crdValid = nil
@@ -1479,7 +1605,10 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	crdValid = nil
 
 	// -------------4. 회원상태 변경 저장
-	crdValid = tx.Model(&mmbInfo).Update("mmb_st_cd", bcnmafiamem.Pinnumbersettupcompl)
+	mmbInfo.MmbStCd = string(bcnmafiamem.Pinnumbersettupcompl)
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -1488,7 +1617,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"mmb_st_cd\", bcnmafiamem.Pinnumbersettupcompl)", err.Error(),
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(mmb_st_cd, bcnmafiamem.Pinnumbersettupcompl)", err.Error(),
 			"bcnmafiamem.Pinnumbersettupcompl", bcnmafiamem.Pinnumbersettupcompl)
 		enc = enc.NewErrNCode(bcnmafiacommon.E000400029, errors.New(bcnmafiacommon.E000400029Msg))
 		return reply, false, enc.Code(), enc.Error()

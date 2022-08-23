@@ -115,6 +115,20 @@ type Pin_NoSaveReply struct {
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
+// MEM-04-004 Google OTP 키 조회
+type GoglOtimpKyInqReq struct {
+}
+type GoglOtimpKyInqReply struct {
+	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+}
+
+// MEM-04-005 Google OTP 키 조회
+type GoglOtimpCertReq struct {
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+type GoglOtimpCertReply struct {
+}
+
 // LgnSocCertReq MEM-05-001 로그인 소셜 인증 요청
 type LgnSocCertReq = SocCertReq
 type LgnSocCertReply struct {
