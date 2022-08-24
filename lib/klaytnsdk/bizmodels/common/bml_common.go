@@ -248,6 +248,6 @@ func (rr *rpcReceiptNew) copyFrom(r *ReceiptNew) {
 type FeeHistory struct {
 	OldestBlock   *hexutil.Uint64     `json:"oldestBlock"`
 	BaseFeePerGas []*hexutil.Uint64   `json:"baseFeePerGas"`
-	GasUsedRatio  []*big.Int          `json:"gasUsedRatio"`
+	GasUsedRatio  []*float64          `json:"gasUsedRatio"`
 	Reward        [][]*hexutil.Uint64 `json:"reward"`
 }
