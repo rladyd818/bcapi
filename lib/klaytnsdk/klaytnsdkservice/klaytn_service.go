@@ -12,10 +12,13 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	ethcommon "github.com/ethereum/go-ethereum/common"
 
 	// "encoding/hex"
 	"math/big"
@@ -56,7 +59,7 @@ func init() {
 
 	db, err := database.Initialize(useConfig.DataBaseTarget)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->database.Initialize", err)
+		utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->database.Initialize", err.Error())
 	}
 
 	// 서버실행시 최초 1회 실행
@@ -172,7 +175,7 @@ func GetLatestBlockNumber(client web3.Client, ctx context.Context) (uint64, erro
 
 	block, err := client.GetBlockByNumber(ctx, nil, false)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlockNumber->GetBlockByNumber", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlockNumber->GetBlockByNumber", err.Error())
 		return 0, err
 	}
 
@@ -187,7 +190,7 @@ func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool, ctx c
 	blockNumber := new(big.Int).SetUint64(bNumber)
 	block, err := client.GetBlockByNumber(ctx, blockNumber, includeTxs)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err.Error())
 		return &web3.Block{}, err
 	}
 
@@ -202,7 +205,7 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 	comHash := common.HexToHash(hashHex)
 	receipt, err := client.GetTransactionReceipt(ctx, comHash)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceipt->GetTransactionReceipt", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceipt->GetTransactionReceipt", err.Error())
 		return &web3.Receipt{}, err
 	}
 
@@ -212,7 +215,7 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, error) {
 	rClient, err := rpc.Dial(useConfig.KlaytnServer[1])
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceiptNew->Dial", err.Error())
 		return &klaytnmodel.ReceiptNew{}, err
 	}
 
@@ -238,13 +241,13 @@ func BlockNumber() (uint64, error) {
 	var blockNumber string
 	callError := rClient.CallContext(context.Background(), &blockNumber, "eth_blockNumber")
 	if callError != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->CallContext", callError)
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->CallContext", callError.Error())
 		return emptyRet, err
 	}
 
 	ret, err := hexutil.DecodeUint64(blockNumber)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->DecodeUint64", err)
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->DecodeUint64", err.Error())
 		return emptyRet, err
 	}
 
@@ -306,7 +309,7 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 	var emptyRet string
 	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->Dial", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
 		return emptyRet, err
 	}
 
@@ -332,31 +335,31 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 	var gasUsedHexStr string
 	callError := rClient.CallContext(context.TODO(), &gasUsedHexStr, "eth_estimateGas", msg)
 	if callError != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError.Error())
 		return emptyRet, callError
 	}
 
 	gasUsedInt64, err := strconv.ParseInt(gasUsedHexStr, 0, 64)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
 		return emptyRet, err
 	}
 
 	var feeHistory klaytnmodel.FeeHistory
 	historyError := rClient.CallContext(context.TODO(), &feeHistory, "eth_feeHistory", []interface{}{"0x1", "latest", make([]float64, 0)}...)
 	if historyError != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_feeHistory", historyError)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_feeHistory", historyError.Error())
 		return emptyRet, historyError
 	}
 
 	if feeHistory.BaseFeePerGas == nil || len(feeHistory.BaseFeePerGas) == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->length check", callError)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->length check", callError.Error())
 		return emptyRet, errors.New("length error")
 	}
 
 	gasInt64, err := strconv.ParseInt(feeHistory.BaseFeePerGas[0].String(), 0, 64)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err)
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
 		return emptyRet, err
 	}
 
@@ -479,4 +482,109 @@ func getLatestAbiMap(db *gorm.DB) {
 
 func GetAbiMap() map[string]string {
 	return abiMap
+}
+
+func GetEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []klaytnsdkbmlcommon.EventLogs) {
+	var logs []klaytnsdkbmlcommon.EventLogs
+	parsedAbi, _ := klaytnsdkutility.GetParsedAbi(abi)
+
+	for _, logItem := range receipt.Logs {
+		log := klaytnsdkbmlcommon.EventLogs{}
+		log.Address = common.Address(logItem.Address)
+
+		topicZero := ethcommon.BytesToHash(logItem.Topics[0].Bytes())
+		event, err := parsedAbi.EventByID(topicZero)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->EventByID", "topicZero: "+topicZero.String())
+			utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->EventByID", err.Error())
+			return false, []klaytnsdkbmlcommon.EventLogs{}
+		}
+		log.Name = event.Name
+		dataList, err := parsedAbi.Unpack(event.Name, logItem.Data)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->Unpack", "event.Name: "+event.Name)
+			utility.PrintLog(bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->Unpack", err.Error())
+			return false, []klaytnsdkbmlcommon.EventLogs{}
+		}
+
+		params := make([]klaytnsdkbmlcommon.Param, 0, len(event.Inputs))
+		topicIndex := 1 //indexed value are put in topic
+		dataIndex := 0  // no indexed value are put in data
+		for _, input := range event.Inputs {
+			param := klaytnsdkbmlcommon.Param{}
+
+			param.Name = input.Name
+			param.Type = input.Type.String()
+			var value interface{}
+			if input.Indexed {
+				value = logItem.Topics[topicIndex]
+				topicIndex++
+			} else {
+				value = dataList[dataIndex]
+				dataIndex++
+			}
+			param.Value = fmt.Sprintf("%v", value)
+
+			params = append(params, param)
+		}
+		log.Params = params
+
+		logs = append(logs, log)
+	}
+
+	if logs == nil {
+		logs = make([]klaytnsdkbmlcommon.EventLogs, 0)
+	}
+
+	return true, logs
+}
+
+func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
+
+	/*
+		** 트랜잭션 해쉬에 있는 input data decode **
+		https://ethereum.stackexchange.com/questions/29809/how-to-decode-input-data-with-abi-using-golang
+	*/
+
+	var ret bool
+	txByHash, err := client.GetTransactionByHash(context.Background(), tx.Hash)
+	switch err {
+	case web3.NotFoundErr:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "block not created yet")
+
+	case nil:
+		if txByHash == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "txByHash is nil")
+		} else if txByHash.BlockNumber == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "transaction '"+tx.Hash.String()+"' is nil")
+		} else {
+			// 성공
+			ret = true
+		}
+	default:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", err.Error())
+	}
+
+	return ret
+}
+
+func CheckReceiptStatus(txHashStr string, receipt *klaytnsdkbmlcommon.ReceiptNew, err error) string {
+	txStatus := "WL00300001" // 전송중
+	switch err {
+	case web3.NotFoundErr:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "receipt not created yet")
+	case nil:
+		if receipt == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", "transaction "+txHashStr+"'s receipt is nil")
+		}
+		if receipt.Status == 0 {
+			txStatus = "WL00300003" // 실패
+		} else if receipt.Status == 1 {
+			txStatus = "WL00300002" // 성공
+		}
+	default:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionReceipt", err.Error())
+	}
+
+	return txStatus
 }
