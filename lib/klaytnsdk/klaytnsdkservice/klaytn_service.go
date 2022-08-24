@@ -76,7 +76,11 @@ func init() {
 	}()
 }
 
-// s3에 저장하는 방식 v2
+// CreateAccount : go-ethereum의 keystore를 이용하여 지갑을 생성하여 반환하는 함수
+// @Summary :
+// @Description :
+// @Param ingredients ...string
+// @Return bool, string, accounts.Account, string
 func CreateAccount(ingredients ...string) (bool, string, accounts.Account, string) {
 	if ingredients == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CreateAccount->ingredients", ingredients)
@@ -127,6 +131,11 @@ func CreateAccount(ingredients ...string) (bool, string, accounts.Account, strin
 // 	return tx, ""
 // }
 
+// BalanceOf : 컨트랙트의 balanceOf를 호출하여 지갑에 해당하는 토큰밸런스를 반환하는 함수
+// @Summary :
+// @Description :
+// @Param m klaytnmodel.BalanceOfForm, contractType string, client web3.Client
+// @Return int64, string
 func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, string) {
 	fromAddr := common.HexToAddress(m.Account)
 	input, errMsg := klaytnsdkutility.GetInputData(abiMap[contractType], "balanceOf", fromAddr)
@@ -168,6 +177,11 @@ func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Cli
 // 	return ret, errMsg
 // }
 
+// GetLatestBlockNumber : web3.Client에 연결된 체인의 마지막 블록번호를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client web3.Client, ctx context.Context
+// @Return uint64, error
 func GetLatestBlockNumber(client web3.Client, ctx context.Context) (uint64, error) {
 	if ctx == nil {
 		ctx = context.TODO()
@@ -182,6 +196,11 @@ func GetLatestBlockNumber(client web3.Client, ctx context.Context) (uint64, erro
 	return block.Number.Uint64(), nil
 }
 
+// GetBlockByNumber : web3.Client에 연결된 체인에서 블록번호에 해당하는 블록을 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client web3.Client, bNumber uint64, includeTxs bool, ctx context.Context
+// @Return *web3.Block
 func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool, ctx context.Context) (*web3.Block, error) {
 	if ctx == nil {
 		ctx = context.TODO()
@@ -197,6 +216,11 @@ func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool, ctx c
 	return block, nil
 }
 
+// GetTransactionReceipt : web3.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client web3.Client, hashHex string, ctx context.Context
+// @Return *web3.Receipt, error
 func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Context) (*web3.Receipt, error) {
 	if ctx == nil {
 		ctx = context.TODO()
@@ -212,6 +236,11 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 	return receipt, nil
 }
 
+// GetTransactionReceiptNew : web3.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수(effectiveGasPrice포함)
+// @Summary :
+// @Description :
+// @Param txHash common.Hash
+// @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, error) {
 	rClient, err := rpc.Dial(useConfig.KlaytnServer[1])
 	if err != nil {
@@ -230,6 +259,11 @@ func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, erro
 	return receipt, callError
 }
 
+// BlockNumber : web3.Client에 연결된 체인에서 블록번호를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param
+// @Return uint64, error
 func BlockNumber() (uint64, error) {
 	var emptyRet uint64
 	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
@@ -254,10 +288,10 @@ func BlockNumber() (uint64, error) {
 	return ret, nil
 }
 
-// function name : SendCoin
-// @Summary : 코인 전송에 사용
+// SendCoin : 코인을 전송하는 함수
+// @Summary :
 // @Description :
-// @Param account string, to string, regId string, value int64, client web3.Client
+// @Param sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client
 // @Return *web3.Transaction, string
 func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client) (*web3.Transaction, string) {
 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
@@ -277,10 +311,10 @@ func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, clie
 	return klaytnsdkutility.SendTx(txData)
 }
 
-// function name : SendCoinNew
-// @Summary : 코인 전송에 사용 EIP-1559
+// SendCoinNew : 코인을 전송하는 함수(EIP-1559)
+// @Summary :
 // @Description :
-// @Param account string, to string, regId string, value int64, client web3.Client
+// @Param sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client
 // @Return *web3.Transaction, string
 func SendCoinNew(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client) (*web3.Transaction, string) {
 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
@@ -300,10 +334,10 @@ func SendCoinNew(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, c
 	return klaytnsdkutility.SendNewTx(txData)
 }
 
-// function name : GetEstimateGas
-// @Summary : 실행 가스 추정
+// GetEstimateGas : 트랜잭션 실행 가스를 예측하여 반환하는 함수
+// @Summary :
 // @Description :
-// @Param account string, to string, client web3.Client
+// @Param msg map[string]interface{}, client web3.Client
 // @Return string, error
 func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, error) {
 	var emptyRet string
@@ -368,10 +402,10 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 	return ret, nil
 }
 
-// function name : ExecTx
-// @Summary : 컨트랙트에 트랜잭션 실행
+// ExecTx : 트랜잭션을 요청하는 함수
+// @Summary :
 // @Description :
-// @Param klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
+// @Param execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
 // @Return *web3.Transaction, string
 func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxData(execTxInfo.Path, execTxInfo.Bucket, execTxInfo.Password, client)
@@ -396,10 +430,10 @@ func ExecTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...inter
 	return klaytnsdkutility.SendTx(txData)
 }
 
-// function name : ExecNewTx
-// @Summary : 컨트랙트에 EIP-1559 트랜잭션 실행
+// ExecNewTx : 트랜잭션을 요청하는 함수(EIP-1559 동적 가스비 적용)
+// @Summary :
 // @Description :
-// @Param klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
+// @Param execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}
 // @Return *web3.Transaction, string
 func ExecNewTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
 	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(execTxInfo.Path, execTxInfo.Bucket, execTxInfo.Password, client)
@@ -427,7 +461,7 @@ func ExecNewTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...in
 // getLatestAbiMap : Get latest abi info from s3 bucket
 // @Summary : This function is automatically called by goroutin every 5minutes to get the latest abi information from the s3 bucket
 // @Description :
-// @Param kdb *gorm.DB
+// @Param db *gorm.DB
 // @Return
 func getLatestAbiMap(db *gorm.DB) {
 	utility.PrintLog(bcncommon.SystemLogInfo, "getLatestAbiMap-->Notice", "abi최신화 시작")
@@ -480,10 +514,20 @@ func getLatestAbiMap(db *gorm.DB) {
 	}
 }
 
+// GetAbiMap : 사용하는 모든 컨트랙트의 abi가 담긴 map을 반환하는 함수
+// @Summary :
+// @Description :
+// @Param
+// @Return map[string]string
 func GetAbiMap() map[string]string {
 	return abiMap
 }
 
+// GetEventLogs : receipt의 event log를 읽어서 반환하는 함수
+// @Summary :
+// @Description :
+// @Param receipt klaytnsdkbmlcommon.ReceiptNew, abi string
+// @Return bool, []klaytnsdkbmlcommon.EventLogs
 func GetEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []klaytnsdkbmlcommon.EventLogs) {
 	var logs []klaytnsdkbmlcommon.EventLogs
 	parsedAbi, _ := klaytnsdkutility.GetParsedAbi(abi)
@@ -539,10 +583,15 @@ func GetEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []kl
 	return true, logs
 }
 
+// CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
+// @Summary :
+// @Description :
+// @Param tx *web3.Transaction, client web3.Client
+// @Return bool
 func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
 
 	/*
-		** 트랜잭션 해쉬에 있는 input data decode **
+		** 트랜잭션 해시에 있는 input data decode **
 		https://ethereum.stackexchange.com/questions/29809/how-to-decode-input-data-with-abi-using-golang
 	*/
 
@@ -568,6 +617,11 @@ func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
 	return ret
 }
 
+// CheckReceiptStatus : klaytn_service의 GetTransactionReceiptNew의 반환값들을 넣고, receipt상태를 확인하여 반환하는 함수
+// @Summary :
+// @Description :
+// @Param tx txHashStr string, receipt *klaytnsdkbmlcommon.ReceiptNew, err error
+// @Return string
 func CheckReceiptStatus(txHashStr string, receipt *klaytnsdkbmlcommon.ReceiptNew, err error) string {
 	txStatus := "WL00300001" // 전송중
 	switch err {
