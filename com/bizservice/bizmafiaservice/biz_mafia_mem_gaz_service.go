@@ -81,7 +81,10 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 // @Return bool, string, string, bmlmafiamem.MpagMmbInfoReply
 func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlmafiamem.MpagMmbInfoReq) (bool, string, string, bmlmafiamem.MpagMmbInfoReply) {
 
-	var mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
+	var (
+		mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
+		sCrdCnt          int64
+	)
 
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 활동정보공개, 차단회원 수
 	dbMmbInfo := db.Select(`
@@ -91,7 +94,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			mi.sys_noti_notc_yn,
 			mi.stk_notc_yn,
 			mi.act_info_rlse_yn,
-			(SELECT COUNT(blk_mmb_reg_id) FROM mmb_blk WHERE mmb_reg_id = ?) as blk_cnt
+			(SELECT COUNT(blk_mmb_reg_id) FROM mmb_blk WHERE mmb_reg_id = ?) as blk_cnt,
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
@@ -121,6 +124,17 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if mpagMmbInfoReply.CncrnSphrList == nil {
 		mpagMmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
+	}
+
+	// 회원의 s카드 소유 확인
+	dBosCrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfoInq.MmbNo)
+	dBosCrdCnt = dBosCrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100001' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+	dBosCrdCnt = dBosCrdCnt.Count(&sCrdCnt)
+
+	if sCrdCnt > 0 {
+		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
+	} else {
+		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "N"
 	}
 
 	return true, "", "", mpagMmbInfoReply

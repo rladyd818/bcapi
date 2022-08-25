@@ -39,6 +39,7 @@ type BasicInfo struct {
 	StkNotcYn        string `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                 //스테이킹알림여부
 	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
+	CartOpenPosbYn   string `json:"cartl_open_possible_fg" gorm:""`                          //카르텔개설가능여부
 }
 
 // 마이페이지회원정보회신 - 관심분야목록
@@ -92,7 +93,7 @@ type FrndList struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
 	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
-	NotcYn           string `json:"note_fg" gorm:"cloumn:notc_yn"`                        //알림여부
+	NotcYn           string `json:"note_fg" gorm:"column:notc_yn"`                        //알림여부
 }
 
 // FrndListReq : 친구목록정보요청
