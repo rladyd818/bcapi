@@ -54,3 +54,16 @@ type MmbWltTrscInfo struct {
 func (MmbWltTrscInfo) TableName() string {
 	return "mmb_wlt_trsc_info"
 }
+
+// MmbWltCntzInfo : 회원지갑중앙화정보
+type MmbWltCntzInfo struct {
+	MmbRegId    string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	WltRegSeq   int64  `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`            //지갑등록SEQ
+	SmctrtRegId string `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`    //스마트컨트랙트등록ID
+	CntzApvYn   string `json:"centz_approval_fg" gorm:"column:cntz_apv_yn"`         //중앙화승인여부
+}
+
+// TableName : mmb_wlt_cntz_info
+func (MmbWltCntzInfo) TableName() string {
+	return "mmb_wlt_cntz_info"
+}
