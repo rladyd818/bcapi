@@ -324,8 +324,8 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 	if genCrdCnt < 4 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
-		return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 권한이 없습니다")
+		return false, bcncommon.E000100001, "언더보스 권한이 없습니다"
 	}
 
 	// 카르텔 설정 보스 회원 정보 조회
