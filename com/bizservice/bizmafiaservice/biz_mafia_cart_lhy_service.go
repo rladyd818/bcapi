@@ -267,11 +267,11 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 							select 
 								cur_ownr_mmb_reg_id as mmb_reg_id, 
 								nft_crd_dv_cd, 
-								nft_crd_grd_cd, count(*) crd_cnt
+								count(*) crd_cnt
 							from nft_crd 
 							where nft_crd_st_cd in ('NF00300004','NF00300005')
 							and nft_crd_dv_cd = 'NF00100003'
-							group by cur_ownr_mmb_reg_id, nft_crd_dv_cd, nft_crd_grd_cd) mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.crd_cnt > 3`)
+							group by cur_ownr_mmb_reg_id, nft_crd_dv_cd) mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.crd_cnt > 3`)
 	d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400003'")
 	d2 = d2.Joins("inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = ?", pCartUndbosTgtrInqReq.CartNo)
 	d2 = d2.Joins("inner join (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA004' AND use_yn = 'Y') cc1 ON cc1.com_cd = mnc.cart_mmb_grd_cd")
