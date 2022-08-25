@@ -77,7 +77,7 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300001'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN com_cd_info cci ON cci.com_cd = mnc.cart_mmb_grd_cd")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
-		dbApvWatgMmbList = dbApvWatgMmbList.Where("c.cart_no = ? AND mi.nick LIKE ?", pApvWatgMmbListReq.CartNo, "%"+pApvWatgMmbListReq.Srchw+"%")
+		dbApvWatgMmbList = dbApvWatgMmbList.Where("c.cart_no = ? AND mi.nick LIKE ?", pApvWatgMmbListReq.CartNo, "%"+strings.TrimSpace(pApvWatgMmbListReq.Srchw)+"%")
 		if err = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbList).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->apvWatgMmbList", dbApvWatgMmbList.Error.Error())
 			return false, bcnmafiacommon.E001205001, bcnmafiacommon.E001205001Msg, bmlmafiacart.ApvWatgMmbListReply{}
@@ -125,7 +125,7 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN com_cd_info cci ON cci.com_cd = mnc.cart_mmb_grd_cd")
-		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ?", pCartMmbListReq.CartNo, "%"+pCartMmbListReq.Srchw+"%")
+		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ?", pCartMmbListReq.CartNo, "%"+strings.TrimSpace(pCartMmbListReq.Srchw)+"%")
 		if err = dbCartMmbList.Scan(&cartMmbListReply.CartActMmbList).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbListInq-->cartMmbList", dbCartMmbList.Error.Error())
 			return false, bcnmafiacommon.E001205003, bcnmafiacommon.E001205003Msg, bmlmafiacart.CartMmbListReply{}
@@ -382,7 +382,7 @@ func CartStopMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbL
 		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = '001'")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON cc1.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300005'")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN com_cd_info cci ON cci.com_cd = mnc.cart_mmb_grd_cd")
-		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND cc1.nick LIKE ?", pCartStopMmbListReq.CartNo, "%"+pCartStopMmbListReq.Srchw+"%")
+		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND cc1.nick LIKE ?", pCartStopMmbListReq.CartNo, "%"+strings.TrimSpace(pCartStopMmbListReq.Srchw)+"%")
 		if err = dbStopMmbList.Scan(&cartStopMmbListReply.CartStopMmbList).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartStopMmbListInq-->cartStopMmbList", dbStopMmbList.Error.Error())
 			return false, bcnmafiacommon.E001205009, bcnmafiacommon.E001205009Msg, bmlmafiacart.CartStopMmbListReply{}
@@ -795,7 +795,6 @@ func CartClse(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlma
 			}
 
 		} else if mmbCount > 1 {
-
 			return false, bcnmafiacommon.E001205012, bcnmafiacommon.E001205012Msg
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartClse-->cartAuthInfo", resp)
@@ -940,29 +939,23 @@ func CartNtryApvCnfm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvInfo
 					NtryApvChgYn:      "Y",
 					NtryApvChgCnfmMsg: "변경 되었습니다.",
 				}
-
 				return true, "", "", res
 
 			} else if pCartNtryApvInfoReq.NtryApvYn == "N" {
-
 				res := bmlmafiacart.CartNtryApvInfoReply{
 					NtryApvChgYn:      "Y",
 					NtryApvChgCnfmMsg: "가입대기중인 회원이 있습니다.",
 				}
-
 				return true, "", "", res
 			}
 		}
 	// 현재가입승인여부 N
 	case "N":
-
 		res := bmlmafiacart.CartNtryApvInfoReply{
 			NtryApvChgYn:      pCartNtryApvInfoReq.NtryApvYn,
 			NtryApvChgCnfmMsg: "변경 되었습니다.",
 		}
-
 		return true, "", "", res
-
 	}
 	return true, "", "", cartNtryApvInfoReply
 }
@@ -1003,7 +996,6 @@ func CartSettpInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoR
 		utility.PrintLog(bcncommon.SystemLogError, "CartSettpInfoInq-->Find", err.Error())
 		return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReply{}
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "CartSefMmbInfoInq-->cartSefMmbInfoReply.SefBasicInfo %+v", cartSettpInfoReply)
 	return true, "", "", cartSettpInfoReply
 }
 
@@ -1026,7 +1018,7 @@ func CartAllMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchIn
 	dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
 	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
 	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN com_cd_info cci ON cci.com_cd = mnc.cart_mmb_grd_cd")
-	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, mnc.cart_mmb_grd_cd ASC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+pCartAllMmbSrchInfoReq.Srchw+"%", pMmbInfo.MmbNo)
+	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, mnc.cart_mmb_grd_cd ASC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+strings.TrimSpace(pCartAllMmbSrchInfoReq.Srchw)+"%", pMmbInfo.MmbNo)
 	if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartAllMmbSrch-->CartAllMmbList", dbCartMmbList.Error.Error())
 		return false, bcnmafiacommon.E001205003, bcnmafiacommon.E001205003Msg, bmlmafiacart.CartAllMmbSrchReply{}

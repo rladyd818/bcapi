@@ -763,7 +763,7 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 	)
 
 	// 친구의 회원등록ID
-	err := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndAddInfoReq.FrndMmbNo).Error
+	err := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pFrndAddInfoReq.FrndMmbNo).Find(&FrndRegId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->FrndId-->Find", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
@@ -780,20 +780,23 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 		return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
 	}
 
-	// 친구추가
-	srvrTime, _ := utility.GetSrvrTime(db)
-	FrndAdd := dbmlmafiamem.MmbFrnd{
-		MmbRegId:     pMmbInfo.MmbRegId,
-		MmbFrndRegId: FrndRegId,
-		NotcYn:       notcYn,
-		Regdt:        srvrTime,
-	}
-	if err = db.Create(&FrndAdd).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
+	if len(FrndRegId) > 0 {
+		// 친구추가
+		srvrTime, _ := utility.GetSrvrTime(db)
+		FrndAdd := dbmlmafiamem.MmbFrnd{
+			MmbRegId:     pMmbInfo.MmbRegId,
+			MmbFrndRegId: FrndRegId,
+			NotcYn:       notcYn,
+			Regdt:        srvrTime,
+		}
+		if err = db.Create(&FrndAdd).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
+			return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
+		}
+	} else {
 		return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
 	}
-
 	return true, "", ""
 }
 
