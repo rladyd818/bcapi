@@ -101,6 +101,7 @@ type ExecTxInfo struct {
 	Password     string // 키를 가져올 때 사용할 암호
 }
 
+// 코인전송에 사용
 type SendCoinInfo struct {
 	Account  string // 함소 호출자 계정(from)
 	To       string // 코인을 전송할 대상자 계정(to)
@@ -111,6 +112,7 @@ type SendCoinInfo struct {
 	Password string // 키를 가져올 때 사용할 암호
 }
 
+/********** receipt의 event관련 **********/
 type Param struct {
 	Name  string
 	Value string
@@ -127,6 +129,9 @@ type Event struct {
 	Name   string                 `json:"name"`
 	Fields map[string]interface{} `json:"fields"`
 }
+
+/********** receipt관련 **********/
+// effectiveGasPrice필드가 추가된 receipt구조체
 type ReceiptNew struct {
 	PostState         []byte
 	Status            uint64
@@ -160,6 +165,7 @@ func (r *ReceiptNew) MarshalJSON() ([]byte, error) {
 	return json.Marshal(&rr)
 }
 
+// eth_transactionReceipt 응답을 *ReceiptNew로 Unmarshal할 때 사용
 type rpcReceiptNew struct {
 	PostState         *hexutil.Bytes  `json:"root"`
 	Status            *hexutil.Uint64 `json:"status"`
@@ -182,49 +188,62 @@ func (rr *rpcReceiptNew) copyTo(r *ReceiptNew) error {
 	if rr.PostState != nil {
 		r.PostState = *rr.PostState
 	}
+
 	if rr.Status != nil {
 		r.Status = uint64(*rr.Status)
 	}
+
 	if rr.CumulativeGasUsed == nil {
 		return errors.New("missing 'cumulativeGasUsed'")
 	}
+
 	r.CumulativeGasUsed = uint64(*rr.CumulativeGasUsed)
 	r.EffectiveGasPrice = uint64(*rr.EffectiveGasPrice)
 	r.Bloom = *rr.Bloom
+
 	if rr.Logs == nil {
 		return errors.New("missing 'logs'")
 	}
+
 	r.Logs = rr.Logs
 	if rr.TxHash == nil {
 		return errors.New("missing 'transactionHash'")
 	}
+
 	r.TxHash = *rr.TxHash
 	if rr.TxIndex == nil {
 		return errors.New("missing 'transactionIndex'")
 	}
+
 	r.TxIndex = uint64(*rr.TxIndex)
 	if rr.ContractAddress != nil {
 		r.ContractAddress = *rr.ContractAddress
 	}
+
 	if rr.GasUsed == nil {
 		return errors.New("missing 'gasUsed'")
 	}
+
 	r.GasUsed = uint64(*rr.GasUsed)
 	if rr.BlockHash == nil {
 		return errors.New("missing 'blockHash'")
 	}
+
 	r.BlockHash = *rr.BlockHash
 	if rr.BlockNumber == nil {
 		return errors.New("missing 'blockNumber'")
 	}
+
 	r.BlockNumber = uint64(*rr.BlockNumber)
 	if rr.From == nil {
 		return errors.New("missing 'from'")
 	}
+
 	r.From = *rr.From
 	if rr.To != nil {
 		r.To = rr.To
 	}
+
 	return nil
 }
 
@@ -245,9 +264,10 @@ func (rr *rpcReceiptNew) copyFrom(r *ReceiptNew) {
 	rr.To = r.To
 }
 
+// eth_feeHistory콜에 사용
 type FeeHistory struct {
 	OldestBlock   *hexutil.Uint64     `json:"oldestBlock"`
 	BaseFeePerGas []*hexutil.Uint64   `json:"baseFeePerGas"`
-	GasUsedRatio  []*big.Int          `json:"gasUsedRatio"`
+	GasUsedRatio  []*float64          `json:"gasUsedRatio"`
 	Reward        [][]*hexutil.Uint64 `json:"reward"`
 }

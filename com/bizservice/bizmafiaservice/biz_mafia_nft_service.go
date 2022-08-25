@@ -581,7 +581,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
-	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300003' AND smctrt_st_cd = 'BC00400001' AND smctrt_nm = 'Mafia1155'")
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300003' AND smctrt_st_cd = 'BC00400001'")
 	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
@@ -804,15 +804,33 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 		}
 
 		// NFT 전송
-		tx, errMsg := klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), common.HexToAddress(wltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		tx, errMsg := klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->ExecNewTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "to", wltAddr, "id", nftCrdInfo.NftTknId)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
 			return false, bcnmafiacommon.E000800014, bcnmafiacommon.E000800014Msg, bmlmafianft.KlytNftTrscReqReply{}
 		}
+		crdTrscData.PchTrsnId = tx.Hash.String()[2:]
 
 		// 트랜잭션 상태 확인
-		txStatus := CheckTxStatus(tx, client)
+		var (
+			txStatus string
+			receipt  *klaytnsdkbmlcommon.ReceiptNew
+		)
+
+		for i := 0; i < 3; i++ {
+			time.Sleep(1 * time.Second)
+
+			if klaytnsdkservice.CheckTxHash(tx, client) {
+				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
+				txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
+
+				// 성공 혹은 실패일 때는 루프 탈출
+				if strings.Compare(txStatus, "WL00300001") != 0 {
+					break
+				}
+			}
+		}
 
 		switch txStatus {
 		case "WL00300001":
@@ -830,6 +848,16 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 			}
 
 		case "WL00300002":
+			// 카드 거래 정보 테이블에 실제사용된 수수료 입력
+			realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
+			trscCommCoinQnt, err := decimal.NewFromString(realTxFee)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+				return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
+			}
+
+			crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
 			crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
 			crdTrscData.TrscCpldt = srvrTime       // 거래완료일
 
@@ -876,6 +904,10 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.KlytNftTrscReqReply{}
 		}
 	}
+
+	ret.NftTknId = strconv.FormatInt(nftCrdInfo.NftTknId, 10)
+	ret.NftCrdNo = pKlytGftReq.NftCrdNo
+	ret.TrsnId = crdTrscData.PchTrsnId
 
 	// NFT 카드 거래 정보 테이블에 거래남김
 	if tx := db.Create(&crdTrscData); tx.Error != nil {
@@ -1007,14 +1039,18 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 		return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
 	}
 
-	var txStatus string
-	var logs []klaytnsdkbmlcommon.EventLogs
+	var (
+		txStatus string
+		receipt  *klaytnsdkbmlcommon.ReceiptNew
+		err      error
+	)
+
 	for i := 0; i < 3; i++ {
 		time.Sleep(1 * time.Second)
 
-		if CheckTxHash(txInfo, client) {
-			abiMap := klaytnsdkservice.GetAbiMap()
-			txStatus, logs = GetTxStatusAndEventLogs(txInfo, abiMap[smctrtInfo.SmctrtCd], client)
+		if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
+			txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 
 			// 성공 혹은 실패일 때는 루프 탈출
 			if strings.Compare(txStatus, "WL00300001") != 0 {
@@ -1081,9 +1117,10 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 		}
 	case "WL00300002":
 		// 성공일 때 처리
-		cart.TrsnId = txInfo.Hash.String()[2:]
+		abiMap := klaytnsdkservice.GetAbiMap()
+		ok, logs := klaytnsdkservice.GetEventLogs(*receipt, abiMap[smctrtInfo.SmctrtCd])
 
-		if logs != nil {
+		if ok {
 			var targetLog klaytnsdkbmlcommon.EventLogs
 			for _, log := range logs {
 				if strings.Compare(log.Name, "TransferSingle") == 0 {
@@ -1105,6 +1142,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 					break
 				}
 			}
+			cart.TrsnId = txInfo.Hash.String()[2:]
 		}
 	case "WL00300003":
 		// 실패일 때 처리
