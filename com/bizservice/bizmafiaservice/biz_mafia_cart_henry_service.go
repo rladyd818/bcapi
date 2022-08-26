@@ -933,7 +933,7 @@ func RcmdCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 				, cart.ntry_apv_yn NtryApvYn`).
 		// 카르텔상태 : 운영중
 		Table(`(select * from cart where cart_st_cd = ?) cart`, bcnmafiacart.CartUsing).
-		Joins(`inner join cart_img cart_img on cart.cart_reg_id = cart_img.cart_reg_id`).
+		Joins(`left join cart_img cart_img on cart.cart_reg_id = cart_img.cart_reg_id`).
 		Joins(`inner join rcmd_cart on rcmd_cart.cart_reg_id = cart.cart_reg_id`).
 		// 게시판 상태 : 사용중,
 		Joins(`left join (select * from cart_brd where brd_st_cd = ?) cart_brd on cart_brd.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.CartBrdUsing).
