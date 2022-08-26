@@ -155,6 +155,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 		usr.Email = pRequest.SocialUserEmail
 		usr.AccessToken = pRequest.SocCertCd
 		usr.Provider = pRequest.SocialPrvd
+		usr.UserID = "11111111"
 		return nil
 	}
 
