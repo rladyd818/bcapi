@@ -58,7 +58,7 @@ type jobItem struct {
 	smctrtAddr string
 	trsnKindCd string
 	coinTknQnt decimal.Decimal
-	nftTknId   int
+	nftTknId   int64
 	execJobCd  string
 	procTrsnId string
 	state      int
@@ -83,7 +83,7 @@ type jobItemCtx struct {
 	SmctrtAddr string          `json:"smctrt_addr"`
 	TrsnKindCd string          `json:"trsn_kind_cd"`
 	CoinTknQnt decimal.Decimal `json:"coin_tkn_qnt"`
-	NftTknId   int             `json:"nft_tkn_id"`
+	NftTknId   int64           `json:"nft_tkn_id"`
 	State      int             `json:"state"`
 	ExecJobCd  string          `json:"exec_job_cd"`
 	ProcTrsnId string          `json:"proc_trsn_id"`
@@ -951,7 +951,7 @@ func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.
 	return trsnInfo, err
 }
 
-func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt *big.Int, nftTknId int, passwd, smctrtCd string) (trsnInfo *web3.Transaction, err error) {
+func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt *big.Int, nftTknId int64, passwd, smctrtCd string) (trsnInfo *web3.Transaction, err error) {
 	password, errMsg := klaytnsdkutility.GetPassword(passwd, bcnmafiacommon.Wk)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachTransferFrom-->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
@@ -973,7 +973,7 @@ func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAd
 		trsnInfo, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), tknQnt)
 	} else if strings.Compare(smctrtCd, smctrtCdERC1155) == 0 {
 		execTxInfo.FuncName = "safeTransferFrom"
-		trsnInfo, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(int64(nftTknId)), big.NewInt(1))
+		trsnInfo, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1))
 	} else {
 		return nil, errors.New("unknown smart contract type")
 	}

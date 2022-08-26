@@ -13,7 +13,7 @@ type BlkGathTrsn struct {
 	BlkchnDvCd  string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`   //블록체인구분코드
 	TrsnKindCd  string          `json:"transaction_kind_code" gorm:"column:trsn_kind_cd"` //트랜잭션종류코드
 	CoinTknQnt  decimal.Decimal `json:"coin_token_quantity" gorm:"column:coin_tkn_qnt"`   //코인토큰수량
-	NftTknId    int             `json:"nft_token_id" gorm:"column:nft_tkn_id"`            //NFT토큰ID
+	NftTknId    int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`            //NFT토큰ID
 	CommCoinQnt decimal.Decimal `json:"commis_coin_quantity" gorm:"column:comm_coin_qnt"` //수수료코인수량
 	SmctrtAddr  string          `json:"smartcontract_address" gorm:"column:smctrt_addr"`  //스마트컨트랙트주소
 }
@@ -55,7 +55,7 @@ type BlkGathNftTrsnProc struct {
 	ProcStrdt     time.Time       `json:"process_startdt" gorm:"column:proc_strdt"`               //처리시작일
 	ProcEnddt     time.Time       `json:"process_enddate" gorm:"column:proc_enddt"`               //처리종료일
 	BachProcStCd  string          `json:"batch_process_state_code" gorm:"column:bach_proc_st_cd"` //배치처리상태코드
-	NftTknId      int             `json:"nft_token" gorm:"column:nft_tkn_id"`                     //NFT토큰
+	NftTknId      int64           `json:"nft_token" gorm:"column:nft_tkn_id"`                     //NFT토큰
 	TnsfWltAddr   string          `json:"transfer_wallet_address" gorm:"column:tnsf_wlt_addr"`    //양도지갑주소
 	UdtkWltAddr   string          `json:"undertake_wallet_address" gorm:"column:udtk_wlt_addr"`   //양수지갑주소
 	CommCoinQnt   decimal.Decimal `json:"commis_coin_quantity" gorm:"column:comm_coin_qnt"`       //수수료코인수량
