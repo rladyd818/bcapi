@@ -658,19 +658,15 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				SymptyCnt:        countSympty,
 				Regdt:            v.Regdt,
 			})
-			// 첨부파일
-			reply.CartPostSrchRslt[postNum].PostFileList = append(reply.CartPostSrchRslt[postNum].PostFileList, bmlmafiacart.PostFileForCartUnfySrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
-		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.CartPostSrchRslt))
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
-			reply.CartPostSrchRslt[postNum].PostFileList = append(reply.CartPostSrchRslt[postNum].PostFileList, bmlmafiacart.PostFileForCartUnfySrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
 		}
+		// 첨부파일
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.CartPostSrchRslt))
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
+		reply.CartPostSrchRslt[postNum].PostFileList = append(reply.CartPostSrchRslt[postNum].PostFileList, bmlmafiacart.PostFileForCartUnfySrch{
+			ApndFileDvCd: v.ApndFileDvCd,
+			FileUrl:      v.FileUrl,
+		})
+
 		if len(reply.CartPostSrchRslt[postNum].PostFileList) == v.FileTotal {
 			postNum++
 		}
@@ -814,23 +810,20 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
 			})
-			// 첨부파일
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
-		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.PostList))
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
 		}
+		// 첨부파일
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.PostList))
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
+		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
+			ApndFileDvCd: v.ApndFileDvCd,
+			FileUrl:      v.FileUrl,
+		})
+
 		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
 			postNum++
 		}
 	}
+
 	if len(reply.PostList) < 1 || reply.PostList == nil {
 		reply.PostList = make([]bmlmafiacart.PostForCartPostSrch, 0)
 	}
@@ -1339,17 +1332,13 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				ComentCnt: v.ComentCnt,
 				Regdt:     v.Regdt,
 			})
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
-		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
 		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
+		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
+			ApndFileDvCd: v.ApndFileDvCd,
+			FileUrl:      v.FileUrl,
+		})
+
 		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
 			postNum++
 		}
