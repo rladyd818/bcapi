@@ -460,7 +460,9 @@ func KlytGftReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg := bizmafiaservice.KlytGftReqJob(db, reqInfo.D.(*bmlmafianft.KlytGftReq))
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg := bizmafiaservice.KlytGftReqJob(db, reqInfo.D.(*bmlmafianft.KlytGftReq), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
