@@ -203,6 +203,7 @@ type KlytNftTrscReqReply struct {
 
 // NftCrdMingReq : KNFT카드민팅 요청
 type NftCrdMingReq struct {
+	MmbNo          string `json:"member_number" binding:"required"`           //회원번호
 	NftCrdDvCd     string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
 	NftCrdGrdCd    string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
 	NftCrdAfltCd   string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
