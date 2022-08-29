@@ -31,18 +31,34 @@ func stkfunctionname(db *gorm.DB) (bool, string, string) {
 // KlytStkReqJob : Klaytn 스테이킹 요청
 // @Summary : 카드번호에 해당하는 카드를 스테이킹한다.
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq
+// @Param db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq
 // @Return bool, string, string, string
-func KlytStkReqJob(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
+func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
 
 	var nftCrd dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd != 'NF00100004'", pKlytGftReq.NftCrdNo)
+	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd != ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUt)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytGftReq.NftCrdNo)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
+	// 해당 카드가 이미 스테이킹중인지 확인
+	var isStk bool
+	dbStkHist := db.Select("CASE COUNT(reg_seq) WHEN 0 THEN false ELSE true END as is_stk").Table("mmb_nft_crd_stk_hist").Where("nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", nftCrd.NftCrdRegId, pMmbInfo.MmbRegId).Scan(&isStk)
+	if err := dbStkHist.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
+	// 스테이킹중인 카드일 때
+	if isStk {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->isStk", isStk)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
