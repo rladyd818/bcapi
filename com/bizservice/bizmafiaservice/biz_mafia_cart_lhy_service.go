@@ -98,7 +98,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			// 카르텔 이미지 정보 생성
 			cartImg := dbmlmafiacart.CartImg{
 				CartRegId:    cartRegId,              //카르텔등록ID
-				ImgResolCd:   "",                     //이미지해상도코드
+				ImgResolCd:   "CM00300001",           //이미지해상도코드
 				ImgPhycPath:  "",                     //이미지물리경로
 				ImgLogicPath: pCartRegReq.CartImgUrl, //이미지논리경로
 				Regdt:        srvrTime,               //등록일
