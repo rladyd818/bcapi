@@ -1254,6 +1254,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	reply.CartInfoForCartInfoInq.CartLvlNm = cartInfo.CartLvlNm
 	reply.CartInfoForCartInfoInq.CurMmbCnt = cartInfo.CurMmbCnt
 	reply.CartInfoForCartInfoInq.CartCncrnSphrCd = cartInfo.CartCncrnSphrCd
+	reply.CartInfoForCartInfoInq.CartImgUrl = cartInfo.CartImgUrl
 
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
 	err = db.Select(`nci.img_logic_path MmbImgUrl, cp.bltn_no BltnNo, cp.title PostTitle
