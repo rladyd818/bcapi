@@ -612,6 +612,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 	var (
 		mmbInfoReply  bmlmafiacommon.MmbInfoReply
 		actInfoRlseYn string
+		inqId         string
+		frndId        []string
 	)
 	// 활동정보공개여부 조회
 	err := db.Select("act_info_rlse_yn").Table("mmb_info").Where("mmb_no = ?", pMmbInfoReq.InqMmbNo).Find(&actInfoRlseYn).Error
@@ -620,7 +622,20 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700001, err.Error())
 		return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiacommon.MmbInfoReply{}
 	}
-
+	// 조회하는 회원 ID
+	err = db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbInfoReq.InqMmbNo).Find(&inqId).Error
+	if err != nil {
+		//utility.PrintLog(bcncommon.SystemLogInfo, "actInfoRlseYn-->Find", err)
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700001, err.Error())
+		return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiacommon.MmbInfoReply{}
+	}
+	// 본인 친구들 ID
+	err = db.Select("mmb_frnd_reg_id").Table("mmb_frnd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Scan(&frndId).Error
+	if err != nil {
+		//utility.PrintLog(bcncommon.SystemLogInfo, "actInfoRlseYn-->Find", err)
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700001, err.Error())
+		return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiacommon.MmbInfoReply{}
+	}
 	switch actInfoRlseYn {
 	// 활동정보공개가 N인 경우
 	case "Y":
@@ -641,6 +656,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
 				return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiacommon.MmbInfoReply{}
 			}
+
 			// 관심분야 조회
 			subQuery3 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
 			dbCncrnSphr := db.Select(`cc.com_cd_nm,
@@ -657,6 +673,16 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 			if mmbInfoReply.CncrnSphrList == nil {
 				mmbInfoReply.CncrnSphrList = make([]bmlmafiacommon.CncrnSphrList, 0)
 			}
+
+			// 친구목록에 해당회원이 있는지 확인
+			mmbInfoReply.MmbBasicInfo.MmbFrndYn = "Y"
+			for _, v := range frndId {
+				if v == inqId {
+					mmbInfoReply.MmbBasicInfo.MmbFrndYn = "N"
+					break
+				}
+			}
+
 			//카르텔정보가 없을경우
 		} else if len(pMmbInfoReq.CartNo) == 0 {
 			//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
@@ -686,6 +712,15 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 			if mmbInfoReply.CncrnSphrList == nil {
 				mmbInfoReply.CncrnSphrList = make([]bmlmafiacommon.CncrnSphrList, 0)
+			}
+
+			// 친구목록에 해당회원이 있는지 확인
+			mmbInfoReply.MmbBasicInfo.MmbFrndYn = "N"
+			for _, v := range frndId {
+				if v == inqId {
+					mmbInfoReply.MmbBasicInfo.MmbFrndYn = "Y"
+					break
+				}
 			}
 		}
 	// 활동정보공개가 N인 경우
@@ -720,6 +755,14 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 			mmbInfoReply.CncrnSphrList = make([]bmlmafiacommon.CncrnSphrList, 0)
 		}
 
+		// 친구목록에 해당회원이 있는지 확인
+		mmbInfoReply.MmbBasicInfo.MmbFrndYn = "N"
+		for _, v := range frndId {
+			if v == inqId {
+				mmbInfoReply.MmbBasicInfo.MmbFrndYn = "Y"
+				break
+			}
+		}
 	}
 
 	return true, "", "", mmbInfoReply
