@@ -148,6 +148,7 @@ type Cart struct {
 	CncrnSphrCd string         `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`     //관심분야코드
 	CartLvlCd   string         `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`          //카르텔레벨코드
 	NtryApvYn   string         `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`         //가입승인여부
+	NftCrdRegId string         `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`        //NFT카드등록ID
 	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
 	Regr        string         `json:"regusr" gorm:"column:regr"`                           //등록자
 	Moddt       sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
