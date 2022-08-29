@@ -64,18 +64,27 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 				return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 			}
 
+			// S카드 정보 조회
+			var sNftCrd dbmlmafianft.NftCrd
+			if err := db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100001'").Where("nft_crd_grd_cd = 'NF00200002'").Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").First(&sNftCrd).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartReg->get scard info", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
+				return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
+			}
+
 			// 카르텔 생성
 			cart := dbmlmafiacart.Cart{
 				CartRegId:   cartRegId,               //카르텔등록ID
 				CartNo:      newCartNoInfo.NewCartNo, //카르텔번호
 				CartNm:      pCartRegReq.CartNm,      //카르텔명
-				CartStCd:    "CA00100001",            //카르텔상태코드
+				CartStCd:    "CA00100002",            //카르텔상태코드
 				CartCredt:   srvrTime,                //카르텔생성일
 				CurMmbCnt:   0,                       //현재회원수
 				CartDestn:   pCartRegReq.CartDestn,   //카르텔설명
 				CncrnSphrCd: pCartRegReq.CncrnSphrCd, //관심분야코드
 				CartLvlCd:   "CA00200001",            //카르텔레벨코드
 				NtryApvYn:   pCartRegReq.NtryApvYn,   //가입승인여부
+				NftCrdRegId: sNftCrd.NftCrdRegId,     //NFT카드등록ID
 				Regdt:       srvrTime,                //등록일
 				Regr:        pMmbInfo.MmbRegId,       //등록자
 			}
@@ -89,7 +98,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			// 카르텔 이미지 정보 생성
 			cartImg := dbmlmafiacart.CartImg{
 				CartRegId:    cartRegId,              //카르텔등록ID
-				ImgResolCd:   "",                     //이미지해상도코드
+				ImgResolCd:   "CM00300001",           //이미지해상도코드
 				ImgPhycPath:  "",                     //이미지물리경로
 				ImgLogicPath: pCartRegReq.CartImgUrl, //이미지논리경로
 				Regdt:        srvrTime,               //등록일

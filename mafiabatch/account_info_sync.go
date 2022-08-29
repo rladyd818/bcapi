@@ -22,6 +22,10 @@ const blkchnAddrLen = 20
 const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
 
 type blkchnAddr [20]byte
+type smctrtInfo struct {
+	smctrtRegId string
+	smctrtCd    string
+}
 
 var ethAccountList map[blkchnAddr]string
 var ethMutex sync.RWMutex
@@ -29,7 +33,7 @@ var ethMutex sync.RWMutex
 var klaytnAccountList map[blkchnAddr]string
 var klaytnMutex sync.RWMutex
 
-var klaytnSmctrtList map[blkchnAddr]string
+var klaytnSmctrtList map[blkchnAddr]smctrtInfo
 var klaytnSmctrtMutex sync.RWMutex
 
 type accountWorkCtx struct {
@@ -45,7 +49,7 @@ func setWork4AccountSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	ethAccountList = make(map[blkchnAddr]string)
 
 	klaytnAccountList = make(map[blkchnAddr]string)
-	klaytnSmctrtList = make(map[blkchnAddr]string)
+	klaytnSmctrtList = make(map[blkchnAddr]smctrtInfo)
 
 	// get current time
 	curdt, errMsg := utility.GetSrvrTime(db)
@@ -85,7 +89,7 @@ func setWork4AccountSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	// get smart contract list
 	var smctrtList []dbmlmafianft.SmctrtInfo
 	d := db.Model(&dbmlmafianft.SmctrtInfo{})
-	d = d.Select("smctrt_addr, blkchn_dv_cd, smctrt_cd")
+	d = d.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd")
 	d = d.Where("smctrt_st_cd = \"BC00400001\"")
 	d = d.Where("regdt < ? OR moddt < ?", curdt, curdt)
 	tx := d.Find(&smctrtList)
@@ -95,7 +99,7 @@ func setWork4AccountSync(b *batch.Batch, tag string) (*batch.Work, error) {
 	}
 
 	for idx := 0; idx < len(smctrtList); idx++ {
-		insertSmctrt(smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd)
+		insertSmctrt(smctrtList[idx].SmctrtRegId, smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd)
 	}
 
 	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, tag, true)
@@ -158,7 +162,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		var smctrtRegId, smctrtAddr, smctrtCd, smctrtStCd string
 		for rows.Next() {
 			err = rows.Scan(&smctrtRegId, &smctrtAddr, &blkchnDvCd, &smctrtCd, &smctrtStCd)
-			updateSmctrt(smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd)
+			updateSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd)
 		}
 
 		workCtx.lastSmctrtSyncTime = curdt
@@ -311,7 +315,7 @@ func haveKlaytnAccount(account *blkchnAddr) (result bool, mmbRegId string) {
 	}
 }
 
-func insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd string) {
+func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
 	if err != nil {
@@ -323,13 +327,13 @@ func insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd string) {
 	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
 		if val, exist := klaytnSmctrtList[hexAddr]; exist {
-			if val == smctrtCd {
+			if val.smctrtCd == smctrtCd {
 				// same value... ignore it
 			} else {
 				utility.PrintLog(bcncommon.SystemLogWarn, "insertSmctrt", "duplicate klaytn smart contract info:0x"+smctrtAddr)
 			}
 		}
-		klaytnSmctrtList[hexAddr] = smctrtCd
+		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd}
 		klaytnSmctrtMutex.Unlock()
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
@@ -339,14 +343,14 @@ func insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd string) {
 	}
 }
 
-func updateSmctrt(smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd string) {
+func updateSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd string) {
 	if smctrtStCd != "BC00400001" { // if it's not "using" status
 		removeSmctrt(smctrtAddr, blkchnDvCd)
 		return
 	}
 
 	// currently, no policy to update any specific info... just insert modified smart contract info and ignore duplicate warning
-	insertSmctrt(smctrtAddr, blkchnDvCd, smctrtCd)
+	insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd)
 }
 
 func removeSmctrt(smctrtAddr, blkchnDvCd string) {
@@ -370,13 +374,13 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 	}
 }
 
-func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtCd string) {
+func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd string) {
 	klaytnSmctrtMutex.RLock()
 	defer klaytnSmctrtMutex.RUnlock()
 
 	if val, exist := klaytnSmctrtList[*account]; exist {
-		return true, val
+		return true, val.smctrtRegId, val.smctrtCd
 	} else {
-		return false, ""
+		return false, "", ""
 	}
 }

@@ -5,12 +5,12 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/batch"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
-	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
 	"errors"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"math/big"
 	"sync"
@@ -270,7 +270,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 					if len(tx.Input) > 0 { // smart contract
 						rslt.from = &receipt.From
 						rslt.to = &receipt.From
-						rslt.value = big.NewInt(150)
+						rslt.value = tx.Value
 						rslt.smctrt = tx.To
 					} else { // coin transfer
 						rslt.from = &receipt.From
@@ -310,8 +310,8 @@ func updateDBWithTrackResult(w *batch.Work, trsnId string, rslt *trackResult) er
 	db := w.MustGet("db").(*gorm.DB)
 	var trscFromDb []dbmlmafiawlt.MmbWltTrscInfo
 
-	trmsCoin := klaytnsdkutility.ToDecimal(rslt.value, 18)
-	trmsCoinComm := klaytnsdkutility.ToDecimal(rslt.fee, 18)
+	trmsCoin := decimal.NewFromBigInt(rslt.value, -18)
+	trmsCoinComm := decimal.NewFromBigInt(rslt.fee, -18)
 
 	//result := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}, UpdateAll: true}).Create(&newTrsc)
 	tx := db.Model(&dbmlmafiawlt.MmbWltTrscInfo{}).Select("*").Where("trsn_id = ?", trsnId).Find(&trscFromDb)
@@ -384,7 +384,7 @@ func updateDBWithTrackResult(w *batch.Work, trsnId string, rslt *trackResult) er
 		if rslt.smctrt != nil {
 			newTrsc.SmctrtAddr = rslt.smctrt.Hex()[2:]
 
-			isKnownSmctrt, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(rslt.smctrt))
+			isKnownSmctrt, _, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(rslt.smctrt))
 			if isKnownSmctrt {
 				if smctrtCd == smctrtCdERC20 {
 					newTrsc.CoinTknCd = coinTknCdMafi

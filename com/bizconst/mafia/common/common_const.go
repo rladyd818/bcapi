@@ -23,6 +23,39 @@ const (
 	DfltListCnt        = 10   // 기본 목록 수
 )
 
+const (
+	// 블록체인구분
+	ChainKlaytn   = "BC00100001" // Klaytn
+	ChainEthereum = "BC00100002" // Ethereum
+
+	// 카드구분
+	CardS  = "NF00100001" // S카드
+	CardA  = "NF00100002" // A카드
+	CardN  = "NF00100003" // 일반카드
+	CardUt = "NF00100004" // 유틸리티카드
+	CardUn = "NF00100005" // 유니온카드
+	CardNf = "NF00100006" // NFT카드
+
+	/* 전송상태 */
+	TxStatusP = "WL00300001" // 전송중
+	TxStatusS = "WL00300002" // 전송성공
+	TxStatusF = "WL00300003" // 전송실패
+
+	// 전송구분
+	SendTypeCoin  = "WL00200001" // Coin
+	SendTypeToken = "WL00200002" // Token
+
+	// 코인토큰
+	CoinTknEth  = "BC00200001" // Eth
+	CoinTknKlay = "BC00200002" // Klaytn
+	CoinTknMafi = "BC00200003" // Mafi
+
+	// 지갑상태
+	WltStatusUse     = "WL00100001" // 사용
+	WltStatusNotUse  = "WL00100002" // 미사용
+	WltStatusBlocked = "WL00100003" // 정지
+)
+
 //  오류코드
 const (
 
