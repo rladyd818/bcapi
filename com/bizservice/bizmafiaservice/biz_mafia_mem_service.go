@@ -1091,7 +1091,8 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		mmbInfo.StkNotcYn = bcnmafiacart.FlagY
 		mmbInfo.Ntrydt = srvrTime
 
-		crdValid = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "korn_nm", "eml", "mmb_grd_cd", "ntrydt").Create(&mmbInfo)
+		crdValid = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "korn_nm", "eml", "mmb_grd_cd", "act_info_rlse_yn",
+			"sys_noti_notc_yn", "stk_notc_yn", "ntrydt").Create(&mmbInfo)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
