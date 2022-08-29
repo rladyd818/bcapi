@@ -83,7 +83,8 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 
 	var (
 		mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
-		sCrdCnt          int64
+		sCrdId           string
+		cartRegCrd       []string
 	)
 
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 활동정보공개, 차단회원 수
@@ -126,16 +127,38 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 		mpagMmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
 	}
 
-	// 회원의 s카드 소유 확인
-	dBosCrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfoInq.MmbNo)
-	dBosCrdCnt = dBosCrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100001' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-	dBosCrdCnt = dBosCrdCnt.Count(&sCrdCnt)
-
-	if sCrdCnt > 0 {
-		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
-	} else {
-		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "N"
+	// 회원이 가지고 있는 s카드 id
+	err := db.Select("nft_crd_reg_id").Table("nft_crd").Where("cur_ownr_mmb_reg_id = ? AND nft_crd_st_cd = 'NF00300004' AND nft_crd_dv_cd = 'NF00100001'", pMmbInfo.MmbRegId).Find(&sCrdId).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->ProfInfoSave-->profBasicSave", err.Error())
+		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
 	}
+
+	// 전체카르텔에서 회원이 가진 s카드가 사용되는지 확인
+	err = db.Select("nft_crd_reg_id").Table("cart").Where("cart_st_cd IN('CA00100001', 'CA00100002', 'CA00100003')").Scan(&cartRegCrd).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->ProfInfoSave-->profBasicSave", err.Error())
+		return false, "", "", bmlmafiamem.MpagMmbInfoReply{}
+	}
+
+	mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
+	for _, v := range cartRegCrd {
+		if v == sCrdId {
+			mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "N"
+			break
+		}
+	}
+
+	//// 회원의 s카드 소유 확인
+	//dBosCrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfoInq.MmbNo)
+	//dBosCrdCnt = dBosCrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100001' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+	//dBosCrdCnt = dBosCrdCnt.Count(&sCrdCnt)
+	//
+	//if sCrdCnt > 0 {
+	//	mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
+	//} else {
+	//	mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "N"
+	//}
 
 	return true, "", "", mpagMmbInfoReply
 }
