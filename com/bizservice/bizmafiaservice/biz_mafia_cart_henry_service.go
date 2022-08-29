@@ -3795,13 +3795,9 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	// TODO 리펙토링 필요
 	reply.BltnNo = cartPost.BltnNo
-	if err != nil {
-		return reply, true, "", err.Error()
-	} else {
-		return reply, true, "", ""
-	}
+
+	return reply, true, "", ""
 }
 
 // PostDel : CART-17-005	게시물  삭제  요청
@@ -4377,8 +4373,6 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
-
-	// TODO : 댓글 작성여부가 노 일 때 댓글이 작성안되게 되어 있는지 확인 필요
 
 	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
