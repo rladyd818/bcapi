@@ -149,9 +149,14 @@ type User struct {
 }
 
 // GetSocFetchUsr 소셜 공급자별 사용자정보 가져오기
+// @Summary : 소셜 유저정보를 가져오고 엑세스토큰을 반환
+// @Description : 앱에서 소셜 상태정보(소셜 인증코드 요청 때 전달했떤 status)와 인증코드로 소셜엑세스토큰을 받은 후 백엔드로 요청파라미터로 소셜엑세스토큰을 이용하여 인증을 요청하면 소셜엑세스토큰을 이용하여 각 공급자별 유저정보를 가져옴
+// @Param pRequest *bmlmafiamem.SocCertReq
+// @Return enc *bmlmafiacommon.ErrNCode
 func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafiacommon.ErrNCode) {
 
 	// 임의로 소셜인증을 건너뛸 때
+	// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
 	if pRequest.SocialFake == "Y" {
 		usr.Email = pRequest.SocialUserEmail
 		usr.AccessToken = pRequest.SocCertCd
@@ -398,6 +403,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *bmlmafia
 }
 
 // GetSocFetchUsrRaw 카카오 사용자정보 가져오기
+// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
 func (usr *User) GetSocFetchUsrRaw(acsTkn string, socCertCd string) (enc *bmlmafiacommon.ErrNCode) {
 	token := "Bearer " + acsTkn
 
@@ -1670,8 +1676,9 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB,
 	pRequest *bmlmafiamem.LgnSocCertReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
-		err     error
-		sessTkn string // 반환할 세션 토큰
+		err       error
+		sessTkn   string // 반환할 세션 토큰
+		tokenType string
 
 		//user goth.User // 소셜 인증 후 사용자 조회한 결과값
 		user     User
@@ -1688,6 +1695,13 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		rClient utility.RedisClient
 		enc     *bmlmafiacommon.ErrNCode
 	)
+
+	tokenType = bcnmafiamem.TokenTypeB
+
+	// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
+	if strings.Compare(pRequest.SocialFake, bcnmafiacart.FlagY) == 0 {
+		tokenType = bcnmafiamem.TokenTypeP
+	}
 
 	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
 	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
@@ -1792,7 +1806,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		rClient = *utility.RedisInit()
 		defer rClient.Close()
 		// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, bcnmafiamem.TokenTypeB, pWebAppTokenInfo, &mmbInfo, &msgi)
+		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 		if enc != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> pWebAppTokenInfo", pWebAppTokenInfo)
