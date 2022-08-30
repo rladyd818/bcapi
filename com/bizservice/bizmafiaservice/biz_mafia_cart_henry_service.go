@@ -1221,7 +1221,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	// 가입되지 않은 사용자도 확인 가능해야 함.
-	err = db.Select(`c.cart_nm CartNm, mnc.cart_ntry_st_cd CartNtryStCd, ccicnsc.com_cd_nm CartNtryStNm, c.cart_lvl_cd
+	err = db.Select(`c.cart_nm CartNm, c.cart_destn CartDestn, mnc.cart_ntry_st_cd CartNtryStCd, ccicnsc.com_cd_nm CartNtryStNm, c.cart_lvl_cd
 					, ccilvl.com_cd_nm CartLvlNm, c.cur_mmb_cnt CurMmbCnt, c.cncrn_sphr_cd CartCncrnSphrCd, ci.img_logic_path CartImgUrl`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cart.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1242,6 +1242,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	reply.CartInfoForCartInfoInq.CartNm = cartInfo.CartNm
+	reply.CartInfoForCartInfoInq.CartDestn = cartInfo.CartDestn
 	reply.CartInfoForCartInfoInq.CartNtryStCd = cartInfo.CartNtryStCd
 	reply.CartInfoForCartInfoInq.CartNtryStNm = cartInfo.CartNtryStNm
 	reply.CartInfoForCartInfoInq.CartLvlNm = cartInfo.CartLvlNm
