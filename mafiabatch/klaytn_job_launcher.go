@@ -403,15 +403,13 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 
 		job.bizWltAddr = srchRslt.BizWltAddr
 
-		mmbWlt := common.HexToAddress(job.mmbWltAddr)
-		smctrt := common.HexToAddress(job.smctrtAddr)
-
 		var feeDec decimal.Decimal
 		var feeBig *big.Int
 		if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
-			//feeDec, feeInt, err = klaytnCalcTrsnFee2SendCoin(client, job.bizWltAddr, &mmbWlt)
+			value := job.coinTknQnt.Mul(decimal.New(1, 18)).BigInt()
+			feeDec, feeBig, err = klaytnCalcTrsnFee2SendCoin(client, job.bizWltAddr, job.mmbWltAddr, value)
 		} else {
-			feeDec, feeBig, err = klaytnCalcTrsnFee2Approve(client, job.bizWltAddr, &mmbWlt, &smctrt, job.trsnKindCd)
+			feeDec, feeBig, err = klaytnCalcTrsnFee2Approve(client, job.bizWltAddr, job.mmbWltAddr, job.smctrtAddr, job.trsnKindCd)
 			if err != nil {
 				return err
 			}
@@ -1194,7 +1192,33 @@ func klaytnBachUpdateBizWltCoin(client web3.Client, ctx context.Context, tx *gor
 	}
 }
 
-func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr string, mmbWlt, smctrt *common.Address, trsnKindCd string) (decimal.Decimal, *big.Int, error) {
+func klaytnCalcTrsnFee2SendCoin(client web3.Client, bizWltAddr, mmbWltAddr string, value *big.Int) (decimal.Decimal, *big.Int, error) {
+	mmbWlt := common.HexToAddress(mmbWltAddr)
+	bizWlt := common.HexToAddress(bizWltAddr)
+
+	msg := map[string]interface{}{
+		"From":  mmbWlt,
+		"To":    bizWlt,
+		"Value": hexutil.EncodeUint64(value.Uint64()),
+		"Data":  "",
+	}
+
+	feeString, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnCalcTrsnFee2SendCoin-->GetEstimateGas", err)
+		return decimal.Zero, nil, err
+	}
+
+	feeDec, err := decimal.NewFromString(feeString)
+	if err != nil {
+		return decimal.Zero, nil, err
+	}
+
+	feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
+	return feeDec, feeBig, nil
+}
+
+func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctrtAddr string, trsnKindCd string) (decimal.Decimal, *big.Int, error) {
 	input := make([]byte, 68, 68)
 
 	if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
@@ -1231,8 +1255,8 @@ func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr string, mmbWlt, sm
 	}
 
 	msg := map[string]interface{}{
-		"From":  *mmbWlt,
-		"To":    *smctrt,
+		"From":  common.HexToAddress(mmbWltAddr),
+		"To":    common.HexToAddress(smctrtAddr),
 		"Value": hexutil.EncodeUint64(0),
 		"Data":  hexutil.Encode(input),
 	}
