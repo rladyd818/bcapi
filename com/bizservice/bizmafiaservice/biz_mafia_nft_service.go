@@ -503,6 +503,12 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	// 선물하려는 카드를 가지고 있는 회원이 db상에서 실제로 카드를 가지고 있는지 확인 후 업데이트
 	// gorm에서 update와 join을 함께 사용할 수 있는 방법이 Exec이나 Raw밖에 없는 듯...
 	dbGiftReqTx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			dbGiftReqTx.Rollback()
+		}
+	}()
+
 	nftCrdUpdateQuery := fmt.Sprintf(`
 		UPDATE nft_crd
 		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
@@ -523,8 +529,8 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	}
 
 	// 위에서 해당 카드의 원래 소유주를 변경했으므로 선물받을 등록번호로 nft를 찾음
-	mmbRegIdQuery := dbGiftReqTx.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.MmbNo)
-	giftMmbRegIdQuery := dbGiftReqTx.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.GftMmbNo)
+	mmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.MmbNo)
+	giftMmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.GftMmbNo)
 	giftChainingTx := dbGiftReqTx.Select("nft_crd_reg_id, nft_tkn_id, (?), (?)", mmbRegIdQuery, giftMmbRegIdQuery)
 	giftChainingTx.Table("nft_crd")
 	giftChainingTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
