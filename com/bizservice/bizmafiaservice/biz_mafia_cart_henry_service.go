@@ -658,19 +658,15 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				SymptyCnt:        countSympty,
 				Regdt:            v.Regdt,
 			})
-			// 첨부파일
-			reply.CartPostSrchRslt[postNum].PostFileList = append(reply.CartPostSrchRslt[postNum].PostFileList, bmlmafiacart.PostFileForCartUnfySrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
-		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.CartPostSrchRslt))
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
-			reply.CartPostSrchRslt[postNum].PostFileList = append(reply.CartPostSrchRslt[postNum].PostFileList, bmlmafiacart.PostFileForCartUnfySrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
 		}
+		// 첨부파일
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.CartPostSrchRslt))
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
+		reply.CartPostSrchRslt[postNum].PostFileList = append(reply.CartPostSrchRslt[postNum].PostFileList, bmlmafiacart.PostFileForCartUnfySrch{
+			ApndFileDvCd: v.ApndFileDvCd,
+			FileUrl:      v.FileUrl,
+		})
+
 		if len(reply.CartPostSrchRslt[postNum].PostFileList) == v.FileTotal {
 			postNum++
 		}
@@ -814,23 +810,20 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
 			})
-			// 첨부파일
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
-		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.PostList))
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
 		}
+		// 첨부파일
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.PostList))
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
+		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
+			ApndFileDvCd: v.ApndFileDvCd,
+			FileUrl:      v.FileUrl,
+		})
+
 		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
 			postNum++
 		}
 	}
+
 	if len(reply.PostList) < 1 || reply.PostList == nil {
 		reply.PostList = make([]bmlmafiacart.PostForCartPostSrch, 0)
 	}
@@ -1339,17 +1332,13 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				ComentCnt: v.ComentCnt,
 				Regdt:     v.Regdt,
 			})
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
-		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
-			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
-				ApndFileDvCd: v.ApndFileDvCd,
-				FileUrl:      v.FileUrl,
-			})
 		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
+		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
+			ApndFileDvCd: v.ApndFileDvCd,
+			FileUrl:      v.FileUrl,
+		})
+
 		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
 			postNum++
 		}
@@ -2959,8 +2948,8 @@ func RegBrdInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
 		Table(`(select * from cart_brd where brd_st_cd = ?) cart_brd`, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
-		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-				on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from cart where cart_no = ? and (cart_st_cd = ? || cart_st_cd = ?)) cart
+				on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId). // 요청자의 회원등록아이디 - 관리자 권한 확인용
 		Scan(&brds).Error
 	if err != nil {
@@ -3807,13 +3796,9 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	// TODO 리펙토링 필요
 	reply.BltnNo = cartPost.BltnNo
-	if err != nil {
-		return reply, true, "", err.Error()
-	} else {
-		return reply, true, "", ""
-	}
+
+	return reply, true, "", ""
 }
 
 // PostDel : CART-17-005	게시물  삭제  요청
@@ -4389,8 +4374,6 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
-
-	// TODO : 댓글 작성여부가 노 일 때 댓글이 작성안되게 되어 있는지 확인 필요
 
 	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error

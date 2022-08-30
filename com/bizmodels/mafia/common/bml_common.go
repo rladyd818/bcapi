@@ -130,6 +130,7 @@ type MmbBasicInfo struct {
 	StMsg         string `json:"state_message" gorm:"column:st_msg"`                 //상태메시지
 	VstCnt        int64  `json:"visitor_count" gorm:"column:vist_tcnt"`              //방문자수
 	WrtgAtclCnt   int64  `json:"writing_articles_count" gorm:"column:cart_post_cnt"` //작성글수
+	MmbFrndYn     string `json:"member_friend_fg"`                                   //회원친구여부
 }
 
 // 회원정보회신 - 관심분야목록

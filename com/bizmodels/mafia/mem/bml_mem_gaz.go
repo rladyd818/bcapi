@@ -99,6 +99,7 @@ type FrndList struct {
 // FrndListReq : 친구목록정보요청
 type FrndListReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
