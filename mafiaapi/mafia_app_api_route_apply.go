@@ -31,15 +31,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com").Use(Validator())
 	{
-		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                           // COM-02-001 회원 정보 조회
-		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)         // COM-02-002 회원 가입 카르텔 목록 조회
-		rgAppApiCom.POST("/friendadd", FrndAddReq)                               // COM-02-003 친구 추가
-		rgAppApiCom.POST("/frienddelete", FrndDelReq)                            // COM-02-004 친구 삭제
-		rgAppApiCom.POST("/memberblok", MmbBlkReq)                               // COM-02-005 회원 차단
-		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
-		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
-		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
-		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)             // COM-05-006 앱버전 정보조회 요청
+		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
+		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                // COM-02-002 회원 가입 카르텔 목록 조회
+		rgAppApiCom.POST("/friendadd", FrndAddReq)                                      // COM-02-003 친구 추가
+		rgAppApiCom.POST("/frienddelete", FrndDelReq)                                   // COM-02-004 친구 삭제
+		rgAppApiCom.POST("/memberblok", MmbBlkReq)                                      // COM-02-005 회원 차단
+		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)               // COM-02-006 친구 새글 알림 설정
+		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                             // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)        // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(FileValidator())
@@ -104,10 +105,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/faqinfoinquiry", FaqInfoInqReq)          // MEM-16-003 FAQ 정보 조회 요청
 
 		// 회원 핀 번호 변경
-		//rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
-		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)  // 회원 로그아웃
-		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq) // 회원 탈퇴
-		/*회원 로그아웃/탈퇴시 트랜잭션이 유효할 때 소셜 로그아웃 기능(bizmafiaservice.SocLgoutWithDelAppSessTkn())을 추가 바랍니다. 함수에 필요한 인자는 컨텍스트(gin.Context) 입니다.*/
+		// 소셜 인증
+		rgAppApiMem.POST("/pinnumberchgsocialcertfccertfc", pinNoChgSocCertCertReq) // MEM-17-001 핀번호 변경 소셜 인증
+		rgAppApiMem.POST("/pinnumberchggogleotpcertfc", pinNoChgGoglOtimpCertReq)   // MEM-17-002 핀 번호 변경 구글 OTP 인증
+		rgAppApiMem.POST("/pinnumberchgsave", pinNoChgSaveReq)                      // MEM-17-003 핀번호 변경 저장
+		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)                              // 회원 로그아웃
+		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq)                             // 회원 탈퇴
+		// 회원 구글 OTP 변경
+		rgAppApiMem.POST("/gogleotpchgsocialcertfcconfirmation", goglOtimpChgSocCertCnfmReq) // MEM-21-001 구글 OTP 변경 소셜 인증 확인
+		rgAppApiMem.POST("/gogleotpchgpinnumberconfirmation", goglPtimpChgPinNoCnfmReq)      // MEM-21-002 구글 OTP 변경 핀번호 확인
+		rgAppApiMem.POST("/gogleotpchgkeyinquiry", goglOtimpChgKyInqReq)                     // MEM-21-003 Google OTP 변경 키 조회
+		rgAppApiMem.POST("/gogleotpchgcertfc", goglOtimpChgCertReq)                          // MEM-21-004 Google OTP 변경
 	}
 
 	// 지갑

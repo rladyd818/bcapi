@@ -193,6 +193,24 @@ type FrndNpotNotcReq struct {
 	NotcYn    string `json:"note_fg" binding:"required"`              //알림여부
 }
 
+// PostListForMmbNtryCartPostListInqReq 게시물목록
+type PostListForMmbNtryCartPostListInqReq struct {
+	BltnNo           string `json:"bulletin_number"`         //게시번호
+	MmbNo            string `json:"member_number"`           //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname"`                //닉네임
+	Ctt              string `json:"contents"`                //내용
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	Regdt            string `json:"registdate"`              //등록일
+}
+
+// PostFileListForMmbNtryCartPostListInqReq 게시물파일목록
+type PostFileListForMmbNtryCartPostListInqReq struct {
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+}
+
 // PushCM00900001 : 마피아 공지 알림
 type PushCM00900001 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
@@ -284,37 +302,4 @@ type NewNoInfo struct {
 // BizWltCre : 업무지갑생성
 type BizWltCre struct {
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
-}
-
-type HasCode interface {
-	Code() string
-	Wrap()
-	WrapCode()
-	NewErrNCode() *ErrNCode
-}
-
-// ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
-type ErrNCode struct {
-	err  error
-	code string
-}
-
-func (e *ErrNCode) Error() string {
-	return e.err.Error()
-}
-
-func (e *ErrNCode) Wrap(err error) {
-	e.err = err
-}
-
-func (e *ErrNCode) Code() string {
-	return e.code
-}
-
-func (e *ErrNCode) WrapCode(code string) {
-	e.code = code
-}
-
-func (e *ErrNCode) NewErrNCode(code string, err error) *ErrNCode {
-	return &ErrNCode{code: code, err: err}
 }

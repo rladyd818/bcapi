@@ -36,6 +36,12 @@ type SocCertReply struct {
 	MmbNtryStMsg string `json:"member_entry_state_message"` //회원가입상태메시지
 }
 
+// HttpReqNRes 소셜인증용 http request, response
+type HttpReqNRes struct {
+	Req *http.Request
+	Res gin.ResponseWriter
+}
+
 // MmbStWithSocial 맴버 등록 및 로그인을 위한의 소셜정보와 상태코드
 type MmbStWithSocial struct {
 	MmbRegId     string    //회원등록ID
@@ -146,8 +152,68 @@ type LgnPin_NoCnfmReply struct {
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// HttpReqNRes 소셜인증용 http request, response
-type HttpReqNRes struct {
-	Req *http.Request
-	Res gin.ResponseWriter
+// PinNoChgSocCertCertReq MEM-17-001 핀번호 변경 소셜 인증
+type PinNoChgSocCertCertReq struct {
+	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
+	MmbSocCertCd  string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd     string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	SocCertStInfo string `json:"social_certfc_state_info" binding:"required"`  //소셜인증상태정보
+}
+type PinNoChgSocCertCertReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// PinNoChgGoglOtimpCertReq MEM-17-002 핀 번호 변경 구글 OTP 인증
+type PinNoChgGoglOtimpCertReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+type PinNoChgGoglOtimpCertReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// PinNoChgSaveReq MEM-17-003 핀번호 변경 저장
+type PinNoChgSaveReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
+	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+}
+type PinNoChgSaveReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// GoglOtimpChgSocCertCnfmReq MEM-21-001 구글 OTP 변경 소셜 인증 확인
+type GoglOtimpChgSocCertCnfmReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+}
+type GoglOtimpChgSocCertCnfmReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// GoglPtimpChgPinNoCnfmReq MEM-21-002 구글 OTP 변경 핀번호 확인
+type GoglPtimpChgPinNoCnfmReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	Pin_No string `json:"pinnumber" binding:"required"`     //핀번호
+}
+type GoglPtimpChgPinNoCnfmReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// GoglOtimpChgKyInqReq MEM-21-003 Google OTP 변경 키 조회
+type GoglOtimpChgKyInqReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+type GoglOtimpChgKyInqReply struct {
+	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+}
+
+// GoglOtimpChgCertReq MEM-21-004 Google OTP 변경
+type GoglOtimpChgCertReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+type GoglOtimpChgCertReply struct {
+	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
 }

@@ -1,0 +1,61 @@
+package mafiaapi
+
+import (
+	"net/http"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	"bcapi/com/bizservice/bizmafiaservice"
+	"bcapi/lib/utility"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+)
+
+// mmbNtryCartPostListInqReq : COM-02-007	회원 가입 카르텔 게시물 목록 조회
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func mmbNtryCartPostListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbNtryCartPostListInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
