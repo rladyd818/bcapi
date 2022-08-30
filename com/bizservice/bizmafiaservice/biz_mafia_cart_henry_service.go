@@ -302,6 +302,10 @@ func getCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201032, errors.New(bcnmafiacommon.E001201032Msg))
 			return cartNEnty, enc
 		}
+		// 카르텔이 존재하지만, 가입되지 않음
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> cartNBrdNEnty cartNEnty.CartRegId", cartNEnty.CartRegId)
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201006, errors.New(bcnmafiacommon.E001201006Msg))
+		return cartNEnty, enc
 	}
 
 	// 회원의 가입상태 확인
@@ -1718,15 +1722,23 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartIvtnReqReq) (bmlmafiacart.CartIvtnReqReply, bool, string, string) {
 	var (
-		reply       bmlmafiacart.CartIvtnReqReply
-		cartNEnty   bmlmafiacart.CartNEnty
-		frndMmbInfo dbmlmafiamem.MmbInfo // 초대 대상회원정보
-		frndIvtn    dbmlmafiacart.MmbCartFrndIvtn
-		err         error
-		enc         *bmlmafiacommon.ErrNCode
-		srvrTime    time.Time
-		crdValid    *gorm.DB
+		reply         bmlmafiacart.CartIvtnReqReply
+		cartNEnty     bmlmafiacart.CartNEnty
+		frndCartNEnty bmlmafiacart.CartNEnty // 초대 대상회원의 카르텔가입정보
+		frndMmbInfo   dbmlmafiamem.MmbInfo   // 초대 대상회원정보
+		frndIvtn      dbmlmafiacart.MmbCartFrndIvtn
+		err           error
+		enc           *bmlmafiacommon.ErrNCode
+		srvrTime      time.Time
+		crdValid      *gorm.DB
 	)
+
+	// 카르텔 맴버 여부 확인
+	cartNEnty, enc = getCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
 
 	// 초대 대상 회원정보 조회
 	err = db.Limit(1).Find(&frndMmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
@@ -1756,15 +1768,16 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	// 초대된 회원의 카르텔 참여중 여부 및 정보 확인
+	// 초대할 회원의 카르텔 참여중 여부 및 정보 확인
 	// 카르텔 맴버 여부 확인
-	cartNEnty, enc = getCartNEntryAfterCheckMember(db, frndMmbInfo.MmbRegId, frndMmbInfo.MmbNo, pRequest.CartNo)
-	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
+	frndCartNEnty, enc = getCartNEntryAfterCheckMember(db, frndMmbInfo.MmbRegId, frndMmbInfo.MmbNo, pRequest.CartNo)
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty %+v", frndCartNEnty)
 	if enc != nil {
 		// 참여중이 아님. 곧 초대가 가능함.
 		// 초대 목록에 초대대상회원이 존재하는지 확인
 		frndIvtn.InitMmbCartFrndIvtn()
-		err = db.Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		err = db.Select(`mcfi.mmb_reg_id MmbRegId, mcfi.cart_reg_id CartRegId, mcfi.nrst_invdt NrstInvdt`).
+			Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 			Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
 			Limit(1).Find(&frndIvtn).Error
 		if err != nil {
