@@ -294,6 +294,7 @@ type CartInfoInqReply struct {
 // CartInfoForCartInfoInq 카르텔 정보
 type CartInfoForCartInfoInq struct {
 	CartNm          string `json:"cartl_name"`                //카르텔명
+	CartDestn       string `json:"cartl_desctn"`              //카르텔설명
 	CartNtryStCd    string `json:"cartl_entry_state_code"`    //카르텔가입상태코드
 	CartNtryStNm    string `json:"cartl_entry_state_name"`    //카르텔가입상태명
 	CartLvlNm       string `json:"cartl_level_name"`          //카르텔레벨명

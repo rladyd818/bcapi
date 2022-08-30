@@ -618,7 +618,7 @@ func DeleteRemoteKeyFile(keyFilePath string, ingredient, address string, bucket 
 // @Param keyFilePath string
 // @Return bool
 func DeleteLocalKeyFile(keyFilePath string) bool {
-	err := os.Remove(keyFilePath)
+	err := os.RemoveAll(keyFilePath)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "DeleteLocalKeyFile->Remove", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "DeleteLocalKeyFile->keyFile", "생성된 지갑키 파일 삭제 실패")

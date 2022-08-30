@@ -450,6 +450,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+string(trsnId))
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
+		// need admin alarm
 		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+string(trsnId))
 		return errors.New("received NFT card is already in use")
 	}

@@ -50,6 +50,7 @@ type trackResult struct {
 	trmsStCd  string
 	value     *big.Int
 	fee       *big.Int
+	nftTknId  *big.Int
 	timestamp time.Time
 }
 
@@ -194,7 +195,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	}
 
 	if trsn.step == stepTracking {
-		status, result, err = klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId)
+		status, result, err = klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId, true)
 		if status == statusDone {
 			trsn.trsnInfo = result
 			trsn.step = stepUpdating
@@ -238,7 +239,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	return err
 }
 
-func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string) (status int, rslt *trackResult, err error) {
+func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string, need2Parse bool) (status int, rslt *trackResult, err error) {
 	txHash := common.HexToHash(trsnId)
 	tx, err := client.GetTransactionByHash(ctx, txHash)
 	if err == nil {
@@ -268,10 +269,21 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 					rslt.smctrt = &receipt.ContractAddress
 				} else {
 					if len(tx.Input) > 0 { // smart contract
-						rslt.from = &receipt.From
-						rslt.to = &receipt.From
-						rslt.value = tx.Value
-						rslt.smctrt = tx.To
+						if need2Parse {
+							if known, _, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
+								if parsed, newFrom, newTo, tknId, newValue, _ := klaytnParseInput4NodeSync(smctrtCd, tx.Input, receipt.From); parsed {
+									rslt.from = &newFrom
+									rslt.to = newTo
+									rslt.value = newValue
+									rslt.nftTknId = tknId
+									rslt.smctrt = tx.To
+								} else {
+									return statusError, nil, errors.New("failed to parse smart contract input")
+								}
+							} else {
+								return statusError, nil, errors.New("unknown smart contract... can't parse input")
+							}
+						}
 					} else { // coin transfer
 						rslt.from = &receipt.From
 						rslt.to = tx.To
