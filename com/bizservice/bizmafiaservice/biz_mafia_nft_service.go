@@ -523,6 +523,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, tx.Error.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	} else if tx.RowsAffected == 0 {
+		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800009, tx.RowsAffected)
 		return false, bcnmafiacommon.E000800009, bcnmafiacommon.E000800009Msg
