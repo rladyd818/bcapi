@@ -1685,19 +1685,21 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
 
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_cart_frnd_ivtn.nrst_invdt desc`)).
-		Select(`mmb_info.mmb_reg_id MmbNo, nft_crd_img.img_logic_path ProfNftCrdImgUrl, mmb_info.Nick Nick
-     , if (now() >= date_add((select nrst_invdt from mmb_cart_frnd_ivtn where mmb_reg_id = ?), interval 7 day), 'Y', 'N') IvtnPosbYn`, pMmbInfo.MmbRegId). // 초대자의회원등록번호
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mf.regdt desc`)).
+		// 초대자의 가장 최근 초대일에 7일을 더한 것이 오늘날짜보다 작으면 초대가 가능한 조건이 되며, 초대 대상자가 카르텔에 등록되어 있지 않으면 초대 가능한 조건이 됨.
+		Select(`mi.mmb_reg_id MmbNo, nci.img_logic_path ProfNftCrdImgUrl, mi.Nick Nick
+     			, if(
+					(if(now() >= date_add((select nrst_invdt from mmb_cart_frnd_ivtn where mmb_reg_id = ? order by nrst_invdt desc limit 1), interval 7 day), 'Y', 'N') = 'Y')
+					, 'N'
+					, if(mnc.cart_reg_id is not null, 'N', 'Y')) IvtnPosbYn`, pMmbInfo.MmbRegId). // 초대자의회원등록번호
 		Table(`(select * from mmb_frnd where mmb_reg_id = ?) mf`, pMmbInfo.MmbRegId).
-		Joins(`left join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mmb_cart_frnd_ivtn on mmb_cart_frnd_ivtn.mmb_reg_id = mf.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`inner join (select * from mmb_info where mmb_no = ?) mmb_info
-    		on mmb_info.mmb_reg_id = mmb_cart_frnd_ivtn.mmb_reg_id`, pRequest.MmbNo).
-		Joins(`inner join mmb_ntry_cart
-    		on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
-		Joins(`inner join (select * from cart where cart_no = ?) cart
-    		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
-			on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi
+			on mi.mmb_reg_id = mf.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
+			on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join mmb_ntry_cart mnc
+                   on mnc.mmb_reg_id = mf.mmb_frnd_reg_id
+					and mnc.cart_reg_id = (select cart.cart_reg_id from cart where cart_no = ?)`, pRequest.CartNo).
 		Scan(&mmbList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnMmbListInq mmbList", err.Error())
