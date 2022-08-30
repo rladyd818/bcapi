@@ -10,6 +10,7 @@ import (
 	"context"
 	"math/big"
 	"math/rand"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -90,11 +91,22 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 	address := account.Address.Hex()
 
+	// 프로젝트 디렉토리 경로
+	basePath, err := os.Getwd()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Getwd")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	// 실제 생성된 로컬경로의 폴더 이하 삭제
+	LocalRemoveTarget := filepath.Join(basePath, useConfig.KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
+
 	LocalkeyPath := account.URL.Path
 	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", LocalkeyPath)
 
 	// api 성공 실패여부와 관계없이 로컬에 생성된 키파일 삭제
-	defer klaytnsdkutility.DeleteLocalKeyFile(LocalkeyPath)
+	defer klaytnsdkutility.DeleteLocalKeyFile(LocalRemoveTarget)
 
 	// Presigned업로드 URL가져옴
 	keyPath := filepath.Join(bcnmafiacommon.ChainKlaytn, pMmbInfo.MmbRegId, address+".json")
