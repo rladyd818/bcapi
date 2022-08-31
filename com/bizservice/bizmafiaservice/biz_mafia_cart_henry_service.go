@@ -1693,12 +1693,12 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					, 'N'
 					, if(mnc.cart_reg_id is not null, 'N', 'Y')) IvtnPosbYn`, pMmbInfo.MmbRegId). // 초대자의회원등록번호
 		Table(`(select * from mmb_frnd where mmb_reg_id = ?) mf`, pMmbInfo.MmbRegId).
-		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi
-			on mi.mmb_reg_id = mf.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`inner join mmb_info mi
+			on mi.mmb_reg_id = mf.mmb_frnd_reg_id`).
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
 			on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`left join mmb_ntry_cart mnc
-                   on mnc.mmb_reg_id = mf.mmb_frnd_reg_id
+                   on mnc.mmb_reg_id = mi.mmb_reg_id
 					and mnc.cart_reg_id = (select cart.cart_reg_id from cart where cart_no = ?)`, pRequest.CartNo).
 		Scan(&mmbList).Error
 	if err != nil {
