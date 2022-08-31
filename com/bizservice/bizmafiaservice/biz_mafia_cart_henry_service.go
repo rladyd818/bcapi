@@ -1687,7 +1687,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mf.regdt desc`)).
 		// 초대자의 가장 최근 초대일에 7일을 더한 것이 오늘날짜보다 작으면 초대가 가능한 조건이 되며, 초대 대상자가 카르텔에 등록되어 있지 않으면 초대 가능한 조건이 됨.
-		Select(`mi.mmb_reg_id MmbNo, nci.img_logic_path ProfNftCrdImgUrl, mi.Nick Nick
+		Select(`mi.mmb_no MmbNo, nci.img_logic_path ProfNftCrdImgUrl, mi.Nick Nick
      			, if(
 					(if(now() >= date_add((select nrst_invdt from mmb_cart_frnd_ivtn where mmb_reg_id = ? order by nrst_invdt desc limit 1), interval 7 day), 'Y', 'N') = 'Y')
 					, 'N'
