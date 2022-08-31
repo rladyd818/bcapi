@@ -1940,16 +1940,17 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	return reply, true, "", ""
 }
 
-// PinNoChgSocCertCert MEM-17-001 핀번호 변경 소셜 인증
+// PinNoChgPinCert MEM-17-001 핀번호 변경 소셜 인증
 // @Summary :
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func PinNoChgSocCertCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiamem.PinNoChgSocCertCertReq) (bmlmafiamem.PinNoChgSocCertCertReply, bool, string, string) {
+func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiamem.PinNoChgPinCertReq) (bmlmafiamem.PinNoChgSocCertCertReply, bool, string, string) {
 	var (
-		sessTkn   string // 반환할 세션 토큰
-		tokenType string
+		sessTkn    string // 반환할 세션 토큰
+		tokenType  string
+		pinHashStr string
 
 		reply          bmlmafiamem.PinNoChgSocCertCertReply
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
@@ -1972,7 +1973,7 @@ func PinNoChgSocCertCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	socCertReq = &bmlmafiamem.SocCertReq{
 		MmbSocCertCd:     pRequest.MmbSocCertCd,
 		SocCertCd:        pRequest.SocCertCd,
-		SocCertStateInfo: pRequest.SocCertStInfo,
+		SocCertStateInfo: "111",
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr user.UserID", user.UserID)
@@ -1996,6 +1997,21 @@ func PinNoChgSocCertCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave Updates(&mmbInfo)", err.Error(), "pRequest.Pin_No", pRequest.Pin_No)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400032, errors.New(bcnmafiacommon.E000400032Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// -------------2. 핀번호 해시 변환
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.Pin_No)
+
+	if mmbInfo.PinNo != pinHashStr {
+		utility.PrintLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> MakeHashForSignup mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400038, errors.New(bcnmafiacommon.E000400038Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
@@ -2013,7 +2029,114 @@ func PinNoChgSocCertCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	return reply, true, "", ""
 }
 
-// PinNoChgGoglOtimpCert MEM-17-002 핀 번호 변경 구글 OTP 인증
+// PinNoChgSave MEM-17-002 핀번호 변경 저장
+// @Summary :
+// @Description :
+// @Param c *gin.Context, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq
+// @Return bmlmafiamem.PinNoChgSaveReply, bool, string, string
+func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiamem.PinNoChgSaveReq) (bmlmafiamem.PinNoChgSaveReply, bool, string, string) {
+	var (
+		sessTkn    string // 반환할 세션 토큰
+		tokenType  string
+		enc        *bmlmafiacommon.ErrNCode
+		err        error
+		pinHashStr string
+		srvrTime   time.Time
+		tx         *gorm.DB
+		crdValid   *gorm.DB
+
+		rClient utility.RedisClient
+
+		mmbInfo dbmlmafiamem.MmbInfo
+		msgi    dbmlmafiamem.MmbSocGearInfo
+
+		reply bmlmafiamem.PinNoChgSaveReply
+	)
+
+	tokenType = bcnmafiamem.TokenTypeP
+
+	// 회원 정보 및 소셜연동정보 조회
+	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
+	enc = getMmbInfoAndSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("LgnPin_NoCnfm --> getMmbInfoAndSocialGearInfo"))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	if _, err = strconv.ParseInt(pRequest.ChgPin_No, 10, 64); err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave Pin_No", err.Error(), "pRequest.Pin_No", pRequest.ChgPin_No)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400032, errors.New(bcnmafiacommon.E000400032Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Error : tx.Error", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000499998, errors.New(bcnmafiacommon.E000499998Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// -------------2. 핀번호 해시 변환
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.ChgPin_No)
+
+	// -------------3. 핀번호 저장
+	mmbInfo.PinNo = pinHashStr
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
+	crdValid = tx.Model(&mmbInfo).Updates(mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"pin_no\", pinHashStr)", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400033, errors.New(bcnmafiacommon.E000400033Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"pin_no\", pinHashStr) pinHashStr", pinHashStr)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400034, errors.New(bcnmafiacommon.E000400034Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	crdValid = nil
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
+	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+	if enc != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave --> Commit", txErr.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000499999, errors.New(bcnmafiacommon.E000499999Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	reply.SessTkn = sessTkn
+
+	return reply, true, "", ""
+}
+
+// PinNoChgGoglOtimpCert MEM-17-003 핀 번호 변경 구글 OTP 인증
 // @Summary :
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
@@ -2066,126 +2189,6 @@ func PinNoChgGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	reply.SessTkn = sessTkn
-
-	return reply, true, "", ""
-}
-
-// PinNoChgSave MEM-17-003 핀번호 변경 저장
-// @Summary :
-// @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiamem.PinNoChgSaveReq) (bmlmafiamem.PinNoChgSaveReply, bool, string, string) {
-	var (
-		sessTkn    string // 반환할 세션 토큰
-		tokenType  string
-		enc        *bmlmafiacommon.ErrNCode
-		err        error
-		pinHashStr string
-		srvrTime   time.Time
-		tx         *gorm.DB
-		crdValid   *gorm.DB
-
-		rClient utility.RedisClient
-
-		mmbInfo dbmlmafiamem.MmbInfo
-		msgi    dbmlmafiamem.MmbSocGearInfo
-
-		reply bmlmafiamem.PinNoChgSaveReply
-	)
-
-	tokenType = bcnmafiamem.TokenTypeP
-
-	// 회원 정보 및 소셜연동정보 조회
-	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
-	enc = getMmbInfoAndSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
-	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("LgnPin_NoCnfm --> getMmbInfoAndSocialGearInfo"))
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
-		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave Pin_No", err.Error(), "pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400032, errors.New(bcnmafiacommon.E000400032Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	if _, err = strconv.ParseInt(pRequest.CnfmPin_No, 10, 64); err != nil {
-		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave CnfmPin_No", err.Error(), "pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400032, errors.New(bcnmafiacommon.E000400032Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	// 핀번호 일치 여부 확인
-	if strings.Compare(pRequest.Pin_No, pRequest.CnfmPin_No) != 0 {
-		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave Compare", "pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400038, errors.New(bcnmafiacommon.E000400038Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	tx = db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-		}
-	}()
-
-	if err = tx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Error : tx.Error", err.Error())
-		enc = enc.NewErrNCode(bcnmafiacommon.E000499998, errors.New(bcnmafiacommon.E000499998Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(db)
-
-	// -------------2. 핀번호 해시 변환
-	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.Pin_No)
-
-	// -------------3. 핀번호 저장
-	mmbInfo.PinNo = pinHashStr
-	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
-	crdValid = tx.Model(&mmbInfo).Updates(mmbInfo)
-	err = crdValid.Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"pin_no\", pinHashStr)", err.Error())
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400033, errors.New(bcnmafiacommon.E000400033Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"pin_no\", pinHashStr) pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400034, errors.New(bcnmafiacommon.E000400034Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	crdValid = nil
-
-	// redis client
-	rClient = *utility.RedisInit()
-	defer rClient.Close()
-
-	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
-	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
-	if enc != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
-		return reply, false, enc.Code(), enc.Error()
-	}
-
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr := tx.Commit().Error
-	if txErr != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave --> Commit", txErr.Error())
-		enc = enc.NewErrNCode(bcnmafiacommon.E000499999, errors.New(bcnmafiacommon.E000499999Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 
@@ -2438,6 +2441,260 @@ func GoglOtimpChgCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 
 	// 8. 키 반환
 	reply.GoglOtimpKy = key.Secret()
+
+	return reply, true, "", ""
+}
+
+// PinNoLostRegSocCert MEM-22-001 핀 번호 분실 등록 소셜 인증
+// @Summary :
+// @Description :
+// @Param c *gin.Context, db *gorm.DB, PinNoLostRegSocCertReq *bmlmafiamem.LgnPin_NoCnfmReq
+// @Return bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string
+func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiamem.PinNoLostRegSocCertReq) (bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string) {
+	var (
+		sessTkn   string // 반환할 세션 토큰
+		tokenType string
+
+		reply          bmlmafiamem.PinNoLostRegSocCertReply
+		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
+		socCertReq     *bmlmafiamem.SocCertReq
+
+		mmbInfo dbmlmafiamem.MmbInfo
+		msgi    dbmlmafiamem.MmbSocGearInfo
+
+		rClient utility.RedisClient
+		enc     *bmlmafiacommon.ErrNCode
+		err     error
+
+		//user goth.User
+		user User
+	)
+
+	tokenType = bcnmafiamem.TokenTypeP
+
+	// 소셜 회원정보 조회
+	socCertReq = &bmlmafiamem.SocCertReq{
+		MmbSocCertCd:     pRequest.MmbSocCertCd,
+		SocCertCd:        pRequest.SocCertCd,
+		SocCertStateInfo: "111",
+	}
+	enc = user.GetSocFetchUsr(socCertReq)
+	utility.PrintLog(bcncommon.SystemLogError, "PinNoLostRegSocCert --> GetSocFetchUsr user.UserID", user.UserID)
+	utility.PrintLog(bcncommon.SystemLogError, "PinNoLostRegSocCert --> GetSocFetchUsr user.Email", user.Email)
+	if len(user.UserID) < 1 || len(user.Email) < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> GetSocFetchUsr", enc.Error())
+		return reply, false, bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Msg
+	}
+
+	// 공급자와 이메일로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
+	enc = getMmbInfoNSocial(db, user.Email, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial", enc.Error())
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 요청회원번호와 소셜인증한 회원정보를 확인 후 일치하지 않으면 오류
+	if strings.Compare(mmbInfo.MmbNo, pRequest.MmbNo) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> mmbInfo.MmbNo, pRequest.MmbNo", mmbInfo.MmbNo, pRequest.MmbNo)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400044, errors.New(bcnmafiacommon.E000400044Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
+	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	reply.SessTkn = sessTkn
+
+	return reply, true, "", ""
+}
+
+// PinNoLostRegGoglOtimpCert MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
+// @Summary :
+// @Description :
+// @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.LgnPin_NoCnfmReq
+// @Return bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string
+func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiamem.PinNoLostRegGoglOtimpCertReq) (bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string) {
+	var (
+		sessTkn   string // 반환할 세션 토큰
+		tokenType string
+		enc       *bmlmafiacommon.ErrNCode
+		err       error
+		valid     bool
+
+		mmbInfo dbmlmafiamem.MmbInfo
+		msgi    dbmlmafiamem.MmbSocGearInfo
+		reply   bmlmafiamem.PinNoLostRegGoglOtimpCertReply
+
+		rClient utility.RedisClient
+	)
+
+	tokenType = bcnmafiamem.TokenTypeP
+
+	// 회원 정보 및 소셜연동정보 조회
+	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
+	enc = getMmbInfoAndSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("LgnPin_NoCnfm --> getMmbInfoAndSocialGearInfo"))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 1. 디비에 저장된 키를 다시 꺼내옴
+	// 2. 패스코드 검증
+	utility.PrintLog(bcncommon.SystemLogError, "pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
+	utility.PrintLog(bcncommon.SystemLogError, "mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
+	valid = totp.Validate(pRequest.GoglOtimpCertNo, mmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "OTP Invalid passcode!")
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400042, errors.New(bcnmafiacommon.E000400042Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	utility.PrintLog(bcncommon.SystemLogError, "OTP Valid passcode!")
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
+	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	reply.SessTkn = sessTkn
+
+	return reply, true, "", ""
+}
+
+// PinNoLostSave MEM-22-003 핀번호 분실 저장
+// @Summary :
+// @Description :
+// @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.PinNoLostSaveReq
+// @Return bmlmafiamem.PinNoLostSaveReply, bool, string, string
+func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiamem.PinNoLostSaveReq) (bmlmafiamem.PinNoLostSaveReply, bool, string, string) {
+	var (
+		sessTkn    string // 반환할 세션 토큰
+		tokenType  string
+		enc        *bmlmafiacommon.ErrNCode
+		err        error
+		pinHashStr string
+		srvrTime   time.Time
+		tx         *gorm.DB
+		crdValid   *gorm.DB
+
+		rClient utility.RedisClient
+
+		mmbInfo dbmlmafiamem.MmbInfo
+		msgi    dbmlmafiamem.MmbSocGearInfo
+
+		reply bmlmafiamem.PinNoLostSaveReply
+	)
+
+	tokenType = bcnmafiamem.TokenTypeP
+
+	// 회원 정보 및 소셜연동정보 조회
+	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
+	enc = getMmbInfoAndSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("LgnPin_NoCnfm --> getMmbInfoAndSocialGearInfo"))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave Pin_No", err.Error(), "pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400032, errors.New(bcnmafiacommon.E000400032Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	if _, err = strconv.ParseInt(pRequest.CnfmPin_No, 10, 64); err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave CnfmPin_No", err.Error(), "pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400032, errors.New(bcnmafiacommon.E000400032Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 핀번호 일치 여부 확인
+	if strings.Compare(pRequest.Pin_No, pRequest.CnfmPin_No) != 0 {
+		utility.SprintfLog(bcncommon.SystemLogError, "Pin_NoSave Compare", "pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400038, errors.New(bcnmafiacommon.E000400038Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Error : tx.Error", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000499998, errors.New(bcnmafiacommon.E000499998Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// -------------2. 핀번호 해시 변환
+	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.Pin_No)
+
+	// -------------3. 핀번호 저장
+	mmbInfo.PinNo = pinHashStr
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
+	crdValid = tx.Model(&mmbInfo).Updates(mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"pin_no\", pinHashStr)", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400033, errors.New(bcnmafiacommon.E000400033Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave Update(\"pin_no\", pinHashStr) pinHashStr", pinHashStr)
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400034, errors.New(bcnmafiacommon.E000400034Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	crdValid = nil
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
+	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+	if enc != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken tokenType", tokenType, "pWebAppTokenInfo", pWebAppTokenInfo)
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "Pin_NoSave --> Commit", txErr.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000499999, errors.New(bcnmafiacommon.E000499999Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	reply.SessTkn = sessTkn
 
 	return reply, true, "", ""
 }

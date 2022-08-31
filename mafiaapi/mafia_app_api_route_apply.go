@@ -106,16 +106,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 회원 핀 번호 변경
 		// 소셜 인증
-		rgAppApiMem.POST("/pinnumberchgsocialcertfccertfc", pinNoChgSocCertCertReq) // MEM-17-001 핀번호 변경 소셜 인증
-		rgAppApiMem.POST("/pinnumberchggogleotpcertfc", pinNoChgGoglOtimpCertReq)   // MEM-17-002 핀 번호 변경 구글 OTP 인증
-		rgAppApiMem.POST("/pinnumberchgsave", pinNoChgSaveReq)                      // MEM-17-003 핀번호 변경 저장
-		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)                              // 회원 로그아웃
-		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq)                             // 회원 탈퇴
+		rgAppApiMem.POST("/pinnumberchgpincertfc", pinNoChgPinCertReq) // MEM-17-001 핀 번호 변경 핀 인증
+		rgAppApiMem.POST("/pinnumberchgsave", pinNoChgSaveReq)         // MEM-17-002 핀번호 변경 저장
+		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)                 // 회원 로그아웃
+		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq)                // 회원 탈퇴
 		// 회원 구글 OTP 변경
 		rgAppApiMem.POST("/gogleotpchgsocialcertfcconfirmation", goglOtimpChgSocCertCnfmReq) // MEM-21-001 구글 OTP 변경 소셜 인증 확인
 		rgAppApiMem.POST("/gogleotpchgpinnumberconfirmation", goglPtimpChgPinNoCnfmReq)      // MEM-21-002 구글 OTP 변경 핀번호 확인
-		rgAppApiMem.POST("/gogleotpchgkeyinquiry", goglOtimpChgKyInqReq)                     // MEM-21-003 Google OTP 변경 키 조회
-		rgAppApiMem.POST("/gogleotpchgcertfc", goglOtimpChgCertReq)                          // MEM-21-004 Google OTP 변경
+		rgAppApiMem.POST("/gogleotpchgkeyinquiry", goglOtimpChgKyInqReq)                     // MEM-21-003 구글 OTP 변경 키 조회
+		rgAppApiMem.POST("/gogleotpchgcertfc", goglOtimpChgCertReq)                          // MEM-21-004 구글 OTP 변경 인증
+
+		rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq)         // MEM-22-001 핀 번호 분실 등록 소셜 인증
+		rgAppApiMem.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq) // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
+		rgAppApiMem.POST("/pinnumberlostsave", pinNoLostSaveReq)                          // MEM-22-003 핀번호 분실 저장
 	}
 
 	// 지갑

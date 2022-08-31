@@ -152,12 +152,12 @@ type LgnPin_NoCnfmReply struct {
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// PinNoChgSocCertCertReq MEM-17-001 핀번호 변경 소셜 인증
-type PinNoChgSocCertCertReq struct {
-	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
-	MmbSocCertCd  string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd     string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	SocCertStInfo string `json:"social_certfc_state_info" binding:"required"`  //소셜인증상태정보
+// PinNoChgPinCertReq MEM-17-001 핀번호 변경 소셜 인증
+type PinNoChgPinCertReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
 }
 type PinNoChgSocCertCertReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
@@ -174,9 +174,8 @@ type PinNoChgGoglOtimpCertReply struct {
 
 // PinNoChgSaveReq MEM-17-003 핀번호 변경 저장
 type PinNoChgSaveReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
-	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
-	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+	MmbNo     string `json:"member_number" binding:"required"` //회원번호
+	ChgPin_No string `json:"chg_pinnumber" binding:"required"` //변경핀번호
 }
 type PinNoChgSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
@@ -184,9 +183,10 @@ type PinNoChgSaveReply struct {
 
 // GoglOtimpChgSocCertCnfmReq MEM-21-001 구글 OTP 변경 소셜 인증 확인
 type GoglOtimpChgSocCertCnfmReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
-	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
+	MmbSocCertCd  string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd     string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	SocCertStInfo string `json:"social_certfc_state_info" binding:"required"`  //소셜인증상태정보
 }
 type GoglOtimpChgSocCertCnfmReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
@@ -216,4 +216,33 @@ type GoglOtimpChgCertReq struct {
 }
 type GoglOtimpChgCertReply struct {
 	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+}
+
+// PinNoLostRegSocCertReq MEM-22-001 핀 번호 분실 등록 소셜 인증
+type PinNoLostRegSocCertReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+}
+type PinNoLostRegSocCertReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// PinNoLostRegGoglOtimpCertReq MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
+type PinNoLostRegGoglOtimpCertReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+type PinNoLostRegGoglOtimpCertReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// PinNoLostSaveReq MEM-22-003 핀번호 분실 저장
+type PinNoLostSaveReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
+	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+}
+type PinNoLostSaveReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
 }
