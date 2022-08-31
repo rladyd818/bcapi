@@ -73,13 +73,13 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> cartNBrdNEnty", err.Error())
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201031, errors.New(bcnmafiacommon.E001201031Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201001, errors.New(bcnmafiacommon.E001201001Msg))
 		return cartNBrdNEnty, enc
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth --> cartNBrdNEnty %+v", cartNBrdNEnty)
 	if crdValid.RowsAffected < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> cartNBrdNEnty pCartNo", pCartNo, "pCartBrdNo", pCartBrdNo, "pMmbRegId", pMmbRegId, "pMmbNo", pMmbNo)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400001, errors.New(bcnmafiacommon.E000400001Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201002, errors.New(bcnmafiacommon.E001201002Msg))
 		return cartNBrdNEnty, enc
 	}
 
@@ -205,7 +205,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 	utility.PrintLog(bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> cartNEnty %+v", cartNEnty)
 	if crdValid.RowsAffected < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> cartNBrdNEnty pCartNo", pCartNo, "pMmbRegId", pMmbRegId, "pMmbNo", pMmbNo)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400001, errors.New(bcnmafiacommon.E000400001Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201002, errors.New(bcnmafiacommon.E001201002Msg))
 		return cartNEnty, enc
 	}
 
@@ -283,7 +283,7 @@ func getCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 	utility.PrintLog(bcncommon.SystemLogDebug, "getCartNEntryAfterCheckMember --> cartNEnty %+v", cartNEnty)
 	if crdValid.RowsAffected < 1 {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> cartNBrdNEnty pCartNo", pCartNo, "pMmbRegId", pMmbRegId, "pMmbNo", pMmbNo)
-		enc = enc.NewErrNCode(bcnmafiacommon.E000400001, errors.New(bcnmafiacommon.E000400001Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201002, errors.New(bcnmafiacommon.E001201002Msg))
 		return cartNEnty, enc
 	}
 
@@ -4075,6 +4075,43 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		enc = enc.NewErrNCode(bcnmafiacommon.E000499999, errors.New(bcnmafiacommon.E000499999Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
+
+	return reply, true, "", ""
+}
+
+// BrdInfoInq : CART-17-007 게시판 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdInfoInqReq
+// @Return bmlmafiacart.BrdInfoInqReply, bool, string, string
+func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiacart.BrdInfoInqReq) (bmlmafiacart.BrdInfoInqReply, bool, string, string) {
+	var (
+		reply         bmlmafiacart.BrdInfoInqReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		enc           *bmlmafiacommon.ErrNCode
+		err           error
+	)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	cartNBrdNEnty, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty %+v", cartNBrdNEnty)
+
+	err = db.Select(`cb.brd_typ_cd BrdTypCd, ccityp.com_cd_nm BrdTypNm, cb.brd_nm BrdNm, cb.brd_st_cd BrdStCd, ccist.com_cd_nm BrdStNm, cb.rlse_yn RlseYn`).
+		Table(`(select * from cart_brd where cart_brd_reg_id = ?) cb`, cartNBrdNEnty.CartBrdRegId).
+		Joins(`left join com_cd_info ccityp on ccityp.com_cd = cb.brd_typ_cd`).
+		Joins(`left join com_cd_info ccist on ccist.com_cd = cb.brd_st_cd`).
+		Find(&reply).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BrdInfoInq reply", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "BrdInfoInq cartNBrdNEnty.CartBrdRegId", cartNBrdNEnty.CartBrdRegId)
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201001, errors.New(bcnmafiacommon.E001201001Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "BrdInfoInq --> reply %+v", reply)
 
 	return reply, true, "", ""
 }

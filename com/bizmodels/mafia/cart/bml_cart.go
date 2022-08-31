@@ -982,6 +982,21 @@ type PostMvgReply struct {
 	BltnNo   string `json:"bulletin_number"`     //게시번호
 }
 
+// BrdInfoInqReq CART-17-007 게시판 정보 조회
+type BrdInfoInqReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`  //게시판번호
+}
+type BrdInfoInqReply struct {
+	BrdTypCd string `json:"board_type_code"`  //게시판유형코드
+	BrdTypNm string `json:"board_type_name"`  //게시판유형명
+	BrdNm    string `json:"board_name"`       //게시판명
+	BrdStCd  string `json:"board_state_code"` //게시판상태코드
+	BrdStNm  string `json:"board_state_name"` //게시판상태명
+	RlseYn   string `json:"release_fg"`       //공개여부
+}
+
 // CartNotiMttrListInqReq "CART-19-001	공지사항 목록 조회"
 type CartNotiMttrListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호

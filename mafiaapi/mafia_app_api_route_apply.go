@@ -246,6 +246,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/postchange", postChgReq)          // CART-17-004	게시물  수정  요청
 		rgAppApiCart.POST("/postdelete", postDelReq)          // CART-17-005	게시물  삭제  요청
 		rgAppApiCart.POST("/postmoving", postMvgReq)          // CART-17-006	게시물  이동  요청
+		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq) // CART-17-007 게시판 정보 조회
 		rgAppApiCart.POST("/postvote", PostVotReq)            // CART-22-001	게시물 투표 요청
 
 		// 공지사항
