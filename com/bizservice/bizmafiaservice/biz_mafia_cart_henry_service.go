@@ -630,6 +630,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Joins(`left join post_file on post_file.cart_post_reg_id = cart_post.cart_post_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Order(`cart_post.moddt desc, cart_post.regdt desc`).
 		Scan(&postsNFiles).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartUnfySrch mmbInfo search", err.Error())
@@ -784,6 +785,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Where(`cart_post.title like ? or cart_post.ctt like ? or mmb_info.nick like ?`,
 			getLikeSearchSrchw(pRequest.Srchw), getLikeSearchSrchw(pRequest.Srchw), getLikeSearchSrchw(pRequest.Srchw)).
+		Order(`cart_post.moddt desc, cart_post.regdt desc`).
 		Scan(&postsNFiles).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "Error : CartPostSrch mmbInfo search", err.Error())
@@ -1441,6 +1443,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Joins(`inner join (select * from cart_brd_auth where inq = ?) cba
 					on cba.cart_brd_reg_id = cb.cart_brd_reg_id and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Joins(`left join mmb_post_sympty mps on mps.cart_post_reg_id = cp.cart_post_reg_id`).
+		Order(`cp.moddt desc, cp.regdt desc`).
 		Scan(&postList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq postList", err.Error())
@@ -2373,6 +2376,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id`).
 		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
 		Joins(`inner join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Order(`post_coment.moddt desc, post_coment.regdt desc`).
 		Scan(&comments).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
@@ -2934,6 +2938,7 @@ func PostSymptyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`left join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Joins(`left join mmb_post_sympty on cart_post.cart_post_reg_id = mmb_post_sympty.cart_post_reg_id`).
+		Order(`cart_post.moddt desc, cart_post.regdt desc`).
 		Scan(&symptyList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostSymptyInq Select", err.Error())
@@ -4118,6 +4123,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					on cba.cart_brd_reg_id = cb.cart_brd_reg_id and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Joins(`left join post_file on post_file.cart_post_reg_id = cp.cart_post_reg_id`).
 		Joins(`left join mmb_post_sympty mps on mps.cart_post_reg_id = cp.cart_post_reg_id`).
+		Order(`cp.moddt desc, cp.regdt desc`).
 		Scan(&postsNFiles).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrListInq notiMttrList", err.Error())
@@ -5129,6 +5135,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
               on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+		Order(`cart_post.moddt desc, cart_post.regdt desc`).
 		Scan(&posts).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherListInq posts select", err.Error())
@@ -5202,6 +5209,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Joins(`left join mmb_info mi on mi.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`left join nft_crd_img nci on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`).
+		Order(`cart_post.moddt desc, cart_post.regdt desc`).
 		Scan(&onelincheerNComents).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq onelincheerNComents", err.Error())
