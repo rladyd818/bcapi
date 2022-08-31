@@ -526,13 +526,13 @@ type BrdChgReply struct {
 
 // BrdAuthForBrdChg 게시판권한
 type BrdAuthForBrdChg struct {
-	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"required"` //카르텔회원등급코드
-	RegYn        string `json:"reg_fg"`                                     //등록여부
-	InqYn        string `json:"inquiry_fg"`                                 //조회여부
-	ChgYn        string `json:"change_fg"`                                  //수정여부
-	DelYn        string `json:"delete_fg"`                                  //삭제여부
-	MvgYn        string `json:"moving_fg"`                                  //이동여부
-	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
+	CartMmbGrdCd string `json:"cartl_member_grade_code" binding:"omitempty"` //카르텔회원등급코드
+	RegYn        string `json:"reg_fg"`                                      //등록여부
+	InqYn        string `json:"inquiry_fg"`                                  //조회여부
+	ChgYn        string `json:"change_fg"`                                   //수정여부
+	DelYn        string `json:"delete_fg"`                                   //삭제여부
+	MvgYn        string `json:"moving_fg"`                                   //이동여부
+	AdmnAuthYn   string `json:"admin_authority_fg" binding:"omitempty"`      //관리자권한여부
 }
 
 // BrdDelReq "CART-10-004	게시판 삭제 요청"
@@ -807,22 +807,22 @@ type PostRegReply struct {
 
 // PostFileForPostReg 게시물파일목록
 type PostFileForPostReg struct {
-	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"required"` //게시물첨부파일구분코드
-	PostFileUrl      string `json:"post_file_url" binding:"required"`               //게시물파일URL
+	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` //게시물첨부파일구분코드
+	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               //게시물파일URL
 }
 
 // VotInfoForPostReg 투표정보
 type VotInfoForPostReg struct {
-	VotTitle string `json:"vote_title" binding:"required"`     //투표제목
-	VotStrdt string `json:"vote_startdt" binding:"required"`   //투표시작일
-	VotEnddt string `json:"vote_enddate" binding:"required"`   //투표종료일
-	VotTypCd string `json:"vote_type_code" binding:"required"` //투표유형코드
+	VotTitle string `json:"vote_title" binding:"omitempty"`     //투표제목
+	VotStrdt string `json:"vote_startdt" binding:"omitempty"`   //투표시작일
+	VotEnddt string `json:"vote_enddate" binding:"omitempty"`   //투표종료일
+	VotTypCd string `json:"vote_type_code" binding:"omitempty"` //투표유형코드
 }
 
 // VotForPostReg 투표목록
 type VotForPostReg struct {
-	VotItemNm string `json:"vote_item_name" binding:"required"` //투표항목명
-	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
+	VotItemNm string `json:"vote_item_name" binding:"omitempty"` //투표항목명
+	VotImgUrl string `json:"vote_img_url" binding:"omitempty"`   //투표이미지URL
 }
 
 // CartNBrdNEnty 게시판 및 회원의 카르텔가입정보
@@ -928,7 +928,7 @@ type PostChgReq struct {
 	VotYn        string               `json:"vote_fg" binding:"required"`          //투표여부
 	PostFileList []PostFileForPostChg `json:"post_file_list" binding:"omitempty"`  //게시물파일목록
 	VotInfo      VotInfoForPostChg    `json:"vote_info" binding:"omitempty"`       //투표정보
-	VotList      []VotForPostChg      `json:"vote_list" binding:"required"`        //투표목록
+	VotList      []VotForPostChg      `json:"vote_list" binding:"omitempty"`       //투표목록
 }
 type PostChgReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
@@ -936,23 +936,23 @@ type PostChgReply struct {
 
 // PostFileForPostChg //게시물파일목록
 type PostFileForPostChg struct {
-	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"required"` //게시물첨부파일구분코드
-	PostFileUrl      string `json:"post_file_url" binding:"required"`               //게시물파일URL
+	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` //게시물첨부파일구분코드
+	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               //게시물파일URL
 }
 
 // VotInfoForPostChg 투표정보
 type VotInfoForPostChg struct {
-	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle  string `json:"vote_title" binding:"required"`       //투표제목
-	VotStrdt  string `json:"vote_startdt" binding:"required"`     //투표시작일
-	VotEnddt  string `json:"vote_enddate" binding:"required"`     //투표종료일
-	VotTypCd  string `json:"vote_type_code" binding:"required"`   //투표유형코드
+	PostVotNo string `json:"post_vote_number" binding:"omitempty"` //게시물투표번호
+	VotTitle  string `json:"vote_title" binding:"omitempty"`       //투표제목
+	VotStrdt  string `json:"vote_startdt" binding:"omitempty"`     //투표시작일
+	VotEnddt  string `json:"vote_enddate" binding:"omitempty"`     //투표종료일
+	VotTypCd  string `json:"vote_type_code" binding:"omitempty"`   //투표유형코드
 }
 
 // VotForPostChg 투표
 type VotForPostChg struct {
-	VotItemNm string `json:"vote_item_name" binding:"required"` //투표항목명
-	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
+	VotItemNm string `json:"vote_item_name" binding:"omitempty"` //투표항목명
+	VotImgUrl string `json:"vote_img_url" binding:"omitempty"`   //투표이미지URL
 }
 
 // PostDelReq "CART-17-005	게시물 삭제 요청"
@@ -1142,22 +1142,22 @@ type CartNotiMttrRegReply struct {
 
 // PostFileForCartNotiMttrReg 게시물파일목록
 type PostFileForCartNotiMttrReg struct {
-	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"required"` //게시물첨부파일구분코드
-	PostFileUrl      string `json:"post_file_url" binding:"required"`               //게시물파일URL
+	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` //게시물첨부파일구분코드
+	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               //게시물파일URL
 }
 
 // VotInfoForCartNotiMttrReg 투표정보
 type VotInfoForCartNotiMttrReg struct {
-	VotTitle string `json:"vote_title" binding:"required"`     //투표제목
-	VotStrdt string `json:"vote_startdt" binding:"required"`   //투표시작일
-	VotEnddt string `json:"vote_enddate" binding:"required"`   //투표종료일
-	VotTypCd string `json:"vote_type_code" binding:"required"` //투표유형코드
+	VotTitle string `json:"vote_title" binding:"omitempty"`     //투표제목
+	VotStrdt string `json:"vote_startdt" binding:"omitempty"`   //투표시작일
+	VotEnddt string `json:"vote_enddate" binding:"omitempty"`   //투표종료일
+	VotTypCd string `json:"vote_type_code" binding:"omitempty"` //투표유형코드
 }
 
 // VotForCartNotiMttrReg 투표목록
 type VotForCartNotiMttrReg struct {
-	VotItemNm string `json:"vote_item_name" binding:"required"` //투표항목명
-	VotImgUrl string `json:"vote_img_url" binding:"required"`   //투표이미지URL
+	VotItemNm string `json:"vote_item_name" binding:"omitempty"` //투표항목명
+	VotImgUrl string `json:"vote_img_url" binding:"omitempty"`   //투표이미지URL
 }
 
 // CartNotiMttrChgReq "CART-19-003	 공지사항 수정 요청"

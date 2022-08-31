@@ -1776,29 +1776,30 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty %+v", frndCartNEnty)
 	if enc != nil {
 		// 참여중이 아님. 곧 초대가 가능함.
+		// 이미 초대했는지는 알 수가 없음. 회원카르텔 친구초대 테이블에 대상회원이 등록되지 않기 때문
+		// TODO 이미 초대한 회원이지만, 다시 초대할 수 있어야 하지 않을까 생각됨. 초대 했는데? 못봤어 다시 해줘. 라고 할 수 있기 때문
 		// 초대 목록에 초대대상회원이 존재하는지 확인
-		frndIvtn.InitMmbCartFrndIvtn()
-		err = db.Select(`mcfi.mmb_reg_id MmbRegId, mcfi.cart_reg_id CartRegId, mcfi.nrst_invdt NrstInvdt`).
-			Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
-			Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
-			Limit(1).Find(&frndIvtn).Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq frndIvtn MmbNo", err.Error())
-			enc = enc.NewErrNCode(bcnmafiacommon.E001201053, errors.New(bcnmafiacommon.E001201053Msg))
-			return reply, false, enc.Code(), enc.Error()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndIvtn %+v", frndIvtn)
-		if len(frndIvtn.MmbRegId) > 0 {
-			utility.PrintLog(bcncommon.SystemLogDebug, "초대 대기중인 회원", err.Error())
-			enc = enc.NewErrNCode(bcnmafiacommon.E001201054, errors.New(bcnmafiacommon.E001201054Msg))
-			return reply, false, enc.Code(), enc.Error()
-		}
+		//frndIvtn.InitMmbCartFrndIvtn()
+		//err = db.Select(`mcfi.mmb_reg_id MmbRegId, mcfi.cart_reg_id CartRegId, mcfi.nrst_invdt NrstInvdt`).
+		//	Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		//	Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
+		//	Limit(1).Find(&frndIvtn).Error
+		//if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq frndIvtn MmbNo", err.Error())
+		//	enc = enc.NewErrNCode(bcnmafiacommon.E001201053, errors.New(bcnmafiacommon.E001201053Msg))
+		//	return reply, false, enc.Code(), enc.Error()
+		//}
+		//utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndIvtn %+v", frndIvtn)
+		//if len(frndIvtn.MmbRegId) > 0 {
+		//	enc = enc.NewErrNCode(bcnmafiacommon.E001201054, errors.New(bcnmafiacommon.E001201054Msg))
+		//	return reply, false, enc.Code(), enc.Error()
+		//}
 
 		// DB 시간 조회
 		srvrTime, _ = utility.GetSrvrTime(db)
 
 		// 초대 등록
-		frndIvtn.MmbRegId = frndMmbInfo.MmbRegId
+		frndIvtn.MmbRegId = pMmbInfo.MmbRegId
 		frndIvtn.CartRegId = cartNEnty.CartRegId
 		frndIvtn.NrstInvdt = srvrTime
 		crdValid = db.Create(&frndIvtn)
