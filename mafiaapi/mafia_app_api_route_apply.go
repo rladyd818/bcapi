@@ -240,14 +240,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/postsympatyinquiry", postSymptyInqReq)      // CART-16-002	공감  목록  조회
 
 		// 게시판
-		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)   // CART-17-001	등록용  게시판  목록  조회
-		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq) // CART-17-002	게시물  정보  조회
-		rgAppApiCart.POST("/postreg", postRegReq)             // CART-17-003	게시물  등록  요청
-		rgAppApiCart.POST("/postchange", postChgReq)          // CART-17-004	게시물  수정  요청
-		rgAppApiCart.POST("/postdelete", postDelReq)          // CART-17-005	게시물  삭제  요청
-		rgAppApiCart.POST("/postmoving", postMvgReq)          // CART-17-006	게시물  이동  요청
-		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq) // CART-17-007 게시판 정보 조회
-		rgAppApiCart.POST("/postvote", PostVotReq)            // CART-22-001	게시물 투표 요청
+		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)           // CART-17-001	등록용  게시판  목록  조회
+		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq)         // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/postreg", postRegReq)                     // CART-17-003	게시물  등록  요청
+		rgAppApiCart.POST("/postchange", postChgReq)                  // CART-17-004	게시물  수정  요청
+		rgAppApiCart.POST("/postdelete", postDelReq)                  // CART-17-005	게시물  삭제  요청
+		rgAppApiCart.POST("/postmoving", postMvgReq)                  // CART-17-006	게시물  이동  요청
+		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)         // CART-17-007 게시판 정보 조회
+		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
+		rgAppApiCart.POST("/postvote", PostVotReq)                    // CART-22-001	게시물 투표 요청
 
 		// 공지사항
 		rgAppApiCart.POST("/noticemttrslistinquiry", cartNotiMttrListInqReq) // CART-19-001	공지사항  목록  조회

@@ -593,13 +593,13 @@ type ComentForPostComentListInq struct {
 
 // PostComentRegReq "CART-15-002	댓글 등록 요청"
 type PostComentRegReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
-	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`    //게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"` //게시번호
-	UprComentNo  string `json:"upper_comment_number"`               //가
-	Coment       string `json:"comment" binding:"required"`         //댓글
-	ComentImgUrl string `json:"comment_img_url" binding:"required"` //댓글이미지URL
+	MmbNo        string `json:"member_number" binding:"required"`    //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`     //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"`  //게시번호
+	UprComentNo  string `json:"upper_comment_number"`                //가
+	Coment       string `json:"comment" binding:"required"`          //댓글
+	ComentImgUrl string `json:"comment_img_url" binding:"omitempty"` //댓글이미지URL
 }
 type PostComentRegReply struct {
 	ComentNo string `json:"comment_number"` //댓글번호
@@ -607,13 +607,13 @@ type PostComentRegReply struct {
 
 // PostComentChgReq "CART-15-003	댓글 수정 요청"
 type PostComentChgReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`   //회원번호
-	CartNo       string `json:"cartl_number" binding:"required"`    //카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`    //게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"` //게시번호
-	ComentNo     string `json:"comment_number" binding:"required"`  //댓글번호
-	Coment       string `json:"comment" binding:"required"`         //댓글
-	ComentImgUrl string `json:"comment_img_url" binding:"required"` //댓글이미지URL
+	MmbNo        string `json:"member_number" binding:"required"`    //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`     //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"`  //게시번호
+	ComentNo     string `json:"comment_number" binding:"required"`   //댓글번호
+	Coment       string `json:"comment" binding:"required"`          //댓글
+	ComentImgUrl string `json:"comment_img_url" binding:"omitempty"` //댓글이미지URL
 }
 type PostComentChgReply struct {
 	// nothing
@@ -995,6 +995,44 @@ type BrdInfoInqReply struct {
 	BrdStCd  string `json:"board_state_code"` //게시판상태코드
 	BrdStNm  string `json:"board_state_name"` //게시판상태명
 	RlseYn   string `json:"release_fg"`       //공개여부
+}
+
+// BrdPostListInqReq CART-17-008 게시판 게시물 목록 조회
+type BrdPostListInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	BrdNo      string `json:"board_number" binding:"required"`  //게시판번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+type BrdPostListInqReply struct {
+	PostList []PostForBrdPostListInq `json:"post_list"` //게시물목록
+}
+
+// PostForBrdPostListInq 게시물목록
+type PostForBrdPostListInq struct {
+	BltnNo       string                      `json:"bulletin_number"` //게시번호
+	Ctt          string                      `json:"contents"`        //내용
+	SymptyCnt    int64                       `json:"sympaty_count"`   //공감수
+	ComentCnt    int64                       `json:"comment_count"`   //댓글수
+	Regdt        string                      `json:"registdate"`      //등록일
+	PostFileList []PostFileForBrdPostListInq `json:"post_file_list"`
+}
+
+// PostInfoForBrdPostListInq 게시물 목록
+type PostInfoForBrdPostListInq struct {
+	PostRegId string
+	BltnNo    string `json:"bulletin_number"` //게시번호
+	Ctt       string `json:"contents"`        //내용
+	SymptyCnt int64  `json:"sympaty_count"`   //공감수
+	ComentCnt int64  `json:"comment_count"`   //댓글수
+	Regdt     string `json:"registdate"`      //등록일
+}
+
+// PostFileForBrdPostListInq 게시물파일목록
+type PostFileForBrdPostListInq struct {
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
 }
 
 // CartNotiMttrListInqReq "CART-19-001	공지사항 목록 조회"
