@@ -143,27 +143,27 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	switch pAction {
 	case bcnmafiacart.AuthTyAdm:
 		// 값이 nil 인 경우 관리자가 아님. 관리자는 N 또는 Y의 값을 항상 가짐
-		if len(cartNBrdNEnty.BrdCreYn) < 1 || strings.EqualFold(cartNBrdNEnty.BrdCreYn, bcnmafiacart.FlagN) {
+		if len(cartNBrdNEnty.BrdCreYn) < 1 || strings.Compare(cartNBrdNEnty.BrdCreYn, bcnmafiacart.FlagN) == 0 {
 			return cartNBrdNEnty, enc.NewErrNCode(bcnmafiacommon.E001201019, errors.New(bcnmafiacommon.E001201019Msg))
 		}
 	case bcnmafiacart.AuthTyReg:
-		if strings.EqualFold(cartNBrdNEnty.Reg, bcnmafiacart.FlagN) {
+		if strings.Compare(cartNBrdNEnty.Reg, bcnmafiacart.FlagN) == 0 {
 			return cartNBrdNEnty, enc.NewErrNCode(bcnmafiacommon.E001201020, errors.New(bcnmafiacommon.E001201020Msg))
 		}
 	case bcnmafiacart.AuthTyInq:
-		if strings.EqualFold(cartNBrdNEnty.Inq, bcnmafiacart.FlagN) {
+		if strings.Compare(cartNBrdNEnty.Inq, bcnmafiacart.FlagN) == 0 {
 			return cartNBrdNEnty, enc.NewErrNCode(bcnmafiacommon.E001201021, errors.New(bcnmafiacommon.E001201021Msg))
 		}
 	case bcnmafiacart.AuthTyChg:
-		if strings.EqualFold(cartNBrdNEnty.Chg, bcnmafiacart.FlagN) {
+		if strings.Compare(cartNBrdNEnty.Chg, bcnmafiacart.FlagN) == 0 {
 			return cartNBrdNEnty, enc.NewErrNCode(bcnmafiacommon.E001201022, errors.New(bcnmafiacommon.E001201022Msg))
 		}
 	case bcnmafiacart.AuthTyDel:
-		if strings.EqualFold(cartNBrdNEnty.Del, bcnmafiacart.FlagN) {
+		if strings.Compare(cartNBrdNEnty.Del, bcnmafiacart.FlagN) == 0 {
 			return cartNBrdNEnty, enc.NewErrNCode(bcnmafiacommon.E001201023, errors.New(bcnmafiacommon.E001201023Msg))
 		}
 	case bcnmafiacart.AuthTyMvg:
-		if strings.EqualFold(cartNBrdNEnty.Mvg, bcnmafiacart.FlagN) {
+		if strings.Compare(cartNBrdNEnty.Mvg, bcnmafiacart.FlagN) == 0 {
 			return cartNBrdNEnty, enc.NewErrNCode(bcnmafiacommon.E001201024, errors.New(bcnmafiacommon.E001201024Msg))
 		}
 	}
@@ -1032,7 +1032,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
 		mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
 		// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 n이면 가입상태는 자동으로 CartNtryStJoined(참여중)
-		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagN) {
+		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
 			mmbNtryCart.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt)
@@ -1065,8 +1065,8 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		reply.NtryApvYn = bcnmafiacart.FlagN
 
 		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY))
-		if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagN) {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
+		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 			// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
 			reply.NtryApvYn = bcnmafiacart.FlagY
 			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
@@ -1108,7 +1108,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
 				mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
 				// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 n이면 가입상태는 자동으로 CartNtryStJoined(참여중)
-				if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagN) {
+				if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 					mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
 					mmbNtryCart.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
 					utility.PrintLog(bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt)
@@ -1152,8 +1152,8 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				reply.NtryApvYn = bcnmafiacart.FlagN
 
 				// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagY))
-				if strings.EqualFold(cart.NtryApvYn, bcnmafiacart.FlagN) {
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
+				if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 					// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
 					reply.NtryApvYn = bcnmafiacart.FlagY
 					// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
@@ -1307,7 +1307,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	err = db.Select(`cb.brd_typ_cd BrdTypCd, c.cart_no, cb.brd_no BrdNo, cp.bltn_no BltnNo, nci.img_logic_path MmbImgUrl, cp.ctt Ctt
+	err = db.Select(`cb.brd_typ_cd BrdTypCd, c.cart_no, cb.brd_no BrdNo, cp.bltn_no BltnNo, nci.img_logic_path ProfNftCrdImgUrl, cp.ctt Ctt
 					, count(mps.cart_post_reg_id) over (partition by mps.cart_post_reg_id) SymptyCnt, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt
 					, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
 					, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
@@ -1343,14 +1343,14 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		if v.FileSeq == 1 {
 			// 파일 순번이 1 일때만 게시물을 추가
 			reply.PostList = append(reply.PostList, bmlmafiacart.PostForCartInfoInq{
-				BrdTypCd:  v.BrdTypCd,
-				BrdNo:     v.BrdNo,
-				BltnNo:    v.BltnNo,
-				MmbImgUrl: v.MmbImgUrl,
-				Ctt:       v.Ctt,
-				SymptyCnt: v.SymptyCnt,
-				ComentCnt: v.ComentCnt,
-				Regdt:     v.Regdt,
+				BrdTypCd:         v.BrdTypCd,
+				BrdNo:            v.BrdNo,
+				BltnNo:           v.BltnNo,
+				ProfNftCrdImgUrl: v.ProfNftCrdImgUrl,
+				Ctt:              v.Ctt,
+				SymptyCnt:        v.SymptyCnt,
+				ComentCnt:        v.ComentCnt,
+				Regdt:            v.Regdt,
 			})
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
@@ -2045,9 +2045,9 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			cartBrdAuth.AdmnAuthYn = cartBaseBrdAuth.AdmnAuthYn //관리자권한여부
 
 			// 전체권한 적용
-			if strings.EqualFold(pRequest.AllRdYn, bcnmafiacart.FlagY) {
+			if strings.Compare(pRequest.AllRdYn, bcnmafiacart.FlagY) == 0 {
 				cartBrdAuth.Inq = bcnmafiacart.FlagY
-				if strings.EqualFold(pRequest.AllWritYn, bcnmafiacart.FlagY) {
+				if strings.Compare(pRequest.AllWritYn, bcnmafiacart.FlagY) == 0 {
 					cartBrdAuth.Reg = bcnmafiacart.FlagY
 					cartBrdAuth.Chg = bcnmafiacart.FlagY
 					cartBrdAuth.Del = bcnmafiacart.FlagY
@@ -2220,9 +2220,9 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			cartBrdAuth.AdmnAuthYn = cartBaseBrdAuth.AdmnAuthYn //관리자권한여부
 
 			// 전체권한 적용
-			if strings.EqualFold(pRequest.AllRdYn, bcnmafiacart.FlagY) {
+			if strings.Compare(pRequest.AllRdYn, bcnmafiacart.FlagY) == 0 {
 				cartBrdAuth.Inq = bcnmafiacart.FlagY
-				if strings.EqualFold(pRequest.AllWritYn, bcnmafiacart.FlagY) {
+				if strings.Compare(pRequest.AllWritYn, bcnmafiacart.FlagY) == 0 {
 					cartBrdAuth.Reg = bcnmafiacart.FlagY
 					cartBrdAuth.Chg = bcnmafiacart.FlagY
 					cartBrdAuth.Del = bcnmafiacart.FlagY
@@ -2472,7 +2472,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 댓글 등록 비활성화 확인
-	if strings.EqualFold(post.ComentWrtgYn, bcnmafiacart.FlagN) {
+	if strings.Compare(post.ComentWrtgYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201095, errors.New(bcnmafiacommon.E001201095Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
@@ -2600,7 +2600,7 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201070, errors.New(bcnmafiacommon.E001201070Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
-	if strings.EqualFold(comment.DelYn, bcnmafiacart.FlagY) {
+	if strings.Compare(comment.DelYn, bcnmafiacart.FlagY) == 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("삭제된 댓글입니다."))
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201071, errors.New(bcnmafiacommon.E001201071Msg))
 		return reply, false, enc.Code(), enc.Error()
@@ -2681,7 +2681,7 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	if strings.EqualFold(commentInfo.DelYn, bcnmafiacart.FlagY) {
+	if strings.Compare(commentInfo.DelYn, bcnmafiacart.FlagY) == 0 {
 		err = errors.New("이미 삭제된 댓글입니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDel commentInfo.ComentRegId", err.Error()+commentInfo.ComentRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201071, errors.New(bcnmafiacommon.E001201071Msg))
@@ -2830,7 +2830,7 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	if strings.EqualFold(comment.DelYn, bcnmafiacart.FlagY) {
+	if strings.Compare(comment.DelYn, bcnmafiacart.FlagY) == 0 {
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201071, errors.New(bcnmafiacommon.E001201071Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
@@ -3270,7 +3270,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	if strings.EqualFold(pRequest.FileApndYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
 		var postFile dbmlmafiacart.PostFile
 		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
@@ -3304,7 +3304,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	//-- 투표여부에 따른 투표정보 등록
-	if strings.EqualFold(pRequest.VotYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		var (
 			startDt, endDt  time.Time
 			postVot         dbmlmafiacart.PostVot
@@ -3574,7 +3574,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	if strings.EqualFold(pRequest.FileApndYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
 		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
@@ -3607,7 +3607,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	//-- 투표여부에 따른 투표정보 등록
-	if strings.EqualFold(pRequest.VotYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// !!!!!!중요!!!!!!! 기존 투표정보만 요청파라미터의 투표번호로 조회 후 그 정보를 이용하여 upsert하고, 하위의 투표항목과 파일들은 모두 삭제 후 요청파라미터로 신규 등록한다.
 		var (
 			startDt, endDt  time.Time
@@ -4591,7 +4591,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	if strings.EqualFold(pRequest.FileApndYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
 		var postFile dbmlmafiacart.PostFile
 		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
@@ -4625,7 +4625,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	//-- 투표여부에 따른 투표정보 등록
-	if strings.EqualFold(pRequest.VotYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		var (
 			startDt, endDt  time.Time
 			postVot         dbmlmafiacart.PostVot
@@ -4891,7 +4891,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	if strings.EqualFold(pRequest.FileApndYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
 		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
@@ -4924,7 +4924,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	//-- 투표여부에 따른 투표정보 등록
-	if strings.EqualFold(pRequest.VotYn, bcnmafiacart.FlagY) {
+	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// !!!!!!중요!!!!!!! 기존 투표정보만 요청파라미터의 투표번호로 조회 후 그 정보를 이용하여 upsert하고, 하위의 투표항목과 파일들은 모두 삭제 후 요청파라미터로 신규 등록한다.
 		var (
 			startDt, endDt  time.Time
