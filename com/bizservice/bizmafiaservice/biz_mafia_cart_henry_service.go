@@ -2364,9 +2364,10 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
-		Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, mmb_info.nick ComentMmbNick, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
-			, post_coment.coment_lvl ComentLvl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl, post_coment.regdt Regdt`).
+		Select(`post_coment.coment_no ComentNo, pc.coment_no UprComentNo, mmb_info.mmb_no ComentMmbNo, mmb_info.nick ComentMmbNick, post_coment.coment_lvl ComentLvl
+			, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl, post_coment.regdt Regdt`).
 		Model(&postComent).
+		Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
 		Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
  			on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
@@ -2404,6 +2405,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply      bmlmafiacart.PostComentRegReply
 		comment    dbmlmafiacart.PostComent
+		uprComment dbmlmafiacart.PostComent
 		post       dbmlmafiacart.CartPost
 		srvrTime   time.Time
 		err, txErr error
@@ -2431,15 +2433,15 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	if len(pRequest.UprComentNo) > 0 {
 		// 상위댓글번호로 상위댓글등록아이디 조회
-		err = db.Table(`(select * from post_coment where prts_coment_reg_id = ? and del_yn = ?) post_coment`, pRequest.UprComentNo, bcnmafiacart.FlagN).
-			Limit(1).Find(&comment).Error
+		err = db.Table(`(select * from post_coment where coment_no = ? and del_yn = ?) post_coment`, pRequest.UprComentNo, bcnmafiacart.FlagN).
+			Limit(1).Find(&uprComment).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg comment", err.Error())
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg uprComment", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201065, errors.New(bcnmafiacommon.E001201065Msg))
 			return reply, false, enc.Code(), enc.Error()
 		}
-		if len(comment.ComentRegId) < 1 {
-			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg comment pRequest.UprComentNo", pRequest.UprComentNo)
+		if len(uprComment.ComentRegId) < 1 {
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg uprComment pRequest.UprComentNo", pRequest.UprComentNo)
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201067, errors.New(bcnmafiacommon.E001201067Msg))
 			return reply, false, enc.Code(), enc.Error()
 		}
@@ -2476,7 +2478,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.ComentRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdComment, bcnmafiacart.SuffixRegIdComment)
 	comment.MmbRegId = pMmbInfo.MmbRegId
 	comment.DelYn = bcnmafiacart.FlagN
-	comment.PrtsComentRegId = pRequest.UprComentNo
+	comment.PrtsComentRegId = uprComment.ComentRegId
 	comment.Regdt = srvrTime
 	crdValid = tx.Create(&comment)
 	err = crdValid.Error
