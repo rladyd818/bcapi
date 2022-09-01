@@ -2364,7 +2364,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
-		Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+		Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, mmb_info.nick ComentMmbNick, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
 			, post_coment.coment_lvl ComentLvl, post_coment.coment Coment, post_coment.regdt Regdt`).
 		Model(&postComent).
 		Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
