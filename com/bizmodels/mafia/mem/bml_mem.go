@@ -23,12 +23,11 @@ type MmbStp struct {
 
 // SocCertReq MEM-02-001 소셜 인증 요청
 type SocCertReq struct {
-	MmbSocCertCd     string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd        string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	SocCertStateInfo string `json:"social_certfc_state_info" binding:"required"`  //state
-	SocialUserEmail  string `json:"social_user_eml"`
-	SocialPrvd       string `json:"social_prvd"`
-	SocialFake       string `json:"social_fake"`
+	MmbSocCertCd    string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd       string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	SocialUserEmail string `json:"social_user_eml"`
+	SocialPrvd      string `json:"social_prvd"`
+	SocialFake      string `json:"social_fake"`
 }
 type SocCertReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
@@ -183,10 +182,9 @@ type PinNoChgSaveReply struct {
 
 // GoglOtimpChgSocCertCnfmReq MEM-21-001 구글 OTP 변경 소셜 인증 확인
 type GoglOtimpChgSocCertCnfmReq struct {
-	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
-	MmbSocCertCd  string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd     string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	SocCertStInfo string `json:"social_certfc_state_info" binding:"required"`  //소셜인증상태정보
+	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 }
 type GoglOtimpChgSocCertCnfmReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
