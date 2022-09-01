@@ -4174,7 +4174,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).
-		Select(`cp.cart_post_reg_id PostRegId, cp.bltn_no BltnNo, cp.ctt Ctt
+		Select(`cp.cart_post_reg_id PostRegId, cb.brd_no BrdNo, cp.bltn_no BltnNo, cp.ctt Ctt
 					, count(mps.cart_post_reg_id) over (partition by mps.cart_post_reg_id) SymptyCnt, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -4214,6 +4214,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 
 		reply.PostList = append(reply.PostList, bmlmafiacart.PostForBrdPostListInq{
+			BrdNo:        v.BrdNo,
 			BltnNo:       v.BltnNo,
 			Ctt:          v.Ctt,
 			SymptyCnt:    countSympty,

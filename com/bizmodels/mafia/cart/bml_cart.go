@@ -1017,6 +1017,7 @@ type BrdPostListInqReply struct {
 
 // PostForBrdPostListInq 게시물목록
 type PostForBrdPostListInq struct {
+	BrdNo        string                      `json:"board_number"`    //게시판번호
 	BltnNo       string                      `json:"bulletin_number"` //게시번호
 	Ctt          string                      `json:"contents"`        //내용
 	SymptyCnt    int64                       `json:"sympaty_count"`   //공감수
@@ -1028,6 +1029,7 @@ type PostForBrdPostListInq struct {
 // PostInfoForBrdPostListInq 게시물 목록
 type PostInfoForBrdPostListInq struct {
 	PostRegId string
+	BrdNo     string `json:"board_number"`    //게시판번호
 	BltnNo    string `json:"bulletin_number"` //게시번호
 	Ctt       string `json:"contents"`        //내용
 	SymptyCnt int64  `json:"sympaty_count"`   //공감수
