@@ -307,7 +307,6 @@ type CartInfoForCartInfoInq struct {
 type NotiMttrForCartInfoInq struct {
 	BrdTypCd      string `json:"board_type_code"`         //게시판유형코드
 	BrdNo         string `json:"board_number"`            //게시판번호
-	MmbImgUrl     string `json:"member_img_url"`          //회원이미지URL
 	BltnNo        string `json:"bulletin_number"`         //게시번호
 	PostTitle     string `json:"post_title"`              //게시물제목
 	NewPostYn     string `json:"new_post_fg"`             //신규게시물여부
@@ -319,6 +318,7 @@ type PostForCartInfoInq struct {
 	BrdTypCd     string                   `json:"board_type_code"` //게시판유형코드
 	BrdNo        string                   `json:"board_number"`    //게시판번호
 	BltnNo       string                   `json:"bulletin_number"` //게시번호
+	MmbImgUrl    string                   `json:"member_img_url"`  //회원이미지URL
 	Ctt          string                   `json:"contents"`        //내용
 	SymptyCnt    int64                    `json:"sympaty_count"`   //공감수
 	ComentCnt    int64                    `json:"comment_count"`   //댓글수
@@ -337,6 +337,7 @@ type PostNFilesForCartInfoInq struct {
 	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
 	BrdNo        string `json:"board_number"`           //게시판번호
 	BltnNo       string `json:"bulletin_number"`        //게시번호
+	MmbImgUrl    string `json:"member_img_url"`         //회원이미지URL
 	Ctt          string `json:"contents"`               //내용
 	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
 	ComentCnt    int64  `json:"comment_count"`          //댓글수
