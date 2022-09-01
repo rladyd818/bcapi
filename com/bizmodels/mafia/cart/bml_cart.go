@@ -589,6 +589,7 @@ type ComentForPostComentListInq struct {
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
 	Coment                    string `json:"comment"`                                //댓글
+	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
 	Regdt                     string `json:"registdate"`                             //등록일
 }
 
