@@ -306,6 +306,7 @@ type CartInfoForCartInfoInq struct {
 // NotiMttrForCartInfoInq 공지사항목록
 type NotiMttrForCartInfoInq struct {
 	BrdTypCd      string `json:"board_type_code"`         //게시판유형코드
+	BrdNo         string `json:"board_number"`            //게시판번호
 	MmbImgUrl     string `json:"member_img_url"`          //회원이미지URL
 	BltnNo        string `json:"bulletin_number"`         //게시번호
 	PostTitle     string `json:"post_title"`              //게시물제목

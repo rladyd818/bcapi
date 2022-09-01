@@ -1264,7 +1264,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	reply.CartInfoForCartInfoInq.CartImgUrl = cartInfo.CartImgUrl
 
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
-	err = db.Select(`cb.brd_typ_cd BrdTypCd, nci.img_logic_path MmbImgUrl, cp.bltn_no BltnNo, cp.title PostTitle
+	err = db.Select(`cb.brd_typ_cd BrdTypCd, cb.brd_no BrdNo, nci.img_logic_path MmbImgUrl, cp.bltn_no BltnNo, cp.title PostTitle
 					, if (date_format(cp.regdt, '%Y-%m-%d') >= curdate(), 'Y', 'N') NewPostYn, cp.regdt NotiMttrRegdt`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cart.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1296,6 +1296,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		if len(v.BltnNo) > 0 {
 			reply.NotiMttrList = append(reply.NotiMttrList, bmlmafiacart.NotiMttrForCartInfoInq{
 				BrdTypCd:      v.BrdTypCd,
+				BrdNo:         v.BrdNo,
 				MmbImgUrl:     v.MmbImgUrl,
 				BltnNo:        v.BltnNo,
 				PostTitle:     v.PostTitle,
