@@ -2387,9 +2387,9 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		enc        *bmlmafiacommon.ErrNCode
 	)
 
-	subQuery1 := db.Select(`post_coment.coment_no ComentNo, pc.top_prts_coment_reg_id TopUprComentNo, pc.coment_no UprComentNo, mmb_info.mmb_no ComentMmbNo
-			, mmb_info.nick ComentMmbNick, post_coment.coment_lvl ComentLvl, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment Coment
-			, post_coment.coment_img_url ComentImgUrl, post_coment.regdt Regdt`).
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
+		Select(`post_coment.coment_no ComentNo, pc.coment_no UprComentNo, mmb_info.mmb_no ComentMmbNo, mmb_info.nick ComentMmbNick, post_coment.coment_lvl ComentLvl
+			, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl, post_coment.regdt Regdt`).
 		Model(&postComent).
 		Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
 		Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
@@ -2400,14 +2400,8 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
-		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
-	subQuery2 := db.Raw(`select @cjob :='',@rownum := 0 from dual`)
-
-	subQuery3 := db.Select(`a.*, (@cjob := a.TopUprComentNo) cjob`).
-		Table(`(?) a, (?) b`, subQuery1, subQuery2)
-
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `c.TopUprComentNo desc, c.regdt asc`)).
-		Table(`(?) c`, subQuery3).
+		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Order(`post_coment.moddt desc, post_coment.regdt desc`).
 		Scan(&comments).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
@@ -2444,8 +2438,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid *gorm.DB
 		tx       *gorm.DB
 
-		commentLvl      int
-		topCommentRegId string
+		commentLvl int
 	)
 
 	// 게시물 댓글의 기본 레벨값
@@ -2483,7 +2476,6 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 		// 상위 댓글의 레벨
 		commentLvl = uprComment.ComentLvl + 1
-		topCommentRegId = uprComment.TopPrtsComentRegId
 	}
 
 	// 댓글 등록 비활성화 확인
@@ -2519,11 +2511,6 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	comment.MmbRegId = pMmbInfo.MmbRegId
 	comment.DelYn = bcnmafiacart.FlagN
 	comment.PrtsComentRegId = uprComment.ComentRegId
-	// 최상위 댓글 등록 아이디는 상위댓글이 있다면 그 상위댓글의 최상위댓글이 곧 이 댓글의 최상위댓글이며, 상위댓글이 없다면 이 댓글자체가 최상위댓글이 됨.
-	if len(pRequest.UprComentNo) < 1 {
-		topCommentRegId = comment.ComentRegId
-	}
-	comment.TopPrtsComentRegId = topCommentRegId
 	comment.Regdt = srvrTime
 	crdValid = tx.Create(&comment)
 	err = crdValid.Error

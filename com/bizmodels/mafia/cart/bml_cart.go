@@ -588,7 +588,6 @@ type PostComentListInqReply struct {
 // ComentForPostComentListInq 댓글목록
 type ComentForPostComentListInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
-	TopUprComentNo            string `json:"top_upper_comment_number"`               //부모댓글번호
 	UprComentNo               string `json:"upper_comment_number"`                   //부모댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
