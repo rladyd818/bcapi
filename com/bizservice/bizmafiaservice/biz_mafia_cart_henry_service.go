@@ -820,12 +820,18 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		// 첨부파일
 		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len(reply.CartPostSrchRslt)", len(reply.PostList))
 		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList postNum", postNum)
-		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
-			ApndFileDvCd: v.ApndFileDvCd,
-			FileUrl:      v.FileUrl,
-		})
+		if len(v.ApndFileDvCd) > 0 {
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartPostSrch{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		}
 
-		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList v.FileTotal", v.FileTotal)
+		if len(reply.PostList[postNum].PostFileList) >= v.FileTotal {
+			if len(reply.PostList[postNum].PostFileList) < 1 || reply.PostList[postNum].PostFileList == nil {
+				reply.PostList[postNum].PostFileList = make([]bmlmafiacart.PostFileForCartPostSrch, 0)
+			}
 			postNum++
 		}
 	}
@@ -1304,7 +1310,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	err = db.Select(`cb.brd_typ_cd BrdTypCd, c.cart_no, cb.brd_no, cp.bltn_no BltnNo, cp.ctt Ctt
+	err = db.Select(`cb.brd_typ_cd BrdTypCd, c.cart_no, cb.brd_no BrdNo, cp.bltn_no BltnNo, cp.ctt Ctt
 					, count(mps.cart_post_reg_id) over (partition by mps.cart_post_reg_id) SymptyCnt, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt
 					, post_file.apnd_file_dv_cd ApndFileDvCd, post_file.file_logic_path FileUrl
 					, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
@@ -1338,6 +1344,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			// 파일 순번이 1 일때만 게시물을 추가
 			reply.PostList = append(reply.PostList, bmlmafiacart.PostForCartInfoInq{
 				BrdTypCd:  v.BrdTypCd,
+				BrdNo:     v.BrdNo,
 				BltnNo:    v.BltnNo,
 				Ctt:       v.Ctt,
 				SymptyCnt: v.SymptyCnt,
@@ -1346,12 +1353,18 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			})
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
-		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
-			ApndFileDvCd: v.ApndFileDvCd,
-			FileUrl:      v.FileUrl,
-		})
+		if len(v.ApndFileDvCd) > 0 {
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		}
 
-		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList v.FileTotal", v.FileTotal)
+		if len(reply.PostList[postNum].PostFileList) >= v.FileTotal {
+			if len(reply.PostList[postNum].PostFileList) < 1 || reply.PostList[postNum].PostFileList == nil {
+				reply.PostList[postNum].PostFileList = make([]bmlmafiacart.PostFileForCartInfoInq, 0)
+			}
 			postNum++
 		}
 	}
@@ -1416,7 +1429,6 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		postFileList []bmlmafiacart.PostFileForBltnAtclListInq
 		err          error
 		enc          *bmlmafiacommon.ErrNCode
-		countComment int64 // 댓글수
 		countSympty  int64 // 공감수
 	)
 
@@ -1428,7 +1440,8 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty %+v", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).Select(`cp.cart_post_reg_id PostRegId, cp.bltn_no BltnNo, cp.ctt Ctt
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).
+		Select(`cp.cart_post_reg_id PostRegId, cp.bltn_no BltnNo, cp.ctt Ctt
 					, count(mps.cart_post_reg_id) over (partition by mps.cart_post_reg_id) SymptyCnt, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1470,8 +1483,8 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		reply.PostList = append(reply.PostList, bmlmafiacart.PostForBltnAtclListInq{
 			BltnNo:       v.BltnNo,
 			Ctt:          v.Ctt,
-			SymptyCnt:    countComment,
-			ComentCnt:    countSympty,
+			SymptyCnt:    countSympty,
+			ComentCnt:    v.ComentCnt,
 			Regdt:        v.Regdt,
 			PostFileList: postFileList,
 		})
@@ -4132,7 +4145,6 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postFileList []bmlmafiacart.PostFileForBrdPostListInq
 		err          error
 		enc          *bmlmafiacommon.ErrNCode
-		countComment int64 // 댓글수
 		countSympty  int64 // 공감수
 	)
 
@@ -4144,7 +4156,8 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdPostListInq --> cartNEnty %+v", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).Select(`cp.cart_post_reg_id PostRegId, cp.bltn_no BltnNo, cp.ctt Ctt
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).
+		Select(`cp.cart_post_reg_id PostRegId, cp.bltn_no BltnNo, cp.ctt Ctt
 					, count(mps.cart_post_reg_id) over (partition by mps.cart_post_reg_id) SymptyCnt, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -4186,8 +4199,8 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply.PostList = append(reply.PostList, bmlmafiacart.PostForBrdPostListInq{
 			BltnNo:       v.BltnNo,
 			Ctt:          v.Ctt,
-			SymptyCnt:    countComment,
-			ComentCnt:    countSympty,
+			SymptyCnt:    countSympty,
+			ComentCnt:    v.ComentCnt,
 			Regdt:        v.Regdt,
 			PostFileList: postFileList,
 		})
@@ -4279,12 +4292,18 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			})
 		}
 		// 첨부파일
-		reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartNotiMttrListInq{
-			ApndFileDvCd: v.ApndFileDvCd,
-			FileUrl:      v.FileUrl,
-		})
+		if len(v.ApndFileDvCd) > 0 {
+			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartNotiMttrListInq{
+				ApndFileDvCd: v.ApndFileDvCd,
+				FileUrl:      v.FileUrl,
+			})
+		}
 
-		if len(reply.PostList[postNum].PostFileList) == v.FileTotal {
+		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList v.FileTotal", v.FileTotal)
+		if len(reply.PostList[postNum].PostFileList) >= v.FileTotal {
+			if len(reply.PostList[postNum].PostFileList) < 1 || reply.PostList[postNum].PostFileList == nil {
+				reply.PostList[postNum].PostFileList = make([]bmlmafiacart.PostFileForCartNotiMttrListInq, 0)
+			}
 			postNum++
 		}
 	}

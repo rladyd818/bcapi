@@ -316,6 +316,7 @@ type NotiMttrForCartInfoInq struct {
 // PostForCartInfoInq 게시물목록
 type PostForCartInfoInq struct {
 	BrdTypCd     string                   `json:"board_type_code"` //게시판유형코드
+	BrdNo        string                   `json:"board_number"`    //게시판번호
 	BltnNo       string                   `json:"bulletin_number"` //게시번호
 	Ctt          string                   `json:"contents"`        //내용
 	SymptyCnt    int64                    `json:"sympaty_count"`   //공감수
@@ -333,6 +334,7 @@ type PostFileForCartInfoInq struct {
 // PostNFilesForCartInfoInq 게시물과 첨부파일 목록
 type PostNFilesForCartInfoInq struct {
 	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
+	BrdNo        string `json:"board_number"`           //게시판번호
 	BltnNo       string `json:"bulletin_number"`        //게시번호
 	Ctt          string `json:"contents"`               //내용
 	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
