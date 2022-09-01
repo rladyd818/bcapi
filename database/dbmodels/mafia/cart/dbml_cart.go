@@ -407,17 +407,18 @@ func (PostFile) TableName() string {
 
 // PostComent : 게시물댓글
 type PostComent struct {
-	ComentRegId     string       `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
-	ComentNo        string       `json:"comment_number" gorm:"primary_key; column:coment_no"`     //댓글번호
-	PrtsComentRegId string       `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
-	CartPostRegId   string       `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`        //카르텔게시물등록ID
-	ComentLvl       int          `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
-	MmbRegId        string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
-	Coment          string       `json:"comment" gorm:"column:coment"`                            //댓글
-	ComentImgUrl    string       `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
-	DelYn           string       `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
-	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                          //등록일
-	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
+	ComentRegId        string       `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"`        //댓글등록ID
+	ComentNo           string       `json:"comment_number" gorm:"primary_key; column:coment_no"`            //댓글번호
+	TopPrtsComentRegId string       `json:"top_parents_comment_reg_id" gorm:"column:tp_prts_coment_reg_id"` //최상위부모댓글등록ID
+	PrtsComentRegId    string       `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"`        //부모댓글등록ID
+	CartPostRegId      string       `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`               //카르텔게시물등록ID
+	ComentLvl          int          `json:"comment_level" gorm:"column:coment_lvl"`                         //댓글레벨
+	MmbRegId           string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                         //회원등록ID
+	Coment             string       `json:"comment" gorm:"column:coment"`                                   //댓글
+	ComentImgUrl       string       `json:"comment_img_url" gorm:"column:coment_img_url"`                   //댓글이미지URL
+	DelYn              string       `json:"delete_fg" gorm:"column:del_yn"`                                 //삭제여부
+	Regdt              time.Time    `json:"registdate" gorm:"column:regdt"`                                 //등록일
+	Moddt              sql.NullTime `json:"moddate" gorm:"column:moddt"`                                    //수정일
 }
 
 func (postComment *PostComent) InitPostComment() {

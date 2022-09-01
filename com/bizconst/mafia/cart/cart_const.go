@@ -107,4 +107,7 @@ const (
 	AuthTyDel = "del"          // 삭제
 	AuthTyMvg = "mvg"          // 이동
 	AuthTyAdm = "admn_auth_yn" // 관리자
+
+	// 댓글의 레벨 상수
+	DefaultCommentLevel = 0 // 게시물의 댓글
 )
