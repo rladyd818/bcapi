@@ -128,7 +128,10 @@ type CartPostSrchRsltForCartUnfySrch struct {
 	ProfNftCrdImgUrl string                    `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string                    `json:"nickname"`                //닉네임
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
+	PostMmbNo        string                    `json:"post_member_number"`      //게시회원번호
+	BlkMmbYn         string                    `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string                    `json:"contents"`                //내용
+	SymptyIconCd     string                    `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64                     `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                     `json:"comment_count"`           //댓글수
 	Regdt            string                    `json:"registdate"`              //등록일
@@ -147,7 +150,10 @@ type CartPostNFileForCartUnfySrch struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	BltnNo           string `json:"bulletin_number"`         //게시번호
+	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string `json:"contents"`                //내용
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	//SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt    int64  `json:"comment_count"`          //댓글수
 	Regdt        string `json:"registdate"`             //등록일
@@ -194,9 +200,11 @@ type CartPostSrchReply struct {
 type PostForCartPostSrch struct {
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
 	MmbNo            string                    `json:"member_number"`           //회원번호
+	BlkMmbYn         string                    `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string                    `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string                    `json:"nickname"`                //닉네임
 	Ctt              string                    `json:"contents"`                //내용
+	SymptyIconCd     string                    `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64                     `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                     `json:"comment_count"`           //댓글수
 	Regdt            string                    `json:"registdate"`              //등록일
@@ -214,9 +222,11 @@ type PostNFileForCartPostSrch struct {
 	CartPostRegId    string
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	MmbNo            string `json:"member_number"`           //회원번호
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	Ctt              string `json:"contents"`                //내용
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	//SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt    int64  `json:"comment_count"`          //댓글수
 	Regdt        string `json:"registdate"`             //등록일
@@ -308,7 +318,7 @@ type NotiMttrForCartInfoInq struct {
 	BrdTypCd      string `json:"board_type_code"`         //게시판유형코드
 	BrdNo         string `json:"board_number"`            //게시판번호
 	BltnNo        string `json:"bulletin_number"`         //게시번호
-	BltnMmbNo     string `json:"bulletin_member_number"`  //게시회원번호
+	PostMmbNo     string `json:"post_member_number"`      //게시회원번호
 	PostTitle     string `json:"post_title"`              //게시물제목
 	SymptyIconCd  string `json:"sympaty_icon_code"`       //공감아이콘코드
 	NewPostYn     string `json:"new_post_fg"`             //신규게시물여부
@@ -320,7 +330,7 @@ type PostForCartInfoInq struct {
 	BrdTypCd         string                   `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string                   `json:"board_number"`            //게시판번호
 	BltnNo           string                   `json:"bulletin_number"`         //게시번호
-	BltnMmbNo        string                   `json:"bulletin_member_number"`  //게시회원번호
+	PostMmbNo        string                   `json:"post_member_number"`      //게시회원번호
 	BlkMmbYn         string                   `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string                   `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Ctt              string                   `json:"contents"`                //내용
@@ -342,8 +352,11 @@ type PostNFilesForCartInfoInq struct {
 	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
+	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Ctt              string `json:"contents"`                //내용
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
@@ -366,22 +379,28 @@ type BltnAtclListInqReply struct {
 
 // PostForBltnAtclListInq 게시물목록
 type PostForBltnAtclListInq struct {
-	BltnNo       string                       `json:"bulletin_number"` //게시번호
-	Ctt          string                       `json:"contents"`        //내용
-	SymptyCnt    int64                        `json:"sympaty_count"`   //공감수
-	ComentCnt    int64                        `json:"comment_count"`   //댓글수
-	Regdt        string                       `json:"registdate"`      //등록일
+	BltnNo       string                       `json:"bulletin_number"`    //게시번호
+	PostMmbNo    string                       `json:"post_member_number"` //게시회원번호
+	BlkMmbYn     string                       `json:"blok_member_fg"`     //차단회원여부
+	Ctt          string                       `json:"contents"`           //내용
+	SymptyIconCd string                       `json:"sympaty_icon_code"`  //공감아이콘코드
+	SymptyCnt    int64                        `json:"sympaty_count"`      //공감수
+	ComentCnt    int64                        `json:"comment_count"`      //댓글수
+	Regdt        string                       `json:"registdate"`         //등록일
 	PostFileList []PostFileForBltnAtclListInq `json:"post_file_list"`
 }
 
 // PostInfoForBltnAtclListInq 게시물 목록
 type PostInfoForBltnAtclListInq struct {
-	PostRegId string
-	BltnNo    string `json:"bulletin_number"` //게시번호
-	Ctt       string `json:"contents"`        //내용
-	SymptyCnt int64  `json:"sympaty_count"`   //공감수
-	ComentCnt int64  `json:"comment_count"`   //댓글수
-	Regdt     string `json:"registdate"`      //등록일
+	PostRegId    string
+	BltnNo       string `json:"bulletin_number"`    //게시번호
+	PostMmbNo    string `json:"post_member_number"` //게시회원번호
+	BlkMmbYn     string `json:"blok_member_fg"`     //차단회원여부
+	Ctt          string `json:"contents"`           //내용
+	SymptyIconCd string `json:"sympaty_icon_code"`  //공감아이콘코드
+	SymptyCnt    int64  `json:"sympaty_count"`      //공감수
+	ComentCnt    int64  `json:"comment_count"`      //댓글수
+	Regdt        string `json:"registdate"`         //등록일
 }
 
 // PostFileForBltnAtclListInq 게시물파일목록
@@ -1051,6 +1070,8 @@ type BrdPostListInqReply struct {
 type PostForBrdPostListInq struct {
 	BrdNo            string                      `json:"board_number"`            //게시판번호
 	BltnNo           string                      `json:"bulletin_number"`         //게시번호
+	PostMmbNo        string                      `json:"post_member_number"`      //게시회원번호
+	BlkMmbYn         string                      `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string                      `json:"contents"`                //내용
 	ProfNftCrdImgUrl string                      `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	SymptyIconCd     string                      `json:"sympaty_icon_code"`       //공감아이콘코드
@@ -1065,6 +1086,8 @@ type PostInfoForBrdPostListInq struct {
 	PostRegId        string
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
+	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string `json:"contents"`                //내용
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
@@ -1093,13 +1116,15 @@ type CartNotiMttrListInqReply struct {
 
 // PostForCartNotiMttrListInq 게시물목록
 type PostForCartNotiMttrListInq struct {
-	BltnNo       string                           `json:"bulletin_number"` //게시번호
-	PostTitle    string                           `json:"post_title"`      //게시물제목
-	PostCtt      string                           `json:"post_contents"`   //게시물내용
-	SymptyCnt    int64                            `json:"sympaty_count"`   //공감수
-	ComentCnt    int64                            `json:"comment_count"`   //댓글수
-	Regdt        string                           `json:"registdate"`      //등록일
-	PostFileList []PostFileForCartNotiMttrListInq `json:"post_file_list"`  //게시물파일목록
+	BltnNo       string                           `json:"bulletin_number"`    //게시번호
+	PostMmbNo    string                           `json:"post_member_number"` //게시회원번호
+	PostTitle    string                           `json:"post_title"`         //게시물제목
+	PostCtt      string                           `json:"post_contents"`      //게시물내용
+	SymptyIconCd string                           `json:"sympaty_icon_code"`  //공감아이콘코드
+	SymptyCnt    int64                            `json:"sympaty_count"`      //공감수
+	ComentCnt    int64                            `json:"comment_count"`      //댓글수
+	Regdt        string                           `json:"registdate"`         //등록일
+	PostFileList []PostFileForCartNotiMttrListInq `json:"post_file_list"`     //게시물파일목록
 }
 
 // PostFileForCartNotiMttrListInq 게시물파일목록
@@ -1112,8 +1137,10 @@ type PostFileForCartNotiMttrListInq struct {
 type PostNFileForCartNotiMttrListInq struct {
 	CartPostRegId string
 	BltnNo        string `json:"bulletin_number"`        //게시번호
+	PostMmbNo     string `json:"post_member_number"`     //게시회원번호
 	PostTitle     string `json:"post_title"`             //게시물제목
 	PostCtt       string `json:"post_contents"`          //게시물내용
+	SymptyIconCd  string `json:"sympaty_icon_code"`      //공감아이콘코드
 	SymptyCnt     int64  `json:"sympaty_count"`          //공감수
 	ComentCnt     int64  `json:"comment_count"`          //댓글수
 	Regdt         string `json:"registdate"`             //등록일
@@ -1123,7 +1150,7 @@ type PostNFileForCartNotiMttrListInq struct {
 	FileSeq       int    // 파일 순번
 }
 
-// CartNotiMttrInfoInqReq "CART-19-001	 공지사항 정보 조회"
+// CartNotiMttrInfoInqReq "CART-19-002	 공지사항 정보 조회"
 type CartNotiMttrInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
