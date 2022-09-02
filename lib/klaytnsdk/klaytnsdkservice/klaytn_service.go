@@ -35,8 +35,11 @@ import (
 	"github.com/gochain/web3"
 )
 
+const (
+	GasLimit = uint64(8500000)
+)
+
 var (
-	GasLimit  = uint64(8500000)
 	useConfig bmlcommon.SysUseConfig // 환경설정
 	s3Info    klaytnmodel.S3Info
 	abiMap    = make(map[string]string)
