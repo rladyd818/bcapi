@@ -588,7 +588,7 @@ type PostComentListInqReply struct {
 // ComentForPostComentListInq 댓글목록
 type ComentForPostComentListInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
-	UprComentNo               string `json:"upper_comment_number"`                   //부모댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
@@ -601,13 +601,13 @@ type ComentForPostComentListInq struct {
 
 // PostComentRegReq "CART-15-002	댓글 등록 요청"
 type PostComentRegReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`    //회원번호
-	CartNo       string `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`     //게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"`  //게시번호
-	UprComentNo  string `json:"upper_comment_number"`                //가
-	Coment       string `json:"comment" binding:"required"`          //댓글
-	ComentImgUrl string `json:"comment_img_url" binding:"omitempty"` //댓글이미지URL
+	MmbNo        string `json:"member_number" binding:"required"`         //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`          //카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`          //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"`       //게시번호
+	UprComentNo  string `json:"upper_comment_number" binding:"omitempty"` //상위댓글번호
+	Coment       string `json:"comment" binding:"required"`               //댓글
+	ComentImgUrl string `json:"comment_img_url" binding:"omitempty"`      //댓글이미지URL
 }
 type PostComentRegReply struct {
 	ComentNo string `json:"comment_number"` //댓글번호
@@ -793,7 +793,7 @@ type SymptyForPostInfoInq struct {
 // ComentForPostInfoInq 댓글목록
 type ComentForPostInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
-	UprComentNo               string `json:"upper_comment_number"`                   //부모댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
@@ -1334,7 +1334,7 @@ type OnlneCherInfoForOnlneCherInfoInq struct {
 // ComentForOnlneCherInfoInq 댓글목록
 type ComentForOnlneCherInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
-	UprComentNo               string `json:"upper_comment_number"`                   //부모댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
