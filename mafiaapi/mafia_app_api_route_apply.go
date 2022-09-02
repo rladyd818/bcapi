@@ -237,6 +237,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/postcommentchange", postComentChgReq)          // CART-15-003	댓글  수정  요청
 		rgAppApiCart.POST("/postcommentdelete", postComentDelReq)          // CART-15-004	댓글  삭제  요청
 		rgAppApiCart.POST("/postcommentdeclaration", postComentDclReq)     // CART-15-005	댓글  신고  요청
+		rgAppApiCart.POST("/postcommentinfoinquiry", postComentInfoInqReq) // CART-15-006	댓글 정보 조회
 
 		// 공감
 		rgAppApiCart.POST("/postsympatyregchange", postSymptyRegChgReq) // CART-16-001	공감  등록/수정  요청

@@ -2520,13 +2520,20 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// TODO 나의 게시글에 차단된 회원이 댓글을 달려고 한다? 가능? 불가능?
 	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
 		Limit(1).Find(&post).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg insert", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg post select", err.Error())
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201041, errors.New(bcnmafiacommon.E001201041Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg --> post %+v", post)
+	if len(post.CartPostRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg post select", pRequest.BltnNo, pRequest.BrdNo, pRequest.CartNo)
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201016, errors.New(bcnmafiacommon.E001201016Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
 	// 게시물 상태에 따른 오류 처리
 	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.PostStCd); enc != nil {
 		return reply, false, enc.Code(), enc.Error()
@@ -2937,6 +2944,63 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 	crdValid = nil
+
+	return reply, true, "", ""
+}
+
+// PostComentInfoInq : CART-15-006	댓글 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq
+// @Return bmlmafiacart.PostComentInfoInqReply, bool, string, string
+func PostComentInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiacart.PostComentInfoInqReq) (bmlmafiacart.PostComentInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiacart.PostComentInfoInqReply
+		post  dbmlmafiacart.CartPost
+		err   error
+		enc   *bmlmafiacommon.ErrNCode
+	)
+
+	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
+		Limit(1).Find(&post).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg post select", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201041, errors.New(bcnmafiacommon.E001201041Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg --> post %+v", post)
+	if len(post.CartPostRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg post select", pRequest.BltnNo, pRequest.BrdNo, pRequest.CartNo)
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201016, errors.New(bcnmafiacommon.E001201016Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	// 게시물 상태에 따른 오류 처리
+	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.PostStCd); enc != nil {
+		return reply, false, enc.Code(), enc.Error()
+	}
+
+	err = db.Select(`post_coment.coment_no ComentNo, pc.coment_no UprComentNo, mmb_info.mmb_no ComentMmbNo, mmb_info.nick ComentMmbNick, post_coment.coment_lvl ComentLvl
+			, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl, post_coment.regdt Regdt`).
+		Table(`(select * from post_coment where coment_no = ?) post_coment`, pRequest.ComentNo).
+		Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
+ 			on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
+    		on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
+		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Limit(1).Find(&reply).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentReg insert", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201065, errors.New(bcnmafiacommon.E001201065Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
 
 	return reply, true, "", ""
 }

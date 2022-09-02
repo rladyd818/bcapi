@@ -657,6 +657,27 @@ type PostComentDclReply struct {
 	// nothing
 }
 
+// PostComentInfoInqReq CART-15-006	댓글 정보 조회
+type PostComentInfoInqReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`    //게시판번호
+	BltnNo   string `json:"bulletin_number" binding:"required"` //게시번호
+	ComentNo string `json:"comment_number" binding:"required"`  //댓글번호
+}
+type PostComentInfoInqReply struct {
+	ComentNo                  string `json:"comment_number"`                         //댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
+	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
+	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
+	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
+	Coment                    string `json:"comment"`                                //댓글
+	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
+	ComentDelYn               string `json:"comment_delete_fg"`                      //댓글삭제여부
+	Regdt                     string `json:"registdate"`                             //등록일
+}
+
 // PostSymptyRegChgReq "CART-16-001	공감 등록/수정 요청"
 type PostSymptyRegChgReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`     //회원번호
