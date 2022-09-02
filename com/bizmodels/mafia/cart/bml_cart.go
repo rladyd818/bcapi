@@ -595,6 +595,7 @@ type ComentForPostComentListInq struct {
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
 	Coment                    string `json:"comment"`                                //댓글
 	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
+	ComentDelYn               string `json:"comment_delete_fg"`                      //댓글삭제여부
 	Regdt                     string `json:"registdate"`                             //등록일
 }
 
@@ -792,11 +793,15 @@ type SymptyForPostInfoInq struct {
 // ComentForPostInfoInq 댓글목록
 type ComentForPostInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //부모댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
 	Coment                    string `json:"comment"`                                //댓글
 	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
+	ComentDelYn               string `json:"comment_delete_fg"`                      //댓글삭제여부
+	Regdt                     string `json:"registdate"`                             //등록일
 }
 
 // PostRegReq "CART-17-003	게시물 등록 요청"
@@ -1316,33 +1321,28 @@ type OnlneCherInfoInqReply struct {
 	ComentList              []ComentForOnlneCherInfoInq `json:"comment_list"`                        //댓글목록
 }
 
+type OnlneCherInfoForOnlneCherInfoInq struct {
+	BltnNo                  string `json:"bulletin_number"`                     //게시번호
+	PostCtt                 string `json:"post_contents"`                       //게시물내용
+	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
+	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
+	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
+	ComentTotCnt            int64  `json:"comment_tot_count"`                   //댓글총수
+}
+
 // ComentForOnlneCherInfoInq 댓글목록
 type ComentForOnlneCherInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //부모댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
 	Coment                    string `json:"comment"`                                //댓글
 	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
-}
-
-type OnlnecherNComentForOnlneCherInfoInq struct {
-	PostRegId                 string
-	PostStCd                  string
-	BltnNo                    string `json:"bulletin_number"`                        //게시번호
-	PostCtt                   string `json:"post_contents"`                          //게시물내용
-	PostMmbNo                 string `json:"post_member_number"`                     //게시물회원번호
-	PostMmbProfNftCrdImgUrl   string `json:"post_member_profle_nft_card_img_url"`    //게시물회원프로필NFT카드이미지URL
-	PostMmbNick               string `json:"post_member_nickname"`                   //게시물회원닉네임
-	PostRegdt                 string `json:"post_registdate"`                        //게시물등록일
-	ComentTotCnt              int64  `json:"comment_tot_count"`                      //댓글총수
-	ComentNo                  string `json:"comment_number"`                         //댓글번호
-	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
-	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
-	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
-	Coment                    string `json:"comment"`                                //댓글
-	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
-	CommentSeq                int
+	ComentDelYn               string `json:"comment_delete_fg"`                      //댓글삭제여부
+	Regdt                     string `json:"registdate"`                             //등록일
 }
 
 // OnlneCherRegReq "CART-20-003	한줄응원 등록 요청"

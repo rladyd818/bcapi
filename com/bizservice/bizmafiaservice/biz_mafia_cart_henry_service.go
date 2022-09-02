@@ -2398,8 +2398,9 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
                      , mmb_info.nick              ComentMmbNick
                      , post_coment.coment_lvl     ComentLvl
                      , nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
-                     , post_coment.coment         Coment
-                     , post_coment.coment_img_url ComentImgUrl
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment)         Coment
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment_img_url) ComentImgUrl
+					 , post_coment.del_yn 		  ComentDelYn
                      , post_coment.regdt          Regdt`).
 		Model(&postComent).
 		Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
@@ -2423,6 +2424,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
                , a.ComentMmbProfNftCrdImgUrl
                , a.Coment
                , a.ComentImgUrl
+			   , a.ComentDelYn
                , a.Regdt
                , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt desc) AS ordstr`).
 		Table(`(?) a`, subQFrom).
@@ -2438,6 +2440,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
                , p.ComentMmbProfNftCrdImgUrl
                , p.Coment
                , p.ComentImgUrl
+			   , p.ComentDelYn
                , p.Regdt
                , c.ordstr`).
 		Table(`cte c`).
@@ -2451,7 +2454,12 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					, ComentMmbNo
 					, ComentMmbNick
 					, ComentLvl
-					, ComentMmbProfNftCrdImgUrl, Coment, ComentImgUrl, Regdt, ordstr
+					, ComentMmbProfNftCrdImgUrl
+					, Coment
+					, ComentImgUrl
+					, ComentDelYn
+					, Regdt
+					, ordstr
 				) as (
 					(?) union all (?)
 				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
@@ -3095,17 +3103,24 @@ func RegBrdInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Return bmlmafiacart.PostInfoInqReply, bool, string, string
 func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReply, bool, string, string) {
 	var (
-		reply          bmlmafiacart.PostInfoInqReply
-		cartNBrdNEnty  bmlmafiacart.CartNBrdNEnty
-		post           bmlmafiacart.PostInfoForPostInfoInq
-		votsNItems     []bmlmafiacart.VotNItemForPostInfoInq
-		symptyList     []bmlmafiacart.SymptyForPostInfoInq
-		comments       []bmlmafiacart.ComentForPostInfoInq
-		postFiles      []bmlmafiacart.PostFileForPostInfoInq
-		postFile       dbmlmafiacart.PostFile
+		reply         bmlmafiacart.PostInfoInqReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		post          bmlmafiacart.PostInfoForPostInfoInq
+		votsNItems    []bmlmafiacart.VotNItemForPostInfoInq
+		symptyList    []bmlmafiacart.SymptyForPostInfoInq
+		comments      []bmlmafiacart.ComentForPostInfoInq
+		postFiles     []bmlmafiacart.PostFileForPostInfoInq
+
+		postFile   dbmlmafiacart.PostFile
+		postComent dbmlmafiacart.PostComent
+
 		err            error
 		enc            *bmlmafiacommon.ErrNCode
 		votPtcnPpleCnt int64 = 0
+
+		subQFrom   *gorm.DB
+		subQParent *gorm.DB
+		subQChild  *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -3225,19 +3240,88 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		reply.SymptyList = make([]bmlmafiacart.SymptyForPostInfoInq, 0)
 	}
 
-	// 댓글목록 조회
-	err = db.Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
-     			, post_coment.coment_lvl ComentLvl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl`).
-		Table(`(select * from post_coment where cart_post_reg_id = ?) post_coment`, post.CartPostRegId). // 게시물등록아이디
-		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
-		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Scan(&comments).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq comments Select", err.Error())
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201041, errors.New(bcnmafiacommon.E001201041Msg))
-		return reply, false, enc.Code(), enc.Error()
+	if post.ComentTotCnt > 0 {
+		subQFrom = db.Select(`post_coment.coment_no      ComentNo
+                     , post_coment.coment_reg_id
+                     , post_coment.prts_coment_reg_id
+                     , pc.coment_no               UprComentNo
+                     , mmb_info.mmb_no            ComentMmbNo
+                     , mmb_info.nick              ComentMmbNick
+                     , post_coment.coment_lvl     ComentLvl
+                     , nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment)         Coment
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment_img_url) ComentImgUrl
+					 , post_coment.del_yn 		  ComentDelYn
+                     , post_coment.regdt          Regdt`).
+			Model(&postComent).
+			Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
+			Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
+ 			on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+			Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
+    		on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+			Joins(`inner join (select * from cart where cart_no = ?) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+			Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
+			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+			Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+
+		subQParent = db.Select(`a.ComentNo
+               , a.coment_reg_id
+               , a.prts_coment_reg_id
+               , a.UprComentNo
+               , a.ComentMmbNo
+               , a.ComentMmbNick
+               , a.ComentLvl
+               , a.ComentMmbProfNftCrdImgUrl
+               , a.Coment
+               , a.ComentImgUrl
+			   , a.ComentDelYn
+               , a.Regdt
+               , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt desc) AS ordstr`).
+			Table(`(?) a`, subQFrom).
+			Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
+
+		subQChild = db.Select(`p.ComentNo
+               , p.coment_reg_id
+               , p.prts_coment_reg_id
+               , p.UprComentNo
+               , p.ComentMmbNo
+               , p.ComentMmbNick
+               , p.ComentLvl
+               , p.ComentMmbProfNftCrdImgUrl
+               , p.Coment
+               , p.ComentImgUrl
+			   , p.ComentDelYn
+               , p.Regdt
+               , c.ordstr`).
+			Table(`cte c`).
+			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
+
+		err = db.Scopes(utility.MblePaginate(int(1), int(10), `ordstr, ComentLvl, Regdt`)).
+			Raw(`with recursive cte (ComentNo
+					, coment_reg_id
+					, prts_coment_reg_id
+					, UprComentNo
+					, ComentMmbNo
+					, ComentMmbNick
+					, ComentLvl
+					, ComentMmbProfNftCrdImgUrl
+					, Coment
+					, ComentImgUrl
+					, ComentDelYn
+					, Regdt
+					, ordstr
+				) as (
+					(?) union all (?)
+				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
+			Scan(&comments).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201065, errors.New(bcnmafiacommon.E001201065Msg))
+			return reply, false, enc.Code(), enc.Error()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Select comments %+v", comments)
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Select comments %+v", comments)
 
 	reply.ComentList = comments
 	if len(reply.ComentList) < 1 || reply.ComentList == nil {
@@ -4415,9 +4499,15 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		comments         []bmlmafiacart.ComentForCartNotiMttrInfoInq
 		noticemttrsFiles []bmlmafiacart.PostFileForCartNotiMttrInfoInq
 		postFile         dbmlmafiacart.PostFile
-		err              error
-		enc              *bmlmafiacommon.ErrNCode
-		votPtcnPpleCnt   int64 = 0
+		postComent       dbmlmafiacart.PostComent
+
+		err            error
+		enc            *bmlmafiacommon.ErrNCode
+		votPtcnPpleCnt int64 = 0
+
+		subQFrom   *gorm.DB
+		subQParent *gorm.DB
+		subQChild  *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4547,18 +4637,86 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	if noticemttr.ComentTotCnt > 0 {
 		// 댓글목록 조회
-		err = db.Select(`post_coment.coment_no ComentNo, mmb_info.mmb_no ComentMmbNo, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
-     			, post_coment.coment_lvl ComentLvl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl`).
-			Table(`(select * from post_coment where cart_post_reg_id = ?) post_coment`, noticemttr.CartPostRegId).
-			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
-			Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		subQFrom = db.Select(`post_coment.coment_no      ComentNo
+                     , post_coment.coment_reg_id
+                     , post_coment.prts_coment_reg_id
+                     , pc.coment_no               UprComentNo
+                     , mmb_info.mmb_no            ComentMmbNo
+                     , mmb_info.nick              ComentMmbNick
+                     , post_coment.coment_lvl     ComentLvl
+                     , nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment)         Coment
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment_img_url) ComentImgUrl
+					 , post_coment.del_yn 		  ComentDelYn
+                     , post_coment.regdt          Regdt`).
+			Model(&postComent).
+			Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
+			Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
+ 			on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+			Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
+    		on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+			Joins(`inner join (select * from cart where cart_no = ?) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+			Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
+			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+			Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+
+		subQParent = db.Select(`a.ComentNo
+               , a.coment_reg_id
+               , a.prts_coment_reg_id
+               , a.UprComentNo
+               , a.ComentMmbNo
+               , a.ComentMmbNick
+               , a.ComentLvl
+               , a.ComentMmbProfNftCrdImgUrl
+               , a.Coment
+               , a.ComentImgUrl
+			   , a.ComentDelYn
+               , a.Regdt
+               , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt desc) AS ordstr`).
+			Table(`(?) a`, subQFrom).
+			Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
+
+		subQChild = db.Select(`p.ComentNo
+               , p.coment_reg_id
+               , p.prts_coment_reg_id
+               , p.UprComentNo
+               , p.ComentMmbNo
+               , p.ComentMmbNick
+               , p.ComentLvl
+               , p.ComentMmbProfNftCrdImgUrl
+               , p.Coment
+               , p.ComentImgUrl
+			   , p.ComentDelYn
+               , p.Regdt
+               , c.ordstr`).
+			Table(`cte c`).
+			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
+
+		err = db.Scopes(utility.MblePaginate(int(1), int(10), `ordstr, ComentLvl, Regdt`)).
+			Raw(`with recursive cte (ComentNo
+					, coment_reg_id
+					, prts_coment_reg_id
+					, UprComentNo
+					, ComentMmbNo
+					, ComentMmbNick
+					, ComentLvl
+					, ComentMmbProfNftCrdImgUrl
+					, Coment
+					, ComentImgUrl
+					, ComentDelYn
+					, Regdt
+					, ordstr
+				) as (
+					(?) union all (?)
+				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
 			Scan(&comments).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq comments Select", err.Error())
-			enc = enc.NewErrNCode(bcnmafiacommon.E001201094, errors.New(bcnmafiacommon.E001201094Msg))
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201065, errors.New(bcnmafiacommon.E001201065Msg))
 			return reply, false, enc.Code(), enc.Error()
 		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Select comments %+v", comments)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Select comments %+v", comments)
 	}
 
 	reply.ComentList = comments
@@ -5409,11 +5567,18 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.OnlneCherInfoInqReq) (bmlmafiacart.OnlneCherInfoInqReply, bool, string, string) {
 	var (
-		reply               bmlmafiacart.OnlneCherInfoInqReply
-		cartNBrdNEnty       bmlmafiacart.CartNBrdNEnty
-		onelincheerNComents []bmlmafiacart.OnlnecherNComentForOnlneCherInfoInq
-		err                 error
-		enc                 *bmlmafiacommon.ErrNCode
+		reply         bmlmafiacart.OnlneCherInfoInqReply
+		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		onlneCherInfo bmlmafiacart.OnlneCherInfoForOnlneCherInfoInq
+		comments      []bmlmafiacart.ComentForOnlneCherInfoInq
+		postComent    dbmlmafiacart.PostComent
+
+		err error
+		enc *bmlmafiacommon.ErrNCode
+
+		subQFrom   *gorm.DB
+		subQParent *gorm.DB
+		subQChild  *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -5425,10 +5590,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	err = db.Select(`cart_post.cart_post_reg_id PostRegId, cart_post.post_st_cd PostStCd, cart_post.bltn_no BltnNo, cart_post.ctt PostCtt, mmb_info.mmb_no PostMmbNo
 					, nft_crd_img.img_logic_path PostMmbProfNftCrdImgUrl, mmb_info.nick PostMmbNick
-					, cart_post.regdt PostRegdt, cart_post.coment_tot_cnt ComentTotCnt, post_coment.coment_no ComentNo
-					, mi.mmb_no ComentMmbNo, nci.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment_lvl ComentLvl
-					, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl
-     				, row_number() over (partition by cart_post.cart_post_reg_id order by post_coment.regdt) as CommentSeq`).
+					, cart_post.regdt PostRegdt, cart_post.coment_tot_cnt ComentTotCnt`).
 		// 게시물 상태 : 게시중
 		Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
 		// 게시판 상태 : 사용중
@@ -5437,45 +5599,110 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 				on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
-		Joins(`left join post_coment on post_coment.cart_post_reg_id = cart_post.cart_post_reg_id`).
 		Joins(`left join mmb_info on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Joins(`left join mmb_info mi on mi.mmb_reg_id = post_coment.mmb_reg_id`).
-		Joins(`left join nft_crd_img nci on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`).
 		Order(`cart_post.moddt desc, cart_post.regdt desc`).
-		Scan(&onelincheerNComents).Error
+		Scan(&onlneCherInfo).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq onelincheerNComents", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq onlneCherInfo", err.Error())
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201102, errors.New(bcnmafiacommon.E001201102Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq --> onelincheerNComents %+v", reply)
+	reply.BltnNo = onlneCherInfo.BltnNo
+	reply.PostCtt = onlneCherInfo.PostCtt
+	reply.PostMmbNo = onlneCherInfo.PostMmbNo
+	reply.PostMmbProfNftCrdImgUrl = onlneCherInfo.PostMmbProfNftCrdImgUrl
+	reply.PostMmbNick = onlneCherInfo.PostMmbNick
+	reply.PostRegdt = onlneCherInfo.PostRegdt
+	reply.ComentTotCnt = onlneCherInfo.ComentTotCnt
 
-	for i, v := range onelincheerNComents {
-		if i == 0 {
-			// 게시물 상태에 따른 오류 처리
-			if enc = getErrorMsgForCartPostSt(v.PostRegId, v.PostStCd); enc != nil {
-				return reply, false, enc.Code(), enc.Error()
-			}
-			reply.BltnNo = v.BltnNo
-			reply.PostCtt = v.PostCtt
-			reply.PostMmbNo = v.PostMmbNo
-			reply.PostMmbProfNftCrdImgUrl = v.PostMmbProfNftCrdImgUrl
-			reply.PostMmbNick = v.PostMmbNick
-			reply.PostRegdt = v.PostRegdt
-			reply.ComentTotCnt = v.ComentTotCnt
+	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq --> onlneCherInfo %+v", onlneCherInfo)
+
+	if onlneCherInfo.ComentTotCnt > 0 {
+		// 댓글목록 조회
+		subQFrom = db.Select(`post_coment.coment_no      ComentNo
+                     , post_coment.coment_reg_id
+                     , post_coment.prts_coment_reg_id
+                     , pc.coment_no               UprComentNo
+                     , mmb_info.mmb_no            ComentMmbNo
+                     , mmb_info.nick              ComentMmbNick
+                     , post_coment.coment_lvl     ComentLvl
+                     , nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment)         Coment
+                     , if(post_coment.del_yn = 'Y', '', post_coment.coment_img_url) ComentImgUrl
+					 , post_coment.del_yn 		  ComentDelYn
+                     , post_coment.regdt          Regdt`).
+			Model(&postComent).
+			Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
+			Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
+ 			on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+			Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
+    		on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+			Joins(`inner join (select * from cart where cart_no = ?) cart
+			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+			Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
+			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+			Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+
+		subQParent = db.Select(`a.ComentNo
+               , a.coment_reg_id
+               , a.prts_coment_reg_id
+               , a.UprComentNo
+               , a.ComentMmbNo
+               , a.ComentMmbNick
+               , a.ComentLvl
+               , a.ComentMmbProfNftCrdImgUrl
+               , a.Coment
+               , a.ComentImgUrl
+			   , a.ComentDelYn
+               , a.Regdt
+               , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt desc) AS ordstr`).
+			Table(`(?) a`, subQFrom).
+			Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
+
+		subQChild = db.Select(`p.ComentNo
+               , p.coment_reg_id
+               , p.prts_coment_reg_id
+               , p.UprComentNo
+               , p.ComentMmbNo
+               , p.ComentMmbNick
+               , p.ComentLvl
+               , p.ComentMmbProfNftCrdImgUrl
+               , p.Coment
+               , p.ComentImgUrl
+			   , p.ComentDelYn
+               , p.Regdt
+               , c.ordstr`).
+			Table(`cte c`).
+			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
+
+		err = db.Scopes(utility.MblePaginate(int(1), int(10), `ordstr, ComentLvl, Regdt`)).
+			Raw(`with recursive cte (ComentNo
+					, coment_reg_id
+					, prts_coment_reg_id
+					, UprComentNo
+					, ComentMmbNo
+					, ComentMmbNick
+					, ComentLvl
+					, ComentMmbProfNftCrdImgUrl
+					, Coment
+					, ComentImgUrl
+					, ComentDelYn
+					, Regdt
+					, ordstr
+				) as (
+					(?) union all (?)
+				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
+			Scan(&comments).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201065, errors.New(bcnmafiacommon.E001201065Msg))
+			return reply, false, enc.Code(), enc.Error()
 		}
-		if v.ComentTotCnt > 0 {
-			reply.ComentList = append(reply.ComentList, bmlmafiacart.ComentForOnlneCherInfoInq{
-				ComentNo:                  v.ComentNo,
-				ComentMmbNo:               v.ComentMmbNo,
-				ComentMmbProfNftCrdImgUrl: v.ComentMmbProfNftCrdImgUrl,
-				ComentLvl:                 v.ComentLvl,
-				Coment:                    v.Coment,
-				ComentImgUrl:              v.ComentImgUrl,
-			})
-		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Select comments %+v", comments)
+		reply.ComentList = comments
 	}
+
 	if len(reply.ComentList) < 1 || reply.ComentList == nil {
 		reply.ComentList = make([]bmlmafiacart.ComentForOnlneCherInfoInq, 0)
 	}
