@@ -2385,11 +2385,22 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postComent dbmlmafiacart.PostComent
 		err        error
 		enc        *bmlmafiacommon.ErrNCode
+		subQFrom   *gorm.DB
+		subQParent *gorm.DB
+		subQChild  *gorm.DB
 	)
 
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
-		Select(`post_coment.coment_no ComentNo, pc.coment_no UprComentNo, mmb_info.mmb_no ComentMmbNo, mmb_info.nick ComentMmbNick, post_coment.coment_lvl ComentLvl
-			, nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl, post_coment.coment Coment, post_coment.coment_img_url ComentImgUrl, post_coment.regdt Regdt`).
+	subQFrom = db.Select(`post_coment.coment_no      ComentNo
+                     , post_coment.coment_reg_id
+                     , post_coment.prts_coment_reg_id
+                     , pc.coment_no               UprComentNo
+                     , mmb_info.mmb_no            ComentMmbNo
+                     , mmb_info.nick              ComentMmbNick
+                     , post_coment.coment_lvl     ComentLvl
+                     , nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+                     , post_coment.coment         Coment
+                     , post_coment.coment_img_url ComentImgUrl
+                     , post_coment.regdt          Regdt`).
 		Model(&postComent).
 		Joins(`left join post_coment pc on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
 		Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
@@ -2400,8 +2411,50 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 		Joins(`inner join mmb_ntry_cart on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
-		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Order(`post_coment.moddt desc, post_coment.regdt desc`).
+		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+
+	subQParent = db.Select(`a.ComentNo
+               , a.coment_reg_id
+               , a.prts_coment_reg_id
+               , a.UprComentNo
+               , a.ComentMmbNo
+               , a.ComentMmbNick
+               , a.ComentLvl
+               , a.ComentMmbProfNftCrdImgUrl
+               , a.Coment
+               , a.ComentImgUrl
+               , a.Regdt
+               , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt desc) AS ordstr`).
+		Table(`(?) a`, subQFrom).
+		Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
+
+	subQChild = db.Select(`p.ComentNo
+               , p.coment_reg_id
+               , p.prts_coment_reg_id
+               , p.UprComentNo
+               , p.ComentMmbNo
+               , p.ComentMmbNick
+               , p.ComentLvl
+               , p.ComentMmbProfNftCrdImgUrl
+               , p.Coment
+               , p.ComentImgUrl
+               , p.Regdt
+               , c.ordstr`).
+		Table(`cte c`).
+		Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
+
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `ordstr, ComentLvl, Regdt`)).
+		Raw(`with recursive cte (ComentNo
+					, coment_reg_id
+					, prts_coment_reg_id
+					, UprComentNo
+					, ComentMmbNo
+					, ComentMmbNick
+					, ComentLvl
+					, ComentMmbProfNftCrdImgUrl, Coment, ComentImgUrl, Regdt, ordstr
+				) as (
+					(?) union all (?)
+				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
 		Scan(&comments).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
@@ -2442,7 +2495,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	// 게시물 댓글의 기본 레벨값
-	commentLvl = bcnmafiacart.DefaultCommentLevel
+	commentLvl = bcnmafiacart.TopCommentLevel
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -2474,8 +2527,8 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201067, errors.New(bcnmafiacommon.E001201067Msg))
 			return reply, false, enc.Code(), enc.Error()
 		}
-		// 상위 댓글의 레벨
-		commentLvl = uprComment.ComentLvl + 1
+		// 댓글 하위 답글은 동일 레빌(답글에 답글도 그 하위도 모두 동일)
+		commentLvl = bcnmafiacart.ReplyCommentLevel
 	}
 
 	// 댓글 등록 비활성화 확인

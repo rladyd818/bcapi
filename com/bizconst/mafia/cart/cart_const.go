@@ -109,5 +109,6 @@ const (
 	AuthTyAdm = "admn_auth_yn" // 관리자
 
 	// 댓글의 레벨 상수
-	DefaultCommentLevel = 0 // 게시물의 댓글
+	TopCommentLevel   = 0 // 게시물의 댓글
+	ReplyCommentLevel = 1 // 게시물의 답글(댓글에 대한 답글, 답글에 하위 답글 모두 동일한벨레벨
 )
