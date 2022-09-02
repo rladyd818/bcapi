@@ -36,6 +36,14 @@ func (MmbSocGearInfo) TableName() string {
 	return "mmb_soc_gear_info"
 }
 
+func (msgi MmbSocGearInfo) InitMmbSocGearInfo() {
+	msgi.MmbRegId = ""
+	msgi.MmbSocCertCd = ""
+	msgi.SocGearKy = ""
+	msgi.Regdt = time.Time{}
+	msgi.Moddt = sql.NullTime{}
+}
+
 // MmbInfo : 회원정보
 type MmbInfo struct {
 	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID

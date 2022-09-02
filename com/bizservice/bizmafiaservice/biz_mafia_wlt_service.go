@@ -10,6 +10,7 @@ import (
 	"context"
 	"math/big"
 	"math/rand"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -90,11 +91,22 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 	address := account.Address.Hex()
 
+	// 프로젝트 디렉토리 경로
+	basePath, err := os.Getwd()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->Getwd")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	// 실제 생성된 로컬경로의 폴더 이하 삭제
+	LocalRemoveTarget := filepath.Join(basePath, useConfig.KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
+
 	LocalkeyPath := account.URL.Path
 	utility.PrintLog(bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", LocalkeyPath)
 
 	// api 성공 실패여부와 관계없이 로컬에 생성된 키파일 삭제
-	defer klaytnsdkutility.DeleteLocalKeyFile(LocalkeyPath)
+	defer klaytnsdkutility.DeleteLocalKeyFile(LocalRemoveTarget)
 
 	// Presigned업로드 URL가져옴
 	keyPath := filepath.Join(bcnmafiacommon.ChainKlaytn, pMmbInfo.MmbRegId, address+".json")
@@ -358,6 +370,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		wltAddr, smctrtAddr, blkchnDvCd, targetRegId, bizWltRegId string
 		targetCoinQnt                                             decimal.Decimal
 		holdCoinQnt                                               decimal.Decimal
+		wltRegSeq                                                 int64
 	)
 
 	// 입금지갑 주소가 0x로 시작하는지 확인
@@ -367,7 +380,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 	targetSubQuery := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], bcnmafiacommon.ChainKlaytn, pKlytWltWdrwReq.CoinTknCd)
 	targetSubQuery2 := db.Select("hold_coin_qnt").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], bcnmafiacommon.ChainKlaytn, pKlytWltWdrwReq.CoinTknCd)
-	dbWltInfo := db.Select("wlt_addr, smctrt_addr, mmb_wlt.blkchn_dv_cd, hold_coin_qnt, biz_wlt_reg_id, IFNULL((?), ''), IFNULL((?), 0)", targetSubQuery, targetSubQuery2)
+	dbWltInfo := db.Select("wlt_addr, smctrt_addr, mmb_wlt.blkchn_dv_cd, hold_coin_qnt, biz_wlt_reg_id, wlt_reg_seq, IFNULL((?), ''), IFNULL((?), 0)", targetSubQuery, targetSubQuery2)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Joins("JOIN smctrt_info ON smctrt_info.blkchn_dv_cd = mmb_wlt.blkchn_dv_cd")
@@ -381,7 +394,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	}
 
 	// 전송받을 대상의 정보
-	err := row.Scan(&wltAddr, &smctrtAddr, &blkchnDvCd, &holdCoinQnt, &bizWltRegId, &targetRegId, &targetCoinQnt)
+	err := row.Scan(&wltAddr, &smctrtAddr, &blkchnDvCd, &holdCoinQnt, &bizWltRegId, &wltRegSeq, &targetRegId, &targetCoinQnt)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900010, err.Error())
@@ -694,7 +707,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			rClient := utility.RedisInit()
 			defer rClient.Close()
 
-			if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
+			if err := rClient.SetKey("K"+hashString, wltRegSeq, 0); err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", err.Error())
 			}

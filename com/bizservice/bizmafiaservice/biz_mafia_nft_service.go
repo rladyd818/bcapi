@@ -503,6 +503,12 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	// 선물하려는 카드를 가지고 있는 회원이 db상에서 실제로 카드를 가지고 있는지 확인 후 업데이트
 	// gorm에서 update와 join을 함께 사용할 수 있는 방법이 Exec이나 Raw밖에 없는 듯...
 	dbGiftReqTx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			dbGiftReqTx.Rollback()
+		}
+	}()
+
 	nftCrdUpdateQuery := fmt.Sprintf(`
 		UPDATE nft_crd
 		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
@@ -517,14 +523,15 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, tx.Error.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	} else if tx.RowsAffected == 0 {
+		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800009, tx.RowsAffected)
 		return false, bcnmafiacommon.E000800009, bcnmafiacommon.E000800009Msg
 	}
 
 	// 위에서 해당 카드의 원래 소유주를 변경했으므로 선물받을 등록번호로 nft를 찾음
-	mmbRegIdQuery := dbGiftReqTx.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.MmbNo)
-	giftMmbRegIdQuery := dbGiftReqTx.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.GftMmbNo)
+	mmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.MmbNo)
+	giftMmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.GftMmbNo)
 	giftChainingTx := dbGiftReqTx.Select("nft_crd_reg_id, nft_tkn_id, (?), (?)", mmbRegIdQuery, giftMmbRegIdQuery)
 	giftChainingTx.Table("nft_crd")
 	giftChainingTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
@@ -862,7 +869,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 			rClient := utility.RedisInit()
 			defer rClient.Close()
 
-			if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
+			if err := rClient.SetKey("K"+hashString, nftCrdInfo.NftCrdRegId, 0); err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", err.Error())
 			}
@@ -1131,7 +1138,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
-		if err := rClient.SetKey("K"+hashString, srvrTime.String(), 0); err != nil {
+		if err := rClient.SetKey("K"+hashString, nftCrdRegId, 0); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", err.Error())
 		}

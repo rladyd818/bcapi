@@ -31,15 +31,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com").Use(Validator())
 	{
-		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                           // COM-02-001 회원 정보 조회
-		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)         // COM-02-002 회원 가입 카르텔 목록 조회
-		rgAppApiCom.POST("/friendadd", FrndAddReq)                               // COM-02-003 친구 추가
-		rgAppApiCom.POST("/frienddelete", FrndDelReq)                            // COM-02-004 친구 삭제
-		rgAppApiCom.POST("/memberblok", MmbBlkReq)                               // COM-02-005 회원 차단
-		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)        // COM-02-006 친구 새글 알림 설정
-		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                      // COM-05-001 공통코드조회 요청
-		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq) // COM-05-002 트랜잭션 전송 수수료 조회
-		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)             // COM-05-006 앱버전 정보조회 요청
+		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
+		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                // COM-02-002 회원 가입 카르텔 목록 조회
+		rgAppApiCom.POST("/friendadd", FrndAddReq)                                      // COM-02-003 친구 추가
+		rgAppApiCom.POST("/frienddelete", FrndDelReq)                                   // COM-02-004 친구 삭제
+		rgAppApiCom.POST("/memberblok", MmbBlkReq)                                      // COM-02-005 회원 차단
+		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)               // COM-02-006 친구 새글 알림 설정
+		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                             // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)        // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(FileValidator())
@@ -104,10 +105,20 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/faqinfoinquiry", FaqInfoInqReq)          // MEM-16-003 FAQ 정보 조회 요청
 
 		// 회원 핀 번호 변경
-		//rgAppApiMem.POST("/pinnumbersave", PinNoSaveReq)                            // 핀 번호 저장
-		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)  // 회원 로그아웃
-		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq) // 회원 탈퇴
-		/*회원 로그아웃/탈퇴시 트랜잭션이 유효할 때 소셜 로그아웃 기능(bizmafiaservice.SocLgoutWithDelAppSessTkn())을 추가 바랍니다. 함수에 필요한 인자는 컨텍스트(gin.Context) 입니다.*/
+		// 소셜 인증
+		rgAppApiMem.POST("/pinnumberchgpincertfc", pinNoChgPinCertReq) // MEM-17-001 핀 번호 변경 핀 인증
+		rgAppApiMem.POST("/pinnumberchgsave", pinNoChgSaveReq)         // MEM-17-002 핀번호 변경 저장
+		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)                 // 회원 로그아웃
+		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq)                // 회원 탈퇴
+		// 회원 구글 OTP 변경
+		rgAppApiMem.POST("/gogleotpchgsocialcertfcconfirmation", goglOtimpChgSocCertCnfmReq) // MEM-21-001 구글 OTP 변경 소셜 인증 확인
+		rgAppApiMem.POST("/gogleotpchgpinnumberconfirmation", goglPtimpChgPinNoCnfmReq)      // MEM-21-002 구글 OTP 변경 핀번호 확인
+		rgAppApiMem.POST("/gogleotpchgkeyinquiry", goglOtimpChgKyInqReq)                     // MEM-21-003 구글 OTP 변경 키 조회
+		rgAppApiMem.POST("/gogleotpchgcertfc", goglOtimpChgCertReq)                          // MEM-21-004 구글 OTP 변경 인증
+
+		rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq)         // MEM-22-001 핀 번호 분실 등록 소셜 인증
+		rgAppApiMem.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq) // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
+		rgAppApiMem.POST("/pinnumberlostsave", pinNoLostSaveReq)                          // MEM-22-003 핀번호 분실 저장
 	}
 
 	// 지갑
@@ -232,13 +243,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/postsympatyinquiry", postSymptyInqReq)      // CART-16-002	공감  목록  조회
 
 		// 게시판
-		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)   // CART-17-001	등록용  게시판  목록  조회
-		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq) // CART-17-002	게시물  정보  조회
-		rgAppApiCart.POST("/postreg", postRegReq)             // CART-17-003	게시물  등록  요청
-		rgAppApiCart.POST("/postchange", postChgReq)          // CART-17-004	게시물  수정  요청
-		rgAppApiCart.POST("/postdelete", postDelReq)          // CART-17-005	게시물  삭제  요청
-		rgAppApiCart.POST("/postmoving", postMvgReq)          // CART-17-006	게시물  이동  요청
-		rgAppApiCart.POST("/postvote", PostVotReq)            // CART-22-001	게시물 투표 요청
+		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)           // CART-17-001	등록용  게시판  목록  조회
+		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq)         // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/postreg", postRegReq)                     // CART-17-003	게시물  등록  요청
+		rgAppApiCart.POST("/postchange", postChgReq)                  // CART-17-004	게시물  수정  요청
+		rgAppApiCart.POST("/postdelete", postDelReq)                  // CART-17-005	게시물  삭제  요청
+		rgAppApiCart.POST("/postmoving", postMvgReq)                  // CART-17-006	게시물  이동  요청
+		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)         // CART-17-007 게시판 정보 조회
+		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
+		rgAppApiCart.POST("/postvote", PostVotReq)                    // CART-22-001	게시물 투표 요청
 
 		// 공지사항
 		rgAppApiCart.POST("/noticemttrslistinquiry", cartNotiMttrListInqReq) // CART-19-001	공지사항  목록  조회
