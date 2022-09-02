@@ -1213,7 +1213,6 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		cart       dbmlmafiacart.Cart
 		err        error
 		enc        *bmlmafiacommon.ErrNCode
-		postNum    int64 // 게시글번호
 		crdValid   *gorm.DB
 	)
 
@@ -1339,6 +1338,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> postList %+v", postNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
+	var postNum int = 0
 	for _, v := range postNFiles {
 		if v.FileSeq == 1 {
 			// 파일 순번이 1 일때만 게시물을 추가
