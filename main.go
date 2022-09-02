@@ -346,11 +346,6 @@ func main() {
 
 			b.Use("klaytn_url", klaytnUrl)
 			b.Use("klaytn", klaytnclient)
-
-			// ginEngine.Use(klaytnClient(klaytnclientList))
-
-			// b.Use("klaytn_url", useConfig.KlaytnServer[0])
-			// b.Use("klaytn", klaytnclientList[0])
 		}
 
 		if mafiabatch.SetWorks(b) != nil {
@@ -574,6 +569,7 @@ func corsHeader() gin.HandlerFunc {
 //	return nil
 //}
 
+// setBizWltRedisKeys : 업무 지갑 회원 지갑 생성용 라우팅키 & 엄무 지갑 트랜잭션용 라우팅키 초기화
 func setBizWltRedisKeys() {
 	rClient := utility.RedisInit()
 	defer rClient.Close()
