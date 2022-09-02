@@ -308,7 +308,9 @@ type NotiMttrForCartInfoInq struct {
 	BrdTypCd      string `json:"board_type_code"`         //게시판유형코드
 	BrdNo         string `json:"board_number"`            //게시판번호
 	BltnNo        string `json:"bulletin_number"`         //게시번호
+	BltnMmbNo     string `json:"bulletin_member_number"`  //게시회원번호
 	PostTitle     string `json:"post_title"`              //게시물제목
+	SymptyIconCd  string `json:"sympaty_icon_code"`       //공감아이콘코드
 	NewPostYn     string `json:"new_post_fg"`             //신규게시물여부
 	NotiMttrRegdt string `json:"notice_mttrs_registdate"` //공지사항등록일
 }
@@ -318,8 +320,11 @@ type PostForCartInfoInq struct {
 	BrdTypCd         string                   `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string                   `json:"board_number"`            //게시판번호
 	BltnNo           string                   `json:"bulletin_number"`         //게시번호
+	BltnMmbNo        string                   `json:"bulletin_member_number"`  //게시회원번호
+	BlkMmbYn         string                   `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string                   `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Ctt              string                   `json:"contents"`                //내용
+	SymptyIconCd     string                   `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64                    `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                    `json:"comment_count"`           //댓글수
 	Regdt            string                   `json:"registdate"`              //등록일
@@ -1048,6 +1053,7 @@ type PostForBrdPostListInq struct {
 	BltnNo           string                      `json:"bulletin_number"`         //게시번호
 	Ctt              string                      `json:"contents"`                //내용
 	ProfNftCrdImgUrl string                      `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	SymptyIconCd     string                      `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64                       `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                       `json:"comment_count"`           //댓글수
 	Regdt            string                      `json:"registdate"`              //등록일
@@ -1061,6 +1067,7 @@ type PostInfoForBrdPostListInq struct {
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	Ctt              string `json:"contents"`                //내용
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
