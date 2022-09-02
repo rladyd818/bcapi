@@ -699,7 +699,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	} else {
 		// 내부 -> 외부
 
-		// 업무지갑 가져옴 (현재는 임의로 첫 번째 업무지갑 가져옴)
+		// NFT카드에 지정된 업무지갑 가져옴
 		var bizWlt dbmlmafiacommon.BizWlt
 		dbBizWltInfo := db.Select("wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = ?", bcnmafiacommon.ChainKlaytn, nftCrdInfo.BizWltRegId).Scan(&bizWlt)
 		if err := dbBizWltInfo.Error; err != nil {

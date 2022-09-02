@@ -258,21 +258,15 @@ func main() {
 			ginEngine.Use(ethSdk(ethclientList))
 		}
 
-		// klaytn sdk list 생성
-		if strings.Compare(useConfig.KlaytnUseYn, "Y") == 0 {
-			var klaytnclientList []web3.Client
+		var klaytnclient web3.Client
 
-			for _, elm := range useConfig.KlaytnServer {
-				klaytnclient, err := web3.Dial(elm)
-				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(klaytnClient(index, klaytnclient))", err)
-				}
-
-				klaytnclientList = append(klaytnclientList, klaytnclient)
-			}
-
-			ginEngine.Use(klaytnClient(klaytnclientList))
+		switch SystemRunMode {
+		case bcncommon.SystemModeReal:
+			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
+		default:
+			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[0])
 		}
+		ginEngine.Use(klaytnClient(klaytnclient))
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
@@ -335,21 +329,28 @@ func main() {
 
 		// klaytn sdk list 생성
 		if strings.Compare(useConfig.KlaytnUseYn, "Y") == 0 {
-			var klaytnclientList []web3.Client
+			var (
+				klaytnclient web3.Client
+				klaytnUrl    string
+			)
 
-			for _, elm := range useConfig.KlaytnServer {
-				klaytnclient, err := web3.Dial(elm)
-				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(klaytnClient(index, klaytnclient))", err)
-				}
-
-				klaytnclientList = append(klaytnclientList, klaytnclient)
+			switch SystemRunMode {
+			case bcncommon.SystemModeReal:
+				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
+				klaytnUrl = useConfig.KlaytnServer[1]
+			default:
+				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[0])
+				klaytnUrl = useConfig.KlaytnServer[0]
 			}
+			ginEngine.Use(klaytnClient(klaytnclient))
 
-			ginEngine.Use(klaytnClient(klaytnclientList))
+			b.Use("klaytn_url", klaytnUrl)
+			b.Use("klaytn", klaytnclient)
 
-			b.Use("klaytn_url", useConfig.KlaytnServer[0])
-			b.Use("klaytn", klaytnclientList[0])
+			// ginEngine.Use(klaytnClient(klaytnclientList))
+
+			// b.Use("klaytn_url", useConfig.KlaytnServer[0])
+			// b.Use("klaytn", klaytnclientList[0])
 		}
 
 		if mafiabatch.SetWorks(b) != nil {
@@ -407,7 +408,7 @@ func ethSdk(pEthsdkList []*ethclient.Client) gin.HandlerFunc {
 }
 
 // klaytnClient :
-func klaytnClient(wc []web3.Client) gin.HandlerFunc {
+func klaytnClient(wc web3.Client) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Set("client", wc)
 		c.Next()
@@ -588,9 +589,11 @@ func setBizWltRedisKeys() {
 			setKeyErr := rClient.SetKey(key, 0, 0)
 			if setKeyErr != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
+				panic(setKeyErr)
 			}
 		} else if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
+			panic(err)
 		}
 	}
 }
