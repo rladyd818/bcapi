@@ -2446,8 +2446,18 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Table(`cte c`).
 		Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
 
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `ordstr, ComentLvl, Regdt`)).
-		Raw(`with recursive cte (ComentNo
+	if pRequest.PageNo == 0 {
+		pRequest.PageNo = 1
+	}
+	switch {
+	case pRequest.Pagerecnum > bcnmafiacommon.MaxPaginateListCnt:
+		pRequest.Pagerecnum = bcnmafiacommon.MaxPaginateListCnt
+	case pRequest.Pagerecnum <= 0:
+		pRequest.Pagerecnum = bcnmafiacommon.DfltListCnt
+	}
+	offset := (pRequest.PageNo - 1) * pRequest.Pagerecnum
+
+	err = db.Raw(`with recursive cte (ComentNo
 					, coment_reg_id
 					, prts_coment_reg_id
 					, UprComentNo
@@ -2462,7 +2472,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					, ordstr
 				) as (
 					(?) union all (?)
-				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
+				) select * from cte order by ordstr, ComentLvl, Regdt limit ? offset ?`, subQParent, subQChild, pRequest.Pagerecnum, offset).
 		Scan(&comments).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostComentListInq postComent", err.Error())
