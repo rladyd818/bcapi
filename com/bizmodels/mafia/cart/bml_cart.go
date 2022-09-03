@@ -790,6 +790,7 @@ type PostInfoForPostInfoInq struct {
 	FileTotCnt              int64  `json:"file_tot_count"`                      //파일총수
 	ComentTotCnt            int64  `json:"comment_tot_count"`                   //댓글총수
 	ComentWrtgYn            string `json:"comment_writing_fg"`                  //댓글작성여부
+	BlkMmbYn                string `json:"blok_member_fg"`                      //차단회원여부
 	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"`     //투표참여인원수
 }
 
@@ -1358,11 +1359,16 @@ type OnlneCherListInqReply struct {
 
 // PostForOnlneCherListInq 게시물목록
 type PostForOnlneCherListInq struct {
-	BltnNo    string `json:"bulletin_number"` //게시번호
-	PostCtt   string `json:"post_contents"`   //게시물내용
-	SymptyCnt int64  `json:"sympaty_count"`   //공감수
-	ComentCnt int64  `json:"comment_count"`   //댓글수
-	Regdt     string `json:"registdate"`      //등록일
+	BltnNo                  string `json:"bulletin_number"`                     //게시번호
+	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
+	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
+	PostCtt                 string `json:"post_contents"`                       //게시물내용
+	SymptyIconCd            string `json:"sympaty_icon_code"`                   //공감아이콘코드
+	SymptyCnt               int64  `json:"sympaty_count"`                       //공감수
+	ComentCnt               int64  `json:"comment_count"`                       //댓글수
+	BlkMmbYn                string `json:"blok_member_fg"`                      //차단회원여부
+	Regdt                   string `json:"registdate"`                          //등록일
 }
 
 // OnlneCherInfoInqReq "CART-20-002	한줄응원 정보 조회"
@@ -1384,6 +1390,8 @@ type OnlneCherInfoInqReply struct {
 }
 
 type OnlneCherInfoForOnlneCherInfoInq struct {
+	CartPostRegId           string //게시물 등록아이디
+	CartPostStCd            string
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
@@ -1391,6 +1399,7 @@ type OnlneCherInfoForOnlneCherInfoInq struct {
 	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
 	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
 	ComentTotCnt            int64  `json:"comment_tot_count"`                   //댓글총수
+	BlkMmbYn                string `json:"blok_member_fg"`                      //차단회원여부
 }
 
 // ComentForOnlneCherInfoInq 댓글목록
