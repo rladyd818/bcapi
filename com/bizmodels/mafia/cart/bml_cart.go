@@ -1070,6 +1070,18 @@ type BrdPostListInqReply struct {
 	PostList []PostForBrdPostListInq `json:"post_list"` //게시물목록
 }
 
+// PostDclReq "CART-17-009	게시물 신고 요청"
+type PostDclReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`                //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`                 //카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`                 //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"`              //게시번호
+	PostDclRsnCd string `json:"post_declaration_reason_code" binding:"required"` //게시물신고사유코드
+}
+type PostDclReply struct {
+	// nothing
+}
+
 // PostForBrdPostListInq 게시물목록
 type PostForBrdPostListInq struct {
 	BrdNo            string                      `json:"board_number"`            //게시판번호
