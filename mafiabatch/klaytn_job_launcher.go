@@ -481,10 +481,25 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 	if job.state == jobStateTrack {
 		status, result, trkErr := klaytnTrackTrsnStatus(ctx, client, job.procTrsnId, false)
 		if status == statusDone {
-			err = klaytnBachUpdateWltTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
+			tx := db.Begin()
+			defer func(err *error) {
+				if r := recover(); r != nil {
+					tx.Rollback()
+					*err = errors.New("panic recovered")
+				}
+			}(&err)
+
+			err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
 			if err != nil {
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobFeeCharging-->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 				return err
+			}
+
+			tx = tx.Commit()
+			if tx.Error != nil {
+				tx.Rollback()
+				return tx.Error
 			}
 
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
@@ -583,12 +598,14 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 			tx := db.Begin()
 			defer func(err *error) {
 				if r := recover(); r != nil {
+					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobApprove", "PANIC...", r)
 					*err = errors.New("panic recovered")
 				}
 			}(&err)
 
-			if err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false); err != nil {
+			err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
+			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobApprove-->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 				tx.Rollback()
 				return err
@@ -756,21 +773,36 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 	if job.state == jobStateTrack {
 		status, result, trkErr := klaytnTrackTrsnStatus(ctx, client, job.procTrsnId, false)
 		if status == statusDone {
-			tx := db.Begin()
-			defer func(err *error) {
-				if r := recover(); r != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer", "PANIC...", r)
-					*err = errors.New("panic recovered")
-				}
-			}(&err)
-
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
-				//coinTknCd := coinTknCdMafi
-				//bTkn := true
-				//if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
-				//	coinTknCd = coinTknCdKlaytn
-				//	bTkn = false
-				//}
+				// get coin balance
+				coinBal, errBal := client.GetBalance(ctx, "0x"+job.bizWltAddr, nil)
+				if errBal != nil {
+					return errBal
+				}
+
+				// get token balance
+				var tknBal int64
+				if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
+					balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+						Account: job.bizWltAddr,
+						To:      job.smctrtAddr,
+					}
+
+					var errMsg string
+					tknBal, errMsg = klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
+					if strings.Compare(errMsg, "") != 0 {
+						return errors.New("failed to get token balance")
+					}
+				}
+
+				tx := db.Begin()
+				defer func(err *error) {
+					if r := recover(); r != nil {
+						tx.Rollback()
+						utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer", "PANIC...", r)
+						*err = errors.New("panic recovered")
+					}
+				}(&err)
 
 				err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], true)
 				if err != nil {
@@ -779,9 +811,9 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 					return err
 				}
 
-				err = klaytnBachUpdateWltBalc(client, ctx, tx, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.coinTknQnt, job.trsnKindCd == trsnKindCdERC20)
+				err = klaytnUpdateMmbBizWltBal(tx, job.mmbWltAddr, job.bizWltAddr, job.coinTknQnt, coinBal, job.trsnKindCd == trsnKindCdERC20, tknBal)
 				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->klaytnBachUpdateWltBalc", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->klaytnUpdateMmbBizWltBal", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					tx.Rollback()
 					return err
 				}
@@ -795,16 +827,11 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 				job.execJobCd = bachExecJobCdClear
 				job.state = jobStateClear
 			} else {
-				if err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false); err != nil {
+				// don't need db transaction rollback here since it's failure case which needs to update a table only
+				err = klaytnBachUpdateWltTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
+				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
-					tx.Rollback()
 					return err
-				}
-
-				tx = tx.Commit()
-				if tx.Error != nil {
-					tx.Rollback()
-					return tx.Error
 				}
 
 				// retry
@@ -941,6 +968,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 				tx := db.Begin()
 				defer func(err *error) {
 					if r := recover(); r != nil {
+						tx.Rollback()
 						utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer", "PANIC...", r)
 						*err = errors.New("panic recovered")
 					}
@@ -954,8 +982,8 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 
 				err = klaytnBachUpdateBizWltCoin(client, ctx, tx, job.bizWltAddr)
 				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->klaytnBachUpdateWltBalc", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->klaytnBachUpdateBizWltCoin", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
 
@@ -1128,35 +1156,19 @@ func klaytnBachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee
 	}
 }
 
-func klaytnBachUpdateWltBalc(client web3.Client, ctx context.Context, tx *gorm.DB, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt decimal.Decimal, bTkn bool) error {
-	balance, err := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
-	if err != nil {
-		return err
-	}
-	balanceDecimal := decimal.NewFromBigInt(balance, -18)
-
+func klaytnUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr string, coinTknQnt decimal.Decimal, coinBal *big.Int, bTkn bool, tknBal int64) error {
 	updStr := map[string]interface{}{
 		"mmb.hold_coin_qnt": gorm.Expr("mmb.hold_coin_qnt + ?", coinTknQnt),
 		"mmb.modifr":        "",
 		"mmb.moddt":         gorm.Expr("now()"),
-		"biz.hold_coin_qnt": balanceDecimal,
+		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
 		"biz.modifr":        "",
 		"biz.moddt":         gorm.Expr("now()"),
 	}
 
 	var coinTknCd = coinTknCdKlaytn
 	if bTkn {
-		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
-			Account: bizWltAddr,
-			To:      smctrtAddr,
-		}
-
-		holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
-		if strings.Compare(errMsg, "") != 0 {
-			return errors.New("failed to get token balance")
-		}
-
-		updStr["biz.hold_tkn_qnt"] = decimal.NewFromInt(holdTkn)
+		updStr["biz.hold_tkn_qnt"] = decimal.NewFromInt(tknBal)
 		coinTknCd = coinTknCdMafi
 	}
 

@@ -18,7 +18,6 @@ require (
 	github.com/gochain/web3 v0.2.87
 	github.com/golang-jwt/jwt/v4 v4.3.0
 	github.com/gorilla/websocket v1.5.0
-	github.com/holiman/uint256 v1.2.0
 	github.com/hyperledger/fabric-sdk-go v1.0.0
 	github.com/imdario/mergo v0.3.13
 	github.com/lestrrat-go/jwx v1.2.21
