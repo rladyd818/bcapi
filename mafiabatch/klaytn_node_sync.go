@@ -14,7 +14,6 @@ import (
 	"github.com/go-redis/redis"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
-	"github.com/holiman/uint256"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -264,19 +263,17 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 		if len(tx.Input) > 0 { // smart contract
 			// we only concern known smart contracts!
 			if isKnownSmctrt, smctrtRegId, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
-				if parsed, newFrom, newTo, tknId, newValue, parseErr := klaytnParseInput4NodeSync(smctrtCd, tx.Input, from); parsed {
+				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := klaytnParseInput4NodeSync(smctrtCd, tx.Input, &from); parsed == parsingSuc {
 					if isKnownFrom, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMemRegId := haveKlaytnAccount((*blkchnAddr)(newTo)); isKnownTo { // when "to" is known
 							bSuc, _, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
-								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+newValue.String(), "Smctrt:"+to.Hex())
+								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
-								if smctrtCd == smctrtCdERC20 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafi, trmsDvCdERC20, toMemRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], newValue, hash, timestamp)
-								} else if smctrtCd == smctrtCdERC721 || smctrtCd == smctrtCdERC1155 {
-									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.Hex()[2:], toMemRegId, newTo.Hex()[2:], smctrtRegId, to.Hex()[2:], tknId, newValue, hash, timestamp)
-								} else if smctrtCd == smctrtCdStaking {
-									// staking
+								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafi, trmsDvCdERC20, toMemRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], amount, hash, timestamp)
+								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
+									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.Hex()[2:], toMemRegId, newTo.Hex()[2:], smctrtRegId, to.Hex()[2:], tknId, amount, hash, timestamp)
 								} else {
 									// should be failed on parsing... no chance to hit here
 								}
@@ -329,7 +326,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 	}
 }
 
-func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr string, value *big.Int, txHash common.Hash, timestamp time.Time) (err error) {
+func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr string, amount *big.Int, txHash common.Hash, timestamp time.Time) (err error) {
 	trsnId := make([]byte, len(txHash)*2)
 	hex.Encode(trsnId, txHash[:])
 
@@ -337,10 +334,10 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	var trsnKindCd string
 
 	if strings.Compare(trmsDvCd, trmsDvCdCoin) == 0 {
-		trmsVal = decimal.NewFromBigInt(value, -18)
+		trmsVal = decimal.NewFromBigInt(amount, -18)
 		trsnKindCd = trsnKindCdCoin
 	} else {
-		trmsVal = decimal.NewFromBigInt(value, 0)
+		trmsVal = decimal.NewFromBigInt(amount, 0)
 		trsnKindCd = trsnKindCdERC20
 	}
 
@@ -403,6 +400,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
+		tx.Rollback()
 		return errors.New("failed to initialize redis")
 	}
 	defer rClient.Close()
@@ -421,7 +419,11 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		return err
 	}
 
-	tx.Commit()
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
 
 	return nil
 }
@@ -516,6 +518,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
+		tx.Rollback()
 		return errors.New("failed to initialize redis")
 	}
 	defer rClient.Close()
@@ -535,78 +538,105 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		return err
 	}
 
-	tx.Commit()
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
 
 	return nil
 }
 
-func klaytnParseInput4NodeSync(smctrtCd string, input []byte, from common.Address) (parsed bool, parsedFrom common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
+func klaytnParseInput4NodeSync(smctrtCd string, input []byte, from *common.Address) (parsed int, method uint32, parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, trsnKindCd string, err error) {
 	if len(input) < 4 {
-		return false, parsedFrom, parsedTo, parsedId, parsedAmount, errors.New("wrong input data")
+		return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data")
 	}
 
-	switch smctrtCd {
-	case smctrtCdERC20:
-		if input[0] == 0xa9 && input[1] == 0x05 && input[2] == 0x9c && input[3] == 0xbb {
-			// function: transfer(0xa9059cbb) - 4bytes [0:4]
-			// arg1: to address - 32bytes [4:36]
-			// arg2: amount - 32bytes [36:68]
-			if len(input) != 68 { // 4 + 32 + 32
-				return false, parsedFrom, parsedTo, parsedId, parsedAmount, errors.New("wrong input data to parse klaytn smart contract input")
-			}
+	method = uint32(input[0])<<24 | uint32(input[1])<<16 | uint32(input[2])<<8 | uint32(input[3])
 
-			parsedFrom = from
+	switch method {
+	case 0xa9059cbb: // function: transfer(0xa9059cbb) - 4bytes [0:4]
+		// arg1: to address - 32bytes [4:36]
+		// arg2: amount - 32bytes [36:68]
+		// erc20 only
 
-			to := common.BytesToAddress(input[4:36])
-			parsedTo = &to
-
-			var amount uint256.Int
-			amount.SetBytes32(input[36:68])
-			parsedAmount = amount.ToBig()
-
-			parsed = true
-		} else {
-			return false, parsedFrom, parsedTo, parsedId, parsedAmount, nil
+		if len(input) != 68 { // 4 + 32 + 32
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (klaytn) 'erc20:transfer' function")
 		}
 
-	case smctrtCdERC721:
-		return false, parsedFrom, parsedTo, parsedId, parsedAmount, nil
+		var to common.Address
+		parsedTo = &to
 
-	case smctrtCdERC1155:
-		if input[0] == 0xf2 && input[1] == 0x42 && input[2] == 0x43 && input[3] == 0x2a {
-			// function: safeTransferFrom(0xf242432a) - 4bytes [0:4]
-			// arg1: from address - 32bytes [4:36]
-			// arg2: to address - 32bytes [36:68]
-			// arg3: id - 32bytes [68:100]
-			// arg4: amount - 32bytes [100:132]
-			// arg5: data - # bytes [132:]
-			if len(input) < 132 { // 4 + 32 + 32 + 32 + 32 + #
-				return false, parsedFrom, parsedTo, parsedId, parsedAmount, errors.New("wrong input data to parse klaytn smart contract input")
-			}
+		parsedFrom = from
+		parsedTo.SetBytes(input[4:36])
+		parsedAmount = new(big.Int).SetBytes(input[36:68])
+		trsnKindCd = trsnKindCdERC20
+		parsed = parsingSuc
 
-			parsedFrom = common.BytesToAddress(input[4:36])
+	case 0x23b872dd: // function: transferFrom(0x23b872dd) - 4bytes [0:4]
+		// arg1: from address - 32bytes [4:36]
+		// arg2: to address - 32bytes [36:68]
+		// arg3: amount(when erc20)/id(when erc721) - 32bytes [68:100]
+		// erc20, erc721
 
-			to := common.BytesToAddress(input[36:68])
-			parsedTo = &to
-
-			var id uint256.Int
-			id.SetBytes32(input[68:100])
-			parsedId = id.ToBig()
-
-			var amount uint256.Int
-			amount.SetBytes32(input[100:132])
-			parsedAmount = amount.ToBig()
-
-			parsed = true
-		} else {
-			return false, parsedFrom, parsedTo, parsedId, parsedAmount, nil
+		if len(input) < 100 { // 4 + 32 + 32 + 32
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (klaytn) 'erc20/721:transferFrom' function")
 		}
 
-	case smctrtCdStaking:
-		return false, parsedFrom, parsedTo, parsedId, parsedAmount, nil
+		var newFrom, to common.Address
+		parsedFrom = &newFrom
+		parsedTo = &to
+
+		parsedFrom.SetBytes(input[4:36])
+		parsedTo.SetBytes(input[36:68])
+		if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
+			parsedAmount = new(big.Int).SetBytes(input[68:100])
+			trsnKindCd = trsnKindCdERC20
+		} else { // smctrtCdERC721
+			parsedId = new(big.Int).SetBytes(input[68:100])
+			parsedAmount = big.NewInt(1)
+			trsnKindCd = trsnKindCdNft
+		}
+		parsed = parsingSuc
+
+	case 0xf242432a: // function: safeTransferFrom(0xf242432a) - 4bytes [0:4]
+		// arg1: from address - 32bytes [4:36]
+		// arg2: to address - 32bytes [36:68]
+		// arg3: id - 32bytes [68:100]
+		// arg4: amount - 32bytes [100:132] - erc1155 only
+		// arg5: data - # bytes [132:] - optional
+		// erc721(no amount arg), erc1155
+
+		if strings.Compare(smctrtCd, smctrtCdERC721) == 0 && len(input) < 100 { // 4 + 32 + 32 + 32 + #
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (klaytn) 'erc721:safeTransferFrom' function")
+		} else if len(input) < 132 { // 4 + 32 + 32 + 32 + 32 + #
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (klaytn) 'erc1155:safeTransferFrom' function")
+		}
+
+		var newFrom, to common.Address
+		parsedFrom = &newFrom
+		parsedTo = &to
+
+		parsedFrom.SetBytes(input[4:36])
+		parsedTo.SetBytes(input[36:68])
+		parsedId = new(big.Int).SetBytes(input[68:100])
+		if strings.Compare(smctrtCd, smctrtCdERC721) == 0 {
+			parsedAmount = big.NewInt(1)
+		} else {
+			parsedAmount = new(big.Int).SetBytes(input[100:132])
+		}
+		trsnKindCd = trsnKindCdNft
+		parsed = parsingSuc
+
+	case 0x6112e8ac: // function: mint(0x6112e8ac) - 4bytes [0:4]
+		// since input data don't have token ID, needs to parse event logs from receipt
+		parsed = parsingReceipt
+		trsnKindCd = trsnKindCdNft
 
 	default:
-		return false, parsedFrom, parsedTo, parsedId, parsedAmount, errors.New("unknown klaytn smart contract code: " + smctrtCd)
+		// unknown (or not need to parse) functions
+		// do nothing, so it returns all default values including nil for error
+		parsed = parsingFail
 	}
 
 	return
