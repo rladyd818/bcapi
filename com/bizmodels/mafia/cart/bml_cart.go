@@ -319,7 +319,6 @@ type NotiMttrForCartInfoInq struct {
 	PostMmbNo     string `json:"post_member_number"`      //게시회원번호
 	PostMmbNick   string `json:"post_member_nickname"`    //게시물회원닉네임
 	PostTitle     string `json:"post_title"`              //게시물제목
-	SymptyIconCd  string `json:"sympaty_icon_code"`       //공감아이콘코드
 	NewPostYn     string `json:"new_post_fg"`             //신규게시물여부
 	NotiMttrRegdt string `json:"notice_mttrs_registdate"` //공지사항등록일
 }
@@ -1135,8 +1134,6 @@ type PostForCartNotiMttrListInq struct {
 	PostMmbNo    string                           `json:"post_member_number"` //게시회원번호
 	PostTitle    string                           `json:"post_title"`         //게시물제목
 	PostCtt      string                           `json:"post_contents"`      //게시물내용
-	SymptyIconCd string                           `json:"sympaty_icon_code"`  //공감아이콘코드
-	SymptyCnt    int64                            `json:"sympaty_count"`      //공감수
 	ComentCnt    int64                            `json:"comment_count"`      //댓글수
 	Regdt        string                           `json:"registdate"`         //등록일
 	PostFileList []PostFileForCartNotiMttrListInq `json:"post_file_list"`     //게시물파일목록
@@ -1155,7 +1152,6 @@ type PostNFileForCartNotiMttrListInq struct {
 	PostMmbNo     string `json:"post_member_number"`     //게시회원번호
 	PostTitle     string `json:"post_title"`             //게시물제목
 	PostCtt       string `json:"post_contents"`          //게시물내용
-	SymptyIconCd  string `json:"sympaty_icon_code"`      //공감아이콘코드
 	ComentCnt     int64  `json:"comment_count"`          //댓글수
 	Regdt         string `json:"registdate"`             //등록일
 	ApndFileDvCd  string `json:"appendix_file_div_code"` //첨부파일구분코드
