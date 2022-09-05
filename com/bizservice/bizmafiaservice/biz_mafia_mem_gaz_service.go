@@ -385,7 +385,7 @@ func NotiNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCar
 	dbNotiNotcCartList = dbNotiNotcCartList.Table("cart c")
 	dbNotiNotcCartList = dbNotiNotcCartList.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
 	dbNotiNotcCartList = dbNotiNotcCartList.Joins("INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbNotiNotcCartList = dbNotiNotcCartList.Where("mi.mmb_no = ? and mnc.cart_ntry_st_cd = 'CA00300004' ORDER BY ntry_aprdt ASC", pNotiNotcCartListReq.MmbNo)
+	dbNotiNotcCartList = dbNotiNotcCartList.Where("mi.mmb_no = ? AND c.cart_st_cd = 'CA00100002' ORDER BY ntry_aprdt ASC", pNotiNotcCartListReq.MmbNo)
 	dbNotiNotcCartList = dbNotiNotcCartList.Scan(&notiNotcCartListReply.NotiCartList)
 	if err := dbNotiNotcCartList.Scan(&notiNotcCartListReply.NotiCartList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiNotcCartListInq-->CartList MmbNo : ", pNotiNotcCartListReq.MmbNo, err.Error())
@@ -450,9 +450,9 @@ func ComentNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNot
 	c.cart_no, c.cart_nm, mnc.coment_notc_yn
 	`)
 	dbCmtNotcCartList = dbCmtNotcCartList.Table("cart c")
-	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id")
+	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND mnc.cart_ntry_st_cd = 'CA00300004'")
 	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbCmtNotcCartList = dbCmtNotcCartList.Where("mi.mmb_no = ? AND mnc.cart_ntry_st_cd = 'CA00300004' ORDER BY ntry_aprdt ASC", pComentNotcCartListReq.MmbNo)
+	dbCmtNotcCartList = dbCmtNotcCartList.Where("mi.mmb_no = ? AND c.cart_st_cd = 'CA00100002' ORDER BY ntry_aprdt ASC", pComentNotcCartListReq.MmbNo)
 	dbCmtNotcCartList = dbCmtNotcCartList.Scan(&comentNotcCartListReply.ComentCartList)
 	if err := dbCmtNotcCartList.Scan(&comentNotcCartListReply.ComentCartList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ComentNotcCartListInq-->CartList", dbCmtNotcCartList.Error.Error())
@@ -568,7 +568,7 @@ func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bm
 	return true, "", "", blkMmbListReply
 }
 
-// BlkMmbSettp : 차단회원설정(해제)
+// BlkMmbSettp : 차단회원해제
 // @Summary : Mafia_112 - 차단해제 버튼
 // @Description : 차단했던 회원을 차단 해제 Delete
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.BlkMmbSettpReq

@@ -710,7 +710,7 @@ func BlkMmbListInqReq(c *gin.Context) {
 	}
 }
 
-//BlkMmbSettpReq : 차단회원설정/해제 요청
+//BlkMmbSettpReq : 차단회원해제 요청
 //@Summary :
 //@Description
 //@Accept  json

@@ -93,7 +93,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 차단된 회원
 		rgAppApiMem.POST("/blokmemberlistinquiry", BlkMmbListInqReq) // MEM-14-001 차단회원목록조회 요청
-		rgAppApiMem.POST("/blokmemberreleasesettup", BlkMmbSettpReq) // MEM-14-002 차단회원설정/해제 요청
+		rgAppApiMem.POST("/blokmemberreleasesettup", BlkMmbSettpReq) // MEM-14-002 차단회원해제 요청
 
 		// 공지 사항
 		rgAppApiMem.POST("/noticemttrslistinquiry", NotiMttrListInqReq) // MEM-15-001 공지사항목록조회 요청
@@ -273,6 +273,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq) // CART-24-001	카르텔 설정 정보 조회
 		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)     // CART-25-001	카르텔 전체 회원 검색 요청
+		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)            // CART-26-001	카르텔 알림 조회 요청
 	}
 
 	// 앱 세션 토큰 발행
