@@ -1484,6 +1484,7 @@ type ApvWatgCartMmbList struct {
 
 // ApvWatgMmbListReply : 승인대기회원목록회신
 type ApvWatgMmbListReply struct {
+	TotMmbCnt          int64                  `json:"tot_member_count"`                   //총회원수
 	ApvWatgCartMmbList []ApvWatgCartMmbList   `json:"approval_waiting_cartl_member_list"` //승인대기카르텔회원목록
 	PageInfo           bmlcommon.PageDtlsInfo `json:"page_info"`                          //페이지정보
 }
@@ -1562,6 +1563,7 @@ type CartStopMmbList struct {
 
 // CartStopMmbListReply : 카르텔정지회원목록회신
 type CartStopMmbListReply struct {
+	TotMmbCnt       int64                  `json:"tot_member_count"`       //총회원수
 	CartStopMmbList []CartStopMmbList      `json:"cartl_stop_member_list"` //카르텔회원목록
 	PageInfo        bmlcommon.PageDtlsInfo `json:"page_info"`              //페이지정보
 }
@@ -1664,4 +1666,17 @@ type CartAllMmbSrchReply struct {
 	Nick             string                 `json:"nickname"`                //닉네임
 	CartMmbGrdNm     string                 `json:"cartl_member_grade_name"` //카르텔회원등급명
 	PageInfo         bmlcommon.PageDtlsInfo `json:"page_info"`               //페이지정보
+}
+
+// CartNotcInqInfoReq : 카르텔알림조회정보요청
+type CartNotcInqInfoReq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// CartNotcInqInfoReply : 카르텔알림조회정보회신
+type CartNotcInqInfoReply struct {
+	CartNm       string `json:"cartl_name"`      //카르텔명
+	NotiNotcYn   string `json:"notice_note_fg"`  //공지알림여부
+	ComentNotcYn string `json:"comment_note_fg"` //댓글알림여부
 }
