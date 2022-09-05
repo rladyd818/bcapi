@@ -1392,6 +1392,7 @@ type OnlneCherInfoInqReply struct {
 	PostMmbNick             string                      `json:"post_member_nickname"`                //게시물회원닉네임
 	PostRegdt               string                      `json:"post_registdate"`                     //게시물등록일
 	ComentTotCnt            int64                       `json:"comment_tot_count"`                   //댓글총수
+	SymptyList              []SymptyForOnlneCherInfoInq `json:"sympaty_list"`                        //공감목록
 	ComentList              []ComentForOnlneCherInfoInq `json:"comment_list"`                        //댓글목록
 }
 
@@ -1406,6 +1407,13 @@ type OnlneCherInfoForOnlneCherInfoInq struct {
 	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
 	ComentTotCnt            int64  `json:"comment_tot_count"`                   //댓글총수
 	BlkMmbYn                string `json:"blok_member_fg"`                      //차단회원여부
+}
+
+// SymptyForOnlneCherInfoInq 공감목록
+type SymptyForOnlneCherInfoInq struct {
+	SymptyMmbNo               string `json:"sympaty_member_number"`                  //공감회원번호
+	SymptyMmbProfNftCrdImgUrl string `json:"sympaty_member_profle_nft_card_img_url"` //공감회원프로필NFT카드이미지URL
+	SymptyIconCd              string `json:"sympaty_icon_code"`                      //공감아이콘코드
 }
 
 // ComentForOnlneCherInfoInq 댓글목록

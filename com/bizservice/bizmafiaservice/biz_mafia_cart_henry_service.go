@@ -5837,6 +5837,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		onlneCherInfo bmlmafiacart.OnlneCherInfoForOnlneCherInfoInq
 		comments      []bmlmafiacart.ComentForOnlneCherInfoInq
+		symptyList    []bmlmafiacart.SymptyForOnlneCherInfoInq
 		postComent    dbmlmafiacart.PostComent
 
 		err error
@@ -5894,6 +5895,24 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	reply.ComentTotCnt = onlneCherInfo.ComentTotCnt
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq --> onlneCherInfo %+v", onlneCherInfo)
+
+	// 공감목록 조회
+	err = db.Select(`mmb_info.mmb_no SymptyMmbNo, nft_crd_img.img_logic_path SymptyMmbProfNftCrdImgUrl, mmb_post_sympty.sympty_icon_cd SymptyIconCd`).
+		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, onlneCherInfo.CartPostRegId). // 게시물등록아이디
+		Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
+		Joins(`left join nft_crd_img on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Scan(&symptyList).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq symptyList Select", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201041, errors.New(bcnmafiacommon.E001201041Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Select symptyList %+v", symptyList)
+
+	reply.SymptyList = symptyList
+	if len(reply.SymptyList) < 1 || reply.SymptyList == nil {
+		reply.SymptyList = make([]bmlmafiacart.SymptyForOnlneCherInfoInq, 0)
+	}
 
 	if onlneCherInfo.ComentTotCnt > 0 {
 		// 댓글목록 조회
