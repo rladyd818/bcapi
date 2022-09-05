@@ -70,6 +70,12 @@ const (
 	bachExecJobCdClear   = "clear"
 )
 
+const (
+	parsingFail = iota
+	parsingSuc
+	parsingReceipt
+)
+
 type workContext struct {
 	name       string
 	setFunc    func(*batch.Batch, string) (*batch.Work, error)
