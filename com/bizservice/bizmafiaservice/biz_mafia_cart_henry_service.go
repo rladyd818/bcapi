@@ -3162,7 +3162,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	// 차단된 회원은 댓글을 달 수 없음
 	if len(postNBlk.PrtsCartPostRegId) > 0 {
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201114, errors.New(bcnmafiacommon.E001201114Msg))
+		enc = enc.NewErrNCode(bcnmafiacommon.E001201115, errors.New(bcnmafiacommon.E001201115Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
 	// 게시물 상태에 따른 오류 처리
