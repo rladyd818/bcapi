@@ -133,6 +133,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 
 			// 회원카르텔권한정보 생성
 			cartAuthInfo := dbmlmafiacart.CartAuthInfo{
+				MmbRegId:      pMmbInfo.MmbRegId, //회원등록ID
 				CartRegId:     cartRegId,         //카르텔등록ID
 				AllAuthYn:     "Y",               //전체권한여부
 				UndbosMgntYn:  "Y",               //언더보스관리여부
