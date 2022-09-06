@@ -139,9 +139,8 @@ func setWork4AccountSync(b *batch.Batch, tag string) (*batch.Work, error) {
 }
 
 func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error {
-	if arg != nil || ctx == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc", "Something went WRONG! arg parameter should be nil since this batch.work doesn't have listFunc.")
-	}
+	_ = ctx // don't need ctx here
+	_ = arg // don't need arg here
 
 	workCtx := w.GetArg().(*accountWorkCtx)
 	db := w.MustGet("db").(*gorm.DB)
@@ -149,7 +148,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	// query current time
 	curdt, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->GetSrvrTime", errMsg)
 		return errors.New(errMsg)
 	}
 
@@ -316,7 +315,7 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 		}
 		klaytnMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Removed klaytn account:"+wltAddr)
+		utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed klaytn account:"+wltAddr)
 
 	case blkchnDvCdEth:
 		ethMutex.Lock()
@@ -328,7 +327,7 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 		delete(ethAccountList, hexAddr)
 		ethMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Removed eth account:"+wltAddr)
+		utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
 
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Unknown blockchain code:", blkchnDvCd)
@@ -417,14 +416,14 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 		delete(ethSmctrtList, hexAddr)
 		ethSmctrtMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogTrace, "removeSmctrt", "Removed eth smart contract:"+smctrtAddr)
+		utility.PrintLog(bcncommon.SystemLogInfo, "removeSmctrt", "Removed eth smart contract:"+smctrtAddr)
 
 	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
 		delete(klaytnSmctrtList, hexAddr)
 		klaytnSmctrtMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogTrace, "removeSmctrt", "Removed klaytn smart contract:"+smctrtAddr)
+		utility.PrintLog(bcncommon.SystemLogInfo, "removeSmctrt", "Removed klaytn smart contract:"+smctrtAddr)
 
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Unknown blockchain code:", blkchnDvCd)
