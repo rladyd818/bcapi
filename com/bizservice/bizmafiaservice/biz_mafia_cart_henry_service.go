@@ -245,7 +245,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 
 	// 보스, 언더보스 권한 확인
 	utility.PrintLog(bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckAuth --> 보스, 언더보스 권한 확인 cartNEnty.CartMmbGrdCd", cartNEnty.CartMmbGrdCd)
-	if !((cartNEnty.CartMmbGrdCd == bcnmafiacart.CartMmbLvBoss) || (cartNEnty.CartMmbGrdCd == bcnmafiacart.CartMmbLvUnder)) {
+	if !(strings.Compare(cartNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) == 0 || strings.Compare(cartNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder) == 0) {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm cartNEnty.AdmnAuthYn", cartNEnty.CartMmbGrdCd)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201025, errors.New(bcnmafiacommon.E001201025Msg))
 		return cartNEnty, enc
@@ -2882,8 +2882,8 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	// 요청자 본인의 댓글이 아니거나 요청자의 카르텔 등급이 보스, 언더보스가 아니면 삭제 불가
-	if !(commentInfo.MmbRegId == pMmbInfo.MmbRegId) {
+	// 요청자 본인의 댓글이 아니면 삭제 불가
+	if !(strings.Compare(commentInfo.MmbRegId, pMmbInfo.MmbRegId) == 0) {
 		err = errors.New("댓글 등록자와 삭제요청자가 동일한 회원이어야만 삭제 가능합니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDel commentInfo.ComentRegId", err.Error()+commentInfo.ComentRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201072, errors.New(bcnmafiacommon.E001201072Msg))
@@ -4279,7 +4279,7 @@ func PostDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	if !(cartPost.Regr == pMmbInfo.MmbRegId) {
+	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
 		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다")
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostDel cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201089, errors.New(bcnmafiacommon.E001201089Msg))
@@ -5395,7 +5395,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	if !(cartPost.Regr == pMmbInfo.MmbRegId) {
+	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
 		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201089, errors.New(bcnmafiacommon.E001201089Msg))
@@ -5837,7 +5837,7 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	if !(cartPost.Regr == pMmbInfo.MmbRegId) {
+	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
 		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrDel cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201089, errors.New(bcnmafiacommon.E001201089Msg))
@@ -6374,7 +6374,7 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
-	if !(cartPost.Regr == pMmbInfo.MmbRegId) {
+	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
 		err = errors.New("게시물 등록자와 삭제요청자가 동일한 회원이 아닙니다.")
 		utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherDel cartPost.CartPostRegId", err.Error()+cartPost.CartPostRegId)
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201089, errors.New(bcnmafiacommon.E001201089Msg))
