@@ -264,8 +264,8 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 			// we only concern known smart contracts!
 			if isKnownSmctrt, smctrtRegId, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := klaytnParseInput4NodeSync(smctrtCd, tx.Input, &from); parsed == parsingSuc {
-					if isKnownFrom, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
-						if isKnownTo, toMemRegId := haveKlaytnAccount((*blkchnAddr)(newTo)); isKnownTo { // when "to" is known
+					if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
+						if isKnownTo, toMemRegId, isBizWlt := haveKlaytnAccount((*blkchnAddr)(newTo)); isKnownTo && !isBizWlt { // when "to" is known
 							bSuc, _, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
 								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
@@ -292,8 +292,8 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 			}
 		} else { // coin transfer
 			// we only concern "unknown 'from' and known 'to'" case
-			if isKnownTo, toMmbRegId := haveKlaytnAccount((*blkchnAddr)(to)); isKnownTo {
-				if isKnownFrom, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom {
+			if isKnownTo, toMmbRegId, isBizWlt := haveKlaytnAccount((*blkchnAddr)(to)); isKnownTo && !isBizWlt {
+				if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom {
 					bSuc, _, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
