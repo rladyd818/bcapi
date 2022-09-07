@@ -8,9 +8,9 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 )
 
-// BsUnBs 보스, 언더보스 상태보기
-type BsUnBs struct {
-	BsUnBsSt string `gorm:"column:cart_mmb_grd_cd"`
+// MmbGrd 회원의 카르텔회원등급
+type MmbGrd struct {
+	MmbGrdCd string `gorm:"column:cart_mmb_grd_cd"`
 	UnbsSt   string `gorm:"column:undbos_appott_st_cd"`
 }
 
