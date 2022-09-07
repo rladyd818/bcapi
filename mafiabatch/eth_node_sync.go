@@ -275,22 +275,25 @@ func ethProcessTx(ctx context.Context, chDone chan ethQueryResult, client *ethcl
 	if to == nil {
 		//utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "TX:"+hash.Hex(), "- Contract Creation/Deploy", "From:"+from.Hex())
 	} else {
-		isToKnown, _ := haveEthAccount((*blkchnAddr)(to))
-		isFromKnown, _ := haveEthAccount((*blkchnAddr)(&from))
+		isToKnown, _, _ := haveEthAccount((*blkchnAddr)(to))
+		isFromKnown, _, _ := haveEthAccount((*blkchnAddr)(&from))
 
 		if isToKnown || isFromKnown {
 			if len(tx.Data()) > 0 {
-				// smart contract execution
-				utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value().String())
+				if isKnownSmctrt, _, _ := haveEthSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
+					utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "From:"+from.Hex(), "-> Contract:"+to.Hex(), "Val:"+tx.Value().String())
 
-				// need to check whether 'to' is known/own contract
-				// and from, tx.Data() as input
-				// if yes, need to call updateDB
-				if false {
-					update, err = ethCheckReceipt(ctx, client, hash)
-					if err == nil && update {
-						err = ethUpdateDB(hash, &from, to, tx.Value())
+					// need to check whether 'to' is known/own contract
+					// and from, tx.Data() as input
+					// if yes, need to call updateDB
+					if false {
+						update, err = ethCheckReceipt(ctx, client, hash)
+						if err == nil && update {
+							err = ethUpdateDB(hash, &from, to, tx.Value())
+						}
 					}
+				} else {
+					// need to handle unknown (out of mafia system) contract case
 				}
 			} else {
 				// no contract

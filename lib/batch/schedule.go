@@ -187,7 +187,7 @@ loop:
 			}
 
 		case <-checkTimer.C:
-			if s.work.GetState() == stateDone {
+			if s.work.GetState() == StateDone {
 				if s.setNextScheduleTime() == nil {
 					s.work = nil
 					launchTimer.Reset(s.nextScheTime.Sub(time.Now()))
@@ -261,7 +261,7 @@ func (s *Schedule) GetState() int {
 	if s.work != nil {
 		return s.work.GetState()
 	} else {
-		return stateInited
+		return StateInited
 	}
 }
 

@@ -8,15 +8,15 @@ import (
 )
 
 const (
-	stateInited = (int)(0 + iota)
-	stateRunning
-	stateStopping
-	stateStopped
-	stateDone
-	stateMax
+	StateInited = (int)(0 + iota)
+	StateRunning
+	StateStopping
+	StateStopped
+	StateDone
+	StateMax
 )
 
-var stateNames = [stateMax]string{"inited", "running", "stopping", "stopped"}
+var stateNames = [StateMax]string{"inited", "running", "stopping", "stopped"}
 
 type PeriodicFunc func(w *Work, ctx context.Context, arg interface{}) error // error
 type ListFunc func(w *Work, availNum int) ([]interface{}, error)            // arg list, error
@@ -40,7 +40,7 @@ type Batch struct {
 
 func NewBatch(parentCtx context.Context) *Batch {
 	b := Batch{
-		state: stateInited,
+		state: StateInited,
 	}
 
 	if parentCtx == nil {
@@ -59,7 +59,7 @@ func NewBatch(parentCtx context.Context) *Batch {
 
 func (b *Batch) NewPeriodicWork(period time.Duration, pf PeriodicFunc, lf ListFunc, maxRoutines int, tag string, bAutoStart bool) (*Work, error) {
 	b.mu.RLock()
-	if b.state == stateStopping {
+	if b.state == StateStopping {
 		b.mu.RUnlock()
 		return nil, errors.New("can't add new work while batch is stopping")
 	}
@@ -71,7 +71,7 @@ func (b *Batch) NewPeriodicWork(period time.Duration, pf PeriodicFunc, lf ListFu
 
 		b.works = append(b.works, work)
 
-		if b.state == stateRunning && bAutoStart {
+		if b.state == StateRunning && bAutoStart {
 			err = work.Run()
 		}
 
@@ -83,7 +83,7 @@ func (b *Batch) NewPeriodicWork(period time.Duration, pf PeriodicFunc, lf ListFu
 
 func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Work, error) {
 	b.mu.RLock()
-	if b.state == stateStopping {
+	if b.state == StateStopping {
 		b.mu.RUnlock()
 		return nil, errors.New("can't add new work while batch is stopping")
 	}
@@ -95,7 +95,7 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Wo
 
 		b.works = append(b.works, work)
 
-		if b.state == stateRunning {
+		if b.state == StateRunning {
 			err = work.Run()
 		}
 
@@ -110,7 +110,7 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Wo
 // mode: "monthly", at: "15d09h30m10s"
 func (b *Batch) NewPeriodicWorkSchedule(mode string, at string, sf SetWorkFunc, tag string) (*Schedule, error) {
 	b.mu.RLock()
-	if b.state == stateStopping {
+	if b.state == StateStopping {
 		b.mu.RUnlock()
 		return nil, errors.New("can't add new work while batch is stopping")
 	}
@@ -158,14 +158,14 @@ func (b *Batch) MustGet(key string) interface{} {
 func (b *Batch) Run() {
 	b.mu.Lock()
 
-	if b.state != stateInited && b.state != stateStopped {
+	if b.state != StateInited && b.state != StateStopped {
 		logef("Can't run batch since it's not inited/stopped. (state:%s)", stateNames[b.state])
 		b.mu.Unlock()
 		return
 	}
 
 	b.ctx, b.cancel = context.WithCancel(b.parent)
-	b.state = stateRunning
+	b.state = StateRunning
 
 	for _, work := range b.works {
 		err := work.Run()
@@ -190,7 +190,7 @@ block:
 			logt("Received b.ctx.Done (Batch context seems canceled)")
 
 			b.mu.Lock()
-			b.state = stateStopping
+			b.state = StateStopping
 			b.mu.Unlock()
 
 			// no need to call works' cancel()... children contexts will be canceled right away
@@ -215,13 +215,13 @@ block:
 
 func (b *Batch) Cancel() {
 	b.mu.Lock()
-	if b.state != stateRunning {
+	if b.state != StateRunning {
 		b.mu.Unlock()
 
 		logef("Can't cancel batch while it's \"%s\")", stateNames[b.state])
 		return
 	}
-	b.state = stateStopping
+	b.state = StateStopping
 	b.mu.Unlock()
 
 	logt("Canceling BATCH... calling cancel function")
@@ -230,13 +230,13 @@ func (b *Batch) Cancel() {
 
 func (b *Batch) Stop() {
 	b.mu.Lock()
-	if b.state != stateRunning {
+	if b.state != StateRunning {
 		b.mu.Unlock()
 
 		logef("Can't stop batch while it's \"%s\")", stateNames[b.state])
 		return
 	}
-	b.state = stateStopping
+	b.state = StateStopping
 	b.mu.Unlock()
 
 	logt("Stopping BATCH...")
@@ -287,21 +287,21 @@ func (b *Batch) checkStopped() {
 			stoppedNum := 0
 			for _, work := range b.works { // length of b.works can't be changed while it's stopping state. so no need mutex lock here!
 				workState := work.GetState()
-				if workState == stateStopped || workState == stateInited || workState == stateDone {
+				if workState == StateStopped || workState == StateInited || workState == StateDone {
 					stoppedNum++
 				}
 			}
 
 			for _, schedule := range b.schedules { // length of b.works can't be changed while it's stopping state. so no need mutex lock here!
 				workState := schedule.GetState()
-				if workState == stateStopped || workState == stateInited || workState == stateDone {
+				if workState == StateStopped || workState == StateInited || workState == StateDone {
 					stoppedNum++
 				}
 			}
 
 			if stoppedNum == (len(b.works) + len(b.schedules)) {
 				b.mu.Lock()
-				b.state = stateStopped
+				b.state = StateStopped
 				b.mu.Unlock()
 
 				b.cancel()
