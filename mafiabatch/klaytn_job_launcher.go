@@ -90,7 +90,7 @@ type jobItemCtx struct {
 	ProcTrsnId string          `json:"proc_trsn_id"`
 }
 
-func setWork4KlaytnJobLauncher(b *batch.Batch, tag string) (w *batch.Work, err error) {
+func setWork4KlaytnJobLauncher(b *batch.Batch, tag string, bachExecCd string) (w *batch.Work, err error) {
 	workCtx := klaytnJobLauncherCtx{jobList: make([]*jobItem, 0, 2*klaytnJobLauncherMaxRoutineNum)}
 
 	defer func(err *error) {

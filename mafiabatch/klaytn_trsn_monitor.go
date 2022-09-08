@@ -81,7 +81,7 @@ type klaytnMoniInfo struct {
 	CumErrNum uint      `json:"cum_err_num"`
 }
 
-func setWork4KlaytnTrsnMoni(b *batch.Batch, tag string) (w *batch.Work, err error) {
+func setWork4KlaytnTrsnMoni(b *batch.Batch, tag string, bachExecCd string) (w *batch.Work, err error) {
 	workCtx := klaytnTrsnMoniCtx{trsnList: make([]*trsnItem, 0, 2*klaytnMoniMaxRoutineNum)}
 
 	defer func(err *error) {
@@ -581,8 +581,9 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 			tx.Rollback()
 			return txUpdNft.Error
 		} else if txUpdNft.RowsAffected != 1 {
-			tx.Rollback()
-			return errors.New("failed to update")
+			//tx.Rollback()
+			//return errors.New("failed to update")
+			utility.PrintLog(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. Could be processed already. trsnId:"+trsnId)
 		}
 	} else {
 		txUpdNft := tx.Table("nft_crd nft")

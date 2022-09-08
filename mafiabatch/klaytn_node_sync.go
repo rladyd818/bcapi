@@ -50,7 +50,7 @@ type klaytnQueryResult struct {
 	err error
 }
 
-func setWork4KlaytnNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
+func setWork4KlaytnNodeSync(b *batch.Batch, tag string, bachExecCd string) (*batch.Work, error) {
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->RedisInit", "failed to initialize REDIS")
@@ -343,7 +343,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 
 	wltTrsc := dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:  utility.MakeBizID("T", 5),
-		InoutDvCd:  inoutDvCdOut,
+		InoutDvCd:  "CM00600002", // 외부
 		BlkchnDvCd: blkchnDvCd,
 		CoinTknCd:  coinTknCd,
 		TrmsDvCd:   trmsDvCd,
@@ -460,7 +460,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 	nftTrsc := dbmlmafianft.NftCrdTrscInfo{
 		NftTrscRegId: utility.MakeBizID("N", 5),
 		NftCrdRegId:  srchRslt.NftCrdRegId,
-		InoutDvCd:    inoutDvCdOut,
+		InoutDvCd:    "CM00600002", // 외부
 		TrscDvCd:     "NF00800002", // 소유권 이전
 		//TnsfMmbRegId:   "",
 		TnsfWltAddr:    tnsfWltAddr,
