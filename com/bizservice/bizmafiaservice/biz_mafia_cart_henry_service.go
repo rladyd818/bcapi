@@ -1370,7 +1370,8 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201041, errors.New(bcnmafiacommon.E001201041Msg))
 		return reply, false, enc.Code(), enc.Error()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> postList %+v", postNFiles)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> postList   %+v", postNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var postNum int = 0
