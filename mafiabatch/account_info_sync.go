@@ -47,7 +47,7 @@ type accountWorkCtx struct {
 	lastSmctrtSyncTime time.Time
 }
 
-func setWork4AccountSync(b *batch.Batch, tag string) (*batch.Work, error) {
+func setWork4AccountSync(b *batch.Batch, tag string, bachExecCd string) (*batch.Work, error) {
 	ethAccountList = make(map[blkchnAddr]string)
 	ethBizAccountList = make(map[blkchnAddr]string)
 	ethSmctrtList = make(map[blkchnAddr]smctrtInfo)
