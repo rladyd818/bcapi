@@ -1403,7 +1403,8 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			})
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "reply.PostList len", len(reply.PostList))
-		if len(v.ApndFileDvCd) > 0 {
+
+		if len(v.ApndFileDvCd) > 0 && len(reply.PostList[postNum].PostFileList) > 0 {
 			reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForCartInfoInq{
 				ApndFileDvCd: v.ApndFileDvCd,
 				FileUrl:      v.FileUrl,
