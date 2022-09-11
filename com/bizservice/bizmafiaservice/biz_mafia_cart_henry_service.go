@@ -1115,12 +1115,14 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		// 카르텔에 가입요청했꺼나 이미 회원일 때 가입상태에 따른 오류 반환
 		switch cartNEnty.CartNtryStCd {
 		case bcnmafiacart.CartNtryStJoined:
+			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "Error : CartNtryReq cartNEnty.CartNtryStCd", cartNEnty.CartNtryStCd)
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201035, errors.New(bcnmafiacommon.E001201035Msg))
 			return reply, false, enc.Code(), enc.Error()
 		case bcnmafiacart.CartNtryStWithdrawal:
 			// 7일 미만이라면 7일 경과 후 이용 가능하다는 메시지 반환
 			if !nowIsAfterDays(tx, cartNEnty.Wtddt.Time, 7) {
+				tx.Rollback()
 				err = errors.New("카르텔 탈퇴일 :" + cartNEnty.Wtddt.Time.String())
 				utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq invite frndIvtn", err.Error())
 				enc = enc.NewErrNCode(bcnmafiacommon.E001201036, errors.New(bcnmafiacommon.E001201036Msg))
@@ -1203,6 +1205,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		default:
 			enc = getErrorMsgForCartNtrySt(cartNEnty.CartNtryStCd)
 			if enc != nil {
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Error : CartNtryReq cartNEnty.CartNtryStCd", err.Error())
 				return reply, false, enc.Code(), enc.Error()
 			}
@@ -2047,6 +2050,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 기본 게시판 설정 정보
 	err = db.Model(&cartBaseBrd).Limit(1).Find(&cartBaseBrd).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg cartBaseBrd", err.Error())
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201057, errors.New(bcnmafiacommon.E001201057Msg))
 		return reply, false, enc.Code(), enc.Error()
@@ -2102,6 +2106,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 기본 게시판 권한 설정 정보
 		err = db.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg cartBaseBrdAuths", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201057, errors.New(bcnmafiacommon.E001201057Msg))
 			return reply, false, enc.Code(), enc.Error()
@@ -2145,6 +2150,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시판의 권한 정책 등록 실패)"))
 		enc = enc.NewErrNCode(bcnmafiacommon.E001201058, errors.New(bcnmafiacommon.E001201058Msg))
 		return reply, false, enc.Code(), enc.Error()
@@ -2277,6 +2283,7 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 기본 게시판 권한 설정 정보
 		err = db.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg cartBaseBrdAuths", err.Error())
 			enc = enc.NewErrNCode(bcnmafiacommon.E001201059, errors.New(bcnmafiacommon.E001201059Msg))
 			return reply, false, enc.Code(), enc.Error()
@@ -3880,6 +3887,26 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	if strings.Compare(cartPost.FileApndYn, bcnmafiacart.FlagY) == 0 {
+		// 첨부파일 목록 삭제
+		postFile.InitPostFile()
+		crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg postFile Delete", "첨부파일 목록 삭제 실패")
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201084Msg))
+			return reply, false, enc.Code(), enc.Error()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 첨부파일 목록 삭제 실패)"))
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201085, errors.New(bcnmafiacommon.E001201085Msg))
+			return reply, false, enc.Code(), enc.Error()
+		}
+		crdValid = nil
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -3923,23 +3950,6 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> upsert cartPost %+v", cartPost)
-
-	// 첨부파일 목록 삭제
-	postFile.InitPostFile()
-	crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg postFile Delete", "첨부파일 목록 삭제 실패")
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201084, errors.New(bcnmafiacommon.E001201084Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	if crdValid.RowsAffected < 1 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (게시물 수정시 첨부파일 목록 삭제 실패)"))
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201085, errors.New(bcnmafiacommon.E001201085Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
@@ -5420,6 +5430,26 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	if strings.Compare(cartPost.FileApndYn, bcnmafiacart.FlagY) == 0 {
+		// 첨부파일 목록 삭제
+		postFile.InitPostFile()
+		crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg postFile Delete", "첨부파일 목록 삭제 실패")
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
+			return reply, false, enc.Code(), enc.Error()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 첨부파일 목록 삭제 실패)"))
+			enc = enc.NewErrNCode(bcnmafiacommon.E001201099, errors.New(bcnmafiacommon.E001201099Msg))
+			return reply, false, enc.Code(), enc.Error()
+		}
+		crdValid = nil
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -5463,24 +5493,6 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> upsert cartPost %+v", cartPost)
-
-	// 첨부파일 목록 삭제
-	postFile.InitPostFile()
-	crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg postFile Delete", "첨부파일 목록 삭제 실패")
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201098, errors.New(bcnmafiacommon.E001201098Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "", errors.New("서버 오류가 발생하였습니다. (공지사항 수정시 첨부파일 목록 삭제 실패)"))
-		enc = enc.NewErrNCode(bcnmafiacommon.E001201099, errors.New(bcnmafiacommon.E001201099Msg))
-		return reply, false, enc.Code(), enc.Error()
-	}
-	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
