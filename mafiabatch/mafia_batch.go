@@ -76,7 +76,7 @@ type workContext struct {
 	execStrHr     string
 	tm2Exec       time.Time
 	tmExeced      time.Time
-	setFunc       func(*batch.Batch, string, string) (*batch.Work, error)
+	setFunc       func(*batch.Batch, string, string, string) (*batch.Work, error)
 	reqState      int
 	lastState     int
 	w             *batch.Work
@@ -188,7 +188,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			} else { // not scheduled jobs... meaning jobs should be always running
 				if work.lastState != batch.StateRunning {
 					if work.w == nil {
-						work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd)
+						work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, job.BachValue)
 						if err == nil {
 							work.lastState = work.w.GetState()
 							work.tmExeced = time.Now()
@@ -294,4 +294,11 @@ func updateRedis(key string, value interface{}) (err error) { // pass pointer of
 
 	rClient.Close()
 	return err
+}
+
+func updateBachValue(db *gorm.DB, bachExecCd, bachValue string) error {
+	dbUpdate := db.Table("bach_job")
+	dbUpdate = dbUpdate.Where("bach_exec_cd = ?", bachExecCd)
+	dbUpdate = dbUpdate.Update("bach_value", bachValue)
+	return dbUpdate.Error
 }

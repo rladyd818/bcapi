@@ -67,7 +67,10 @@ type stakingRewardInfo struct {
 //	return s, nil
 //}
 
-func setWork4StakingReward(b *batch.Batch, tag string, bachExecCd string) (w *batch.Work, err error) {
+func setWork4StakingReward(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+	_ = bachExecCd
+	_ = bachValue
+
 	defer func(err *error) {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)

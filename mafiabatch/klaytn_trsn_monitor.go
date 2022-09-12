@@ -81,7 +81,10 @@ type klaytnMoniInfo struct {
 	CumErrNum uint      `json:"cum_err_num"`
 }
 
-func setWork4KlaytnTrsnMoni(b *batch.Batch, tag string, bachExecCd string) (w *batch.Work, err error) {
+func setWork4KlaytnTrsnMoni(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+	_ = bachExecCd
+	_ = bachValue
+
 	workCtx := klaytnTrsnMoniCtx{trsnList: make([]*trsnItem, 0, 2*klaytnMoniMaxRoutineNum)}
 
 	defer func(err *error) {
