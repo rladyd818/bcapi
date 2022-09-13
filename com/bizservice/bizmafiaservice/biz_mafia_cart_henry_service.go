@@ -2674,7 +2674,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 댓글 등록 비활성화 확인
 	if strings.Compare(postNBlk.ComentWrtgYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201095, "", bcnmafiacommon.E001201095Msg, errors.New("댓글 등록 비활성화된 게시물"))
+		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201095, bcnmafiacommon.E001201095Nm, bcnmafiacommon.E001201095Msg, errors.New("댓글 등록 비활성화된 게시물"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
