@@ -772,3 +772,43 @@ func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) 
 
 	return true, "", unMarshVal
 }
+
+type HasCode interface {
+	Code() string
+	Wrap()
+	WrapCode()
+	NewErrNCode() *ErrNCode
+}
+
+// ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
+type ErrNCode struct {
+	err  error
+	msg  string
+	code string
+}
+
+func (e *ErrNCode) Error() string {
+	return e.err.Error()
+}
+
+func (e *ErrNCode) Wrap(err error) {
+	e.err = err
+}
+
+func (e *ErrNCode) Code() string {
+	return e.code
+}
+
+func (e *ErrNCode) Msg() string {
+	return e.msg
+}
+
+func (e *ErrNCode) WrapCode(code string) {
+	e.code = code
+}
+
+func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
+	PrintLog(bcncommon.SystemLogError, tag, err.Error())
+	PrintLog(bcncommon.SystemLogError, code, name)
+	return &ErrNCode{code: code, msg: msg, err: err}
+}
