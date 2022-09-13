@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/gochain/web3"
+	"github.com/pquerna/otp/totp"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
@@ -155,6 +156,13 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.K
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
 	}
 	wltAddr = "0x" + wltAddr
+
+	// otp체크
+	valid := totp.Validate(pKlytMafNftCrdPchReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Validate", "OTP Invalid passcode!")
+		return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.KlytMafNftCrdPchReqReply{}
+	}
 
 	// NFT카드 가격 테이블에서 가격정보 가져옴
 	var crdPrice dbmlmafianft.NftCrdPriceInfo
@@ -443,6 +451,13 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
 	}
 	wltAddr = "0x" + wltAddr
+
+	// otp체크
+	valid := totp.Validate(pKlytMafNftCrdPchReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytUtltyNftCrdPchReqInfo-->Validate", "OTP Invalid passcode!")
+		return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
+	}
 
 	// NFT카드 가격 테이블에서 가격정보 가져옴
 	var crdPrice dbmlmafianft.NftCrdPriceInfo

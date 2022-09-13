@@ -46,12 +46,13 @@ type MmbWltDptwdlListInqReply struct {
 
 // 클레이튼지갑출금요청 요청
 type KlytWltWdrwReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
-	CoinTknCd  string `json:"coin_token_code" binding:"required"`        //코인토큰코드
-	RcvWltAddr string `json:"receive_wallet_address" binding:"required"` //입금지갑주소
-	RcvCoinQnt string `json:"receive_coin_quantity" binding:"required"`  //입금코인수량
-	TrmsComm   string `json:"tranmsn_commis" binding:"required"`         //전송수수료
-	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	CoinTknCd       string `json:"coin_token_code" binding:"required"`         //코인토큰코드
+	RcvWltAddr      string `json:"receive_wallet_address" binding:"required"`  //입금지갑주소
+	RcvCoinQnt      string `json:"receive_coin_quantity" binding:"required"`   //입금코인수량
+	TrmsComm        string `json:"tranmsn_commis" binding:"required"`          //전송수수료
+	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 
 // 클레이튼지갑출금요청 응답
