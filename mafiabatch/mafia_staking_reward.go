@@ -57,17 +57,20 @@ type stakingRewardInfo struct {
 	CumErrNum uint      `json:"cum_err_num"`
 }
 
-func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
-	s, err = b.NewPeriodicWorkSchedule("daily", "09h00m00s", setWork4StakingReward, tag)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setSchedule4StakingReward->NewPeriodicWorkSchedule", err)
-		return nil, err
-	}
+//func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
+//	s, err = b.NewPeriodicWorkSchedule("daily", "09h00m00s", setWork4StakingReward, tag)
+//	if err != nil {
+//		utility.PrintLog(bcncommon.SystemLogError, "setSchedule4StakingReward->NewPeriodicWorkSchedule", err)
+//		return nil, err
+//	}
+//
+//	return s, nil
+//}
 
-	return s, nil
-}
+func setWork4StakingReward(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+	_ = bachExecCd
+	_ = bachValue
 
-func setWork4StakingReward(b *batch.Batch, tag string) (w *batch.Work, err error) {
 	defer func(err *error) {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)

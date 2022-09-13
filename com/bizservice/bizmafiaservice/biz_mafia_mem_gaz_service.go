@@ -994,9 +994,11 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 				err = tx.Exec(`
 				UPDATE cart c
 				SET
-				c.cur_mmb_cnt = cur_mmb_cnt - 1
+				c.cur_mmb_cnt = cur_mmb_cnt - 1,
+				c.moddt = ?,
+				c.modifr = ?
 				WHERE c.cart_no = ?
-			`, wtddtMmbNtryCartInfo.CartNo).Error
+			`, srvrTime, pMmbInfo.MmbRegId, wtddtMmbNtryCartInfo.CartNo).Error
 
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
@@ -1073,9 +1075,11 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 				err = db.Exec(`
 					UPDATE cart c
 					SET
-					c.cur_mmb_cnt = cur_mmb_cnt - 1
+					c.cur_mmb_cnt = cur_mmb_cnt - 1,
+					c.moddt = ?,
+					c.modifr = ?
 					WHERE c.cart_no = ?
-				`, wtddtMmbNtryCartInfo.CartNo).Error
+				`, srvrTime, pMmbInfo.MmbRegId, wtddtMmbNtryCartInfo.CartNo).Error
 
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())

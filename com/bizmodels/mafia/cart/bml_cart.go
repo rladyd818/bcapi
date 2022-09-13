@@ -8,9 +8,9 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 )
 
-// BsUnBs 보스, 언더보스 상태보기
-type BsUnBs struct {
-	BsUnBsSt string `gorm:"column:cart_mmb_grd_cd"`
+// MmbGrd 회원의 카르텔회원등급
+type MmbGrd struct {
+	MmbGrdCd string `gorm:"column:cart_mmb_grd_cd"`
 	UnbsSt   string `gorm:"column:undbos_appott_st_cd"`
 }
 
@@ -153,6 +153,7 @@ type CartPostNFileForCartUnfySrch struct {
 	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string `json:"contents"`                //내용
+	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
@@ -225,6 +226,7 @@ type PostNFileForCartPostSrch struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	Ctt              string `json:"contents"`                //내용
+	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
@@ -356,6 +358,7 @@ type PostNFilesForCartInfoInq struct {
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Ctt              string `json:"contents"`                //내용
+	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
@@ -1175,6 +1178,7 @@ type PostNFileForCartNotiMttrListInq struct {
 	PostMmbNo     string `json:"post_member_number"`     //게시회원번호
 	PostTitle     string `json:"post_title"`             //게시물제목
 	PostCtt       string `json:"post_contents"`          //게시물내용
+	FileApndYn    string `json:"file_appendix_fg"`       //파일첨부여부
 	ComentCnt     int64  `json:"comment_count"`          //댓글수
 	Regdt         string `json:"registdate"`             //등록일
 	ApndFileDvCd  string `json:"appendix_file_div_code"` //첨부파일구분코드
