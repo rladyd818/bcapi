@@ -2281,8 +2281,11 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 func GoglOtimpChgKyInq(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiamem.GoglOtimpChgKyInqReq) (bmlmafiamem.GoglOtimpChgKyInqReply, bool, string, string) {
 	var (
-		enc *bmlmafiacommon.ErrNCode
-		err error
+		enc      *bmlmafiacommon.ErrNCode
+		err      error
+		srvrTime time.Time
+		crdValid *gorm.DB
+		key      *otp.Key
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
@@ -2297,12 +2300,46 @@ func GoglOtimpChgKyInq(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppT
 		return reply, false, enc.Code(), enc.Error()
 	}
 
+	// 3. OTP 키 생성
+	key, err = totp.Generate(totp.GenerateOpts{
+		Issuer:      bcnmafiamem.MafiaDomain,
+		AccountName: mmbInfo.Eml,
+		Algorithm:   otp.AlgorithmSHA512,
+	})
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "totp.Generate", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400041, errors.New(bcnmafiacommon.E000400041Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpChgKyInq --> key", key.String())
+	utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpChgKyInq --> code", key.Secret())
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 5. key를 해당 사용자의 데이터베이스에 저장
+	mmbInfo.GoglOtimpKy = key.Secret()
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	crdValid = db.Updates(&mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "Updates(&mmbInfo)", err.Error())
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400039, errors.New(bcnmafiacommon.E000400039Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode(bcnmafiacommon.E000400040, errors.New(bcnmafiacommon.E000400040Msg))
+		return reply, false, enc.Code(), enc.Error()
+	}
+	crdValid = nil
+
 	reply.GoglOtimpKy = mmbInfo.GoglOtimpKy
 
 	return reply, true, "", ""
 }
 
-// GoglOtimpChgCert MEM-21-004 Google OTP 변경
+// GoglOtimpChgCert MEM-21-004 구글 OTP 변경 인증
 // @Summary :
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq

@@ -821,7 +821,7 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 	}
 }
 
-// goglOtimpChgCertReq : MEM-21-004 Google OTP 변경
+// goglOtimpChgCertReq : MEM-21-004 구글 OTP 변경 인증
 // @Summary :
 // @Description
 // @Accept  json
