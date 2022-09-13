@@ -79,7 +79,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 				CartNm:      pCartRegReq.CartNm,      //카르텔명
 				CartStCd:    "CA00100002",            //카르텔상태코드
 				CartCredt:   srvrTime,                //카르텔생성일
-				CurMmbCnt:   0,                       //현재회원수
+				CurMmbCnt:   1,                       //현재회원수
 				CartDestn:   pCartRegReq.CartDestn,   //카르텔설명
 				CncrnSphrCd: pCartRegReq.CncrnSphrCd, //관심분야코드
 				CartLvlCd:   "CA00200001",            //카르텔레벨코드
@@ -334,8 +334,8 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 
 	if genCrdCnt < 4 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 권한이 없습니다")
-		return false, bcncommon.E000100001, "언더보스 권한이 없습니다"
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcnmafiacommon.E001200003+":"+bcnmafiacommon.E001200003Msg)
+		return false, bcnmafiacommon.E001200003, bcnmafiacommon.E001200003Msg
 	}
 
 	// 카르텔 설정 보스 회원 정보 조회
@@ -591,14 +591,15 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			}
 
 		} else {
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
-			return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->bosACrdCnt", bosACrdCnt)
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->undbosACrdCnt", undbosACrdCnt)
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->", bcnmafiacommon.E001200002+":"+bcnmafiacommon.E001200002Msg)
+			return false, bcnmafiacommon.E001200002, bcnmafiacommon.E001200002Msg
 		}
 	} else {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->mmbCartAuthInfo", mmbCartAuthInfo)
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcncommon.E000100001+":"+"언더보스 관리 권한이 없습니다")
-		return false, bcncommon.E000100001, "언더보스 관리 권한이 없습니다"
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcnmafiacommon.E001200003+":"+bcnmafiacommon.E001200003Msg)
+		return false, bcnmafiacommon.E001200003, bcnmafiacommon.E001200003Msg
 	}
 
 	return true, "", ""
