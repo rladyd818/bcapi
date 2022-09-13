@@ -1090,7 +1090,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		mmbNtryCart.CartAcqsScor = 0                                      // 카르텔 취득점수
 		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY                       // 공지글 알림 여부
 		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY                     // 댓글 알림 여부
-		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회우언테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
+		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
 
 		crdValid = tx.Create(&mmbNtryCart)
 		err = crdValid.Error
@@ -4955,6 +4955,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	reply.BltnNo = noticemttr.BltnNo                                   //게시번호
+	reply.PostTitle = noticemttr.PostTitle                             //게시물제목
 	reply.PostCtt = noticemttr.PostCtt                                 //게시물내용
 	reply.PostMmbNo = noticemttr.PostMmbNo                             //게시물회원번호
 	reply.PostMmbProfNftCrdImgUrl = noticemttr.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
