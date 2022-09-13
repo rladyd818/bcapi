@@ -26,6 +26,7 @@ type KlytMafNftCrdPchReq struct {
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
 	TrscCoinQnt     string `json:"transaction_coin_quantity" binding:"required"`        //거래코인수량
 	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity" binding:"required"` //거래수수료코인수량
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"`          //구글OTP인증번호
 }
 
 // 마피아NFT카드구매요청 회신
@@ -56,6 +57,7 @@ type KlytUtltyNftCrdPchReq struct {
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
 	TrscCoinQnt     string `json:"transaction_coin_quantity" binding:"required"`        //거래코인수량
 	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity" binding:"required"` //거래수수료코인수량
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"`          //구글OTP인증번호
 }
 
 // Klaytn유틸리티NFT카드구매요청 회신

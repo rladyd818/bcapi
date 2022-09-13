@@ -24,6 +24,7 @@ import (
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
+	"github.com/pquerna/otp/totp"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -587,19 +588,19 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq
 // @Return bool, string, string, string, bmlmafianft.KlytNftTrscReqReply
-func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafianft.KlytNftTrscReqReply) {
+func KlytNftTrscReqJob(db *gorm.DB, pKlytNftTrscReq *bmlmafianft.KlytNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafianft.KlytNftTrscReqReply) {
 	var ret bmlmafianft.KlytNftTrscReqReply
 
-	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytNftTrscReq.Pin_No)
 
 	var (
 		wltAddr, smctrtAddr, blkchnDvCd, targetRegId string
 		holdCoinQnt                                  decimal.Decimal
 	)
 
-	targetWltAddr := pKlytGftReq.WltAddr
-	if !strings.HasPrefix(pKlytGftReq.WltAddr, "0x") {
-		targetWltAddr = "0x" + pKlytGftReq.WltAddr
+	targetWltAddr := pKlytNftTrscReq.WltAddr
+	if !strings.HasPrefix(pKlytNftTrscReq.WltAddr, "0x") {
+		targetWltAddr = "0x" + pKlytNftTrscReq.WltAddr
 	}
 
 	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = ?", targetWltAddr[2:], bcnmafiacommon.CoinTknKlay).Find(&targetRegId)
@@ -623,16 +624,23 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	}
 	wltAddr = "0x" + wltAddr
 
+	// otp체크
+	valid := totp.Validate(pKlytNftTrscReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Validate", "OTP Invalid passcode!")
+		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg, bmlmafianft.KlytNftTrscReqReply{}
+	}
+
 	// 출금하려는 카드 정보 가져옴
 	// 해당 카드가 프로필로 사용중인지, 유틸리티카드라면 장착중인지 확인
 	var nftCrdInfo dbmlmafianft.NftCrd
 	dbCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id, biz_wlt_reg_id")
 	dbCrdInfo = dbCrdInfo.Table("nft_crd")
 	dbCrdInfo = dbCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
-	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND prof_nft_crd_reg_id != nft_crd.nft_crd_reg_id AND (utlty_crd_mont_yn = 'N' OR utlty_crd_mont_yn IS NULL)", pKlytGftReq.NftCrdNo, pMmbInfo.MmbRegId)
+	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND prof_nft_crd_reg_id != nft_crd.nft_crd_reg_id AND (utlty_crd_mont_yn = 'N' OR utlty_crd_mont_yn IS NULL)", pKlytNftTrscReq.NftCrdNo, pMmbInfo.MmbRegId)
 	dbCrdInfo = dbCrdInfo.Take(&nftCrdInfo)
 	if err := dbCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", "card_number", pKlytGftReq.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", "card_number", pKlytNftTrscReq.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800012, err.Error())
 		return false, bcnmafiacommon.E000800012, bcnmafiacommon.E000800012Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
@@ -648,8 +656,8 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 
 	// targetCrdStkCnt가 0보다 크면 스테이킹중
 	if targetCrdStkCnt > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->targetCrdStkCnt", "카드번호 '"+pKlytGftReq.NftCrdNo+"'는 스테이킹중인 카드입니다.")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800013, pKlytGftReq.NftCrdNo)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->targetCrdStkCnt", "카드번호 '"+pKlytNftTrscReq.NftCrdNo+"'는 스테이킹중인 카드입니다.")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800013, pKlytNftTrscReq.NftCrdNo)
 		return false, bcnmafiacommon.E000800013, bcnmafiacommon.E000800013Msg, bmlmafianft.KlytNftTrscReqReply{}
 	}
 
@@ -933,7 +941,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytNftTrscReq, pMm
 	}
 
 	ret.NftTknId = strconv.FormatInt(nftCrdInfo.NftTknId, 10)
-	ret.NftCrdNo = pKlytGftReq.NftCrdNo
+	ret.NftCrdNo = pKlytNftTrscReq.NftCrdNo
 	ret.TrsnId = crdTrscData.PchTrsnId
 
 	// NFT 카드 거래 정보 테이블에 거래남김

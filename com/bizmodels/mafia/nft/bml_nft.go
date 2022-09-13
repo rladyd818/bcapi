@@ -188,10 +188,11 @@ type KlytGftReq struct {
 
 // KlaytnNFT거래요청 요청
 type KlytNftTrscReq struct {
-	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
-	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
-	Pin_No   string `json:"pinnumber" binding:"required"`       //핀번호
-	WltAddr  string `json:"wallet_address" binding:"required"`  //지갑주소
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	NftCrdNo        string `json:"nft_card_number" binding:"required"`         //NFT카드번호
+	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
+	WltAddr         string `json:"wallet_address" binding:"required"`          //지갑주소
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 
 // KlaytnNFT거래요청 응답
