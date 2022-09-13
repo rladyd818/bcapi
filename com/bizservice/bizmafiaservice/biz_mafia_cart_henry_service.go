@@ -1108,14 +1108,12 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 		crdValid = nil
 
-		// 등록 직후의 승인은 아직 안된 상태임
-		reply.NtryApvYn = bcnmafiacart.FlagN
+		reply.NtryApvYn = cart.NtryApvYn
 
 		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
+		// cart.NtryApvYn N이면, 가입승인이 필요 없다는 의미
 		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
-			// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
-			reply.NtryApvYn = bcnmafiacart.FlagY
 			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
 			crdValid = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id"}},
@@ -1197,14 +1195,11 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				}
 				crdValid = nil
 
-				// 등록 직후의 승인은 아직 안된 상태임
-				reply.NtryApvYn = bcnmafiacart.FlagN
+				reply.NtryApvYn = cart.NtryApvYn
 
 				// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn %+v", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
 				if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
-					// 카르텔회원가입 테이블에 업데이트는 상단 insert시에 처리되었음
-					reply.NtryApvYn = bcnmafiacart.FlagY
 					// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
 					crdValid = tx.Clauses(clause.OnConflict{
 						Columns:   []clause.Column{{Name: "cart_reg_id"}},
@@ -1666,12 +1661,14 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	reply.CartMmbGrdNm = profile.CartMmbGrdNm
 
 	// 카르텔의 게시판 목록
-	err = db.Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing).
+	err = db.Select(`cart_brd.brd_no BrdNo, cart_brd.brd_typ_cd BrdTypCd, com_cd_info.com_cd_nm BrdTypNm, cart_brd.brd_nm BrdNm, mmb_cart_brd_bkmk.BrdBkmkYn BrdBkmkYn`).
+		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing).
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 			on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
 		Joins(`left join (select if(mmb_cart_brd_bkmk.cart_brd_reg_id is null, 'N', 'Y') BrdBkmkYn, cart_brd_reg_id
 			from mmb_cart_brd_bkmk where mmb_reg_id = ?) mmb_cart_brd_bkmk
     		on mmb_cart_brd_bkmk.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join com_cd_info on com_cd_info.com_cd = cart_brd.brd_typ_cd`).
 		Scan(&brds).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq cartBrd", err.Error())
@@ -1689,6 +1686,8 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 		reply.BrdList = append(reply.BrdList, bmlmafiacart.BrdForCartMenuInq{
 			BrdNo:     v.BrdNo,
+			BrdTypCd:  v.BrdTypCd,
+			BrdTypNm:  v.BrdTypNm,
 			BrdNm:     v.BrdNm,
 			BrdBkmkYn: bkmk,
 		})

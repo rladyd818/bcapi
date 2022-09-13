@@ -435,6 +435,8 @@ type ProfileForCartMenuInq struct {
 // BrdForCartMenuInq 게시판목록
 type BrdForCartMenuInq struct {
 	BrdNo     string `json:"board_number"`      //게시판번호
+	BrdTypCd  string `json:"board_type_code"`   //게시판유형코드
+	BrdTypNm  string `json:"board_type_name"`   //게시판유형명
 	BrdNm     string `json:"board_name"`        //게시판명
 	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 }
