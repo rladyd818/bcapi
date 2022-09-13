@@ -1694,7 +1694,8 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`inner join (select * from cart where cart_no = ?) cart
     		on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
-			on cart_brd.cart_reg_id = cart.cart_reg_id`, pRequest.BrdNo).
+			on cart_brd.cart_reg_id = cart.cart_reg_id
+			and cart_brd.cart_brd_reg_id = mmb_cart_brd_bkmk.cart_brd_reg_id`, pRequest.BrdNo).
 		Find(&mmbCartBrdBkmk).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuBkmkReg Find mmbCartBrdBkmk", err.Error())
