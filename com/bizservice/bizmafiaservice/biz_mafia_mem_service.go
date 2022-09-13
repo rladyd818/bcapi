@@ -2862,22 +2862,3 @@ func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (bmlmafiamem.Mm
 
 	return mmbInfoForDels[0], true, "", ""
 }
-
-// GetMbrTokenReq : get member redis token
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
-// @Return gin.H
-func GetMbrTokenReq(db *gorm.DB, pRequest *bmlmafiamem.GetMbrTokenReq) (bmlmafiamem.GetMbrTokenReply, bool, string, string) {
-
-	rClient := utility.RedisInit()
-	defer rClient.Close()
-
-	var idx int
-	getKeyErr := rClient.GetKey("BWMWBC00100001", &idx) // 업무 지갑 회원 지갑 생성용 라우팅키
-	if getKeyErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->rClient.GetKey")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, getKeyErr.Error())
-		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-	}
-}
