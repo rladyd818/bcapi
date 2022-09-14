@@ -1458,7 +1458,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			comCdInfo dbmlcommon.ComCdInfo
 		)
 
-		// 맴버 점수 증가 - 점수는 공통코드에 들어 있음
+		// 맴버 점수 증가 - 점수는 공통코드에서 가져옴
 		comCdInfo.ComCd = bcnmafiacart.VistScor
 		crdValid = db.Limit(1).Find(&comCdInfo, &comCdInfo)
 		err = crdValid.Error
@@ -1471,10 +1471,13 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
+
 		scoreInt, _ = strconv.ParseInt(comCdInfo.RefnValue1, 10, 64)
+		// 점수
 		ntryCart.CartAcqsScor = ntryCart.CartAcqsScor + scoreInt
 		// 방문회수 증가
 		ntryCart.VistTcnt = ntryCart.VistTcnt + 1
+		// 최근방문일시는 사실상 방문카운팅한 시간임
 		ntryCart.NrstVistdt = sql.NullTime{Time: srvrTime, Valid: true}
 		ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 		ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
