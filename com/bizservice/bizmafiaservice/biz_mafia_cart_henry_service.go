@@ -1654,7 +1654,6 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		reply.BrdList = append(reply.BrdList, bmlmafiacart.BrdForCartMenuInq{
 			BrdNo:     v.BrdNo,
 			BrdTypCd:  v.BrdTypCd,
-			BrdTypNm:  v.BrdTypNm,
 			BrdNm:     v.BrdNm,
 			BrdBkmkYn: bkmk,
 		})
@@ -2106,8 +2105,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			enc = enc.NewErrNCode("BrdReg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Nm, bcnmafiacommon.E001201057Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg --> cartBaseBrdAuths %+v", cartBaseBrdAuths)
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg --> len(cartBaseBrdAuths) %+v", len(cartBaseBrdAuths))
+		utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg --> Scan(&cartBaseBrdAuths)", cartBaseBrdAuths)
 
 		for _, cartBaseBrdAuth := range cartBaseBrdAuths {
 			cartBrdAuth.InitCartBrdAuth()
@@ -2140,12 +2138,12 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("BrdReg", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Nm, bcnmafiacommon.E001201057Msg, err)
+		enc = enc.NewErrNCode("BrdReg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Nm, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("BrdReg", bcnmafiacommon.E001201058, bcnmafiacommon.E001201058Nm, bcnmafiacommon.E001201058Msg, errors.New("게시판의 권한 정책 등록 실패"))
+		enc = enc.NewErrNCode("BrdReg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201058, bcnmafiacommon.E001201058Nm, bcnmafiacommon.E001201058Msg, errors.New("게시판의 권한 정책 등록 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -2154,7 +2152,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	txErr = tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("BrdReg --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2192,7 +2190,7 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(bcncommon.SystemLogError, "BrdChg --> getCartNBrdNEntryAfterCheckAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty %+v", cartNBrdNEnty)
+	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
@@ -2226,17 +2224,17 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("BrdReg", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Nm, bcnmafiacommon.E001201059Msg, err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
+		enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Nm, bcnmafiacommon.E001201059Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("BrdReg", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Nm, bcnmafiacommon.E001201060Msg, errors.New("게시판 수정 실패"))
+		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
+		enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Nm, bcnmafiacommon.E001201060Msg, errors.New("게시판 수정 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-
-	utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg --> Updates cartBrd %+v", cartBrd)
 
 	// 개별권한 --> 전체권한 --> 기본권한 의 우선순위로 적용 - 풀어서 말하자면 개별권한이 있다면 개별권한이 가장 우선순위가 되어 적용됨. 개별, 전체 권한이 없으면 기본권한설정이 적용됨
 	// 요청에 개별 권한이 있다면
@@ -2257,6 +2255,7 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			err = crdValid.Error
 			if err != nil {
 				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
 				enc = enc.NewErrNCode("BrdReg", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Nm, bcnmafiacommon.E001201059Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
