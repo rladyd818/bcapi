@@ -47,9 +47,9 @@ type accountWorkCtx struct {
 	lastSmctrtSyncTime time.Time
 }
 
-func setWork4AccountSync(b *batch.Batch, tag, bachExecCd, bachValue string) (*batch.Work, error) {
+func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (*batch.Work, error) {
 	_ = bachExecCd
-	_ = bachValue
+	_ = workArg
 
 	ethAccountList = make(map[blkchnAddr]string)
 	ethBizAccountList = make(map[blkchnAddr]string)
@@ -126,7 +126,7 @@ func setWork4AccountSync(b *batch.Batch, tag, bachExecCd, bachValue string) (*ba
 		insertSmctrt(smctrtList[idx].SmctrtRegId, smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd)
 	}
 
-	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, tag, true)
+	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, workName, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
 		return nil, err

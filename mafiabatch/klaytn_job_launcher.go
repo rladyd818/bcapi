@@ -90,9 +90,9 @@ type jobItemCtx struct {
 	ProcTrsnId string          `json:"proc_trsn_id"`
 }
 
-func setWork4KlaytnJobLauncher(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	_ = bachExecCd
-	_ = bachValue
+	_ = workArg
 
 	workCtx := klaytnJobLauncherCtx{jobList: make([]*jobItem, 0, 2*klaytnJobLauncherMaxRoutineNum)}
 
@@ -140,7 +140,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, tag, bachExecCd, bachValue string
 		return nil, err
 	}
 
-	w, err = b.NewPeriodicWork(klaytnJobLauncherPeriod, klaytnJobLauncherPeriodicFunc, klaytnJobLauncherListFunc, klaytnJobLauncherMaxRoutineNum, tag, true)
+	w, err = b.NewPeriodicWork(klaytnJobLauncherPeriod, klaytnJobLauncherPeriodicFunc, klaytnJobLauncherListFunc, klaytnJobLauncherMaxRoutineNum, workName, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher->NewPeriodicWork", err)
 		return nil, err

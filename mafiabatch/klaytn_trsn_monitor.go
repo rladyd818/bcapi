@@ -24,7 +24,6 @@ import (
 const klaytnMoniPeriod = 3 * time.Second
 const klaytnMoniMaxRoutineNum = 64
 
-const klaytnMoniRedisKey string = "BAT_KlaytnNodeSyncInfo"
 const klaytnMoniRedisKeyPrefix = "K0x"
 const klaytnMoniRedisKeyPrefixLen = len(klaytnMoniRedisKeyPrefix)
 const klaytnMoniTrackingRedisKeyPrefix = "Trk_" + klaytnMoniRedisKeyPrefix
@@ -76,14 +75,9 @@ type klaytnTrsnMoniCtx struct {
 	cumErrNum uint
 }
 
-type klaytnMoniInfo struct {
-	Time      time.Time `json:"time"`
-	CumErrNum uint      `json:"cum_err_num"`
-}
-
-func setWork4KlaytnTrsnMoni(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	_ = bachExecCd
-	_ = bachValue
+	_ = workArg
 
 	workCtx := klaytnTrsnMoniCtx{trsnList: make([]*trsnItem, 0, 2*klaytnMoniMaxRoutineNum)}
 
@@ -116,7 +110,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, tag, bachExecCd, bachValue string) (
 		return nil, err
 	}
 
-	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniPeriodicFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, tag, true)
+	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniPeriodicFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, workName, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnTrsnMoni->NewPeriodicWork", err)
 		return nil, err
@@ -182,12 +176,6 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 				}
 			}
 		}
-	}
-
-	info := klaytnMoniInfo{now, workCtx.cumErrNum}
-	rErr := rClient.SetKey(klaytnMoniRedisKey, &info, 0)
-	if rErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniTimerFunc->SetKey", rErr)
 	}
 
 	return argList, err
