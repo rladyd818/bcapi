@@ -61,7 +61,7 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 	dbMyCncrnSphr = dbMyCncrnSphr.Joins("INNER JOIN mmb_info mi ON mcs.mmb_reg_id = mi.mmb_reg_id")
 	dbMyCncrnSphr = dbMyCncrnSphr.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
 	if err := dbMyCncrnSphr.Scan(&mpagMainInfoReply.MyCncrnSphrList).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfo-->cncrnSphrList : MmbRegId = ", pMmbInfo.MmbRegId, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMainInfoInq-->cncrnSphrList : MmbRegId = ", pMmbInfo.MmbRegId, err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700023, err.Error())
 		return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiamem.MpagMainInfoReply{}
 	}
@@ -642,7 +642,6 @@ func FaqCtgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCtgrListReq *bml
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700013, err.Error())
 		return false, bcnmafiacommon.E000700013, bcnmafiacommon.E000700013Msg, bmlmafiamem.CtgrListReply{}
 	}
-
 	return true, "", "", ctgrListReply
 }
 

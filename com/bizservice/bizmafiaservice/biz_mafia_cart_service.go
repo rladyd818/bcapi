@@ -411,7 +411,7 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 			`, pMmbCmplsWtddtInfoReq.CartNo, srvrTime, pMmbInfo.MmbRegId).Error
 
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "CartMmbCmplsWtddt->CartMmbCnt-->Update", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205008, err.Error())
 				return false, bcnmafiacommon.E001205008, bcnmafiacommon.E001205008Msg
 			}
@@ -772,7 +772,9 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 		err = tx.Exec(`
 		UPDATE cart c
 		SET
-		c.cur_mmb_cnt = cur_mmb_cnt - 1
+		c.cur_mmb_cnt = cur_mmb_cnt - 1,
+		c.moddt = ?,
+		c.modifr = ?
 		WHERE c.cart_no = ?
 		`, pCartWtddtInfoReq.CartNo).Error
 
@@ -1158,8 +1160,8 @@ func CartNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq 
 	d1 = d1.Where("mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId).Find(&cartNotcInqInfoReply)
 	if err := d1.Find(&cartNotcInqInfoReply).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartNotcInq-->cartNo : ", pCartNotcInqInfoReq.CartNo, d1.Error.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205017, err.Error())
-		return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, bmlmafiacart.CartNotcInqInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205018, err.Error())
+		return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, bmlmafiacart.CartNotcInqInfoReply{}
 	}
 
 	return true, "", "", cartNotcInqInfoReply
