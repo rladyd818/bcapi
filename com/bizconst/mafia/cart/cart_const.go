@@ -111,4 +111,7 @@ const (
 	// 댓글의 레벨 상수
 	TopCommentLevel   = 0 // 게시물의 댓글
 	ReplyCommentLevel = 1 // 게시물의 답글(댓글에 대한 답글, 답글에 하위 답글 모두 동일한벨레벨
+
+	VistScor    = "CA00600001" // 방문점사
+	PostRegScor = "CA00600002" // 게시글등록점수
 )

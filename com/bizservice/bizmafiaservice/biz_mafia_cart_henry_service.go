@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
@@ -1451,8 +1453,29 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		// DB 시간 조회
 		srvrTime, _ = utility.GetSrvrTime(db)
 
+		var (
+			scoreInt  int64
+			comCdInfo dbmlcommon.ComCdInfo
+		)
+
+		// 맴버 점수 증가 - 점수는 공통코드에 들어 있음
+		comCdInfo.ComCd = bcnmafiacart.VistScor
+		crdValid = db.Limit(1).Find(&comCdInfo, &comCdInfo)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("CartInfoInq --> Find(&point)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Nm, bcnmafiacommon.E001201998Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("CartInfoInq --> Find(&point)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Nm, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 점수가져오기 실패"))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+		scoreInt, _ = strconv.ParseInt(comCdInfo.RefnValue1, 10, 64)
+		ntryCart.CartAcqsScor = ntryCart.CartAcqsScor + scoreInt
 		// 방문회수 증가
 		ntryCart.VistTcnt = ntryCart.VistTcnt + 1
+		ntryCart.NrstVistdt = sql.NullTime{Time: srvrTime, Valid: true}
 		ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 		ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> Updates(&ntryCart)", ntryCart)
