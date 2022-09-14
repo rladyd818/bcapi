@@ -2355,6 +2355,12 @@ func BrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 공지사항, 한줄응원 게시판 삭제 불가능
+	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 || strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) == 0 {
+		enc = enc.NewErrNCode("BrdDel --> Compare()", bcnmafiacommon.E001201116, "", bcnmafiacommon.E001201116Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 요청자가 게시판의 권한자인지 확인
 	if strings.Compare(cartNBrdNEnty.Del, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("BrdDel --> Compare()", bcnmafiacommon.E001201025, "", bcnmafiacommon.E001201025Msg, errors.New("게시판 삭제 권한이 없음"))
