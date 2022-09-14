@@ -24,6 +24,7 @@ import (
 
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
+	"github.com/pquerna/otp/totp"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
@@ -401,6 +402,21 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900010Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 	}
 	wltAddr = "0x" + wltAddr
+
+	// otp 동작 확인용 코드
+	code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GenerateCode", "코드생성에러")
+		return false, bcnmafiacommon.E000900004, bcnmafiacommon.E000900004Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytWltWdrwReqJob-->GenerateCode code", "생성된 코드: ", code)
+
+	// otp체크
+	valid := totp.Validate(pKlytWltWdrwReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Validate", "OTP Invalid passcode!")
+		return false, bcnmafiacommon.E000900004, bcnmafiacommon.E000900004Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {

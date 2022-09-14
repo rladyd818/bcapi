@@ -9,8 +9,10 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"github.com/go-redis/redis"
+	"gorm.io/gorm"
 	"math/big"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -19,22 +21,18 @@ const ethSyncPeriodFast = 20 * time.Millisecond
 const ethSyncPeriodError = 3 * time.Second
 
 const ethMaxBlockNum2Process = 20
+const ethBufferBlockNum = 6 // 1 min
 const ethMaxNodeQueryNum = 8
 const ethMaxRetryNum = uint8(3)
 
 const ethRedisKey string = "BAT_EthNodeSyncInfo"
 
 type ethNodeSyncCtx struct {
+	bachExecCd      string
 	blockNum        uint64
 	bcNodeCumErrNum uint8
-	redisErrFlag    bool
+	dbErrFlag       bool
 	signer          types.Signer
-}
-
-type ethBlockInfo struct {
-	BlockNum  uint64    `json:"block_num"`
-	Time      time.Time `json:"time"`
-	CumErrNum uint8     `json:"cum_err_num"`
 }
 
 type ethQueryResult struct {
@@ -42,77 +40,65 @@ type ethQueryResult struct {
 	err error
 }
 
-func setWork4EthNodeSync(b *batch.Batch, tag string) (*batch.Work, error) {
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->RedisInit", "failed to initialize REDIS")
-		return nil, errors.New("failed to initialize REDIS")
-	}
-	defer rClient.Close()
-
-	var block ethBlockInfo
-	err := rClient.GetKey(ethRedisKey, &block)
-	if err == redis.Nil {
+func setWork4EthNodeSync(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+	var blkNum uint64
+	if strings.Compare(bachValue, "") == 0 {
 		client := b.MustGet("eth").(*ethclient.Client)
 
-		newCtx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
+		newCtx, cancel := context.WithTimeout(context.TODO(), 30*time.Second)
 		defer cancel()
 
-		block.BlockNum, err = client.BlockNumber(newCtx)
+		blkNum, err = client.BlockNumber(newCtx)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->BlockNumber", err)
 			return nil, err
 		}
 
-		//block.BlockNum = 10404500
-		block.Time = time.Now()
-		block.CumErrNum = 0
-
-		err = rClient.SetKey(ethRedisKey, &block, 0)
+		// make some buffer to prevent a timing issue between batch server and api server
+		blkNum -= ethBufferBlockNum
+	} else {
+		blkNum, err = strconv.ParseUint(bachValue, 10, 64)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->SetKey", err)
-			return nil, err
+			utility.PrintLog(bcncommon.SystemLogError, "setWork4EthNodeSync->ParseUint", err)
+			return
 		}
-	} else if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->GetKey", err)
-		return nil, err
 	}
 
-	arg := ethNodeSyncCtx{block.BlockNum, 0, false, nil}
+	arg := ethNodeSyncCtx{bachExecCd, blkNum, 0, false, nil}
 
 	client := b.MustGet("eth").(*ethclient.Client)
 
-	newCtx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
+	newCtx, cancel := context.WithTimeout(context.TODO(), 30*time.Second)
 	defer cancel()
 
-	chainID, err := client.ChainID(newCtx)
-	if err == nil {
+	chainID, nodeErr := client.ChainID(newCtx)
+	if nodeErr == nil {
 		arg.signer = types.LatestSignerForChainID(chainID)
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->ChainID", err)
-		return nil, err
+		return nil, nodeErr
 	}
 
-	w, err := b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc, tag) // use short period at the beginning
+	w, err = b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc, tag) // use short period at the beginning
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->NewTimerWork", err)
-		return nil, err
+		return w, err
 	}
+
 	w.SetArg(&arg)
 
-	return w, nil
+	return w, err
 }
 
 func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 	workCtx := w.GetArg().(*ethNodeSyncCtx)
 
-	if workCtx.redisErrFlag {
-		block := ethBlockInfo{workCtx.blockNum, time.Now(), workCtx.bcNodeCumErrNum}
-		redisErr := updateRedis(ethRedisKey, &block)
-		if redisErr == nil {
-			workCtx.redisErrFlag = false
+	if workCtx.dbErrFlag {
+		dbErr := updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
+		if dbErr == nil {
+			workCtx.dbErrFlag = false
 		} else {
-			return ethSyncPeriodError, redisErr
+			return ethSyncPeriodError, dbErr
 		}
 	}
 
@@ -150,6 +136,9 @@ func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 		workCtx.bcNodeCumErrNum++
 		return ethSyncPeriodError, err
 	}
+
+	// make some buffer to prevent a timing issue between batch server and api server
+	latestBlockNum -= ethBufferBlockNum
 
 	if latestBlockNum < workCtx.blockNum {
 		utility.PrintLog(bcncommon.SystemLogError, "ethTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
@@ -191,14 +180,10 @@ func ethTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 		}
 	}
 
-	block := ethBlockInfo{workCtx.blockNum, time.Now(), workCtx.bcNodeCumErrNum}
-	redisErr := updateRedis(ethRedisKey, &block)
-	if redisErr != nil {
-		workCtx.redisErrFlag = true
-		if err == nil {
-			delay = ethSyncPeriodError
-			err = redisErr
-		}
+	err = updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
+	if err != nil {
+		workCtx.dbErrFlag = true
+		delay = ethSyncPeriodError
 	}
 
 	return delay, nil

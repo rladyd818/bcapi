@@ -6,20 +6,14 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
-	"github.com/go-redis/redis"
 	"gorm.io/gorm"
 	"strings"
 	"time"
 )
 
-const redisReqKeyPrefix = "workReq_"
-const redisStatusKeyPrefix = "workStatus_"
-const timeFormatString = "2006-01-02 15:04:05"
-const mgrWorkPeriod = 30 * time.Second
-
-const mgrDbMode = "redis"
-
-//const mgrDbMode = "db"
+const mgrWorkPeriod = 1 * time.Minute
+const limit = 20
+const workStateError = -1
 
 const (
 	blkchnDvCdKlaytn = "BC00100001"
@@ -29,10 +23,9 @@ const (
 	coinTknCdKlaytn = "BC00200002"
 	coinTknCdMafi   = "BC00200003"
 
-	smctrtCdERC20   = "BC00300001"
-	smctrtCdERC721  = "BC00300002"
-	smctrtCdERC1155 = "BC00300003"
-	smctrtCdStaking = "BC00300004"
+	smctrtCdERC20  = "BC00300001"
+	smctrtCdERC721 = "BC00300002"
+	//smctrtCdERC1155 = "BC00300003"
 
 	trmsDvCdCoin  = "WL00200001"
 	trmsDvCdERC20 = "WL00200002"
@@ -44,16 +37,6 @@ const (
 	trmsStCdPen  = "WL00300001"
 	trmsStCdSuc  = "WL00300002"
 	trmsStCdFail = "WL00300003"
-
-	inoutDvCdIn  = "CM00600001"
-	inoutDvCdOut = "CM00600002"
-
-	bachExecInsttCdRun  = "BT00200001"
-	bachExecInsttCdStop = "BT00200002"
-
-	bachExecCycCdMin  = "BT00300001"
-	bachExecCycCdHour = "BT00300002"
-	bachExecCycCdDay  = "BT00300003"
 
 	bachProcStCdProcessing = "BT00500001"
 	bachProcStCdSuc        = "BT00500002"
@@ -76,129 +59,63 @@ const (
 	parsingReceipt
 )
 
+type bachJob struct {
+	BachExecCd      string    `json:"batch_execu_code" gorm:"primary_key; column:bach_exec_cd"` //배치실행코드
+	BachExecInsttCd string    `json:"batch_execu_instrt_code" gorm:"column:bach_exec_instt_cd"` //배치실행지시코드
+	BachExecCycCd   string    `json:"batch_execu_cycle_code" gorm:"column:bach_exec_cyc_cd"`    //배치실행주기코드
+	ExecStrHr       string    `json:"execu_start_hour" gorm:"column:exec_str_hr"`               //실행시작시간
+	Execdt          time.Time `json:"exedate" gorm:"column:execdt"`                             //실행일
+	BachExecStCd    string    `json:"batch_execu_state_code" gorm:"column:bach_exec_st_cd"`     //배치실행상태코드
+	BachValue       string    `json:"bathc_value" gorm:"column:bach_value"`                     // 배치값
+}
+
 type workContext struct {
-	name       string
-	setFunc    func(*batch.Batch, string) (*batch.Work, error)
-	req        workReq
-	status     workStatus
-	w          *batch.Work
-	bAutoStart bool
-	key        string
-}
-
-type scheContext struct {
-	name        string
-	setScheFunc func(*batch.Batch, string) (*batch.Schedule, error)
-	status      workStatus
-	s           *batch.Schedule
-}
-
-type workReq struct {
-	Req     string `json:"req"`
-	TmAtReq string `json:"req_time"`
-}
-
-type workStatus struct {
-	Stat     string `json:"status"`
-	TmAtStat string `json:"status_time"`
+	name          string
+	bachExecCd    string
+	bachExecCycCd string
+	execStrHr     string
+	tm2Exec       time.Time
+	tmExeced      time.Time
+	setFunc       func(*batch.Batch, string, string, string) (*batch.Work, error)
+	reqState      int
+	lastState     int
+	w             *batch.Work
 }
 
 var mgrWork *batch.Work
-var bachExecCdString string
 
 //////////////////////////////////////////////////////////////////////////////////////
 // REGISTER WORKS HERE!!!
-var workList = []workContext{
-	{name: "AccountSync", setFunc: setWork4AccountSync, key: "BT00100001", bAutoStart: true},
+var initList = []workContext{
+	{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
+	{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
+	{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
+	{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
+	//{name: "StakingRewardAlarm", setFunc: setWork4StakingRewardAlarm, bachExecCd: "BT00100005"},
+	{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
 	//{name: "EthNodeSync", setFunc: setWork4EthNodeSync},
-	//{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, key: "BT00100002"},
-	{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, key: "BT00100003"},
-	{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, key: "BT00100006", bAutoStart: true},
-	//{name: "StakingRewardCalc", setFunc: setWork4StakingReward, key: "BT00100004"},
-}
-
-var scheList = []scheContext{
-	//{name: "StakingRewardCalc", setScheFunc: setSchedule4StakingReward},
 }
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-func SetWorks(b *batch.Batch) error {
-	var err error
-	now := time.Now().Format(timeFormatString)
-
-	if strings.Compare(mgrDbMode, "redis") == 0 {
-		// init workList status
-		for idx := 0; idx < len(workList); idx++ {
-			workList[idx].status.Stat = "stopped"
-			workList[idx].status.TmAtStat = now
-			if workList[idx].bAutoStart {
-				workList[idx].req.Req = "run"
-				workList[idx].w, err = workList[idx].setFunc(b, workList[idx].name)
-				if err == nil {
-					workList[idx].status.Stat = workList[idx].w.GetStateString()
-				} else {
-					utility.PrintLog(bcncommon.SystemLogError, "SetWorks->setFunc:"+workList[idx].name, err)
-					workList[idx].status.Stat = "error"
-				}
-			}
-		}
-
-		// run scheList
-		for idx := 0; idx < len(scheList); idx++ {
-			scheList[idx].s, err = scheList[idx].setScheFunc(b, scheList[idx].name)
-			if err == nil {
-				//scheList[idx].status.Stat = scheList[idx].s.GetStateString()
-			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "SetWorks->setScheFunc:"+scheList[idx].name, err)
-				scheList[idx].status.Stat = "error"
-			}
-		}
-
-		// create workMgr work
-		mgrWork, err = b.NewTimerWork(1*time.Second, workMgrTimerFuncUsingRedis, "WorkMgr")
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
-			return err
-		}
-	} else if strings.Compare(mgrDbMode, "db") == 0 {
-		// init workList status
-		for idx := 0; idx < len(workList); idx++ {
-			workList[idx].status.Stat = "stopped"
-			workList[idx].status.TmAtStat = now
-			if workList[idx].bAutoStart {
-				workList[idx].req.Req = "run"
-				workList[idx].w, err = workList[idx].setFunc(b, workList[idx].name)
-				if err == nil {
-					workList[idx].status.Stat = workList[idx].w.GetStateString()
-				} else {
-					utility.PrintLog(bcncommon.SystemLogError, "SetWorks->setFunc:"+workList[idx].name, err)
-					workList[idx].status.Stat = "error"
-				}
-			}
-			if strings.Compare(workList[idx].key, "") == 0 {
-				if idx == 0 {
-					bachExecCdString = workList[idx].key
-				} else {
-					bachExecCdString += ", " + workList[idx].key
-				}
-			}
-		}
-
-		// create workMgr work
-		mgrWork, err = b.NewTimerWork(1*time.Second, workMgrTimerFuncUsingDb, "WorkMgr")
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
-			return err
-		}
-	} else {
-		return errors.New("unknown workMgr mode. Please check it")
+func SetWorks(b *batch.Batch) (err error) {
+	if mgrWork != nil {
+		return errors.New("already launched")
 	}
+
+	// create workMgr work
+	mgrWork, err = b.NewTimerWork(1*time.Second, workMgrTimerFunc, "WorkMgr")
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
+		return err
+	}
+
+	mgrWork.SetArg(initList)
 
 	return nil
 }
 
-func workMgrTimerFuncUsingRedis(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
+func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
 	defer func(err *error) {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "PANIC...", r)
@@ -206,90 +123,155 @@ func workMgrTimerFuncUsingRedis(w *batch.Work, ctx context.Context) (delay time.
 		}
 	}(&err)
 
+	_ = ctx
 	delay = mgrWorkPeriod
 
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->RedisInit", "failed to initialize REDIS")
-		return mgrWorkPeriod, errors.New("failed to initialize REDIS")
+	workList := w.GetArg().([]workContext)
+
+	db := w.MustGet("db").(*gorm.DB)
+
+	var bachJobs []bachJob
+	dbBachJobs := db.Table("bach_job").Select("*")
+	dbBachJobs = dbBachJobs.Limit(limit).Find(&bachJobs)
+	if dbBachJobs.Error != nil {
+		return delay, dbBachJobs.Error
 	}
-	defer rClient.Close()
 
-	for idx := 0; idx < len(workList); idx++ {
-		workItem := &workList[idx]
+	if len(bachJobs) >= limit {
+		utility.PrintLog(bcncommon.SystemLogWarn, "workMgrTimerFunc", "running", limit, "batch jobs? or any problem in db? if you are running 20+ batch jobs, you need to increase 'limit' number in 'mafia_batch.go' file.")
+	}
 
-		bChanged := false // flag for status change
+	// set batch job instruction (from db to workList)
+	for _, job := range bachJobs {
+		work := findJobFromJobList(job.BachExecCd, workList)
+		if work == nil {
+			continue
+		}
+
+		bChanged := false // flag for state change
 
 		// check if workItem's status is changed
-		if workItem.w != nil {
-			curStatus := workItem.w.GetStateString()
-			if workItem.status.Stat != curStatus {
-				utility.PrintLog(bcncommon.SystemLogTrace, "workMgrFunc->statusCheck:"+workItem.name, "status changed: "+workItem.status.Stat+" -> "+curStatus)
-				if workItem.req.Req == "run" && workItem.status.Stat == "running" && curStatus != "running" {
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck", "something happened in ", workItem.name)
+		if work.w != nil {
+			curState := work.w.GetState()
+			if work.lastState != curState {
+				if work.reqState == batch.StateRunning && work.lastState == batch.StateRunning && (curState != batch.StateRunning && curState != batch.StateDone) {
+					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->stateCheck", "unexpected-stop happened in "+work.name)
 				}
 
-				workItem.status.Stat = curStatus
-				bChanged = true
+				if !(work.reqState == batch.StateStopped && work.lastState == batch.StateStopping && curState == batch.StateStopped) {
+					work.lastState = curState
+					bChanged = true
+				}
 			}
 		}
 
-		err := rClient.GetKey(redisReqKeyPrefix+workItem.name, &workItem.req)
-		if err == redis.Nil {
-			//utility.PrintLog(bcncommon.SystemLogTrace, "workMgrFunc->GetKey:"+workItem.name, "no key to launch")
-			continue
-		} else if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->GetKey:"+workItem.name, err)
-			continue
-		}
+		switch job.BachExecInsttCd {
+		case "BT00200001": // run
+			work.reqState = batch.StateRunning
+			if strings.Compare(job.BachExecCycCd, "BT00300003") == 0 { // cycle code: day
+				if strings.Compare(job.BachExecCycCd, work.bachExecCycCd) != 0 || strings.Compare(job.ExecStrHr, work.execStrHr) != 0 {
+					work.bachExecCycCd = job.BachExecCycCd
+					work.execStrHr = job.ExecStrHr
 
-		if workItem.req.Req == "run" && workItem.status.Stat != "running" {
-			bChanged = true
+					now := time.Now()
+					dur, parseErr := time.ParseDuration(job.ExecStrHr)
+					if parseErr != nil {
+						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->ParseDuration", parseErr)
+						break
+					}
 
-			if workItem.w == nil {
-				workItem.w, err = workItem.setFunc(w.GetBatch(), workItem.name)
-				if err == nil {
-					workItem.status.Stat = workItem.w.GetStateString()
-				} else {
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->setFunc:"+workItem.name, err)
-					workItem.status.Stat = "error"
+					work.tm2Exec = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).Add(dur)
+					if now.After(work.tm2Exec) {
+						work.tm2Exec = work.tm2Exec.AddDate(0, 0, 1)
+					}
 				}
-			} else {
-				err = workItem.w.Run()
-				if err != nil {
-					workItem.status.Stat = "error"
-				} else {
-					workItem.status.Stat = workItem.w.GetStateString()
+			} else { // not scheduled jobs... meaning jobs should be always running
+				if work.lastState != batch.StateRunning {
+					if work.w == nil {
+						work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, job.BachValue)
+						if err == nil {
+							work.lastState = work.w.GetState()
+							work.tmExeced = time.Now()
+							bChanged = true
+						} else {
+							work.lastState = workStateError
+							utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to setFunc '"+work.name+"'. err:", err)
+						}
+					} else {
+						err = work.w.Run()
+						if err == nil {
+							work.lastState = work.w.GetState()
+							work.tmExeced = time.Now()
+							bChanged = true
+						} else {
+							work.lastState = workStateError
+							utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->Run", "failed to run '"+work.name+"'. err:", err)
+						}
+					}
 				}
 			}
-		} else if workItem.req.Req == "stop" && (workItem.status.Stat != "stopped" && workItem.status.Stat != "stopping") {
-			bChanged = true
 
-			if workItem.w == nil {
-				// nothing to do and should not be happened
-				utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck:"+workItem.name, "[FATAL] something went wrong. this should not be happened")
-				continue
+		case "BT00200002": // stop
+			work.reqState = batch.StateStopped
+			if work.lastState != batch.StateStopped && work.lastState != batch.StateStopping && work.lastState != batch.StateDone {
+				if work.w == nil {
+					work.lastState = batch.StateStopped
+					bChanged = true
+				} else {
+					err = work.w.Stop()
+					if err == nil || err.Error() == "wrong state to stop" {
+						work.lastState = work.w.GetState()
+						bChanged = true
+					} else {
+						work.lastState = workStateError
+					}
+				}
 			}
 
-			err = workItem.w.Stop()
-			if err == nil || err.Error() == "wrong state to stop" {
-				workItem.status.Stat = workItem.w.GetStateString()
-			} else {
-				workItem.status.Stat = "error"
-			}
+		default:
+			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "unknown 'BachExecInsttCd':"+job.BachExecInsttCd)
+			continue
 		}
 
 		if bChanged {
-			workItem.status.TmAtStat = time.Now().Format(timeFormatString)
-			rClient.SetKey(redisStatusKeyPrefix+workItem.name, &workItem.status, 0)
+			updStr := map[string]interface{}{}
+
+			if work.lastState == batch.StateRunning && strings.Compare(job.BachExecStCd, "BT00400001") != 0 {
+				updStr["bach_exec_st_cd"] = "BT00400001"
+			} else if work.lastState != batch.StateRunning && strings.Compare(job.BachExecStCd, "BT00400002") != 0 {
+				updStr["bach_exec_st_cd"] = "BT00400002"
+			}
+
+			if !work.tmExeced.IsZero() && !work.tmExeced.Equal(job.Execdt) {
+				updStr["execdt"] = work.tmExeced
+			}
+
+			if len(updStr) > 0 {
+				dbUpdate := db.Table("bach_job")
+				dbUpdate = dbUpdate.Where("bach_exec_cd = ?", job.BachExecCd)
+				dbUpdate = dbUpdate.Updates(updStr)
+				if dbUpdate.Error != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+				}
+			}
 		}
 	}
 
-	return mgrWorkPeriod, nil
+	return delay, nil
 }
 
+func findJobFromJobList(execCd string, list []workContext) *workContext {
+	for i := 0; i < len(list); i++ {
+		if strings.Compare(execCd, list[i].bachExecCd) == 0 {
+			return &list[i]
+		}
+	}
+
+	return nil
+}
+
+// utility functions
 func updateRedis(key string, value interface{}) (err error) { // pass pointer of data for value
-	err = nil
 	defer func(err *error) {
 		r := recover()
 		if r != nil {
@@ -314,107 +296,9 @@ func updateRedis(key string, value interface{}) (err error) { // pass pointer of
 	return err
 }
 
-func workMgrTimerFuncUsingDb(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
-	defer func(err *error) {
-		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "PANIC...", r)
-			*err = errors.New("panic recovered")
-		}
-	}(&err)
-
-	delay = mgrWorkPeriod
-
-	type bachJob struct {
-		BachExecCd      string
-		BachExecInsttCd string
-		BachExecCycCd   string
-		execStrHr       string
-		execdt          time.Time
-	}
-	var bachJobList []bachJob
-
-	db := w.MustGet("db").(*gorm.DB)
-	d := db.Table("bach_job")
-	d = d.Select("bach_exec_cd, bach_exec_instt_cd, bach_exec_cyc_cd, exec_str_hr, execdt")
-	d = d.Where("bach_exec_cd IN (?)", bachExecCdString)
-	tx := d.Find(&bachJobList)
-	if tx.Error != nil {
-		return delay, errors.New("failed to get batch job list")
-	}
-
-	for idx := 0; idx < len(workList); idx++ {
-		workItem := &workList[idx]
-
-		bChanged := false // flag for status change
-
-		// check if workItem's status is changed
-		if workItem.w != nil {
-			curStatus := workItem.w.GetStateString()
-			if workItem.status.Stat != curStatus {
-				utility.PrintLog(bcncommon.SystemLogTrace, "workMgrFunc->statusCheck:"+workItem.name, "status changed: "+workItem.status.Stat+" -> "+curStatus)
-				if workItem.req.Req == "run" && workItem.status.Stat == "running" && curStatus != "running" {
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck", "something happened in ", workItem.name)
-				}
-
-				workItem.status.Stat = curStatus
-				bChanged = true
-			}
-		}
-
-		jobId := func() int {
-			for i, job := range bachJobList {
-				if job.BachExecCd == workItem.key {
-					return i
-				}
-			}
-			return -1
-		}()
-
-		if jobId < 0 {
-			continue // no key to handle it
-		}
-
-		if workItem.req.Req == "run" && workItem.status.Stat != "running" {
-			bChanged = true
-
-			if workItem.w == nil {
-				workItem.w, err = workItem.setFunc(w.GetBatch(), workItem.name)
-				if err == nil {
-					workItem.status.Stat = workItem.w.GetStateString()
-				} else {
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->setFunc:"+workItem.name, err)
-					workItem.status.Stat = "error"
-				}
-			} else {
-				err = workItem.w.Run()
-				if err != nil {
-					workItem.status.Stat = "error"
-				} else {
-					workItem.status.Stat = workItem.w.GetStateString()
-				}
-			}
-		} else if workItem.req.Req == "stop" && (workItem.status.Stat != "stopped" && workItem.status.Stat != "stopping") {
-			bChanged = true
-
-			if workItem.w == nil {
-				// nothing to do and should not be happened
-				utility.PrintLog(bcncommon.SystemLogError, "workMgrFunc->statusCheck:"+workItem.name, "[FATAL] something went wrong. this should not be happened")
-				continue
-			}
-
-			err = workItem.w.Stop()
-			if err == nil || err.Error() == "wrong state to stop" {
-				workItem.status.Stat = workItem.w.GetStateString()
-			} else {
-				workItem.status.Stat = "error"
-			}
-		}
-
-		if bChanged {
-			workItem.status.TmAtStat = time.Now().Format(timeFormatString)
-			//rClient.SetKey(redisStatusKeyPrefix+workItem.name, &workItem.status, 0)
-		}
-	}
-
-	return mgrWorkPeriod, nil
+func updateBachValue(db *gorm.DB, bachExecCd, bachValue string) error {
+	dbUpdate := db.Table("bach_job")
+	dbUpdate = dbUpdate.Where("bach_exec_cd = ?", bachExecCd)
+	dbUpdate = dbUpdate.Update("bach_value", bachValue)
+	return dbUpdate.Error
 }

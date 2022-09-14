@@ -213,7 +213,6 @@ type GoglOtimpChgCertReq struct {
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 type GoglOtimpChgCertReply struct {
-	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
 }
 
 // PinNoLostRegSocCertReq MEM-22-001 핀 번호 분실 등록 소셜 인증
