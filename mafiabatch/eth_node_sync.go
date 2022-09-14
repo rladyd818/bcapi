@@ -25,8 +25,6 @@ const ethBufferBlockNum = 6 // 1 min
 const ethMaxNodeQueryNum = 8
 const ethMaxRetryNum = uint8(3)
 
-const ethRedisKey string = "BAT_EthNodeSyncInfo"
-
 type ethNodeSyncCtx struct {
 	bachExecCd      string
 	blockNum        uint64
@@ -40,9 +38,10 @@ type ethQueryResult struct {
 	err error
 }
 
-func setWork4EthNodeSync(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
+	blkNumStr := workArg.(string)
 	var blkNum uint64
-	if strings.Compare(bachValue, "") == 0 {
+	if strings.Compare(blkNumStr, "") == 0 {
 		client := b.MustGet("eth").(*ethclient.Client)
 
 		newCtx, cancel := context.WithTimeout(context.TODO(), 30*time.Second)
@@ -57,7 +56,7 @@ func setWork4EthNodeSync(b *batch.Batch, tag, bachExecCd, bachValue string) (w *
 		// make some buffer to prevent a timing issue between batch server and api server
 		blkNum -= ethBufferBlockNum
 	} else {
-		blkNum, err = strconv.ParseUint(bachValue, 10, 64)
+		blkNum, err = strconv.ParseUint(blkNumStr, 10, 64)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "setWork4EthNodeSync->ParseUint", err)
 			return
@@ -79,7 +78,7 @@ func setWork4EthNodeSync(b *batch.Batch, tag, bachExecCd, bachValue string) (w *
 		return nil, nodeErr
 	}
 
-	w, err = b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc, tag) // use short period at the beginning
+	w, err = b.NewTimerWork(ethSyncPeriodFast, ethTimerFunc, workName) // use short period at the beginning
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4EthNodeSync->NewTimerWork", err)
 		return w, err

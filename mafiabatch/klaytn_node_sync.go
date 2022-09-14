@@ -43,9 +43,10 @@ type klaytnQueryResult struct {
 	err error
 }
 
-func setWork4KlaytnNodeSync(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
+func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
+	blkNumStr := workArg.(string)
 	var blkNum uint64
-	if strings.Compare(bachValue, "") == 0 {
+	if strings.Compare(blkNumStr, "") == 0 {
 		client := b.MustGet("klaytn").(web3.Client)
 
 		blkNum, err = klaytnsdkservice.GetLatestBlockNumber(client, nil)
@@ -57,14 +58,14 @@ func setWork4KlaytnNodeSync(b *batch.Batch, tag, bachExecCd, bachValue string) (
 		// make some buffer to prevent a timing issue between batch server and api server
 		blkNum -= klaytnBufferBlockNum
 	} else {
-		blkNum, err = strconv.ParseUint(bachValue, 10, 64)
+		blkNum, err = strconv.ParseUint(blkNumStr, 10, 64)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->ParseUint", err)
 			return w, err
 		}
 	}
 
-	w, err = b.NewTimerWork(klaytnSyncPeriodFast, klaytnNodeSyncTimerFunc, tag) // use short period at the beginning
+	w, err = b.NewTimerWork(klaytnSyncPeriodFast, klaytnNodeSyncTimerFunc, workName) // use short period at the beginning
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->NewTimerWork", err)
 		return w, err
