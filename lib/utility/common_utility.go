@@ -808,7 +808,11 @@ func (e *ErrNCode) WrapCode(code string) {
 }
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
-	PrintLog(bcncommon.SystemLogError, tag, err.Error())
+	if err == nil {
+		PrintLog(bcncommon.SystemLogError, tag, "")
+	} else {
+		PrintLog(bcncommon.SystemLogError, tag, err.Error())
+	}
 	PrintLog(bcncommon.SystemLogError, code, name)
 	return &ErrNCode{code: code, msg: msg, err: err}
 }
