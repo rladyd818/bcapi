@@ -791,6 +791,10 @@ func (e *ErrNCode) Error() string {
 	return e.err.Error()
 }
 
+func (e *ErrNCode) Err() error {
+	return e.err
+}
+
 func (e *ErrNCode) Wrap(err error) {
 	e.err = err
 }
@@ -808,11 +812,11 @@ func (e *ErrNCode) WrapCode(code string) {
 }
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
-	if err == nil {
-		PrintLog(bcncommon.SystemLogError, tag, "")
-	} else {
+	if err != nil {
 		PrintLog(bcncommon.SystemLogError, tag, err.Error())
 	}
-	PrintLog(bcncommon.SystemLogError, code, name)
+	if len(code) > 0 || len(name) > 0 {
+		PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+	}
 	return &ErrNCode{code: code, msg: msg, err: err}
 }
