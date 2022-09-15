@@ -3683,7 +3683,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postVot.VotTitle = pRequest.VotInfo.VotTitle
 		postVot.VotEnddt = endDt
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
-		postVot.VotStCd = bcnmafiacart.VotReg
+		postVot.VotStCd = bcnmafiacart.VotInProgress
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Create(&postVot)", postVot)
@@ -5214,7 +5214,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postVot.VotTitle = pRequest.VotInfo.VotTitle
 		postVot.VotEnddt = endDt
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
-		postVot.VotStCd = bcnmafiacart.VotReg
+		postVot.VotStCd = bcnmafiacart.VotInProgress
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVot)", postVot)
