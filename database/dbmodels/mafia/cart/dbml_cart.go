@@ -492,3 +492,17 @@ type CartBaseBrd struct {
 func (CartBaseBrd) TableName() string {
 	return "cart_base_brd"
 }
+
+// MmbPostVot : 회원게시물투표
+type MmbPostVot struct {
+	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	CartRegId    string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`              //카르텔등록ID
+	PostVotRegId string    `json:"post_vote_reg_id" gorm:"column:post_vot_reg_id"`      //게시물투표등록ID
+	VotStCd      string    `json:"vote_state_code" gorm:"column:vot_st_cd"`             //투표상태코드
+	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
+}
+
+// TableName : mmb_post_vot
+func (MmbPostVot) TableName() string {
+	return "mmb_post_vot"
+}
