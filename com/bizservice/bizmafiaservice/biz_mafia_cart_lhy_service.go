@@ -1177,7 +1177,7 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 		MmbRegId:     postVotInfo.MmbRegId,     //회원등록ID
 		CartRegId:    postVotInfo.CartRegId,    //카르텔등록ID
 		PostVotRegId: postVotInfo.PostVotRegId, //게시물투표등록ID
-		VotStCd:      "",                       //투표상태코드
+		MmbVotStCd:   "CA01800002",             //회원투표상태코드
 	}
 
 	if err := tx.Create(&mmbPostVot).Error; err != nil {
