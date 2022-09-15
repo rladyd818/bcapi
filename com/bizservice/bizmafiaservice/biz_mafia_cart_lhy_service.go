@@ -1108,8 +1108,26 @@ func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAu
 // @Return bool, string, string
 func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafiacart.PostVotReq) (bool, string, string) {
 	var (
-		postVotInfo bmlmafiacart.PostVotInfo // 회원 카르텔 권한 정보
+		postVotAuthInfo bmlmafiacart.PostVotAuthInfo // 회원 카르텔 권한 정보
 	)
+
+	// 권한 체크
+	// 로그인 회원이 해당 카르텔 회원인지 조회
+	dMmbCartAuthInfo := db.Select(`
+		mnc.mmb_reg_id,
+		mnc.cart_reg_id,
+		pv.post_vot_reg_id
+		`)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbNo)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pPostVotReq.CartNo)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_brd cb on cb.cart_reg_id  = ct.cart_reg_id and cb.brd_st_cd = 'CA00800002' and cb.brd_no = ?", pPostVotReq.BrdNo)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_post cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id and cp.post_st_cd = 'CA00900002' and cp.bltn_no = ?", pPostVotReq.BltnNo)
+	dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id and pv.vot_st_cd = 'CA01500002' and pv.post_vot_no = ?", pPostVotReq.PostVotNo)
+	if err := dMmbCartAuthInfo.Find(&postVotAuthInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PostVotReq-->dMmbCartAuthInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -1119,10 +1137,27 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 		}
 	}()
 
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 회원 카르텔 투표 정보 생성
+	mmbPostVot := dbmlmafiacart.MmbPostVot{
+		MmbRegId:     postVotAuthInfo.MmbRegId,     //회원등록ID
+		CartRegId:    postVotAuthInfo.CartRegId,    //카르텔등록ID
+		PostVotRegId: postVotAuthInfo.PostVotRegId, //게시물투표등록ID
+		MmbVotStCd:   "CA01800002",                 //회원투표상태코드
+		Regdt:        srvrTime,                     //등록일
+	}
+
+	if err := tx.Create(&mmbPostVot).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PostVotReq-->mmbPostVot", err.Error())
+		tx.Rollback()
+		return false, bcncommon.E000100001, "투표를 하셨습니다"
+	}
+
 	for _, voteItem := range pPostVotReq.VotItemList {
 
-		// 권한 체크
-		// 로그인 회원이 해당 카르텔 회원인지 조회
+		var postVotInfo bmlmafiacart.PostVotInfo // 회원 카르텔 권한 정보
+
 		dMmbCartAuthInfo := db.Select(`
 		mnc.mmb_reg_id,
 		mnc.cart_reg_id,
@@ -1141,7 +1176,7 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_brd cb on cb.cart_reg_id  = ct.cart_reg_id and cb.brd_st_cd = 'CA00800002' and cb.brd_no = ?", pPostVotReq.BrdNo)
 		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_post cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id and cp.post_st_cd = 'CA00900002' and cp.bltn_no = ?", pPostVotReq.BltnNo)
 		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join post_vot pv on pv.cart_post_reg_id = cp.cart_post_reg_id and pv.vot_st_cd = 'CA01500002' and pv.post_vot_no = ?", pPostVotReq.PostVotNo)
-		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join post_vot_item pvi on pvi.post_vot_reg_id = pv.post_vot_reg_id and pvi.vot_item_no = ?", voteItem.VotItemNo)
+		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join post_vot_item pvi on pvi.post_vot_reg_id = pv.post_vot_reg_id and pvi.vot_item_no = ?", voteItem)
 		if err := dMmbCartAuthInfo.Find(&postVotInfo).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "PostVotReq-->dMmbCartAuthInfo", err.Error())
 			tx.Rollback()
@@ -1149,7 +1184,7 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 		}
 
 		// 가입된 카르텔의 게시판 게시물의 투표 항목인지 체크
-		if strings.Compare(postVotInfo.VotItemNo, voteItem.VotItemNo) == 0 {
+		if strings.Compare(postVotInfo.VotItemNo, voteItem) == 0 {
 
 			dPostVotItem := tx.Exec(`
 			update post_vot_item set
@@ -1170,20 +1205,6 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-	}
-
-	// 회원 카르텔 투표 정보 생성
-	mmbPostVot := dbmlmafiacart.MmbPostVot{
-		MmbRegId:     postVotInfo.MmbRegId,     //회원등록ID
-		CartRegId:    postVotInfo.CartRegId,    //카르텔등록ID
-		PostVotRegId: postVotInfo.PostVotRegId, //게시물투표등록ID
-		MmbVotStCd:   "CA01800002",             //회원투표상태코드
-	}
-
-	if err := tx.Create(&mmbPostVot).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "PostVotReq-->mmbPostVot", err.Error())
-		tx.Rollback()
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback

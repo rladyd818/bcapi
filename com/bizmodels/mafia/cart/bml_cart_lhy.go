@@ -112,16 +112,24 @@ type CartUndbosAuthSaveReq struct {
 
 // PostVotReq : 게시물투표 요청
 type PostVotReq struct {
-	MmbNo       string        `json:"member_number" binding:"required"`    //회원번호
-	CartNo      string        `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNo       string        `json:"board_number" binding:"required"`     //게시판번호
-	BltnNo      string        `json:"bulletin_number" binding:"required"`  //게시번호
-	PostVotNo   string        `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotItemList []VotItemList `json:"vote_item_list" binding:"required"`   //투표항목목록
+	MmbNo       string   `json:"member_number" binding:"required"`    //회원번호
+	CartNo      string   `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo       string   `json:"board_number" binding:"required"`     //게시판번호
+	BltnNo      string   `json:"bulletin_number" binding:"required"`  //게시번호
+	PostVotNo   string   `json:"post_vote_number" binding:"required"` //게시물투표번호
+	VotItemList []string `json:"vote_item_list" binding:"required"`   //투표항목목록
 }
 
 type VotItemList struct {
 	VotItemNo string `json:"vote_item_number" binding:"required"` //투표항목번호
+}
+
+// PostVotAuthInfo : 게시물투표권한정보
+type PostVotAuthInfo struct {
+	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`         //회원등록ID
+	CartRegId    string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`         //카르텔등록ID
+	VotItemRegId string `json:"vote_item_reg_id" gorm:"primary_key; column:vot_item_reg_id"` //투표항목등록ID
+	PostVotRegId string `json:"post_vote_reg_id" gorm:"column:post_vot_reg_id"`              //게시물투표등록ID
 }
 
 // PostVotInfo : 게시물투표정보
