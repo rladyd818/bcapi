@@ -45,7 +45,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	err = db.Select(`cb.brd_typ_cd BrdTypCd, c.cart_no, cb.brd_no BrdNo, cp.bltn_no BltnNo, nci.img_logic_path ProfNftCrdImgUrl
-					, mi.mmb_no PostMmbNo, mi.nick PostMmbNick, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '') Ctt
+					, mi.mmb_no MmbNo, mi.nick Nick, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '') Ctt
 					, mps.sympty_icon_cd SymptyIconCd, cp.coment_tot_cnt ComentCnt, cp.regdt Regdt, cp.file_apnd_yn FileApndYn
 					, post_file.apnd_file_dv_cd ApndFileDvCd, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), post_file.file_logic_path, '') FileUrl
 					, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
@@ -107,6 +107,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				BlkMmbYn:         v.BlkMmbYn,
 				ProfNftCrdImgUrl: v.ProfNftCrdImgUrl,
 				Ctt:              v.Ctt,
+				FileApndYn:       v.FileApndYn,
 				SymptyIconCd:     v.SymptyIconCd,
 				SymptyCnt:        countSympty,
 				ComentCnt:        v.ComentCnt,
