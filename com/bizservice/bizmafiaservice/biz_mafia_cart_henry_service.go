@@ -3418,7 +3418,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 		reply.VotList = append(reply.VotList, bmlmafiacart.VotItemForPostInfoInq{
 			VotItemNo: v.VotItemNo,
-			VotItemNm: v.VotItemNo,
+			VotItemNm: v.VotItemNm,
 			VotCnt:    v.VotCnt,
 			VotImgUrl: v.VotImgUrl,
 		})
@@ -4938,7 +4938,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 		reply.VotList = append(reply.VotList, bmlmafiacart.VotForCartNotiMttrInfoInq{
 			VotItemNo: v.VotItemNo,
-			VotItemNm: v.VotItemNo,
+			VotItemNm: v.VotItemNm,
 			VotCnt:    v.VotCnt,
 			VotImgUrl: v.VotImgUrl,
 		})
