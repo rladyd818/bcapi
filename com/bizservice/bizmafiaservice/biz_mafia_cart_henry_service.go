@@ -6462,12 +6462,18 @@ func convVotDtToLayout(layout string, pDt string) (endDt time.Time, err error) {
 
 	// 일과 시의 분할
 	adt = strings.Split(pDt, bcnmafiacart.DtFmtSpaceStr)
+	if len(adt) != 2 {
+		return endDt, errors.New("앱으로부터의 잘못된 일시 포맷")
+	}
 	// 날짜
 	_, err = dtBuilder.WriteString(adt[0])
 	// 일시 구분자
 	_, err = dtBuilder.WriteString(bcnmafiacart.DtFmtDivStr)
 	// 시간 파싱
 	adt = strings.Split(adt[1], bcnmafiacart.TmFmtDivStr)
+	if len(adt) != 3 {
+		return endDt, errors.New("앱으로부터의 잘못된 시간 포맷" + err.Error())
+	}
 	// am, pm 계산
 	t, err = strconv.Atoi(adt[1])
 	if err != nil {
