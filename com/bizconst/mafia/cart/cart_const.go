@@ -97,9 +97,6 @@ const (
 	ImgSize1 = "CM00300001" // 100*200
 	ImgSize2 = "CM00300002" // 250*300
 
-	// 날짜 형식
-	DateLayout = "2006-01-02"
-
 	// 이용권한의 분류
 	AuthTyReg = "reg"          // 등록
 	AuthTyInq = "inq"          // 조회
@@ -114,4 +111,13 @@ const (
 
 	VistScor    = "CA00600001" // 방문점사
 	PostRegScor = "CA00600002" // 게시글등록점수
+
+	// 시간포맷용
+	PM                 = "pm" //오후
+	DtSecondDefaultStr = "00" //시간의 기본 초
+	AddUTC9            = 9    //UTC 타임존 시간
+	DtFmtUTCTailStr    = "Z"  //RFC3339 의 시간 포맷에 따른 UTC 타임존
+	DtFmtDivStr        = "T"  //RFC3339 의 시간 포맷에 따른 일과 시간의 구분자
+	TmFmtDivStr        = ":"  //RFC3339 의 시간 포맷에 따른 시간, 분, 초의 구분자
+	DtFmtSpaceStr      = " "  // 클라이언트에서 보내주는 일시 포맷의 공백 구분자
 )
