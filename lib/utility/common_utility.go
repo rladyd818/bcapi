@@ -788,7 +788,14 @@ type ErrNCode struct {
 }
 
 func (e *ErrNCode) Error() string {
+	if e.err == nil {
+		return ""
+	}
 	return e.err.Error()
+}
+
+func (e *ErrNCode) Err() error {
+	return e.err
 }
 
 func (e *ErrNCode) Wrap(err error) {
@@ -808,7 +815,11 @@ func (e *ErrNCode) WrapCode(code string) {
 }
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
-	PrintLog(bcncommon.SystemLogError, tag, err.Error())
-	PrintLog(bcncommon.SystemLogError, code, name)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogError, tag, err.Error())
+	}
+	if len(code) > 0 || len(name) > 0 {
+		PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+	}
 	return &ErrNCode{code: code, msg: msg, err: err}
 }

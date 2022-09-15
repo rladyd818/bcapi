@@ -8,7 +8,6 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
-	"github.com/go-redis/redis"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"io"
@@ -19,7 +18,6 @@ import (
 
 const stakingRewardPeriod = 1500 * time.Millisecond
 const stakingRewardMaxRoutineNum = 128
-const stakingRewardRedisKey string = "BAT_stakingRewardInfo"
 
 var rewardCoinQnt = map[string]int{
 	"NF00200005": 120, // union: consigliere
@@ -39,22 +37,15 @@ type mmbInfoForReward struct {
 }
 
 type stakingRewardCtx struct {
+	bachExecCd   string
+	beginTm      time.Time
+	endTm        time.Time
+	done         uint
+	total        uint
 	mu           sync.Mutex
 	mmbList      []mmbInfoForReward
 	retryMmbList []*mmbInfoForReward
-	done         uint
-	total        uint
-	beginTm      time.Time
-	endTm        time.Time
-	nextUpdateTm time.Time
-	cumErrNum    uint
-}
-
-type stakingRewardInfo struct {
-	Time      time.Time `json:"time"`
-	Done      uint      `json:"done"`
-	Total     uint      `json:"total"`
-	CumErrNum uint      `json:"cum_err_num"`
+	cumErrNum    int
 }
 
 //func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
@@ -67,10 +58,7 @@ type stakingRewardInfo struct {
 //	return s, nil
 //}
 
-func setWork4StakingReward(b *batch.Batch, tag, bachExecCd, bachValue string) (w *batch.Work, err error) {
-	_ = bachExecCd
-	_ = bachValue
-
+func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	defer func(err *error) {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)
@@ -78,16 +66,24 @@ func setWork4StakingReward(b *batch.Batch, tag, bachExecCd, bachValue string) (w
 		}
 	}(&err)
 
-	workCtx := stakingRewardCtx{}
-	db := b.MustGet("db").(*gorm.DB)
+	cycJobInfo := workArg.(bachCycJobInfo)
 
-	// get launch time
-	if value, exist := b.Get(tag + "_ScheTime"); exist {
-		workCtx.endTm = value.(time.Time)
-	} else {
-		workCtx.endTm = time.Now()
+	workCtx := stakingRewardCtx{
+		bachExecCd: bachExecCd,
+		endTm:      cycJobInfo.execTm,
+		done:       0,
 	}
-	workCtx.beginTm = workCtx.endTm.AddDate(0, 0, -1)
+
+	if strings.Compare(cycJobInfo.workArg, "") == 0 {
+		workCtx.beginTm = workCtx.endTm.AddDate(0, 0, -1)
+	} else {
+		workCtx.beginTm, err = time.Parse(timeFormatString, cycJobInfo.workArg)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	db := b.MustGet("db").(*gorm.DB)
 
 	// get member list
 	limit := 100
@@ -114,22 +110,9 @@ func setWork4StakingReward(b *batch.Batch, tag, bachExecCd, bachValue string) (w
 		}
 	}
 
-	workCtx.done = 0
 	workCtx.total = uint(len(workCtx.mmbList))
 
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		return nil, errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
-
-	var info stakingRewardInfo
-	rErr := rClient.GetKey(stakingRewardRedisKey, &info)
-	if rErr != nil && rErr != redis.Nil {
-		return nil, rErr
-	}
-
-	w, err = b.NewPeriodicWork(stakingRewardPeriod, stakingRewardPeriodicFunc, stakingRewardListFunc, stakingRewardMaxRoutineNum, tag, false)
+	w, err = b.NewPeriodicWork(stakingRewardPeriod, stakingRewardPeriodicFunc, stakingRewardListFunc, stakingRewardMaxRoutineNum, workName, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward->NewPeriodicWork", err)
 		return nil, err
@@ -160,6 +143,7 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 	workCtx := w.GetArg().(*stakingRewardCtx)
 
 	if workCtx.total == workCtx.done {
+		updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, workCtx.endTm.Format(timeFormatString))
 		return nil, io.EOF
 	}
 
@@ -197,27 +181,6 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 		workCtx.retryMmbList = workCtx.retryMmbList[retryMmbIdx:]
 	}
 	workCtx.mu.Unlock()
-
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		return nil, errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
-
-	var info stakingRewardInfo
-	now := time.Now()
-	if workCtx.nextUpdateTm.After(now) {
-		workCtx.nextUpdateTm = now.Add(time.Minute)
-		info.Time = now
-		info.Total = workCtx.total
-		info.Done = workCtx.done
-		info.CumErrNum = workCtx.cumErrNum
-
-		rErr := rClient.SetKey(stakingRewardRedisKey, &info, 0)
-		if rErr != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardListFunc->SetKey", rErr)
-		}
-	}
 
 	return argList, err
 }
