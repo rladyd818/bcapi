@@ -1079,11 +1079,22 @@ func CartSettpInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoR
 
 	var (
 		cartSettpInfoReply bmlmafiacart.CartSettpInfoReply // 카르텔설정정보회신
+		cartActSt          string                          // 카르텔활동상태코드
 	)
 
-	// 카르텔설정정보
-	subQuery := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = 'CA002' AND use_yn = 'Y'")
-	d1 := db.Select(`
+	// 카르텔 활동 상태
+	d2 := db.Select("mnc.cart_ntry_st_cd").Table("cart c")
+	d2 = d2.Joins("INNER JOIN mmb_ntry_cart mnc ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_no = ? AND mnc.mmb_reg_id = ?", pCartSettpInfoReq.CartNo, pMmbInfo.MmbRegId)
+	if err := d2.Find(&cartActSt).Error; err != nil {
+		//utility.PrintLog(bcncommon.SystemLogError, "CartSettpInfoInq-->Find", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205016, err.Error())
+		return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReply{}
+	}
+
+	if cartActSt == "CA00300004" {
+		// 카르텔설정정보
+		subQuery := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = 'CA002' AND use_yn = 'Y'")
+		d1 := db.Select(`
 			ci.img_logic_path,
 			c.cart_nm,
 			cci.com_cd_nm,
@@ -1093,20 +1104,27 @@ func CartSettpInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoR
 			mnc.noti_notc_yn,
 			mnc.coment_notc_yn,
 			mnc.cart_mmb_grd_cd,
-			cai.undbos_mgnt_yn,
-			cai.brd_cre_yn,
-			cai.mmb_mgnt_yn
+			IFNULL(cai.undbos_mgnt_yn, 'N') as undbos_mgnt_yn,
+			IFNULL(cai.brd_cre_yn, 'N') as brd_cre_yn,
+			IFNULL(cai.mmb_mgnt_yn, 'N') as mmb_mgnt_yn
 		`)
-	d1 = d1.Table("(?) as cci", subQuery)
-	d1 = d1.Joins("INNER JOIN cart c ON c.cart_lvl_cd = cci.com_cd AND c.cart_no = ?", pCartSettpInfoReq.CartNo)
-	d1 = d1.Joins("LEFT OUTER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id")
-	d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	d1 = d1.Joins("INNER JOIN cart_auth_info cai ON cai.cart_reg_id = c.cart_reg_id AND cai.mmb_reg_id = mnc.mmb_reg_id")
-	if err := d1.Find(&cartSettpInfoReply).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartSettpInfoInq-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205016, err.Error())
-		return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReply{}
+		d1 = d1.Table("(?) as cci", subQuery)
+		d1 = d1.Joins("INNER JOIN cart c ON c.cart_lvl_cd = cci.com_cd AND c.cart_no = ?", pCartSettpInfoReq.CartNo)
+		d1 = d1.Joins("LEFT OUTER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id")
+		d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+		d1 = d1.Joins("LEFT OUTER JOIN cart_auth_info cai ON cai.cart_reg_id = c.cart_reg_id AND cai.mmb_reg_id = mnc.mmb_reg_id")
+		if err := d1.Find(&cartSettpInfoReply).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartSettpInfoInq-->Find", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205016, err.Error())
+			return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReply{}
+		}
+
+	} else {
+		//utility.PrintLog(bcncommon.SystemLogDebug, "ApvWatgMmbListInq-->cartAuthInfo", )
+		//utility.PrintLog(bcncommon.SystemLogDebug, "ApvWatgMmbListInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, bmlmafiacart.CartSettpInfoReply{}
 	}
+
 	return true, "", "", cartSettpInfoReply
 }
 
