@@ -773,8 +773,10 @@ type RegBrdInqReply struct {
 
 // BrdForRegBrdInq 게시판목록
 type BrdForRegBrdInq struct {
-	BrdNo string `json:"board_number"` //게시판번호
-	BrdNm string `json:"board_name"`   //게시판명
+	BrdNo     string `json:"board_number"`      //게시판번호
+	BrdTypCd  string `json:"board_type_code"`   //게시판유형코드
+	BrdNm     string `json:"board_name"`        //게시판명
+	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 }
 
 // PostInfoInqReq "CART-17-002	게시물 정보 조회"
