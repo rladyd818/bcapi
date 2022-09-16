@@ -42,7 +42,7 @@ type NewCartNoInfo struct {
 // CartMainUnfySrchReq "CART-01-001	카르텔 메인 통합 검색"
 type CartMainUnfySrchReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	Srchw string `json:"srchtext" binding:"required"`      //검색어
+	Srchw string `json:"srchtext" binding:"omitempty"`     //검색어
 }
 type CartMainUnfySrchReply struct {
 	UsrSrchRslt  []UsrSrchRsltForCartMainUnfySrch  `json:"user_search_result"`  //사용자검색결과
@@ -87,7 +87,7 @@ type MmbForAllMmbListSrch struct {
 // AllCartListInqReq "CART-01-003	전체 카르텔 목록 조회"
 type AllCartListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	Srchw      string `json:"srchtext" binding:"required"`      //검색어
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -109,7 +109,7 @@ type CartForAllCartListInq struct {
 type CartUnfySrchReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
-	Srchw  string `json:"srchtext" binding:"required"`      //검색어
+	Srchw  string `json:"srchtext" binding:"omitempty"`     //검색어
 }
 type CartUnfySrchReply struct {
 	UsrSrchRslt      []UsrSrchRsltForCartUnfySrch      `json:"user_search_result"`       //사용자검색결과
@@ -1085,6 +1085,7 @@ type BrdPostListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
 	BrdNo      string `json:"board_number" binding:"required"`  //게시판번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -1145,7 +1146,7 @@ type PostDclReply struct {
 type CartNotiMttrListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
-	BrdNo      string `json:"board_number" binding:"required"`  //게시판번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -1155,6 +1156,7 @@ type CartNotiMttrListInqReply struct {
 
 // PostForCartNotiMttrListInq 게시물목록
 type PostForCartNotiMttrListInq struct {
+	BrdNo        string                           `json:"board_number"`       //게시판번호
 	BltnNo       string                           `json:"bulletin_number"`    //게시번호
 	PostMmbNo    string                           `json:"post_member_number"` //게시회원번호
 	PostTitle    string                           `json:"post_title"`         //게시물제목
@@ -1173,6 +1175,7 @@ type PostFileForCartNotiMttrListInq struct {
 // PostNFileForCartNotiMttrListInq 게시물과 파일
 type PostNFileForCartNotiMttrListInq struct {
 	CartPostRegId string
+	BrdNo         string `json:"board_number"`           //게시판번호
 	BltnNo        string `json:"bulletin_number"`        //게시번호
 	PostMmbNo     string `json:"post_member_number"`     //게시회원번호
 	PostTitle     string `json:"post_title"`             //게시물제목
@@ -1380,6 +1383,7 @@ type CartNotiMttrDelReply struct {
 type OnlneCherListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -1389,6 +1393,7 @@ type OnlneCherListInqReply struct {
 
 // PostForOnlneCherListInq 게시물목록
 type PostForOnlneCherListInq struct {
+	BrdNo                   string `json:"board_number"`                        //게시판번호
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
 	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
