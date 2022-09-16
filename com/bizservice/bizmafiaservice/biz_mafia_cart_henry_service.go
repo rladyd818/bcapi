@@ -2783,7 +2783,10 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	post.BltnNo = pRequest.BltnNo
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostComentChg --> Find(&post)", post)
-	err = db.Limit(1).Find(&post, &post).Error
+	err = db.
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
+		Limit(1).Find(&post, &post).Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostComentChg --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Nm, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -2796,6 +2799,7 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	// 댓글등록아이디 조회, 권한 : 본인만 가능
 	err = db.Table(`(select * from post_coment where coment_no = ?) post_coment`, pRequest.ComentNo).
+		Joins(`inner join (select * from cart_post where cart_post_reg_id = ?) cp on cp.cart_post_reg_id = post_coment.cart_post_reg_id`, post.CartPostRegId).
 		Limit(1).Find(&comment).Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostComentChg --> Find(&comment)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Nm, bcnmafiacommon.E001201065Msg, err)
@@ -2814,14 +2818,8 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// update할 댓글 초기화
-	comment.InitPostComment()
-
-	comment.CartPostRegId = post.CartPostRegId
 	comment.Coment = pRequest.Coment
 	comment.ComentImgUrl = pRequest.ComentImgUrl
-	comment.ComentNo = pRequest.ComentNo
-	comment.MmbRegId = pMmbInfo.MmbRegId
 	comment.PrtsComentRegId = prtsComentRegId
 	comment.Regdt = srvrTime
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostComentChg --> Updates(&comment)", comment)
