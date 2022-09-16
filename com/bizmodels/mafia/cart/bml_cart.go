@@ -1613,6 +1613,7 @@ type CartWtddtInfoReq struct {
 // CartWtddtMmbGrdCd : 카르텔탈퇴회원등급코드
 type CartWtddtMmbGrdCd struct {
 	CartRegId         string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          //카르텔등록ID
+	CartNtryStCd      string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`         //카르텔가입상태코드
 	CartMmbGrdCd      string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`        //카르텔회원등급코드
 	UndbosAppottStCd  string `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"` //언더보스임명상태코드
 	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
