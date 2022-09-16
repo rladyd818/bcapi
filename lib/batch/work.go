@@ -162,19 +162,21 @@ func (w *Work) Run() error {
 	w.mu.Lock()
 
 	if w.pf == nil && w.tf == nil {
-		logef("something wrong. this work(%p,%s) is not created properly", w, w.tag)
+		w.state = StateError
 		w.mu.Unlock()
+
+		logef("something wrong. this work(%p,%s) is not created properly", w, w.tag)
 		return errors.New("this work is not created properly")
 	}
 
-	if w.state != StateInited && w.state != StateStopped && w.state != StateDone {
+	if !(w.state == StateInited || w.state == StateStopped || w.state == StateDone || w.state == StateError) {
 		w.mu.Unlock()
+
 		return errors.New("wrong state to run")
 	}
 
 	w.ctx, w.cancel = context.WithCancel(w.batch.ctx)
 	w.state = StateRunning
-
 	w.mu.Unlock()
 
 	logtf("Work(%p,%s) is started!", w, w.tag)
@@ -193,9 +195,10 @@ func (w *Work) Cancel() {
 	if w.state != StateRunning {
 		w.mu.Unlock()
 
-		logef("Can't cancel work while it's \"%s\")", stateNames[w.state])
+		logef("Can't cancel work while it's '%s')", stateNames[w.state])
 		return
 	}
+
 	w.state = StateStopping
 	w.mu.Unlock()
 
@@ -208,9 +211,10 @@ func (w *Work) Stop() error {
 	if w.state != StateRunning {
 		w.mu.Unlock()
 
-		logef("Can't stop work while it's \"%s\")", stateNames[w.state])
+		logef("Can't stop work while it's '%s')", stateNames[w.state])
 		return errors.New("wrong state to stop")
 	}
+
 	w.state = StateStopping
 	w.mu.Unlock()
 
@@ -250,9 +254,6 @@ loop:
 					}
 				} else if err == io.EOF {
 					timer.Stop()
-
-					logtf("Work(%p,%s) - Received EOF from ListFunc... set status as Done", w, w.tag)
-
 					w.cancel()
 
 					w.ctx = nil
@@ -260,6 +261,18 @@ loop:
 
 					w.setState(StateDone)
 
+					logtf("Work(%p,%s) - Received EOF from ListFunc... setting status as 'DONE'", w, w.tag)
+					break loop
+				} else if err == ErrStateError {
+					timer.Stop()
+					w.cancel()
+
+					w.ctx = nil
+					w.cancel = nil
+
+					w.setState(StateError)
+
+					logtf("Work(%p,%s) - Received 'StateError' from ListFunc... setting status as 'ERROR'", w, w.tag)
 					break loop
 				} else {
 					logef("ListFunc returned error(%s)", err)
@@ -284,7 +297,7 @@ loop:
 		case wait := <-w.stop:
 			timer.Stop()
 
-			logtf("Work(%p,%s) received \"stop\" command", w, w.tag)
+			logtf("Work(%p,%s) received 'stop' command", w, w.tag)
 
 			if wait {
 				w.checkStopped()
@@ -314,8 +327,21 @@ loop:
 			if newDelay > 0 {
 				timer = time.NewTimer(newDelay)
 			} else {
-				logtf("Work(%p,%s) timer-loop exiting - no more work from client or client issued stop", w, w.tag)
-				break loop
+				w.cancel()
+
+				w.ctx = nil
+				w.cancel = nil
+
+				if err == io.EOF {
+					w.setState(StateDone)
+					logtf("Work(%p,%s) timer-loop exiting - no more work from client... setting status as 'Done'", w, w.tag)
+				} else if err == ErrStateError {
+					w.setState(StateError)
+					logtf("Work(%p,%s) timer-loop exiting - client returned error to stop... setting status as 'Error'", w, w.tag)
+				}
+
+				logtf("Work(%p,%s) TIMER-LOOP EXITED", w, w.tag)
+				return
 			}
 
 		case <-w.ctx.Done():
@@ -333,7 +359,9 @@ loop:
 	}
 
 	w.cancel()
+
 	w.ctx = nil
+	w.cancel = nil
 
 	// since wait function runs synchronously, no need to run "checkStopped" function here
 	w.setState(StateStopped)
@@ -376,7 +404,7 @@ func (w *Work) timerLauncher() (delay time.Duration, err error) {
 	w.mu.Unlock()
 
 	delay, err = w.tf(w, newRtn.ctx)
-	if err != nil {
+	if err != nil && delay > 0 {
 		logef("TimerFunc FAILED! (%s)", err)
 	}
 

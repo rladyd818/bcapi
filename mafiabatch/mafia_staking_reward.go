@@ -70,7 +70,7 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 
 	workCtx := stakingRewardCtx{
 		bachExecCd: bachExecCd,
-		endTm:      cycJobInfo.execTm,
+		endTm:      cycJobInfo.refTm,
 		done:       0,
 	}
 
