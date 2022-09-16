@@ -834,6 +834,7 @@ type VotInfoForPostInfoInq struct {
 	VotTitle  string `json:"vote_title"`                          //투표제목
 	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
 	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
+	VotCpltYn string `json:"vote_compl_fg"`                       //투표완료여부
 }
 
 // VotItemForPostInfoInq 투표목록
@@ -850,6 +851,7 @@ type VotNItemForPostInfoInq struct {
 	VotTitle  string `json:"vote_title"`                          //투표제목
 	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
 	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
+	VotCpltYn string `json:"vote_compl_fg"`                       //투표완료여부
 	VotItemNo string `json:"vote_item_number"`                    //투표항목번호
 	VotItemNm string `json:"vote_item_name"`                      //투표항목명
 	VotCnt    int64  `json:"vote_count"`                          //투표수
@@ -1243,6 +1245,7 @@ type VotInfoForCartNotiMttrInfoInq struct {
 	VotTitle  string `json:"vote_title"`                          //투표제목
 	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
 	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
+	VotCpltYn string `json:"vote_compl_fg"`                       //투표완료여부
 }
 
 // VotForCartNotiMttrInfoInq 투표목록
@@ -1258,6 +1261,7 @@ type VotNItemForCartNotiMttrInfoInq struct {
 	VotTitle  string `json:"vote_title"`                          //투표제목
 	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
 	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
+	VotCpltYn string `json:"vote_compl_fg"`                       //투표완료여부
 	VotItemNo string `json:"vote_item_number"`                    //투표항목번호
 	VotItemNm string `json:"vote_item_name"`                      //투표항목명
 	VotCnt    int64  `json:"vote_count"`                          //투표수

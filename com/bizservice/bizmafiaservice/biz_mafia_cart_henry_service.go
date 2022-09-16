@@ -3398,10 +3398,11 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 투표정보와 항목목록 조회
 	err = db.Select(`post_vot.post_vot_no PostVotNo, post_vot.vot_title VotTitle, post_vot.vot_enddt VotEndDtm
 				, post_vot.vot_typ_cd VotTypCd, post_vot_item.vot_item_no VotItemNo, post_vot_item.item_nm VotItemNm, post_vot_item.vot_cnt VotCnt
-				, post_vot_item_file.file_logic_path VotImgUrl`).
+				, post_vot_item_file.file_logic_path VotImgUrl, if(mpv.post_vot_reg_id != null, 'Y', 'N') VotCpltYn`).
 		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, post.CartPostRegId).
 		Joins(`inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
 		Joins(`inner join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
+		Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot) mpv on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`).
 		Scan(&votsNItems).Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Nm, bcnmafiacommon.E001201041Msg, err)
@@ -3415,6 +3416,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			reply.VotInfo.VotTitle = v.VotTitle
 			reply.VotInfo.VotEndDtm = v.VotEndDtm
 			reply.VotInfo.VotTypCd = v.VotTypCd
+			reply.VotInfo.VotCpltYn = v.VotCpltYn
 		}
 		reply.VotList = append(reply.VotList, bmlmafiacart.VotItemForPostInfoInq{
 			VotItemNo: v.VotItemNo,
@@ -4916,12 +4918,12 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 투표정보와 항목목록 조회
-	err = db.Select(`post_vot.post_vot_no PostVotNo, post_vot.vot_title VotTitle
-				, post_vot.vot_enddt VotEndDtm, post_vot.vot_typ_cd VotTypCd, post_vot_item.vot_item_no VotItemNo
-				, post_vot_item.item_nm VotItemNm, post_vot_item.vot_cnt VotCnt, post_vot_item_file.file_logic_path VotImgUrl`).
+	err = db.Select(`post_vot.post_vot_no PostVotNo, post_vot.vot_title VotTitle, post_vot.vot_enddt VotEndDtm, post_vot.vot_typ_cd VotTypCd, post_vot_item.vot_item_no VotItemNo
+				, post_vot_item.item_nm VotItemNm, post_vot_item.vot_cnt VotCnt, post_vot_item_file.file_logic_path VotImgUrl, if(mpv.post_vot_reg_id != null, 'Y', 'N') VotCpltYn`).
 		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, noticemttr.CartPostRegId).
 		Joins(`inner join post_vot_item on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
 		Joins(`inner join post_vot_item_file on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
+		Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot) mpv on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`).
 		Scan(&votsNItems).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Nm, bcnmafiacommon.E001201094Msg, err)
@@ -4935,6 +4937,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			reply.VotInfo.VotTitle = v.VotTitle
 			reply.VotInfo.VotEndDtm = v.VotEndDtm
 			reply.VotInfo.VotTypCd = v.VotTypCd
+			reply.VotInfo.VotCpltYn = v.VotCpltYn
 		}
 		reply.VotList = append(reply.VotList, bmlmafiacart.VotForCartNotiMttrInfoInq{
 			VotItemNo: v.VotItemNo,
