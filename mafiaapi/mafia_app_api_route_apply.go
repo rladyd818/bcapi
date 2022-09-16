@@ -253,7 +253,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)         // CART-17-007 게시판 정보 조회
 		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
 		rgAppApiCart.POST("/postdeclarationrequest", postDclReq)      // CART-17-009	게시물 신고 요청
-		rgAppApiCart.POST("/postsearch", postSrchReq)                 // CART-17-010	게시물  검색
 		rgAppApiCart.POST("/postvote", PostVotReq)                    // CART-22-001	게시물 투표 요청
 
 		// 공지사항
