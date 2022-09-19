@@ -13,10 +13,13 @@ const (
 	StateStopping
 	StateStopped
 	StateDone
+	StateError
 	StateMax
 )
 
-var stateNames = [StateMax]string{"inited", "running", "stopping", "stopped"}
+var ErrStateError = errors.New("can't continue to work")
+
+var stateNames = [StateMax]string{"inited", "running", "stopping", "stopped", "done", "error"}
 
 type PeriodicFunc func(w *Work, ctx context.Context, arg interface{}) error // error
 type ListFunc func(w *Work, availNum int) ([]interface{}, error)            // arg list, error
@@ -287,14 +290,14 @@ func (b *Batch) checkStopped() {
 			stoppedNum := 0
 			for _, work := range b.works { // length of b.works can't be changed while it's stopping state. so no need mutex lock here!
 				workState := work.GetState()
-				if workState == StateStopped || workState == StateInited || workState == StateDone {
+				if workState == StateStopped || workState == StateInited || workState == StateDone || workState == StateError {
 					stoppedNum++
 				}
 			}
 
 			for _, schedule := range b.schedules { // length of b.works can't be changed while it's stopping state. so no need mutex lock here!
 				workState := schedule.GetState()
-				if workState == StateStopped || workState == StateInited || workState == StateDone {
+				if workState == StateStopped || workState == StateInited || workState == StateDone || workState == StateError {
 					stoppedNum++
 				}
 			}

@@ -14,8 +14,8 @@ import (
 
 const mgrWorkPeriod = 5 * time.Second
 const mgrWorkCheckJobPeriod = 1 * time.Minute
+const mgrWorkRetryPeriod = 3 * time.Minute
 const bachJobLimit = 20
-const workStateError = -1
 const timeFormatString = "2006-01-02 15:04:05"
 
 const (
@@ -63,7 +63,7 @@ const (
 )
 
 type bachCycJobInfo struct {
-	execTm  time.Time
+	refTm   time.Time
 	workArg string
 }
 
@@ -82,6 +82,7 @@ type workContext struct {
 	bachExecCd    string
 	bachExecCycCd string
 	execStrHr     string
+	refTm         time.Time
 	tm2Exec       time.Time
 	tmExeced      time.Time
 	setFunc       func(*batch.Batch, string, string, interface{}) (*batch.Work, error) // *batch.Batch, workName, bachExecCd, arg
@@ -107,10 +108,9 @@ var allWorkList = []workContext{
 	{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
 	//{name: "StakingRewardAlarm", setFunc: setWork4StakingRewardAlarm, bachExecCd: "BT00100005"},
 	{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
+	{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
 	//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: ""},
 }
-
-///////////////////////////////////////////////////////////////////////////////////
 
 func SetWorks(b *batch.Batch) (err error) {
 	if mgrWork != nil {
@@ -137,10 +137,12 @@ func SetWorks(b *batch.Batch) (err error) {
 		(*workCtx.workList)[idx].lastState = batch.StateInited
 		if idx == 0 {
 			workCtx.dbWhereStr = "bach_exec_cd IN('" + (*workCtx.workList)[idx].bachExecCd
-		} else if idx == len(*workCtx.workList)-1 {
-			workCtx.dbWhereStr += "', '" + (*workCtx.workList)[idx].bachExecCd + "')"
 		} else {
 			workCtx.dbWhereStr += "', '" + (*workCtx.workList)[idx].bachExecCd
+		}
+
+		if idx == len(*workCtx.workList)-1 {
+			workCtx.dbWhereStr += "')"
 		}
 	}
 
@@ -182,26 +184,31 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			if work.lastState != curState {
 				updStr := map[string]interface{}{}
 
-				if curState == batch.StateRunning {
-					updStr["bach_exec_st_cd"] = "BT00400001"
-					updStr["execdt"] = work.tmExeced
-				} else if curState == batch.StateStopped { //|| curState == batch.StateError {
+				if curState == batch.StateStopped {
 					updStr["bach_exec_st_cd"] = "BT00400002"
-					updStr["execdt"] = work.tmExeced
 				} else if curState == batch.StateDone {
+					updStr["bach_exec_st_cd"] = "BT00400002"
+
 					if strings.Compare(work.bachExecCycCd, "BT00300002") == 0 {
-						work.tm2Exec = work.tm2Exec.Add(1 * time.Hour)
+						work.refTm = work.refTm.Add(1 * time.Hour)
+						work.tm2Exec = work.refTm
 						work.w = nil
 					} else if strings.Compare(work.bachExecCycCd, "BT00300003") == 0 {
-						work.tm2Exec = work.tm2Exec.AddDate(0, 0, 1)
+						work.refTm = work.refTm.AddDate(0, 0, 1)
+						work.tm2Exec = work.refTm
 						work.w = nil
 					}
-
+				} else if curState == batch.StateError {
 					updStr["bach_exec_st_cd"] = "BT00400002"
-					updStr["execdt"] = work.tmExeced
+
+					if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, "BT00300001") != 0 {
+						work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
+						work.w = nil
+					}
 				}
 
 				if work.reqState == batch.StateRunning && work.lastState == batch.StateRunning && (curState != batch.StateRunning && curState != batch.StateDone) {
+					// need admin alarm
 					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->stateCheck", "unexpected-stop happened in "+work.name)
 				}
 
@@ -250,6 +257,8 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			continue
 		}
 
+		updStr := map[string]interface{}{}
+
 		switch job.BachExecInsttCd {
 		case "BT00200001": // run
 			work.reqState = batch.StateRunning
@@ -258,17 +267,24 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					if work.w == nil {
 						work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, job.BachValue)
 						if err == nil {
+							work.lastState = batch.StateRunning
 							work.tmExeced = now
+
+							updStr["bach_exec_st_cd"] = "BT00400001"
+							updStr["execdt"] = work.tmExeced
 						} else {
-							work.lastState = workStateError
 							utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to setFunc '"+work.name+"'. err:", err)
 						}
 					} else {
 						err = work.w.Run()
 						if err == nil {
+							work.lastState = batch.StateRunning
 							work.tmExeced = now
+
+							updStr["bach_exec_st_cd"] = "BT00400001"
+							updStr["execdt"] = work.tmExeced
 						} else {
-							work.lastState = workStateError
+							work.lastState = work.w.GetState()
 							utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->Run", "failed to run '"+work.name+"'. err:", err)
 						}
 					}
@@ -280,6 +296,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 
 					at, parseErr := parseBachStrHr(work.execStrHr, now)
 					if parseErr == nil {
+						work.refTm = at
 						work.tm2Exec = at
 					} else {
 						// need admin alarm
@@ -288,12 +305,15 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 				}
 
 				if !now.Before(work.tm2Exec) && work.lastState != batch.StateRunning && work.w == nil {
-					cycJobInfo := bachCycJobInfo{work.tm2Exec, job.BachValue}
+					cycJobInfo := bachCycJobInfo{work.refTm, job.BachValue}
 					work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, cycJobInfo)
 					if err == nil {
+						work.lastState = batch.StateRunning
 						work.tmExeced = now
+
+						updStr["bach_exec_st_cd"] = "BT00400001"
+						updStr["execdt"] = work.tmExeced
 					} else {
-						work.lastState = workStateError
 						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to run '"+work.name+"'. err:", err)
 					}
 				}
@@ -304,13 +324,22 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			if work.lastState == batch.StateRunning && work.w != nil {
 				err = work.w.Stop()
 				if err != nil && err.Error() != "wrong state to stop" {
-					work.lastState = workStateError
+					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->stop", "failed to stop '"+work.name+"'. err:", err)
 				}
 			}
 
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "unknown 'BachExecInsttCd':"+job.BachExecInsttCd)
 			continue
+		}
+
+		if len(updStr) > 0 {
+			dbUpdate := db.Table("bach_job")
+			dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
+			dbUpdate = dbUpdate.Updates(updStr)
+			if dbUpdate.Error != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+			}
 		}
 	}
 

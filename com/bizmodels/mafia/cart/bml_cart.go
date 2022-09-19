@@ -773,8 +773,10 @@ type RegBrdInqReply struct {
 
 // BrdForRegBrdInq 게시판목록
 type BrdForRegBrdInq struct {
-	BrdNo string `json:"board_number"` //게시판번호
-	BrdNm string `json:"board_name"`   //게시판명
+	BrdNo     string `json:"board_number"`      //게시판번호
+	BrdTypCd  string `json:"board_type_code"`   //게시판유형코드
+	BrdNm     string `json:"board_name"`        //게시판명
+	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 }
 
 // PostInfoInqReq "CART-17-002	게시물 정보 조회"
@@ -1012,10 +1014,7 @@ type PostChgReq struct {
 	BltnNo       string               `json:"bulletin_number" binding:"required"`  //게시번호
 	PostCtt      string               `json:"post_contents" binding:"required"`    //게시물내용
 	FileApndYn   string               `json:"file_appendix_fg" binding:"required"` //파일첨부여부
-	VotYn        string               `json:"vote_fg" binding:"required"`          //투표여부
 	PostFileList []PostFileForPostChg `json:"post_file_list" binding:"omitempty"`  //게시물파일목록
-	VotInfo      VotInfoForPostChg    `json:"vote_info" binding:"omitempty"`       //투표정보
-	VotList      []VotForPostChg      `json:"vote_list" binding:"omitempty"`       //투표목록
 }
 type PostChgReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
@@ -1338,11 +1337,8 @@ type CartNotiMttrChgReq struct {
 	PostTitle    string                       `json:"post_title" binding:"required"`         //게시물제목
 	PostCtt      string                       `json:"post_contents" binding:"required"`      //게시물내용
 	FileApndYn   string                       `json:"file_appendix_fg" binding:"required"`   //파일첨부여부
-	VotYn        string                       `json:"vote_fg" binding:"required"`            //투표여부
 	ComentWrtgYn string                       `json:"comment_writing_fg" binding:"required"` //댓글작성여부
 	PostFileList []PostFileForCartNotiMttrChg `json:"post_file_list" binding:"omitempty"`    //게시물파일목록
-	VotInfo      VotInfoForCartNotiMttrChg    `json:"vote_info" binding:"omitempty"`         //투표정보
-	VotList      []VotForCartNotiMttrChg      `json:"vote_list" binding:"omitempty"`         //투표목록
 }
 type CartNotiMttrChgReply struct {
 	BltnNo string `json:"bulletin_number"` //게시번호
