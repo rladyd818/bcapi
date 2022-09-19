@@ -3821,7 +3821,6 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
-	pRequest.VotYn = strings.ToUpper(pRequest.VotYn)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-17-004	게시물  수정  요청*/ getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
@@ -3865,8 +3864,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// TODO upsert시 moddt 가 달라지는데, 과연 이 과정이 필요한지 다시 확인 필요.
 
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
-	if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 && strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 &&
-		strings.Compare(cartPost.VotYn, pRequest.VotYn) == 0 && cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
+	if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 && strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 && cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
 		enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201046, "", bcnmafiacommon.E001201046Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -3919,7 +3917,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = pRequest.FileApndYn
-	cartPost.VotYn = pRequest.VotYn
+	//cartPost.VotYn = pRequest.VotYn
 	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
 	//cartPost.ComentTotCnt = 0
 	//cartPost.Regdt = srvrTime
@@ -3976,232 +3974,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 	}
 
-	//-- 투표여부에 따른 투표정보 등록
-	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
-		// !!!!!!중요!!!!!!! 기존 투표정보만 요청파라미터의 투표번호로 조회 후 그 정보를 이용하여 upsert하고, 하위의 투표항목과 파일들은 모두 삭제 후 요청파라미터로 신규 등록한다.
-		var (
-			endDt           time.Time
-			postVot         dbmlmafiacart.PostVot
-			postVotItem     dbmlmafiacart.PostVotItem
-			postVotItems    []dbmlmafiacart.PostVotItem
-			postVotItemFile dbmlmafiacart.PostVotItemFile
-		)
-
-		// 기존 투표정보 조회
-		postVot.CartPostRegId = cartPost.CartPostRegId
-		err = tx.Limit(1).Find(&postVot, &postVot).Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Find(&postVot)", postVot)
-			enc = enc.NewErrNCode("PostChg --> Find(&postVot)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Find(&postVot)", postVot)
-
-		// 투표가 등록상태가 아니라면 수정할 수 없음.
-		if strings.Compare(postVot.VotStCd, bcnmafiacart.VotInProgress) == 0 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201088, "", bcnmafiacommon.E001201088Msg, errors.New("투표가 진행중이므로 투표 정보를 수정할 수 없습니다."))
-			return reply, false, enc.Code(), enc.Msg()
-		} else if strings.Compare(postVot.VotStCd, bcnmafiacart.VotEnded) == 0 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201088, "", bcnmafiacommon.E001201088Msg, errors.New("투표가 종료되었으므로 투표 정보를 수정할 수 없습니다."))
-			return reply, false, enc.Code(), enc.Msg()
-		} else {
-			// 투표정보는 제외하고(업데이트 해야하기 때문), 투표항목 및 파일 삭제
-			// 투표 항목 조회
-			err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
-			if err != nil {
-				tx.Rollback()
-				enc = enc.NewErrNCode("PostChg --> Scan(&postVotItems)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Scan(&postVotItems)", postVotItems)
-
-			for _, v := range postVotItems {
-				// 투표 항목 파일 삭제
-				postVotItemFile.InitPostVotItemFile()
-				crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-					enc = enc.NewErrNCode("PostChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					enc = enc.NewErrNCode("PostChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("투표항목 삭제 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				// 투표 항목 삭제
-				postVotItem.InitPostVotItem()
-				postVotItem.VotItemRegId = v.VotItemRegId
-				crdValid = tx.Delete(&postVotItem, &postVotItem)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Delete(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("PostChg --> Delete(&postVotItem)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					enc = enc.NewErrNCode("PostChg --> Delete(&postVotItem)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("투표항목 파일 삭제 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-			}
-
-			// 투표종료시간
-			endDt, err = convVotDtToLayout(time.RFC3339, pRequest.VotInfo.VotEnddt)
-			if err != nil {
-				tx.Rollback()
-				enc = enc.NewErrNCode("PostChg --> Parse()", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-
-			// 투표정보
-			if len(postVot.PostVotRegId) < 1 {
-				// 기존정보가 없다면 신규생성
-				postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
-				postVot.Regdt = srvrTime
-				postVot.Regr = pMmbInfo.MmbRegId
-				postVot.CartPostRegId = cartPost.CartPostRegId
-			} else {
-				// 업데이트할 항목들
-				postVot.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-				postVot.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-			}
-			// 공통 업데이트 또는 생성항목들
-			postVot.PostVotNo = pRequest.VotInfo.PostVotNo //postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber) - 생성이 아닌 요청파라미터로부터 받은 번호로 등록
-			postVot.VotTitle = pRequest.VotInfo.VotTitle
-			postVot.VotEnddt = endDt
-			postVot.VotTypCd = pRequest.VotInfo.VotTypCd
-			utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> upsert(&postVot)", postVot)
-			// upsert
-			crdValid = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "post_vot_reg_id"}},
-				DoUpdates: clause.AssignmentColumns([]string{"post_vot_no", "vot_title", "vot_enddt", "vot_typ_cd", "moddt", "modifr"}),
-			}).Create(&postVot)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				enc = enc.NewErrNCode("PostChg --> upsert(&postVot)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				enc = enc.NewErrNCode("PostChg --> upsert(&postVot)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 투표정보 업데이트 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			crdValid = nil
-
-			//-- 투표항목
-			for i, v := range pRequest.VotList {
-				// 투표항목 정보
-				postVotItem.InitPostVotItem()
-				postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
-				postVotItem.PostVotRegId = postVot.PostVotRegId
-				postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
-				postVotItem.ItemNm = v.VotItemNm
-				postVotItem.SrtSeq = int64(i)
-				postVotItem.Regdt = srvrTime
-				// 투표항목 등록
-				crdValid = tx.Create(&postVotItem)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Create(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("PostChg --> Create(&postVotItem)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Create(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("PostChg --> Create(&postVotItem)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 투표항목 등록 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				crdValid = nil
-
-				// 투표항목의 첨부파일
-				postVotItemFile.InitPostVotItemFile()
-				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
-				postVotItemFile.RegSeq = int64(i)
-				postVotItemFile.FileNm = v.VotItemNm
-				postVotItemFile.FileLogicPath = v.VotImgUrl
-				postVotItemFile.Regdt = srvrTime
-				postVotItemFile.Regr = pMmbInfo.MmbRegId
-				// 투표항목의 첨부파일 등록
-				crdValid = tx.Create(&postVotItemFile)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("PostChg --> Create(&postVotItemFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("PostChg --> Create(&postVotItemFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 투표항목의 첨부파일 등록 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				crdValid = nil
-			}
-		}
-	} else {
-		// 투표정보가 없다면 투표정보, 투표항목, 파일까지 모두 삭제
-		var (
-			postVot         dbmlmafiacart.PostVot
-			postVotItem     dbmlmafiacart.PostVotItem
-			postVotItems    []dbmlmafiacart.PostVotItem
-			postVotItemFile dbmlmafiacart.PostVotItemFile
-		)
-		// 투표 항목 조회
-		err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
-		if err != nil {
-			tx.Rollback()
-			enc = enc.NewErrNCode("PostChg --> Scan(&postVotItems)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Scan(&postVotItems)", postVotItems)
-
-		for _, v := range postVotItems {
-			// 투표 항목 파일 삭제
-			postVotItemFile.InitPostVotItemFile()
-			crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-				enc = enc.NewErrNCode("PostChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-				enc = enc.NewErrNCode("PostChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("투표항목 삭제 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			// 투표 항목 삭제
-			postVotItem.InitPostVotItem()
-			postVotItem.VotItemRegId = v.VotItemRegId
-			crdValid = tx.Delete(&postVotItem, &postVotItem)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Delete(&postVotItem)", postVotItem)
-				enc = enc.NewErrNCode("CartNotiMttrChg", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostChg --> Delete(&postVotItem)", postVotItem)
-				enc = enc.NewErrNCode("CartNotiMttrChg", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Nm, bcnmafiacommon.E001201085Msg, errors.New("투표항목 파일 삭제 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-		}
-	}
+	// !! 게시물의 투표 등록, 수정, 삭제 불가함. 게시글 등록과 함께 투표가 시작되므로 본문내용만 변경 가능함.
 
 	// 6. 트랜잭션 종료
 	// 트랜잭션 COMMIT and 오류시 Rollback
@@ -5337,7 +5110,6 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
-	pRequest.VotYn = strings.ToUpper(pRequest.VotYn)
 	pRequest.ComentWrtgYn = strings.ToUpper(pRequest.ComentWrtgYn)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -5432,7 +5204,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = pRequest.FileApndYn
-	cartPost.VotYn = pRequest.VotYn
+	//cartPost.VotYn = pRequest.VotYn
 	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
 	//cartPost.ComentTotCnt = 0
 	//cartPost.Regdt = srvrTime
@@ -5489,237 +5261,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		}
 	}
 
-	//-- 투표여부에 따른 투표정보 등록
-	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
-		// !!!!!!중요!!!!!!! 기존 투표정보만 요청파라미터의 투표번호로 조회 후 그 정보를 이용하여 upsert하고, 하위의 투표항목과 파일들은 모두 삭제 후 요청파라미터로 신규 등록한다.
-		var (
-			endDt           time.Time
-			postVot         dbmlmafiacart.PostVot
-			postVotItem     dbmlmafiacart.PostVotItem
-			postVotItems    []dbmlmafiacart.PostVotItem
-			postVotItemFile dbmlmafiacart.PostVotItemFile
-		)
-
-		// 기존 투표정보 조회
-		postVot.CartPostRegId = cartPost.CartPostRegId
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postVot)", postVot)
-		err = tx.Limit(1).Find(&postVot, &postVot).Error
-		if err != nil {
-			tx.Rollback()
-			enc = enc.NewErrNCode("CartNotiMttrChg --> Find(&postVot)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201098Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postVot)", postVot)
-
-		// 투표가 등록상태가 아니라면 수정할 수 없음.
-		if strings.Compare(postVot.VotStCd, bcnmafiacart.VotInProgress) == 0 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("CartNotiMttrChg --> Compare()", bcnmafiacommon.E001201088, "", bcnmafiacommon.E001201088Msg, errors.New("진행중인 투표는 수정할 수 없습니다."))
-			return reply, false, enc.Code(), enc.Msg()
-		} else if strings.Compare(postVot.VotStCd, bcnmafiacart.VotEnded) == 0 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("CartNotiMttrChg --> Compare()", bcnmafiacommon.E001201088, "", bcnmafiacommon.E001201088Msg, errors.New("종료된 투표는 수정할 수 없습니다."))
-			return reply, false, enc.Code(), enc.Msg()
-		} else {
-			// 투표정보는 제외하고(업데이트 해야하기 때문), 투표항목 및 파일 삭제
-			// 투표 항목 조회
-			err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).Scan(&postVotItems).Error
-			if err != nil {
-				tx.Rollback()
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Scan(&postVotItems)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Nm, bcnmafiacommon.E001201084Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Scan(&postVotItems)", postVotItems)
-
-			for _, v := range postVotItems {
-				// 투표 항목 파일 삭제
-				postVotItemFile.InitPostVotItemFile()
-				crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-					enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-					enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("투표항목 삭제 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				// 투표 항목 삭제
-				postVotItem.InitPostVotItem()
-				postVotItem.VotItemRegId = v.VotItemRegId
-				crdValid = tx.Delete(&postVotItem, &postVotItem)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItem)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItem)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("투표항목 파일 삭제 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-			}
-
-			// 투표종료시간
-			endDt, err = convVotDtToLayout(time.RFC3339, pRequest.VotInfo.VotEnddt)
-			if err != nil {
-				tx.Rollback()
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Parse()", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-
-			// 투표정보
-			if len(postVot.PostVotRegId) < 1 {
-				// 기존정보가 없다면 신규생성
-				postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
-				postVot.Regdt = srvrTime
-				postVot.Regr = pMmbInfo.MmbRegId
-				postVot.CartPostRegId = cartPost.CartPostRegId
-			} else {
-				// 업데이트할 항목들
-				postVot.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-				postVot.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-			}
-			// 공통 업데이트 또는 생성항목들
-			postVot.PostVotNo = pRequest.VotInfo.PostVotNo //postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber) - 생성이 아닌 요청파라미터로부터 받은 번호로 등록
-			postVot.VotTitle = pRequest.VotInfo.VotTitle
-			postVot.VotEnddt = endDt
-			postVot.VotTypCd = pRequest.VotInfo.VotTypCd
-			postVot.Regdt = srvrTime
-			postVot.Regr = pMmbInfo.MmbRegId
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> upsert(&postVot)", postVot)
-			// upsert
-			crdValid = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "post_vot_reg_id"}},
-				DoUpdates: clause.AssignmentColumns([]string{"post_vot_no", "vot_title", "vot_enddt", "vot_typ_cd", "moddt", "modifr"}),
-			}).Create(&postVot)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				enc = enc.NewErrNCode("CartNotiMttrChg --> upsert(&postVot)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				enc = enc.NewErrNCode("CartNotiMttrChg --> upsert(&postVot)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 투표항목 수정 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			crdValid = nil
-
-			//-- 투표항목
-			for i, v := range pRequest.VotList {
-				// 투표항목 정보
-				postVotItem.InitPostVotItem()
-				postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
-				postVotItem.PostVotRegId = postVot.PostVotRegId
-				postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixNumber, bcnmafiacart.SuffixNumber)
-				postVotItem.ItemNm = v.VotItemNm
-				postVotItem.SrtSeq = int64(i)
-				postVotItem.Regdt = srvrTime
-				// 투표항목 등록
-				crdValid = tx.Create(&postVotItem)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Create(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("CartNotiMttrChg", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Create(&postVotItem)", postVotItem)
-					enc = enc.NewErrNCode("CartNotiMttrChg", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 투표항목 등록 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				crdValid = nil
-
-				// 투표항목의 첨부파일
-				postVotItemFile.InitPostVotItemFile()
-				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
-				postVotItemFile.RegSeq = int64(i)
-				postVotItemFile.FileNm = v.VotItemNm
-				postVotItemFile.FileLogicPath = v.VotImgUrl
-				postVotItemFile.Regdt = srvrTime
-				postVotItemFile.Regr = pMmbInfo.MmbRegId
-				// 투표항목의 첨부파일 등록
-				crdValid = tx.Create(&postVotItemFile)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("CartNotiMttrChg --> Create(&postVotItemFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("CartNotiMttrChg --> Create(&postVotItemFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 투표항목의 첨부파일 등록 실패"))
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				crdValid = nil
-			}
-		}
-	} else {
-		// 투표정보가 없다면 투표정보, 투표항목, 파일까지 모두 삭제
-		var (
-			postVot         dbmlmafiacart.PostVot
-			postVotItem     dbmlmafiacart.PostVotItem
-			postVotItems    []dbmlmafiacart.PostVotItem
-			postVotItemFile dbmlmafiacart.PostVotItemFile
-		)
-		// 투표 항목 조회
-		err = tx.Table(`(select * from post_vot_item where post_vot_reg_id = ?) post_vot_item`, postVot.PostVotRegId).
-			Scan(&postVotItems).Error
-		if err != nil {
-			tx.Rollback()
-			enc = enc.NewErrNCode("CartNotiMttrChg --> Scan(&postVotItems)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Scan(&postVotItems)", postVotItems)
-
-		for _, v := range postVotItems {
-			// 투표 항목 파일 삭제
-			postVotItemFile.InitPostVotItemFile()
-			crdValid = tx.Where(`vot_item_reg_id = ?`, v.VotItemRegId).Delete(&postVotItemFile)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItemFile) v.VotItemRegId", v.VotItemRegId)
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItemFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("투표항목 삭제 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			// 투표 항목 삭제
-			postVotItem.InitPostVotItem()
-			postVotItem.VotItemRegId = v.VotItemRegId
-			crdValid = tx.Delete(&postVotItem, &postVotItem)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItem) v.VotItemRegId", v.VotItemRegId)
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItem)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Nm, bcnmafiacommon.E001201098Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrChg --> Delete(&postVotItem) v.VotItemRegId", v.VotItemRegId)
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postVotItem)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Nm, bcnmafiacommon.E001201099Msg, errors.New("투표항목 파일 삭제 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-		}
-	}
+	// !! 게시물의 투표 등록, 수정, 삭제 불가함. 게시글 등록과 함께 투표가 시작되므로 본문내용만 변경 가능함.
 
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr = tx.Commit().Error
