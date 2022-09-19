@@ -737,7 +737,6 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
 	if enc.Err() != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> user.GetSocFetchUsr()", enc.Err().Error())
 		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -1515,7 +1514,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
 	if enc.Err() != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> user.GetSocFetchUsr()", enc.Err().Error())
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> user.GetSocFetchUsr()", enc.Error())
 		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -1813,7 +1812,6 @@ func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTok
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc.Err() != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "PinNoChgPinCert --> user.GetSocFetchUsr()", enc.Err().Error())
 		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2081,7 +2079,6 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc.Err() != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", enc.Err().Error())
 		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2329,7 +2326,6 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc.Err() != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "PinNoLostRegSocCert --> user.GetSocFetchUsr()", enc.Err().Error())
 		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
