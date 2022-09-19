@@ -30,7 +30,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNEnty  bmlmafiacart.CartNEnty
 		cartPost   dbmlmafiacart.CartPost
 		err        error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 
 		countSympty int64
 	)

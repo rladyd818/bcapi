@@ -45,7 +45,7 @@ func getLikeSearchSrchw(pSrchw string) string {
 // @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pAction string
 // @Return bmlmafiacart.CartNBrdNEnty, error
 func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pAction string) (
-	cartNBrdNEnty bmlmafiacart.CartNBrdNEnty, enc *utility.ErrNCode) {
+	cartNBrdNEnty bmlmafiacart.CartNBrdNEnty, enc *ErrNCode) {
 	var (
 		err error
 
@@ -175,7 +175,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 // @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string
 // @Return bmlmafiacart.CartNEnty, error
 func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string) (
-	cartNEnty bmlmafiacart.CartNEnty, enc *utility.ErrNCode) {
+	cartNEnty bmlmafiacart.CartNEnty, enc *ErrNCode) {
 	var (
 		err error
 
@@ -253,7 +253,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 // @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string
 // @Return bmlmafiacart.CartNEnty, error
 func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string) (
-	cartNEnty bmlmafiacart.CartNEnty, enc *utility.ErrNCode) {
+	cartNEnty bmlmafiacart.CartNEnty, enc *ErrNCode) {
 	var (
 		err error
 
@@ -323,7 +323,7 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 // @Description :
 // @Param cartRegId string, cartStCd string
 // @Return error
-func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartSt(pCartStCd string) (enc *ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "getErrorMsgForCartSt --> pCartStCd", pCartStCd)
 
 	// 카르텔 상태 오류
@@ -350,7 +350,7 @@ func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
 // @Description :
 // @Param cartRegId string, cartStCd string
 // @Return error
-func getErrorMsgForCartNtrySt(pCartNtryStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartNtrySt(pCartNtryStCd string) (enc *ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "getErrorMsgForCartNtrySt --> pCartNtryStCd", pCartNtryStCd)
 
 	// 카르텔 회원여부
@@ -378,7 +378,7 @@ func getErrorMsgForCartNtrySt(pCartNtryStCd string) (enc *utility.ErrNCode) {
 }
 
 // getErrorMsgForCartPostSt 게시판 상태에 따른 오류 메시지
-func getErrorMsgForCartBrdSt(pBrdRegId string, pBrdStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartBrdSt(pBrdRegId string, pBrdStCd string) (enc *ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "getErrorMsgForCartBrdSt --> pBrdRegId, pBrdStCd", pBrdRegId, pBrdStCd)
 
 	if len(pBrdRegId) < 1 {
@@ -396,7 +396,7 @@ func getErrorMsgForCartBrdSt(pBrdRegId string, pBrdStCd string) (enc *utility.Er
 }
 
 // getErrorMsgForCartPostSt 게시물 상태에 따른 오류 메시지
-func getErrorMsgForCartPostSt(pPostRegId string, pPostStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartPostSt(pPostRegId string, pPostStCd string) (enc *ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "getErrorMsgForCartPostSt --> pPostRegId, pPostStCd", pPostRegId, pPostStCd)
 
 	if len(pPostRegId) < 1 {
@@ -424,7 +424,7 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		users []bmlmafiacart.UsrSrchRsltForCartMainUnfySrch
 		carts []bmlmafiacart.CartSrchRsltForCartMainUnfySrch
 		err   error
-		enc   *utility.ErrNCode
+		enc   *ErrNCode
 	)
 
 	// 핀번호설정완료된 회원만 조회
@@ -489,7 +489,7 @@ func AllMmbListSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		reply bmlmafiacart.AllMmbListSrchReply
 		mmbs  []bmlmafiacart.MmbForAllMmbListSrch
 		err   error
-		enc   *utility.ErrNCode
+		enc   *ErrNCode
 	)
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_info.nick asc`)).
@@ -526,7 +526,7 @@ func AllCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		reply bmlmafiacart.AllCartListInqReply
 		carts []bmlmafiacart.CartForAllCartListInq
 		err   error
-		enc   *utility.ErrNCode
+		enc   *ErrNCode
 	)
 
 	// 카르텔만 조회.
@@ -573,7 +573,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		postsNFiles []bmlmafiacart.CartPostNFileForCartUnfySrch
 		cartPost    dbmlmafiacart.CartPost
 		err         error
-		enc         *utility.ErrNCode
+		enc         *ErrNCode
 		countSympty int64
 	)
 
@@ -716,7 +716,7 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		cartMmbs  []bmlmafiacart.MmbForCartMmbSrch
 		mmbInfo   dbmlmafiamem.MmbInfo
 		err       error
-		enc       *utility.ErrNCode
+		enc       *ErrNCode
 	)
 
 	// 카르텔 맴버 여부 확인
@@ -769,7 +769,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		postsNFiles []bmlmafiacart.PostNFileForCartPostSrch
 		cartPost    dbmlmafiacart.CartPost
 		err         error
-		enc         *utility.ErrNCode
+		enc         *ErrNCode
 		countSympty int64
 	)
 
@@ -889,7 +889,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		mmbCartLists []bmlmafiacart.MmbCartForCartMainInfoInq
 		rcmdCarts    []bmlmafiacart.RcmdCartForCartMainInfoInq
 		err          error
-		enc          *utility.ErrNCode
+		enc          *ErrNCode
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -945,7 +945,7 @@ func RcmdCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		reply     bmlmafiacart.RcmdCartListInqReply
 		rcmdCarts []bmlmafiacart.RcmdCartForRcmdCartListInq
 		err       error
-		enc       *utility.ErrNCode
+		enc       *ErrNCode
 	)
 
 	// 추천카르텔.
@@ -998,7 +998,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 		err, txErr error
 		srvrTime   time.Time
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	// 카르텔에 가입된 맴버정보 조회. (가입되지 않았을 경우 맴버만 조회됨. 카르텔 및 가입정보는 조회되지 않음). 상태와 상관없이 조회되어야 상태에 따른 안내가 가능함.
@@ -1233,7 +1233,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		cartPost   dbmlmafiacart.CartPost
 		cart       dbmlmafiacart.Cart
 		err        error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 		crdValid   *gorm.DB
 		srvrTime   time.Time
 
@@ -1511,7 +1511,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		postFileList []bmlmafiacart.PostFileForBltnAtclListInq
 		cartPost     dbmlmafiacart.CartPost
 		err          error
-		enc          *utility.ErrNCode
+		enc          *ErrNCode
 		countSympty  int64 // 공감수
 	)
 
@@ -1610,7 +1610,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		profile   bmlmafiacart.ProfileForCartMenuInq
 		brds      []bmlmafiacart.BrdForCartMenuInq
 		err       error
-		enc       *utility.ErrNCode
+		enc       *ErrNCode
 	)
 
 	// 카르텔 맴버 여부 확인
@@ -1685,7 +1685,7 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNBrdNEnty  bmlmafiacart.CartNBrdNEnty
 		mmbCartBrdBkmk dbmlmafiacart.MmbCartBrdBkmk
 		err            error
-		enc            *utility.ErrNCode
+		enc            *ErrNCode
 		crdValid       *gorm.DB
 		srvrTime       time.Time
 	)
@@ -1781,7 +1781,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.CartIvtnMmbListInqReq) (bmlmafiacart.CartIvtnMmbListInqReply, bool, string, string) {
 	var (
 		err       error
-		enc       *utility.ErrNCode
+		enc       *ErrNCode
 		mmbList   []bmlmafiacart.MmbForCartIvtnMmbListInq
 		reply     bmlmafiacart.CartIvtnMmbListInqReply
 		cartNEnty bmlmafiacart.CartNEnty
@@ -1844,7 +1844,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		frndMmbInfo   dbmlmafiamem.MmbInfo   // 초대 대상회원정보
 		frndIvtn      dbmlmafiacart.MmbCartFrndIvtn
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 		srvrTime      time.Time
 		crdValid      *gorm.DB
 	)
@@ -1947,7 +1947,7 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNEnty   bmlmafiacart.CartNEnty
 		cartBrdList []bmlmafiacart.CartBrdForBrdListInq
 		err         error
-		enc         *utility.ErrNCode
+		enc         *ErrNCode
 	)
 
 	// 카르텔 맴버 여부 확인
@@ -2002,7 +2002,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid *gorm.DB
 
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 		brdCount   int64
 	)
 
@@ -2185,7 +2185,7 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid *gorm.DB
 
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	pRequest.AllRdYn = strings.ToUpper(pRequest.AllRdYn)
@@ -2348,7 +2348,7 @@ func BrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBrd       dbmlmafiacart.CartBrd
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		crdValid *gorm.DB
 	)
@@ -2421,7 +2421,7 @@ func BrdAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		cartBrdAuth   dbmlmafiacart.CartBrdAuth
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -2465,7 +2465,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		comments   []bmlmafiacart.ComentForPostComentListInq
 		postComent dbmlmafiacart.PostComent
 		err        error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 		subQFrom   *gorm.DB
 		subQParent *gorm.DB
 		subQChild  *gorm.DB
@@ -2590,7 +2590,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		post       dbmlmafiacart.CartPost
 		srvrTime   time.Time
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 
 		crdValid *gorm.DB
 		tx       *gorm.DB
@@ -2757,7 +2757,7 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		post            dbmlmafiacart.CartPost
 		srvrTime        time.Time
 		err             error
-		enc             *utility.ErrNCode
+		enc             *ErrNCode
 		prtsComentRegId string
 
 		crdValid *gorm.DB
@@ -2837,7 +2837,7 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		post        dbmlmafiacart.CartPost
 		srvrTime    time.Time
 		err, txErr  error
-		enc         *utility.ErrNCode
+		enc         *ErrNCode
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -2982,7 +2982,7 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		comment    dbmlmafiacart.PostComent
 		srvrTime   time.Time
 		err        error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 
 		crdValid *gorm.DB
 	)
@@ -3047,7 +3047,7 @@ func PostComentInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply bmlmafiacart.PostComentInfoInqReply
 		post  dbmlmafiacart.CartPost
 		err   error
-		enc   *utility.ErrNCode
+		enc   *ErrNCode
 	)
 
 	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
@@ -3111,7 +3111,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		sympty   dbmlmafiacart.MmbPostSympty
 		srvrTime time.Time
 		err      error
-		enc      *utility.ErrNCode
+		enc      *ErrNCode
 
 		crdValid *gorm.DB
 	)
@@ -3202,7 +3202,7 @@ func PostSymptyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		reply      bmlmafiacart.PostSymptyInqReply
 		symptyList []bmlmafiacart.SymptyForPostSymptyInq
 		err        error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	err = db.Select(`mmb_info.mmb_no MmbNo, nft_crd_img.img_logic_path MmbProfNftCrdImgUrl, mmb_info.nick Nick, mmb_post_sympty.sympty_icon_cd SymptyIconCd`).
@@ -3245,7 +3245,7 @@ func RegBrdInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNEnty bmlmafiacart.CartNEnty
 		brds      []bmlmafiacart.BrdForRegBrdInq
 		err       error
-		enc       *utility.ErrNCode
+		enc       *ErrNCode
 	)
 
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
@@ -3302,7 +3302,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		postComent dbmlmafiacart.PostComent
 
 		err            error
-		enc            *utility.ErrNCode
+		enc            *ErrNCode
 		votPtcnPpleCnt int64 = 0
 
 		subQFrom   *gorm.DB
@@ -3550,7 +3550,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		srvrTime time.Time
 
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -3817,7 +3817,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		srvrTime time.Time
 
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -4003,7 +4003,7 @@ func PostDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		crdValid *gorm.DB
 	)
@@ -4078,7 +4078,7 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		post          *dbmlmafiacart.CartPost
 		brdNm         string // 이동할 게시판종류명
 		err, txErr    error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -4234,7 +4234,7 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply         bmlmafiacart.BrdInfoInqReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 		err           error
 	)
 
@@ -4274,7 +4274,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postFileList []bmlmafiacart.PostFileForBrdPostListInq
 		cartPost     dbmlmafiacart.CartPost
 		err          error
-		enc          *utility.ErrNCode
+		enc          *ErrNCode
 		countSympty  int64 // 공감수
 	)
 
@@ -4385,7 +4385,7 @@ func PostDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost   dbmlmafiacart.CartPost
 
 		srvrTime time.Time
-		enc      *utility.ErrNCode
+		enc      *ErrNCode
 		err      error
 
 		crdValid *gorm.DB
@@ -4461,7 +4461,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartNEnty   bmlmafiacart.CartNEnty
 		postsNFiles []bmlmafiacart.PostNFileForCartNotiMttrListInq
 		err         error
-		enc         *utility.ErrNCode
+		enc         *ErrNCode
 		crdValid    *gorm.DB
 	)
 
@@ -4570,7 +4570,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postComent       dbmlmafiacart.PostComent
 
 		err            error
-		enc            *utility.ErrNCode
+		enc            *ErrNCode
 		votPtcnPpleCnt int64 = 0
 
 		crdValid   *gorm.DB
@@ -4828,7 +4828,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		srvrTime time.Time
 
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -5106,7 +5106,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		srvrTime time.Time
 
 		err, txErr error
-		enc        *utility.ErrNCode
+		enc        *ErrNCode
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -5292,7 +5292,7 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		crdValid *gorm.DB
 	)
@@ -5379,7 +5379,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		posts       []bmlmafiacart.PostForOnlneCherListInq
 		cartPost    dbmlmafiacart.CartPost
 		err         error
-		enc         *utility.ErrNCode
+		enc         *ErrNCode
 		countSympty int64
 	)
 
@@ -5458,7 +5458,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		postComent    dbmlmafiacart.PostComent
 
 		err error
-		enc *utility.ErrNCode
+		enc *ErrNCode
 
 		crdValid   *gorm.DB
 		subQFrom   *gorm.DB
@@ -5649,7 +5649,7 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err, txErr    error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		crdValid *gorm.DB
 		tx       *gorm.DB
@@ -5791,7 +5791,7 @@ func OnlneCherChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		crdValid *gorm.DB
 	)
@@ -5890,7 +5890,7 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err           error
-		enc           *utility.ErrNCode
+		enc           *ErrNCode
 
 		crdValid *gorm.DB
 	)
