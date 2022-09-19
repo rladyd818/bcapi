@@ -5395,8 +5395,9 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherListInq --> cartNEnty", cartNEnty)
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
-		Select(`cart_brd.brd_no BrdNo, cart_post.bltn_no BltnNo, mmb_info.mmb_no PostMmbNo, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '') PostCtt
-				, cart_post.coment_tot_cnt ComentCnt, nci.img_logic_path ProfNftCrdImgUrl, mps.sympty_icon_cd SymptyIconCd
+		Select(`cart_brd.brd_no BrdNo, cart_post.bltn_no BltnNo, mmb_info.mmb_no PostMmbNo, mmb_info.nick PostMmbNick
+				, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '') PostCtt
+				, cart_post.coment_tot_cnt ComentCnt, nci.img_logic_path PostMmbProfNftCrdImgUrl, mps.sympty_icon_cd SymptyIconCd
 				, cart_post.regdt Regdt`).
 		// 게시물 상태 : 게시중
 		Table(`(select * from cart_post where post_st_cd = ?) cart_post`, bcnmafiacart.CartPosting).
