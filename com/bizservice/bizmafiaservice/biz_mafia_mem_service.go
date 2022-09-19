@@ -1415,6 +1415,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		//user goth.User // 소셜 인증 후 사용자 조회한 결과값
 		user     User
 		tx       *gorm.DB
+		crdValid *gorm.DB
 		srvrTime time.Time
 
 		reply          bmlmafiamem.LgnSocCertReply
@@ -1423,6 +1424,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
 		comCdInfo dbmlcommon.ComCdInfo
+		mmbDvic   dbmlmafiamem.MmbDvic
 
 		rClient utility.RedisClient
 		enc     *ErrNCode
@@ -1582,6 +1584,39 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
 			}
 		}
+
+		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
+		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
+		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+			enc = enc.NewErrNCode("LgnSocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Nm, bcnmafiacommon.E000400022Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 회원 디바이스 정보
+		mmbDvic.MmbRegId = mmbInfo.MmbRegId
+		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
+
+		// 디바이스 정보 조회 후 없을 시 생성
+		crdValid = tx.Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "udid"}},
+			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+		}).Create(&mmbDvic)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
 
 		// -------------3-6. [DB] 로그인 이력 저장
 		switch mmbInfo.MmbStCd {
@@ -2591,8 +2626,12 @@ func (e *ErrNCode) WrapCode(code string) {
 }
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
-	utility.PrintLog(bcncommon.SystemLogError, tag, err.Error())
-	utility.PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, tag, err.Error())
+	}
+	if len(code) > 0 || len(name) > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+	}
 	return &ErrNCode{code: code, msg: msg, err: err}
 }
 
