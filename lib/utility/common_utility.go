@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha512"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -341,9 +342,23 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 					c = len(args)
 				}
 
+				var logLvl string = ""
+				switch pLogMode {
+				case "I":
+					logLvl = "INFO"
+				case "D":
+					logLvl = "DEBUG"
+				case "T":
+					logLvl = "TRACE"
+				case "W":
+					logLvl = "WARN"
+				case "E":
+					logLvl = "ERROR"
+				}
+
 				pc, fn, line, _ := runtime.Caller(c)
 
-				log.Println(getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
+				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
 			default:
 			}
 		}
@@ -795,6 +810,9 @@ func (e *ErrNCode) Error() string {
 }
 
 func (e *ErrNCode) Err() error {
+	if e == nil {
+		return errors.New("")
+	}
 	return e.err
 }
 
