@@ -1013,7 +1013,7 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 	}
 
 	// 업데이트 코드
-	subQuery2 := db.Select("com_cd, refn_value_1").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'AP003' AND cci.use_yn = 'Y'")
+	subQuery2 := db.Select("com_cd, refn_value_1").Table("com_cd_info").Where("com_cd_grp_id = 'AP003' AND use_yn = 'Y'")
 	dbUpdtCd := db.Select("cc.com_cd, cc.refn_value_1").Table("(?) AS cc", subQuery2)
 	dbUpdtCd = dbUpdtCd.Joins("INNER JOIN app_ver_info avi ON cc.com_cd = avi.update_cd").Where("avi.app_ver = ? AND avi.mble_os_cd = (?)", pFrndNpotNotcReq.AppVer, subQuery1)
 	row := dbUpdtCd.Row()

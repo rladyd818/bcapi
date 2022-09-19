@@ -762,20 +762,22 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	// 탈퇴회원의 가입한 카르텔 수
-	dbCntNtryCart := db.Select("cart_reg_id").Table("mmb_ntry_cart").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbCntNtryCart = dbCntNtryCart.Count(&cntNtryCart)
+	// 탈퇴회원의 가입한 카르텔 수(운영중인 카르텔)
+	d1 := db.Select("c.cart_reg_id").Table("cart c")
+	d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
+	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	d1 = d1.Count(&cntNtryCart)
 
 	// 회원 가입 카르텔 정보 조회
 	dbSelCartMmbGrdCd := db.Select(`
 		mnc.cart_reg_id,
-		mnc.cart_no,
+		c.cart_no,
 		mnc.cart_mmb_grd_cd,
 		mnc.undbos_appott_st_cd,
 		mnc.undbos_nft_crd_reg_id
 	`)
-	dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Table("mmb_ntry_cart mnc")
-	dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002'")
+	dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Table("cart c")
+	dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN mmb_ntry_cart ON c.cart_reg_id = mnc.cart_reg_id and c.cart_st_cd = 'CA00100002'")
 	dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 
 	if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfos).Error; err != nil {

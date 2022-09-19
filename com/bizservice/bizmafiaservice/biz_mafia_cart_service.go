@@ -532,9 +532,9 @@ func CartStopMmbRls(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsRe
 }
 
 // CartWtddt : 카르텔탈퇴
-// @Summary :
-// @Description :
-// @Param db *gorm.DB,
+// @Summary : MAF_083
+// @Description : 가입한 카르텔 탈퇴
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq
 // @Return bool, string, string
 func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq) (bool, string, string) {
 
