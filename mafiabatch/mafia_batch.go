@@ -50,6 +50,10 @@ const (
 	bachExecJobCdCoinTknTransfer = "BT00600003"
 	bachExecJobCdNftTransfer     = "BT00600004"
 
+	bachExecCycCdMin  = "BT00300001"
+	bachExecCycCdHour = "BT00300002"
+	bachExecCycCdDay  = "BT00300003"
+
 	// internal use
 	bachExecJobCdInit    = ""
 	bachExecJobCdRestart = "restart"
@@ -98,6 +102,7 @@ type workMgrCtx struct {
 }
 
 var mgrWork *batch.Work
+var timeZone *time.Location
 
 //////////////////////////////////////////////////////////////////////////////////////
 // REGISTER WORKS HERE!!!
@@ -123,6 +128,9 @@ func SetWorks(b *batch.Batch) (err error) {
 		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
 		return err
 	}
+
+	// get time zone
+	timeZone = time.Now().Location()
 
 	workCtx := workMgrCtx{tm2DbQuery: time.Now(), workList: &allWorkList}
 
@@ -188,23 +196,9 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					updStr["bach_exec_st_cd"] = "BT00400002"
 				} else if curState == batch.StateDone {
 					updStr["bach_exec_st_cd"] = "BT00400002"
-
-					if strings.Compare(work.bachExecCycCd, "BT00300002") == 0 {
-						work.refTm = work.refTm.Add(1 * time.Hour)
-						work.tm2Exec = work.refTm
-						work.w = nil
-					} else if strings.Compare(work.bachExecCycCd, "BT00300003") == 0 {
-						work.refTm = work.refTm.AddDate(0, 0, 1)
-						work.tm2Exec = work.refTm
-						work.w = nil
-					}
+					updStr["bach_value"] = work.refTm.Format(timeFormatString)
 				} else if curState == batch.StateError {
 					updStr["bach_exec_st_cd"] = "BT00400002"
-
-					if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, "BT00300001") != 0 {
-						work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
-						work.w = nil
-					}
 				}
 
 				if work.reqState == batch.StateRunning && work.lastState == batch.StateRunning && (curState != batch.StateRunning && curState != batch.StateDone) {
@@ -216,7 +210,26 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					dbUpdate := db.Table("bach_job")
 					dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
 					dbUpdate = dbUpdate.Updates(updStr)
-					if dbUpdate.Error != nil {
+					if dbUpdate.Error == nil {
+						if curState == batch.StateDone {
+							if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
+								work.refTm = work.refTm.Add(1 * time.Hour)
+								work.tm2Exec = work.refTm
+								work.w = nil
+							} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
+								work.refTm = work.refTm.AddDate(0, 0, 1)
+								work.tm2Exec = work.refTm
+								work.w = nil
+							}
+						} else if curState == batch.StateError {
+							if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, bachExecCycCdMin) != 0 {
+								work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
+								work.w = nil
+							}
+						}
+
+						work.lastState = curState
+					} else {
 						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 					}
 				}
@@ -227,8 +240,6 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "something went wrong. reqState:"+strconv.Itoa(work.reqState)+" curSate:"+strconv.Itoa(curState))
 				}
 			}
-
-			work.lastState = curState
 		}
 	}
 
@@ -262,7 +273,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 		switch job.BachExecInsttCd {
 		case "BT00200001": // run
 			work.reqState = batch.StateRunning
-			if strings.Compare(job.BachExecCycCd, "BT00300001") == 0 { // when cycle code is 'minute'
+			if strings.Compare(job.BachExecCycCd, bachExecCycCdMin) == 0 { // when cycle code is 'minute'
 				if work.lastState != batch.StateRunning {
 					if work.w == nil {
 						work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, job.BachValue)
@@ -294,10 +305,22 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					work.bachExecCycCd = job.BachExecCycCd
 					work.execStrHr = job.ExecStrHr
 
-					at, parseErr := parseBachStrHr(work.execStrHr, now)
+					var lastTm time.Time
+					if strings.Compare(job.BachValue, "") == 0 {
+						lastTm = now
+					} else {
+						parsedTm, tmErr := time.ParseInLocation(timeFormatString, job.BachValue, timeZone)
+						if tmErr == nil && parsedTm.Before(now) {
+							lastTm = parsedTm
+						} else {
+							lastTm = now
+						}
+					}
+
+					nextTm, parseErr := calcNextBachTm(work.bachExecCycCd, work.execStrHr, lastTm)
 					if parseErr == nil {
-						work.refTm = at
-						work.tm2Exec = at
+						work.refTm = nextTm
+						work.tm2Exec = nextTm
 					} else {
 						// need admin alarm
 						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->parseBachStrHr", "failed to parse 'execStrHr'. err:"+work.name+"'. err:", parseErr)
@@ -356,7 +379,7 @@ func findJobFromJobList(execCd string, list []workContext) *workContext {
 	return nil
 }
 
-func parseBachStrHr(strHr string, now time.Time) (at time.Time, err error) {
+func calcNextBachTm(bachExecCycCd, strHr string, lastTm time.Time) (at time.Time, err error) {
 	elem := strings.Split(strHr, ":")
 
 	tmStr := ""
@@ -374,9 +397,18 @@ func parseBachStrHr(strHr string, now time.Time) (at time.Time, err error) {
 		return at, errors.New("wrong time expression")
 	}
 
-	at = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).Add(dur)
-	if now.After(at) {
-		at = at.AddDate(0, 0, 1)
+	if strings.Compare(bachExecCycCd, bachExecCycCdHour) == 0 {
+		at = time.Date(lastTm.Year(), lastTm.Month(), lastTm.Day(), lastTm.Hour(), 0, 0, 0, lastTm.Location()).Add(dur)
+		if !at.After(lastTm) {
+			at = at.Add(1 * time.Hour)
+		}
+	} else if strings.Compare(bachExecCycCd, bachExecCycCdDay) == 0 {
+		at = time.Date(lastTm.Year(), lastTm.Month(), lastTm.Day(), 0, 0, 0, 0, lastTm.Location()).Add(dur)
+		if !at.After(lastTm) {
+			at = at.AddDate(0, 0, 1)
+		}
+	} else {
+		err = errors.New("not supported 'bachExecCycCd'")
 	}
 
 	return at, err
