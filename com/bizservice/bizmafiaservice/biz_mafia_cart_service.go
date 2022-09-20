@@ -842,7 +842,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 		`, srvrTime, pMmbInfo.MmbRegId, pCartWtddtInfoReq.CartNo).Error
 
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Updates", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "CartWtddt->CartMmbCnt-->Updates", err.Error())
 			tx.Rollback()
 			return false, "", ""
 		}
@@ -854,8 +854,8 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartClse-->cartAuthInfo", cartWtddtMmbGrdCd.CartMmbGrdCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartClse-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205022Msg)
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartWtddt-->cartNtryStCd : ", cartWtddtMmbGrdCd.CartNtryStCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartWtddt-->cartNtryStCd", bcncommon.E000100001+":"+bcnmafiacommon.E001205022Msg)
 		return false, bcnmafiacommon.E001205022, bcnmafiacommon.E001205022Msg
 	}
 	return true, "", ""
