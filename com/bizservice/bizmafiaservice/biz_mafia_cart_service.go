@@ -781,7 +781,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 		c.moddt = ?,
 		c.modifr = ?
 		WHERE c.cart_no = ?
-		`, pCartWtddtInfoReq.CartNo).Error
+		`, srvrTime, pMmbInfo.MmbRegId, pCartWtddtInfoReq.CartNo).Error
 
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
