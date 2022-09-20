@@ -1611,27 +1611,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		// -------------3-6. [DB] 로그인 이력 저장
 		switch mmbInfo.MmbStCd {
 		case string(bcnmafiamem.Nothing), string(bcnmafiamem.Pinnumbersettupcompl):
-			if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Pinnumbersettupcompl)) == 0 {
-				// -------------4. 회원상태 변경 저장
-				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
-				mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-				mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
-				crdValid = tx.Updates(&mmbInfo)
-				err = crdValid.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-					enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Nm, bcnmafiacommon.E000400028Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
-					enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Nm, bcnmafiacommon.E000400029Msg, nil)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				crdValid = nil
-			}
-
 			enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
 			if enc != nil {
 				tx.Rollback()
@@ -1652,18 +1631,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 				return reply, false, enc.Code(), enc.Msg()
 			}
 		case string(bcnmafiamem.Memberstatestop), string(bcnmafiamem.Memberstateinatvt), string(bcnmafiamem.Memberstatewithddt):
-
-			// 상태코드 메시지
-			err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-				enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-
-			enc = enc.NewErrNCode("LgnSocCert --> MmbStCd", bcnmafiacommon.E000400035, "", bcnmafiacommon.E000400035Msg, errors.New(comCdInfo.RefnValue1))
-			return reply, false, enc.Code(), enc.Msg() + comCdInfo.RefnValue1
 		default:
 		}
 
@@ -1729,7 +1696,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 	// -------------1. 회원조회 및 회원상태 로그인 시도 상태인지 확인
 	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
-	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Nothing)
+	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Pinnumbersettupcompl)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnPin_NoCnfm --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
