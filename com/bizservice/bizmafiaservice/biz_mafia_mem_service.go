@@ -419,14 +419,27 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 // @Return error
 func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *dbmlmafiamem.MmbInfo,
 	pMsgi *dbmlmafiamem.MmbSocGearInfo, pMmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) (enc *ErrNCode) {
-	var err error
-	err = db.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml
-				, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn
-				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).
-		Table(`(select * from mmb_info where eml = ?) mi`, pEmail).
+	var (
+		err      error
+		cnt      int64
+		crdValid *gorm.DB
+	)
+	crdValid = db.Table(`(select * from mmb_info where eml = ?) mi`, pEmail).
 		Joins(`inner join (select * from mmb_soc_gear_info where mmb_soc_cert_cd = ?) pMsgi
-				on pMsgi.mmb_reg_id = mi.mmb_reg_id`, pProvider). // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
-		Limit(1).Find(&pMmbInfoNSocial).Error
+				on pMsgi.mmb_reg_id = mi.mmb_reg_id`, pProvider) // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
+	err = crdValid.Count(&cnt).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
+		return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Nm, bcnmafiacommon.E000400003Msg, err)
+	}
+	// 탈퇴한 회원이 신규 가입시 탈퇴했던 계정을 유지한 채로 새로 회원등록이 되므로 한 소셜정보로 탈퇴한 계정으로 인해 여러 계정이 있을 수 있으므로 탈퇴한 계정은 제거시킴
+	// 계정이 1개만 존재하는 경우 탈퇴계정을 확인하여야 하기 때문에 조회된 계정 개수를 확인해야만 함
+	if cnt > 1 {
+		crdValid = crdValid.Where(`mi.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt)
+	}
+	err = crdValid.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml
+				, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn
+				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).Find(&pMmbInfoNSocial).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
 		return enc.NewErrNCode("getMmbInfoNSocial() --> pMmbInfoNSocial", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Nm, bcnmafiacommon.E000400003Msg, err)
