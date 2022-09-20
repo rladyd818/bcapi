@@ -8,7 +8,6 @@ import (
 	"errors"
 	"gorm.io/gorm"
 	"io"
-	"strconv"
 	"time"
 )
 
@@ -91,16 +90,10 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 		}
 	}
 
+	workCtx.done += int(dbUpd.RowsAffected)
 	if dbUpd.RowsAffected < int64(limit) {
-		err = updateBachValue(db, workCtx.bachExecCd, workCtx.refTm.Format(timeFormatString))
-		if err == nil {
-			return 0, io.EOF
-		} else {
-			return stoppedMmbStatDelayOnError, err
-		}
+		return 0, io.EOF
 	} else {
-		workCtx.done += int(dbUpd.RowsAffected)
-		err = updateBachValue(db, workCtx.bachExecCd, strconv.Itoa(workCtx.done))
-		return stoppedMmbStatDelay, err
+		return stoppedMmbStatDelay, nil
 	}
 }
