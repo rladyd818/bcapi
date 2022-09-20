@@ -1603,22 +1603,24 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		mmbDvic.MmbRegId = mmbInfo.MmbRegId
 		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
 
-		// 디바이스 정보 조회 후 없을 시 생성
-		crdValid = tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "udid"}},
-			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-		}).Create(&mmbDvic)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
-			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
+		if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
+			// 디바이스 정보 조회 후 없을 시 생성
+			crdValid = tx.Clauses(clause.OnConflict{
+				Columns:   []clause.Column{{Name: "udid"}},
+				DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+			}).Create(&mmbDvic)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+				enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 		}
 		crdValid = nil
 
