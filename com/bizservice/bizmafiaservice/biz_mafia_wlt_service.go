@@ -404,12 +404,12 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	wltAddr = "0x" + wltAddr
 
 	// otp 동작 확인용 코드
-	code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GenerateCode", "코드생성에러")
-		return false, bcnmafiacommon.E000900004, bcnmafiacommon.E000900004Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-	}
-	utility.PrintLog(bcncommon.SystemLogInfo, "KlytWltWdrwReqJob-->GenerateCode code", "생성된 코드: ", code)
+	// code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
+	// if err != nil {
+	// 	utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GenerateCode", "코드생성에러")
+	// 	return false, bcnmafiacommon.E000900004, bcnmafiacommon.E000900004Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	// }
+	// utility.PrintLog(bcncommon.SystemLogInfo, "KlytWltWdrwReqJob-->GenerateCode code", "생성된 코드: ", code)
 
 	// otp체크
 	valid := totp.Validate(pKlytWltWdrwReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
@@ -448,11 +448,11 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		afterTransferQnt := big.NewFloat(0).Sub(holdCoinQntFloat, rcvCoinQntFloat)
 		afterReceiveQnt := big.NewFloat(0).Add(targetCoinQnt.BigFloat(), rcvCoinQntFloat)
 
-		var trmsStCd string
+		var trmsDvCd string
 		if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 {
-			trmsStCd = bcnmafiacommon.SendTypeCoin // Coin
+			trmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
 		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknMafi) == 0 {
-			trmsStCd = bcnmafiacommon.SendTypeToken // ERC20
+			trmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
 		}
 
 		trmsCoin, err := decimal.NewFromString(pKlytWltWdrwReq.RcvCoinQnt)
@@ -466,7 +466,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			TrscRegId:    utility.MakeBizID("T", 5),
 			BlkchnDvCd:   blkchnDvCd,
 			CoinTknCd:    pKlytWltWdrwReq.CoinTknCd,
-			TrmsDvCd:     trmsStCd,
+			TrmsDvCd:     trmsDvCd,
 			TrmsStCd:     bcnmafiacommon.TxStatusS,
 			WdrwMmbRegId: pMmbInfo.MmbRegId,
 			WdrwWltAddr:  wltAddr[2:],

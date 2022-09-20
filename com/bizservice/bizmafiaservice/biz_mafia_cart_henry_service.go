@@ -1592,6 +1592,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			Regdt:        v.Regdt,
 			PostFileList: postFileList,
 		})
+		postFileList = nil
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
@@ -4363,6 +4364,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			Regdt:            v.Regdt,
 			PostFileList:     postFileList,
 		})
+		postFileList = nil
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
