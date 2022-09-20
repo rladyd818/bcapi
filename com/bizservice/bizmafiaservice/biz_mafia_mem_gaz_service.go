@@ -780,7 +780,7 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 		mnc.undbos_nft_crd_reg_id
 	`)
 		dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Table("cart c")
-		dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN mmb_ntry_cart ON c.cart_reg_id = mnc.cart_reg_id and c.cart_st_cd = 'CA00100002'")
+		dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id and c.cart_st_cd = 'CA00100002'")
 		dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 
 		if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfos).Error; err != nil {
