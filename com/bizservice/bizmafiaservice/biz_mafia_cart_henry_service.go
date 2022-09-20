@@ -784,14 +784,15 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	// !!! 퀀한 체크 없이 권한에 따른 게시물을 조회해야 함. 각종 게시물 조회시 권한 테이블로 필터링
 
 	// 게시물 검색. 게시판상태 : 사용중, 게시물상태 : 게시중
-	err = db.Select(`cart_post.cart_post_reg_id CartPostRegId, cart_post.bltn_no BltnNo, mmb_info.mmb_no MmbNo, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?) BlkMmbYn
-					, nft_crd_img.img_logic_path ProfNftCrdImgUrl, mmb_info.nick Nick, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '') Ctt, mps.sympty_icon_cd SymptyIconCd
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
+		Select(`cart_post.cart_post_reg_id CartPostRegId, cart_brd.brd_typ_cd BrdTypCd, cart_brd.brd_no BrdNo, cart_post.bltn_no BltnNo, mmb_info.mmb_no MmbNo, nft_crd_img.img_logic_path ProfNftCrdImgUrl
+					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?) BlkMmbYn, mmb_info.nick Nick, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '') Ctt, mps.sympty_icon_cd SymptyIconCd
 					, cart_post.coment_tot_cnt ComentCnt, cart_post.regdt Regdt, post_file.apnd_file_dv_cd ApndFileDvCd, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), post_file.file_logic_path, '') FileUrl
 					, cart_post.file_apnd_yn FileApndYn, mmb_blk.blkfrddt BlockDate
 					,count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) as FileTotal
 					,row_number() over (partition by cart_post.cart_post_reg_id order by cart_post.regdt) as FileSeq`, bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		Table(`(select cart_reg_id from cart where cart.cart_no = ?) cart`, pRequest.CartNo).
-		Joins(`inner join (select cart_reg_id, cart_brd_reg_id from cart_brd where brd_st_cd = ?) cart_brd
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cart_brd
 					on cart_brd.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.CartBrdUsing).
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cart_post
 					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -835,6 +836,8 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 			}
 			// 파일 순번이 1 일때만 게시물을 추가
 			reply.PostList = append(reply.PostList, bmlmafiacart.PostForCartPostSrch{
+				BrdTypCd:         v.BrdTypCd,
+				BrdNo:            v.BrdNo,
 				BltnNo:           v.BltnNo,
 				MmbNo:            v.MmbNo,
 				BlkMmbYn:         v.BlkMmbYn,
@@ -5392,8 +5395,9 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherListInq --> cartNEnty", cartNEnty)
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
-		Select(`cart_brd.brd_no BrdNo, cart_post.bltn_no BltnNo, mmb_info.mmb_no PostMmbNo, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '') PostCtt
-				, cart_post.coment_tot_cnt ComentCnt, nci.img_logic_path ProfNftCrdImgUrl, mps.sympty_icon_cd SymptyIconCd
+		Select(`cart_brd.brd_no BrdNo, cart_post.bltn_no BltnNo, mmb_info.mmb_no PostMmbNo, mmb_info.nick PostMmbNick
+				, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '') PostCtt
+				, cart_post.coment_tot_cnt ComentCnt, nci.img_logic_path PostMmbProfNftCrdImgUrl, mps.sympty_icon_cd SymptyIconCd
 				, cart_post.regdt Regdt`).
 		// 게시물 상태 : 게시중
 		Table(`(select * from cart_post where post_st_cd = ?) cart_post`, bcnmafiacart.CartPosting).

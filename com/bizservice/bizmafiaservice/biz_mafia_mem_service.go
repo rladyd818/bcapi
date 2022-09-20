@@ -900,7 +900,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 
 		// 회원 디바이스 정보
 		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
+		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
 		// 디바이스 정보 조회 후 없을 시 생성
 		crdValid = tx.Clauses(clause.OnConflict{
@@ -1599,11 +1599,12 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		// 회원 디바이스 정보
-		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
-
+		// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
 		if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
+			// 회원 디바이스 정보
+			mmbDvic.MmbRegId = mmbInfo.MmbRegId
+			mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
 			// 디바이스 정보 조회 후 없을 시 생성
 			crdValid = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "udid"}},

@@ -198,6 +198,8 @@ type CartPostSrchReply struct {
 
 // PostForCartPostSrch 게시물목록
 type PostForCartPostSrch struct {
+	BrdTypCd         string                    `json:"board_type_code"`         //게시판유형코드
+	BrdNo            string                    `json:"board_number"`            //게시판번호
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
 	MmbNo            string                    `json:"member_number"`           //회원번호
 	BlkMmbYn         string                    `json:"blok_member_fg"`          //차단회원여부
@@ -220,6 +222,8 @@ type PostFileForCartPostSrch struct {
 // PostNFileForCartPostSrch 게시물과 파일
 type PostNFileForCartPostSrch struct {
 	CartPostRegId    string
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
+	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	MmbNo            string `json:"member_number"`           //회원번호
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
