@@ -491,22 +491,9 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 		TokenTimeStamp:    pTokenInfo.TokenTimeStamp,
 		TokenTimeGap:      pTokenInfo.TokenTimeGap,
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, `newWebAppTokenInfo TokenType=%s TokenCntnDvCd=%s TokenMmbSocCertCd=%s TokenMmbSocCertCd=%s TokenMmbNo=%s
-		TokenMmbRegID=%s TokenMmbStCd=%s TokenMmbCntnIP=%s TokenUDID=%s TokenTimeStamp=%s TokenTimeGap=%s`,
-		newWebAppTokenInfo.TokenType,
-		newWebAppTokenInfo.TokenCntnDvCd,
-		newWebAppTokenInfo.TokenMmbSocCertCd,
-		newWebAppTokenInfo.TokenMmbNo,
-		newWebAppTokenInfo.TokenMmbRegID,
-		newWebAppTokenInfo.TokenMmbStCd,
-		newWebAppTokenInfo.TokenMmbCntnIP,
-		newWebAppTokenInfo.TokenUDID,
-		newWebAppTokenInfo.TokenTimeStamp,
-		newWebAppTokenInfo.TokenTimeGap,
-	)
 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db,
+	token, encToken, success, errCd, errMsg := utility.MakeToken(db,
 		newWebAppTokenInfo.TokenType,
 		newWebAppTokenInfo.TokenCntnDvCd,
 		newWebAppTokenInfo.TokenMmbSocCertCd,
@@ -515,9 +502,22 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 		newWebAppTokenInfo.TokenMmbCntnIP,
 		newWebAppTokenInfo.TokenUDID,
 	)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	if success != true {
+		utility.PrintLog(bcncommon.SystemLogDebug, `newWebAppTokenInfo TokenType=%s TokenCntnDvCd=%s TokenMmbSocCertCd=%s TokenMmbSocCertCd=%s TokenMmbNo=%s
+		TokenMmbRegID=%s TokenMmbStCd=%s TokenMmbCntnIP=%s TokenUDID=%s TokenTimeStamp=%s TokenTimeGap=%s`,
+			newWebAppTokenInfo.TokenType,
+			newWebAppTokenInfo.TokenCntnDvCd,
+			newWebAppTokenInfo.TokenMmbSocCertCd,
+			newWebAppTokenInfo.TokenMmbNo,
+			newWebAppTokenInfo.TokenMmbRegID,
+			newWebAppTokenInfo.TokenMmbStCd,
+			newWebAppTokenInfo.TokenMmbCntnIP,
+			newWebAppTokenInfo.TokenUDID,
+			newWebAppTokenInfo.TokenTimeStamp,
+			newWebAppTokenInfo.TokenTimeGap,
+		)
+		return encToken, enc.NewErrNCode("deleteAndMakeAppSessionToken --> Error MakeToken", errCd, "", errMsg, errors.New("신규 토큰생성 실패"))
+	}
 
 	// 토큰 저장
 	if rClient == nil {
@@ -900,7 +900,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 
 		// 회원 디바이스 정보
 		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
+		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
 		// 디바이스 정보 조회 후 없을 시 생성
 		crdValid = tx.Clauses(clause.OnConflict{
@@ -1599,26 +1599,29 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		// 회원 디바이스 정보
-		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime}
+		// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
+		if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
+			// 회원 디바이스 정보
+			mmbDvic.MmbRegId = mmbInfo.MmbRegId
+			mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
-		// 디바이스 정보 조회 후 없을 시 생성
-		crdValid = tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "udid"}},
-			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-		}).Create(&mmbDvic)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
-			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
+			// 디바이스 정보 조회 후 없을 시 생성
+			crdValid = tx.Clauses(clause.OnConflict{
+				Columns:   []clause.Column{{Name: "udid"}},
+				DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+			}).Create(&mmbDvic)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+				enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				tx.Rollback()
+				enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 		}
 		crdValid = nil
 
