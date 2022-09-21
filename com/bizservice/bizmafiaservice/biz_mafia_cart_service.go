@@ -375,7 +375,7 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 	// 강제탈퇴대상의 카르텔회원등급 확인
 	d1 := db.Select("mnc.cart_mmb_grd_cd, mnc.undbos_appott_st_cd").Table("cart c")
 	d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND mnc.cart_ntry_st_cd = 'CA00300004'")
-	d1 = d1.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND c.cart_no = ? AND mi.mmb_no = ?", pMmbCmplsWtddtInfoReq.CartNo, pMmbCmplsWtddtInfoReq.WtddtMmbNo)
+	d1 = d1.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnc.mmb_reg_id AND c.cart_no = ? AND mi.mmb_no = ? AND mi.mmb_st_cd IN ('MB00500005')", pMmbCmplsWtddtInfoReq.CartNo, pMmbCmplsWtddtInfoReq.WtddtMmbNo)
 	err = d1.Find(&mmbGrd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartMmbStop-->stopMmbGrd", err.Error())
@@ -572,7 +572,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 	}
 
 	// 카르텔 탈퇴자가 언더보스인 경우
-	if strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(cartWtddtMmbGrdCd.UndbosAppottStCd, "CA00500001") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0 {
+	if strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(cartWtddtMmbGrdCd.UndbosAppottStCd, "CA00500001") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0 && strings.Compare(wtddtMmbInfo.MmbStCd, "MB00500005") == 0 {
 
 		// 카르텔 설정 보스 회원 정보 조회
 		dCartBosInfo := db.Select(`
@@ -797,7 +797,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 		// 카포, 갱스터, 시민의 경우 회원탈퇴
-	} else if (strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400003") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0) || (strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400004") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0) || (strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400005") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0) {
+	} else if (strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400003") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0) && strings.Compare(wtddtMmbInfo.MmbStCd, "MB00500005") == 0 || (strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400004") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0) && strings.Compare(wtddtMmbInfo.MmbStCd, "MB00500005") == 0 || (strings.Compare(cartWtddtMmbGrdCd.CartMmbGrdCd, "CA00400005") == 0 && strings.Compare(cartWtddtMmbGrdCd.CartNtryStCd, "CA00300004") == 0) && strings.Compare(wtddtMmbInfo.MmbStCd, "MB00500005") == 0 {
 
 		// 트랜잭션 Start
 		tx := db.Begin()
