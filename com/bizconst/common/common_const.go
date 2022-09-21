@@ -2,13 +2,14 @@ package common
 
 // 공통
 const (
-	SystemRunModeWeb         = "WEB"
-	SystemRunModeMafiaWebAPI = "MAFIAAPPAPI"
-	SystemRunModeMafiaBatch  = "MAFIABATCH"
-	SystemModeReal           = "REL"
-	SystemModeDev            = "DEV"
-	SystemModeLocal          = "LOC"
-	SystemPageLimit          = 10
+	SystemRunModeWeb            = "WEB"
+	SystemRunModeMafiaWebAPI    = "MAFIAAPPAPI"
+	SystemRunModeMafiaMngWebAPI = "MAFIAMNGAPI"
+	SystemRunModeMafiaBatch     = "MAFIABATCH"
+	SystemModeReal              = "REL"
+	SystemModeDev               = "DEV"
+	SystemModeLocal             = "LOC"
+	SystemPageLimit             = 10
 
 	CommonResultR       = "r"
 	CommonResultD       = "d"

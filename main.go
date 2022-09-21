@@ -289,6 +289,69 @@ func main() {
 				log.Fatalf("listen: %s\n", err)
 			}
 		}()
+
+	case bcncommon.SystemRunModeMafiaMngWebAPI:
+
+		log.Println("----------------------------------------------------------------------")
+		log.Println("MAFI API System [" + SystemMode + "]")
+		log.Println("----------------------------------------------------------------------")
+
+		// 초기 업무지갑용 키 설정
+		setBizWltRedisKeys()
+
+		// db 생성
+		db, err := database.Initialize(dbTarget)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+		}
+
+		// ethereum sdk list 생성
+		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
+			var ethclientList []*ethclient.Client
+
+			for _, elm := range useConfig.EthServer {
+				ethSdkclient, err := ethclient.Dial(elm)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
+				}
+
+				ethclientList = append(ethclientList, ethSdkclient)
+			}
+
+			ginEngine.Use(ethSdk(ethclientList))
+		}
+
+		var klaytnclient web3.Client
+
+		switch SystemRunMode {
+		case bcncommon.SystemModeReal:
+			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
+		default:
+			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[0])
+		}
+		ginEngine.Use(klaytnClient(klaytnclient))
+
+		ginEngine.Use(corsHeader())
+		ginEngine.Use(gin.Recovery())
+		ginEngine.Use(database.Inject(db))
+		mafiaapi.ApplyRoutes(ginEngine)
+		ginEngine.Run(":" + port)
+
+		// trust proxie off
+		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
+		//	log.Fatalf("listen: %s\n", err)
+		//}
+
+		srvAPI := &http.Server{
+			Addr:    ":" + port,
+			Handler: ginEngine,
+		}
+
+		go func() {
+			if err := srvAPI.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				log.Fatalf("listen: %s\n", err)
+			}
+		}()
 	case bcncommon.SystemRunModeMafiaBatch:
 
 		log.Println("----------------------------------------------------------------------")
