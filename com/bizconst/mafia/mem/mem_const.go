@@ -7,9 +7,7 @@ const (
 	MmbGrdCapo     = "MB00700001" //	카포
 	MmbGrdGangster = "MB00700002" //	갱스터
 	MmbGrdCommon   = "MB00700003" //	시민
-)
 
-const (
 	AppleAudOrIss                       string = "https://appleid.apple.com"
 	AppleIdTokenVerificationKeyEndpoint string = "https://appleid.apple.com/auth/keys"
 	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
@@ -34,4 +32,11 @@ const (
 	// 토큰타입
 	TokenTypeB = "b"
 	TokenTypeP = "p"
+
+	// 회원가입시 단계
+	JoinStepContinue = "JSC" // 다음 단계 유도 - 정지, 휴면, 탈퇴 상태가 아니면 b토큰 발행 후 안내
+	JoinStepRejoin   = "JSR" // 계정 생성 - 탈퇴 7일 이후면 계정 생성
+	JoinStepErr      = "JSE" // 에러 - 정지, 휴면, 탈퇴 7일 이전이면 에러메시지
+	JoinStepNew      = "JSN" // 신규가입
+	JoinStepX        = "JSX" // 회원가입이 아닌 로그인을 요하는 정상 회원
 )
