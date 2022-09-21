@@ -537,6 +537,8 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 				}
 			}
 
+			// 보스가 A카드 없고 언더보스 대상 회원이 A카드를 가지고 있을 경우 NFT카드등록ID를 언더보스 대상 회원의 것으로 설정한다
+
 			// 회원 가입 카르텔 정보에 언더보스 대상 회원에 대한 임명 정보 업데이트
 			srvrTime, _ := utility.GetSrvrTime(db)
 			dMmbNtryCart := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", undbosMmbInfo.MmbRegId).Where("cart_reg_id = ?", mmbCartAuthInfo.CartRegId)
@@ -1161,17 +1163,17 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 			var postVotInfo bmlmafiacart.PostVotInfo // 회원 카르텔 권한 정보
 
 			dMmbCartAuthInfo := db.Select(`
-		mnc.mmb_reg_id,
-		mnc.cart_reg_id,
-		pvi.vot_item_reg_id,
-		pvi.post_vot_reg_id,
-		pvi.vot_item_no,
-		pvi.item_nm,
-		pvi.srt_seq,
-		pvi.vot_cnt,
-		pvi.regdt,
-		pvi.moddt	
-		`)
+			mnc.mmb_reg_id,
+			mnc.cart_reg_id,
+			pvi.vot_item_reg_id,
+			pvi.post_vot_reg_id,
+			pvi.vot_item_no,
+			pvi.item_nm,
+			pvi.srt_seq,
+			pvi.vot_cnt,
+			pvi.regdt,
+			pvi.moddt	
+			`)
 			dMmbCartAuthInfo = dMmbCartAuthInfo.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbNo)
 			dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
 			dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pPostVotReq.CartNo)

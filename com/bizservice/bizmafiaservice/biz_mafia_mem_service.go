@@ -419,14 +419,27 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 // @Return error
 func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *dbmlmafiamem.MmbInfo,
 	pMsgi *dbmlmafiamem.MmbSocGearInfo, pMmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) (enc *ErrNCode) {
-	var err error
-	err = db.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml
-				, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn
-				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).
-		Table(`(select * from mmb_info where eml = ?) mi`, pEmail).
+	var (
+		err      error
+		cnt      int64
+		crdValid *gorm.DB
+	)
+	crdValid = db.Table(`(select * from mmb_info where eml = ?) mi`, pEmail).
 		Joins(`inner join (select * from mmb_soc_gear_info where mmb_soc_cert_cd = ?) pMsgi
-				on pMsgi.mmb_reg_id = mi.mmb_reg_id`, pProvider). // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
-		Limit(1).Find(&pMmbInfoNSocial).Error
+				on pMsgi.mmb_reg_id = mi.mmb_reg_id`, pProvider) // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
+	err = crdValid.Count(&cnt).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
+		return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Nm, bcnmafiacommon.E000400003Msg, err)
+	}
+	// 탈퇴한 회원이 신규 가입시 탈퇴했던 계정을 유지한 채로 새로 회원등록이 되므로 한 소셜정보로 탈퇴한 계정으로 인해 여러 계정이 있을 수 있으므로 탈퇴한 계정은 제거시킴
+	// 계정이 1개만 존재하는 경우 탈퇴계정을 확인하여야 하기 때문에 조회된 계정 개수를 확인해야만 함
+	if cnt > 1 {
+		crdValid = crdValid.Where(`mi.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt)
+	}
+	err = crdValid.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml
+				, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn
+				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).Find(&pMmbInfoNSocial).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
 		return enc.NewErrNCode("getMmbInfoNSocial() --> pMmbInfoNSocial", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Nm, bcnmafiacommon.E000400003Msg, err)
@@ -597,6 +610,7 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 		if !nowIsAfterDays(db, pWithdrawalDt, 7) {
 			return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400013, "", bcnmafiacommon.E000400013Msg, nil)
 		}
+		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400035, "", bcnmafiacommon.E000400035Msg, nil)
 	case string(bcnmafiamem.Memberstateinatvt): // 회원상태휴면
 		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400014, "", bcnmafiacommon.E000400014Msg, nil)
 	default:
@@ -780,10 +794,16 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		if enc != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep", enc.Error())
 
+			// TODO 다음 절차를 진행할 수 있도록 에러가 아닌 정상응답으로 토큰과 상태코드를 반환
+			// 단, 정지, 휴면, 탈퇴시 오류반환
+			if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatestop)) == 0 ||
+				strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 ||
+				strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstateinatvt)) == 0 {
+				return reply, false, enc.Code(), enc.Msg()
+			}
+
 			// 반환할 회원 상태에 따른 메시지
 			rtnEnc := enc
-
-			// TODO 다음 절차를 진행할 수 있도록 에러가 아닌 정상응답으로 토큰과 상태코드를 반환
 
 			// 상태코드 메시지
 			err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
@@ -1541,6 +1561,51 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// 가입 단계를 체크
+	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpProcessStep", enc.Error())
+
+		// TODO 다음 절차를 진행할 수 있도록 에러가 아닌 정상응답으로 토큰과 상태코드를 반환
+		// 단, 정지, 휴면, 탈퇴시 오류반환
+		if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatestop)) == 0 ||
+			strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 ||
+			strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstateinatvt)) == 0 {
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 반환할 회원 상태에 따른 메시지
+		rtnEnc := enc
+
+		// 상태코드 메시지
+		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+		if err != nil {
+			db.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+			enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+		// -------------3-9. [Redis] 앱세션토큰 저장
+		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+		if enc != nil {
+			db.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		reply.SessTkn = sessTkn
+		reply.MmbStCd = mmbInfo.MmbStCd
+		reply.MmbNtryStMsg = comCdInfo.RefnValue1
+
+		return reply, true, rtnEnc.Code(), rtnEnc.Msg()
+	}
+
 	// 회원인 경우
 	if len(mmbInfo.MmbRegId) > 0 {
 
@@ -1620,9 +1685,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 
 			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 			// -------------3-9. [Redis] 앱세션토큰 저장
-			// redis client
-			rClient = *utility.RedisInit()
-			defer rClient.Close()
 			// 핀번호 확인 요청에서 최종 p토큰이 생성됨
 			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 			if enc != nil {
