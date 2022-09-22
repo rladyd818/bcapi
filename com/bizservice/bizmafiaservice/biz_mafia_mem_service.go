@@ -394,7 +394,8 @@ func initAuthProviders() {
 func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *ErrNCode) {
 	// 등록된 사용자 정보 조회
 	utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoAndSocialGearInfo() --> pMmbRegId", pMmbRegId)
-	err = db.Model(&pMmbInfo).Where("mmb_reg_id = ?", pMmbRegId).Limit(1).Find(&pMmbInfo).Error
+	err = db.Model(&pMmbInfo).Where("mmb_reg_id = ?", pMmbRegId).
+		Limit(1).Find(&pMmbInfo).Error
 	if err != nil {
 		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMmbInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Caus, bcnmafiacommon.E000400001Msg, err)
 	}
@@ -402,7 +403,8 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMmbInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Caus, bcnmafiacommon.E000400001Msg, err)
 	}
 	// 등록된 사용자의 소셜연동정보 조회
-	err = db.Model(&pMsgi).Where("mmb_reg_id = ?", pMmbRegId).Limit(1).Find(&pMsgi).Error
+	err = db.Model(&pMsgi).Where("mmb_reg_id = ?", pMmbRegId).
+		Limit(1).Find(&pMsgi).Error
 	if err != nil {
 		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMsgi", bcnmafiacommon.E000400002, bcnmafiacommon.E000400002Caus, bcnmafiacommon.E000400002Msg, err)
 	}
@@ -437,9 +439,35 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 	if cnt > 1 {
 		crdValid = crdValid.Where(`mi.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt)
 	}
-	err = crdValid.Select(`mi.mmb_reg_id, mi.mmb_st_cd, mi.mmb_no, mi.nick, mi.st_msg, mi.korn_nm, mi.eng_nm, mi.birthdt, mi.gndr_cd, mi.eml
-				, mi.cphone_cnty_no, mi.cphone_no, mi.ci, mi.pin_no, mi.mmb_grd_cd, mi.prof_nft_crd_reg_id, mi.act_info_rlse_yn, mi.sys_noti_notc_yn
-				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).Find(&pMmbInfoNSocial).Error
+	err = crdValid.Select(`mi.mmb_reg_id
+								, mi.mmb_st_cd
+								, mi.mmb_no
+								, mi.nick
+								, mi.st_msg
+								, mi.korn_nm
+								, mi.eng_nm
+								, mi.birthdt
+								, mi.gndr_cd
+								, mi.eml
+								, mi.cphone_cnty_no
+								, mi.cphone_no
+								, mi.ci
+								, mi.pin_no
+								, mi.mmb_grd_cd
+								, mi.prof_nft_crd_reg_id
+								, mi.act_info_rlse_yn
+								, mi.sys_noti_notc_yn
+								, mi.stk_notc_yn
+								, mi.ntrydt
+								, mi.wtddt
+								, mi.inactdt
+								, mi.moddt
+								, mi.modifr
+								, pMsgi.mmb_soc_cert_cd
+								, pMsgi.regdt
+								, pMsgi.soc_gear_ky
+								`).
+		Find(&pMmbInfoNSocial).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
 		return enc.NewErrNCode("getMmbInfoNSocial() --> pMmbInfoNSocial", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Caus, bcnmafiacommon.E000400003Msg, err)
@@ -679,7 +707,7 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 	)
 
 	// 약관 목록 조회
-	err = db.Find(&dbmlStplInfos, &dbmlStplInfos).Error
+	err = db.Scan(&dbmlStplInfos).Error
 	if err != nil {
 		enc = enc.NewErrNCode("MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
 		return reply, false, enc.Code(), err.Error()
@@ -805,9 +833,9 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		}
 
 		// 상태코드 메시지
-		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
+			Limit(1).Find(&comCdInfo).Error
 		if err != nil {
-			db.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 			enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
@@ -834,7 +862,6 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 			// -------------3-9. [Redis] 앱세션토큰 저장
 			sessTkn, enc1 := deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 			if enc1 != nil {
-				db.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc1.Error())
 				return reply, false, enc1.Code(), enc1.Msg()
 			}
@@ -888,8 +915,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	mmbInfo.StkNotcYn = bcnmafiacart.FlagY
 	mmbInfo.Ntrydt = srvrTime
 
-	crdValid = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "korn_nm", "eml", "mmb_grd_cd", "act_info_rlse_yn",
-		"sys_noti_notc_yn", "stk_notc_yn", "ntrydt").Create(&mmbInfo)
+	crdValid = tx.Create(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -930,7 +956,8 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
-	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
+		Limit(1).Find(&mmbDvic).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
@@ -971,7 +998,9 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	}
 
 	// -------------3-5-3. 기타 상태 메시지 반환
-	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+	err = tx.Model(&comCdInfo).
+		Where("com_cd=?", mmbInfo.MmbStCd).
+		Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
@@ -1635,9 +1664,10 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		rtnEnc := enc
 
 		// 상태코드 메시지
-		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+		err = db.Model(&comCdInfo).
+			Where("com_cd=?", mmbInfo.MmbStCd).
+			Limit(1).Find(&comCdInfo).Error
 		if err != nil {
-			db.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 			enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
@@ -1647,7 +1677,6 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		// -------------3-9. [Redis] 앱세션토큰 저장
 		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 		if enc != nil {
-			db.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -1680,7 +1709,8 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
-	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
+		Limit(1).Find(&mmbDvic).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
@@ -1747,7 +1777,8 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	}
 
 	// 상태코드 메시지
-	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
+		Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
@@ -1862,7 +1893,8 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	crdValid = nil
 
 	// 상태코드 메시지
-	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
+		Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
@@ -2599,7 +2631,8 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
-	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
+		Limit(1).Find(&mmbDvic).Error
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)

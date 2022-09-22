@@ -22,7 +22,7 @@ const (
 	SuffixRegIdVotItem     = 4 //투포항목등록ID
 
 	// rules : Number
-	PrefixNumber = ""
+	PrefixString = ""
 	SuffixNumber = 17
 
 	// 카르텔 상태코드
