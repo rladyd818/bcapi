@@ -90,20 +90,24 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
 	}
 
-	// 스테이킹여부
-	// 스테이킹중인지 확인 - 해당 카드의 스테이킹 이력이 아예 없는 경우도 있으므로 따로 뺌
-	var targetCrdStkCnt int64
-	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mmb_nft_crd_stk_hist.nft_crd_reg_id").Where("nc.nft_crd_no = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", pKlytMafNftDtlsInfo.NftCrdNo, pMmbInfo.MmbRegId).Count(&targetCrdStkCnt)
-	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Count", "nft_crd_no", pKlytMafNftDtlsInfo.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
-		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
-	}
-
-	if targetCrdStkCnt > 0 {
-		ret.KlytMafNftCrdInfo.StkYn = "Y"
+	if strings.Compare(ret.KlytMafNftCrdInfo.NftCrdDvCd, "NF00100004") == 0 {
+		ret.KlytMafNftCrdInfo.SmctrtAddr = ""
 	} else {
-		ret.KlytMafNftCrdInfo.StkYn = "N"
+		// 스테이킹여부
+		// 스테이킹중인지 확인 - 해당 카드의 스테이킹 이력이 아예 없는 경우도 있으므로 따로 뺌
+		var targetCrdStkCnt int64
+		dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mmb_nft_crd_stk_hist.nft_crd_reg_id").Where("nc.nft_crd_no = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", pKlytMafNftDtlsInfo.NftCrdNo, pMmbInfo.MmbRegId).Count(&targetCrdStkCnt)
+		if err := dbStkHistInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Count", "nft_crd_no", pKlytMafNftDtlsInfo.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
+			return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.KlytMafNftDtlsInfoInqReply{}
+		}
+
+		if targetCrdStkCnt > 0 {
+			ret.KlytMafNftCrdInfo.StkYn = "Y"
+		} else {
+			ret.KlytMafNftCrdInfo.StkYn = "N"
+		}
 	}
 
 	// 선물 내역
@@ -248,6 +252,9 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlma
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
 		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.KlytUtltyNftDtlsInfoInqReply{}
 	}
+
+	// 유틸리티카드의 컨트랙트주소는 공백으로 재할당
+	ret.SmctrtAddr = ""
 
 	return true, "", "", ret
 }
@@ -958,7 +965,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytNftTrscReq *bmlmafianft.KlytNftTrscReq,
 	return true, "", "", ret
 }
 
-// NftCrdMing : KNFT카드민팅
+// NftCrdMing : NFT카드민팅
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client web3.Client
