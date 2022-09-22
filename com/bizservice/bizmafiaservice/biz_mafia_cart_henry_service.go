@@ -2215,6 +2215,13 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 동일값이어서 업데이트가 안 될 오류를 미리 체크
+	if strings.Compare(cartBrd.BrdNm, pRequest.BrdNm) == 0 && strings.Compare(cartBrd.RlseYn, pRequest.BrdRlseYn) == 0 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("BrdChg --> Compare", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 게시판 정보
 	cartBrd.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
@@ -2393,6 +2400,12 @@ func BrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdDel --> Find(&cartBrd)", cartBrd)
+
+	// 동일값이어서 업데이트가 안 될 오류를 미리 체크
+	if strings.Compare(cartBrd.BrdStCd, bcnmafiacart.CartBrdUnused) == 0 {
+		enc = enc.NewErrNCode("BrdDel --> Compare(BrdStCd)", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 게시판 스키마에 삭제코드 적용
 	cartBrd.BrdStCd = bcnmafiacart.CartBrdUnused
