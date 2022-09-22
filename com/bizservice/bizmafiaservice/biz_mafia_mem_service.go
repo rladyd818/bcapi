@@ -755,8 +755,10 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
 	if enc != nil {
-		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-		return reply, false, enc.Code(), enc.Msg()
+		if enc.Err() != nil {
+			enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
@@ -1550,8 +1552,10 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
 	if enc != nil {
-		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-		return reply, false, enc.Code(), enc.Msg()
+		if enc.Err() != nil {
+			enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
@@ -1899,8 +1903,10 @@ func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTok
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc != nil {
-		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-		return reply, false, enc.Code(), enc.Msg()
+		if enc.Err() != nil {
+			enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
@@ -2166,8 +2172,10 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc != nil {
-		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-		return reply, false, enc.Code(), enc.Msg()
+		if enc.Err() != nil {
+			enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
@@ -2413,8 +2421,10 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc != nil {
-		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-		return reply, false, enc.Code(), enc.Msg()
+		if enc.Err() != nil {
+			enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
