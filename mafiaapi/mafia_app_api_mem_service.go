@@ -526,7 +526,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 	}
 }
 
-// pinNoChgPinCertReq : MEM-17-001 핀번호 변경 소셜 인증
+// pinNoChgPinCertReq : MEM-17-001 핀 번호 변경 핀 인증
 // @Summary :
 // @Description
 // @Accept  json
