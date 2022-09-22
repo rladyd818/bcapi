@@ -2428,7 +2428,7 @@ func GoglOtimpChgCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, PinNoLostRegSocCertReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string
-func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegSocCertReq) (bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -2508,7 +2508,7 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string
-func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegGoglOtimpCertReq) (bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -2576,7 +2576,7 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon
 // @Description : 핀번호 저장과 함께 로그인 처리(이력을 남기고, 디바이스 정보 갱신)
 // @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.PinNoLostSaveReq
 // @Return bmlmafiamem.PinNoLostSaveReply, bool, string, string
-func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostSaveReq) (bmlmafiamem.PinNoLostSaveReply, bool, string, string) {
 	var (
 		sessTkn    string // 반환할 세션 토큰
