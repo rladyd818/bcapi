@@ -1142,8 +1142,11 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 
 		reply bmlmafiamem.CncrnSphrSaveReply
 
-		mmbInfo dbmlmafiamem.MmbInfo
-		msgi    dbmlmafiamem.MmbSocGearInfo
+		mmbInfo   dbmlmafiamem.MmbInfo
+		msgi      dbmlmafiamem.MmbSocGearInfo
+		comCdInfo dbmlcommon.ComCdInfo
+
+		comCds []string
 	)
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
@@ -1151,6 +1154,19 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Socialcertfccompl)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CncrnSphrSave --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 관심분야 코드 검사
+	comCdInfo.ComCdGrpCd = bcnmafiamem.CdGrpIdConcernsphere
+	crdValid = db.Select(`com_cd`).Model(&comCdInfo).Scan(&comCds)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("CncrnSphrSave --> Find(comCdInfos)", bcnmafiacommon.E000400049, bcnmafiacommon.E000400049Caus, bcnmafiacommon.E000400049Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 || len(comCds) < 1 {
+		enc = enc.NewErrNCode("CncrnSphrSave --> Find(comCdInfos)", bcnmafiacommon.E000400050, bcnmafiacommon.E000400050Caus, bcnmafiacommon.E000400050Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1172,6 +1188,13 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 
 	// 대상회원의 관심분야공통코드목록을 모두를 다시 생성
 	for _, v := range pRequest.CncrnSphrCds {
+		// 관심분야코드 검사
+		if !utility.ContainsString(comCds, v.CncrnSphrCd) {
+			tx.Rollback()
+			enc = enc.NewErrNCode("CncrnSphrSave --> ContainsString", bcnmafiacommon.E000400051, bcnmafiacommon.E000400051Caus, bcnmafiacommon.E000400051Msg, errors.New("v.CncrnSphrCd : "+v.CncrnSphrCd))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
 		crdValid = tx.Create(dbmlmafiamem.MmbCncrnSphr{
 			MmbRegId:    mmbInfo.MmbRegId,
 			CncrnSphrCd: v.CncrnSphrCd,

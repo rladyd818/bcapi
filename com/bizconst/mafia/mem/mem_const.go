@@ -12,6 +12,19 @@ const (
 	AppleIdTokenVerificationKeyEndpoint string = "https://appleid.apple.com/auth/keys"
 	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
 	KakaoEndpointUser                   string = "https://kapi.kakao.com/v2/user/me"
+
+	// 토큰타입
+	TokenTypeB = "b"
+	TokenTypeP = "p"
+
+	// 회원가입시 단계
+	JoinStepContinue = "JSC" // 다음 단계 유도 - 정지, 휴면, 탈퇴 상태가 아니면 b토큰 발행 후 안내
+	JoinStepRejoin   = "JSR" // 계정 생성 - 탈퇴 7일 이후면 계정 생성
+	JoinStepErr      = "JSE" // 에러 - 정지, 휴면, 탈퇴 7일 이전이면 에러메시지
+	JoinStepNew      = "JSN" // 신규가입
+	JoinStepX        = "JSX" // 회원가입이 아닌 로그인을 요하는 정상 회원
+
+	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 )
 
 // 회원 상태 코드
@@ -28,15 +41,4 @@ const (
 	Memberstatestop       = Status("MB00500006") //memberstatestop	회원상태정지
 	Memberstatewithddt    = Status("MB00500007") //memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = Status("MB00500008") //memberstateinatvt	회원상태휴면
-
-	// 토큰타입
-	TokenTypeB = "b"
-	TokenTypeP = "p"
-
-	// 회원가입시 단계
-	JoinStepContinue = "JSC" // 다음 단계 유도 - 정지, 휴면, 탈퇴 상태가 아니면 b토큰 발행 후 안내
-	JoinStepRejoin   = "JSR" // 계정 생성 - 탈퇴 7일 이후면 계정 생성
-	JoinStepErr      = "JSE" // 에러 - 정지, 휴면, 탈퇴 7일 이전이면 에러메시지
-	JoinStepNew      = "JSN" // 신규가입
-	JoinStepX        = "JSX" // 회원가입이 아닌 로그인을 요하는 정상 회원
 )
