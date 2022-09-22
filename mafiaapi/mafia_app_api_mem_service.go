@@ -585,7 +585,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 	}
 }
 
-// pinNoChgSaveReq : MEM-17-003 핀번호 변경 저장
+// pinNoChgSaveReq : MEM-17-002 핀번호 변경 저장
 // @Summary :
 // @Description
 // @Accept  json
