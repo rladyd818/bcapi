@@ -73,7 +73,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Order(`cp.regdt desc, post_file.reg_seq desc`).
 		Scan(&postNFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Nm, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewErrNCode("CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -94,7 +94,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				Count(&countSympty).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> Count(&countSympty) v.BltnNo", v.BltnNo)
-				enc = enc.NewErrNCode("CartPostSrch --> Count(&countSympty)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Nm, bcnmafiacommon.E001201111Msg, err)
+				enc = enc.NewErrNCode("CartPostSrch --> Count(&countSympty)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Caus, bcnmafiacommon.E001201111Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			// 파일 순번이 1 일때만 게시물을 추가

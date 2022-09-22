@@ -13,8 +13,7 @@ import (
 
 const stoppedMmbStatDelay = 300 * time.Millisecond
 const stoppedMmbStatDelayOnError = 3 * time.Second
-
-const maxCumErrNum = 5
+const stoppedMmbStatMaxCumErrNum = 5
 
 type stoppedMmbStatCtx struct {
 	bachExecCd string
@@ -34,7 +33,7 @@ func setWork4StoppedMmbStat(b *batch.Batch, workName, bachExecCd string, workArg
 
 	workCtx := stoppedMmbStatCtx{
 		bachExecCd: bachExecCd,
-		refTm:      workArg.(bachCycJobInfo).refTm,
+		refTm:      workArg.(time.Time),
 	}
 
 	w, err = b.NewTimerWork(stoppedMmbStatDelay, stoppedMmbStatTimerFunc, workName)
@@ -58,7 +57,7 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 		if r := recover(); r != nil {
 			workCtx.cumErrNum++
 			utility.PrintLog(bcncommon.SystemLogError, "stoppedMmbStatTimerFunc", "PANIC...", r)
-			if workCtx.cumErrNum >= maxCumErrNum {
+			if workCtx.cumErrNum >= stoppedMmbStatMaxCumErrNum {
 				delay = 0
 				err = batch.ErrStateError
 			} else {
@@ -83,7 +82,7 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 	if dbUpd.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "stoppedMmbStatTimerFunc->dbList", "failed to update... err:", dbUpd.Error)
 		workCtx.cumErrNum++
-		if workCtx.cumErrNum >= maxCumErrNum {
+		if workCtx.cumErrNum >= stoppedMmbStatMaxCumErrNum {
 			return 0, batch.ErrStateError
 		} else {
 			return delay, dbUpd.Error

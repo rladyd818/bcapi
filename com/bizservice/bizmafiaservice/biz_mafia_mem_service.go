@@ -140,14 +140,14 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 
 		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Nm, bcnmafiacommon.E001400001Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
 		}
 		p := provider.(*apple.Provider)
 
 		if len(pRequest.SocCertCd) < 1 {
 			// Data is not yet retrieved, since accessToken is still empty.
 			utility.PrintLog(bcncommon.SystemLogError, "엑세스 토큰 누락으로 인증 요청할 수 없습니다.")
-			return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Nm, bcnmafiacommon.E001400011Msg, nil)
+			return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, nil)
 		}
 
 		//s.AccessToken = token.AccessToken
@@ -198,7 +198,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 				return pubKey, nil
 			})
 			if err != nil {
-				return enc.NewErrNCode("GetSocFetchUsr() --> ew(jwt.ValidationError)", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Nm, bcnmafiacommon.E001400012Msg, err)
+				return enc.NewErrNCode("GetSocFetchUsr() --> ew(jwt.ValidationError)", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Caus, bcnmafiacommon.E001400012Msg, err)
 			}
 
 			usr.Email = idToken.Claims.(*IDTokenClaims).Email
@@ -214,31 +214,31 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 
 		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Nm, bcnmafiacommon.E001400001Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
 		}
 		p := provider.(*google.Provider)
 
 		if len(pRequest.SocCertCd) < 1 {
 			// Data is not yet retrieved, since accessToken is still empty.
-			return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Nm, bcnmafiacommon.E001400011Msg, nil)
+			return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, nil)
 		}
 
 		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pRequest.SocCertCd))
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile)", pRequest.SocCertCd)
-			return enc.NewErrNCode("GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile)", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Nm, bcnmafiacommon.E001400013Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile)", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
 		}
 		defer response.Body.Close()
 
 		if response.StatusCode != http.StatusOK {
 			utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "google", response.StatusCode))
-			return enc.NewErrNCode("GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Nm, bcnmafiacommon.E001400014Msg, nil)
+			return enc.NewErrNCode("GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Caus, bcnmafiacommon.E001400014Msg, nil)
 		}
 
 		responseBytes, err = ioutil.ReadAll(response.Body)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", err)
-			return enc.NewErrNCode("GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Nm, bcnmafiacommon.E001400015Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
 		}
 		utility.SprintfLog(bcncommon.SystemLogDebug, "googleUser responseBytes", responseBytes)
 
@@ -254,7 +254,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 
 		var u googleUser
 		if err = json.Unmarshal(responseBytes, &u); err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> json.Unmarshal(responseBytes, &u)", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Nm, bcnmafiacommon.E001400016Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> json.Unmarshal(responseBytes, &u)", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
 		}
 
 		// Extract the user data we got from Google into our goth.User.
@@ -267,7 +267,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 		usr.UserID = u.ID
 		// Google provides other useful fields such as 'hd'; get them from RawData
 		if err := json.Unmarshal(responseBytes, &usr.RawData); err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> json.Unmarshal(responseBytes, &usr.RawData)", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Nm, bcnmafiacommon.E001400016Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> json.Unmarshal(responseBytes, &usr.RawData)", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
 		}
 
 		return enc.NewErrNCode("", "", "", "", err)
@@ -282,19 +282,19 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 
 		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Nm, bcnmafiacommon.E001400001Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
 		}
 		p := provider.(*kakao.Provider)
 
 		if len(pRequest.SocCertCd) < 1 {
 			// Data is not yet retrieved, since accessToken is still empty.
-			return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Nm, bcnmafiacommon.E001400011Msg, nil)
+			return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, nil)
 		}
 
 		c = p.Client()
 		req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> bcnmafiamem.KakaoEndpointUser", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Nm, bcnmafiacommon.E001400013Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> bcnmafiamem.KakaoEndpointUser", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
 		}
 
 		req.Header.Add("Authorization", "Bearer "+pRequest.SocCertCd)
@@ -305,17 +305,17 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 				response.Body.Close()
 			}
 			utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> req", req)
-			return enc.NewErrNCode("GetSocFetchUsr() --> c.Do(req)", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Nm, bcnmafiacommon.E001400013Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> c.Do(req)", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
 		}
 
 		if response.StatusCode != http.StatusOK {
 			utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
-			return enc.NewErrNCode("GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Nm, bcnmafiacommon.E001400014Msg, nil)
+			return enc.NewErrNCode("GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Caus, bcnmafiacommon.E001400014Msg, nil)
 		}
 
 		bits, err = ioutil.ReadAll(response.Body)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Nm, bcnmafiacommon.E001400015Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
 		}
 
 		u := struct {
@@ -331,7 +331,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 		}{}
 
 		if err = json.NewDecoder(bytes.NewReader(bits)).Decode(&u); err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> json.NewDecoder", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Nm, bcnmafiacommon.E001400016Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> json.NewDecoder", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
 		}
 
 		id := strconv.Itoa(u.ID)
@@ -341,9 +341,9 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 		usr.UserID = id
 		usr.Email = u.KakaoAccount.Email
 
-		return enc.NewErrNCode("GetSocFetchUsr", "", "", "", err)
+		return enc
 	}
-	return enc.NewErrNCode("GetSocFetchUsr", "", "", "", err)
+	return enc
 }
 
 func init() {
@@ -396,18 +396,18 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 	utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoAndSocialGearInfo() --> pMmbRegId", pMmbRegId)
 	err = db.Model(&pMmbInfo).Where("mmb_reg_id = ?", pMmbRegId).Limit(1).Find(&pMmbInfo).Error
 	if err != nil {
-		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMmbInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Nm, bcnmafiacommon.E000400001Msg, err)
+		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMmbInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Caus, bcnmafiacommon.E000400001Msg, err)
 	}
 	if len(pMmbInfo.MmbRegId) < 1 {
-		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMmbInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Nm, bcnmafiacommon.E000400001Msg, err)
+		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMmbInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Caus, bcnmafiacommon.E000400001Msg, err)
 	}
 	// 등록된 사용자의 소셜연동정보 조회
 	err = db.Model(&pMsgi).Where("mmb_reg_id = ?", pMmbRegId).Limit(1).Find(&pMsgi).Error
 	if err != nil {
-		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMsgi", bcnmafiacommon.E000400002, bcnmafiacommon.E000400002Nm, bcnmafiacommon.E000400002Msg, err)
+		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMsgi", bcnmafiacommon.E000400002, bcnmafiacommon.E000400002Caus, bcnmafiacommon.E000400002Msg, err)
 	}
 	if len(pMsgi.MmbRegId) < 1 {
-		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMsgi", bcnmafiacommon.E000400002, bcnmafiacommon.E000400002Nm, bcnmafiacommon.E000400002Msg, err)
+		return enc.NewErrNCode("getMmbInfoAndSocialGearInfo() --> pMsgi", bcnmafiacommon.E000400002, bcnmafiacommon.E000400002Caus, bcnmafiacommon.E000400002Msg, err)
 	}
 	return enc
 }
@@ -430,7 +430,7 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 	err = crdValid.Count(&cnt).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
-		return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Nm, bcnmafiacommon.E000400003Msg, err)
+		return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Caus, bcnmafiacommon.E000400003Msg, err)
 	}
 	// 탈퇴한 회원이 신규 가입시 탈퇴했던 계정을 유지한 채로 새로 회원등록이 되므로 한 소셜정보로 탈퇴한 계정으로 인해 여러 계정이 있을 수 있으므로 탈퇴한 계정은 제거시킴
 	// 계정이 1개만 존재하는 경우 탈퇴계정을 확인하여야 하기 때문에 조회된 계정 개수를 확인해야만 함
@@ -442,7 +442,7 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 				, mi.stk_notc_yn, mi.ntrydt, mi.wtddt, mi.inactdt, mi.moddt, mi.modifr, pMsgi.mmb_soc_cert_cd, pMsgi.regdt, pMsgi.soc_gear_ky`).Find(&pMmbInfoNSocial).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> user.Email %s, pProvider %s", pEmail, pProvider)
-		return enc.NewErrNCode("getMmbInfoNSocial() --> pMmbInfoNSocial", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Nm, bcnmafiacommon.E000400003Msg, err)
+		return enc.NewErrNCode("getMmbInfoNSocial() --> pMmbInfoNSocial", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Caus, bcnmafiacommon.E000400003Msg, err)
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial > pMmbInfoNSocial %+v", pMmbInfoNSocial)
 
@@ -495,7 +495,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 	err = rClient.DelKey(pTokenKey)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "deleteAndMakeAppSessionToken --> DelKey() pTokenKey", pTokenKey)
-		return encToken, enc.NewErrNCode("deleteAndMakeAppSessionToken --> Error to delete redis appToken", bcnmafiacommon.E000400004, bcnmafiacommon.E000400004Nm, bcnmafiacommon.E000400004Msg, err)
+		return encToken, enc.NewErrNCode("deleteAndMakeAppSessionToken --> Error to delete redis appToken", bcnmafiacommon.E000400004, bcnmafiacommon.E000400004Caus, bcnmafiacommon.E000400004Msg, err)
 	}
 
 	newWebAppTokenInfo := bmlmafiacommon.WebAppTokenInfo{
@@ -552,7 +552,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "deleteAndMakeAppSessionToken --> SetKey() newRedisTokenInfo", newRedisTokenInfo)
-		return encToken, enc.NewErrNCode("deleteAndMakeAppSessionToken --> SetKey() newRedisTokenInfo", bcnmafiacommon.E000400005, bcnmafiacommon.E000400005Nm, bcnmafiacommon.E000400005Msg, err)
+		return encToken, enc.NewErrNCode("deleteAndMakeAppSessionToken --> SetKey() newRedisTokenInfo", bcnmafiacommon.E000400005, bcnmafiacommon.E000400005Caus, bcnmafiacommon.E000400005Msg, err)
 	}
 
 	return encToken, enc
@@ -576,21 +576,21 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 	utility.PrintLog(bcncommon.SystemLogDebug, "saveMmbLgnHist --> mmbLgnHist", mmbLgnHist)
 	switch {
 	case len(mmbLgnHist.MmbRegId) < 1:
-		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400006, bcnmafiacommon.E000400006Nm, bcnmafiacommon.E000400006Msg, nil)
+		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400006, bcnmafiacommon.E000400006Caus, bcnmafiacommon.E000400006Msg, nil)
 	case len(mmbLgnHist.MmbSocCertCd) < 1:
-		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400007, bcnmafiacommon.E000400007Nm, bcnmafiacommon.E000400007Msg, nil)
+		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400007, bcnmafiacommon.E000400007Caus, bcnmafiacommon.E000400007Msg, nil)
 	case len(mmbLgnHist.LgnStCd) < 1:
-		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400008, bcnmafiacommon.E000400008Nm, bcnmafiacommon.E000400008Msg, nil)
+		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400008, bcnmafiacommon.E000400008Caus, bcnmafiacommon.E000400008Msg, nil)
 	case len(mmbLgnHist.LgnIp) < 1:
-		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400009, bcnmafiacommon.E000400009Nm, bcnmafiacommon.E000400009Msg, nil)
+		return enc.NewErrNCode("saveMmbLgnHist", bcnmafiacommon.E000400009, bcnmafiacommon.E000400009Caus, bcnmafiacommon.E000400009Msg, nil)
 	}
 	tx1 := tx.Model(&mmbLgnHist).Create(&mmbLgnHist)
 	err = tx1.Error
 	if err != nil {
-		return enc.NewErrNCode("saveMmbLgnHist --> mmbLgnHist", bcnmafiacommon.E000400010, bcnmafiacommon.E000400010Nm, bcnmafiacommon.E000400010Msg, err)
+		return enc.NewErrNCode("saveMmbLgnHist --> mmbLgnHist", bcnmafiacommon.E000400010, bcnmafiacommon.E000400010Caus, bcnmafiacommon.E000400010Msg, err)
 	}
 	if tx1.RowsAffected < 1 {
-		return enc.NewErrNCode("saveMmbLgnHist --> mmbLgnHist", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Nm, bcnmafiacommon.E000400011Msg, nil)
+		return enc.NewErrNCode("saveMmbLgnHist --> mmbLgnHist", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 	}
 	return enc
 }
@@ -604,28 +604,28 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 	utility.PrintLog(bcncommon.SystemLogDebug, "checkSignUpProcessStep --> pMmbStCd", pMmbStCd, "pConditionStep", pConditionStep, "pWithdrawalDt", pWithdrawalDt)
 	switch pMmbStCd {
 	case string(bcnmafiamem.Memberstatestop): // 회원상태정지
-		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400012, "", bcnmafiacommon.E000400012Msg, nil)
+		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400012, bcnmafiacommon.E000400012Caus, bcnmafiacommon.E000400012Msg, nil)
 	case string(bcnmafiamem.Memberstatewithddt): // 회원상태탈퇴
 		// 탈퇴 후 7일 경과되지 않은 회원의 경우에만 안내
 		if !nowIsAfterDays(db, pWithdrawalDt, 7) {
-			return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400013, "", bcnmafiacommon.E000400013Msg, nil)
+			return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400013, bcnmafiacommon.E000400013Caus, bcnmafiacommon.E000400013Msg, nil)
 		}
-		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400035, "", bcnmafiacommon.E000400035Msg, nil)
+		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400035, bcnmafiacommon.E000400035Caus, bcnmafiacommon.E000400035Msg, nil)
 	case string(bcnmafiamem.Memberstateinatvt): // 회원상태휴면
-		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400014, "", bcnmafiacommon.E000400014Msg, nil)
+		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400014, bcnmafiacommon.E000400014Caus, bcnmafiacommon.E000400014Msg, nil)
 	default:
 		if strings.Compare(pMmbStCd, string(pConditionStep)) != 0 {
 			switch bcnmafiamem.Status(pMmbStCd) {
 			case bcnmafiamem.Nothing: // 로그인 후 핀번호 확인하지 않은 상태
-				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Nm, bcnmafiacommon.E000400036Msg, nil)
+				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, nil)
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
-				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400015, "", bcnmafiacommon.E000400015Msg, nil)
+				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400015, bcnmafiacommon.E000400015Caus, bcnmafiacommon.E000400015Msg, nil)
 			case bcnmafiamem.Otpcertfccompl: // OTP인증완료
-				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400017, "", bcnmafiacommon.E000400017Msg, nil)
+				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400017, bcnmafiacommon.E000400017Caus, bcnmafiacommon.E000400017Msg, nil)
 			case bcnmafiamem.Concernsphereregcompl: // 관심분야등록완료
-				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400016, "", bcnmafiacommon.E000400016Msg, nil)
+				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400016, bcnmafiacommon.E000400016Caus, bcnmafiacommon.E000400016Msg, nil)
 			case bcnmafiamem.Nicknameregcompl: // 닉네임등록완료
-				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400043, "", bcnmafiacommon.E000400043Msg, nil)
+				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400043, bcnmafiacommon.E000400043Caus, bcnmafiacommon.E000400043Msg, nil)
 			case bcnmafiamem.Pinnumbersettupcompl: // 핀번호설정완료(회원등록완료)
 			}
 		}
@@ -682,7 +682,7 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 	// 약관 목록 조회
 	err = db.Find(&dbmlStplInfos, &dbmlStplInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Nm, bcnmafiacommon.E000400047Msg, err)
+		enc = enc.NewErrNCode("MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
 		return reply, false, enc.Code(), err.Error()
 	}
 
@@ -718,6 +718,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	var (
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
+		joinStep  string // 회원가입시 단계
 		//user      goth.User // 소셜 인증 후 사용자 조회한 결과값
 		srvrTime time.Time
 		tx       *gorm.DB
@@ -738,6 +739,8 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		//user goth.User
 		user User
 	)
+	// 회원가입시 단계 초기값은 신규가입
+	joinStep = bcnmafiamem.JoinStepNew
 
 	// 토큰타입을 기본적으로 b토큰이지만, 등록된 회원이라면 p토큰이어야 함.
 	tokenType = bcnmafiamem.TokenTypeB
@@ -752,17 +755,15 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
-		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Nm, bcnmafiacommon.E001400008Msg, enc)
+		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.Email) < 1 {
-		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Nm, bcnmafiacommon.E001400009Msg, enc)
+		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -781,54 +782,75 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 
 	// 이미 회원인 경우
 	if len(mmbInfo.MmbRegId) > 0 {
-		// 탈퇴 회원이 재가입할 수 있도록 하기 위해 임의로 회원의 가입상태코드를 초기화 함. 단, DB와 동기화 하지 않고, 새로 요청파라미터로 받은 값으로 신규 등록(insert)함.
-		// 회원 상태 에 따른 에러 응답시 정상 가입할 수 있도록 미리 상태 변경
-		if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 {
-			if nowIsAfterDays(db, mmbInfo.Wtddt, 7) {
-				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
-			}
-		}
+
+		// 회원인 경우 기본적으로 회원가입이 아닌 로그인을 안내
+		joinStep = bcnmafiamem.JoinStepX
 
 		// 회원 상태에 따른 에러 메시지
 		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt)
 		if enc != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep", enc.Error())
 
-			// TODO 다음 절차를 진행할 수 있도록 에러가 아닌 정상응답으로 토큰과 상태코드를 반환
-			// 단, 정지, 휴면, 탈퇴시 오류반환
-			if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatestop)) == 0 ||
-				strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 ||
-				strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstateinatvt)) == 0 {
-				return reply, false, enc.Code(), enc.Msg()
+			if strings.Compare(enc.Code(), bcnmafiacommon.E000400012) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400012) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400013) == 0 {
+				// 정지, 휴면 그리고 탈퇴일 이후 7일이 경과하지 않은 경우
+				joinStep = bcnmafiamem.JoinStepErr
+			} else if strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0 {
+				// 탈퇴일 이후 7일이 경과한 경우
+				joinStep = bcnmafiamem.JoinStepRejoin
+			} else {
+				// 다음 단계 유도
+				joinStep = bcnmafiamem.JoinStepContinue
 			}
+		}
 
-			// 반환할 회원 상태에 따른 메시지
-			rtnEnc := enc
+		// 상태코드 메시지
+		err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+		if err != nil {
+			db.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+			enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 
-			// 상태코드 메시지
-			err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
-			if err != nil {
-				db.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-				enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
+		reply.SessTkn = sessTkn
+		reply.MmbStCd = mmbInfo.MmbStCd
+		reply.MmbNtryStMsg = comCdInfo.RefnValue1
 
+		// 로그인 안내
+		if strings.Compare(joinStep, string(bcnmafiamem.JoinStepX)) == 0 {
+			enc = enc.NewErrNCode("SocCert --> JoinStepX", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
+			return reply, true, enc.Code(), enc.Msg()
+		}
+
+		// 정지, 휴면 그리고 탈퇴일 이후 7일이 경과하지 않은 경우
+		if strings.Compare(joinStep, string(bcnmafiamem.JoinStepErr)) == 0 {
+			return reply, true, enc.Code(), enc.Msg()
+		}
+
+		// 다음 단계 안내
+		if strings.Compare(joinStep, string(bcnmafiamem.JoinStepContinue)) == 0 {
 			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 			// -------------3-9. [Redis] 앱세션토큰 저장
-			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
-			if enc != nil {
+			sessTkn, enc1 := deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+			if enc1 != nil {
 				db.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
-				return reply, false, enc.Code(), enc.Msg()
+				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc1.Error())
+				return reply, false, enc1.Code(), enc1.Msg()
 			}
 
 			reply.SessTkn = sessTkn
 			reply.MmbStCd = mmbInfo.MmbStCd
 			reply.MmbNtryStMsg = comCdInfo.RefnValue1
 
-			return reply, true, rtnEnc.Code(), rtnEnc.Msg()
+			return reply, true, enc.Code(), enc.Msg()
 		}
+	}
+
+	// 예상치 못한 케이스
+	if !(strings.Compare(joinStep, bcnmafiamem.JoinStepRejoin) == 0 || strings.Compare(joinStep, bcnmafiamem.JoinStepNew) == 0) {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> EXT", enc.Error())
+		enc = enc.NewErrNCode("SocCert --> EXT", "999", "999", "999", errors.New("예상치 못한 가입단계"))
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// DB 시간 조회
@@ -845,107 +867,98 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 회원정보가 없거나 회원정보가 있지만, 탈퇴된지 7일 이상이면 신규생성(탈퇴 회원은 신규로 회원등록아이디를 재발급함.기존 회원등록아이디는 사용하지 않음)
-	switch mmbInfo.MmbStCd {
-	case string(bcnmafiamem.Nothing):
+	// -------------3-6. 회원 등록절차
+	// -------------3-6-1. [DB] 회원등록 - 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
+	// 회원정보
+	mmbInfo.InitMmbInfo()
+	mmbInfo.MmbRegId = utility.MakeBizID("M", 5)
+	mmbInfo.MmbStCd = string(bcnmafiamem.Socialcertfccompl) // 소셜인증완료
+	mmbInfo.MmbNo = utility.MakeBizNumber("M", 19)
+	mmbInfo.Nick = user.NickName
+	mmbInfo.KornNm = user.Name
+	mmbInfo.Eml = user.Email
+	mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
+	mmbInfo.ActInfoRlseYn = bcnmafiacart.FlagY
+	mmbInfo.SysNotiNotcYn = bcnmafiacart.FlagY
+	mmbInfo.StkNotcYn = bcnmafiacart.FlagY
+	mmbInfo.Ntrydt = srvrTime
 
-		// -------------3-6. 회원 등록절차
-		// -------------3-6-1. [DB] 회원등록 - 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
-		// 회원정보
-		mmbInfo.InitMmbInfo()
-		mmbInfo.MmbRegId = utility.MakeBizID("M", 5)
-		mmbInfo.MmbStCd = string(bcnmafiamem.Socialcertfccompl) // 소셜인증완료
-		mmbInfo.MmbNo = utility.MakeBizNumber("M", 19)
-		mmbInfo.Nick = user.NickName
-		mmbInfo.KornNm = user.Name
-		mmbInfo.Eml = user.Email
-		mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
-		mmbInfo.ActInfoRlseYn = bcnmafiacart.FlagY
-		mmbInfo.SysNotiNotcYn = bcnmafiacart.FlagY
-		mmbInfo.StkNotcYn = bcnmafiacart.FlagY
-		mmbInfo.Ntrydt = srvrTime
-
-		crdValid = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "korn_nm", "eml", "mmb_grd_cd", "act_info_rlse_yn",
-			"sys_noti_notc_yn", "stk_notc_yn", "ntrydt").Create(&mmbInfo)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbInfo) mmbInfo", mmbInfo)
-			enc = enc.NewErrNCode("SocCert --> Create(&mmbInfo)", bcnmafiacommon.E000400018, bcnmafiacommon.E000400018Nm, bcnmafiacommon.E000400018Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("SocCert --> Create(&mmbInfo)", bcnmafiacommon.E000400019, bcnmafiacommon.E000400019Nm, bcnmafiacommon.E000400019Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
-
-		// -------------3-6-2. [DB] 회원소셜정보등록 - 회원 소셜 연동 정보 저장(회원등록ID, 회원소셜인증코드 : MB00400001, 소셜연동키)
-		// 회원소셜연동정보
-		msgi.MmbRegId = mmbInfo.MmbRegId
-		msgi.MmbSocCertCd = providerLoginDvCd[user.Provider]
-		// 소셜연동키 = 사용자 이메일 주소
-		//msgi.SocGearKy = user.Email
-		msgi.SocGearKy = user.UserID
-		msgi.Regdt = srvrTime
-
-		crdValid = tx.Create(&msgi)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&msgi) msgi", msgi)
-			enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400020, bcnmafiacommon.E000400020Nm, bcnmafiacommon.E000400020Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400021, bcnmafiacommon.E000400021Nm, bcnmafiacommon.E000400021Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
-
-		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
-		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
-			enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Nm, bcnmafiacommon.E000400022Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 회원 디바이스 정보
-		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-
-		// 디바이스 정보 조회 후 없을 시 생성
-		crdValid = tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "udid"}},
-			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-		}).Create(&mmbDvic)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
-			enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
-
-	case string(bcnmafiamem.Pinnumbersettupcompl), string(bcnmafiamem.Memberstatestop), string(bcnmafiamem.Memberstatewithddt), string(bcnmafiamem.Memberstateinatvt):
-		// 등록된 회원은 p토큰
-		tokenType = bcnmafiamem.TokenTypeP
+	crdValid = tx.Model(&mmbInfo).Select("mmb_reg_id", "mmb_st_cd", "mmb_no", "nick", "korn_nm", "eml", "mmb_grd_cd", "act_info_rlse_yn",
+		"sys_noti_notc_yn", "stk_notc_yn", "ntrydt").Create(&mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbInfo) mmbInfo", mmbInfo)
+		enc = enc.NewErrNCode("SocCert --> Create(&mmbInfo)", bcnmafiacommon.E000400018, bcnmafiacommon.E000400018Caus, bcnmafiacommon.E000400018Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
 	}
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("SocCert --> Create(&mmbInfo)", bcnmafiacommon.E000400019, bcnmafiacommon.E000400019Caus, bcnmafiacommon.E000400019Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// -------------3-6-2. [DB] 회원소셜정보등록 - 회원 소셜 연동 정보 저장(회원등록ID, 회원소셜인증코드 : MB00400001, 소셜연동키)
+	// 회원소셜연동정보
+	msgi.MmbRegId = mmbInfo.MmbRegId
+	msgi.MmbSocCertCd = providerLoginDvCd[user.Provider]
+	// 소셜연동키 = 사용자 이메일 주소
+	//msgi.SocGearKy = user.Email
+	msgi.SocGearKy = user.UserID
+	msgi.Regdt = srvrTime
+
+	crdValid = tx.Create(&msgi)
+	err = crdValid.Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&msgi) msgi", msgi)
+		enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400020, bcnmafiacommon.E000400020Caus, bcnmafiacommon.E000400020Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400021, bcnmafiacommon.E000400021Caus, bcnmafiacommon.E000400021Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
+	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
+	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+		enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 회원 디바이스 정보
+	mmbDvic.MmbRegId = mmbInfo.MmbRegId
+	mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
+	// 디바이스 정보 조회 후 없을 시 생성
+	crdValid = tx.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "udid"}},
+		DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+	}).Create(&mmbDvic)
+	err = crdValid.Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+		enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Caus, bcnmafiacommon.E000400023Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Caus, bcnmafiacommon.E000400024Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
@@ -961,7 +974,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-		enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
+		enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -969,7 +982,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("SocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("SocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1017,7 +1030,7 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 	})
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> totp.Generate() mmbInfo.Eml", mmbInfo.Eml)
-		enc = enc.NewErrNCode("GoglOtimpKyInq --> totp.Generate()", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Nm, bcnmafiacommon.E000400041Msg, err)
+		enc = enc.NewErrNCode("GoglOtimpKyInq --> totp.Generate()", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Caus, bcnmafiacommon.E000400041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> key", key.String())
@@ -1034,11 +1047,11 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("GoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400039, bcnmafiacommon.E000400039Nm, bcnmafiacommon.E000400039Msg, err)
+		enc = enc.NewErrNCode("GoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400039, bcnmafiacommon.E000400039Caus, bcnmafiacommon.E000400039Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("GoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400040, bcnmafiacommon.E000400040Nm, bcnmafiacommon.E000400040Msg, nil)
+		enc = enc.NewErrNCode("GoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400040, bcnmafiacommon.E000400040Caus, bcnmafiacommon.E000400040Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1082,7 +1095,7 @@ func GoglOtimpCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpCert --> totp.Validate() mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
 		utility.PrintLog(bcncommon.SystemLogError, "OTP Invalid passcode!")
-		enc = enc.NewErrNCode("GoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, "", bcnmafiacommon.E000400042Msg, nil)
+		enc = enc.NewErrNCode("GoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1099,11 +1112,11 @@ func GoglOtimpCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpCert --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Nm, bcnmafiacommon.E000400028Msg, err)
+		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Nm, bcnmafiacommon.E000400029Msg, nil)
+		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1149,7 +1162,7 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1167,12 +1180,12 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave --> Create(dbmlmafiamem.MmbCncrnSphr{}) mmbInfo.MmbRegId", mmbInfo.MmbRegId, "v.CncrnSphrCd", v.CncrnSphrCd)
-			enc = enc.NewErrNCode("CncrnSphrSave --> Create(dbmlmafiamem.MmbCncrnSphr{})", bcnmafiacommon.E000400026, bcnmafiacommon.E000400026Nm, bcnmafiacommon.E000400026Msg, err)
+			enc = enc.NewErrNCode("CncrnSphrSave --> Create(dbmlmafiamem.MmbCncrnSphr{})", bcnmafiacommon.E000400026, bcnmafiacommon.E000400026Caus, bcnmafiacommon.E000400026Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
 			tx.Rollback()
-			enc = enc.NewErrNCode("CncrnSphrSave --> Create(dbmlmafiamem.MmbCncrnSphr{})", bcnmafiacommon.E000400027, bcnmafiacommon.E000400027Nm, bcnmafiacommon.E000400027Msg, nil)
+			enc = enc.NewErrNCode("CncrnSphrSave --> Create(dbmlmafiamem.MmbCncrnSphr{})", bcnmafiacommon.E000400027, bcnmafiacommon.E000400027Caus, bcnmafiacommon.E000400027Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -1187,12 +1200,12 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "CncrnSphrSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("CncrnSphrSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Nm, bcnmafiacommon.E000400028Msg, err)
+		enc = enc.NewErrNCode("CncrnSphrSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("CncrnSphrSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Nm, bcnmafiacommon.E000400029Msg, nil)
+		enc = enc.NewErrNCode("CncrnSphrSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1201,7 +1214,7 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("CncrnSphrSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("CncrnSphrSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1246,7 +1259,7 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1263,12 +1276,12 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400030, bcnmafiacommon.E000400030Nm, bcnmafiacommon.E000400030Msg, err)
+		enc = enc.NewErrNCode("NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400030, bcnmafiacommon.E000400030Caus, bcnmafiacommon.E000400030Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400031, bcnmafiacommon.E000400031Nm, bcnmafiacommon.E000400031Msg, nil)
+		enc = enc.NewErrNCode("NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400031, bcnmafiacommon.E000400031Caus, bcnmafiacommon.E000400031Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1277,7 +1290,7 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("NickSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("NickSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1317,19 +1330,19 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
 	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
-		enc = enc.NewErrNCode("Pin_NoSave --> ParseInt(Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("Pin_NoSave --> ParseInt(Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if _, err = strconv.ParseInt(pRequest.CnfmPin_No, 10, 64); err != nil {
-		enc = enc.NewErrNCode("Pin_NoSave --> CParseInt(nfmPin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("Pin_NoSave --> CParseInt(nfmPin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 핀번호 일치 여부 확인
 	if strings.Compare(pRequest.Pin_No, pRequest.CnfmPin_No) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Compare pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
-		enc = enc.NewErrNCode("Pin_NoSave Compare", bcnmafiacommon.E000400038, "", bcnmafiacommon.E000400038Msg, err)
+		enc = enc.NewErrNCode("Pin_NoSave Compare", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1350,7 +1363,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1362,12 +1375,12 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Update(mmbInfo) pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("Pin_NoSave --> Update(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Nm, bcnmafiacommon.E000400033Msg, err)
+		enc = enc.NewErrNCode("Pin_NoSave --> Update(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Caus, bcnmafiacommon.E000400033Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("Pin_NoSave --> Update(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Nm, bcnmafiacommon.E000400034Msg, err)
+		enc = enc.NewErrNCode("Pin_NoSave --> Update(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Caus, bcnmafiacommon.E000400034Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1381,12 +1394,12 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Nm, bcnmafiacommon.E000400028Msg, err)
+		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Nm, bcnmafiacommon.E000400029Msg, nil)
+		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1412,7 +1425,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("Pin_NoSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("Pin_NoSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1486,7 +1499,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 			})
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> totp.Generate() mmbInfo.Eml", pRequest.SocialUserEmail)
-				enc = enc.NewErrNCode("totp.Generate", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Nm, bcnmafiacommon.E000400041Msg, err)
+				enc = enc.NewErrNCode("totp.Generate", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Caus, bcnmafiacommon.E000400041Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> key", key.String())
@@ -1513,11 +1526,11 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 			err = crdValid.Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> mmbInfo", mmbInfo)
-				enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Nm, bcnmafiacommon.E000400028Msg, err)
+				enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Nm, bcnmafiacommon.E000400029Msg, nil)
+				enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 		}
@@ -1537,18 +1550,15 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//}
 	enc = user.GetSocFetchUsr(pRequest)
 	if enc != nil {
-		if enc.Err() != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> user.GetSocFetchUsr()", enc.Error())
-			enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
-		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Nm, bcnmafiacommon.E001400008Msg, enc)
+		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.Email) < 1 {
-		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Nm, bcnmafiacommon.E001400009Msg, enc)
+		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1558,6 +1568,13 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	enc = getMmbInfoNSocial(db, user.Email, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 회원조회 실패시
+	if len(mmbInfo.MmbRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
+		enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1586,7 +1603,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		if err != nil {
 			db.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-			enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
+			enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -1606,124 +1623,116 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		return reply, true, rtnEnc.Code(), rtnEnc.Msg()
 	}
 
-	// 회원인 경우
-	if len(mmbInfo.MmbRegId) > 0 {
-
-		// DB 트랜잭션 시작
-		tx = db.Begin()
-		defer func() {
-			if r := recover(); r != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-			}
-		}()
-
-		if err = tx.Error; err != nil {
-			enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(db)
-
-		pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
-
-		// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
-		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
-		if err != nil {
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
-			enc = enc.NewErrNCode("LgnSocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Nm, bcnmafiacommon.E000400022Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
+	}()
 
-		// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
-		if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
-			// 회원 디바이스 정보
-			mmbDvic.MmbRegId = mmbInfo.MmbRegId
-			mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-
-			// 디바이스 정보 조회 후 없을 시 생성
-			crdValid = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "udid"}},
-				DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-			}).Create(&mmbDvic)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
-				enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Nm, bcnmafiacommon.E000400023Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Nm, bcnmafiacommon.E000400024Msg, nil)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-		}
-		crdValid = nil
-
-		// -------------3-5. 회원상태코드에 따라 수행
-		// 탈퇴회원의 경우 탈퇴 7일 경과 후 정상 회원으로 복구 처리 후 후처리 필요
-		if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 {
-			if nowIsAfterDays(db, mmbInfo.Wtddt, 7) {
-				// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
-				mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
-			}
-		}
-
-		// -------------3-6. [DB] 로그인 이력 저장
-		switch mmbInfo.MmbStCd {
-		case string(bcnmafiamem.Nothing), string(bcnmafiamem.Pinnumbersettupcompl):
-			enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
-			if enc != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist", enc.Error())
-				return reply, false, enc.Code(), enc.Msg()
-			}
-
-			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-			// -------------3-9. [Redis] 앱세션토큰 저장
-			// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
-			if enc != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
-				return reply, false, enc.Code(), enc.Msg()
-			}
-		case string(bcnmafiamem.Memberstatestop), string(bcnmafiamem.Memberstateinatvt), string(bcnmafiamem.Memberstatewithddt):
-		default:
-		}
-
-		// 상태코드 메시지
-		err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-			enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 트랜잭션 COMMIT and 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			tx.Rollback()
-			enc = enc.NewErrNCode("LgnSocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// -------------4. 앱세션트큰 반환 - 응답(앱세션토큰, 회원상태코드, 회원가입상태메시지)
-		utility.PrintLog(bcncommon.SystemLogDebug, "mmbNtryStMsg", comCdInfo.RefnValue1)
-		reply = bmlmafiamem.LgnSocCertReply{
-			SessTkn:      sessTkn,
-			MmbStCd:      mmbInfo.MmbStCd,
-			MmbNtryStMsg: comCdInfo.RefnValue1, // 회원상태메시지 - 반환할 값
-		}
-	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
-		enc = enc.NewErrNCode("LgnSocCert", bcnmafiacommon.E000400037, "", bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
+	if err = tx.Error; err != nil {
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
+
+	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
+	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
+	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+		enc = enc.NewErrNCode("LgnSocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
+	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
+		// 회원 디바이스 정보
+		mmbDvic.MmbRegId = mmbInfo.MmbRegId
+		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
+		// 디바이스 정보 조회 후 없을 시 생성
+		crdValid = tx.Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "udid"}},
+			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+		}).Create(&mmbDvic)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Caus, bcnmafiacommon.E000400023Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Caus, bcnmafiacommon.E000400024Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+	crdValid = nil
+
+	// -------------3-5. 회원상태코드에 따라 수행
+	// 탈퇴회원의 경우 탈퇴 7일 경과 후 정상 회원으로 복구 처리 후 후처리 필요
+	if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 {
+		if nowIsAfterDays(db, mmbInfo.Wtddt, 7) {
+			// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
+			mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
+		}
+	}
+
+	// -------------3-6. [DB] 로그인 이력 저장
+	switch mmbInfo.MmbStCd {
+	case string(bcnmafiamem.Nothing), string(bcnmafiamem.Pinnumbersettupcompl):
+		enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
+		if enc != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+		// -------------3-9. [Redis] 앱세션토큰 저장
+		// 핀번호 확인 요청에서 최종 p토큰이 생성됨
+		sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+		if enc != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	case string(bcnmafiamem.Memberstatestop), string(bcnmafiamem.Memberstateinatvt), string(bcnmafiamem.Memberstatewithddt):
+	default:
+	}
+
+	// 상태코드 메시지
+	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).Limit(1).Find(&comCdInfo).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+		enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		enc = enc.NewErrNCode("LgnSocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// -------------4. 앱세션트큰 반환 - 응답(앱세션토큰, 회원상태코드, 회원가입상태메시지)
+	utility.PrintLog(bcncommon.SystemLogDebug, "mmbNtryStMsg", comCdInfo.RefnValue1)
+	reply = bmlmafiamem.LgnSocCertReply{
+		SessTkn:      sessTkn,
+		MmbStCd:      mmbInfo.MmbStCd,
+		MmbNtryStMsg: comCdInfo.RefnValue1, // 회원상태메시지 - 반환할 값
 	}
 
 	return reply, true, "", ""
@@ -1731,7 +1740,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 
 // LgnPin_NoCnfm MEM-05-002 로그인 핀번호 확인 요청
 // @Summary :
-// @Description :
+// @Description : 앱의 웨이크업 또는 앱전환 후 사용시 핀번호를 확인하는 API 임과 동시에 로그인 후 핀번호를 확인하여야만 정상 p토큰을 발급해주는 API 임.
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
@@ -1756,7 +1765,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		rClient utility.RedisClient
 	)
 
-	// -------------1. 회원조회 및 회원상태 로그인 시도 상태인지 확인
+	// -------------1. 회원조회 및 회원상태 확인
 	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
 	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Pinnumbersettupcompl)
 	if enc != nil {
@@ -1766,7 +1775,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
 		utility.SprintfLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> strconv.ParseInt(pRequest.Pin_No) pRequest.Pin_No", pRequest.Pin_No)
-		enc = enc.NewErrNCode("LgnPin_NoCnfm --> strconv.ParseInt(pRequest.Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("LgnPin_NoCnfm --> strconv.ParseInt(pRequest.Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1775,7 +1784,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 	if mmbInfo.PinNo != pinHashStr {
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> MakeHashForSignup mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("LgnPin_NoCnfm --> MakeHashForSignup", bcnmafiacommon.E000400038, "", bcnmafiacommon.E000400038Msg, nil)
+		enc = enc.NewErrNCode("LgnPin_NoCnfm --> MakeHashForSignup", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1789,7 +1798,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1807,12 +1816,12 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Nm, bcnmafiacommon.E000400028Msg, err)
+		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Nm, bcnmafiacommon.E000400029Msg, nil)
+		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1822,7 +1831,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-		enc = enc.NewErrNCode("LgnPin_NoCnfm --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Nm, bcnmafiacommon.E000400025Msg, err)
+		enc = enc.NewErrNCode("LgnPin_NoCnfm --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1843,7 +1852,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("LgnPin_NoCnfm --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("LgnPin_NoCnfm --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1856,7 +1865,7 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 // PinNoChgPinCert MEM-17-001 핀번호 변경 소셜 인증
 // @Summary :
-// @Description :
+// @Description : 로그인 상태에서의 호출
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -1890,17 +1899,15 @@ func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTok
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
-		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Nm, bcnmafiacommon.E001400008Msg, enc)
+		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.Email) < 1 {
-		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Nm, bcnmafiacommon.E001400009Msg, enc)
+		enc = enc.NewErrNCode("PinNoChgPinCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1914,13 +1921,13 @@ func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTok
 	// 요청회원번호와 소셜인증한 회원정보를 확인 후 일치하지 않으면 오류
 	if strings.Compare(mmbInfo.MmbNo, pRequest.MmbNo) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgPinCert --> mmbInfo.MmbNo, pRequest.MmbNo", mmbInfo.MmbNo, pRequest.MmbNo)
-		enc = enc.NewErrNCode("PinNoChgPinCert --> Compare(mmbInfo.MmbNo, pRequest.MmbNo)", bcnmafiacommon.E000400044, "", bcnmafiacommon.E000400044Msg, nil)
+		enc = enc.NewErrNCode("PinNoChgPinCert --> Compare(mmbInfo.MmbNo, pRequest.MmbNo)", bcnmafiacommon.E000400044, bcnmafiacommon.E000400044Caus, bcnmafiacommon.E000400044Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgPinCert --> ParseInt(pRequest.Pin_No) pRequest.Pin_No", pRequest.Pin_No)
-		enc = enc.NewErrNCode("PinNoChgPinCert ParseInt(pRequest.Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("PinNoChgPinCert ParseInt(pRequest.Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1929,7 +1936,7 @@ func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTok
 
 	if strings.Compare(mmbInfo.PinNo, pinHashStr) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgPinCert --> Compare mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("PinNoChgPinCert --> MakeHashForSignup", bcnmafiacommon.E000400038, "", bcnmafiacommon.E000400038Msg, nil)
+		enc = enc.NewErrNCode("PinNoChgPinCert --> MakeHashForSignup", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1987,7 +1994,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 
 	if _, err = strconv.ParseInt(pRequest.ChgPin_No, 10, 64); err != nil {
 		utility.SprintfLog(bcncommon.SystemLogDebug, "PinNoChgSave --> ParseInt() pRequest.Pin_No", pRequest.ChgPin_No)
-		enc = enc.NewErrNCode("PinNoChgSave --> ParseInt()", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("PinNoChgSave --> ParseInt()", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2000,7 +2007,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2013,7 +2020,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	if strings.Compare(mmbInfo.PinNo, pinHashStr) == 0 {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgSave --> Compare() mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("PinNoChgSave --> Compare()", bcnmafiacommon.E000400046, "", bcnmafiacommon.E000400046Msg, nil)
+		enc = enc.NewErrNCode("PinNoChgSave --> Compare()", bcnmafiacommon.E000400046, bcnmafiacommon.E000400046Caus, bcnmafiacommon.E000400046Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2026,12 +2033,12 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgSave --> Updates(mmbInfo)", mmbInfo)
-		enc = enc.NewErrNCode("PinNoChgSave --> Updates(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Nm, bcnmafiacommon.E000400033Msg, err)
+		enc = enc.NewErrNCode("PinNoChgSave --> Updates(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Caus, bcnmafiacommon.E000400033Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("PinNoChgSave --> Updates(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Nm, bcnmafiacommon.E000400034Msg, nil)
+		enc = enc.NewErrNCode("PinNoChgSave --> Updates(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Caus, bcnmafiacommon.E000400034Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -2053,7 +2060,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("PinNoChgSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("PinNoChgSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2100,7 +2107,7 @@ func PinNoChgGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgGoglOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoChgGoglOtimpCert --> totp.Validate() mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
 		utility.PrintLog(bcncommon.SystemLogError, "OTP Invalid passcode!")
-		enc = enc.NewErrNCode("PinNoChgGoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, "", bcnmafiacommon.E000400042Msg, nil)
+		enc = enc.NewErrNCode("PinNoChgGoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2159,17 +2166,15 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
-		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Nm, bcnmafiacommon.E001400008Msg, enc)
+		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.Email) < 1 {
-		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Nm, bcnmafiacommon.E001400009Msg, enc)
+		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2183,7 +2188,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 	// 요청회원번호와 소셜인증한 회원정보를 확인 후 일치하지 않으면 오류
 	if strings.Compare(mmbInfo.MmbNo, pRequest.MmbNo) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpChgSocCertCnfm --> Compare() mmbInfo.MmbNo, pRequest.MmbNo", mmbInfo.MmbNo, pRequest.MmbNo)
-		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> Compare()", bcnmafiacommon.E000400044, "", bcnmafiacommon.E000400044Msg, nil)
+		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> Compare()", bcnmafiacommon.E000400044, bcnmafiacommon.E000400044Caus, bcnmafiacommon.E000400044Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2238,7 +2243,7 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 
 	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglPtimpChgPinNoCnfm --> ParseInt() pRequest.Pin_No", pRequest.Pin_No)
-		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> ParseInt()", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> ParseInt()", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2247,7 +2252,7 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 
 	if strings.Compare(mmbInfo.PinNo, pinHashStr) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglPtimpChgPinNoCnfm --> Compare() mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> Compare()", bcnmafiacommon.E000400038, "", bcnmafiacommon.E000400038Msg, nil)
+		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> Compare()", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2303,7 +2308,7 @@ func GoglOtimpChgKyInq(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppT
 	})
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpChgKyInq --> totp.Generate() mmbInfo.Eml", mmbInfo.Eml)
-		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> totp.Generate()", bcnmafiacommon.E000400041, "", bcnmafiacommon.E000400041Msg, err)
+		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> totp.Generate()", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Caus, bcnmafiacommon.E000400041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2318,11 +2323,11 @@ func GoglOtimpChgKyInq(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppT
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpChgKyInq --> Updates(&mmbInfo)", mmbInfo)
-		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400039, bcnmafiacommon.E000400039Nm, bcnmafiacommon.E000400039Msg, err)
+		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400039, bcnmafiacommon.E000400039Caus, bcnmafiacommon.E000400039Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400040, bcnmafiacommon.E000400040Nm, bcnmafiacommon.E000400040Msg, nil)
+		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400040, bcnmafiacommon.E000400040Caus, bcnmafiacommon.E000400040Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -2364,7 +2369,7 @@ func GoglOtimpChgCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpChgCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpChgCert --> totp.Validate() mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
 		utility.PrintLog(bcncommon.SystemLogError, "OTP Invalid passcode!")
-		enc = enc.NewErrNCode("GoglOtimpChgCert --> totp.Validate()", bcnmafiacommon.E000400042, "", bcnmafiacommon.E000400042Msg, nil)
+		enc = enc.NewErrNCode("GoglOtimpChgCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2399,7 +2404,7 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 		user User
 	)
 
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = bcnmafiamem.TokenTypeB
 
 	// 소셜 회원정보 조회
 	socCertReq = &bmlmafiamem.SocCertReq{
@@ -2408,17 +2413,15 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	}
 	enc = user.GetSocFetchUsr(socCertReq)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Nm, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
-		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Nm, bcnmafiacommon.E001400008Msg, enc)
+		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.Email) < 1 {
-		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Nm, bcnmafiacommon.E001400009Msg, enc)
+		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, enc)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2429,10 +2432,10 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 요청회원번호와 소셜인증한 회원정보를 확인 후 일치하지 않으면 오류
-	if strings.Compare(mmbInfo.MmbNo, pRequest.MmbNo) != 0 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostRegSocCert --> Compare() mmbInfo.MmbNo, pRequest.MmbNo", mmbInfo.MmbNo, pRequest.MmbNo)
-		enc = enc.NewErrNCode("PinNoLostRegSocCert --> Compare()", bcnmafiacommon.E000400044, "", bcnmafiacommon.E000400044Msg, nil)
+	// 회원조회 실패시
+	if len(mmbInfo.MmbRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostRegSocCert --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
+		enc = enc.NewErrNCode("PinNoLostRegSocCert --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2474,13 +2477,20 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon
 		rClient utility.RedisClient
 	)
 
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = bcnmafiamem.TokenTypeB
 
 	// 회원 정보 및 소셜연동정보 조회
 	mmbInfo.MmbRegId = pWebAppTokenInfo.TokenMmbRegID
 	enc = getMmbInfoAndSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "PinNoLostRegGoglOtimpCert --> getMmbInfoAndSocialGearInfo()", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 회원조회 실패시
+	if len(mmbInfo.MmbRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> pWebAppTokenInfo.TokenMmbRegID", pWebAppTokenInfo.TokenMmbRegID)
+		enc = enc.NewErrNCode("PinNoLostRegGoglOtimpCert --> getMmbInfoAndSocialGearInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Caus, bcnmafiacommon.E000400001Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2491,7 +2501,7 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> totp.Validate() mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
 		utility.PrintLog(bcncommon.SystemLogError, "OTP Invalid passcode!")
-		enc = enc.NewErrNCode("PinNoLostRegGoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, "", bcnmafiacommon.E000400042Msg, nil)
+		enc = enc.NewErrNCode("PinNoLostRegGoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2516,7 +2526,7 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon
 
 // PinNoLostSave MEM-22-003 핀번호 분실 저장
 // @Summary :
-// @Description :
+// @Description : 핀번호 저장과 함께 로그인 처리(이력을 남기고, 디바이스 정보 갱신)
 // @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.PinNoLostSaveReq
 // @Return bmlmafiamem.PinNoLostSaveReply, bool, string, string
 func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -2535,6 +2545,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
+		mmbDvic dbmlmafiamem.MmbDvic
 
 		reply bmlmafiamem.PinNoLostSaveReply
 	)
@@ -2549,21 +2560,28 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 회원조회 실패시
+	if len(mmbInfo.MmbRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> pWebAppTokenInfo.TokenMmbRegID", pWebAppTokenInfo.TokenMmbRegID)
+		enc = enc.NewErrNCode("PinNoLostRegGoglOtimpCert --> getMmbInfoAndSocialGearInfo", bcnmafiacommon.E000400001, bcnmafiacommon.E000400001Caus, bcnmafiacommon.E000400001Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> ParseInt() Pin_No pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
 	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
-		enc = enc.NewErrNCode("PinNoLostSave Pin_No", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("PinNoLostSave Pin_No", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if _, err = strconv.ParseInt(pRequest.CnfmPin_No, 10, 64); err != nil {
-		enc = enc.NewErrNCode("PinNoLostSave CnfmPin_No", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Nm, bcnmafiacommon.E000400032Msg, err)
+		enc = enc.NewErrNCode("PinNoLostSave CnfmPin_No", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 핀번호 일치 여부 확인
 	if strings.Compare(pRequest.Pin_No, pRequest.CnfmPin_No) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Compare() pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
-		enc = enc.NewErrNCode("PinNoLostSave --> Compare()", bcnmafiacommon.E000400038, "", bcnmafiacommon.E000400038Msg, nil)
+		enc = enc.NewErrNCode("PinNoLostSave --> Compare()", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2576,7 +2594,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Nm, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2588,7 +2606,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 
 	if strings.Compare(mmbInfo.PinNo, pinHashStr) == 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Compare() mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("PinNoLostSave --> Compare(mmbInfo.PinNo)", bcnmafiacommon.E000400046, "", bcnmafiacommon.E000400046Msg, nil)
+		enc = enc.NewErrNCode("PinNoLostSave --> Compare(mmbInfo.PinNo)", bcnmafiacommon.E000400046, bcnmafiacommon.E000400046Caus, bcnmafiacommon.E000400046Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2600,13 +2618,57 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "PinNoLostSave --> Updates(mmbInfo)", mmbInfo)
-		enc = enc.NewErrNCode("PinNoLostSave --> Updates(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Nm, bcnmafiacommon.E000400033Msg, err)
+		enc = enc.NewErrNCode("PinNoLostSave --> Updates(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Caus, bcnmafiacommon.E000400033Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("PinNoLostSave --> Updates(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Nm, bcnmafiacommon.E000400034Msg, nil)
+		enc = enc.NewErrNCode("PinNoLostSave --> Updates(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Caus, bcnmafiacommon.E000400034Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// -------------3-6. [DB] 로그인 이력 저장
+	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
+	if enc != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "PinNoLostSave --> saveMmbLgnHist", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
+	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
+	err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).Limit(1).Find(&mmbDvic).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+		enc = enc.NewErrNCode("PinNoLostSave --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
+	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
+		// 회원 디바이스 정보
+		mmbDvic.MmbRegId = mmbInfo.MmbRegId
+		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
+		// 디바이스 정보 조회 후 없을 시 생성
+		crdValid = tx.Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "udid"}},
+			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
+		}).Create(&mmbDvic)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Create(&mmbDvic) mmbDvic", mmbDvic)
+			enc = enc.NewErrNCode("PinNoLostSave --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Caus, bcnmafiacommon.E000400023Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			enc = enc.NewErrNCode("PinNoLostSave --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Caus, bcnmafiacommon.E000400024Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 	crdValid = nil
 
@@ -2627,7 +2689,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("PinNoLostSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Nm, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("PinNoLostSave --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

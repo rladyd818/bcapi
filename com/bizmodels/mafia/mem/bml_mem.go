@@ -217,7 +217,6 @@ type GoglOtimpChgCertReply struct {
 
 // PinNoLostRegSocCertReq MEM-22-001 핀 번호 분실 등록 소셜 인증
 type PinNoLostRegSocCertReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 }
@@ -227,7 +226,6 @@ type PinNoLostRegSocCertReply struct {
 
 // PinNoLostRegGoglOtimpCertReq MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
 type PinNoLostRegGoglOtimpCertReq struct {
-	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 type PinNoLostRegGoglOtimpCertReply struct {
@@ -236,7 +234,6 @@ type PinNoLostRegGoglOtimpCertReply struct {
 
 // PinNoLostSaveReq MEM-22-003 핀번호 분실 저장
 type PinNoLostSaveReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`          //회원번호
 	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
 	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
 }

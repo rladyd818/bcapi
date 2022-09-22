@@ -66,11 +66,6 @@ const (
 	parsingReceipt
 )
 
-type bachCycJobInfo struct {
-	refTm   time.Time
-	workArg string
-}
-
 type bachJob struct {
 	BachExecCd      string    `json:"batch_execu_code" gorm:"primary_key; column:bach_exec_cd"` //배치실행코드
 	BachExecInsttCd string    `json:"batch_execu_instrt_code" gorm:"column:bach_exec_instt_cd"` //배치실행지시코드
@@ -328,8 +323,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 				}
 
 				if !now.Before(work.tm2Exec) && work.lastState != batch.StateRunning && work.w == nil {
-					cycJobInfo := bachCycJobInfo{work.refTm, job.BachValue}
-					work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, cycJobInfo)
+					work.w, err = work.setFunc(w.GetBatch(), work.name, work.bachExecCd, work.refTm)
 					if err == nil {
 						work.lastState = batch.StateRunning
 						work.tmExeced = now
