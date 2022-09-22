@@ -617,7 +617,7 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 		if strings.Compare(pMmbStCd, string(pConditionStep)) != 0 {
 			switch bcnmafiamem.Status(pMmbStCd) {
 			case bcnmafiamem.Nothing: // 로그인 후 핀번호 확인하지 않은 상태
-				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, nil)
+				//return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, nil)
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
 				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400015, bcnmafiacommon.E000400015Caus, bcnmafiacommon.E000400015Msg, nil)
 			case bcnmafiamem.Otpcertfccompl: // OTP인증완료
