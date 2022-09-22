@@ -519,8 +519,6 @@ type BrdRegReq struct {
 	CartNo    string             `json:"cartl_number" binding:"required"`     //카르텔번호
 	BrdNm     string             `json:"board_name" binding:"required"`       //게시판명
 	BrdRlseYn string             `json:"board_release_fg" binding:"required"` //게시판공개여부
-	AllWritYn string             `json:"all_write_fg" binding:"required"`     //전체쓰기여부
-	AllRdYn   string             `json:"all_read_fg" binding:"required"`      //전체읽기여부
 	BrdAuth   []BrdAuthForBrdReg `json:"board_authority" binding:"omitempty"` //게시판권한
 }
 type BrdRegReply struct {
@@ -555,8 +553,6 @@ type BrdChgReq struct {
 	BrdNo     string             `json:"board_number" binding:"required"`     //게시판번호
 	BrdNm     string             `json:"board_name" binding:"required"`       //게시판명
 	BrdRlseYn string             `json:"board_release_fg" binding:"required"` //게시판공개여부
-	AllWritYn string             `json:"all_write_fg" binding:"required"`     //전체쓰기여부
-	AllRdYn   string             `json:"all_read_fg" binding:"required"`      //전체읽기여부
 	BrdAuth   []BrdAuthForBrdChg `json:"board_authority" binding:"omitempty"` //게시판권한
 }
 type BrdChgReply struct {
