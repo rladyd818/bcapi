@@ -365,7 +365,7 @@ func getErrorMsgForCartNtrySt(pCartNtryStCd string) (enc *ErrNCode) {
 	case bcnmafiacart.CartNtryStJoinReview:
 		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201008, bcnmafiacommon.E001201008Caus, bcnmafiacommon.E001201008Msg, nil)
 	case bcnmafiacart.CartNtryStJoinReject:
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201009, bcnmafiacommon.E001201009, bcnmafiacommon.E001201009Msg, nil)
+		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201009, bcnmafiacommon.E001201009Caus, bcnmafiacommon.E001201009Msg, nil)
 	case bcnmafiacart.CartNtryStSuspended:
 		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201010, bcnmafiacommon.E001201010Caus, bcnmafiacommon.E001201010Msg, nil)
 	case bcnmafiacart.CartNtryStWithdrawal:
