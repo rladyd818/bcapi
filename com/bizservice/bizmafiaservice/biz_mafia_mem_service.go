@@ -616,8 +616,7 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 	default:
 		if strings.Compare(pMmbStCd, string(pConditionStep)) != 0 {
 			switch bcnmafiamem.Status(pMmbStCd) {
-			case bcnmafiamem.Nothing: // 로그인 후 핀번호 확인하지 않은 상태
-				//return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, nil)
+			case bcnmafiamem.Nothing: // 회원가입시 탈퇴후 7일이 경과한 상태, 이 상태는 DB상에 저장되지 않는 상태임. 실제 회원의 상태가 아닌 로직 구현을 위한 상태값임.
 			case bcnmafiamem.Socialcertfccompl: // 소셜인증완료
 				return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400015, bcnmafiacommon.E000400015Caus, bcnmafiacommon.E000400015Msg, nil)
 			case bcnmafiamem.Otpcertfccompl: // OTP인증완료
@@ -1240,8 +1239,9 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 
 		reply bmlmafiamem.NickSaveReply
 
-		mmbInfo dbmlmafiamem.MmbInfo
-		msgi    dbmlmafiamem.MmbSocGearInfo
+		mmbInfo        dbmlmafiamem.MmbInfo
+		mmbInfoForNick dbmlmafiamem.MmbInfo
+		msgi           dbmlmafiamem.MmbSocGearInfo
 	)
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
@@ -1249,6 +1249,20 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, &mmbInfo, &msgi, bcnmafiamem.Concernsphereregcompl)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NickSave --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 닉네임 중복 확인
+	mmbInfoForNick.Nick = pRequest.Nick
+	crdValid = db.Find(&mmbInfoForNick, &mmbInfoForNick)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("NickSave --> Select(nick)", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected > 0 {
+		// 이미 있는 닉네임
+		enc = enc.NewErrNCode("NickSave --> Select(nick)", bcnmafiacommon.E000400048, bcnmafiacommon.E000400048Caus, bcnmafiacommon.E000400048Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
