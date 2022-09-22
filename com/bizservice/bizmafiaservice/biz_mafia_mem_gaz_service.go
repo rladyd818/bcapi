@@ -1097,7 +1097,7 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 			// 로그아웃 및 세션토큰 삭제
 			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
