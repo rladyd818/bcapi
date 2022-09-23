@@ -744,7 +744,7 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 	// 탈퇴회원의 가입한 카르텔 수(운영중인 카르텔)
 	d1 := db.Select("c.cart_reg_id").Table("cart c")
 	d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
-	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd = 'CA00300004'", pMmbInfo.MmbRegId)
+	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 	d1 = d1.Count(&cntNtryCart)
 
 	// 회원가입이 완료된 경우에만 회원탈퇴
@@ -763,7 +763,7 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 			`)
 			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Table("cart c")
 			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id and c.cart_st_cd = 'CA00100002'")
-			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnc.mmb_reg_id = ? AND mnc.cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 
 			if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfos).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt-->mmbNtryCart", err.Error())
@@ -1097,7 +1097,7 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 			// 로그아웃 및 세션토큰 삭제
 			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}

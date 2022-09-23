@@ -854,7 +854,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartWtddt-->cartNtryStCd : ", cartWtddtMmbGrdCd.CartNtryStCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartWtddt-->cartNtryStCd : ", cartWtddtMmbGrdCd.CartNtryStCd, " mmbStCd : ", wtddtMmbInfo.MmbStCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartWtddt-->cartNtryStCd", bcncommon.E000100001+":"+bcnmafiacommon.E001205022Msg)
 		return false, bcnmafiacommon.E001205022, bcnmafiacommon.E001205022Msg
 	}
@@ -869,7 +869,7 @@ func CartWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bml
 func CartClse(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlmafiacart.CartClseInfoReq) (bool, string, string) {
 
 	var (
-		mmbStCd  string //회원상태코드
+		mmbStCd  string // 회원상태코드
 		mmbCount int64  // 현재 카르텔 회원 수
 	)
 
@@ -936,7 +936,7 @@ func CartClse(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlma
 func CartChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafiacart.CartChgInfoReq) (bool, string, string) {
 
 	var (
-		mmbStCd string //회원상태코드
+		mmbStCd string // 회원상태코드
 	)
 
 	// 가입승인여부
