@@ -987,7 +987,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 
 		// NFT카드번호 생성
 		var newNoInfo bmlmafiacommon.NewNoInfo
-		if err := db.Select("cnft.fn_get_biz_no(99999999999999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
+		if err := db.Select("cnft.fn_get_biz_no(999999999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "NF00100004->NftCrdMing->bmlmafiacommon.NewNoInfo")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800015Msg, err.Error())
 			return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
@@ -1180,7 +1180,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 
 		// NFT카드번호 생성
 		var newNoInfo bmlmafiacommon.NewNoInfo
-		if err := db.Select("cnft.fn_get_biz_no(99999999999999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
+		if err := db.Select("cnft.fn_get_biz_no(999999999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->bmlmafiacommon.NewNoInfo")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800015Msg, err.Error())
 			return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
