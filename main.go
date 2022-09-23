@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bcapi/mafiamngapi"
 	"bytes"
 	"fmt"
 	"io"
@@ -293,7 +294,7 @@ func main() {
 	case bcncommon.SystemRunModeMafiaMngWebAPI:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI API System [" + SystemMode + "]")
+		log.Println("MAFI Mng API System [" + SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 초기 업무지갑용 키 설정
@@ -334,7 +335,7 @@ func main() {
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
-		mafiaapi.ApplyRoutes(ginEngine)
+		mafiamngapi.ApplyRoutes(ginEngine)
 		ginEngine.Run(":" + port)
 
 		// trust proxie off
