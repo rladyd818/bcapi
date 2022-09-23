@@ -45,8 +45,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// NFT
 	rgAppApiNft := r.Group("/nft").Use(Validator())
 	{
-
-		rgAppApiNft.POST("/maficardlistinquiry", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
+		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListReq) // W-MNG-NFT-01-001	마피아 카드 목록 조회
 	}
 
 	//// 카르텔
