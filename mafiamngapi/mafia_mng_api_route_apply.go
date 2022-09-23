@@ -41,12 +41,14 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	//	// 회원가입
 	//	rgAppApiMem.POST("/memberstiplist", mmbStplListReq) // MEM-01-001 회원 약관 목록 조회
 	//}
-	//
-	//// NFT
-	//rgAppApiNft := r.Group("/nft").Use(Validator())
-	//{
-	//}
-	//
+
+	// NFT
+	rgAppApiNft := r.Group("/nft").Use(Validator())
+	{
+
+		rgAppApiNft.POST("/maficardlistinquiry", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
+	}
+
 	//// 카르텔
 	//rgAppApiCart := r.Group("/cart").Use(Validator())
 	//{
