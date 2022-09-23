@@ -8,7 +8,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	//
+
 	"bcapi/lib/utility"
 
 	"github.com/gin-gonic/gin"
