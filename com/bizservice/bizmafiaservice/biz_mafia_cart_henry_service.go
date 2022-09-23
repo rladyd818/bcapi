@@ -1327,19 +1327,19 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 					mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
 				}
 				mmbNtryCart.NtryReqdt = srvrTime // 가입 요청일
-				mmbNtryCart.StopStrdt = cartNEnty.StopStrdt
-				mmbNtryCart.StopEnddt = cartNEnty.StopEnddt
-				mmbNtryCart.StopReledt = cartNEnty.StopReledt
+				mmbNtryCart.StopStrdt = sql.NullTime{}
+				mmbNtryCart.StopEnddt = sql.NullTime{}
+				mmbNtryCart.StopReledt = sql.NullTime{}
 				mmbNtryCart.Wtddt = sql.NullTime{}
-				mmbNtryCart.CartAcqsScor = cartNEnty.CartAcqsScor // TODO 재가입시 초기화??
-				mmbNtryCart.NotiNotcYn = cartNEnty.NotiNotcYn
-				mmbNtryCart.ComentNotcYn = cartNEnty.ComentNotcYn
-				mmbNtryCart.CartMmbGrdCd = cartNEnty.CartMmbGrdCd
-				mmbNtryCart.UndbosAppottStCd = cartNEnty.UndbosAppottStCd
-				mmbNtryCart.UndbosAuthRegdt = cartNEnty.UndbosAuthRegdt
-				mmbNtryCart.UndbosAuthDtdissl = cartNEnty.UndbosAuthDtdissl
-				mmbNtryCart.UndbosNftCrdRegId = cartNEnty.UndbosNftCrdRegId
-				mmbNtryCart.VistTcnt = cartNEnty.VistTcnt
+				mmbNtryCart.CartAcqsScor = int64(0)
+				mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY
+				mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY
+				mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd]
+				mmbNtryCart.UndbosAppottStCd = sql.NullString{}
+				mmbNtryCart.UndbosAuthRegdt = sql.NullTime{}
+				mmbNtryCart.UndbosAuthDtdissl = sql.NullTime{}
+				mmbNtryCart.UndbosNftCrdRegId = ""
+				mmbNtryCart.VistTcnt = int64(0)
 				mmbNtryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 				mmbNtryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 				utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Updates(&mmbNtryCart)", mmbNtryCart)
@@ -1358,15 +1358,15 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				}
 				crdValid = nil
 
-				reply.NtryApvYn = cart.NtryApvYn
+				reply.NtryApvYn = cartNEnty.NtryApvYn
 
 				// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
+				utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn", cartNEnty.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cartNEnty.NtryApvYn, bcnmafiacart.FlagY))
 				if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 					// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
 					crdValid = tx.Clauses(clause.OnConflict{
 						Columns:   []clause.Column{{Name: "cart_reg_id"}},
-						DoUpdates: clause.Assignments(map[string]interface{}{"cur_mmb_cnt": cart.CurMmbCnt + 1, "moddt": srvrTime, "modifr": pMmbInfo.MmbRegId}),
+						DoUpdates: clause.Assignments(map[string]interface{}{"cur_mmb_cnt": cartNEnty.CurMmbCnt + 1, "moddt": srvrTime, "modifr": pMmbInfo.MmbRegId}),
 					}).Create(&cart)
 					err = crdValid.Error
 					if err != nil {
