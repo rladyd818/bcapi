@@ -1,4 +1,4 @@
-package mafiaapi
+package mafiamngapi
 
 import (
 	"bytes"

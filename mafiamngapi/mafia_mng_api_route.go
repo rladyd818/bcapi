@@ -1,4 +1,4 @@
-package mafiaapi
+package mafiamngapi
 
 import (
 	"github.com/gin-gonic/gin"
