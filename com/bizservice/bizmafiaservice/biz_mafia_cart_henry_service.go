@@ -1813,8 +1813,17 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postList)", postList)
 
 	for _, v := range postList {
-		err = db.Select(`pf.apnd_file_dv_cd ApndFileDvCd, pf.file_logic_path FileUrl`).
+		err = db.Select(`pf.apnd_file_dv_cd 															ApndFileDvCd
+							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	FileUrl
+							`).
 			Table(`(select * from post_file where cart_post_reg_id = ?) pf`, v.PostRegId).
+			// 게시물 상태 게시중
+			Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
+					on cp.cart_post_reg_id = pf.cart_post_reg_id`, v.PostRegId, bcnmafiacart.CartPosting).
+			Joins(`inner join (select * from mmb_info) mmb_info
+					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 			Scan(&postFileList).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postFileList) v.PostRegId", v.PostRegId)
@@ -3778,8 +3787,18 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 게시물 첨부파일목록
 	postFile.CartPostRegId = post.CartPostRegId
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFile)
-	err = db.Select(`post_file.apnd_file_dv_cd PostApndFileDvCd, post_file.file_logic_path PostFileUrl, post_file.file_nm PostFileNm`).
-		Model(&postFile).
+	err = db.Select(`pf.apnd_file_dv_cd 														PostApndFileDvCd
+							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	PostFileUrl
+							, pf.file_nm 															PostFileNm
+							`).
+		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, post.CartPostRegId).
+		// 게시물 상태 게시중
+		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
+					on cp.cart_post_reg_id = pf.cart_post_reg_id`, post.CartPostRegId, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from mmb_info) mmb_info
+					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Scan(&postFiles).Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostInfoInq --> Scan(&postFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
@@ -3793,8 +3812,9 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		reply.PostFileList = make([]bmlmafiacart.PostFileForPostInfoInq, 0)
 	}
 
-	// 투표정보와 항목목록 조회
-	err = db.Select(`post_vot.post_vot_no 							PostVotNo
+	if strings.Compare(post.VotYn, bcnmafiacart.FlagY) == 0 {
+		// 투표정보와 항목목록 조회
+		err = db.Select(`post_vot.post_vot_no 							PostVotNo
 						, post_vot.vot_title 								VotTitle
 						, post_vot.vot_enddt 								VotEndDtm
 						, post_vot.vot_typ_cd 								VotTypCd
@@ -3804,36 +3824,38 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, post_vot_item_file.file_logic_path 				VotImgUrl
 						, if(mpv.post_vot_reg_id is not null, 'Y', 'N') 	VotCpltYn
 						`).
-		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, post.CartPostRegId).
-		Joins(`inner join post_vot_item
+			Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, post.CartPostRegId).
+			Joins(`inner join post_vot_item
 					on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
-		Joins(`inner join post_vot_item_file
+			Joins(`inner join post_vot_item_file
 					on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
-		Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ?) mpv
+			Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ?) mpv
 					on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`, cartNBrdNEnty.CartRegId, pMmbInfo.MmbRegId).
-		Scan(&votsNItems).Error
-	if err != nil {
-		enc = enc.NewErrNCode("PostInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&votsNItems)", votsNItems)
-
-	for i, v := range votsNItems {
-		if i == 0 {
-			reply.VotInfo.PostVotNo = v.PostVotNo
-			reply.VotInfo.VotTitle = v.VotTitle
-			reply.VotInfo.VotEndDtm = v.VotEndDtm
-			reply.VotInfo.VotTypCd = v.VotTypCd
-			reply.VotInfo.VotCpltYn = v.VotCpltYn
+			Scan(&votsNItems).Error
+		if err != nil {
+			enc = enc.NewErrNCode("PostInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
-		reply.VotList = append(reply.VotList, bmlmafiacart.VotItemForPostInfoInq{
-			VotItemNo: v.VotItemNo,
-			VotItemNm: v.VotItemNm,
-			VotCnt:    v.VotCnt,
-			VotImgUrl: v.VotImgUrl,
-		})
-		votPtcnPpleCnt = votPtcnPpleCnt + v.VotCnt
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&votsNItems)", votsNItems)
+
+		for i, v := range votsNItems {
+			if i == 0 {
+				reply.VotInfo.PostVotNo = v.PostVotNo
+				reply.VotInfo.VotTitle = v.VotTitle
+				reply.VotInfo.VotEndDtm = v.VotEndDtm
+				reply.VotInfo.VotTypCd = v.VotTypCd
+				reply.VotInfo.VotCpltYn = v.VotCpltYn
+			}
+			reply.VotList = append(reply.VotList, bmlmafiacart.VotItemForPostInfoInq{
+				VotItemNo: v.VotItemNo,
+				VotItemNm: v.VotItemNm,
+				VotCnt:    v.VotCnt,
+				VotImgUrl: v.VotImgUrl,
+			})
+			votPtcnPpleCnt = votPtcnPpleCnt + v.VotCnt
+		}
 	}
+
 	if len(reply.VotList) < 1 || reply.VotList == nil {
 		reply.VotList = make([]bmlmafiacart.VotItemForPostInfoInq, 0)
 	}
