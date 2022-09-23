@@ -3645,7 +3645,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.FilePhycPath = ""
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.FileNm = ""
-			postFile.FileSz = ""
+			postFile.FileSz = 0
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
@@ -3971,7 +3971,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.FilePhycPath = ""
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.FileNm = ""
-			postFile.FileSz = ""
+			postFile.FileSz = 0
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
@@ -4932,7 +4932,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.FilePhycPath = ""
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.FileNm = ""
-			postFile.FileSz = ""
+			postFile.FileSz = 0
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
@@ -5259,7 +5259,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.FilePhycPath = ""
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.FileNm = ""
-			postFile.FileSz = ""
+			postFile.FileSz = 0
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록

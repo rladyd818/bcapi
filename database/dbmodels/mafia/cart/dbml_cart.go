@@ -364,7 +364,7 @@ func (postVotItemFile *PostVotItemFile) InitPostVotItemFile() {
 	postVotItemFile.FilePhycPath = ""
 	postVotItemFile.FileLogicPath = ""
 	postVotItemFile.FileNm = ""
-	postVotItemFile.FileSz = ""
+	postVotItemFile.FileSz = 0
 	postVotItemFile.Regdt = time.Time{}
 	postVotItemFile.Regr = ""
 }
@@ -395,7 +395,7 @@ func (postFile *PostFile) InitPostFile() {
 	postFile.FilePhycPath = ""
 	postFile.FileLogicPath = ""
 	postFile.FileNm = ""
-	postFile.FileSz = ""
+	postFile.FileSz = 0
 	postFile.Regdt = time.Time{}
 	postFile.Regr = ""
 }
