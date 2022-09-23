@@ -1,0 +1,66 @@
+package mafiamngapi
+
+import (
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+	"net/http"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	"bcapi/com/bizservice/bizmafiamngservice"
+	"bcapi/lib/utility"
+)
+
+func init() {
+}
+
+// AdmnLgnReq : W-MNG-LGI-01-001	로그인
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func AdmnLgnReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		lgnReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamnglgn.LgnReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&lgnReqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 로그인 처리
+		lgnReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgn(db, lgnReqInfo.D.(*bmlmafiamnglgn.LgnReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   lgnReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
