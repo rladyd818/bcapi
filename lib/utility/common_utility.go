@@ -786,3 +786,27 @@ func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) 
 
 	return true, "", unMarshVal
 }
+
+// ContainsStringForSlice dest가 target에 모두 포함되어 있는지 확인. 포함되지 않은 값 반환
+func ContainsStringForSlice(target []string, dest []string) (yn bool, failDest []string) {
+	var b bool
+	for _, w := range dest {
+		b = ContainsString(target, w)
+		if !b {
+			yn = false
+			failDest = append(failDest, w)
+		}
+	}
+	return yn, failDest
+}
+
+// ContainsString checks if a string is present in a slice
+func ContainsString(s []string, str string) bool {
+	for _, v := range s {
+		if v == str {
+			return true
+		}
+	}
+
+	return false
+}

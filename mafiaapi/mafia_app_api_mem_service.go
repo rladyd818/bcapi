@@ -526,7 +526,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 	}
 }
 
-// pinNoChgPinCertReq : MEM-17-001 핀번호 변경 소셜 인증
+// pinNoChgPinCertReq : MEM-17-001 핀 번호 변경 핀 인증
 // @Summary :
 // @Description
 // @Accept  json
@@ -585,7 +585,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 	}
 }
 
-// pinNoChgSaveReq : MEM-17-003 핀번호 변경 저장
+// pinNoChgSaveReq : MEM-17-002 핀번호 변경 저장
 // @Summary :
 // @Description
 // @Accept  json
@@ -894,8 +894,6 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostRegSocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
@@ -915,7 +913,7 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -953,8 +951,6 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostRegGoglOtimpCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
@@ -974,7 +970,7 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegGoglOtimpCert(tokenKey, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.PinNoLostRegGoglOtimpCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegGoglOtimpCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegGoglOtimpCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1012,8 +1008,6 @@ func pinNoLostSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
@@ -1033,7 +1027,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostSave(tokenKey, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.PinNoLostSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostSave(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

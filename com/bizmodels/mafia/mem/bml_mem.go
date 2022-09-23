@@ -151,30 +151,20 @@ type LgnPin_NoCnfmReply struct {
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// PinNoChgPinCertReq MEM-17-001 핀번호 변경 소셜 인증
+// PinNoChgPinCertReq MEM-17-001 핀 번호 변경 핀 인증
 type PinNoChgPinCertReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
-	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	Pin_No string `json:"pinnumber" binding:"required"`     //핀번호
 }
 type PinNoChgSocCertCertReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 }
 
-// PinNoChgGoglOtimpCertReq MEM-17-002 핀 번호 변경 구글 OTP 인증
-type PinNoChgGoglOtimpCertReq struct {
-	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
-	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
-}
-type PinNoChgGoglOtimpCertReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
-}
-
-// PinNoChgSaveReq MEM-17-003 핀번호 변경 저장
+// PinNoChgSaveReq MEM-17-002 핀번호 변경 저장
 type PinNoChgSaveReq struct {
-	MmbNo     string `json:"member_number" binding:"required"` //회원번호
-	ChgPin_No string `json:"chg_pinnumber" binding:"required"` //변경핀번호
+	MmbNo         string `json:"member_number" binding:"required"`              //회원번호
+	ChgPin_No     string `json:"chg_pinnumber" binding:"required"`              //변경핀번호
+	ChgPin_NoCnfm string `json:"chg_pinnumber_confirmation" binding:"required"` //변경핀번호확인
 }
 type PinNoChgSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰

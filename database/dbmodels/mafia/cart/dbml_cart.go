@@ -351,7 +351,7 @@ type PostVotItemFile struct {
 	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                //파일물리경로
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`               //파일논리경로
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                             //파일명
-	FileSz        string    `json:"file_size" gorm:"column:file_sz"`                             //파일크기
+	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                             //파일크기
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                              //등록일
 	Regr          string    `json:"regusr" gorm:"column:regr"`                                   //등록자
 }
@@ -364,7 +364,7 @@ func (postVotItemFile *PostVotItemFile) InitPostVotItemFile() {
 	postVotItemFile.FilePhycPath = ""
 	postVotItemFile.FileLogicPath = ""
 	postVotItemFile.FileNm = ""
-	postVotItemFile.FileSz = ""
+	postVotItemFile.FileSz = 0
 	postVotItemFile.Regdt = time.Time{}
 	postVotItemFile.Regr = ""
 }
@@ -382,7 +382,7 @@ type PostFile struct {
 	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                  //파일물리경로
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 //파일논리경로
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               //파일명
-	FileSz        string    `json:"file_size" gorm:"column:file_sz"`                               //파일크기
+	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               //파일크기
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
 	Regr          string    `json:"regusr" gorm:"column:regr"`                                     //등록자
 }
@@ -395,7 +395,7 @@ func (postFile *PostFile) InitPostFile() {
 	postFile.FilePhycPath = ""
 	postFile.FileLogicPath = ""
 	postFile.FileNm = ""
-	postFile.FileSz = ""
+	postFile.FileSz = 0
 	postFile.Regdt = time.Time{}
 	postFile.Regr = ""
 }

@@ -108,8 +108,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 소셜 인증
 		rgAppApiMem.POST("/pinnumberchgpincertfc", pinNoChgPinCertReq) // MEM-17-001 핀 번호 변경 핀 인증
 		rgAppApiMem.POST("/pinnumberchgsave", pinNoChgSaveReq)         // MEM-17-002 핀번호 변경 저장
-		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)                 // 회원 로그아웃
-		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq)                // 회원 탈퇴
+
+		rgAppApiMem.POST("/memberlogout", MmbLgoutReq)  // MEM-19-001	회원 로그아웃
+		rgAppApiMem.POST("/memberwithddt", MmbWtddtReq) // MEM-20-001	회웥 탈퇴
 		// 회원 구글 OTP 변경
 		rgAppApiMem.POST("/gogleotpchgsocialcertfcconfirmation", goglOtimpChgSocCertCnfmReq) // MEM-21-001 구글 OTP 변경 소셜 인증 확인
 		rgAppApiMem.POST("/gogleotpchgpinnumberconfirmation", goglPtimpChgPinNoCnfmReq)      // MEM-21-002 구글 OTP 변경 핀번호 확인

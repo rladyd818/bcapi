@@ -58,7 +58,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 
 			// 카르텔 번호 생성
 			var newCartNoInfo bmlmafiacart.NewCartNoInfo
-			if err := db.Select("cnft.fn_get_biz_no(999999999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
+			if err := db.Select("cnft.fn_get_biz_no(99999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
 				return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
@@ -168,7 +168,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 					cnft.fn_get_biz_reg_id('CB',6),
 					?,
 					brd_typ_cd,
-					cnft.fn_get_biz_no(999999999),
+					cnft.fn_get_biz_no(99999),
 					brd_nm,
 					'CA00800002',
 					apnd_img_file_cnt,
