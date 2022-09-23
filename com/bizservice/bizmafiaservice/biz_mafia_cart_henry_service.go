@@ -1317,27 +1317,36 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			} else {
 				// 카르텔 탈퇴회원인 경우 7일 경과되었따면 재가입 처리
 
+				// default time
+				defaultDt, err := convVotDtToLayout(time.RFC3339, bcnmafiacart.DBInitTime)
+				if err != nil {
+					tx.Rollback()
+					enc = enc.NewErrNCode("CartNtryReq --> convVotDtToLayout(defaultDt)", bcnmafiacommon.E001201037, bcnmafiacommon.E001201037Caus, bcnmafiacommon.E001201037Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
 				mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
 				mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
 				// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 n이면 가입상태는 자동으로 CartNtryStJoined(참여중)
-				if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
+				if strings.Compare(cartNEnty.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 					mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
 					mmbNtryCart.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
 				} else {
 					mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
 				}
 				mmbNtryCart.NtryReqdt = srvrTime // 가입 요청일
-				mmbNtryCart.StopStrdt = sql.NullTime{}
-				mmbNtryCart.StopEnddt = sql.NullTime{}
-				mmbNtryCart.StopReledt = sql.NullTime{}
-				mmbNtryCart.Wtddt = sql.NullTime{}
+				mmbNtryCart.NrstVistdt = sql.NullTime{Time: defaultDt, Valid: true}
+				mmbNtryCart.StopStrdt = sql.NullTime{Time: defaultDt, Valid: true}
+				mmbNtryCart.StopEnddt = sql.NullTime{Time: defaultDt, Valid: true}
+				mmbNtryCart.StopReledt = sql.NullTime{Time: defaultDt, Valid: true}
+				mmbNtryCart.Wtddt = sql.NullTime{Time: defaultDt, Valid: true}
 				mmbNtryCart.CartAcqsScor = int64(0)
 				mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY
 				mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY
 				mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd]
-				mmbNtryCart.UndbosAppottStCd = sql.NullString{}
-				mmbNtryCart.UndbosAuthRegdt = sql.NullTime{}
-				mmbNtryCart.UndbosAuthDtdissl = sql.NullTime{}
+				mmbNtryCart.UndbosAppottStCd = sql.NullString{String: "", Valid: true}
+				mmbNtryCart.UndbosAuthRegdt = sql.NullTime{Time: defaultDt, Valid: true}
+				mmbNtryCart.UndbosAuthDtdissl = sql.NullTime{Time: defaultDt, Valid: true}
 				mmbNtryCart.UndbosNftCrdRegId = ""
 				mmbNtryCart.VistTcnt = int64(0)
 				mmbNtryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}

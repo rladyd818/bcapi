@@ -98,4 +98,6 @@ const (
 	DtFmtDivStr        = "T"  //RFC3339 의 시간 포맷에 따른 일과 시간의 구분자
 	TmFmtDivStr        = ":"  //RFC3339 의 시간 포맷에 따른 시간, 분, 초의 구분자
 	DtFmtSpaceStr      = " "  // 클라이언트에서 보내주는 일시 포맷의 공백 구분자
+
+	DBInitTime = "1960-01-01 am:00:00"
 )
