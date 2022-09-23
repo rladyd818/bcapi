@@ -2724,6 +2724,10 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 	return err
 }
 
+func getKoreanDateString(tm time.Time) string {
+	return strconv.Itoa(tm.Year()) + "년 " + tm.Month().String() + "월 " + strconv.Itoa(tm.Day()) + "일"
+}
+
 type HasCode interface {
 	Code() string
 	Wrap()
