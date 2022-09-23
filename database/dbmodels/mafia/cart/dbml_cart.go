@@ -269,24 +269,24 @@ type CartPost struct {
 
 // InitCartPost : CartPost{} 초기화
 func (cartPost *CartPost) InitCartPost() {
-	cartPost.CartPostRegId = ""         //카르텔게시물등록ID
-	cartPost.CartBrdRegId = ""          //카르텔게시판등록ID
-	cartPost.PrtsCartPostRegId = ""     //부모카르텔게시물등록ID
-	cartPost.PostLvl = *new(int64)      //게시물레벨
-	cartPost.MmbRegId = ""              //회원등록ID
-	cartPost.BltnNo = ""                //게시번호
-	cartPost.Title = ""                 //제목
-	cartPost.Ctt = ""                   //내용
-	cartPost.PostStCd = ""              //게시물상태코드
-	cartPost.FileApndYn = ""            //파일첨부여부
-	cartPost.VotYn = ""                 //투표여부
-	cartPost.FileTotCnt = *new(int64)   //파일총수
-	cartPost.ComentTotCnt = *new(int64) //댓글총수
-	cartPost.ComentWrtgYn = ""          //댓글작성여부
-	cartPost.Regdt = time.Time{}        //등록일
-	cartPost.Regr = ""                  //등록자
-	cartPost.Moddt = sql.NullTime{}     //수정일
-	cartPost.Modifr = sql.NullString{}  //수정자
+	cartPost.CartPostRegId = ""        //카르텔게시물등록ID
+	cartPost.CartBrdRegId = ""         //카르텔게시판등록ID
+	cartPost.PrtsCartPostRegId = ""    //부모카르텔게시물등록ID
+	cartPost.PostLvl = int64(0)        //게시물레벨
+	cartPost.MmbRegId = ""             //회원등록ID
+	cartPost.BltnNo = ""               //게시번호
+	cartPost.Title = ""                //제목
+	cartPost.Ctt = ""                  //내용
+	cartPost.PostStCd = ""             //게시물상태코드
+	cartPost.FileApndYn = ""           //파일첨부여부
+	cartPost.VotYn = ""                //투표여부
+	cartPost.FileTotCnt = int64(0)     //파일총수
+	cartPost.ComentTotCnt = int64(0)   //댓글총수
+	cartPost.ComentWrtgYn = ""         //댓글작성여부
+	cartPost.Regdt = time.Time{}       //등록일
+	cartPost.Regr = ""                 //등록자
+	cartPost.Moddt = sql.NullTime{}    //수정일
+	cartPost.Modifr = sql.NullString{} //수정자
 }
 
 // TableName : cart_post
@@ -364,7 +364,7 @@ func (postVotItemFile *PostVotItemFile) InitPostVotItemFile() {
 	postVotItemFile.FilePhycPath = ""
 	postVotItemFile.FileLogicPath = ""
 	postVotItemFile.FileNm = ""
-	postVotItemFile.FileSz = 0
+	postVotItemFile.FileSz = int64(0)
 	postVotItemFile.Regdt = time.Time{}
 	postVotItemFile.Regr = ""
 }
@@ -395,7 +395,7 @@ func (postFile *PostFile) InitPostFile() {
 	postFile.FilePhycPath = ""
 	postFile.FileLogicPath = ""
 	postFile.FileNm = ""
-	postFile.FileSz = 0
+	postFile.FileSz = int64(0)
 	postFile.Regdt = time.Time{}
 	postFile.Regr = ""
 }

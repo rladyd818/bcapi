@@ -66,8 +66,8 @@ type MmbInfo struct {
 	SysNotiNotcYn   string         `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`     //시스템공지알림여부
 	StkNotcYn       string         `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                  //스테이킹알림여부
 	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
-	Wtddt           time.Time      `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
-	Inactdt         time.Time      `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
+	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
+	Inactdt         sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
 	GoglOtimpKy     string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
 	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
@@ -99,8 +99,8 @@ func (mi MmbInfo) InitMmbInfo() {
 	mi.SysNotiNotcYn = ""
 	mi.StkNotcYn = ""
 	mi.Ntrydt = time.Time{}
-	mi.Wtddt = time.Time{}
-	mi.Inactdt = time.Time{}
+	mi.Wtddt = sql.NullTime{}
+	mi.Inactdt = sql.NullTime{}
 	mi.Moddt = sql.NullTime{}
 	mi.Modifr = sql.NullString{}
 }

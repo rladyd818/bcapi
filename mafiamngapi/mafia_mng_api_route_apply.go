@@ -8,6 +8,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+
 	"bcapi/lib/utility"
 
 	"github.com/gin-gonic/gin"
@@ -22,11 +23,11 @@ func init() {
 // MafiaMngAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
-	//// 로그인
-	//rgAppApib := r.Group("/lgn")
-	//{
-	//	rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
-	//}
+	// 로그인
+	rgMngApiLg := r.Group("/lg")
+	{
+		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
+	}
 
 	// 공통
 	//rgAppApiCom := r.Group("/com").Use(Validator())

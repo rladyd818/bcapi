@@ -12,7 +12,7 @@ func init() {
 // ApplyRoutes applies router to gin Router
 func ApplyRoutes(r *gin.Engine) {
 
-	arMafiaMngAPI := r.Group("/mafiamng")
+	arMafiaMngAPI := r.Group("/mafiama")
 	{
 		MafiaMngAPIApplyRoutes(arMafiaMngAPI)
 	}
