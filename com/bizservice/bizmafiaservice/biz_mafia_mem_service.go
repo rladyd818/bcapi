@@ -675,7 +675,7 @@ func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbRegId
 		return enc
 	}
 	// 가입 단계를 체크
-	enc = checkSignUpProcessStep(db, pMmbInfo.MmbStCd, pConditionStep, pMmbInfo.Wtddt)
+	enc = checkSignUpProcessStep(db, pMmbInfo.MmbStCd, pConditionStep, pMmbInfo.Wtddt.Time)
 	return enc
 }
 
@@ -816,7 +816,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		joinStep = bcnmafiamem.JoinStepX
 
 		// 회원 상태에 따른 에러 메시지
-		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt)
+		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
 		if enc != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep", enc.Error())
 
@@ -1648,7 +1648,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	defer rClient.Close()
 
 	// 가입 단계를 체크
-	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
+	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpProcessStep", enc.Error())
 
@@ -1747,7 +1747,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	// -------------3-5. 회원상태코드에 따라 수행
 	// 탈퇴회원의 경우 탈퇴 7일 경과 후 정상 회원으로 복구 처리 후 후처리 필요
 	if strings.Compare(mmbInfo.MmbStCd, string(bcnmafiamem.Memberstatewithddt)) == 0 {
-		if nowIsAfterDays(db, mmbInfo.Wtddt, 7) {
+		if nowIsAfterDays(db, mmbInfo.Wtddt.Time, 7) {
 			// 7일 경과이므로 회원 등록 프로세스가 진행될 수 있도록 상태값을 변경
 			mmbInfo.MmbStCd = string(bcnmafiamem.Nothing)
 		}
@@ -2182,7 +2182,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 	}
 
 	// 가입 단계를 체크
-	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
+	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpChgSocCertCnfm --> checkSignUpProcessStep", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2442,7 +2442,7 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	}
 
 	// 가입 단계를 체크
-	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt)
+	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "PinNoLostRegSocCert --> checkSignUpProcessStep", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()

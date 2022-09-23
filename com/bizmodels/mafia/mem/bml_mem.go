@@ -72,8 +72,8 @@ type MmbInfoNSocial struct {
 	SysNotiNotcYn   string         `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`     //시스템공지알림여부
 	StkNotcYn       string         `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                  //스테이킹알림여부
 	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
-	Wtddt           time.Time      `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
-	Inactdt         time.Time      `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
+	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
+	Inactdt         sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
 	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
 	MmbSocCertCd    string         `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"`  //회원소셜인증코드
