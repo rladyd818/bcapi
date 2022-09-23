@@ -39,7 +39,7 @@ func MafCrdListReq(c *gin.Context) {
 			return
 		}
 
-		// 로그인 처리
+		// 피아 카드 목록 조회
 		mafCrdList, resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdList(db, mafCrdListReqInfo.D.(*bmlmafiamngnft.MafCrdListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
