@@ -486,7 +486,7 @@ func getErrorMsgForCartNtrySt(db *gorm.DB, wtddt sql.NullTime, pCartNtryStCd str
 		if wtddt.Valid {
 			if !nowIsAfterDays(db, wtddt.Time, 7) {
 				return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201011, bcnmafiacommon.E001201011Caus,
-					bcnmafiacommon.E001201011Msg+", "+getKoreanDateString(wtddt.Time), errors.New("탈퇴일 : "+wtddt.Time.String()+", "+getKoreanDateString(wtddt.Time)))
+					bcnmafiacommon.E001201011Msg+getKoreanDateString(wtddt.Time), errors.New("탈퇴일 : "+wtddt.Time.String()+", "+getKoreanDateString(wtddt.Time)))
 			}
 		}
 		// 탈퇴 7일 경과 후 재가입 가능 안내
@@ -1204,6 +1204,20 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	} else {
 		// 가입하지 않았거나, 탈퇴 후 7일이 경과하지 않았다면 오류
 		if !(strings.Compare(enc.Code(), bcnmafiacommon.E001201006) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0) {
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
+	if len(cartNEnty.CartRegId) < 1 {
+		// 카르텔 정보 조회
+		err = db.Model(&cart).Where("cart_no = ?", pRequest.CartNo).Limit(1).Find(&cart).Error
+		if err != nil {
+			enc = enc.NewErrNCode("CartNtryReq --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if len(cart.CartRegId) < 1 {
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Find(&cart) pRequest.CartNo", pRequest.CartNo)
+			enc = enc.NewErrNCode("getCartNEntryWithCheckBrdAdm", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
