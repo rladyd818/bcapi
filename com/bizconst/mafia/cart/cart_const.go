@@ -23,7 +23,7 @@ const (
 
 	// rules : Number
 	PrefixString = ""
-	SuffixNumber = 17
+	SuffixNumber = 20
 
 	// 카르텔 상태코드
 	CartReg     = "CA00100001" // 등록
