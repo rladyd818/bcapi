@@ -1302,7 +1302,8 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 
 	// 닉네임 중복 확인
 	mmbInfoForNick.Nick = pRequest.Nick
-	crdValid = db.Find(&mmbInfoForNick, &mmbInfoForNick)
+	// 이미 닉네임이 소셜에서 조회된 것으로 들어가 있을 수 있고, 또한 그와 동일한 닉네임을 사용자가 입력했을 수 있으므로 자신의 닉네임은 제외하고 조회함.
+	crdValid = db.Where(`mmb_reg_id != ?`, mmbInfo.MmbRegId).Find(&mmbInfoForNick, &mmbInfoForNick)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("NickSave --> Select(nick)", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, err)
