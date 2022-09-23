@@ -1327,7 +1327,8 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			if !nowIsAfterDays(tx, cartNEnty.Wtddt.Time, 7) {
 				tx.Rollback()
 				err = errors.New("카르텔 탈퇴일 :" + cartNEnty.Wtddt.Time.String())
-				enc = enc.NewErrNCode("CartIvtnReq --> nowIsAfterDays(7)", bcnmafiacommon.E001201036, bcnmafiacommon.E001201036Caus, bcnmafiacommon.E001201036Msg, err)
+				enc = enc.NewErrNCode("CartNtryReq", bcnmafiacommon.E001201036, bcnmafiacommon.E001201036Caus,
+					bcnmafiacommon.E001201036Msg+getKoreanDateString(cartNEnty.Wtddt.Time), errors.New("탈퇴일 : "+cartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(cartNEnty.Wtddt.Time)))
 				return reply, false, enc.Code(), enc.Msg()
 			} else {
 				// 카르텔 탈퇴회원인 경우 7일 경과되었따면 재가입 처리
@@ -2165,7 +2166,8 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Find(&frndIvtn)", frndIvtn)
 	if !nowIsAfterDays(db, frndIvtn.NrstInvdt, 7) {
 		err = errors.New("초대 후 7일이 경과되지 않아 더이상 초대할 수 없습니다. 마지막 초대일에서 7일이 경과한 후 이용 바랍니다. 마지막 초대일 :" + frndIvtn.NrstInvdt.String())
-		enc = enc.NewErrNCode("CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus, bcnmafiacommon.E001201052Msg+frndIvtn.NrstInvdt.String(), err)
+		enc = enc.NewErrNCode("CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus,
+			bcnmafiacommon.E001201052Msg+getKoreanDateString(frndIvtn.NrstInvdt), errors.New("탈퇴일 : "+frndIvtn.NrstInvdt.String()+", "+getKoreanDateString(frndIvtn.NrstInvdt)))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
