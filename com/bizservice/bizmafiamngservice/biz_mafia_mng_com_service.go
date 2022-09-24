@@ -33,8 +33,8 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string) {
 
 	var (
-		scrnBascInfoReply bmlmafiamngcommon.ScrnBascInfoReply
-		comCdGrpList      []bmlmafiamngcommon.ComCdGrpInfo
+		scrnBascInfoReply bmlmafiamngcommon.ScrnBascInfoReply // 회신정보
+		comCdGrpList      []bmlmafiamngcommon.ComCdGrpInfo    // 공통 코드 그룹 목록
 	)
 
 	// 공통코드 그룹 조회 쿼리 설정
@@ -60,8 +60,8 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 	// 공통코드 그룹 loop
 	for rows.Next() {
 
-		var comCdGrpInfo bmlmafiamngcommon.ComCdGrpInfo
-		var comCdList []bmlmafiamngcommon.ComCdInfo
+		var comCdGrpInfo bmlmafiamngcommon.ComCdGrpInfo // 공통코드 그룹 정보
+		var comCdList []bmlmafiamngcommon.ComCdInfo     // 공통코드 목록
 
 		err := db.ScanRows(rows, &comCdGrpInfo)
 		if err != nil {
