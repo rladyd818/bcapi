@@ -3,26 +3,11 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
 
 func init() {
-}
-
-// AdmnLgn : 관리자 로그인
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
-// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
-
-	var (
-		lgnReplyInfo bmlmafiamnglgn.LgnReplyInfo
-	)
-
-	return lgnReplyInfo, true, "", ""
 }
 
 // ScrnBascInfoInq : 화면 기준정보 조회
