@@ -30,10 +30,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 공통
-	//rgAppApiCom := r.Group("/com").Use(Validator())
-	//{
-	//	rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
-	//}
+	rgAppApiCom := r.Group("/com").Use(Validator())
+	{
+		rgAppApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
+	}
 
 	//// 회원
 	//rgAppApiMem := r.Group("/mem").Use(Validator())
