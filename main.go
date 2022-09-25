@@ -167,6 +167,9 @@ func main() {
 			gin.DefaultWriter = io.MultiWriter(f)
 		}
 
+		f, _ := os.Create("gin.log")
+		gin.DefaultWriter = io.MultiWriter(f)
+
 		ginEngine.Use(gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
 			utility.PrintLog(bcncommon.SystemLogInfo, "ClientIP", param.ClientIP)
 			utility.PrintLog(bcncommon.SystemLogInfo, "TimeStamp", param.TimeStamp.Format(time.RFC1123))
