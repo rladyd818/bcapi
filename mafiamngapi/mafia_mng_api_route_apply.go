@@ -1,13 +1,11 @@
 package mafiamngapi
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
 	"encoding/json"
 	"io/ioutil"
-	"strings"
-
-	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 
 	"bcapi/lib/utility"
 
@@ -57,7 +55,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMngMemInfo : 관리자 정보 조회
-func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bool, string, string, bmlmafiamnglgn.AdmnInfo) {
+func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafiamnglgn.AdmnInfo, bool, string, string) {
 	var (
 		admnInfo bmlmafiamnglgn.AdmnInfo
 	)
@@ -86,7 +84,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bool, s
 					nrst_condt
 		FROM admn_info
 		WHERE admn_reg_id = ?
-		AND admn_st_cd = 'MG00100002') ai`, pTokenAdmnRegID)
+		AND admn_st_cd = 'MG00100003') ai`, pTokenAdmnRegID)
 	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
 	dAdmnInfo = dAdmnInfo.Where("ai.admn_no = ?", pAdmnNo)
 
@@ -94,14 +92,14 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bool, s
 	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, admnInfo
+		return admnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	if len(admnInfo.AdmnRegId) == 0 {
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, admnInfo
+		return admnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	return true, "", "", admnInfo
+	return admnInfo, true, "", ""
 }
 
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
@@ -109,90 +107,61 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+		//utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
-		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
-		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
-
-			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
-				c.AbortWithStatus(400)
-				return
-			}
-
-			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
-
-			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
-
-			type D struct {
-				MemberNumber string `json:"member_number"`
-			}
-
-			type WrapedD struct {
-				D D `json:"d"`
-			}
-
-			var wrapedD WrapedD
-			err := json.Unmarshal(ByteBody, &wrapedD)
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
-				c.AbortWithStatus(400)
-				return
-			}
-
-			// 회원 정보 조회
-			resultFlag, errCd, errMsg, mmbInfo := GetMngMemInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
-			if !resultFlag {
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
-				c.AbortWithStatus(400)
-				return
-			}
-
-			c.Set("tokenInfo", tokenInfo)
-			c.Set("mmbInfo", mmbInfo)
-
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
-
-			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
-				c.AbortWithStatus(400)
-				return
-			}
-
-			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
-
-			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
-
-			c.Set("tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
-
-		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
-		} else {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+		}
+
+		tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+		if !tokenCheck {
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
 			c.AbortWithStatus(400)
 			return
 		}
+
+		// c.Request.Body 복사
+		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
+		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
+
+		type D struct {
+			AdmnNo string `json:"admin_number"`
+		}
+
+		type WrapedD struct {
+			D D `json:"d"`
+		}
+
+		var wrapedD WrapedD
+		err := json.Unmarshal(ByteBody, &wrapedD)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 회원 정보 조회
+		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.AdmnNo)
+		if !resultFlag {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			c.AbortWithStatus(400)
+			return
+		}
+
+		c.Set("tokenInfo", tokenInfo)
+		c.Set("admnInfo", admnInfo)
 
 		c.Next()
 	}

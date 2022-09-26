@@ -163,3 +163,69 @@ func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp st
 
 	return tokenSource, encToken, true, "", ""
 }
+
+// MngTokenCheck :
+func MngTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
+	var (
+		tokenInfo bmlmafiacommon.WebAppTokenInfo
+	)
+
+	if len(pTkn) > 0 {
+		// 값이 존재하면 복호화
+		aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
+		if strings.Compare(aesErr, "err") == 0 {
+			return tokenInfo, false, "", ""
+		}
+
+		// 보안토큰 문자열 구조체 변환
+		tokenInfo, resultFlag, errCd, errMsg := MngTokenInfoSplit(aesDecVal)
+		if !resultFlag {
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
+			return tokenInfo, false, errCd, errMsg
+		}
+
+		// Redis 보안토큰 조회
+		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
+		redisTokenInfoData := &redisTokenInfo
+		rClient := RedisInit()
+		defer rClient.Close()
+		err := rClient.GetKey(pTkn, redisTokenInfoData)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			return tokenInfo, false, "", ""
+		}
+
+		if len(redisTokenInfo.TokenInfo) > 0 {
+			return tokenInfo, true, "", ""
+		} else {
+			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+	} else {
+		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+}
+
+// MngTokenInfoSplit : 토큰 split 처리하여 구조체로 리턴
+func MngTokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
+	var tokenInfo bmlmafiacommon.WebAppTokenInfo
+
+	spltVal := strings.Split(pToken, "||")
+	tokenInfo.TokenType = strings.TrimSpace(spltVal[0])
+	tokenInfo.TokenCntnDvCd = strings.TrimSpace(spltVal[1])
+	tokenInfo.TokenMmbSocCertCd = strings.TrimSpace(spltVal[2])
+	tokenInfo.TokenMmbNo = strings.TrimSpace(spltVal[3])
+	tokenInfo.TokenMmbRegID = strings.TrimSpace(spltVal[4])
+	tokenInfo.TokenMmbCntnIP = strings.TrimSpace(spltVal[5])
+	tokenInfo.TokenUDID = strings.TrimSpace(spltVal[6])
+	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[7])
+	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
+	if err != nil {
+		return tokenInfo, false, "", err.Error()
+	}
+	tokenInfo.TokenTimeGap = tokenTime.Sub(time.Now())
+
+	return tokenInfo, true, "", ""
+}
