@@ -28,29 +28,35 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 공통
-	rgAppApiCom := r.Group("/com").Use(Validator())
+	rgMngApiLgn := r.Group("/lgn").Use(Validator())
 	{
-		rgAppApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
+		rgMngApiLgn.POST("/firstadminloginpaswdchg", AdmnLgnReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
+	}
+
+	// 공통
+	rgMngApiCom := r.Group("/com").Use(Validator())
+	{
+		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 	}
 
 	//// 회원
-	//rgAppApiMem := r.Group("/mem").Use(Validator())
+	//rgMngApiMem := r.Group("/mem").Use(Validator())
 	//{
 	//	// 회원가입
-	//	rgAppApiMem.POST("/memberstiplist", mmbStplListReq) // MEM-01-001 회원 약관 목록 조회
+	//	rgMngApiMem.POST("/memberstiplist", mmbStplListReq) // MEM-01-001 회원 약관 목록 조회
 	//}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(Validator())
+	rgMngApiNft := r.Group("/nft").Use(Validator())
 	{
-		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListReq) // W-MNG-NFT-01-001	마피아 카드 목록 조회
+		rgMngApiNft.POST("/maficardlistinquiry", MafCrdListReq) // W-MNG-NFT-01-001	마피아 카드 목록 조회
 	}
 
 	//// 카르텔
-	//rgAppApiCart := r.Group("/cart").Use(Validator())
+	//rgMngApiCart := r.Group("/cart").Use(Validator())
 	//{
 	//	// 카르텔 개설
-	//	rgAppApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
+	//	rgMngApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
 	//}
 }
 
