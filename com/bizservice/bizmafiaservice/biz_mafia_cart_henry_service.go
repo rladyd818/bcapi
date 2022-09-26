@@ -1223,6 +1223,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 	}
 
+	// 가입카르텔 정보가 없을 때
 	if len(cartNEnty.CartRegId) < 1 {
 		// 카르텔 정보 조회
 		err = db.Model(&cart).Where("cart_no = ?", pRequest.CartNo).Limit(1).Find(&cart).Error
@@ -1230,11 +1231,13 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			enc = enc.NewErrNCode("CartNtryReq --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
+		// 존재하지 않는 카르텔 안내
 		if len(cart.CartRegId) < 1 {
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Find(&cart) pRequest.CartNo", pRequest.CartNo)
 			enc = enc.NewErrNCode("getCartNEntryWithCheckBrdAdm", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
+		// 정상카르텔 정보로 아래에서 가입처리 함.
 	}
 
 	// DB 트랜잭션 시작
@@ -1494,6 +1497,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, c.cur_mmb_cnt 		CurMmbCnt
 						, c.cncrn_sphr_cd 		CartCncrnSphrCd
 						, ci.img_logic_path 	CartImgUrl
+						, c.ntry_apv_yn 		NtryApvYn
 						`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cart.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1517,14 +1521,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, true, "", ""
 	}
 
-	reply.CartInfoForCartInfoInq.CartNm = cartInfo.CartNm
-	reply.CartInfoForCartInfoInq.CartDestn = cartInfo.CartDestn
-	reply.CartInfoForCartInfoInq.CartNtryStCd = cartInfo.CartNtryStCd
-	reply.CartInfoForCartInfoInq.CartNtryStNm = cartInfo.CartNtryStNm
-	reply.CartInfoForCartInfoInq.CartLvlNm = cartInfo.CartLvlNm
-	reply.CartInfoForCartInfoInq.CurMmbCnt = cartInfo.CurMmbCnt
-	reply.CartInfoForCartInfoInq.CartCncrnSphrCd = cartInfo.CartCncrnSphrCd
-	reply.CartInfoForCartInfoInq.CartImgUrl = cartInfo.CartImgUrl
+	reply.CartInfoForCartInfoInq = cartInfo
 
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
 	err = db.Select(`cb.brd_typ_cd 												BrdTypCd
