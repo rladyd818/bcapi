@@ -132,3 +132,34 @@ func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string
 
 	return tokenInfo, true, "", ""
 }
+
+// MakeMngToken :pAdmnNo(관리자번호), pAdmnRegId(관리자등록ID), pAdmnCntnIp(관리자접속IP), pAuthGrpCd(권한그룹코드), pTimeStamp(접속시간)
+func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGrpCd string) (string, string, bool, string, string) {
+
+	var (
+		tokenSource string = ""
+		encToken    string = ""
+	)
+
+	var byteBuff bytes.Buffer
+	byteBuff.WriteString(pAdmnNo) //관리자번호[0]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(pAdmnRegId) //관리자등록ID[1]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(pAdmnCntnIp) //관리자접속IP[2]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(pAuthGrpCd) //권한그룹코드[3]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[4]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString("nil")
+	byteBuff.WriteString("||")
+	tokenSource = byteBuff.String()
+	byteBuff.Reset()
+	encToken = Ase256cbcEnc(tokenSource, bcnmafiacommon.MngAesKey)
+
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
+
+	return tokenSource, encToken, true, "", ""
+}

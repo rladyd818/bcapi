@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 
 	"bcapi/lib/utility"
 
@@ -57,86 +57,51 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMngMemInfo : 관리자 정보 조회
-func GetMngMemInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
+func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bool, string, string, bmlmafiamngmnglgm.AdmnInfo) {
 	var (
-		mmbInfo bmlmafiamem.MmbInfo
+		admnInfo bmlmafiamnglgn.AdmnInfo
 	)
 
 	// 회원상태코드 : 가입완료
-	dMmbInfo := db.Select(`
-					mi.mmb_reg_id,
-					mi.mmb_st_cd,
-					cc1.com_cd_nm as mmb_st_nm,
-					mi.mmb_no,
-					mi.nick,
-					mi.st_msg,
-					mi.korn_nm,
-					mi.eng_nm,
-					mi.birthdt,
-					mi.gndr_cd,
-					cc2.com_cd_nm as gndr_nm,
-					mi.eml,
-					mi.cphone_cnty_no,
-					mi.cphone_no,
-					mi.pin_no,
-					mi.mmb_grd_cd,
-					cc3.com_cd_nm as mmb_grd_nm,
-					mi.prof_nft_crd_reg_id,
-					mi.act_info_rlse_yn,
-					mi.ntrydt,
-					mi.wtddt,
-					mi.inactdt,
-					mi.gogl_otimp_ky,
-					mi.moddt,
-					mi.modifr,
-					mi.sys_noti_notc_yn,
-					mi.stk_notc_yn
+	dAdmnInfo := db.Select(`
+			admn_reg_id, 
+			admn_no, 
+			admn_nm, 
+			lgn_id, 
+			lgn_pwd, 
+			admn_st_cd, 
+			eml, 
+			cphone_no, 
+			nrst_condt
 				`)
-	dMmbInfo = dMmbInfo.Table(`(SELECT
-					mmb_reg_id,
-					mmb_st_cd,
-					mmb_no,
-					nick,
-					st_msg,
-					korn_nm,
-					eng_nm,
-					birthdt,
-					gndr_cd,
-					eml,
-					cphone_cnty_no,
-					cphone_no,
-					pin_no,
-					mmb_grd_cd,
-					prof_nft_crd_reg_id,
-					act_info_rlse_yn,
-					ntrydt,
-					wtddt,
-					inactdt,
-					gogl_otimp_ky,
-					moddt,
-					modifr,
-					sys_noti_notc_yn,
-					stk_notc_yn
-		FROM mmb_info
-		WHERE mmb_reg_id = ?
-		AND mmb_st_cd = 'MB00500005') mi`, pTokenMmbRegID)
-	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
-	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
-	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
-	dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pMmbNo)
+	dAdmnInfo = dAdmnInfo.Table(`(SELECT
+					admn_reg_id, 
+					admn_no, 
+					admn_nm, 
+					lgn_id, 
+					lgn_pwd, 
+					admn_st_cd, 
+					eml, 
+					cphone_no, 
+					nrst_condt
+		FROM admn_info
+		WHERE admn_reg_id = ?
+		AND admn_st_cd = 'MG00100002') ai`, pTokenAdmnRegID)
+	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
+	dAdmnInfo = dAdmnInfo.Where("ai.admn_no = ?", pAdmnNo)
 
 	// 회원 정보 검색
-	if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
+	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, admnInfo
 	}
 
-	if len(mmbInfo.MmbRegId) == 0 {
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+	if len(admnInfo.AdmnRegId) == 0 {
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, admnInfo
 	}
 
-	return true, "", "", mmbInfo
+	return true, "", "", admnInfo
 }
 
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
