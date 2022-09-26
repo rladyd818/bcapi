@@ -27,7 +27,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
 	}
 
-	// 공통
+	// 로그인
 	rgMngApiLgn := r.Group("/lgn").Use(Validator())
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", AdmnLgnReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
@@ -43,7 +43,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	//rgMngApiMem := r.Group("/mem").Use(Validator())
 	//{
 	//	// 회원가입
-	//	rgMngApiMem.POST("/memberstiplist", mmbStplListReq) // MEM-01-001 회원 약관 목록 조회
+	//	rgMngApiMem.POST("/memberstiplist", mmbStplListReq) //
 	//}
 
 	// NFT
@@ -56,7 +56,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	//rgMngApiCart := r.Group("/cart").Use(Validator())
 	//{
 	//	// 카르텔 개설
-	//	rgMngApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
+	//	rgMngApiCart.POST("/cartlregrequest", CartRegReq) //
 	//}
 }
 
