@@ -10,6 +10,8 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+
+	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 )
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID)
@@ -165,9 +167,9 @@ func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp st
 }
 
 // MngTokenCheck :
-func MngTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
+func MngTokenCheck(db *gorm.DB, pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, string) {
 	var (
-		tokenInfo bmlmafiacommon.WebAppTokenInfo
+		tokenInfo bmlmafiamngcommon.MngTokenInfo
 	)
 
 	if len(pTkn) > 0 {
@@ -209,18 +211,15 @@ func MngTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bo
 }
 
 // MngTokenInfoSplit : 토큰 split 처리하여 구조체로 리턴
-func MngTokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
-	var tokenInfo bmlmafiacommon.WebAppTokenInfo
+func MngTokenInfoSplit(pToken string) (bmlmafiamngcommon.MngTokenInfo, bool, string, string) {
+	var tokenInfo bmlmafiamngcommon.MngTokenInfo
 
 	spltVal := strings.Split(pToken, "||")
-	tokenInfo.TokenType = strings.TrimSpace(spltVal[0])
-	tokenInfo.TokenCntnDvCd = strings.TrimSpace(spltVal[1])
-	tokenInfo.TokenMmbSocCertCd = strings.TrimSpace(spltVal[2])
-	tokenInfo.TokenMmbNo = strings.TrimSpace(spltVal[3])
-	tokenInfo.TokenMmbRegID = strings.TrimSpace(spltVal[4])
-	tokenInfo.TokenMmbCntnIP = strings.TrimSpace(spltVal[5])
-	tokenInfo.TokenUDID = strings.TrimSpace(spltVal[6])
-	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[7])
+	tokenInfo.TokenAdmnNo = strings.TrimSpace(spltVal[0])
+	tokenInfo.TokenAdmnRegId = strings.TrimSpace(spltVal[1])
+	tokenInfo.TokenAdmnCntnIp = strings.TrimSpace(spltVal[2])
+	tokenInfo.TokenAuthGrpCd = strings.TrimSpace(spltVal[3])
+	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[4])
 	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
 	if err != nil {
 		return tokenInfo, false, "", err.Error()

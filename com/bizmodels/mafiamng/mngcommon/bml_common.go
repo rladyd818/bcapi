@@ -1,5 +1,7 @@
 package mngcommon
 
+import "time"
+
 // ScrnBascInfoReq : 화면기준정보요청
 type ScrnBascInfoReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`    //관리자번호
@@ -26,4 +28,14 @@ type ComCdInfo struct {
 	RefnValue2 string `json:"reference_value_2"` //참조값2
 	RefnValue3 string `json:"reference_value_3"` //참조값3
 	RefnValue4 string `json:"reference_value_4"` //참조값4
+}
+
+// MngTokenInfo : 토큰 정보
+type MngTokenInfo struct {
+	TokenAdmnNo     string        //관리자번호
+	TokenAdmnRegId  string        //관리자등록ID
+	TokenAdmnCntnIp string        //관리자접속IP
+	TokenAuthGrpCd  string        //권한그룹코드
+	TokenTimeStamp  string        //timestamp
+	TokenTimeGap    time.Duration //time gap
 }

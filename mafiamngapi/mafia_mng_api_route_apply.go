@@ -60,7 +60,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 		admnInfo bmlmafiamnglgn.AdmnInfo
 	)
 
-	// 회원상태코드 : 가입완료
+	// 관리자상태코드 : 사용
 	dAdmnInfo := db.Select(`
 			admn_reg_id, 
 			admn_no, 
@@ -71,7 +71,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 			eml, 
 			cphone_no, 
 			nrst_condt
-				`)
+			'MG00200001' as auth_grp_cd	`)
 	dAdmnInfo = dAdmnInfo.Table(`(SELECT
 					admn_reg_id, 
 					admn_no, 
@@ -102,7 +102,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 	return admnInfo, true, "", ""
 }
 
-// Validator : 세션토큰 및 회원정보 확인하는 미들웨어
+// Validator : 세션토큰 및 관리자 정보 확인하는 미들웨어
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
@@ -115,14 +115,14 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
-		tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 		utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
 		utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -149,8 +149,8 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
-		// 회원 정보 조회
-		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.AdmnNo)
+		// 관리자 정보 조회
+		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, wrapedD.D.AdmnNo)
 		if !resultFlag {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
