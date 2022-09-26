@@ -2543,55 +2543,14 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid = nil
 	}
 
-	// 게시판 권한정보 모두 삭제
-	cartBrdAuth.InitCartBrdAuth()
-	//cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId //카르텔게시판등록ID
-	crdValid = tx.Where(`cart_brd_reg_id = ?`, cartNBrdNEnty.CartBrdRegId).Delete(&cartBrdAuth)
-	if err != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Delete(&cartBrdAuth)", cartBrdAuth)
-		enc = enc.NewErrNCode("BrdChg --> Delete(&cartBrdAuth)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	//if crdValid.RowsAffected != 5 {
-	//	tx.Rollback()
-	//	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Delete(&cartBrdAuth)", cartBrdAuth)
-	//	enc = enc.NewErrNCode("BrdChg --> Delete(&cartBrdAuth)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 수정시 권한정보 모두 삭제 실패"))
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-
-	// 기본 게시판 권한 설정 정보
-	err = db.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
-	if err != nil {
-		tx.Rollback()
-		enc = enc.NewErrNCode("BrdChg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, errors.New("기본 게시판 권한 설정 정보 조회 오류"))
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> len(cartBaseBrdAuths)", len(cartBaseBrdAuths))
-
-	for _, cartBaseBrdAuth := range cartBaseBrdAuths {
-		cartBrdAuth.InitCartBrdAuth()
-		cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId //카르텔게시판등록ID
-		// 기본 권한 설정 후 하단에서 개별등급권한 또는 전체권한으로 덮어씌움
-		cartBrdAuth.CartMmbGrdCd = cartBaseBrdAuth.CartMmbGrdCd
-		cartBrdAuth.Reg = cartBaseBrdAuth.Reg               //등록
-		cartBrdAuth.Inq = cartBaseBrdAuth.Inq               //조회
-		cartBrdAuth.Chg = cartBaseBrdAuth.Chg               //수정
-		cartBrdAuth.Del = cartBaseBrdAuth.Del               //삭제
-		cartBrdAuth.Mvg = cartBaseBrdAuth.Mvg               //이동
-		cartBrdAuth.AdmnAuthYn = cartBaseBrdAuth.AdmnAuthYn //관리자권한여부
-
-		cartBrdAuths = append(cartBrdAuths, cartBrdAuth)
-	}
-
 	// 요청에 개별 권한이 있다면
 	if len(pRequest.BrdAuth) > 0 {
-		for _, brdAuth := range pRequest.BrdAuth {
+		for _, v := range pRequest.BrdAuth {
 			cartBrdAuth.InitCartBrdAuth()
 			cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId //카르텔게시판등록ID
-			cartBrdAuth.CartMmbGrdCd = brdAuth.CartMmbGrdCd
+			cartBrdAuth.CartMmbGrdCd = v.CartMmbGrdCd
 			// 보스는 무조건 Y
-			if strings.Compare(brdAuth.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) == 0 {
+			if strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) == 0 {
 				cartBrdAuth.Reg = bcnmafiacart.FlagY
 				cartBrdAuth.Inq = bcnmafiacart.FlagY
 				cartBrdAuth.Chg = bcnmafiacart.FlagY
@@ -2599,34 +2558,64 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				cartBrdAuth.Mvg = bcnmafiacart.FlagY
 				cartBrdAuth.AdmnAuthYn = bcnmafiacart.FlagY
 			} else {
-				cartBrdAuth.Reg = strings.ToUpper(brdAuth.RegYn) //등록
-				cartBrdAuth.Inq = strings.ToUpper(brdAuth.InqYn) //조회
-				cartBrdAuth.Chg = strings.ToUpper(brdAuth.ChgYn) //수정
-				cartBrdAuth.Del = strings.ToUpper(brdAuth.DelYn) //삭제
-				cartBrdAuth.Mvg = strings.ToUpper(brdAuth.MvgYn) //이동
+				cartBrdAuth.Reg = strings.ToUpper(v.RegYn) //등록
+				cartBrdAuth.Inq = strings.ToUpper(v.InqYn) //조회
+				cartBrdAuth.Chg = strings.ToUpper(v.ChgYn) //수정
+				cartBrdAuth.Del = strings.ToUpper(v.DelYn) //삭제
+				cartBrdAuth.Mvg = strings.ToUpper(v.MvgYn) //이동
 			}
-			cartBrdAuth.AdmnAuthYn = strings.ToUpper(brdAuth.AdmnAuthYn) //관리자권한여부
+			cartBrdAuth.AdmnAuthYn = strings.ToUpper(v.AdmnAuthYn) //관리자권한여부
 
-			cartBrdAuths = append(cartBrdAuths, cartBrdAuth)
+			crdValid = tx.Updates(&cartBrdAuth)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth)", cartBrdAuths)
+				enc = enc.NewErrNCode("BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth) 정보 동일")
+			}
+			crdValid = nil
+		}
+	} else {
+		// 기본 게시판 권한 설정 정보
+		err = db.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
+		if err != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("BrdChg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, errors.New("기본 게시판 권한 설정 정보 조회 오류"))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> len(cartBaseBrdAuths)", len(cartBaseBrdAuths))
+
+		// 기본권한 설정
+		for _, v := range cartBaseBrdAuths {
+			cartBrdAuth.InitCartBrdAuth()
+			cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId //카르텔게시판등록ID
+			// 기본 권한 설정 후 하단에서 개별등급권한 또는 전체권한으로 덮어씌움
+			cartBrdAuth.CartMmbGrdCd = v.CartMmbGrdCd
+			cartBrdAuth.Reg = v.Reg               //등록
+			cartBrdAuth.Inq = v.Inq               //조회
+			cartBrdAuth.Chg = v.Chg               //수정
+			cartBrdAuth.Del = v.Del               //삭제
+			cartBrdAuth.Mvg = v.Mvg               //이동
+			cartBrdAuth.AdmnAuthYn = v.AdmnAuthYn //관리자권한여부
+
+			crdValid = tx.Updates(&cartBrdAuth)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth)", cartBrdAuths)
+				enc = enc.NewErrNCode("BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth) 정보 동일")
+			}
+			crdValid = nil
 		}
 	}
-
-	// 게시판 권한 한번에 생성
-	crdValid = tx.Create(&cartBrdAuths)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Create(&cartBrdAuths)", cartBrdAuths)
-		enc = enc.NewErrNCode("BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	if crdValid.RowsAffected != 5 {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Create(&cartBrdAuths)", cartBrdAuths)
-		enc = enc.NewErrNCode("BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 수정시 등급별 권한정보 등록 실패"))
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	crdValid = nil
 
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr = tx.Commit().Error
