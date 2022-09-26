@@ -631,11 +631,6 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafiamem.Status, pWithdrawalDt time.Time) (enc *ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "checkSignUpProcessStep --> pMmbStCd", pMmbStCd, "pConditionStep", pConditionStep, "pWithdrawalDt", pWithdrawalDt)
 
-	if len(pMmbStCd) < 1 {
-		enc = enc.NewErrNCode("checkSignUpProcessStep --> pMmbStCd", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-		return enc
-	}
-
 	switch pMmbStCd {
 	case string(bcnmafiamem.Memberstatestop): // 회원상태정지
 		return enc.NewErrNCode("checkSignUpProcessStep", bcnmafiacommon.E000400012, bcnmafiacommon.E000400012Caus, bcnmafiacommon.E000400012Msg, nil)

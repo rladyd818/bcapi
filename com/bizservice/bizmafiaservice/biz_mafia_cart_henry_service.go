@@ -2553,19 +2553,42 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		enc = enc.NewErrNCode("BrdChg --> Delete(&cartBrdAuth)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	if crdValid.RowsAffected != 5 {
+	//if crdValid.RowsAffected != 5 {
+	//	tx.Rollback()
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Delete(&cartBrdAuth)", cartBrdAuth)
+	//	enc = enc.NewErrNCode("BrdChg --> Delete(&cartBrdAuth)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 수정시 권한정보 모두 삭제 실패"))
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+
+	// 기본 게시판 권한 설정 정보
+	err = db.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
+	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Delete(&cartBrdAuth)", cartBrdAuth)
-		enc = enc.NewErrNCode("BrdChg --> Delete(&cartBrdAuth)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 수정시 권한정보 모두 삭제 실패"))
+		enc = enc.NewErrNCode("BrdChg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, errors.New("기본 게시판 권한 설정 정보 조회 오류"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> len(cartBaseBrdAuths)", len(cartBaseBrdAuths))
 
-	// 개별권한 --> 전체권한 --> 기본권한 의 우선순위로 적용 - 풀어서 말하자면 개별권한이 있다면 개별권한이 가장 우선순위가 되어 적용됨. 개별, 전체 권한이 없으면 기본권한설정이 적용됨
+	for _, cartBaseBrdAuth := range cartBaseBrdAuths {
+		cartBrdAuth.InitCartBrdAuth()
+		cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId //카르텔게시판등록ID
+		// 기본 권한 설정 후 하단에서 개별등급권한 또는 전체권한으로 덮어씌움
+		cartBrdAuth.CartMmbGrdCd = cartBaseBrdAuth.CartMmbGrdCd
+		cartBrdAuth.Reg = cartBaseBrdAuth.Reg               //등록
+		cartBrdAuth.Inq = cartBaseBrdAuth.Inq               //조회
+		cartBrdAuth.Chg = cartBaseBrdAuth.Chg               //수정
+		cartBrdAuth.Del = cartBaseBrdAuth.Del               //삭제
+		cartBrdAuth.Mvg = cartBaseBrdAuth.Mvg               //이동
+		cartBrdAuth.AdmnAuthYn = cartBaseBrdAuth.AdmnAuthYn //관리자권한여부
+
+		cartBrdAuths = append(cartBrdAuths, cartBrdAuth)
+	}
+
 	// 요청에 개별 권한이 있다면
 	if len(pRequest.BrdAuth) > 0 {
 		for _, brdAuth := range pRequest.BrdAuth {
 			cartBrdAuth.InitCartBrdAuth()
-			cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId //카르텔게시판등록ID
+			cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId //카르텔게시판등록ID
 			cartBrdAuth.CartMmbGrdCd = brdAuth.CartMmbGrdCd
 			// 보스는 무조건 Y
 			if strings.Compare(brdAuth.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) == 0 {
@@ -2583,30 +2606,6 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				cartBrdAuth.Mvg = strings.ToUpper(brdAuth.MvgYn) //이동
 			}
 			cartBrdAuth.AdmnAuthYn = strings.ToUpper(brdAuth.AdmnAuthYn) //관리자권한여부
-
-			cartBrdAuths = append(cartBrdAuths, cartBrdAuth)
-		}
-	} else {
-		// 기본 게시판 권한 설정 정보
-		err = db.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
-		if err != nil {
-			tx.Rollback()
-			enc = enc.NewErrNCode("BrdChg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, errors.New("기본 게시판 권한 설정 정보 조회 오류"))
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> len(cartBaseBrdAuths)", len(cartBaseBrdAuths))
-
-		for _, cartBaseBrdAuth := range cartBaseBrdAuths {
-			cartBrdAuth.InitCartBrdAuth()
-			cartBrdAuth.CartBrdRegId = cartBrd.CartBrdRegId //카르텔게시판등록ID
-			// 기본 권한 설정 후 하단에서 개별등급권한 또는 전체권한으로 덮어씌움
-			cartBrdAuth.CartMmbGrdCd = cartBaseBrdAuth.CartMmbGrdCd
-			cartBrdAuth.Reg = cartBaseBrdAuth.Reg               //등록
-			cartBrdAuth.Inq = cartBaseBrdAuth.Inq               //조회
-			cartBrdAuth.Chg = cartBaseBrdAuth.Chg               //수정
-			cartBrdAuth.Del = cartBaseBrdAuth.Del               //삭제
-			cartBrdAuth.Mvg = cartBaseBrdAuth.Mvg               //이동
-			cartBrdAuth.AdmnAuthYn = cartBaseBrdAuth.AdmnAuthYn //관리자권한여부
 
 			cartBrdAuths = append(cartBrdAuths, cartBrdAuth)
 		}
