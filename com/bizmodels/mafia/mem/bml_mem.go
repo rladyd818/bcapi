@@ -186,7 +186,6 @@ type GoglPtimpChgPinNoCnfmReq struct {
 	Pin_No string `json:"pinnumber" binding:"required"`     //핀번호
 }
 type GoglPtimpChgPinNoCnfmReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
 }
 
 // GoglOtimpChgKyInqReq MEM-21-003 Google OTP 변경 키 조회

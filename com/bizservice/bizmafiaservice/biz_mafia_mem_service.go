@@ -2224,19 +2224,13 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 	var (
 		enc        *ErrNCode
 		err        error
-		sessTkn    string // 반환할 세션 토큰
-		tokenType  string
 		pinHashStr string
 
 		reply bmlmafiamem.GoglPtimpChgPinNoCnfmReply
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
-
-		rClient utility.RedisClient
 	)
-
-	tokenType = bcnmafiamem.TokenTypeP
 
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Pinnumbersettupcompl)
@@ -2259,20 +2253,6 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> Compare()", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-
-	// redis client
-	rClient = *utility.RedisInit()
-	defer rClient.Close()
-
-	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
-	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, db, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
-	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GoglPtimpChgPinNoCnfm --> deleteAndMakeAppSessionToken()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	reply.SessTkn = sessTkn
 
 	return reply, true, "", ""
 }
