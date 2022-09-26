@@ -5,6 +5,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	"bcapi/com/bizservice/bizmafiamngservice"
 	"bcapi/lib/utility"
@@ -30,17 +31,18 @@ func mmbMgntListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -80,17 +82,18 @@ func mmbMgntListExlDnld(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListExlDnldReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListExlDnld(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListExlDnldReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListExlDnld(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListExlDnldReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -130,17 +133,18 @@ func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -180,17 +184,18 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbInfoSaveReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbInfoSave(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbInfoSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbInfoSave(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbInfoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -230,17 +235,18 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdListInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -280,17 +286,18 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -330,17 +337,18 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -380,17 +388,18 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkHistListInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -430,17 +439,18 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq)}
-
-		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
