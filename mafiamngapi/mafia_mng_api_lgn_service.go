@@ -66,7 +66,7 @@ func AdmnLgnReq(c *gin.Context) {
 	}
 }
 
-// test : W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
+// FstLgnPwdChgReq : W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 // @Summary
 // @Description
 // @Accept  json
@@ -74,7 +74,7 @@ func AdmnLgnReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func test(c *gin.Context) {
+func FstLgnPwdChgReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -82,23 +82,23 @@ func test(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		lgnReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamnglgn.LgnReqInfo)}
+		fstLgnPwdChgReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamnglgn.FstLgnPwdChgReqInfo)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&lgnReqInfo); err != nil {
+		if err := c.BindJSON(&fstLgnPwdChgReqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 로그인 처리
-		lgnReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgn(db, lgnReqInfo.D.(*bmlmafiamnglgn.LgnReqInfo))
+		fstLgnPwdChgReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.FstLgnPwdChg(db, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.FstLgnPwdChgReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   lgnReplyInfo,
+				bcncommon.CommonResultD:   fstLgnPwdChgReplyInfo,
 			})
 			return
 		} else {

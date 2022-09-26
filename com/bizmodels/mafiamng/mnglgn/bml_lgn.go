@@ -27,3 +27,17 @@ type AdmnInfo struct {
 	NrstCondt string `json:"nrt_conndate" gorm:"column:nrst_condt"`               //최근접속일
 	AuthGrpCd string `json:"authority_group_code" gorm:"column:auth_grp_cd"`      //권한그룹코드
 }
+
+// FstLgnPwdChgReqInfo : 최초로그인비밀번호변경요청정보
+type FstLgnPwdChgReqInfo struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`           //관리자번호
+	CurPwd     string `json:"current_paswd" binding:"required"`          //현재비밀번호
+	ChgPwd     string `json:"chg_paswd" binding:"required"`              //변경비밀번호
+	ChgCnfmPwd string `json:"chg_confirmation_paswd" binding:"required"` //변경확인비밀번호
+
+}
+
+// FstLgnPwdChgReplyInfo : 최초로그인비밀번호변경회신정보
+type FstLgnPwdChgReplyInfo struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}

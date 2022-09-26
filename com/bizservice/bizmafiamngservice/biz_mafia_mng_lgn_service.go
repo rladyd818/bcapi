@@ -99,3 +99,25 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 
 	return lgnReplyInfo, true, "", ""
 }
+
+// FstLgnPwdChg : 최초 관리자 로그인 비밀번호 변경
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo
+// @Return bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string
+func FstLgnPwdChg(db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo) (bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string) {
+
+	var (
+		fstLgnPwdChgReplyInfo bmlmafiamnglgn.FstLgnPwdChgReplyInfo
+	)
+
+	// 현재 비밀번호화 같은지 체크
+
+	// 변경 비밀번호화 변경 비밀번호 확인 값이 같은지 체크
+
+	// 현재 비밀번호와 같다면 비밂번호 변경
+
+	// 세션토큰 생성
+
+	return fstLgnPwdChgReplyInfo, true, "", ""
+}

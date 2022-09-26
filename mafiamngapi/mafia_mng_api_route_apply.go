@@ -30,7 +30,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 로그인
 	rgMngApiLgn := r.Group("/lgn").Use(Validator())
 	{
-		rgMngApiLgn.POST("/firstadminloginpaswdchg", AdmnLgnReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
+		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 	}
 
 	// 공통
