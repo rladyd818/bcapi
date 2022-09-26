@@ -1035,6 +1035,23 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 			return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
 		}
 
+		// NFT카드 이미지 정보 생성
+		cartImg := dbmlmafianft.NftCrdImg{
+			NftCrdRegId:  nftCrdRegId,                 //카르텔등록ID
+			ImgResolCd:   "CM00300001",                //이미지해상도코드
+			ImgPhycPath:  "",                          //이미지물리경로
+			ImgLogicPath: pNftCrdMingReq.NftCrdImgUrl, //이미지논리경로
+			Regdt:        srvrTime,                    //등록일
+			Regr:         "",                          //등록자
+		}
+
+		if err := tx.Create(&cartImg).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->ddbmlmafianft.NftCrdImg")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800015Msg, err.Error())
+			tx.Rollback()
+			return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
+		}
+
 		// 트랜잭션 COMMIT or 오류시 Rollback
 		txErr := tx.Commit().Error
 		if txErr != nil {
