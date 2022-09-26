@@ -483,17 +483,28 @@ func getLatestAbiMap(db *gorm.DB) {
 
 	mutex := new(sync.Mutex)
 	for _, info := range smctrtInfo {
+		mapKey, ok := info["smctrt_cd"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->smctrt_cd", "'smctrt_cd' interface타입을 string으로 변환에 실패했습니다.")
+			return
+		}
+
+		// 유틸리티카드에 해당하는 스마트컨트랙트 코드
+		if strings.Compare(mapKey, "BC00300000") == 0 {
+			continue
+		}
+
 		smctrtAddr, ok := info["smctrt_addr"].(string)
 		if !ok {
 			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->smctrtAddr", "'smctrt_addr' interface타입을 string으로 변환에 실패했습니다.")
 			return
 		}
 
-		mapKey, ok := info["smctrt_cd"].(string)
-		if !ok {
-			utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->smctrt_cd", "'smctrt_cd' interface타입을 string으로 변환에 실패했습니다.")
-			return
-		}
+		// mapKey, ok := info["smctrt_cd"].(string)
+		// if !ok {
+		// 	utility.PrintLog(bcncommon.SystemLogError, "getLatestAbiMap-->smctrt_cd", "'smctrt_cd' interface타입을 string으로 변환에 실패했습니다.")
+		// 	return
+		// }
 
 		abiName, ok := info["refn_value_1"].(string)
 		if !ok {
