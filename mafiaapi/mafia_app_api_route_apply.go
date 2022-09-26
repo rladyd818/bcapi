@@ -27,7 +27,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAliveApib.GET("/check/:token", func(c *gin.Context) {
 			pToken := c.Param("token")
-			if strings.Compare(pToken, "D0826068B6BC61A031C2B49589B2990AA392C9C83970947F6D3423C769E49E0402157BC63570D08CCADE36868D7DE2A5ED8648E2CF2234D1B2DD2552541B3D74") == 0 {
+			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
 				c.AbortWithStatus(200)
 				return
 			} else {
