@@ -1,12 +1,13 @@
 package mafiamngapi
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
 	"encoding/json"
 	"io/ioutil"
 	"strings"
+
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 
 	"bcapi/lib/utility"
 
@@ -55,12 +56,20 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 	}
 
-	//// 회원
-	//rgMngApiMem := r.Group("/mem").Use(Validator())
-	//{
-	//	// 회원가입
-	//	rgMngApiMem.POST("/memberstiplist", mmbStplListReq) //
-	//}
+	// 회원관리
+	rgMngApiMem := r.Group("/mem").Use(Validator())
+	{
+		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                   // W-MNG-MEM-01-001	회원 관리 목록 조회
+		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)         // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
+		rgMngApiMem.POST("/membermangementmemberdetilinfoinquiry", mmbMgntMmbDtlsInfoInq) // W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
+		rgMngApiMem.POST("/membermangementmemberinfosave", mmbMgntMmbInfoSave)            // W-MNG-MEM-01-004	회원 관리 회원 정보 저장
+		// 마피아	카드
+		rgMngApiMem.POST("/membermangementmaficardlistinquiry", mmbMgntMafCrdListInq)                // W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
+		rgMngApiMem.POST("/membermangementmaficardtransactionlistinquiry", mmbMgntMafCrdTrscListInq) // W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
+		rgMngApiMem.POST("/membermangementcardgifttransactionlistinquiry", mmbMgntCrdGftTrscListInq) // W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
+		rgMngApiMem.POST("/membermangementcardstakghistorylistinquiry", mmbMgntCrdStkHistListInq)    // W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
+		rgMngApiMem.POST("/membermangementcardstakgrewardlistinquiry", mmbMgntCrdStkRwrdListInq)     // W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
+	}
 
 	// NFT
 	rgMngApiNft := r.Group("/nft").Use(Validator())
@@ -71,7 +80,6 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	//// 카르텔
 	//rgMngApiCart := r.Group("/cart").Use(Validator())
 	//{
-	//	// 카르텔 개설
 	//	rgMngApiCart.POST("/cartlregrequest", CartRegReq) //
 	//}
 }

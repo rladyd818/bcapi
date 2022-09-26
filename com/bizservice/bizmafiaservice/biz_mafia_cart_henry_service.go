@@ -2527,33 +2527,36 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 게시판 정보
-	cartBrd.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
-	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
-	cartBrd.BrdTypCd = cartNBrdNEnty.BrdTypCd
-	cartBrd.BrdNo = cartNBrdNEnty.BrdNo
-	cartBrd.BrdNm = pRequest.BrdNm //게시판명
-	cartBrd.BrdStCd = cartNBrdNEnty.BrdStCd
-	cartBrd.ApndImgFileCnt = cartNBrdNEnty.ApndImgFileCnt
-	cartBrd.ApndVideoFileCnt = cartNBrdNEnty.ApndVideoFileCnt
-	cartBrd.SrtSeq = cartNBrdNEnty.SrtSeq
-	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
-	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
+	// 게시판 정보에 업데이트 할 사항이 있을 때만 업데이트
+	if strings.Compare(cartBrd.BrdNm, pRequest.BrdNm) != 0 || strings.Compare(cartBrd.RlseYn, pRequest.BrdRlseYn) != 0 {
+		// 게시판 정보
+		cartBrd.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
+		cartBrd.CartRegId = cartNBrdNEnty.CartRegId
+		cartBrd.BrdTypCd = cartNBrdNEnty.BrdTypCd
+		cartBrd.BrdNo = cartNBrdNEnty.BrdNo
+		cartBrd.BrdNm = pRequest.BrdNm //게시판명
+		cartBrd.BrdStCd = cartNBrdNEnty.BrdStCd
+		cartBrd.ApndImgFileCnt = cartNBrdNEnty.ApndImgFileCnt
+		cartBrd.ApndVideoFileCnt = cartNBrdNEnty.ApndVideoFileCnt
+		cartBrd.SrtSeq = cartNBrdNEnty.SrtSeq
+		cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
+		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
 
-	// 카르텔 보드 업데이트
-	crdValid = tx.Updates(&cartBrd)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		// 카르텔 보드 업데이트
+		crdValid = tx.Updates(&cartBrd)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 정보 수정 실패"))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
 	}
-	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
-		enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 정보 수정 실패"))
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	crdValid = nil
 
 	// 게시판 권한정보 모두 삭제
 	cartBrdAuth.InitCartBrdAuth()
