@@ -174,7 +174,7 @@ func MngTokenCheck(db *gorm.DB, pTkn string) (bmlmafiamngcommon.MngTokenInfo, bo
 
 	if len(pTkn) > 0 {
 		// 값이 존재하면 복호화
-		aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
+		aesDecVal, aesErr := Ase256cbcDec(pTkn, bcnmafiacommon.MngAesKey)
 		if strings.Compare(aesErr, "err") == 0 {
 			return tokenInfo, false, "", ""
 		}

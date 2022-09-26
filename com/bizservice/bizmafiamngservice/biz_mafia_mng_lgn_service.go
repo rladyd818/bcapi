@@ -66,7 +66,7 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, "", "MG00200001")
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)

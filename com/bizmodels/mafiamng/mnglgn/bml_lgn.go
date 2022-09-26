@@ -4,6 +4,7 @@ package mnglgn
 type LgnReqInfo struct {
 	AdmnId  string `json:"admin_id" binding:"required"`    //관리자ID
 	AdmnPwd string `json:"admin_paswd" binding:"required"` //관리자비밀번호
+	CntnIp  string `json:"conn_ip" binding:"required"`     //접속IP
 }
 
 // LgnReplyInfo : 로그인 회신 정보
