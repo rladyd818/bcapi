@@ -315,6 +315,7 @@ type CartInfoForCartInfoInq struct {
 	CurMmbCnt       string `json:"current_member_count"`      //현재회원수
 	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
 	CartImgUrl      string `json:"cartl_img_url"`             //카르텔이미지URL
+	NtryApvYn       string `json:"entry_approval_fg"`         //가입승인여부
 }
 
 // NotiMttrForCartInfoInq 공지사항목록
