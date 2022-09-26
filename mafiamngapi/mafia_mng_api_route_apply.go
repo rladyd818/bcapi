@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io/ioutil"
+	"strings"
 
 	"bcapi/lib/utility"
 
@@ -20,6 +21,21 @@ func init() {
 
 // MafiaMngAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
+
+	// API Alive Check
+	rgAliveApib := r.Group("/alive")
+	{
+		rgAliveApib.GET("/check/:token", func(c *gin.Context) {
+			pToken := c.Param("token")
+			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
+				c.AbortWithStatus(200)
+				return
+			} else {
+				c.AbortWithStatus(400)
+				return
+			}
+		})
+	}
 
 	// 로그인
 	rgMngApiLg := r.Group("/lg")
