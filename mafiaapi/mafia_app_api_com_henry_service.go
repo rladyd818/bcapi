@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	"net/http"
+	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -31,8 +32,11 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbNtryCartPostListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
-			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
 			return
 		}
 

@@ -109,7 +109,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode
 
 	// 임의로 소셜인증을 건너뛸 때
 	// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
-	if strings.Compare(pRequest.SocialFake, "Y") == 0 {
+	if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, "Y") == 0 {
 		usr.Email = pRequest.SocialUserEmail
 		usr.AccessToken = pRequest.SocCertCd
 		usr.Provider = pRequest.SocialPrvd
@@ -1535,7 +1535,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	tokenType = bcnmafiamem.TokenTypeB
 
 	// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
-	if strings.Compare(pRequest.SocialFake, bcnmafiacart.FlagY) == 0 {
+	if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, bcnmafiacart.FlagY) == 0 {
 		tokenType = bcnmafiamem.TokenTypeP
 
 		var (

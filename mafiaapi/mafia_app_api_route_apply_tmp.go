@@ -16,6 +16,9 @@ import (
 )
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		return
+	}
 
 	// 로그인, 인증
 	rgAthctnAPIs := r.Group("/mem")
