@@ -161,7 +161,14 @@ func main() {
 			logrus.SetFormatter(&logrus.JSONFormatter{})
 			// logrus.SetLevel(logrus.TraceLevel)
 			//gin.DefaultWriter = mw
+
+			// Logging to a file.
+			f, _ := os.Create("gin.log")
+			gin.DefaultWriter = io.MultiWriter(f)
 		}
+
+		f, _ := os.Create("gin.log")
+		gin.DefaultWriter = io.MultiWriter(f)
 
 		ginEngine.Use(gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
 			utility.PrintLog(bcncommon.SystemLogInfo, "ClientIP", param.ClientIP)

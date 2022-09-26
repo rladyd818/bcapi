@@ -1,0 +1,4 @@
+package mafiamngapi
+
+func init() {
+}

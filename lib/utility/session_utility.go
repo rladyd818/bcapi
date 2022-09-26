@@ -10,6 +10,8 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+
+	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 )
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID)
@@ -124,6 +126,100 @@ func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string
 	tokenInfo.TokenMmbCntnIP = strings.TrimSpace(spltVal[5])
 	tokenInfo.TokenUDID = strings.TrimSpace(spltVal[6])
 	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[7])
+	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
+	if err != nil {
+		return tokenInfo, false, "", err.Error()
+	}
+	tokenInfo.TokenTimeGap = tokenTime.Sub(time.Now())
+
+	return tokenInfo, true, "", ""
+}
+
+// MakeMngToken :pAdmnNo(관리자번호), pAdmnRegId(관리자등록ID), pAdmnCntnIp(관리자접속IP), pAuthGrpCd(권한그룹코드), pTimeStamp(접속시간)
+func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGrpCd string) (string, string, bool, string, string) {
+
+	var (
+		tokenSource string = ""
+		encToken    string = ""
+	)
+
+	var byteBuff bytes.Buffer
+	byteBuff.WriteString(pAdmnNo) //관리자번호[0]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(pAdmnRegId) //관리자등록ID[1]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(pAdmnCntnIp) //관리자접속IP[2]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(pAuthGrpCd) //권한그룹코드[3]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[4]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString("nil")
+	byteBuff.WriteString("||")
+	tokenSource = byteBuff.String()
+	byteBuff.Reset()
+	encToken = Ase256cbcEnc(tokenSource, bcnmafiacommon.MngAesKey)
+
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
+	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
+
+	return tokenSource, encToken, true, "", ""
+}
+
+// MngTokenCheck :
+func MngTokenCheck(db *gorm.DB, pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, string) {
+	var (
+		tokenInfo bmlmafiamngcommon.MngTokenInfo
+	)
+
+	if len(pTkn) > 0 {
+		// 값이 존재하면 복호화
+		aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
+		if strings.Compare(aesErr, "err") == 0 {
+			return tokenInfo, false, "", ""
+		}
+
+		// 보안토큰 문자열 구조체 변환
+		tokenInfo, resultFlag, errCd, errMsg := MngTokenInfoSplit(aesDecVal)
+		if !resultFlag {
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
+			return tokenInfo, false, errCd, errMsg
+		}
+
+		// Redis 보안토큰 조회
+		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
+		redisTokenInfoData := &redisTokenInfo
+		rClient := RedisInit()
+		defer rClient.Close()
+		err := rClient.GetKey(pTkn, redisTokenInfoData)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			return tokenInfo, false, "", ""
+		}
+
+		if len(redisTokenInfo.TokenInfo) > 0 {
+			return tokenInfo, true, "", ""
+		} else {
+			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+	} else {
+		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+}
+
+// MngTokenInfoSplit : 토큰 split 처리하여 구조체로 리턴
+func MngTokenInfoSplit(pToken string) (bmlmafiamngcommon.MngTokenInfo, bool, string, string) {
+	var tokenInfo bmlmafiamngcommon.MngTokenInfo
+
+	spltVal := strings.Split(pToken, "||")
+	tokenInfo.TokenAdmnNo = strings.TrimSpace(spltVal[0])
+	tokenInfo.TokenAdmnRegId = strings.TrimSpace(spltVal[1])
+	tokenInfo.TokenAdmnCntnIp = strings.TrimSpace(spltVal[2])
+	tokenInfo.TokenAuthGrpCd = strings.TrimSpace(spltVal[3])
+	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[4])
 	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
 	if err != nil {
 		return tokenInfo, false, "", err.Error()

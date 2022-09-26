@@ -7,7 +7,7 @@ system_mode: "LOC"
 system_log_flag: "Y"
 system_log_mode: "I,D,T,W,E"
 # system_log_print_mode : F(file),P(print)
-system_log_print_mode: "P"
+system_log_print_mode: "F"
 real_service:
   service_name: real
   service_network:
