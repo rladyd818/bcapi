@@ -57,7 +57,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMngMemInfo : 관리자 정보 조회
-func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bool, string, string, bmlmafiamngmnglgm.AdmnInfo) {
+func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bool, string, string, bmlmafiamnglgn.AdmnInfo) {
 	var (
 		admnInfo bmlmafiamnglgn.AdmnInfo
 	)
