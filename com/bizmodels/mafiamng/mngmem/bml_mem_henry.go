@@ -11,7 +11,7 @@ type MmbMgntListInqReq struct {
 	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
 }
 type MmbMgntListInqReply struct {
-	MmbList MmbListForMmbMgntListInq `json:"member_list"` //회원목록
+	MmbList []MmbListForMmbMgntListInq `json:"member_list"` //회원목록
 }
 type MmbListForMmbMgntListInq struct {
 	MmbNo    string `json:"member_number"`     //회원번호
@@ -32,18 +32,18 @@ type MmbMgntListExlDnldReq struct {
 	MmbNtryEnddt string `json:"member_entry_enddate" binding:"omitempty"` //회원가입종료일
 }
 type MmbMgntListExlDnldReply struct {
-	MmbList MmbListForMmbMgntListExlDnld `json:"member_list"` //회원목록
+	MmbList []MmbListForMmbMgntListExlDnld `json:"member_list"` //회원목록
 }
 type MmbListForMmbMgntListExlDnld struct {
-	MmbNo            string                                `json:"member_number"`              //회원번호
-	MmbNick          string                                `json:"member_nickname"`            //회원닉네임
-	MmbStNm          string                                `json:"member_state_name"`          //회원상태명
-	MmbGrdNm         string                                `json:"member_grade_name"`          //회원등급명
-	Ntrydt           string                                `json:"entrydate"`                  //가입일
-	Wtddt            string                                `json:"withddt"`                    //탈퇴일
-	Inactdt          string                                `json:"inatvtdt"`                   //휴면일
-	MmbCncrnSphrList MmbCncrnSphrListForMmbMgntListExlDnld `json:"member_concern_sphere_list"` //회원관심분야목록
-	MmbSocCertList   MmbSocCertListForMmbMgntListExlDnld   `json:"member_social_certfc_list"`  //회원소셜인증목록
+	MmbNo            string                                  `json:"member_number"`              //회원번호
+	MmbNick          string                                  `json:"member_nickname"`            //회원닉네임
+	MmbStNm          string                                  `json:"member_state_name"`          //회원상태명
+	MmbGrdNm         string                                  `json:"member_grade_name"`          //회원등급명
+	Ntrydt           string                                  `json:"entrydate"`                  //가입일
+	Wtddt            string                                  `json:"withddt"`                    //탈퇴일
+	Inactdt          string                                  `json:"inatvtdt"`                   //휴면일
+	MmbCncrnSphrList []MmbCncrnSphrListForMmbMgntListExlDnld `json:"member_concern_sphere_list"` //회원관심분야목록
+	MmbSocCertList   []MmbSocCertListForMmbMgntListExlDnld   `json:"member_social_certfc_list"`  //회원소셜인증목록
 }
 type MmbCncrnSphrListForMmbMgntListExlDnld struct {
 	MmbCncrnSphrNm string `json:"member_concern_sphere_name"` //회원관심분야명
@@ -58,18 +58,18 @@ type MmbMgntMmbDtlsInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 }
 type MmbMgntMmbDtlsInfoInqReply struct {
-	MmbNo            string                                   `json:"member_number"`              //회원번호
-	MmbNick          string                                   `json:"member_nickname"`            //회원닉네임
-	MmbStCd          string                                   `json:"member_state_code"`          //회원상태코드
-	MmbStNm          string                                   `json:"member_state_name"`          //회원상태명
-	MmbGrdCd         string                                   `json:"member_grade_code"`          //회원등급코드
-	MmbGrdNm         string                                   `json:"member_grade_name"`          //회원등급명
-	Ntrydt           string                                   `json:"entrydate"`                  //가입일
-	Wtddt            string                                   `json:"withddt"`                    //탈퇴일
-	Inactdt          string                                   `json:"inatvtdt"`                   //휴면일
-	MmbCncrnSphrList MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq `json:"member_concern_sphere_list"` //회원관심분야목록
-	MmbSocCertList   MmbSocCertListForMmbMgntMmbDtlsInfoInq   `json:"member_social_certfc_list"`  //회원소셜인증목록
-	MmbMafCrdList    MmbMafCrdListForMmbMgntMmbDtlsInfoInq    `json:"member_mafi_card_list"`      //회원마피아카드목록
+	MmbNo            string                                     `json:"member_number"`              //회원번호
+	MmbNick          string                                     `json:"member_nickname"`            //회원닉네임
+	MmbStCd          string                                     `json:"member_state_code"`          //회원상태코드
+	MmbStNm          string                                     `json:"member_state_name"`          //회원상태명
+	MmbGrdCd         string                                     `json:"member_grade_code"`          //회원등급코드
+	MmbGrdNm         string                                     `json:"member_grade_name"`          //회원등급명
+	Ntrydt           string                                     `json:"entrydate"`                  //가입일
+	Wtddt            string                                     `json:"withddt"`                    //탈퇴일
+	Inactdt          string                                     `json:"inatvtdt"`                   //휴면일
+	MmbCncrnSphrList []MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq `json:"member_concern_sphere_list"` //회원관심분야목록
+	MmbSocCertList   []MmbSocCertListForMmbMgntMmbDtlsInfoInq   `json:"member_social_certfc_list"`  //회원소셜인증목록
+	MmbMafCrdList    []MmbMafCrdListForMmbMgntMmbDtlsInfoInq    `json:"member_mafi_card_list"`      //회원마피아카드목록
 }
 type MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq struct {
 	MmbCncrnSphrNm string `json:"member_concern_sphere_name"` //회원관심분야명
@@ -104,7 +104,7 @@ type MmbMgntMafCrdListInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 }
 type MmbMgntMafCrdListInqReply struct {
-	MmbMafCrdList MmbMafCrdListForMmbMgntMafCrdListInq `json:"member_mafi_card_list"` //회원마피아카드목록
+	MmbMafCrdList []MmbMafCrdListForMmbMgntMafCrdListInq `json:"member_mafi_card_list"` //회원마피아카드목록
 }
 type MmbMafCrdListForMmbMgntMafCrdListInq struct {
 	NftCrdNo         string `json:"nft_card_number"`           //NFT카드번호
@@ -127,7 +127,7 @@ type MmbMgntMafCrdTrscListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
 }
 type MmbMgntMafCrdTrscListInqReply struct {
-	MmbMafCrdTrscList MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
+	MmbMafCrdTrscList []MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
 }
 type MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq struct {
 	Trddy           string `json:"trdigday"`                         //거래일
@@ -153,7 +153,7 @@ type MmbMgntCrdGftTrscListInqReq struct {
 	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 type MmbMgntCrdGftTrscListInqReply struct {
-	MmbMafCrdGftTrscList MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
+	MmbMafCrdGftTrscList []MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
 }
 type MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq struct {
 	GftTrddy    string `json:"gift_trdigday"`               //선물거래일
@@ -176,7 +176,7 @@ type MmbMgntCrdStkHistListInqReq struct {
 	Pagerecnum         int64  `json:"pagerecnum" binding:"required"`                          //페이지당출력레코드수
 }
 type MmbMgntCrdStkHistListInqReply struct {
-	MmbMafCrdStkHistList string `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
+	MmbMafCrdStkHistList []MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
 }
 type MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq struct {
 	Regdt   string `json:"registdate"`       //등록일
@@ -195,7 +195,7 @@ type MmbMgntCrdStkRwrdListInqReq struct {
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                 //페이지당출력레코드수
 }
 type MmbMgntCrdStkRwrdListInqReply struct {
-	StkRwrdHistList string `json:"stakg_reward_history_list"` //스테이킹보상이력목록
+	StkRwrdHistList []StkRwrdHistListForMmbMgntCrdStkRwrdListInq `json:"stakg_reward_history_list"` //스테이킹보상이력목록
 }
 type StkRwrdHistListForMmbMgntCrdStkRwrdListInq struct {
 	StkRwrddt string `json:"stakg_rewarddate"` //스테이킹보상일

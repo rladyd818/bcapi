@@ -5,7 +5,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	"bcapi/com/bizservice/bizmafiamngservice"
 	"bcapi/lib/utility"
@@ -31,7 +31,7 @@ func mmbMgntListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListInqReq)}
@@ -82,7 +82,7 @@ func mmbMgntListExlDnld(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListExlDnldReq)}
@@ -133,7 +133,7 @@ func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq)}
@@ -184,7 +184,7 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbInfoSaveReq)}
@@ -235,7 +235,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdListInqReq)}
@@ -286,7 +286,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq)}
@@ -337,7 +337,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq)}
@@ -388,7 +388,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkHistListInqReq)}
@@ -439,7 +439,7 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq)}
