@@ -1887,6 +1887,8 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		cartNEnty bmlmafiacart.CartNEnty
 		profile   bmlmafiacart.ProfileForCartMenuInq
 		brds      []bmlmafiacart.BrdForCartMenuInq
+		brdAuth   bmlmafiacart.BrdAuthForCartMenuInq
+		brdNAuths []bmlmafiacart.BrdNAuthForCartMenuInq
 		err       error
 		enc       *ErrNCode
 	)
@@ -1953,10 +1955,45 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&brds)", brds)
 
-	reply.BrdList = brds
+	for _, v := range brds {
+		err = db.Select(`cba.cart_mmb_grd_cd CartMmbGrdCd
+							, cba.reg				RegYn
+							, cba.inq		 		InqYn
+							, cba.chg		 		ChgYn
+							, cba.del	 			DelYn
+							, cba.mvg	 			MvgYn
+							, cba.admn_auth_yn	 	AdmnAuthYn
+							`).
+			Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_no = ?) cart_brd`,
+				cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdNo).
+			Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
+					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
+			Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
+    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+			Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
+					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
+			Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
+					on cba.cart_brd_reg_id = cba.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
+			Limit(1).Find(&brdAuth).Error
+		if err != nil {
+			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
+
+		brdNAuths = append(brdNAuths, bmlmafiacart.BrdNAuthForCartMenuInq{
+			BrdNo:     v.BrdNo,
+			BrdTypCd:  v.BrdTypCd,
+			BrdNm:     v.BrdNm,
+			BrdBkmkYn: v.BrdBkmkYn,
+			BrdAuth:   brdAuth,
+		})
+	}
+
+	reply.BrdList = brdNAuths
 
 	if len(reply.BrdList) < 1 || reply.BrdList == nil {
-		reply.BrdList = make([]bmlmafiacart.BrdForCartMenuInq, 0)
+		reply.BrdList = make([]bmlmafiacart.BrdNAuthForCartMenuInq, 0)
 	}
 
 	return reply, true, "", ""
@@ -2241,7 +2278,9 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply       bmlmafiacart.BrdListInqReply
 		cartNEnty   bmlmafiacart.CartNEnty
-		cartBrdList []bmlmafiacart.CartBrdForBrdListInq
+		cartBrdList []bmlmafiacart.BrdForBrdListInq
+		brdAuth     bmlmafiacart.BrdAuthForBrdListInq
+		brdNAuths   []bmlmafiacart.BrdNAuthForBrdListInq
 		err         error
 		enc         *ErrNCode
 	)
@@ -2273,10 +2312,45 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	reply.BrdList = cartBrdList
+	for _, v := range cartBrdList {
+		err = db.Select(`cba.cart_mmb_grd_cd CartMmbGrdCd
+							, cba.reg				RegYn
+							, cba.inq		 		InqYn
+							, cba.chg		 		ChgYn
+							, cba.del	 			DelYn
+							, cba.mvg	 			MvgYn
+							, cba.admn_auth_yn	 	AdmnAuthYn
+							`).
+			Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_no = ?) cart_brd`,
+				cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdNo).
+			Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
+					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
+			Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
+    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+			Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
+					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
+			Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
+					on cba.cart_brd_reg_id = cba.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
+			Limit(1).Find(&brdAuth).Error
+		if err != nil {
+			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
+
+		brdNAuths = append(brdNAuths, bmlmafiacart.BrdNAuthForBrdListInq{
+			BrdNo:    v.BrdNo,
+			BrdTypCd: v.BrdTypCd,
+			BrdTypNm: v.BrdTypNm,
+			BrdNm:    v.BrdNm,
+			BrdAuth:  brdAuth,
+		})
+	}
+
+	reply.BrdList = brdNAuths
 
 	if len(reply.BrdList) < 1 || reply.BrdList == nil {
-		reply.BrdList = make([]bmlmafiacart.CartBrdForBrdListInq, 0)
+		reply.BrdList = make([]bmlmafiacart.BrdNAuthForBrdListInq, 0)
 	}
 
 	return reply, true, "", ""
@@ -4684,6 +4758,8 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacart.BrdInfoInqReq) (bmlmafiacart.BrdInfoInqReply, bool, string, string) {
 	var (
 		reply         bmlmafiacart.BrdInfoInqReply
+		brdInfo       bmlmafiacart.BrdForBrdInfoInq
+		brdAuth       bmlmafiacart.BrdAuthForBrdInfoInq
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
 		enc           *ErrNCode
 		err           error
@@ -4709,12 +4785,46 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 					on ccityp.com_cd = cb.brd_typ_cd`).
 		Joins(`left join com_cd_info ccist
 					on ccist.com_cd = cb.brd_st_cd`).
-		Find(&reply).Error
+		Find(&brdInfo).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "BrdInfoInq --> Find(&reply) cartNBrdNEnty.CartBrdRegId", cartNBrdNEnty.CartBrdRegId)
 		enc = enc.NewErrNCode("BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	reply.BrdTypCd = brdInfo.BrdTypCd
+	reply.BrdTypNm = brdInfo.BrdTypNm
+	reply.BrdNm = brdInfo.BrdNm
+	reply.BrdStCd = brdInfo.BrdStCd
+	reply.BrdStNm = brdInfo.BrdStNm
+	reply.RlseYn = brdInfo.RlseYn
+
+	err = db.Select(`cba.cart_mmb_grd_cd CartMmbGrdCd
+							, cba.reg				RegYn
+							, cba.inq		 		InqYn
+							, cba.chg		 		ChgYn
+							, cba.del	 			DelYn
+							, cba.mvg	 			MvgYn
+							, cba.admn_auth_yn	 	AdmnAuthYn
+							`).
+		Table(`(select * from cart_brd where brd_st_cd = ? and brd_no = ?) cart_brd`,
+			bcnmafiacart.CartBrdUsing, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
+					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
+		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
+    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
+					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
+					on cba.cart_brd_reg_id = cba.cart_brd_reg_id`, cartNBrdNEnty.CartMmbGrdCd).
+		Limit(1).Find(&brdAuth).Error
+	if err != nil {
+		enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
+
+	reply.BrdAuth = brdAuth
 
 	return reply, true, "", ""
 }
