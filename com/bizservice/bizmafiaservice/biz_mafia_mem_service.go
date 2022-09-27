@@ -104,8 +104,8 @@ type User struct {
 // @Summary : 소셜 유저정보를 가져오고 엑세스토큰을 반환
 // @Description : 앱에서 소셜 상태정보(소셜 인증코드 요청 때 전달했떤 status)와 인증코드로 소셜엑세스토큰을 받은 후 백엔드로 요청파라미터로 소셜엑세스토큰을 이용하여 인증을 요청하면 소셜엑세스토큰을 이용하여 각 공급자별 유저정보를 가져옴
 // @Param pRequest *bmlmafiamem.SocCertReq
-// @Return enc *ErrNCode
-func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *ErrNCode) {
+// @Return enc *utility.ErrNCode
+func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *utility.ErrNCode) {
 
 	// 임의로 소셜인증을 건너뛸 때
 	// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
@@ -391,7 +391,7 @@ func initAuthProviders() {
 // @Description : 회원등록아이디로 회원정보 및 소셜연동정보 조회
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
-func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *ErrNCode) {
+func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *utility.ErrNCode) {
 	// 등록된 사용자 정보 조회
 	utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoAndSocialGearInfo() --> pMmbRegId", pMmbRegId)
 	err = db.Model(&pMmbInfo).Where("mmb_reg_id = ?", pMmbRegId).
@@ -420,7 +420,7 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
 func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *dbmlmafiamem.MmbInfo,
-	pMsgi *dbmlmafiamem.MmbSocGearInfo, pMmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) (enc *ErrNCode) {
+	pMsgi *dbmlmafiamem.MmbSocGearInfo, pMmbInfoNSocial *bmlmafiamem.MmbInfoNSocial) (enc *utility.ErrNCode) {
 	var (
 		err      error
 		cnt      int64
@@ -517,7 +517,7 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 // @Param c *gin.Context, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return token string, error
 func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string,
-	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (encToken string, enc *ErrNCode) {
+	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (encToken string, enc *utility.ErrNCode) {
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// 해당 키가 없더라도 무관할 것으로 생각됨. 있다면 삭제하고 없다고 해도 오류를 클라이언트까지 응답을 반환하지 않아도 됨.
 	err = rClient.DelKey(pTokenKey)
@@ -592,7 +592,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 // @Param tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, srvrTime time.Time, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
 func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pSrvrTime time.Time, pMmbInfo *dbmlmafiamem.MmbInfo,
-	pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *ErrNCode) {
+	pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *utility.ErrNCode) {
 	// 로그인 이력 갱신 - 성공이든 실패든 모두 기록
 	mmbLgnHist := dbmlmafiamem.MmbLgnHist{
 		MmbRegId:     pMmbInfo.MmbRegId,
@@ -628,7 +628,7 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 // @Description : nowStep 기수행 조건임 - 이 단계를 완료해야지만 진행할 수 있으므로 이 단계가 아닌 경우 예외처리됨.
 // @Param db *gorm.DB, mmbStCd string, conditionStep bcnmafiamem.Status, withdrawalDt time.Time
 // @Return error
-func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafiamem.Status, pWithdrawalDt time.Time) (enc *ErrNCode) {
+func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafiamem.Status, pWithdrawalDt time.Time) (enc *utility.ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "checkSignUpProcessStep --> pMmbStCd", pMmbStCd, "pConditionStep", pConditionStep, "pWithdrawalDt", pWithdrawalDt)
 
 	switch pMmbStCd {
@@ -668,7 +668,7 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep bcnmafi
 // @Param db *gorm.DB, mmbStCd string, conditionStep bcnmafiamem.Status, withdrawalDt time.Time
 // @Return error
 func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo,
-	pConditionStep bcnmafiamem.Status) (enc *ErrNCode) {
+	pConditionStep bcnmafiamem.Status) (enc *utility.ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "checkSetpAndGetMmbInfoAndGetSocialGearInfo --> pConditionStep", pConditionStep)
 	// 회원정보와 소셜연동정보를 조회
 	enc = getMmbInfoAndSocialGearInfo(db, err, mmbRegId, pMmbInfo, pMsgi)
@@ -705,7 +705,7 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 		membersTips   []bmlmafiamem.MmbStp
 		reply         bmlmafiamem.MmbStplListReply
 		err           error
-		enc           *ErrNCode
+		enc           *utility.ErrNCode
 	)
 
 	// 약관 목록 조회
@@ -762,7 +762,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		mmbDvic   dbmlmafiamem.MmbDvic
 
 		rClient utility.RedisClient
-		enc     *ErrNCode
+		enc     *utility.ErrNCode
 		err     error
 
 		//user goth.User
@@ -1035,7 +1035,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 // @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.GoglOtimpKyInqReply, bool, string, string) {
 	var (
-		enc      *ErrNCode
+		enc      *utility.ErrNCode
 		err      error
 		srvrTime time.Time
 		crdValid *gorm.DB
@@ -1100,7 +1100,7 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 // @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func GoglOtimpCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpCertReq) (bmlmafiamem.GoglOtimpCertReply, bool, string, string) {
 	var (
-		enc      *ErrNCode
+		enc      *utility.ErrNCode
 		err      error
 		srvrTime time.Time
 		crdValid *gorm.DB
@@ -1163,7 +1163,7 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.CncrnSphrSaveReq) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
 
 	var (
-		enc      *ErrNCode
+		enc      *utility.ErrNCode
 		err      error
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -1282,7 +1282,7 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.NickSaveReq) (bmlmafiamem.NickSaveReply, bool, string, string) {
 
 	var (
-		enc      *ErrNCode
+		enc      *utility.ErrNCode
 		err      error
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -1373,7 +1373,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	pRequest *bmlmafiamem.Pin_NoSaveReq) (bmlmafiamem.Pin_NoSaveReply, bool, string, string) {
 
 	var (
-		enc        *ErrNCode
+		enc        *utility.ErrNCode
 		err        error
 		sessTkn    string
 		pinHashStr string
@@ -1529,7 +1529,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		mmbDvic   dbmlmafiamem.MmbDvic
 
 		rClient utility.RedisClient
-		enc     *ErrNCode
+		enc     *utility.ErrNCode
 	)
 
 	tokenType = bcnmafiamem.TokenTypeB
@@ -1816,7 +1816,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.LgnPin_NoCnfmReq) (bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string) {
 	var (
-		enc        *ErrNCode
+		enc        *utility.ErrNCode
 		err        error
 		sessTkn    string // 반환할 세션 토큰
 		pinHashStr string
@@ -1951,7 +1951,7 @@ func PinNoChgPinCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTok
 		msgi    dbmlmafiamem.MmbSocGearInfo
 
 		rClient utility.RedisClient
-		enc     *ErrNCode
+		enc     *utility.ErrNCode
 		err     error
 	)
 
@@ -2006,7 +2006,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	var (
 		sessTkn    string // 반환할 세션 토큰
 		tokenType  string
-		enc        *ErrNCode
+		enc        *utility.ErrNCode
 		err        error
 		pinHashStr string
 		srvrTime   time.Time
@@ -2140,7 +2140,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 		msgi    dbmlmafiamem.MmbSocGearInfo
 
 		rClient utility.RedisClient
-		enc     *ErrNCode
+		enc     *utility.ErrNCode
 		err     error
 
 		//user goth.User
@@ -2223,7 +2223,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
 	var (
-		enc        *ErrNCode
+		enc        *utility.ErrNCode
 		err        error
 		pinHashStr string
 
@@ -2266,7 +2266,7 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 func GoglOtimpChgKyInq(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiamem.GoglOtimpChgKyInqReq) (bmlmafiamem.GoglOtimpChgKyInqReply, bool, string, string) {
 	var (
-		enc      *ErrNCode
+		enc      *utility.ErrNCode
 		err      error
 		srvrTime time.Time
 		crdValid *gorm.DB
@@ -2329,7 +2329,7 @@ func GoglOtimpChgKyInq(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppT
 func GoglOtimpChgCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiamem.GoglOtimpChgCertReq) (bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
 	var (
-		enc   *ErrNCode
+		enc   *utility.ErrNCode
 		err   error
 		valid bool
 
@@ -2380,7 +2380,7 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 		msgi    dbmlmafiamem.MmbSocGearInfo
 
 		rClient utility.RedisClient
-		enc     *ErrNCode
+		enc     *utility.ErrNCode
 		err     error
 
 		//user goth.User
@@ -2458,7 +2458,7 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon
 	var (
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
-		enc       *ErrNCode
+		enc       *utility.ErrNCode
 		err       error
 		valid     bool
 
@@ -2518,7 +2518,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	var (
 		sessTkn    string // 반환할 세션 토큰
 		tokenType  string
-		enc        *ErrNCode
+		enc        *utility.ErrNCode
 		err        error
 		pinHashStr string
 		srvrTime   time.Time
@@ -2709,57 +2709,6 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 
 func getKoreanDateString(tm time.Time) string {
 	return strconv.Itoa(tm.Year()) + "년 " + strconv.Itoa(int(tm.Month())) + "월 " + strconv.Itoa(tm.Day()) + "일"
-}
-
-type HasCode interface {
-	Code() string
-	Wrap()
-	WrapCode()
-	NewErrNCode() *ErrNCode
-}
-
-// ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
-type ErrNCode struct {
-	err  error
-	msg  string
-	code string
-}
-
-func (e *ErrNCode) Error() string {
-	if e.err == nil {
-		return ""
-	}
-	return e.err.Error()
-}
-
-func (e *ErrNCode) Err() error {
-	return e.err
-}
-
-func (e *ErrNCode) Wrap(err error) {
-	e.err = err
-}
-
-func (e *ErrNCode) Code() string {
-	return e.code
-}
-
-func (e *ErrNCode) Msg() string {
-	return e.msg
-}
-
-func (e *ErrNCode) WrapCode(code string) {
-	e.code = code
-}
-
-func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, tag, err.Error())
-	}
-	if len(code) > 0 || len(name) > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
-	}
-	return &ErrNCode{code: code, msg: msg, err: err}
 }
 
 // DelMbrReq : member hard delete

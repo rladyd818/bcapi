@@ -8,7 +8,6 @@ import (
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
-	bmlmafiaservice "bcapi/com/bizservice/bizmafiaservice"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
@@ -31,7 +30,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 		crdValid *gorm.DB
 
-		enc *bmlmafiaservice.ErrNCode
+		enc *utility.ErrNCode
 		err error
 	)
 
@@ -51,7 +50,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
 		Where(`nick like ?
 					  and mmb_st_cd like ?
-					`, bmlmafiaservice.GetLikeSearchSrchw(pRequest.MmbNm), bmlmafiaservice.GetLikeSearchSrchw(pRequest.MmbStCd))
+					`, utility.GetLikeSearchSrchw(pRequest.MmbNm), utility.GetLikeSearchSrchw(pRequest.MmbStCd))
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
 		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
@@ -98,7 +97,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 		crdValid *gorm.DB
 
-		enc *bmlmafiaservice.ErrNCode
+		enc *utility.ErrNCode
 		err error
 	)
 
@@ -117,7 +116,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 					, count(mcs.mmb_reg_id) over (partition by mcs.mmb_reg_id) CnCrnTotal
 					, row_number() over (partition by mcs.mmb_reg_id order by mcs.regdt desc) CnCrnSeq
 					`).
-		Table(`(select * from mmb_info where mmb_no like ?) mi`, bmlmafiaservice.GetLikeSearchSrchw(pRequest.MmbNo)).
+		Table(`(select * from mmb_info where mmb_no like ?) mi`, utility.GetLikeSearchSrchw(pRequest.MmbNo)).
 		Joins(`inner join com_cd_info ccist on ccist.com_cd = mi.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = mi.mmb_grd_cd`).
 		Joins(`inner join mmb_cncrn_sphr mcs on mcs.mmb_reg_id = mi.mmb_reg_id`).
