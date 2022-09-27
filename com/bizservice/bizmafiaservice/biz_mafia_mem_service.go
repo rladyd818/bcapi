@@ -702,6 +702,7 @@ func nowIsAfterDays(db *gorm.DB, targetT time.Time, pDuration int) bool {
 func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, string) {
 	var (
 		dbmlStplInfos []dbmlmafiamem.StplInfo
+		dbmlStplInfo  dbmlmafiamem.StplInfo
 		membersTips   []bmlmafiamem.MmbStp
 		reply         bmlmafiamem.MmbStplListReply
 		err           error
@@ -709,7 +710,7 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 	)
 
 	// 약관 목록 조회
-	err = db.Scan(&dbmlStplInfos).Error
+	err = db.Model(&dbmlStplInfo).Scan(&dbmlStplInfos).Error
 	if err != nil {
 		enc = enc.NewErrNCode("MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
 		return reply, false, enc.Code(), err.Error()
