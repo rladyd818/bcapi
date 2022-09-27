@@ -88,6 +88,19 @@ type MmbMafCrdListForMmbMgntMmbDtlsInfoInq struct {
 	BlkchnNm         string `json:"blockchain_name"`           //블록체인명
 	BlkchnInfoLnkUrl string `json:"blockchain_info_lnk_url"`   //블록체인정보링크URL
 }
+type MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq struct {
+	MmbNo          string `json:"member_number"`              //회원번호
+	MmbNick        string `json:"member_nickname"`            //회원닉네임
+	MmbStCd        string `json:"member_state_code"`          //회원상태코드
+	MmbStNm        string `json:"member_state_name"`          //회원상태명
+	MmbGrdCd       string `json:"member_grade_code"`          //회원등급코드
+	MmbGrdNm       string `json:"member_grade_name"`          //회원등급명
+	Ntrydt         string `json:"entrydate"`                  //가입일
+	Wtddt          string `json:"withddt"`                    //탈퇴일
+	Inactdt        string `json:"inatvtdt"`                   //휴면일
+	MmbCncrnSphrNm string `json:"member_concern_sphere_name"` //회원관심분야명
+	MmbSocCertNm   string `json:"member_social_certfc_name"`  //회원소셜인증명
+}
 
 // MmbMgntMmbInfoSaveReq : W-MNG-MEM-01-004	회원 관리 회원 정보 저장
 type MmbMgntMmbInfoSaveReq struct {
