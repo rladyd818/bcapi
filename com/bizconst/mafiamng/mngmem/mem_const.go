@@ -25,7 +25,13 @@ const (
 	BlkchnEthereum = "BC00100002"
 
 	// 공통코드그룹
-	CdGrpMmbSt = "MB005" // 회원상태코드
+	CdGrpMmbSt          = "MB005" // 회원상태코드
+	CdGrpStkSt          = "NF004" // NFT카드스테이킹상태코드
+	CdGrpStkHisPrSchDiv = "NF010" // 스테이킹이력기간검색구분코드
+
+	// 스테이킹이력기간검색구분코드
+	StkTrmStrdt = "NF01000001"
+	StkTrmEnddt = "NF01000002"
 
 	// 회원상태코드
 	Nothing               = ""           //Nothing 비회원
