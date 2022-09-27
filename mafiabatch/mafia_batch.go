@@ -41,10 +41,6 @@ const (
 	trmsStCdSuc  = "WL00300002"
 	trmsStCdFail = "WL00300003"
 
-	bachProcStCdProcessing = "BT00500001"
-	bachProcStCdSuc        = "BT00500002"
-	bachProcStCdFail       = "BT00500003"
-
 	bachExecJobCdFeeCharging     = "BT00600001"
 	bachExecJobCdApprove         = "BT00600002"
 	bachExecJobCdCoinTknTransfer = "BT00600003"
@@ -53,6 +49,14 @@ const (
 	bachExecCycCdMin  = "BT00300001"
 	bachExecCycCdHour = "BT00300002"
 	bachExecCycCdDay  = "BT00300003"
+
+	bachProcStCdProcessing = "BT00500001"
+	bachProcStCdSuc        = "BT00500002"
+	bachProcStCdFail       = "BT00500003"
+
+	bachExecRsltCdProcessing = "temp_proc"
+	bachExecRsltCdMoving     = "temp_move"
+	bachExecRsltCdDone       = "temp_done"
 
 	// internal use
 	bachExecJobCdInit    = ""

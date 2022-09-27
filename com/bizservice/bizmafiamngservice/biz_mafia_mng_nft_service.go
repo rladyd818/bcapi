@@ -16,20 +16,6 @@ import (
 func init() {
 }
 
-// MafCrdList : 마피아카드목록
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngnft.MafCrdListReqInfo
-// @Return bmlmafiamngnft.MafCrdListReplyInfo, bool, string, string
-func MafCrdList(db *gorm.DB, pCartRegReq *bmlmafiamngnft.MafCrdListReqInfo) (bmlmafiamngnft.MafCrdListReplyInfo, bool, string, string) {
-
-	var (
-		mafCrdListReplyInfo bmlmafiamngnft.MafCrdListReplyInfo
-	)
-
-	return mafCrdListReplyInfo, true, "", ""
-}
-
 // MafCrdListInqReqInfo : 마피아 카드 목록 조회 요청 정보
 // @Summary : 마피아 카드 목록을 가져온다.
 // @Description :
@@ -268,4 +254,36 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pMafCrdDtlsInfoInq *bmlmafiamngnft.Maf
 	ret.NftTknId = nftCrdInfo.NftTknId
 
 	return true, "", "", ret
+}
+
+// MafCrdImgDelReqJob : 마피아 카드 이미지 삭제 요청 작업
+// @Summary : 마피아 카드의 이미지 url정보를 삭제한다.
+// @Description :
+// @Param db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdDtlsInfoInq
+// @Return bool, string, string, string, bmlmafiamngnft.MafCrdDtlsInfoInqReply
+func MafCrdImgDelReqJob(db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel) (bool, string, string) {
+
+	// nft카드의 등록번호 조회
+	var nftCrdRegId string
+	dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdImgDel.NftCrdNo)
+	dbNftCrdInfo = dbNftCrdInfo.Limit(1).Find(&nftCrdRegId)
+	if err := dbNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbNftCrdInfo.Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300001, err.Error())
+		return false, bcnmafiamngcommon.MngE000300001, bcnmafiamngcommon.MngE000300001Msg
+	}
+
+	// nft카드의 이미지url 데이터 지움
+	dbCrdImgInfo := db.Table("nft_crd_img").Where("nft_crd_reg_id = ? AND img_logic_path = ?", nftCrdRegId, pMafCrdImgDel.NftCrdImgUrl).Update("img_logic_path", "")
+	if err := dbCrdImgInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300001, err.Error())
+		return false, bcnmafiamngcommon.MngE000300001, bcnmafiamngcommon.MngE000300001Msg
+	} else if dbCrdImgInfo.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update result", "업데이트 타겟 데이터가 없습니다.")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300001)
+		return false, bcnmafiamngcommon.MngE000300001, bcnmafiamngcommon.MngE000300001Msg
+	}
+
+	return true, "", ""
 }
