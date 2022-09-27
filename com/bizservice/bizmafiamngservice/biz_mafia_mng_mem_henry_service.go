@@ -1,6 +1,7 @@
 package bizmafiamngservice
 
 import (
+	"strings"
 	"time"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -11,6 +12,10 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
+)
+
+var (
+	useConfig = utility.GetConfig()
 )
 
 func init() {
@@ -94,15 +99,19 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	var (
 		reply              bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReply
 		mmbInfoNCncrnNSocs []bmlmafiamngmem.MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq
+		mmbMafCrds         []bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq
 
-		crdValid *gorm.DB
+		crdValid  *gorm.DB
+		urlDomain string
 
 		enc *utility.ErrNCode
 		err error
 	)
 
+	// 회원정보 조회
 	crdValid = db.
-		Select(`mi.mmb_no MmbNo
+		Select(`mi.mmb_reg_id MmbRegId
+					, mi.mmb_no MmbNo
 					, mi.nick MmbNick
 					, mi.mmb_st_cd MmbStCd
 					, ccist.com_cd_nm MmbStNm
@@ -113,13 +122,15 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 					, date_format(mi.inactdt, '%Y-%m-%d %h:%i:%s') Inactdt
 					, msgi.mmb_soc_cert_cd
 					, ccisoc.com_cd_nm MmbSocCertNm
+					, ccicn.com_cd_nm MmbCncrnSphrNm
 					, count(mcs.mmb_reg_id) over (partition by mcs.mmb_reg_id) CnCrnTotal
 					, row_number() over (partition by mcs.mmb_reg_id order by mcs.regdt desc) CnCrnSeq
 					`).
-		Table(`(select * from mmb_info where mmb_no like ?) mi`, utility.GetLikeSearchSrchw(pRequest.MmbNo)).
+		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.MmbNo).
 		Joins(`inner join com_cd_info ccist on ccist.com_cd = mi.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = mi.mmb_grd_cd`).
 		Joins(`inner join mmb_cncrn_sphr mcs on mcs.mmb_reg_id = mi.mmb_reg_id`).
+		Joins(`inner join com_cd_info ccicn on ccicn.com_cd = mcs.cncrn_sphr_cd`).
 		Joins(`inner join mmb_soc_gear_info msgi on msgi.mmb_reg_id = mi.mmb_reg_id`).
 		Joins(`inner join com_cd_info ccisoc on ccisoc.com_cd = msgi.mmb_soc_cert_cd`).
 		Scan(&mmbInfoNCncrnNSocs)
@@ -129,6 +140,73 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", mmbInfoNCncrnNSocs)
+
+	for _, v := range mmbInfoNCncrnNSocs {
+		if v.CnCrnSeq == 1 {
+			reply.MmbNo = v.MmbNo
+			reply.MmbNick = v.MmbNick
+			reply.MmbStCd = v.MmbStCd
+			reply.MmbStNm = v.MmbStNm
+			reply.MmbGrdCd = v.MmbGrdCd
+			reply.MmbGrdNm = v.MmbGrdNm
+			reply.Ntrydt = v.Ntrydt
+			reply.Wtddt = v.Wtddt
+			reply.Inactdt = v.Inactdt
+			// 하나의 계정은 하나의 소셜계정만 가질 수 있음. 이메일로 검색한다면 이야기가 달라질 수도 있음. 하지만, 동일 이메일이 과연 한사람인지는 다시 생각해봐야할 문제. 실수 또는 고의로 동일 이메일로 만들 수도 있기 때문. 충분히 가능한 이야기.
+			reply.MmbSocCertList = append(reply.MmbSocCertList, bmlmafiamngmem.MmbSocCertListForMmbMgntMmbDtlsInfoInq{MmbSocCertNm: v.MmbSocCertNm})
+		}
+		reply.MmbCncrnSphrList = append(reply.MmbCncrnSphrList, bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq{MmbCncrnSphrNm: v.MmbCncrnSphrNm})
+	}
+	crdValid = nil
+
+	// 회원의 마피아 카드 목록
+	crdValid = db.Select(`nc.nft_crd_no NftCrdNo
+								, nc.nft_crd_dv_cd
+								, ccidv.com_cd_nm NftCrdDvNm
+								, nc.nft_crd_grd_cd
+								, ccigrd.com_cd_nm NftCrdGrdNm
+								, nc.nft_crd_aflt_cd
+								, cciaflt.com_cd_nm NftCrdAfltNm
+								, nc.nft_crd_nm NftCrdNm
+								, nc.nft_crd_st_cd
+								, ccist.com_cd_nm NftCrdStNm
+								, nc.utlty_crd_mont_yn
+								, if(nc.utlty_crd_mont_yn = ?, '장착됨', '장착되지 않음') UtltyCrdMontYnNm
+								, nc.blkchn_dv_cd
+								, ccibcn.com_cd_nm BlkchnNm
+								, nc.trsn_id BlkchnInfoLnkUrl
+								`, bcnmafiamngmem.FlagY).
+		Table(`(select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc`, mmbInfoNCncrnNSocs[0].MmbRegId).
+		Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
+		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
+		Joins(`inner join com_cd_info cciaflt on cciaflt.com_cd = nc.nft_crd_aflt_cd`).
+		Joins(`inner join com_cd_info ccist on ccist.com_cd = nc.nft_crd_st_cd`).
+		Joins(`left join com_cd_info cciutyn on cciutyn.com_cd = nc.utlty_crd_mont_yn`).
+		Joins(`inner join com_cd_info ccibcn on ccibcn.com_cd = nc.blkchn_dv_cd`).
+		Scan(&mmbMafCrds)
+	err = crdValid.Error
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000200002, bcnmafiamngcommon.MngE000200002Caus, bcnmafiamngcommon.MngE000200002Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
+
+	reply.MmbMafCrdList = mmbMafCrds
+
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+
+	for i, w := range reply.MmbMafCrdList {
+		reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
+	}
+
+	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
+		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq, 0)
+	}
 
 	return reply, true, "", ""
 }
