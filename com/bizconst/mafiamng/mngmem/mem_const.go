@@ -23,6 +23,20 @@ const (
 	// 블록체인 구분 코드
 	BlkchnKlaytn   = "BC00100001"
 	BlkchnEthereum = "BC00100002"
+
+	// 공통코드그룹
+	CdGrpMmbSt = "MB005" // 회원상태코드
+
+	// 회원상태코드
+	Nothing               = ""           //Nothing 비회원
+	Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
+	Otpcertfccompl        = "MB00500002" //otpcertfccompl	otp인증완료
+	Concernsphereregcompl = "MB00500003" //concernsphereregcompl	관심분야등록완료
+	Nicknameregcompl      = "MB00500004" //nicknameregcompl	닉네임등록완료
+	Pinnumbersettupcompl  = "MB00500005" //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
+	Memberstatestop       = "MB00500006" //memberstatestop	회원상태정지
+	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
+	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
 )
 
 var (

@@ -1,6 +1,8 @@
 package bizmafiamngservice
 
 import (
+	"database/sql"
+	"errors"
 	"strings"
 	"time"
 
@@ -69,7 +71,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
-		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.MngE000200001, bcnmafiamngcommon.MngE000200001Caus, bcnmafiamngcommon.MngE000200001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -136,7 +138,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		Scan(&mmbInfoNCncrnNSocs)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", bcnmafiamngcommon.MngE000200001, bcnmafiamngcommon.MngE000200001Caus, bcnmafiamngcommon.MngE000200001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", mmbInfoNCncrnNSocs)
@@ -187,7 +189,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	err = crdValid.Error
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000200002, bcnmafiamngcommon.MngE000200002Caus, bcnmafiamngcommon.MngE000200002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201003, bcnmafiamngcommon.MngE000201003Caus, bcnmafiamngcommon.MngE000201003Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
@@ -219,7 +221,86 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbInfoSaveReq) (bmlmafiamngmem.MmbMgntMmbInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntMmbInfoSaveReply
+
+		mmbInfo dbmlmafiamem.MmbInfo
+
+		stCds []string
+
+		enc      *utility.ErrNCode
+		srvrTime time.Time
+		crdValid *gorm.DB
+		err      error
 	)
+
+	// 회원상태코드 목록을 공통코드에서 모두 조회
+	crdValid = db.Select(`cci.com_cd`).
+		Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
+		Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
+		Find(&stCds)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 회원상태코드 유효성 검사
+	if !utility.ContainsString(stCds, pRequest.MmbStCd) {
+		enc = enc.NewErrNCode("CncrnSphrSave --> ContainsString", bcnmafiamngcommon.MngE000201008, bcnmafiamngcommon.MngE000201008Caus, bcnmafiamngcommon.MngE000201008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 회원정보 조회
+	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 상태코드가 동일하면 업데이트 수행하지 않음
+	if strings.Compare(mmbInfo.MmbStCd, pRequest.MmbStCd) == 0 {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201999, bcnmafiamngcommon.MngE000201999Caus, bcnmafiamngcommon.MngE000201999Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	mmbInfo.MmbStCd = pRequest.MmbStCd
+	// 탈퇴, 정지, 휴면으로 변경되면 오늘날짜를 해당 컬럼에 저장
+	if strings.Compare(mmbInfo.MmbStCd, bcnmafiamngmem.Memberstatestop) == 0 {
+		// TODO : 정지는 별도의 처리가 없는지?
+
+	} else if strings.Compare(mmbInfo.MmbStCd, bcnmafiamngmem.Memberstatewithddt) == 0 {
+		// 탈퇴일
+		mmbInfo.Wtddt = sql.NullTime{Time: srvrTime, Valid: true}
+	} else if strings.Compare(mmbInfo.MmbStCd, bcnmafiamngmem.Memberstateinatvt) == 0 {
+		// 휴면일
+		mmbInfo.Inactdt = sql.NullTime{Time: srvrTime, Valid: true}
+	}
+	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	mmbInfo.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+	crdValid = db.Updates(&mmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201004, bcnmafiamngcommon.MngE000201004Caus, bcnmafiamngcommon.MngE000201004Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201005, bcnmafiamngcommon.MngE000201005Caus, bcnmafiamngcommon.MngE000201005Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	return reply, true, "", ""
 }
 
