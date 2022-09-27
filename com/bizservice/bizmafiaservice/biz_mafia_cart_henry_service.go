@@ -1968,7 +1968,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
 					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
 			Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
-					on cba.cart_brd_reg_id = cba.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
+					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
 			Limit(1).Find(&brdAuth).Error
 		if err != nil {
 			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
@@ -2325,7 +2325,7 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
 					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
 			Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
-					on cba.cart_brd_reg_id = cba.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
+					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
 			Limit(1).Find(&brdAuth).Error
 		if err != nil {
 			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
@@ -4811,7 +4811,7 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
 					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
-					on cba.cart_brd_reg_id = cba.cart_brd_reg_id`, cartNBrdNEnty.CartMmbGrdCd).
+					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNBrdNEnty.CartMmbGrdCd).
 		Limit(1).Find(&brdAuth).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
