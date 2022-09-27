@@ -39,3 +39,8 @@ type MngTokenInfo struct {
 	TokenTimeStamp  string        //timestamp
 	TokenTimeGap    time.Duration //time gap
 }
+
+// NewNoInfo : 신규 번호
+type NewNoInfo struct {
+	NewNo string `json:"new_number" gorm:"column:new_no"` //신규번호
+}
