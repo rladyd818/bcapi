@@ -104,7 +104,8 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 			eml, 
 			cphone_no, 
 			nrst_condt
-			'MG00200001' as auth_grp_cd	`)
+			`)
+	// 'MG00200001' as auth_grp_cd	`)
 	dAdmnInfo = dAdmnInfo.Table(`(SELECT
 					admn_reg_id, 
 					admn_no, 
