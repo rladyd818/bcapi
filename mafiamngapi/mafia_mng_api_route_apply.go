@@ -72,12 +72,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	// rgAppApiNft := r.Group("/nft").Use(Validator())
 	rgAppApiNft := r.Group("/nft") // 임시로 Validator주석처리
 	{
-		// rgAppApiNft.POST("/maficardlistinquiry", MafCrdListReq)             // W-MNG-NFT-01-001	마피아 카드 목록 조회
 		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListInqReq)          // W-MNG-NFT-01-001	마피아 카드 목록 조회
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
+		rgAppApiNft.POST("/maficardimgdelete", MafCrdImgDelReq)             // W-MNG-NFT-01-003 마피아 카드 이미지 삭제
 	}
 
 	//// 카르텔
