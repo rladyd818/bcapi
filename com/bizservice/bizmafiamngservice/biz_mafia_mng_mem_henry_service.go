@@ -505,10 +505,12 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	}
 
 	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	// TODO : URL 확인 필요
 	for i, w := range reply.MmbMafCrdTrscList {
-		reply.MmbMafCrdTrscList[i].NftTknIdLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.NftTknIdLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-		reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.PchTrsnLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
+		if len(w.PchTrsnLnkUrl) > 0 {
+			// 두 링크는 동일한 링크로써 트랜잭션 조회할 수 있는 링크를 생성함
+			reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.PchTrsnLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
+			reply.MmbMafCrdTrscList[i].NftTknIdLnkUrl = reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl
+		}
 	}
 
 	if len(reply.MmbMafCrdTrscList) < 1 || reply.MmbMafCrdTrscList == nil {
