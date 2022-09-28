@@ -94,3 +94,22 @@ type MafCrdMing struct {
 type MafCrdMingReply struct {
 	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
 }
+
+// 마피아카드등록 요청
+type MafCrdReg struct {
+	AdmnNo         string `json:"admin_number" binding:"required"`            //관리자번호
+	NftCrdDvCd     string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
+	NftCrdGrdCd    string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
+	NftCrdAfltCd   string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
+	NftCrdNm       string `json:"nft_card_name" binding:"required"`           //NFT카드명
+	NftCrdDestn    string `json:"nft_card_desctn" binding:"omitempty"`        //NFT카드설명
+	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
+	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
+	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
+	SmctrtAddr     string `json:"smartcontract_address" binding:"required"`   //스마트컨트랙트주소
+}
+
+// 마피아카드등록 회신
+type MafCrdRegReply struct {
+	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
+}

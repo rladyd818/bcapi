@@ -78,6 +78,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
 		rgAppApiNft.POST("/maficardimgdelete", MafCrdImgDelReq)             // W-MNG-NFT-01-003 마피아 카드 이미지 삭제
 		rgAppApiNft.POST("/maficardmintg", MafCrdMingReq)                   // W-MNG-NFT-01-003 마피아 카드 민팅
+		rgAppApiNft.POST("/maficardreg", MafCrdRegReq)                      // W-MNG-NFT-01-003 마피아 카드 등록
 	}
 
 	//// 카르텔
