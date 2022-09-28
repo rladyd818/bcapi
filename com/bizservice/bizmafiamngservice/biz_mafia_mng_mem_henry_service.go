@@ -212,7 +212,9 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
 	for i, w := range reply.MmbMafCrdList {
-		reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
+		if len(w.BlkchnInfoLnkUrl) > 0 {
+			reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
+		}
 	}
 
 	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
