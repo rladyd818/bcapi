@@ -323,7 +323,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		BlkchnDvCd: blkchnDvCd,
 		CoinTknCd:  coinTknCd,
 		TrmsDvCd:   trmsDvCd,
-		TrmsStCd:   trmsStCdPen,
+		TrmsStCd:   trmsStCdTransmitting,
 		//WdrwMmbRegId: null,
 		WdrwWltAddr: wdrwWltAddr,
 		RcvMmbRegId: rcvMmbRegId,
