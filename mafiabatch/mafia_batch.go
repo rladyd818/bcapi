@@ -37,13 +37,9 @@ const (
 	trsnKindCdNft   = "BT00700002"
 	trsnKindCdERC20 = "BT00700003"
 
-	trmsStCdPen  = "WL00300001"
-	trmsStCdSuc  = "WL00300002"
-	trmsStCdFail = "WL00300003"
-
-	bachProcStCdProcessing = "BT00500001"
-	bachProcStCdSuc        = "BT00500002"
-	bachProcStCdFail       = "BT00500003"
+	trmsStCdTransmitting = "WL00300001"
+	trmsStCdSuc          = "WL00300002"
+	trmsStCdFail         = "WL00300003"
 
 	bachExecJobCdFeeCharging     = "BT00600001"
 	bachExecJobCdApprove         = "BT00600002"
@@ -53,6 +49,14 @@ const (
 	bachExecCycCdMin  = "BT00300001"
 	bachExecCycCdHour = "BT00300002"
 	bachExecCycCdDay  = "BT00300003"
+
+	bachProcStCdProcessing = "BT00500001"
+	bachProcStCdSuc        = "BT00500002"
+	bachProcStCdFail       = "BT00500003"
+
+	bachExecRsltCdProcessing = "temp_proc"
+	bachExecRsltCdMoving     = "temp_move"
+	bachExecRsltCdDone       = "temp_done"
 
 	// internal use
 	bachExecJobCdInit    = ""
@@ -106,7 +110,6 @@ var allWorkList = []workContext{
 	{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
 	{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
 	{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
-	//{name: "StakingRewardAlarm", setFunc: setWork4StakingRewardAlarm, bachExecCd: "BT00100005"},
 	{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
 	{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
 	//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: ""},

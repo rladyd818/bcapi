@@ -3,7 +3,6 @@ package mafiabatch
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
-	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/batch"
 	"bcapi/lib/utility"
 	"context"
@@ -37,16 +36,37 @@ type mmbInfoForReward struct {
 	StkNotc  bool
 }
 
+type bachJobRslt struct {
+	BachExecCd     string    `json:"batch_execu_code" gorm:"foreign_key; column:bach_exec_cd"` //배치실행코드
+	BachExecSqnc   int       `json:"batch_execu_sequence" gorm:"column:bach_exec_sqnc"`        //배치실행차수
+	BachExecdt     time.Time `json:"batch_exedate" gorm:"column:bach_execdt"`                  //배치실행일
+	BachExecRsltCd string    `json:"batch_execu_result_code" gorm:"column:bach_exec_rslt_cd"`  //배치실행결과코드
+}
+
 type stakingRewardCtx struct {
-	bachExecCd string
-	beginTm    time.Time
-	endTm      time.Time
-	loadedNum  int
-	doneNum    int
-	loadDone   bool
-	mu         sync.Mutex
-	mmbList    []interface{}
-	cumErrNum  int
+	beginTm   time.Time
+	endTm     time.Time
+	loadedNum int
+	doneNum   int
+	loadDone  bool
+	mu        sync.Mutex
+	mmbList   []interface{}
+	cumErrNum int
+	jobRslt   bachJobRslt
+}
+
+type mmbNftCrdStkRwrdCalc struct {
+	MmbRegId       string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`        //회원등록ID
+	NftCrdRegId    string          `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`  //NFT카드등록ID
+	RwrdRegId      string          `json:"reward_reg_id" gorm:"column:rwrd_reg_id"`                    //보상등록ID
+	BachExecSqnc   int             `json:"batch_execu_seq" gorm:"column:bach_exec_sqnc"`               //배치실행차수
+	NftTknId       int             `json:"nft_token_id" gorm:"column:nft_tkn_id"`                      //NFT토큰ID
+	RwrdBlkchnDvCd string          `json:"reward_blockchain_div_code" gorm:"column:rwrd_blkchn_dv_cd"` //보상블록체인구분코드
+	RwrdCoinTknCd  string          `json:"reward_coin_token_code" gorm:"column:rwrd_coin_tkn_cd"`      //보상코인토큰코드
+	RwrdCoinQnt    decimal.Decimal `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`           //보상코인수량
+	RwrdWltAddr    string          `json:"reward_wallet_address" gorm:"column:rwrd_wlt_addr"`          //보상지갑주소
+	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                             //등록일
+	Regr           string          `json:"regusr" gorm:"column:regr"`                                  //등록자
 }
 
 //func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
@@ -68,14 +88,58 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 	}(&err)
 
 	refTm := workArg.(time.Time)
+
+	var jobRslt bachJobRslt
+	db := b.MustGet("db").(*gorm.DB)
+	dbSqncSrch := db.Table("bach_job_rslt")
+	dbSqncSrch = dbSqncSrch.Select("*")
+	dbSqncSrch = dbSqncSrch.Where("bach_exec_cd = ? AND bach_execdt = date(?)", bachExecCd, refTm)
+	dbSqncSrch = dbSqncSrch.Order("bach_exec_sqnc DESC").Limit(1).Find(&jobRslt)
+	if dbSqncSrch.Error != nil {
+		return nil, dbSqncSrch.Error
+	}
+
+	if strings.Compare(jobRslt.BachExecCd, "") == 0 { // nothing found
+		jobRslt.BachExecCd = bachExecCd
+		jobRslt.BachExecSqnc = 0
+		jobRslt.BachExecdt = refTm
+		jobRslt.BachExecRsltCd = bachExecRsltCdProcessing
+
+		dbSqncInst := db.Table("bach_job_rslt").Create(&jobRslt)
+		if dbSqncInst.Error != nil {
+			return nil, dbSqncInst.Error
+		}
+	} else {
+		switch jobRslt.BachExecRsltCd {
+		case bachExecRsltCdProcessing:
+			dbTrunc := db.Exec("TRUNCATE mmb_nft_crd_stk_rwrd_calc") // delete old records
+			if dbTrunc.Error != nil {
+				return nil, dbTrunc.Error
+			}
+
+			jobRslt.BachExecSqnc += 1
+
+			dbSqncInst := db.Table("bach_job_rslt").Create(&jobRslt)
+			if dbSqncInst.Error != nil {
+				return nil, dbSqncInst.Error
+			}
+
+		case bachExecRsltCdMoving: // need to keep moving
+		case bachExecRsltCdDone: // it's already done... need to return EOF in periodic/timer func
+
+		default:
+			return nil, errors.New("unknown 'bachExecRsltCode' detected")
+		}
+	}
+
 	workCtx := stakingRewardCtx{
-		bachExecCd: bachExecCd,
-		beginTm:    refTm.AddDate(0, 0, -1),
-		endTm:      refTm,
-		loadedNum:  0,
-		doneNum:    0,
-		loadDone:   false,
-		mmbList:    make([]interface{}, 0, 2*stakingRewardMaxRoutineNum),
+		jobRslt:   jobRslt,
+		beginTm:   refTm.AddDate(0, 0, -1),
+		endTm:     refTm,
+		loadedNum: 0,
+		doneNum:   0,
+		loadDone:  false,
+		mmbList:   make([]interface{}, 0, 2*stakingRewardMaxRoutineNum),
 	}
 
 	w, err = b.NewPeriodicWork(stakingRewardPeriod, stakingRewardPeriodicFunc, stakingRewardListFunc, stakingRewardMaxRoutineNum, workName, true)
@@ -117,14 +181,39 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 		return nil, nil
 	}
 
-	if workCtx.loadDone && workCtx.loadedNum == workCtx.doneNum {
+	db := w.MustGet("db").(*gorm.DB)
+
+	if strings.Compare(workCtx.jobRslt.BachExecRsltCd, bachExecRsltCdDone) == 0 {
 		return nil, io.EOF
+	} else if strings.Compare(workCtx.jobRslt.BachExecRsltCd, bachExecRsltCdMoving) == 0 {
+		err = moveAllRecords(db, workCtx.jobRslt.BachExecSqnc)
+		if err == io.EOF {
+			dbUpd := db.Table("bach_job_rslt")
+			dbUpd = dbUpd.Where("bach_exec_cd = ? AND bach_execdt = date(?) AND bach_exec_sqnc = ?", workCtx.jobRslt.BachExecCd, workCtx.jobRslt.BachExecdt, workCtx.jobRslt.BachExecSqnc)
+			dbUpd = dbUpd.Update("bach_exec_rslt_cd", bachExecRsltCdDone)
+			if dbUpd.Error == nil {
+				workCtx.jobRslt.BachExecRsltCd = bachExecRsltCdDone
+			}
+
+			return nil, io.EOF
+		} else {
+			return nil, err
+		}
+	}
+
+	if workCtx.loadDone && workCtx.loadedNum == workCtx.doneNum {
+		dbUpd := db.Table("bach_job_rslt")
+		dbUpd = dbUpd.Where("bach_exec_cd = ? AND bach_execdt = date(?) AND bach_exec_sqnc = ?", workCtx.jobRslt.BachExecCd, workCtx.jobRslt.BachExecdt, workCtx.jobRslt.BachExecSqnc)
+		dbUpd = dbUpd.Update("bach_exec_rslt_cd", bachExecRsltCdMoving)
+		if dbUpd.Error == nil {
+			workCtx.jobRslt.BachExecRsltCd = bachExecRsltCdMoving
+		}
+		return nil, nil
 	} else if workCtx.loadDone && len(workCtx.mmbList) == 0 {
 		return nil, nil
 	}
 
 	if availNum > len(workCtx.mmbList) && !workCtx.loadDone {
-		db := w.MustGet("db").(*gorm.DB)
 		num2Read := availNum + (stakingRewardMaxRoutineNum - len(workCtx.mmbList))
 
 		var mmbList []dbmlmafiamem.MmbInfo
@@ -237,17 +326,18 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	weight := float64(boostCrdNum)*0.1 + 1
 
 	// insert staking reward records
-	rwrdList := make([]dbmlmafiastk.MmbNftCrdStkRwrd, 0, len(stkHist))
+	rwrdList := make([]mmbNftCrdStkRwrdCalc, 0, len(stkHist))
 	for _, hist := range stkHist {
 		if _, exist := rewardCoinQnt[hist.NftCrdGrdCd]; !exist {
 			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "unknown 'nftCrdGrdCd' found... ignore it. grdCd:", hist.NftCrdGrdCd)
 			continue
 		}
 
-		rwrd := dbmlmafiastk.MmbNftCrdStkRwrd{
+		rwrd := mmbNftCrdStkRwrdCalc{
 			MmbRegId:       mmbInfo.MmbRegId,
 			NftCrdRegId:    hist.NftCrdRegId,
 			RwrdRegId:      utility.MakeBizID("R", 5),
+			BachExecSqnc:   workCtx.jobRslt.BachExecSqnc,
 			NftTknId:       hist.NftTknId,
 			RwrdBlkchnDvCd: hist.BlkchnDvCd,
 			RwrdCoinTknCd:  "BC00200003", // mafi
@@ -260,7 +350,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		rwrdList = append(rwrdList, rwrd)
 	}
 
-	dbRwrd := db.Model(&dbmlmafiastk.MmbNftCrdStkRwrd{}).Create(rwrdList)
+	dbRwrd := db.Table("mmb_nft_crd_stk_rwrd_calc").Create(rwrdList)
 	if dbRwrd.Error != nil { // move the mmbInfo to the workCtx.mmbList to be retried
 		workCtx.mu.Lock()
 		workCtx.mmbList = append(workCtx.mmbList, arg)
@@ -273,4 +363,81 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	workCtx.mu.Unlock()
 
 	return nil
+}
+
+func moveAllRecords(db *gorm.DB, sqnc int) (err error) {
+	moveLimit := int64(1000)
+	tx := db.Begin()
+
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	//*
+	txMove := tx.Exec(`
+		INSERT INTO mmb_nft_crd_stk_rwrd (mmb_reg_id, nft_crd_reg_id, rwrd_reg_id, nft_tkn_id, rwrd_blkchn_dv_cd, rwrd_coin_tkn_cd, rwrd_coin_qnt, rwrd_wlt_addr, regdt, regr, stk_rwrd_st_cd)
+		(SELECT mmb_reg_id, nft_crd_reg_id, rwrd_reg_id, nft_tkn_id, rwrd_blkchn_dv_cd, rwrd_coin_tkn_cd, rwrd_coin_qnt, rwrd_wlt_addr, regdt, regr, 'test' AS stk_rwrd_st_cd
+		FROM mmb_nft_crd_stk_rwrd_calc
+		WHERE bach_exec_sqnc = ? ORDER BY mmb_reg_id, nft_crd_reg_id, rwrd_reg_id ASC LIMIT ?)
+		`, sqnc, moveLimit)
+	if txMove.Error != nil {
+		tx.Rollback()
+		return txMove.Error
+	}
+
+	txDel := tx.Exec(`
+		DELETE FROM mmb_nft_crd_stk_rwrd_calc
+		WHERE bach_exec_sqnc = ? ORDER BY mmb_reg_id, nft_crd_reg_id, rwrd_reg_id ASC LIMIT ?
+		`, sqnc, moveLimit)
+	if txDel.Error != nil {
+		tx.Rollback()
+		return txDel.Error
+	}
+	/*/
+	var rwrdList []dbmlmafiastk.MmbNftCrdStkRwrd
+
+	txList := tx.Table("mmb_nft_crd_stk_rwrd_calc")
+	txList = txList.Select("*").Omit("bach_exec_sqnc")
+	txList = txList.Where("bach_exec_sqnc", sqnc)
+	txList = txList.Limit(int(moveLimit))
+	txList = txList.Find(&rwrdList)
+	if txList.Error != nil {
+		tx.Rollback()
+		return txList.Error
+	}
+
+	if len(rwrdList) == 0 {
+		tx.Rollback()
+		return io.EOF
+	}
+
+	txInsert := tx.Model(&[]dbmlmafiastk.MmbNftCrdStkRwrd{})
+	txInsert = txInsert.Omit("paym_regdt, paym_cpldt")
+	txInsert = txInsert.Create(&rwrdList)
+	if txInsert.Error != nil {
+		tx.Rollback()
+		return txInsert.Error
+	}
+
+	txDel := tx.Table("mmb_nft_crd_stk_rwrd_calc").Delete(&rwrdList)
+	if txDel.Error != nil {
+		tx.Rollback()
+		return txDel.Error
+	}
+	//*/
+
+	tx = tx.Commit()
+	if tx.Error == nil {
+		if txDel.RowsAffected < moveLimit {
+			return io.EOF
+		} else {
+			return nil
+		}
+	} else {
+		tx.Rollback()
+		return tx.Error
+	}
 }
