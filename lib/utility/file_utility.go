@@ -525,7 +525,7 @@ func AwsS3DeleteFile(pAwsBucketName string, pKey string) bool {
 	}
 	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.DeleteMarker", out.DeleteMarker)
 	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.RequestCharged", out.RequestCharged)
-	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", pAwsBucketName+" 버킷의 '"+pKey+"' 지갑키 파일 삭제 완료")
+	PrintLog(bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", pAwsBucketName+" 버킷의 '"+pKey+"' 파일 삭제 완료")
 
 	return true
 }
