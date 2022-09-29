@@ -13,7 +13,7 @@ import (
 func init() {
 }
 
-// BosListInq : W-MNG-CART-01-001 보스 목록 조회
+// BosListInq : W-MNG-CART-01-001 보스 목록 조회 낄렶낄렶
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
