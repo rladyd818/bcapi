@@ -80,11 +80,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
 	}
 
-	//// 카르텔
-	//rgMngApiCart := r.Group("/cart").Use(Validator())
-	//{
-	//	rgMngApiCart.POST("/cartlregrequest", CartRegReq) //
-	//}
+	// 카르텔
+	rgMngApiCart := r.Group("/cart").Use(Validator())
+	{
+		rgMngApiCart.POST("/bosslistinquiry", BosListInqReq)                   // W-MNG-CART-01-001	보스 목록 조회 요청
+		rgMngApiCart.POST("/bossdetilinfoinquiry", BosDtlsInfoInqReq)          // W-MNG-CART-01-002	보스 상세 정보 조회 요청
+		rgMngApiCart.POST("/bosscarddonation", BosCrdDonaReq)                  // W-MNG-CART-01-003	보스 카드 증여 요청
+		rgMngApiCart.POST("/bossholdingcardlistinquiry", BosHoldCrdListInqReq) // W-MNG-CART-01-004	보스 보유 카드 목록 조회 요청
+		rgMngApiCart.POST("/bossholdingcardwithdrawal", BosHoldCrdWthdReq)     // W-MNG-CART-01-005	보스 보유 카드 회수 요청
+		rgMngApiCart.POST("/donationcardlistinquiry", DonaCrdListInqReq)       // W-MNG-CART-01-006	증여 카드 목록 조회 요청
+
+	}
 }
 
 // GetMngMemInfo : 관리자 정보 조회

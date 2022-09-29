@@ -1,1 +1,74 @@
 package mngcart
+
+// 보스목록요청
+type BosListReq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`       //관리자번호
+	MmbNm        string `json:"member_name" binding:"required"`        //회원명
+	NtryTrmStrdt string `json:"entry_term_startdt" binding:"required"` //가입기간시작일
+	NtryTrmEnddt string `json:"entry_term_enddate" binding:"required"` //가입기간종료일
+	PageNo       int64  `json:"page_number" binding:"required"`        //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`         //페이지당출력레코드수
+}
+
+// 보스목록회신 - 보스목록
+type BosList struct {
+	MmbNo       string `json:"member_number" gorm:"column:mmb_no"`          //회원번호
+	Nick        string `json:"nickname" gorm:"column:nick"`                 //닉네임
+	MmbStNm     string `json:"member_state_name" gorm:"column:mmb_st_cd"`   //회원상태명
+	Ntrydt      string `json:"entrydate" gorm:"column:ntrydt"`              //가입일
+	ScrdHoldCnt int    `json:"scard_holding_count" gorm:"column:s_crd_cnt"` //S카드보유수
+	AcrdHoldCnt int    `json:"acard_holding_count" gorm:"column:a_crd_cnt"` //A카드보유수
+}
+
+// 보스목록회신
+type BosListReply struct {
+	BosList []BosList `json:"boss_list"` //보스목록
+}
+
+// 보스상세정보요청
+type BosDtlsInfoReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 보스상세정보회신
+type BosDtlsInfoReply struct {
+	MmbNo   string `json:"member_number" gorm:"column:mmb_no"`        //회원번호
+	Nick    string `json:"nickname" gorm:"column:nick"`               //닉네임
+	MmbStNm string `json:"member_state_name" gorm:"column:mmb_st_cd"` //회원상태명
+	Ntrydt  string `json:"entrydate" gorm:"column:ntrydt"`            //가입일
+}
+
+// 보스카드증여요청
+type BosCrdDonaReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	NftCrdNo   string `json:"nft_card_number" binding:"required"`     //NFT카드번호
+}
+
+// 보스보유카드목록요청
+type BosHoldCrdListReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+}
+
+// 보스보유카드목록회신 - 보스보유카드목록
+type BosHoldCrdList struct {
+	NftCrdNo       string `json:"nft_card_number" gorm:"column:nft_crd_no"`                   //NFT카드번호
+	NftCrdDvNm     string `json:"nft_card_div_name" gorm:"column:nft_crd_dv_nm"`              //NFT카드구분명
+	NftCrdGrdNm    string `json:"nft_card_grade_name" gorm:"column:nft_crd_grd_nm"`           //NFT카드등급명
+	NftCrdAfltNm   string `json:"nft_card_affiliate_name" gorm:"column:nft_crd_aflt_nm"`      //NFT카드계열명
+	NftCrdNm       string `json:"nft_card_name" gorm:"column:nft_crd_nm"`                     //NFT카드명
+	NftCrdStNm     string `json:"nft_card_state_name" gorm:"column:nft_crd_st_nm"`            //NFT카드상태명
+	OwnrNm         string `json:"owner_name" gorm:"column:nick"`                              //소유자명
+	NftCrdHoldDvNm string `json:"nft_card_holding_div_name" gorm:"column:nft_crd_hold_dv_nm"` //NFT카드보유구분명
+	UtltyMontYn    string `json:"utilty_mount_fg" gorm:"column:utlty_crd_mont_yn"`            //유틸리티장착여부
+	BlkchnNm       string `json:"blockchain_name" gorm:"column:blkchn_dv_nm"`                 //블록체인명
+}
+
+// 보스보유카드목록회신
+type BosHoldCrdListReply struct {
+	BosHoldCrdList []BosHoldCrdList `json:"boss_holding_card_list"` //보스보유카드목록
+}
