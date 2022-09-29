@@ -113,3 +113,9 @@ type MafCrdReg struct {
 type MafCrdRegReply struct {
 	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
 }
+
+// 마피아카드판매 요청
+type MafCrdSale struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
