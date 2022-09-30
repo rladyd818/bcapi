@@ -1213,6 +1213,19 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 	}
 
+	// 카르텔 정보 조회
+	err = db.Model(&cart).Where("cart_no = ?", pRequest.CartNo).Limit(1).Find(&cart).Error
+	if err != nil {
+		enc = enc.NewErrNCode("CartNtryReq --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 존재하지 않는 카르텔 안내
+	if len(cart.CartRegId) < 1 {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Find(&cart) pRequest.CartNo", pRequest.CartNo)
+		enc = enc.NewErrNCode("getCartNEntryWithCheckBrdAdm", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
