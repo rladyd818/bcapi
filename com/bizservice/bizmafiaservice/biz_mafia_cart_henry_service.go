@@ -2203,42 +2203,43 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty", frndCartNEnty)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> GetCartNEntryAfterCheckMember()", enc.Error())
-		// 참여중이 아님. 곧 초대가 가능함.
-		// 이미 초대했는지는 알 수가 없음. 회원카르텔 친구초대 테이블에 대상회원이 등록되지 않기 때문
-		// TODO 이미 초대한 회원이지만, 다시 초대할 수 있어야 하지 않을까 생각됨. 초대 했는데? 못봤어 다시 해줘. 라고 할 수 있기 때문
-		// 초대 목록에 초대대상회원이 존재하는지 확인
-		//frndIvtn.InitMmbCartFrndIvtn()
-		//err = db.Select(`mcfi.mmb_reg_id MmbRegId, mcfi.cart_reg_id CartRegId, mcfi.nrst_invdt NrstInvdt`).
-		//	Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
-		//	Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
-		//	Limit(1).Find(&frndIvtn).Error
-		//if err != nil {
-		//	enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201053, bcnmafiacommon.E001201053Caus, bcnmafiacommon.E001201053Msg, err)
-		//	return reply, false, enc.Code(), enc.Msg()
-		//}
-		//utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndIvtn", frndIvtn)
-		//if len(frndIvtn.MmbRegId) > 0 {
-		//	enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201054, bcnmafiacommon.E001201054Caus", bcnmafiacommon.E001201054Msg, nil)
-		//	return reply, false, enc.Code(), enc.Msg()
-		//}
+		// 가입정보가 없을 때에만 초대 가능
+		if len(frndCartNEnty.CartNtryStCd) < 1 {
+			// 이미 초대했는지는 알 수가 없음. 회원카르텔 친구초대 테이블에 대상회원이 등록되지 않기 때문
+			// TODO 이미 초대한 회원이지만, 다시 초대할 수 있어야 하지 않을까 생각됨. 초대 했는데? 못봤어 다시 해줘. 라고 할 수 있기 때문
+			// 초대 목록에 초대대상회원이 존재하는지 확인
+			//frndIvtn.InitMmbCartFrndIvtn()
+			//err = db.Select(`mcfi.mmb_reg_id MmbRegId, mcfi.cart_reg_id CartRegId, mcfi.nrst_invdt NrstInvdt`).
+			//	Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+			//	Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
+			//	Limit(1).Find(&frndIvtn).Error
+			//if err != nil {
+			//	enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201053, bcnmafiacommon.E001201053Caus, bcnmafiacommon.E001201053Msg, err)
+			//	return reply, false, enc.Code(), enc.Msg()
+			//}
+			//utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndIvtn", frndIvtn)
+			//if len(frndIvtn.MmbRegId) > 0 {
+			//	enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201054, bcnmafiacommon.E001201054Caus", bcnmafiacommon.E001201054Msg, nil)
+			//	return reply, false, enc.Code(), enc.Msg()
+			//}
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
 
-		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(db)
-
-		// 초대 등록
-		frndIvtn.MmbRegId = pMmbInfo.MmbRegId
-		frndIvtn.CartRegId = cartNEnty.CartRegId
-		frndIvtn.NrstInvdt = srvrTime
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
-		crdValid = db.Create(&frndIvtn)
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201055, bcnmafiacommon.E001201055Caus, bcnmafiacommon.E001201055Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
+			// 초대 등록
+			frndIvtn.MmbRegId = pMmbInfo.MmbRegId
+			frndIvtn.CartRegId = cartNEnty.CartRegId
+			frndIvtn.NrstInvdt = srvrTime
+			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
+			crdValid = db.Create(&frndIvtn)
+			err = crdValid.Error
+			if err != nil {
+				enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201055, bcnmafiacommon.E001201055Caus, bcnmafiacommon.E001201055Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 		}
 	} else {
 		// 초대 대상 회원이 이미 기존 회원임
