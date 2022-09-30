@@ -12,6 +12,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -6669,4 +6670,51 @@ func convVotDtToLayout(layout string, pDt string) (endDt time.Time, err error) {
 	_, err = dtBuilder.WriteString(bcnmafiacart.DtFmtUTCTailStr)
 
 	return time.Parse(layout, dtBuilder.String())
+}
+
+// SendPush push 발송
+func SendPush(db *gorm.DB, pMmbNo string, pMmbRegId string, pData interface{}, pPushId string, pTitle string, pCtt string) (resFlag bool, errCd string, errMsg string) {
+	var (
+		errPushMsg  string
+		pushMsgData map[string]string
+	)
+
+	// Push Data 생성
+	resFlag, errPushMsg, pushMsgData = utility.ConvertStructToMap(pData)
+	if !resFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "SendPush->ConvertStructToMap", errPushMsg)
+	}
+
+	// Push 발송
+	resFlag, errCd, errMsg = utility.PushFirebase(db, pMmbNo, pMmbRegId, pPushId, pTitle, pCtt, pushMsgData)
+	if !resFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errMsg)
+	}
+
+	return
+}
+
+// 친구에게 새글 등록시 push
+func pushNewPostForFriends(db *gorm.DB, pMmbNo string, pMmbRegId string, pCartNo string, pBrdNo string, pBltnNo string, pFrndNick string, pCartNm string, pBrdNm string, pPostTitleShort string) (resFlag bool, errCd string, errMsg string) {
+	var (
+		pushId   string
+		pushData bmlmafiacommon.PushCM00900002
+		title    string
+		ctt      string
+	)
+	// 새글 등록자의 친구목록 조회 - 친구의 마피아회원상태가 정상인 경우에만 발송
+	// 친구가 있는 경우 push 메시지 생성
+	pushData.NotcTypCd = "AL00100001" //알림유형코드
+	pushData.LnkScrnCd = "CM00200002" //링크화면코드
+	pushData.CartNo = pCartNo
+	pushData.BrdNo = pBrdNo
+	pushData.BltnNo = pBltnNo
+	// 제목
+	title = pFrndNick + bcnmafiacart.PushMsgNewPostForFriendsTitleTail
+	// 내용
+	ctt = pFrndNick + bcnmafiacart.PushMsgNewPostForFriendsCttMiddle + pCartNm + bcnmafiacart.PushMsgPathDv + pBrdNm + bcnmafiacart.PushMsgPathDv + pPostTitleShort + bcnmafiacart.PushMsgNewPostForFriendsCttTail
+	// 발송
+	resFlag, errCd, errMsg = SendPush(db, pMmbNo, pMmbRegId, pushData, pushId, title, ctt)
+	return
 }
