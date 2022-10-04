@@ -5,7 +5,6 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
-	bmlmafiamngnft "bcapi/com/bizmodels/mafiamng/mngnft"
 	"bcapi/com/bizservice/bizmafiamngservice"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
@@ -143,7 +142,6 @@ func BosCrdDonaReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		} else {
@@ -223,24 +221,24 @@ func BosHoldCrdWthdReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngnft.MafCrdDtlsInfoInq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.BosHoldCrdWthdReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdDtlsInfoInqReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdDtlsInfoInq))
+		resultFlag, errCd, errMsg := bizmafiamngservice.BosHoldCrdWthd(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.BosHoldCrdWthdReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
 			})
+
 			return
 		} else {
 			// 오류 회신
@@ -271,16 +269,16 @@ func DonaCrdListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngnft.MafCrdDtlsInfoInq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.DonaCrdListReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdDtlsInfoInqReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdDtlsInfoInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.DonaCrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.DonaCrdListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

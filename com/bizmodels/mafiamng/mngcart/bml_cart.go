@@ -52,6 +52,8 @@ type BosHoldCrdListReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	PageNo     int64  `json:"page_number" binding:"required"`         //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`          //페이지당출력레코드수
 }
 
 // 보스보유카드목록회신 - 보스보유카드목록
@@ -71,4 +73,32 @@ type BosHoldCrdList struct {
 // 보스보유카드목록회신
 type BosHoldCrdListReply struct {
 	BosHoldCrdList []BosHoldCrdList `json:"boss_holding_card_list"` //보스보유카드목록
+}
+
+// 보스보유카드회수요청
+type BosHoldCrdWthdReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	NftCrdNo   string `json:"nft_card_number" binding:"required"`     //NFT카드번호
+}
+
+// 증여카드목록요청
+type DonaCrdListReq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`            //관리자번호
+	BlkchnDvCd   string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
+	NftCrdDvCd   string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
+	NftCrdGrdCd  string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
+	NftCrdAfltCd string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
+}
+
+// 증여카드목록회신
+type DonaCrdList struct {
+	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
+	NftCrdNm string `json:"nft_card_name"`   //NFT카드명
+}
+
+// 증여카드목록회신
+type DonaCrdListReply struct {
+	DonaCrdList []DonaCrdList `json:"donation_card_list"` //증여카드목록
 }
