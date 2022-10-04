@@ -521,7 +521,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 		UPDATE nft_crd
 		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
 		SET nft_crd.cur_ownr_mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = '%s'), nft_crd_hold_dv_cd = 'NF00900002', nft_crd.moddt = '%s'
-		WHERE nft_crd_no = '%s' AND mmb_no = '%s' AND utlty_crd_mont_yn = 'N' AND prof_nft_crd_reg_id != nft_crd_reg_id
+		WHERE nft_crd_no = '%s' AND mmb_no = '%s' AND utlty_crd_mont_yn = 'N' AND IFNULL(prof_nft_crd_reg_id, '') != nft_crd_reg_id
 	`, pKlytGftReq.GftMmbNo, nowTime.Format("2006-01-02 15:04:05.000"), pKlytGftReq.NftCrdNo, pKlytGftReq.MmbNo)
 
 	// 에러 여부 및 조건에 부합하는 데이터가 실제 업데이트 되었는지 확인
