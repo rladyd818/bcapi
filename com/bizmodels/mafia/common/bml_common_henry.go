@@ -1,6 +1,10 @@
 package common
 
-import "gorm.io/gorm"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 // MmbNtryCartPostListInqReq COM-02-007	회원 가입 카르텔 게시물 목록 조회
 type MmbNtryCartPostListInqReq struct {
@@ -91,8 +95,8 @@ type PushTargetUser struct {
 	PushId   string
 }
 
-// ParamsForPushNewPost 새글 작성시 친구에게 보내는 알림을 위한 파라미터
-type ParamsForPushNewPost struct {
+// ParamPushNewPost 새글 작성시 친구에게 보내는 알림을 위한 파라미터
+type ParamPushNewPost struct {
 	PushTargetUser
 	Db             *gorm.DB
 	SenderMmbRegId string
@@ -104,10 +108,40 @@ type ParamsForPushNewPost struct {
 	PostTitleShort string
 }
 
-// ScanForPushNewPost 새글 작성시 보낼 알림의 대상과 그의 친구
-type TargetForPushNewPost struct {
+// ParamPushNewComent 새 댓글 작성시 글 작성자에게 보내는 알림을 위한 파라미터
+type ParamPushNewComent struct {
+	PushTargetUser
+	Db             *gorm.DB
+	SenderMmbRegId string
+	CartNo         string
+	BrdNo          string
+	BltnNo         string
+}
+
+// SendDataForPushNewPost 새글 작성시 보낼 알림의 대상과 그의 친구
+type SendDataForPushNewPost struct {
 	TargetPushId   string // 보낼 대상의 push id
 	TargetMbleOsCd string // 보낼 대상의 OS 구분 코드
 	TargetMmbRegId string // 보낼 대상의 회원등록아이디
 	SenderNick     string // 보내는 사람의 닉네임
+}
+
+// SendDataForPushNewNoticemttrs 새 공지글 작성시 보낼 카르텔 회원
+type SendDataForPushNewNoticemttrs struct {
+	TargetPushId   string    // 보낼 대상의 push id
+	TargetMbleOsCd string    // 보낼 대상의 OS 구분 코드
+	TargetMmbRegId string    // 보낼 대상의 회원등록아이디
+	PostTitle      string    // 공지글의 제목
+	PostRegdt      time.Time // 공지글의 작성일
+}
+
+// SendDataForPushNewComent 새 댓글 작성시 보낼 알림의 대상과 그의 친구
+type SendDataForPushNewComent struct {
+	TargetPushId   string // 보낼 대상의 push id
+	TargetMbleOsCd string // 보낼 대상의 OS 구분 코드
+	TargetMmbRegId string // 보낼 대상의 회원등록아이디
+	SenderNick     string // 보내는 사람의 닉네임
+	CartNm         string // 카르텔명
+	BrdNm          string // 게시판명
+	Title          string // 게시물 제목명
 }

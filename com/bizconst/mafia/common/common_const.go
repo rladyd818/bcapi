@@ -77,6 +77,14 @@ const (
 	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
 	NotcTyCdCartSympty    = "AL00100008" // 카르텔 게시글 감정 표현 알림
 	NotcTyCdCartStop      = "AL00100009" // 카르텔 회원 정지 알림
+
+	// 알림 링크(이동)화면코드
+	PushLnkCdNewPostForFriends = "CM00200606" // 친구에게 나의 게시글 작성 알림 링크코드
+	PushLnkCdNewJoinCart       = "CM00200600" // 카르텔 가입 승인 알림 링크코드
+	PushLnkCdNewNoticemttrs    = "CM00200083" // 카르텔 공지사항 등록 알림 링크코드
+	PushLnkCdNewComentAtMyPost = "CM00200083" // 카르텔 게시판 본인 게시글에 댓글 등록 알림 링크코드
+	PushLnkCdNewSymptyAtMyPost = "CM00200083" // 카르텔 게시판 게시글에 감정 등록 알림 링크코드
+	PushLnkCdMmbStopCart       = "CM00200083" // 카르텔 회원 정지 알림 링크코드
 )
 
 //  오류코드
@@ -857,7 +865,7 @@ const (
 	E001300003    = "E001300003"
 	E001300003Msg = "Push 발송자 및 수신자 조회 오류"
 	E001300004    = "E001300004"
-	E001300004Msg = "Push 발송자 및 수신자 조회 실패"
+	E001300004Msg = "Push 발송자 및 수신자 조회 결과 없음"
 	E001300005    = "E001300003"
 	E001300005Msg = "Push 친구 조회 오류"
 	E001300006    = "E001300004"
