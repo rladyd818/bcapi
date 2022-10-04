@@ -13,7 +13,7 @@ import (
 func init() {
 }
 
-// BosListInq : W-MNG-CART-01-001 보스 목록 조회 낄렶낄렶
+// BosListInq : W-MNG-CART-01-001 보스 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
@@ -23,6 +23,7 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		resp bmlmafiamngcart.BosListReply
 	)
 
+	// 보스 목록 조회(보유 카드 갯수)
 	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
 	d1 = db.Select(`
 		mi.mmb_no as mmb_no,
@@ -33,9 +34,9 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		COUNT(CASE WHEN nc.nft_crd_dv_cd = 'NF00100002' THEN 0 ELSE null END) AS a_crd_cnt
 	`)
 	d1 = d1.Table(`mmb_info mi`)
-	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id AND mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.NtryTrmStrdt, pRequest.NtryTrmEnddt)
+	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id`)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
-	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtryTrmStrdt, pRequest.NtryTrmEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 	d1 = d1.Group(`mi.mmb_no, mi.nick, cc1.com_cd_nm, mi.ntrydt`)
 
 	err := d1.Scan(&resp.BosList).Error
@@ -58,6 +59,7 @@ func BosDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		resp bmlmafiamngcart.BosDtlsInfoReply
 	)
 
+	// 보스 상세 정보 조회
 	d1 := db.Select(`
 		mi.mmb_no,
 		mi.nick,
@@ -124,8 +126,9 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		resp bmlmafiamngcart.BosHoldCrdListReply
 	)
 
-	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
-	d1 := db.Select(`
+	// 보스 보유 카드 목록 조회
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
+	d1 = d1.Select(`
 		nc.nft_crd_no,
 		cc1.com_cd_nm AS nft_crd_dv_nm,
 		cc2.com_cd_nm AS nft_crd_grd_nm,
@@ -151,6 +154,72 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		//utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		//utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
 		return false, "", "", bmlmafiamngcart.BosHoldCrdListReply{}
+	}
+
+	return true, "", "", resp
+}
+
+// BosHoldCrdWthd : W-MNG-CART-01-005 보스 보유 카드 회수
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
+// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
+func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdWthdReq) (bool, string, string) {
+	var (
+		wthdTgtId string // 회수 대상 회원 ID
+	)
+
+	// 회수 대상 ID 조회
+	d1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pRequest.MmbNo)
+	err := d1.Find(&wthdTgtId).Error
+	if err != nil {
+		//utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->FrndId-->Find", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
+		return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
+	}
+
+	// 증여로 인한 카드상태 업데이트
+	srvrTime, _ := utility.GetSrvrTime(db)
+	dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ? AND cur_ownr_mmb_reg_id = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd, wthdTgtId)
+	err = dNftCrd.Updates(map[string]interface{}{
+		"cur_ownr_mmb_reg_id": "",
+		"nft_crd_st_cd":       "NF00300009",
+		"moddt":               srvrTime,
+		"modifr":              pAdmnInfo.AdmnRegId,
+	}).Error
+	if err != nil {
+		//utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+		return false, "", ""
+	}
+	return true, "", ""
+}
+
+// DonaCrdListInq : W-MNG-CART-01-006 증여 카드 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
+// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
+func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.DonaCrdListReq) (bool, string, string, bmlmafiamngcart.DonaCrdListReply) {
+	var (
+		resp bmlmafiamngcart.DonaCrdListReply
+	)
+
+	// 증여 카드 목록 조회
+	d1 := db.Select(`
+		nc.nft_crd_no,
+		nc.nft_crd_nm
+	`)
+	d1 = d1.Table(`nft_crd nc`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = nc.nft_crd_dv_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'NF001' AND use_yn = 'Y') cc2 ON cc2.com_cd = nc.nft_crd_grd_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'NF002' AND use_yn = 'Y') cc3 ON cc3.com_cd = nc.nft_crd_aflt_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CM004' AND use_yn = 'Y') cc4 ON cc4.com_cd = nc.nft_crd_st_cd`)
+	d1 = d1.Where(`nc.blkchn_dv_cd = ? AND nc.nft_crd_dv_cd = ? AND nc.nft_crd_grd_cd = ? AND nc.nft_crd_aflt_cd = ? AND nc.nft_crd_st_cd = 'NF00300009'`, pRequest.BlkchnDvCd, pRequest.NftCrdDvCd, pRequest.NftCrdGrdCd, pRequest.NftCrdAfltCd)
+	err := d1.Scan(&resp.DonaCrdList).Error
+	if err != nil {
+		//utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		//utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+		return false, "", "", bmlmafiamngcart.DonaCrdListReply{}
 	}
 
 	return true, "", "", resp

@@ -132,3 +132,35 @@ type MafCrdInfoSave struct {
 	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
 	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
 }
+
+// 마피아카드삭제 요청
+type MafCrdDel struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
+
+// 마피아카드거래목록조회 요청
+type MafCrdTrscListInq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`             //관리자번호
+	NftCrdNo     string `json:"nft_card_number" binding:"required"`          //NFT카드번호
+	TrscTrmStrdt string `json:"transaction_term_startdt" binding:"required"` //거래기간시작일
+	TrscTrmEnddt string `json:"transaction_term_enddate" binding:"required"` //거래기간종료일
+	PageNo       int64  `json:"page_number" binding:"required"`              //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`               //페이지당출력레코드수
+}
+
+type MafCrdTrsc struct {
+	Trddy           string `json:"trdigday"`                         //거래일
+	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
+	TnsfMmbNick     string `json:"transfer_member_nickname"`         //양도회원닉네임
+	UdtkMmbNick     string `json:"undertake_member_nickname"`        //양수회원닉네임
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	NftTknId        string `json:"nft_token_id"`                     //NFT토큰ID
+	TrsnId          string `json:"transaction_id"`
+}
+
+// 마피아카드거래목록조회 회신
+type MafCrdTrscListInqReply struct {
+	MafCrdTrscList []MafCrdTrsc `json:"mafi_card_transaction_list"` //마피아카드거래목록                  //트랜잭션ID
+}

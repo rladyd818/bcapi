@@ -11,6 +11,7 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"io"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -20,6 +21,7 @@ const stakingRewardPeriod = 1000 * time.Millisecond
 const stakingRewardMaxRoutineNum = 32
 const stakingRewardMaxCumErrNum = 5
 const pushTitle string = "마피아 스테이킹 보상 지급"
+const pushTrialMax = 3
 
 var rewardCoinQnt = map[string]int{
 	"NF00200011": 16,  // A-Association
@@ -41,10 +43,11 @@ const (
 )
 
 type mmbInfoForReward struct {
-	MmbRegId string
-	StkNotc  bool
-	step     int
-	pushMsg  string
+	MmbRegId   string
+	StkNotc    bool
+	step       int
+	pushMsg    string
+	pushErrCnt int
 }
 
 type bachJobRslt struct {
@@ -274,7 +277,7 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 
 		for idx := 0; idx < len(mmbList); idx++ {
 			if strings.Compare(mmbList[idx].MmbStCd, "MB00500005") == 0 || strings.Compare(mmbList[idx].MmbStCd, "MB00500006") == 0 || strings.Compare(mmbList[idx].MmbStCd, "MB00500008") == 0 {
-				workCtx.mmbList = append(workCtx.mmbList, &mmbInfoForReward{mmbList[idx].MmbRegId, mmbList[idx].StkNotcYn == "Y", stepCalculating, ""})
+				workCtx.mmbList = append(workCtx.mmbList, &mmbInfoForReward{mmbList[idx].MmbRegId, mmbList[idx].StkNotcYn == "Y", stepCalculating, "", 0})
 			} else {
 				workCtx.doneNum++
 			}
@@ -392,7 +395,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 			dbRwrd := db.Table("mmb_nft_crd_stk_rwrd_calc").Create(rwrdList)
 			if dbRwrd.Error == nil {
 				mmbInfo.step = stepPushing
-				mmbInfo.pushMsg = "마피아로부터 " + rwrdTotal.String() + "mafi 스테이킹 보상 지급이 완료되었습니다."
+				mmbInfo.pushMsg = "마피아로부터 " + rwrdTotal.String() + " mafi 스테이킹 보상 지급이 완료되었습니다."
 			} else {
 				return dbRwrd.Error
 			}
@@ -403,7 +406,12 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		resultFlag, errCd, errMsg := utility.PushFirebase(db, "", mmbInfo.MmbRegId, "", pushTitle, mmbInfo.pushMsg, pushMsgData)
 		if !resultFlag {
 			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->PushFirebase", errCd, errMsg)
-			return errors.New(errMsg)
+			mmbInfo.pushErrCnt++
+			if mmbInfo.pushErrCnt < pushTrialMax {
+				return errors.New(errMsg)
+			} else {
+				utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->PushFirebase", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
+			}
 		}
 	}
 
