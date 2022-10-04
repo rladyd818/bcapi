@@ -4062,6 +4062,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply         bmlmafiacart.PostRegReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		pushParam     bmlmafiacommon.ParamsForPushNewPost
 		cartPost      dbmlmafiacart.CartPost
 
 		tx       *gorm.DB
@@ -4070,6 +4071,9 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		err, txErr error
 		enc        *utility.ErrNCode
+
+		pushSuccess   bool
+		errCd, errMsg string
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -4301,6 +4305,23 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	// 알림
+	pushParam.Db = tx
+	pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
+	pushParam.CartNo = cartNBrdNEnty.CartNo
+	pushParam.BrdNo = cartNBrdNEnty.BrdNo
+	pushParam.BltnNo = cartPost.BltnNo
+	pushParam.CartNm = cartNBrdNEnty.CartNm
+	pushParam.BrdNm = cartNBrdNEnty.BrdNm
+	// 제목이 없는 게시물이므로 내용을 축약
+	pushParam.PostTitleShort = utility.ShortTaleString(cartPost.Ctt, 10)
+
+	pushSuccess, errCd, errMsg = utility.PushNewPostForFriends(pushParam)
+	// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
+	if !pushSuccess {
+		utility.PrintLog(bcncommon.SystemLogError, "PostReg --> PushNewPostForFriends", errCd, errMsg)
+	}
 
 	// 6. 트랜잭션 종료
 	// 트랜잭션 COMMIT and 오류시 Rollback
@@ -6305,6 +6326,7 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var (
 		reply         bmlmafiacart.OnlneCherRegReply
 		cartNBrdNEnty bmlmafiacart.CartNBrdNEnty
+		pushParam     bmlmafiacommon.ParamsForPushNewPost
 		cartPost      dbmlmafiacart.CartPost
 		srvrTime      time.Time
 		err, txErr    error
@@ -6312,6 +6334,9 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 		crdValid *gorm.DB
 		tx       *gorm.DB
+
+		pushSuccess   bool
+		errCd, errMsg string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -6393,12 +6418,12 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("PostReg --> Find(&point)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+		enc = enc.NewErrNCode("OnlneCherReg --> Find(&point)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		tx.Rollback()
-		enc = enc.NewErrNCode("PostReg --> Find(&point)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 점수가져오기 실패"))
+		enc = enc.NewErrNCode("OnlneCherReg --> Find(&point)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 점수가져오기 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -6411,18 +6436,35 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
 	ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Updates(&ntryCart)", ntryCart)
+	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = db.Updates(&ntryCart)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+		enc = enc.NewErrNCode("OnlneCherReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
+		enc = enc.NewErrNCode("OnlneCherReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	// 알림
+	pushParam.Db = tx
+	pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
+	pushParam.CartNo = cartNBrdNEnty.CartNo
+	pushParam.BrdNo = cartNBrdNEnty.BrdNo
+	pushParam.BltnNo = cartPost.BltnNo
+	pushParam.CartNm = cartNBrdNEnty.CartNm
+	pushParam.BrdNm = cartNBrdNEnty.BrdNm
+	// 제목이 없는 게시물이므로 내용을 축약
+	pushParam.PostTitleShort = utility.ShortTaleString(cartPost.Ctt, 10)
+
+	pushSuccess, errCd, errMsg = utility.PushNewPostForFriends(pushParam)
+	// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
+	if !pushSuccess {
+		utility.PrintLog(bcncommon.SystemLogError, "OnlneCherReg --> PushNewPostForFriends", errCd, errMsg)
+	}
 
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr = tx.Commit().Error
@@ -6670,51 +6712,4 @@ func convVotDtToLayout(layout string, pDt string) (endDt time.Time, err error) {
 	_, err = dtBuilder.WriteString(bcnmafiacart.DtFmtUTCTailStr)
 
 	return time.Parse(layout, dtBuilder.String())
-}
-
-// SendPush push 발송
-func SendPush(db *gorm.DB, pMmbNo string, pMmbRegId string, pData interface{}, pPushId string, pTitle string, pCtt string) (resFlag bool, errCd string, errMsg string) {
-	var (
-		errPushMsg  string
-		pushMsgData map[string]string
-	)
-
-	// Push Data 생성
-	resFlag, errPushMsg, pushMsgData = utility.ConvertStructToMap(pData)
-	if !resFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "SendPush->ConvertStructToMap", errPushMsg)
-	}
-
-	// Push 발송
-	resFlag, errCd, errMsg = utility.PushFirebase(db, pMmbNo, pMmbRegId, pPushId, pTitle, pCtt, pushMsgData)
-	if !resFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errMsg)
-	}
-
-	return
-}
-
-// 친구에게 새글 등록시 push
-func pushNewPostForFriends(db *gorm.DB, pMmbNo string, pMmbRegId string, pCartNo string, pBrdNo string, pBltnNo string, pFrndNick string, pCartNm string, pBrdNm string, pPostTitleShort string) (resFlag bool, errCd string, errMsg string) {
-	var (
-		pushId   string
-		pushData bmlmafiacommon.PushCM00900002
-		title    string
-		ctt      string
-	)
-	// 새글 등록자의 친구목록 조회 - 친구의 마피아회원상태가 정상인 경우에만 발송
-	// 친구가 있는 경우 push 메시지 생성
-	pushData.NotcTypCd = "AL00100001" //알림유형코드
-	pushData.LnkScrnCd = "CM00200002" //링크화면코드
-	pushData.CartNo = pCartNo
-	pushData.BrdNo = pBrdNo
-	pushData.BltnNo = pBltnNo
-	// 제목
-	title = pFrndNick + bcnmafiacart.PushMsgNewPostForFriendsTitleTail
-	// 내용
-	ctt = pFrndNick + bcnmafiacart.PushMsgNewPostForFriendsCttMiddle + pCartNm + bcnmafiacart.PushMsgPathDv + pBrdNm + bcnmafiacart.PushMsgPathDv + pPostTitleShort + bcnmafiacart.PushMsgNewPostForFriendsCttTail
-	// 발송
-	resFlag, errCd, errMsg = SendPush(db, pMmbNo, pMmbRegId, pushData, pushId, title, ctt)
-	return
 }

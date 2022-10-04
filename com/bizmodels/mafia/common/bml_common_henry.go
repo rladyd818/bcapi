@@ -1,5 +1,7 @@
 package common
 
+import "gorm.io/gorm"
+
 // MmbNtryCartPostListInqReq COM-02-007	회원 가입 카르텔 게시물 목록 조회
 type MmbNtryCartPostListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
@@ -71,4 +73,41 @@ type PostNFilesForMmbNtryCartPostListInqReq struct {
 	FileUrl          string `json:"file_url"`                //파일URL
 	FileTotal        int    // 파일의 총 개수
 	FileSeq          int    // 파일 순번
+}
+
+// PushBaseInfo push 발송을 위한 기본 데이터 구조
+type PushBaseInfo struct {
+	PushTargetUser
+	Db    *gorm.DB
+	Data  interface{}
+	Title string
+	Ctt   string
+}
+
+// PushTargetUser 전달할 대상의 회원번호, 회원등록번호, push id 중 하나만 있으면 push 가능
+type PushTargetUser struct {
+	MmbNo    string
+	MmbRegId string
+	PushId   string
+}
+
+// ParamsForPushNewPost 새글 작성시 친구에게 보내는 알림을 위한 파라미터
+type ParamsForPushNewPost struct {
+	PushTargetUser
+	Db             *gorm.DB
+	SenderMmbRegId string
+	CartNo         string
+	BrdNo          string
+	BltnNo         string
+	CartNm         string
+	BrdNm          string
+	PostTitleShort string
+}
+
+// ScanForPushNewPost 새글 작성시 보낼 알림의 대상과 그의 친구
+type TargetForPushNewPost struct {
+	TargetPushId   string // 보낼 대상의 push id
+	TargetMbleOsCd string // 보낼 대상의 OS 구분 코드
+	TargetMmbRegId string // 보낼 대상의 회원등록아이디
+	SenderNick     string // 보내는 사람의 닉네임
 }

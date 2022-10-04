@@ -58,6 +58,27 @@ const (
 	WltStatusBlocked = "WL00100003" // 정지
 )
 
+// 알림
+const (
+	// 회원알림상태코드
+	MmbNotcStCdReg         = "MB00100001" // 등록
+	MmbNotcStCdWaiting     = "MB00100002" // 발송대기
+	MmbNotcStCdSending     = "MB00100003" // 발송중
+	MmbNotcStCdSendSucceed = "MB00100004" // 발송완료
+	MmbNotcStCdSendFailed  = "MB00100005" // 발송실패
+
+	// 알림유형코드
+	NotcTyCdMafiaNotc     = "AL00100001" // 마피아 공지 알림
+	NotcTyCdFrnd          = "AL00100002" // 친구 알림
+	NotcTyCdStkRwrdTrm    = "AL00100003" // 마피아 스테이킹 보상 지급 알림
+	NotcTyCdCartIvtn      = "AL00100004" // 카르텔 회원 초대 알림
+	NotcTyCdCartJoinApv   = "AL00100005" // 카르텔 회원 가입 승인 알림
+	NotcTyCdCartNotc      = "AL00100006" // 카르텔 공지 알림
+	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
+	NotcTyCdCartSympty    = "AL00100008" // 카르텔 게시글 감정 표현 알림
+	NotcTyCdCartStop      = "AL00100009" // 카르텔 회원 정지 알림
+)
+
 //  오류코드
 const (
 	// klaytn 오류
@@ -833,6 +854,14 @@ const (
 	E001300001Msg = "Push 요청 정보 오류"
 	E001300002    = "E001300002"
 	E001300002Msg = "Push 발송 오류"
+	E001300003    = "E001300003"
+	E001300003Msg = "Push 발송자 및 수신자 조회 오류"
+	E001300004    = "E001300004"
+	E001300004Msg = "Push 발송자 및 수신자 조회 실패"
+	E001300005    = "E001300003"
+	E001300005Msg = "Push 친구 조회 오류"
+	E001300006    = "E001300004"
+	E001300006Msg = "Push 회원상태가 정상인 친구 없음"
 
 	// 소셜 오류
 	E001400001     = "E001400001"
