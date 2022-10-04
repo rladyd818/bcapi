@@ -866,3 +866,43 @@ func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string,
 func GetLikeSearchSrchw(pSrchw string) string {
 	return "%" + pSrchw + "%"
 }
+
+// gin 응답 본문 로그 객체
+type bodyLogWriter struct {
+	gin.ResponseWriter
+	body *bytes.Buffer
+}
+
+func (w bodyLogWriter) Write(b []byte) (int, error) {
+	w.body.Write(b)
+	return w.ResponseWriter.Write(b)
+}
+
+func (w bodyLogWriter) WriteString(s string) (int, error) {
+	w.body.WriteString(s)
+	return w.ResponseWriter.WriteString(s)
+}
+
+func PrettyString(str string) (string, error) {
+	var prettyJSON bytes.Buffer
+	if err := json.Indent(&prettyJSON, []byte(str), "", "    "); err != nil {
+		return "", err
+	}
+	return prettyJSON.String(), nil
+}
+
+// GinBodyLogMiddleware gin 응답 본문 로깅 미들웨어
+func GinBodyLogMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		blw := &bodyLogWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
+		c.Writer = blw
+		c.Next()
+
+		res, err := PrettyString(blw.body.String())
+		if err != nil {
+			PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
+		}
+
+		PrintLog(bcncommon.SystemLogDebug, "Response body:::: "+res)
+	}
+}

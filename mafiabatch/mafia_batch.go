@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"gorm.io/gorm"
+	"io"
 	"strconv"
 	"strings"
 	"time"
@@ -54,9 +55,9 @@ const (
 	bachProcStCdSuc        = "BT00500002"
 	bachProcStCdFail       = "BT00500003"
 
-	bachExecRsltCdProcessing = "temp_proc"
-	bachExecRsltCdMoving     = "temp_move"
-	bachExecRsltCdDone       = "temp_done"
+	bachExecRsltCdCalculating = "BT00800001"
+	bachExecRsltCdMoving      = "BT00800002"
+	bachExecRsltCdDone        = "BT00800003"
 
 	// internal use
 	bachExecJobCdInit    = ""
@@ -168,12 +169,12 @@ func SetWorks(b *batch.Batch) (err error) {
 }
 
 func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	_ = ctx
 	delay = mgrWorkPeriod
@@ -333,6 +334,13 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 
 						updStr["bach_exec_st_cd"] = "BT00400001"
 						updStr["execdt"] = work.tmExeced
+					} else if err == io.EOF {
+						utility.PrintLog(bcncommon.SystemLogWarn, "workMgrTimerFunc->setFunc", "already done! changed "+work.name+" 'exec_str_hr'?")
+
+						work.tmExeced = now
+
+						updStr["execdt"] = work.tmExeced
+						updStr["bach_value"] = work.refTm.Format(timeFormatString)
 					} else {
 						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to run '"+work.name+"'. err:", err)
 					}
@@ -357,7 +365,17 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			dbUpdate := db.Table("bach_job")
 			dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
 			dbUpdate = dbUpdate.Updates(updStr)
-			if dbUpdate.Error != nil {
+			if dbUpdate.Error == nil {
+				if err == io.EOF {
+					if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
+						work.refTm = work.refTm.Add(1 * time.Hour)
+						work.tm2Exec = work.refTm
+					} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
+						work.refTm = work.refTm.AddDate(0, 0, 1)
+						work.tm2Exec = work.refTm
+					}
+				}
+			} else {
 				utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 			}
 		}

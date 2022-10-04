@@ -65,7 +65,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 회원
-	rgAppApiMem := r.Group("/mem").Use(Validator())
+	rgAppApiMem := r.Group("/mem").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		// 회원가입
 		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)               // MEM-01-001 회원 약관 목록 조회
@@ -184,7 +184,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgAppApiCart := r.Group("/cart").Use(Validator())
+	rgAppApiCart := r.Group("/cart").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		// 카르텔 개설
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청

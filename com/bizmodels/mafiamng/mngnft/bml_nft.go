@@ -113,3 +113,28 @@ type MafCrdReg struct {
 type MafCrdRegReply struct {
 	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
 }
+
+// 마피아카드판매 요청
+type MafCrdSale struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
+
+// 마피아카드정보저장 요청
+type MafCrdInfoSave struct {
+	AdmnNo         string `json:"admin_number" binding:"required"`            //관리자번호
+	NftCrdNo       string `json:"nft_card_number" binding:"required"`         //NFT카드번호
+	NftCrdDvCd     string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
+	NftCrdGrdCd    string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
+	NftCrdAfltCd   string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
+	NftCrdNm       string `json:"nft_card_name" binding:"required"`           //NFT카드명
+	NftCrdDestn    string `json:"nft_card_desctn" binding:"omitempty"`        //NFT카드설명
+	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
+	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
+}
+
+// 마피아카드삭제 요청
+type MafCrdDel struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}

@@ -99,5 +99,12 @@ const (
 	TmFmtDivStr        = ":"  //RFC3339 의 시간 포맷에 따른 시간, 분, 초의 구분자
 	DtFmtSpaceStr      = " "  // 클라이언트에서 보내주는 일시 포맷의 공백 구분자
 
+	// 앱으로부터 받은 데이터 포맷
 	DBInitTime = "1960-01-01 am:00:00"
+
+	// push
+	PushMsgPathDv                     = " > "
+	PushMsgNewPostForFriendsTitleTail = "님의 새로운 게시글 알림"
+	PushMsgNewPostForFriendsCttMiddle = "님이 "
+	PushMsgNewPostForFriendsCttTail   = "으로 글을 작성하였습니다."
 )
