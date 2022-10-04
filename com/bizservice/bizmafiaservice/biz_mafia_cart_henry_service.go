@@ -3142,6 +3142,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pushParam.CartNo = pRequest.CartNo
 	pushParam.BrdNo = pRequest.BrdNo
 	pushParam.BltnNo = pRequest.BltnNo
+	pushParam.ComentNo = comment.ComentNo
 
 	pushSuccess, errCd, errMsg = pushNewComment(pushParam)
 	// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
@@ -7029,8 +7030,8 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
     				on target_mi.mmb_reg_id = cp.mmb_reg_id`).
 		Joins(`inner join (select * from mmb_dvic) target_md
     				on target_md.mmb_reg_id = target_mi.mmb_reg_id`).
-		Joins(`inner join (select * from post_coment where mmb_reg_id = ?) pc
-    				on pc.cart_post_reg_id = cp.cart_post_reg_id`, pParams.SenderMmbRegId).
+		Joins(`inner join (select * from post_coment where mmb_reg_id = ? and coment_no = ?) pc
+    				on pc.cart_post_reg_id = cp.cart_post_reg_id`, pParams.SenderMmbRegId, pParams.ComentNo).
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) sender_mi
     				on sender_mi.mmb_reg_id = pc.mmb_reg_id`, pParams.SenderMmbRegId).
 		Scan(&targets).Error
@@ -7066,7 +7067,7 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 			v.BrdNm + // 게시판명
 			bcnmafiacart.PushMsgPathDv + // 경로구분자
 			utility.ShortTaleString(v.Title, 10) + // 게시물 제목(10자 제한)
-			bcnmafiacart.PushMsgNewComentCttTail // 글을 작성하였습니다.
+			bcnmafiacart.PushMsgNewComentCttTail // 에 댓글을 남겼습니다.
 
 		pushBaseInfo.Db = pParams.Db
 		pushBaseInfo.PushId = v.TargetPushId

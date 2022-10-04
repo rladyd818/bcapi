@@ -116,6 +116,7 @@ type ParamPushNewComent struct {
 	CartNo         string
 	BrdNo          string
 	BltnNo         string
+	ComentNo       string
 }
 
 // SendDataForPushNewPost 새글 작성시 보낼 알림의 대상과 그의 친구
