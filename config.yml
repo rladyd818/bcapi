@@ -1,5 +1,5 @@
 # system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIAMNGAPI, MAFIABATCH
-system_run_mode: "MAFIAMNGAPI"
+system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
@@ -102,8 +102,8 @@ real_service:
     svc_url: ""
     prvds:
       apple:
-        ky:
-        secrt:
+        ky: "PX7C8LZ5WR"
+        secrt: "MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn"
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
@@ -207,8 +207,8 @@ dev_service:
     svc_url: "http://15.164.215.90:8081"
     prvds:
       apple:
-        ky:
-        secrt:
+        ky: "PX7C8LZ5WR"
+        secrt: "MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn"
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
@@ -312,8 +312,8 @@ local_service:
     svc_url: "http://localhost:8081"
     prvds:
       apple:
-        ky:
-        secrt:
+        ky: "PX7C8LZ5WR"
+        secrt: "MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn"
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
