@@ -194,8 +194,8 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pMafCrdDtlsInfoInq *bmlmafiamngnft.Maf
 		nft_crd_hold_dv_cd,
 		nft_crd_destn,
 		utlty_crd_mont_yn,
-		utlty_crd_istdt,
-		utlty_crd_mont_reledt,
+		DATE_FORMAT(utlty_crd_istdt, '%Y.%m.%d %T') as utlty_crd_istdt,
+		DATE_FORMAT(utlty_crd_mont_reledt, '%Y.%m.%d %T') as utlty_crd_mont_reledt,
 		blkchn_dv_cd,
 		trsn_id,
 		nft_tkn_id,
@@ -1189,4 +1189,51 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client w
 	}
 
 	return true, "", ""
+}
+
+// MafCrdTrscListInqReqInfo : 마피아 카드 거래 목록 조회 요청 정보
+// @Summary : 마피아 카드 거래 목록을 가져온다.
+// @Description :
+// @Param db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.MafCrdTrscListInq
+// @Return bool, string, string, string, bmlmafiamngnft.MafCrdTrscListInqReply
+func MafCrdTrscListInqReqInfo(db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.MafCrdTrscListInq) (bool, string, string, bmlmafiamngnft.MafCrdTrscListInqReply) {
+	var ret bmlmafiamngnft.MafCrdTrscListInqReply
+
+	dbCrdTrscInfo := db.Select(`
+		DATE_FORMAT(ncti.trddy, '%Y.%m.%d %T') as trddy,
+		CASE ncti.nft_trsc_st_cd 
+			WHEN "NF00700001" THEN "장바구니"
+			WHEN "NF00700002" THEN "결재중"
+			WHEN "NF00700003" THEN "결재완료"
+			WHEN "NF00700004" THEN "구매처리중"
+			WHEN "NF00700005" THEN "구매실패"
+			WHEN "NF00700006" THEN "보유중"
+			WHEN "NF00700007" THEN "소유권이전중"
+			WHEN "NF00700008" THEN "소유권이전완료"
+			ELSE ""
+		END as trsc_st_nm,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncti.tnsf_mmb_reg_id) as tnsf_mmb_nick,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncti.udtk_mmb_reg_id) as udtk_mmb_nick,
+		ncti.trsc_coin_qnt,
+		ncti.trsc_comm_coin_qnt,
+		ncti.nft_tkn_id,
+		ncti.pch_trsn_id as trsn_id
+		`)
+	dbCrdTrscInfo = dbCrdTrscInfo.Table("nft_crd_trsc_info ncti")
+	dbCrdTrscInfo = dbCrdTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncti.nft_crd_reg_id")
+	dbCrdTrscInfo = dbCrdTrscInfo.Scopes(utility.MblePaginate(int(pMafCrdTrscListInq.PageNo), int(pMafCrdTrscListInq.Pagerecnum), "regdt DESC"))
+	dbCrdTrscInfo = dbCrdTrscInfo.Where("nc.nft_crd_no = ? AND ncti.trddy BETWEEN ? AND ?", pMafCrdTrscListInq.NftCrdNo, pMafCrdTrscListInq.TrscTrmStrdt, pMafCrdTrscListInq.TrscTrmEnddt)
+	dbCrdTrscInfo = dbCrdTrscInfo.Scan(&ret.MafCrdTrscList)
+	if err := dbCrdTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbCrdTrscInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300015)
+		return false, bcnmafiamngcommon.MngE000300015, bcnmafiamngcommon.MngE000300015Msg, bmlmafiamngnft.MafCrdTrscListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.MafCrdTrscList == nil {
+		ret.MafCrdTrscList = make([]bmlmafiamngnft.MafCrdTrsc, 0)
+	}
+
+	return true, "", "", ret
 }
