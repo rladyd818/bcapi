@@ -164,3 +164,26 @@ type MafCrdTrsc struct {
 type MafCrdTrscListInqReply struct {
 	MafCrdTrscList []MafCrdTrsc `json:"mafi_card_transaction_list"` //마피아카드거래목록                  //트랜잭션ID
 }
+
+// 마피아카드선물목록조회 요청
+type MafCrdGftListInq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                   //관리자번호
+	NftCrdNo        string `json:"nft_card_number" binding:"required"`                //NFT카드번호
+	GftTrscTrmStrdt string `json:"gift_transaction_term_startdt" binding:"omitempty"` //선물거래기간시작일
+	GftTrscTrmEnddt string `json:"gift_transaction_term_enddate" binding:"omitempty"` //선물거래기간종료일
+	PageNo          int64  `json:"page_number" binding:"required"`                    //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                     //페이지당출력레코드수
+}
+
+type MafCrdGft struct {
+	Trddy    string `json:"trdigday"`               //거래일
+	TrscNo   string `json:"transaction_number"`     //거래번호
+	TrscStNm string `json:"transaction_state_name"` //거래상태명
+	TnsfNm   string `json:"transfer_name"`          //양도명
+	UdtkNm   string `json:"undertake_name"`         //양수명
+}
+
+// 마피아카드선물목록조회 회신
+type MafCrdGftListInqReply struct {
+	MafCrdGftList []MafCrdGft `json:"mafi_card_gift_list"` //마피아카드선물목록
+}

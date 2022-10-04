@@ -401,7 +401,7 @@ func MafCrdDelReq(c *gin.Context) {
 	}
 }
 
-// MafCrdTrscListInqReqInfo : 마피아 카드 거래 목록 조회 요청
+// MafCrdTrscListInqReq : 마피아 카드 거래 목록 조회 요청
 // @Summary : 마피아 카드 거래 목록 조회 요청
 // @Description
 // @Accept  json
@@ -409,7 +409,7 @@ func MafCrdDelReq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func MafCrdTrscListInqReqInfo(c *gin.Context) {
+func MafCrdTrscListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -426,6 +426,54 @@ func MafCrdTrscListInqReqInfo(c *gin.Context) {
 		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdTrscListInqReqInfo(db, reqInfo.D.(*bmlmafiamngnft.MafCrdTrscListInq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MafCrdGftListInqReq : 마피아 카드 선물 목록 조회 요청
+// @Summary : 마피아 카드 선물 목록 조회 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MafCrdGftListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngnft.MafCrdGftListInq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdGftListInqReqInfo(db, reqInfo.D.(*bmlmafiamngnft.MafCrdGftListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
