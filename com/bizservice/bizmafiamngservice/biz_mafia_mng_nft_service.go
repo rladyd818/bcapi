@@ -1055,3 +1055,138 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 
 	return true, "", ""
 }
+
+// MafCrdDelReqJob : 마피아 카드 삭제 요청 작업
+// @Summary : 마피아 카드를 삭제한다.
+// @Description :
+// @Param db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel
+// @Return bool, string, string, string
+func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client web3.Client) (bool, string, string) {
+
+	// 기존에 저장되어있던 카드 정보 조회
+	var nftCrdInfo dbmlmafianft.NftCrd
+	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_crd_dv_cd, smctrt_reg_id, biz_wlt_reg_id, blkchn_dv_cd, nft_tkn_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdDel.NftCrdNo).Take(&nftCrdInfo)
+	if err := dbNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdInfo.Take", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300001)
+		return false, bcnmafiamngcommon.MngE000300001, bcnmafiamngcommon.MngE000300001Msg
+	}
+
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	nftCrd := dbmlmafianft.NftCrd{
+		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr: sql.NullString{String: "", Valid: true},
+	}
+
+	if strings.Compare(nftCrdInfo.NftCrdDvCd, "NF00100004") == 0 {
+		// 카드상태 폐기로 변경
+		nftCrd.NftCrdStCd = "NF00300006"
+	} else {
+		// 스마트컨트랙트 정보 가져옴
+		var smctrtInfo dbmlmafianft.SmctrtInfo
+		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", nftCrdInfo.SmctrtRegId, nftCrdInfo.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
+		if err := dbSmctrtInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbSmctrtInfo.Take", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014)
+			return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+		}
+
+		// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
+		var bizWlt dbmlmafiacommon.BizWlt
+		dbBizWlt := db.Table("biz_wlt").Where("biz_wlt_reg_id = ?", nftCrdInfo.BizWltRegId).Order("regdt").Take(&bizWlt)
+		if err := dbBizWlt.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbBizWlt.Take")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014, err.Error())
+			return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+		}
+
+		bizWltAddr := "0x" + bizWlt.WltAddr
+
+		keyPath := filepath.Join(nftCrdInfo.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
+		password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->GetPassword")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014, errMsg)
+			return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+		}
+
+		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+			Account:      bizWltAddr,
+			To:           smctrtInfo.SmctrtAddr,
+			FuncName:     "burn",
+			Path:         keyPath,
+			ContractType: smctrtInfo.SmctrtCd,
+			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password:     password,
+		}
+
+		// 업무지갑 계정으로 민팅
+		txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(bizWltAddr), big.NewInt(nftCrdInfo.NftTknId), big.NewInt(1))
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->ExecTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "id", nftCrdInfo.NftTknId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014, errMsg)
+			return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+		}
+
+		var (
+			txStatus string
+			receipt  *klaytnsdkbmlcommon.ReceiptNew
+			err      error
+		)
+
+		for i := 0; i < 3; i++ {
+			time.Sleep(1 * time.Second)
+
+			if klaytnsdkservice.CheckTxHash(txInfo, client) {
+				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
+				txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
+
+				// 성공 혹은 실패일 때는 루프 탈출
+				if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
+					break
+				}
+			}
+		}
+
+		switch txStatus {
+		case bcnmafiacommon.TxStatusP:
+			// pending일 때 처리
+			// nftCrd.NftCrdStCd = "" // 폐기중 상태로 변경되야함
+			hashString := txInfo.Hash.Hex()
+			utility.PrintLog(bcncommon.SystemLogInfo, "MafCrdDelReqJob-->pending job", hashString+" is pending")
+
+			rClient := utility.RedisInit()
+			defer rClient.Close()
+
+			if err := rClient.SetKey("K"+hashString, nftCrdInfo.NftCrdRegId, 0); err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", err.Error())
+			}
+		case bcnmafiacommon.TxStatusS:
+			// 성공일 때 처리
+			// 카드상태 폐기로 변경
+			nftCrd.NftCrdStCd = "NF00300006"
+		case bcnmafiacommon.TxStatusF:
+			// 실패일 때 처리
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->burn failed")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014, txStatus)
+			return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+		}
+	}
+
+	// 카드상태 업데이트
+	dbNftCrdUpdates := db.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(nftCrd)
+	if err := dbNftCrdUpdates.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdUpdates.Updates", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014)
+		return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+	} else if dbNftCrdUpdates.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdUpdates.Updates result", dbNftCrdUpdates.RowsAffected)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300014)
+		return false, bcnmafiamngcommon.MngE000300014, bcnmafiamngcommon.MngE000300014Msg
+	}
+
+	return true, "", ""
+}

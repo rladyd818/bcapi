@@ -132,3 +132,9 @@ type MafCrdInfoSave struct {
 	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
 	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
 }
+
+// 마피아카드삭제 요청
+type MafCrdDel struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
