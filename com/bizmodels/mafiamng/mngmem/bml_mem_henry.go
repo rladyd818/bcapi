@@ -217,3 +217,320 @@ type StkRwrdHistListForMmbMgntCrdStkRwrdListInq struct {
 	StkRwrddt string `json:"stakg_rewarddate"` //스테이킹보상일
 	RwrdQnt   string `json:"reward_quantity"`  //보상수량
 }
+
+//MmbMgntCartListInqReq : W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
+type MmbMgntCartListInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+}
+type MmbMgntCartListInqReply struct {
+	CartList []CartForMmbMgntCartListInq `json:"cartl_list"` //카르텔목록
+}
+
+//CartForMmbMgntCartListInq 카르텔목록
+type CartForMmbMgntCartListInq struct {
+	CartNo       string `json:"cartl_number"`            //카르텔번호
+	CartNm       string `json:"cartl_name"`              //카르텔명
+	NtryStNm     string `json:"entry_state_name"`        //가입상태명
+	CartMmbGrdNm string `json:"cartl_member_grade_name"` //카르텔회원등급명
+	AcqsScor     int64  `json:"acquisition_score"`       //취득점수
+	NtryAprdt    string `json:"entry_aprvdate"`          //가입승인일
+	Wtddt        string `json:"withddt"`                 //탈퇴일
+	NrstVistdt   string `json:"nrt_visitdate"`           //최근방문일
+	VistTcnt     int64  `json:"visit_times_count"`       //방문횟수
+}
+
+//MmbMgntCartDtlsInfoInqReq : W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
+type MmbMgntCartDtlsInfoInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+type MmbMgntCartDtlsInfoInqReply struct {
+	CartNm            string                                     `json:"cartl_name"`                  //카르텔명
+	NtryStNm          string                                     `json:"entry_state_name"`            //가입상태명
+	CartMmbGrdNm      string                                     `json:"cartl_member_grade_name"`     //카르텔회원등급명
+	AcqsScor          int64                                      `json:"acquisition_score"`           //취득점수
+	NtryReqdt         string                                     `json:"entry_requestdate"`           //가입요청일
+	NtryAprdt         string                                     `json:"entry_aprvdate"`              //가입승인일
+	Wtddt             string                                     `json:"withddt"`                     //탈퇴일
+	NrstVistdt        string                                     `json:"nrt_visitdate"`               //최근방문일
+	StopStrdt         string                                     `json:"stop_startdt"`                //정지시작일
+	StopEnddt         string                                     `json:"stop_enddate"`                //정지종료일
+	StopReledt        string                                     `json:"stop_relesdate"`              //정지해제일
+	VistTcnt          int64                                      `json:"visit_times_count"`           //방문횟수
+	UndbosAppottStNm  string                                     `json:"undrbos_appoitm_state_name"`  //언더보스임명상태명
+	UndbosAppottdt    string                                     `json:"undrbos_appoitmdate"`         //언더보스임명일
+	UndbosDtdissl     string                                     `json:"undrbos_datedismsal"`         //언더보스해임일
+	AppottMafCrd      string                                     `json:"appoitm_mafi_card"`           //임명마피아카드
+	NotiNotcYn        string                                     `json:"notice_note_fg"`              //공지글알림여부
+	ComentNotcYn      string                                     `json:"comment_note_fg"`             //댓글알림여부
+	BosUndbosAuthInfo BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq `json:"boss_undrbos_authority_info"` //보스언더보스권한정보
+	Regdt             string                                     `json:"registdate"`                  //등록일
+	Moddt             string                                     `json:"moddate"`                     //수정일
+}
+
+//BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq 보스언더보스권한정보
+type BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
+	UndbosMgntYn  string `json:"undrbos_mangement_fg"` //언더보스관리여부
+	MmbMgntYn     string `json:"member_mangement_fg"`  //회원관리여부
+	NotiMttrRegYn string `json:"notice_mttrs_reg_fg"`  //공지사항등록여부
+	BrdCreYn      string `json:"board_creation_fg"`    //게시판생성여부
+}
+
+//MmbMgntBltnatclListInqReq : W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
+type MmbMgntBltnatclListInqReq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
+	MmbNo        string `json:"member_number" binding:"required"`         //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`          //카르텔번호
+	BrdNo        string `json:"board_number" binding:"omitempty"`         //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"omitempty"`      //게시번호
+	Srchw        string `json:"srchtext" binding:"omitempty"`             //검색어
+	TrmSrchDvCd  string `json:"term_search_div_code" binding:"omitempty"` //기간검색구분코드
+	TrmSrchStrdt string `json:"term_search_startdt" binding:"omitempty"`  //기간검색시작일
+	TrmSrchEnddt string `json:"term_search_enddate" binding:"omitempty"`  //기간검색종료일
+	PageNo       int64  `json:"page_number" binding:"required"`           //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+}
+type MmbMgntBltnatclListInqReply struct {
+	BltnList []BltnForMmbMgntBltnatclListInq `json:"bulletin_list"` //게시목록
+}
+
+//BltnForMmbMgntBltnatclListInq 게시목록
+type BltnForMmbMgntBltnatclListInq struct {
+	BrdNo  string `json:"board_number"`    //게시판번호
+	BltnNo string `json:"bulletin_number"` //게시번호
+	Title  string `json:"title"`           //제목
+	Ctt    string `json:"contents"`        //내용
+	StNm   string `json:"state_name"`      //상태명
+	RegrNm string `json:"regusr_name"`     //등록자명
+	Regdt  string `json:"registdate"`      //등록일
+	Moddt  string `json:"moddate"`         //수정일
+}
+
+//MmbMgntBltnatclDtlsInfoInqReq : W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
+type MmbMgntBltnatclDtlsInfoInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`    //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
+	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
+}
+type MmbMgntBltnatclDtlsInfoInqReply struct {
+	BrdNo        string `json:"board_number"`       //게시판번호
+	BltnNo       string `json:"bulletin_number"`    //게시번호
+	RegrNm       string `json:"regusr_name"`        //등록자명
+	ModifrNm     string `json:"modusr_name"`        //수정자명
+	Title        string `json:"title"`              //제목
+	Ctt          string `json:"contents"`           //내용
+	PostStCd     string `json:"post_state_code"`    //게시물상태코드
+	FileApndYn   string `json:"file_appendix_fg"`   //파일첨부여부
+	VotYn        string `json:"vote_fg"`            //투표여부
+	ComentWrtgYn string `json:"comment_writing_fg"` //댓글작성여부
+	FileTotCnt   string `json:"file_tot_count"`     //파일총수
+	ComentTotCnt string `json:"comment_tot_count"`  //댓글총수
+	Regdt        string `json:"registdate"`         //등록일
+	Moddt        string `json:"moddate"`            //수정일
+}
+
+//MmbMgntBltnatclInfoSaveReq : W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
+type MmbMgntBltnatclInfoSaveReq struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
+	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`    //게시판번호
+	BltnNo   string `json:"bulletin_number" binding:"required"` //게시번호
+	Title    string `json:"title" binding:"required"`           //제목
+	Ctt      string `json:"contents" binding:"required"`        //내용
+	PostStCd string `json:"post_state_code" binding:"required"` //게시물상태코드
+}
+type MmbMgntBltnatclInfoSaveReply struct {
+}
+
+//MmbMgntBltnatclMvgReq : W-MNG-MEM-04-004 회원 관리 게시글 이동
+type MmbMgntBltnatclMvgReq struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo    string `json:"member_number" binding:"required"`       //회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`        //카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`        //게시판번호
+	MvgBrdNo string `json:"moving_board_number" binding:"required"` //이동게시판번호
+	BltnNo   string `json:"bulletin_number" binding:"required"`     //게시번호
+}
+type MmbMgntBltnatclMvgReply struct {
+}
+
+//MmbMgntBltnatclApndFileInqReq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
+type MmbMgntBltnatclApndFileInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`    //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
+	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
+}
+type MmbMgntBltnatclApndFileInqReply struct {
+	FileList []FileForMmbMgntBltnatclApndFileInq `json:"file_list"` //파일목록
+}
+
+//FileForMmbMgntBltnatclApndFileInq 파일목록
+type FileForMmbMgntBltnatclApndFileInq struct {
+	FileDvNm   string `json:"file_div_name"` //파일구분명
+	FileNm     string `json:"file_name"`     //파일명
+	FileSz     int64  `json:"file_size"`     //파일크기
+	FileImgUrl string `json:"file_img_url"`  //파일이미지URL
+	Regdt      string `json:"registdate"`    //등록일
+}
+
+//MmbMgntBltnatclComentListInqReq : W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
+type MmbMgntBltnatclComentListInqReq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
+	MmbNo        string `json:"member_number" binding:"required"`         //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`          //카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`          //게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"`       //게시번호
+	Srchw        string `json:"srchtext" binding:"omitempty"`             //검색어
+	TrmSrchDvCd  string `json:"term_search_div_code" binding:"omitempty"` //기간검색구분코드
+	TrmSrchStrdt string `json:"term_search_startdt" binding:"omitempty"`  //기간검색시작일
+	TrmSrchEnddt string `json:"term_search_enddate" binding:"omitempty"`  //기간검색종료일
+	PageNo       int64  `json:"page_number" binding:"required"`           //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+}
+type MmbMgntBltnatclComentListInqReply struct {
+	ComentList []ComentForMmbMgntBltnatclComentListInq `json:"comment_list"` //댓글목록
+}
+
+//ComentForMmbMgntBltnatclComentListInq 댓글목록
+type ComentForMmbMgntBltnatclComentListInq struct {
+	ComentNo     string `json:"comment_number"`   //댓글번호
+	Wrtr         string `json:"writer"`           //작성자
+	ComentCtt    string `json:"comment_contents"` //댓글내용
+	ComentImgUrl string `json:"comment_img_url"`  //댓글이미지URL
+	DelYn        string `json:"delete_fg"`        //삭제여부
+	Regdt        string `json:"registdate"`       //등록일
+	Moddt        string `json:"moddate"`          //수정일
+}
+
+//MmbMgntBltnatclVotInfoInqReq : W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
+type MmbMgntBltnatclVotInfoInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`    //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
+	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
+}
+type MmbMgntBltnatclVotInfoInqReply struct {
+	VotTitle    string                                `json:"vote_title"`      //투표제목
+	VotStrdt    string                                `json:"vote_startdt"`    //투표시작일
+	VotEnddt    string                                `json:"vote_enddate"`    //투표종료일
+	VotStNm     string                                `json:"vote_state_name"` //투표상태명
+	VotTypNm    string                                `json:"vote_type_name"`  //투표유형명
+	VotNo       string                                `json:"vote_number"`     //투표번호
+	Regdt       string                                `json:"registdate"`      //등록일
+	Moddt       string                                `json:"moddate"`         //수정일
+	VotItemList []VotItemForMmbMgntBltnatclVotInfoInq `json:"vote_item_list"`  //투표항목목록
+	VotCnt      int64                                 `json:"vote_count"`      //투표수
+}
+
+//VotItemForMmbMgntBltnatclVotInfoInq 투표항목목록
+type VotItemForMmbMgntBltnatclVotInfoInq struct {
+	ItemNm    string `json:"item_name"`      //항목명
+	VotItemNm string `json:"vote_item_name"` //투표항목명
+	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
+}
+
+//MmbMgntCartBltnatclScorHistReq : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
+type MmbMgntCartBltnatclScorHistReq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo           string `json:"member_number" binding:"required"`             //회원번호
+	CartNo          string `json:"cartl_number" binding:"required"`              //카르텔번호
+	AcqtdtSrchStrdt string `json:"acqstdate_search_startdt" binding:"omitempty"` //취득일검색시작일
+	AcqtdtSrchEnddt string `json:"acqstdate_search_enddate" binding:"omitempty"` //취득일검색종료일
+	PageNo          int64  `json:"page_number" binding:"required"`               //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+}
+type MmbMgntCartBltnatclScorHistReply struct {
+	ScorAcqsHistList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_history_list"` //점수취득이력목록
+}
+
+//ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
+type ScorAcqsHistForMmbMgntCartBltnatclScorHist struct {
+	TotAcqsScor string `json:"tot_acquisition_score"` //총취득점수
+	Acqtdt      string `json:"acqstdate"`             //취득일
+	DvNm        string `json:"div_name"`              //구분명
+	Scor        int64  `json:"score"`                 //점수
+}
+
+//MmbMgntWltListInqReq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
+type MmbMgntWltListInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+}
+type MmbMgntWltListInqReply struct {
+	WltList []WltForMmbMgntWltListInq `json:"wallet_list"` //지갑목록
+}
+
+//WltForMmbMgntWltListInq 지갑목록
+type WltForMmbMgntWltListInq struct {
+	BlkchnDvNm  string `json:"blockchain_div_name"`   //블록체인구분명
+	CoinTknDvNm string `json:"coin_token_div_name"`   //코인토큰구분명
+	WltNm       string `json:"wallet_name"`           //지갑명
+	StNm        string `json:"state_name"`            //상태명
+	WltAddr     string `json:"wallet_address"`        //지갑주소
+	HoldCoinQnt string `json:"holding_coin_quantity"` //보유코인수량
+	Regdt       string `json:"registdate"`            //등록일
+	Moddt       string `json:"moddate"`               //수정일
+}
+
+//MmbMgntWltDtlsInfoInqReq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
+type MmbMgntWltDtlsInfoInqReq struct {
+	AdmnNo  string `json:"admin_number" binding:"required"`   //관리자번호
+	MmbNo   string `json:"member_number" binding:"required"`  //회원번호
+	WltAddr string `json:"wallet_address" binding:"required"` //지갑주소
+}
+type MmbMgntWltDtlsInfoInqReply struct {
+	BlkchnDvNm           string `json:"blockchain_div_name"`                    //블록체인구분명
+	CoinTknDvNm          string `json:"coin_token_div_name"`                    //코인토큰구분명
+	WltNm                string `json:"wallet_name"`                            //지갑명
+	StNm                 string `json:"state_name"`                             //상태명
+	WltAddr              string `json:"wallet_address"`                         //지갑주소
+	HoldCoinTknQnt       string `json:"holding_coin_token_quantity"`            //보유코인토큰수량
+	BizWltAddr           string `json:"biz_wallet_address"`                     //업무지갑주소
+	BizWltHoldCoinTknQnt string `json:"biz_wallet_holding_coin_token_quantity"` //업무지갑보유코인토큰수량
+	ExtnWdrwTcnt         string `json:"external_withdrawal_times_count"`        //외부출금횟수
+	ExtnWdrwStNm         string `json:"external_withdrawal_state_name"`         //외부출금상태명
+	ExtnWdrwStChgdt      string `json:"external_withdrawal_state_chgdate"`      //외부출금상태변경일
+	Regdt                string `json:"registdate"`                             //등록일
+	Moddt                string `json:"moddate"`                                //수정일
+}
+
+//MmbMgntWltTrscListInqReq : W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
+type MmbMgntWltTrscListInqReq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                        //관리자번호
+	MmbNo           string `json:"member_number" binding:"required"`                       //회원번호
+	WltAddr         string `json:"wallet_address" binding:"omitempty"`                     //지갑주소
+	InoutDvCd       string `json:"insouts_div_code" binding:"omitempty"`                   //내외부구분코드
+	TrmsDvCd        string `json:"tranmsn_div_code" binding:"omitempty"`                   //전송구분코드
+	TrmsStCd        string `json:"tranmsn_state_code" binding:"omitempty"`                 //전송상태코드
+	WltTrscSrchDvCd string `json:"wallet_transaction_search_div_code" binding:"omitempty"` //지갑거래검색구분코드
+	Srchw           string `json:"srchtext" binding:"omitempty"`                           //검색어
+	TrmsdtSrchStrdt string `json:"tranmsndt_search_startdt" binding:"omitempty"`           //전송일검색시작일
+	TrmsdtSrchEnddt string `json:"tranmsndt_search_enddate" binding:"omitempty"`           //전송일검색종료일
+	PageNo          int64  `json:"page_number" binding:"required"`                         //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                          //페이지당출력레코드수
+}
+type MmbMgntWltTrscListInqReply struct {
+	WltTrscList []WltTrscForMmbMgntWltTrscListInq `json:"wallet_transaction_list"` //지갑거래목록
+}
+
+//WltTrscForMmbMgntWltTrscListInq 지갑거래목록
+type WltTrscForMmbMgntWltTrscListInq struct {
+	Trmsdt          string `json:"tranmsndt"`                        //전송일
+	CoinTknDvNm     string `json:"coin_token_div_name"`              //코인토큰구분명
+	TrmsDvNm        string `json:"tranmsn_div_name"`                 //전송구분명
+	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
+	WdrwNm          string `json:"withdrawal_name"`                  //출금명
+	RcvNm           string `json:"receive_name"`                     //입금명
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	TrsnId          string `json:"transaction_id"`                   //트랜잭션ID
+	TrsnLnkUrl      string `json:"transaction_lnk_url"`              //트랜잭션링크URL
+}

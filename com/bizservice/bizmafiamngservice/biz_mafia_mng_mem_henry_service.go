@@ -906,3 +906,159 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 
 	return reply, true, "", ""
 }
+
+// MmbMgntCartListInq : W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq
+// @Return bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string
+func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq) (bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntCartListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntCartDtlsInfoInq : W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string
+func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclListInq : W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string
+func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq) (bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclDtlsInfoInq : W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string
+func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclInfoSave : W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string
+func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq) (bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclMvg : W-MNG-MEM-04-004 회원 관리 게시글 이동
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string
+func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq) (bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclMvgReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclApndFileInq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string
+func MmbMgntBltnatclApndFileInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq) (bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclComentListInq : W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string
+func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq) (bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclComentListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclVotInfoInq : W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string
+func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntCartBltnatclScorHist : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq
+// @Return bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string
+func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq) (bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntWltListInq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq
+// @Return bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string
+func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq) (bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntWltListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntWltDtlsInfoInq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string
+func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntWltTrscListInq : W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq
+// @Return bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string
+func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq) (bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntWltTrscListInqReply
+	)
+	return reply, true, "", ""
+}
