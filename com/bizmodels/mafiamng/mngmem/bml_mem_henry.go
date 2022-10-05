@@ -277,6 +277,32 @@ type BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	NotiMttrRegYn string `json:"notice_mttrs_reg_fg"`  //공지사항등록여부
 	BrdCreYn      string `json:"board_creation_fg"`    //게시판생성여부
 }
+type MmbMgntCartDtlsInfoNBosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
+	CartNm           string `json:"cartl_name"`                 //카르텔명
+	NtryStNm         string `json:"entry_state_name"`           //가입상태명
+	CartMmbGrdNm     string `json:"cartl_member_grade_name"`    //카르텔회원등급명
+	AcqsScor         int64  `json:"acquisition_score"`          //취득점수
+	NtryReqdt        string `json:"entry_requestdate"`          //가입요청일
+	NtryAprdt        string `json:"entry_aprvdate"`             //가입승인일
+	Wtddt            string `json:"withddt"`                    //탈퇴일
+	NrstVistdt       string `json:"nrt_visitdate"`              //최근방문일
+	StopStrdt        string `json:"stop_startdt"`               //정지시작일
+	StopEnddt        string `json:"stop_enddate"`               //정지종료일
+	StopReledt       string `json:"stop_relesdate"`             //정지해제일
+	VistTcnt         int64  `json:"visit_times_count"`          //방문횟수
+	UndbosAppottStNm string `json:"undrbos_appoitm_state_name"` //언더보스임명상태명
+	UndbosAppottdt   string `json:"undrbos_appoitmdate"`        //언더보스임명일
+	UndbosDtdissl    string `json:"undrbos_datedismsal"`        //언더보스해임일
+	AppottMafCrd     string `json:"appoitm_mafi_card"`          //임명마피아카드
+	NotiNotcYn       string `json:"notice_note_fg"`             //공지글알림여부
+	ComentNotcYn     string `json:"comment_note_fg"`            //댓글알림여부
+	UndbosMgntYn     string `json:"undrbos_mangement_fg"`       //언더보스관리여부
+	MmbMgntYn        string `json:"member_mangement_fg"`        //회원관리여부
+	NotiMttrRegYn    string `json:"notice_mttrs_reg_fg"`        //공지사항등록여부
+	BrdCreYn         string `json:"board_creation_fg"`          //게시판생성여부
+	Regdt            string `json:"registdate"`                 //등록일
+	Moddt            string `json:"moddate"`                    //수정일
+}
 
 //MmbMgntBltnatclListInqReq : W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
 type MmbMgntBltnatclListInqReq struct {
