@@ -1,1 +1,84 @@
 package mngmem
+
+// MmbMgntMmbFrndListReq - 회원관리회원친구목록요청
+type MmbMgntMmbFrndListReq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo           string `json:"member_number" binding:"required"`             //회원번호
+	NtrydtSrchStrdt string `json:"entrydate_search_startdt" binding:"omitempty"` //가입일검색시작일
+	NtrydtSrchEnddt string `json:"entrydate_search_enddate" binding:"omitempty"` //가입일검색종료일
+	MmbNm           string `json:"member_name" binding:"omitempty"`              //회원명
+	PageNo          int64  `json:"page_number" binding:"required"`               //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+}
+
+// 회원관리회원친구목록회신 - 회원친구목록
+type MmbFrndList struct {
+	MmbNo    string `json:"member_number" gorm:"column:mmb_no"`         //회원번호
+	Nick     string `json:"nickname" gorm:"column:nick"`                //닉네임
+	MmbStNm  string `json:"member_state_name" gorm:"column:mmb_st_nm"`  //회원상태명
+	MmbGrdNm string `json:"member_grade_name" gorm:"column:mmb_grd_nm"` //회원등급명
+	NotcYn   string `json:"note_fg" gorm:"column:notc_yn"`              //알림여부
+	Ntrydt   string `json:"entrydate" gorm:"column:ntrydt"`             //가입일
+	Wtddt    string `json:"withddt" gorm:"column:wtddt"`                //탈퇴일
+}
+
+// MmbMgntMmbFrndListReply - 회원관리회원친구목록회신
+type MmbMgntMmbFrndListReply struct {
+	MmbFrndList []MmbFrndList `json:"member_friend_list"` //회원친구목록
+}
+
+// MmbMgntBlkFrndListReq - 회원관리차단친구목록요청
+type MmbMgntBlkFrndListReq struct {
+	AdmnNo            string `json:"admin_number" binding:"required"`                  //관리자번호
+	MmbNo             string `json:"member_number" binding:"required"`                 //회원번호
+	BlkfrddtSrchStrdt string `json:"blokfrenddate_search_startdt" binding:"omitempty"` //차단일검색시작일
+	BlkfrddtSrchEnddt string `json:"blokfrenddate_search_enddate" binding:"omitempty"` //차단일검색종료일
+	MmbNm             string `json:"member_name" binding:"omitempty"`                  //회원명
+	PageNo            int64  `json:"page_number" binding:"required"`                   //페이지번호
+	Pagerecnum        int64  `json:"pagerecnum" binding:"required"`                    //페이지당출력레코드수
+}
+
+// 회원관리차단친구목록회신 - 차단친구목록
+type MmbBlkFrndList struct {
+	MmbNo         string `json:"member_number"`            //회원번호
+	Nick          string `json:"nickname"`                 //닉네임
+	MmbStNm       string `json:"member_state_name"`        //회원상태명
+	MmbGrdNm      string `json:"member_grade_name"`        //회원등급명
+	ActInfoRlseYn string `json:"activity_info_release_fg"` //활동정보공개여부
+	Blkfrddt      string `json:"blokfrenddate"`            //차단일
+	Ntrydt        string `json:"entrydate"`                //가입일
+	Wtddt         string `json:"withddt"`                  //탈퇴일
+}
+
+// MmbMgntBlkFrndListReply - 회원관리차단친구목록회신
+type MmbMgntBlkFrndListReply struct {
+	MmbBlkFrndList []MmbBlkFrndList `json:"member_blok_friend_list"` //회원차단친구목록
+}
+
+// MmbMgntCartFrndIvtnListReq - 회원관리카르텔친구초대목록요청
+type MmbMgntCartFrndIvtnListReq struct {
+	AdmnNo         string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo          string `json:"member_number" binding:"required"`             //회원번호
+	InvdtSrchStrdt string `json:"invttdate_search_startdt" binding:"omitempty"` //초대일검색시작일
+	InvdtSrchEnddt string `json:"invttdate_search_enddate" binding:"omitempty"` //초대일검색종료일
+	MmbNm          string `json:"member_name" binding:"omitempty"`              //회원명
+	PageNo         int64  `json:"page_number" binding:"required"`               //페이지번호
+	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+}
+
+// MmbMgntBlkFrndListReply - 회원관리차단친구목록회신
+type CartFrndIvtnList struct {
+	MmbNo         string `json:"member_number"`            //회원번호
+	Nick          string `json:"nickname"`                 //닉네임
+	MmbStNm       string `json:"member_state_name"`        //회원상태명
+	MmbGrdNm      string `json:"member_grade_name"`        //회원등급명
+	ActInfoRlseYn string `json:"activity_info_release_fg"` //활동정보공개여부
+	Invdt         string `json:"invttdate"`                //초대일
+	Ntrydt        string `json:"entrydate"`                //가입일
+	Wtddt         string `json:"withddt"`                  //탈퇴일
+}
+
+// MmbMgntCartFrndIvtnListReply - 회원관리카르텔친구초대목록회신
+type MmbMgntCartFrndIvtnListReply struct {
+	CartFrndIvtnList []CartFrndIvtnList `json:"cartl_friend_invitation_list"` //카르텔친구초대목록
+}
