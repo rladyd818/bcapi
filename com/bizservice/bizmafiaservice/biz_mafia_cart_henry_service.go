@@ -3138,7 +3138,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 알림
 	pushParam.Db = tx
-	pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
+	pushParam.MmbRegId = pMmbInfo.MmbRegId
 	pushParam.CartNo = pRequest.CartNo
 	pushParam.BrdNo = pRequest.BrdNo
 	pushParam.BltnNo = pRequest.BltnNo
@@ -3568,6 +3568,10 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		enc      *utility.ErrNCode
 
 		crdValid *gorm.DB
+
+		pushParam     bmlmafiacommon.ParamPushNewComent
+		pushSuccess   bool
+		errCd, errMsg string
 	)
 
 	err = db.Select(`cp.cart_post_reg_id 		CartPostRegId
@@ -3624,16 +3628,34 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	sympty.CartPostRegId = postNBlk.CartPostRegId
 	sympty.MmbRegId = postNBlk.MmbRegId
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
-	err = db.Find(&sympty).Error
+	crdValid = db.Find(&sympty)
+	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostSymptyRegChg --> Find(&sympty)", bcnmafiacommon.E001201079, bcnmafiacommon.E001201079Caus, bcnmafiacommon.E001201079Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
 	if strings.Compare(sympty.SymptyIconCd, pRequest.SymptyIconCd) == 0 {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> Compare()", bcnmafiacommon.E001201046, bcnmafiacommon.E001201046Caus, bcnmafiacommon.E001201046Msg, nil)
+		enc = enc.NewErrNCode("PostSymptyRegChg --> Compare()", bcnmafiacommon.E001201088, bcnmafiacommon.E001201088Caus, bcnmafiacommon.E001201088Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	// TODO : 감정 변경시에도 계속 알려야 하는지 확인 필요
+	// 등록된 공감이 없을 때, 즉 최초 공감 등록시에만 알림
+	if crdValid.RowsAffected < 1 {
+		// 알림
+		pushParam.Db = db
+		pushParam.MmbRegId = pMmbInfo.MmbRegId
+		pushParam.CartNo = pRequest.CartNo
+		pushParam.BrdNo = pRequest.BrdNo
+		pushParam.BltnNo = pRequest.BltnNo
+
+		pushSuccess, errCd, errMsg = pushNewSympty(pushParam)
+		// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
+		if !pushSuccess {
+			utility.PrintLog(bcncommon.SystemLogError, "PostReg --> PushNewPostForFriends", errCd, errMsg)
+		}
+	}
+	crdValid = nil
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -4327,14 +4349,18 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 알림
 	pushParam.Db = tx
-	pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
+	pushParam.SrvrTime = srvrTime
+	pushParam.Sender = bmlmafiacommon.PushMmbInfo{
+		MmbRegId: pMmbInfo.MmbRegId,
+		MmbNo:    pMmbInfo.MmbNo,
+		Nick:     pMmbInfo.Nick,
+	}
 	pushParam.CartNo = cartNBrdNEnty.CartNo
 	pushParam.BrdNo = cartNBrdNEnty.BrdNo
 	pushParam.BltnNo = cartPost.BltnNo
 	pushParam.CartNm = cartNBrdNEnty.CartNm
 	pushParam.BrdNm = cartNBrdNEnty.BrdNm
-	// 제목이 없는 게시물이므로 내용을 축약
-	pushParam.PostTitleShort = utility.ShortTaleString(cartPost.Ctt, 10)
+	pushParam.PostTitle = cartPost.Ctt
 
 	pushSuccess, errCd, errMsg = pushNewPostForFriends(pushParam)
 	// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
@@ -5750,14 +5776,14 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 알림
 	pushParam.Db = tx
-	pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
+	//pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
 	pushParam.CartNo = cartNBrdNEnty.CartNo
 	pushParam.BrdNo = cartNBrdNEnty.BrdNo
 	pushParam.BltnNo = cartPost.BltnNo
 	pushParam.CartNm = cartNBrdNEnty.CartNm
 	pushParam.BrdNm = cartNBrdNEnty.BrdNm
 	// 제목이 없는 게시물이므로 내용을 축약
-	pushParam.PostTitleShort = utility.ShortTaleString(cartPost.Ctt, 10)
+	pushParam.PostTitle = utility.ShortTaleString(cartPost.Ctt, 10)
 
 	pushSuccess, errCd, errMsg = pushNewNoticemttrs(pushParam)
 	// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
@@ -6491,14 +6517,14 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 알림
 	pushParam.Db = tx
-	pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
+	//pushParam.SenderMmbRegId = pMmbInfo.MmbRegId
 	pushParam.CartNo = cartNBrdNEnty.CartNo
 	pushParam.BrdNo = cartNBrdNEnty.BrdNo
 	pushParam.BltnNo = cartPost.BltnNo
 	pushParam.CartNm = cartNBrdNEnty.CartNm
 	pushParam.BrdNm = cartNBrdNEnty.BrdNm
 	// 제목이 없는 게시물이므로 내용을 축약
-	pushParam.PostTitleShort = utility.ShortTaleString(cartPost.Ctt, 10)
+	pushParam.PostTitle = utility.ShortTaleString(cartPost.Ctt, 10)
 
 	pushSuccess, errCd, errMsg = pushNewPostForFriends(pushParam)
 	// 송, 수신자가 조회되지 않았을 경우에만 오류 리포팅됨. 정상 조회 후 친구별 전송여부는 로그로만 확인 가능
@@ -6754,15 +6780,16 @@ func convVotDtToLayout(layout string, pDt string) (endDt time.Time, err error) {
 	return time.Parse(layout, dtBuilder.String())
 }
 
+// TODO : 알림은 각 기능별로 내부 쿼리에 의해 단일 호출만으로도 동작하도록 했음. 성능이슈가 있다면 내부 쿼리를 최소화하고, 알림을 보내기 위한 인자의 대부분을 함수 파라미터로 받아서 처리할 예정
+
 // pushNewPostForFriends 친구에게 새글 등록시 push 알림
 func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag bool, errCd string, errMsg string) {
 	var (
-		pushData     bmlmafiacommon.PushCM00900002
-		pushBaseInfo bmlmafiacommon.PushBaseInfo
-		targets      []bmlmafiacommon.SendDataForPushNewPost
+		pushData      bmlmafiacommon.PushCM00900002
+		pushBaseInfo  bmlmafiacommon.PushBaseInfo
+		receiverInfos []bmlmafiacommon.ReceiverInfoForPushNewPost
 
-		mmbInfos []dbmlmafiamem.MmbInfo
-		mmbNotc  dbmlmafiacommon.MmbNotc
+		mmbNotc dbmlmafiacommon.MmbNotc
 
 		srvrTime time.Time
 		title    string
@@ -6772,51 +6799,27 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 	)
 
 	// 새글 등록자의 친구목록 조회
-	err = pParams.Db.Select(`md.push_id 		TargetPushId
-								, md.mble_os_cd 	TargetMbleOsCd
-								, mi.mmb_reg_id 	TargetMmbRegId
-								, sender_mi.nick 	SenderNick
+	err = pParams.Db.Select(`receiver_md.push_id 	ReceiverPushId
+								, receiver_md.mble_os_cd 	ReceiverMbleOsCd
+								, receiver_md.mmb_reg_id 	ReceiverMmbRegId
+								, sender_mi.nick 			SenderNick
 								`).
-		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pParams.SenderMmbRegId).
-		// 등록한 친구가 게시물 작성시 알림을 받을 것인가의 여부(notc_yn)를 확인
-		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) mf
-					on sender_mi.mmb_reg_id = mf.mmb_reg_id`, pParams.SenderMmbRegId, bcnmafiacart.FlagY).
-		Joins(`inner join (select distinct push_id, mmb_reg_id, mble_os_cd from mmb_dvic) md
-					on md.mmb_reg_id = mf.mmb_frnd_reg_id`).
+		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pParams.Sender.MmbRegId).
+		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) sender_mf
+					on sender_mi.mmb_reg_id = sender_mf.mmb_reg_id`, pParams.Sender.MmbRegId, bcnmafiacart.FlagY).
+		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') receiver_md
+					on receiver_md.mmb_reg_id = sender_mf.mmb_frnd_reg_id`).
 		// TODO : 알림 거부가 있다면 적용해야 함.
-		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) mi
-					on mi.mmb_reg_id = mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
-		Scan(&targets).Error
+		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
+					on receiver_mi.mmb_reg_id = sender_mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
+		Scan(&receiverInfos).Error
 	if err != nil {
 		resFlag = false
 		errCd = bcnmafiacommon.E001300003
 		errMsg = bcnmafiacommon.E001300003Msg
 		return
 	}
-	if len(targets) < 1 {
-		// 친구 조회
-		err = pParams.Db.Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pParams.SenderMmbRegId).
-			Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) mf
-					on sender_mi.mmb_reg_id = mf.mmb_reg_id`, pParams.SenderMmbRegId, bcnmafiacart.FlagY).
-			Scan(&mmbInfos).Error
-		if err != nil {
-			resFlag = false
-			errCd = bcnmafiacommon.E001300005
-			errMsg = bcnmafiacommon.E001300005Msg
-			return
-		}
-		if len(mmbInfos) < 1 {
-			resFlag = false
-			errCd = bcnmafiacommon.E001300006
-			errMsg = bcnmafiacommon.E001300006Msg
-			return
-		}
-		resFlag = false
-		errCd = bcnmafiacommon.E001300004
-		errMsg = bcnmafiacommon.E001300004Msg
-		return
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewPostForFriends -> Scan(&targets)", targets)
+	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewPostForFriends -> Scan(&receiverInfos)", receiverInfos)
 
 	// 친구가 있는 경우 push 메시지 생성
 	pushData.NotcTypCd = bcnmafiacommon.NotcTyCdFrnd               //알림유형코드
@@ -6825,7 +6828,7 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 	pushData.BrdNo = pParams.BrdNo
 	pushData.BltnNo = pParams.BltnNo
 
-	for _, v := range targets {
+	for _, v := range receiverInfos {
 		// 제목
 		title = v.SenderNick + bcnmafiacart.PushMsgNewPostForFriendsTitleTail
 		// 내용
@@ -6835,11 +6838,11 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 			bcnmafiacart.PushMsgPathDv + // 경로구분자
 			pParams.BrdNm + // 게시판명
 			bcnmafiacart.PushMsgPathDv + // 경로구분자
-			pParams.PostTitleShort + // 게시물 제목(10자 제한)
+			utility.ShortTaleString(pParams.PostTitle, 10) + // 게시물 제목(10자 제한)
 			bcnmafiacart.PushMsgNewPostForFriendsCttTail // 글을 작성하였습니다.
 
 		pushBaseInfo.Db = pParams.Db
-		pushBaseInfo.PushId = v.TargetPushId
+		pushBaseInfo.PushId = v.ReceiverPushId
 		pushBaseInfo.Data = pushData
 		pushBaseInfo.Title = title
 		pushBaseInfo.Ctt = ctt
@@ -6855,9 +6858,9 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
-		mmbNotc.MmbRegId = v.TargetMmbRegId
+		mmbNotc.MmbRegId = v.ReceiverMmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacommon.NotcTyCdFrnd
-		mmbNotc.MbleOsCd = v.TargetMbleOsCd
+		mmbNotc.MbleOsCd = v.ReceiverMbleOsCd
 		mmbNotc.Trmsdt = srvrTime
 		if resFlag {
 			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
@@ -6867,6 +6870,7 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 		mmbNotc.NotcCtt = ctt
 		mmbNotc.Regdt = srvrTime
 
+		// TODO: 중복이 발생하고 있음. 디바이스 정보에 push id 가 동일한 것이 존재함. 하나의 디바이스에 하나의 push id 가 있어야 하는게 아닌가 싶음. 현재는 여러 디바이스가 하나의 push id 를 공유하고 있음.
 		crdValid = pParams.Db.Create(&mmbNotc)
 		err = crdValid.Error
 		if err != nil {
@@ -6899,24 +6903,30 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewPost) (resFlag bool, 
 	)
 
 	// 새 공지글 등록자의 카르텔 회원 조회
-	err = pParams.Db.Select(`md.push_id 		TargetPushId
-								, md.mble_os_cd 	TargetMbleOsCd
-								, target_mi.mmb_reg_id 	TargetMmbRegId
-								, sender_mi.nick 	SenderNick
+	// 보내는 이(sender_mi)는 공지글을 등록한 사람. 대상자(target_mi)는 공지글 작성자를 제외한 카르텔 가입자 모두
+	err = pParams.Db.Select(`target_md.push_id 	ReceiverPushId
+								, target_md.mble_os_cd 	ReceiverMbleOsCd
+								, target_mi.mmb_reg_id 	ReceiverMmbRegId
+								, sender_mi.nick 		SenderNick
 								`).
-		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pParams.SenderMmbRegId).
-		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc
-					on mnc.mmb_reg_id = sender_mi.mmb_reg_id`, pParams.SenderMmbRegId).
-		Joins(`inner join (select * from cart where cart_no) c
-					on c.cart_reg_id = mnc.cart_reg_id`, pParams.CartNo).
+		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pParams.Sender.MmbRegId).
+		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) sender_mnc
+					on sender_mnc.mmb_reg_id = sender_mi.mmb_reg_id`, pParams.Sender.MmbRegId).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+    				on c.cart_reg_id = sender_mnc.cart_reg_id`, pParams.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+    				on cb.cart_reg_id = c.cart_reg_id`, pParams.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cp
+    				on cp.cart_brd_reg_id = cb.cart_brd_reg_id
+					and cp.mmb_reg_id = sender_mi.mmb_reg_id`, pParams.BltnNo).
 		// 카르텔에 가입된 회원 찾기
 		Joins(`inner join (select * from mmb_ntry_cart where noti_notc_yn = 'Y') target_mnc
 					on target_mnc.cart_reg_id = c.cart_reg_id`).
 		// 게시자를 제외한 정상회원만 조회
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and mmb_reg_id != ?) target_mi
-					on target_mi.mmb_reg_id = target_mnc.mmb_reg_id`, bcnmafiamem.Pinnumbersettupcompl, pParams.SenderMmbRegId).
-		Joins(`inner join (select distinct push_id, mmb_reg_id, mble_os_cd from mmb_dvic) md
-					on md.mmb_reg_id = target_mi.mmb_reg_id`).
+					on target_mi.mmb_reg_id = target_mnc.mmb_reg_id`, bcnmafiamem.Pinnumbersettupcompl, pParams.Sender.MmbRegId).
+		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') target_md
+					on target_md.mmb_reg_id = target_mi.mmb_reg_id`).
 		Scan(&targets).Error
 	if err != nil {
 		resFlag = false
@@ -6951,7 +6961,7 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewPost) (resFlag bool, 
 			getKoreanDateString(v.PostRegdt) // 공지글 작성일
 
 		pushBaseInfo.Db = pParams.Db
-		pushBaseInfo.PushId = v.TargetPushId
+		pushBaseInfo.PushId = v.ReceiverPushId
 		pushBaseInfo.Data = pushData
 		pushBaseInfo.Title = title
 		pushBaseInfo.Ctt = ctt
@@ -6967,9 +6977,9 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewPost) (resFlag bool, 
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
-		mmbNotc.MmbRegId = v.TargetMmbRegId
+		mmbNotc.MmbRegId = v.ReceiverMmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacommon.NotcTyCdCartNotc
-		mmbNotc.MbleOsCd = v.TargetMbleOsCd
+		mmbNotc.MbleOsCd = v.ReceiverMbleOsCd
 		mmbNotc.Trmsdt = srvrTime
 		if resFlag {
 			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
@@ -7011,15 +7021,16 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 	)
 
 	// 댓글 작성자 및 댓글을 단 게시글의 작성자 조회
-	err = pParams.Db.Select(`target_md.push_id	TargetPushId
-								, target_md.mble_os_cd 	TargetMbleOsCd
-								, target_mi.mmb_reg_id 	TargetMmbRegId
+	// 보내는 이(sender_mi)는 댓글 작성자이며, 대상자(target_mi)는 게시물의 게시자임.
+	err = pParams.Db.Select(`target_md.push_id	ReceiverPushId
+								, target_md.mble_os_cd 	ReceiverMbleOsCd
+								, target_mi.mmb_reg_id 	ReceiverMmbRegId
 								, sender_mi.nick	 	SenderNick
 								, c.cart_nm				CartNm
 								, cb.brd_nm 			BrdNm
-								, cp.title 				Title
+								, cp.title 				PostTitle
 								`).
-		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ?) sender_mnc`, pParams.SenderMmbRegId).
+		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ?) sender_mnc`, pParams.MmbRegId).
 		Joins(`inner join (select * from cart where cart_no = ?) c
     				on c.cart_reg_id = sender_mnc.cart_reg_id`, pParams.CartNo).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
@@ -7028,12 +7039,13 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
     				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, pParams.BltnNo).
 		Joins(`inner join (select * from mmb_info) target_mi
     				on target_mi.mmb_reg_id = cp.mmb_reg_id`).
-		Joins(`inner join (select * from mmb_dvic) target_md
+		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') target_md
     				on target_md.mmb_reg_id = target_mi.mmb_reg_id`).
 		Joins(`inner join (select * from post_coment where mmb_reg_id = ? and coment_no = ?) pc
-    				on pc.cart_post_reg_id = cp.cart_post_reg_id`, pParams.SenderMmbRegId, pParams.ComentNo).
+    				on pc.cart_post_reg_id = cp.cart_post_reg_id
+					and pc.mmb_reg_id = sender_mnc.mmb_reg_id`, pParams.MmbRegId, pParams.ComentNo).
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) sender_mi
-    				on sender_mi.mmb_reg_id = pc.mmb_reg_id`, pParams.SenderMmbRegId).
+    				on sender_mi.mmb_reg_id = sender_mnc.mmb_reg_id`, pParams.MmbRegId).
 		Scan(&targets).Error
 	if err != nil {
 		resFlag = false
@@ -7070,7 +7082,7 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 			bcnmafiacart.PushMsgNewComentCttTail // 에 댓글을 남겼습니다.
 
 		pushBaseInfo.Db = pParams.Db
-		pushBaseInfo.PushId = v.TargetPushId
+		pushBaseInfo.PushId = v.ReceiverPushId
 		pushBaseInfo.Data = pushData
 		pushBaseInfo.Title = title
 		pushBaseInfo.Ctt = ctt
@@ -7086,9 +7098,9 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
-		mmbNotc.MmbRegId = v.TargetMmbRegId
+		mmbNotc.MmbRegId = v.ReceiverMmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacommon.NotcTyCdCartNewComent
-		mmbNotc.MbleOsCd = v.TargetMbleOsCd
+		mmbNotc.MbleOsCd = v.ReceiverMbleOsCd
 		mmbNotc.Trmsdt = srvrTime
 		if resFlag {
 			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
@@ -7107,6 +7119,126 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		if crdValid.RowsAffected < 1 {
 			utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
 			utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
+		}
+	}
+
+	return
+}
+
+// pushNewSympty 누군가 작성자의 게시글에 감정 등록시 작성자에게 push 알림
+func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, errCd string, errMsg string) {
+	var (
+		pushData     bmlmafiacommon.PushCM00900008
+		pushBaseInfo bmlmafiacommon.PushBaseInfo
+		targets      []bmlmafiacommon.SendDataForPushNewComent
+
+		mmbNotc dbmlmafiacommon.MmbNotc
+
+		srvrTime time.Time
+		title    string
+		ctt      string
+		err      error
+		crdValid *gorm.DB
+	)
+
+	// 감정 작성자 및 감정을 단 게시글의 작성자 조회
+	err = pParams.Db.Select(`target_md.push_id	ReceiverPushId
+								, target_md.mble_os_cd 	ReceiverMbleOsCd
+								, target_mi.mmb_reg_id 	ReceiverMmbRegId
+								, sender_mi.nick	 	SenderNick
+								, c.cart_nm				CartNm
+								, cb.brd_nm 			BrdNm
+								, cp.title 				PostTitle
+								`).
+		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ?) sender_mnc`, pParams.MmbRegId).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+    				on c.cart_reg_id = sender_mnc.cart_reg_id`, pParams.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+    				on cb.cart_reg_id = c.cart_reg_id`, pParams.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cp
+    				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, pParams.BltnNo).
+		Joins(`inner join (select * from mmb_info) target_mi
+    				on target_mi.mmb_reg_id = cp.mmb_reg_id`).
+		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') target_md
+    				on target_md.mmb_reg_id = target_mi.mmb_reg_id`).
+		Joins(`inner join (select * from mmb_post_sympty where mmb_reg_id = ?) pc
+    				on pc.cart_post_reg_id = cp.cart_post_reg_id
+					and pc.mmb_reg_id = sender_mnc.mmb_reg_id`, pParams.MmbRegId).
+		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) sender_mi
+    				on sender_mi.mmb_reg_id = sender_mnc.mmb_reg_id`, pParams.MmbRegId).
+		Scan(&targets).Error
+	if err != nil {
+		resFlag = false
+		errCd = bcnmafiacommon.E001300003
+		errMsg = bcnmafiacommon.E001300003Msg
+		return
+	}
+	if len(targets) < 1 {
+		resFlag = false
+		errCd = bcnmafiacommon.E001300004
+		errMsg = bcnmafiacommon.E001300004Msg
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewSympty -> Scan(&targets)", targets)
+
+	// 친구가 있는 경우 push 메시지 생성
+	pushData.NotcTypCd = bcnmafiacommon.NotcTyCdCartNewSympty      //알림유형코드
+	pushData.LnkScrnCd = bcnmafiacommon.PushLnkCdNewSymptyAtMyPost //링크화면코드
+	pushData.CartNo = pParams.CartNo
+	pushData.BrdNo = pParams.BrdNo
+	pushData.BltnNo = pParams.BltnNo
+
+	for _, v := range targets {
+		// 제목
+		title = v.CartNm + bcnmafiacart.PushMsgNewSymptyTitleTail
+		// 내용
+		ctt = v.SenderNick + // 친구닉네임
+			bcnmafiacart.PushMsgNewPostForFriendsCttMiddle + // 님이
+			v.CartNm + // 카르텔명
+			bcnmafiacart.PushMsgPathDv + // 경로구분자
+			v.BrdNm + // 게시판명
+			bcnmafiacart.PushMsgPathDv + // 경로구분자
+			utility.ShortTaleString(v.Title, 10) + // 게시물 제목(10자 제한)
+			bcnmafiacart.PushMsgNewSymptyCttTail // 에 댓글을 남겼습니다.
+
+		pushBaseInfo.Db = pParams.Db
+		pushBaseInfo.PushId = v.ReceiverPushId
+		pushBaseInfo.Data = pushData
+		pushBaseInfo.Title = title
+		pushBaseInfo.Ctt = ctt
+
+		// 발송
+		resFlag, errCd, errMsg = utility.SendPush(pushBaseInfo)
+		if !resFlag {
+			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> SendPush(pushBaseInfo) "+errCd+" "+errMsg, pushBaseInfo)
+		}
+
+		// DB 시간 조회
+		srvrTime, _ = utility.GetSrvrTime(pParams.Db)
+
+		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
+		// 알림 기록 mmb_notc
+		mmbNotc.MmbRegId = v.ReceiverMmbRegId
+		mmbNotc.NotcTypCd = bcnmafiacommon.NotcTyCdCartNewSympty
+		mmbNotc.MbleOsCd = v.ReceiverMbleOsCd
+		mmbNotc.Trmsdt = srvrTime
+		if resFlag {
+			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		} else {
+			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		}
+		mmbNotc.NotcCtt = ctt
+		mmbNotc.Regdt = srvrTime
+
+		crdValid = pParams.Db.Create(&mmbNotc)
+		err = crdValid.Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
+			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) err ", err.Error())
+		}
+		if crdValid.RowsAffected < 1 {
+			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
+			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
 		}
 	}
 

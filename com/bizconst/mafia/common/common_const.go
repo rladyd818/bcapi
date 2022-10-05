@@ -75,16 +75,16 @@ const (
 	NotcTyCdCartJoinApv   = "AL00100005" // 카르텔 회원 가입 승인 알림
 	NotcTyCdCartNotc      = "AL00100006" // 카르텔 공지 알림
 	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
-	NotcTyCdCartSympty    = "AL00100008" // 카르텔 게시글 감정 표현 알림
-	NotcTyCdCartStop      = "AL00100009" // 카르텔 회원 정지 알림
+	NotcTyCdCartNewSympty = "AL00100008" // 카르텔 게시글 감정 표현 알림
+	NotcTyCdCartMmbStStop = "AL00100009" // 카르텔 회원 정지 알림
 
 	// 알림 링크(이동)화면코드
 	PushLnkCdNewPostForFriends = "CM00200606" // 친구에게 나의 게시글 작성 알림 링크코드
 	PushLnkCdNewJoinCart       = "CM00200600" // 카르텔 가입 승인 알림 링크코드
 	PushLnkCdNewNoticemttrs    = "CM00200083" // 카르텔 공지사항 등록 알림 링크코드
-	PushLnkCdNewComentAtMyPost = "CM00200083" // 카르텔 게시판 본인 게시글에 댓글 등록 알림 링크코드
-	PushLnkCdNewSymptyAtMyPost = "CM00200083" // 카르텔 게시판 게시글에 감정 등록 알림 링크코드
-	PushLnkCdMmbStopCart       = "CM00200083" // 카르텔 회원 정지 알림 링크코드
+	PushLnkCdNewComentAtMyPost = "CM00200606" // 카르텔 게시판 본인 게시글에 댓글 등록 알림 링크코드
+	PushLnkCdNewSymptyAtMyPost = "CM00200606" // 카르텔 게시판 게시글에 감정 등록 알림 링크코드
+	PushLnkCdMmbStopCart       = "CM00200600" // 카르텔 회원 정지 알림 링크코드
 )
 
 //  오류코드
@@ -713,9 +713,9 @@ const (
 	E001201087     = "E001201087"
 	E001201087Caus = "게시물 삭제 실패"
 	E001201087Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
-	E001201088     = "E001201088"
-	E001201088Caus = "게시물 수정 불가"
-	E001201088Msg  = "게시물의 투표가 진행중이거나 종료된 게시물의 수정은 허용되지 않습니다. 불편하시더라도 본 게시물을 삭제 후 신규로 등록하여 주시기 바랍니다."
+	E001201088     = "E001201046"
+	E001201088Caus = "공감 중복"
+	E001201088Msg  = "이미 등록이 되어 있습니다."
 	E001201089     = "E001201089"
 	E001201089Caus = "게시물 등록자와 요청자 불일치"
 	E001201089Msg  = "게시물의 등록자와 수정/삭제 요청자가 동일한 회원이 아니므로 수정/삭제할 수 없습니다."

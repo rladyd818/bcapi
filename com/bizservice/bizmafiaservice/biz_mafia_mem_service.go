@@ -979,7 +979,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 		mmbDvic.MmbRegId = mmbInfo.MmbRegId
 		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
-		crdValid = tx.Updates(&mmbDvic)
+		crdValid = tx.Model(&mmbDvic).Where(`udid = ?`, mmbDvic.Udid).Updates(&mmbDvic)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
@@ -1725,7 +1725,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 		mmbDvic.MmbRegId = mmbInfo.MmbRegId
 		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
-		crdValid = tx.Updates(&mmbDvic)
+		crdValid = tx.Model(&mmbDvic).Where(`udid = ?`, mmbDvic.Udid).Updates(&mmbDvic)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
@@ -2629,7 +2629,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
 		// 디바이스 정보 조회 후 없을 시 생성
-		crdValid = tx.Updates(&mmbDvic)
+		crdValid = tx.Model(&mmbDvic).Where(`udid = ?`, mmbDvic.Udid).Updates(&mmbDvic)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
