@@ -212,3 +212,26 @@ type Stk struct {
 type MafCrdStkListInqReply struct {
 	StkList []Stk `json:"stakg_list"` //스테이킹목록
 }
+
+// 마피아카드스테이킹보상목록조회 요청
+type MafCrdStkRwrdListInq struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                 //관리자번호
+	NftCrdNo         string `json:"nft_card_number" binding:"required"`              //NFT카드번호
+	StkRwrdSrchStrdt string `json:"stakg_reward_search_startdt" binding:"omitempty"` //스테이킹보상검색시작일
+	StkRwrdSrchEnddt string `json:"stakg_reward_search_enddate" binding:"omitempty"` //스테이킹보상검색종료일
+	PageNo           int64  `json:"page_number" binding:"required"`                  //페이지번호
+	Pagerecnum       int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수                        //페이지당출력레코드수                 //페이지당출력레코드수
+}
+
+type StkRwrd struct {
+	StkRwrddt string `json:"stakg_rewarddate"`  //스테이킹보상일
+	MmbNo     string `json:"member_number"`     //회원번호
+	Nick      string `json:"nickname"`          //닉네임
+	MmbStNm   string `json:"member_state_name"` //회원상태명
+	RwrdQnt   string `json:"reward_quantity"`   //보상수량
+}
+
+// 마피아카드스테이킹보상목록조회 회신
+type MafCrdStkRwrdListInqReply struct {
+	StkRwrdList []StkRwrd `json:"stakg_reward_list"` //스테이킹보상목록
+}

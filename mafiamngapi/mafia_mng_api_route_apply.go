@@ -88,6 +88,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/maficardgiftlistinquiry", MafCrdGftListInqReq) // W-MNG-NFT-03-001 마피아 카드 선물 목록 조회
 
 		rgAppApiNft.POST("/maficardstakglistinquiry", MafCrdStkListInqReq) // W-MNG-NFT-04-001 마피아 카드 스테이킹 목록 조회
+
+		rgAppApiNft.POST("/maficardstakgrewardlistinquiry", MafCrdStkRwrdListInqReq) // W-MNG-NFT-05-001 마피아 카드 스테이킹 보상 목록 조회
 	}
 
 	// 카르텔
