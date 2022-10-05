@@ -69,6 +69,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/membermangementcardgifttransactionlistinquiry", mmbMgntCrdGftTrscListInq) // W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
 		rgMngApiMem.POST("/membermangementcardstakghistorylistinquiry", mmbMgntCrdStkHistListInq)    // W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
 		rgMngApiMem.POST("/membermangementcardstakgrewardlistinquiry", mmbMgntCrdStkRwrdListInq)     // W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
+
+		// 친구
+		rgMngApiMem.POST("/membermangementmemberfriendlistinquiry", MmbMgntMmbFrndListInqReq)               // W-MNG-MEM-07-001 회원 관리 회원 친구 목록 조회 요청
+		rgMngApiMem.POST("/membermangementblokfriendlistinquiry", MmbMgntBlkFrndListInqReq)                 // W-MNG-MEM-07-002 회원 관리 차단 친구 목록 조회 요청
+		rgMngApiMem.POST("/membermangementcartlfriendinvitationlistinquiry", MmbMgntCartFrndIvtnListInqReq) // W-MNG-MEM-07-003 회원 관리 카르텔 친구 초대 목록 조회 요청
 	}
 
 	// NFT

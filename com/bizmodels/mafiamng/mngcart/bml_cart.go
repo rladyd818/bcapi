@@ -1,6 +1,6 @@
 package mngcart
 
-// 보스목록요청
+// BosListReq - 보스목록요청
 type BosListReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`       //관리자번호
 	MmbNm        string `json:"member_name" binding:"required"`        //회원명
@@ -20,18 +20,18 @@ type BosList struct {
 	AcrdHoldCnt int    `json:"acard_holding_count" gorm:"column:a_crd_cnt"` //A카드보유수
 }
 
-// 보스목록회신
+// BosListReply - 보스목록회신
 type BosListReply struct {
 	BosList []BosList `json:"boss_list"` //보스목록
 }
 
-// 보스상세정보요청
+// BosDtlsInfoReq - 보스상세정보요청
 type BosDtlsInfoReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 }
 
-// 보스상세정보회신
+// BosDtlsInfoReply - 보스상세정보회신
 type BosDtlsInfoReply struct {
 	MmbNo   string `json:"member_number" gorm:"column:mmb_no"`        //회원번호
 	Nick    string `json:"nickname" gorm:"column:nick"`               //닉네임
@@ -39,7 +39,7 @@ type BosDtlsInfoReply struct {
 	Ntrydt  string `json:"entrydate" gorm:"column:ntrydt"`            //가입일
 }
 
-// 보스카드증여요청
+// BosCrdDonaReq - 보스카드증여요청
 type BosCrdDonaReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
@@ -47,7 +47,7 @@ type BosCrdDonaReq struct {
 	NftCrdNo   string `json:"nft_card_number" binding:"required"`     //NFT카드번호
 }
 
-// 보스보유카드목록요청
+// BosHoldCrdListReq - 보스보유카드목록요청
 type BosHoldCrdListReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
@@ -70,12 +70,12 @@ type BosHoldCrdList struct {
 	BlkchnNm       string `json:"blockchain_name" gorm:"column:blkchn_dv_nm"`                 //블록체인명
 }
 
-// 보스보유카드목록회신
+// BosHoldCrdListReply - 보스보유카드목록회신
 type BosHoldCrdListReply struct {
 	BosHoldCrdList []BosHoldCrdList `json:"boss_holding_card_list"` //보스보유카드목록
 }
 
-// 보스보유카드회수요청
+// BosHoldCrdWthdReq - 보스보유카드회수요청
 type BosHoldCrdWthdReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
@@ -83,7 +83,7 @@ type BosHoldCrdWthdReq struct {
 	NftCrdNo   string `json:"nft_card_number" binding:"required"`     //NFT카드번호
 }
 
-// 증여카드목록요청
+// DonaCrdListReq - 증여카드목록요청
 type DonaCrdListReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`            //관리자번호
 	BlkchnDvCd   string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
@@ -92,13 +92,13 @@ type DonaCrdListReq struct {
 	NftCrdAfltCd string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
 }
 
-// 증여카드목록회신
+// 증여카드목록회신 - 증여카드목록
 type DonaCrdList struct {
 	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
 	NftCrdNm string `json:"nft_card_name"`   //NFT카드명
 }
 
-// 증여카드목록회신
+// DonaCrdListReply - 증여카드목록회신
 type DonaCrdListReply struct {
 	DonaCrdList []DonaCrdList `json:"donation_card_list"` //증여카드목록
 }
