@@ -1276,3 +1276,61 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pMafCrdGftListInq *bmlmafiamngnft.MafC
 
 	return true, "", "", ret
 }
+
+// MafCrdStkListInqReqInfo : 마피아 카드 스테이킹 목록 조회 요청 정보
+// @Summary : 마피아 카드 스테이킹 목록을 가져온다.
+// @Description :
+// @Param db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafCrdStkListInq
+// @Return bool, string, string, string, bmlmafiamngnft.MafCrdStkListInqReply
+func MafCrdStkListInqReqInfo(db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafCrdStkListInq) (bool, string, string, bmlmafiamngnft.MafCrdStkListInqReply) {
+	var ret bmlmafiamngnft.MafCrdStkListInqReply
+
+	dbGftTrscInfo := db.Select(`
+		DATE_FORMAT(mncsh.stk_regdt, '%Y.%m.%d %T') as stk_regdt,
+		DATE_FORMAT(mncsh.stk_reledt, '%Y.%m.%d %T') as stk_reledt,
+		CASE mncsh.nft_crd_stk_st_cd 
+			WHEN "NF00400001" THEN "스테이킹등록"
+			WHEN "NF00400002" THEN "스테이킹등록해제"
+			ELSE ""
+		END as stk_st_nm,
+		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as mmb_no,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as nick,
+		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id)
+			WHEN "MB00500005" THEN "가입완료"
+			WHEN "MB00500006" THEN "정지"
+			WHEN "MB00500007" THEN "탈퇴"
+			WHEN "MB00500008" THEN "휴면"
+			ELSE ""
+		END as mmb_st_nm
+		`)
+	dbGftTrscInfo = dbGftTrscInfo.Table("mmb_nft_crd_stk_hist mncsh")
+	dbGftTrscInfo = dbGftTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsh.nft_crd_reg_id")
+	dbGftTrscInfo = dbGftTrscInfo.Where("nc.nft_crd_no = ?", pMafCrdStkListInq.NftCrdNo)
+
+	switch pMafCrdStkListInq.StkHistTrmSrchDvCd {
+	case "NF01000001":
+		dbGftTrscInfo = dbGftTrscInfo.Where("mncsh.stk_regdt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt)
+		dbGftTrscInfo = dbGftTrscInfo.Scopes(utility.MblePaginate(int(pMafCrdStkListInq.PageNo), int(pMafCrdStkListInq.Pagerecnum), "mncsh.stk_regdt DESC"))
+	case "NF01000002":
+		dbGftTrscInfo = dbGftTrscInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt)
+		dbGftTrscInfo = dbGftTrscInfo.Scopes(utility.MblePaginate(int(pMafCrdStkListInq.PageNo), int(pMafCrdStkListInq.Pagerecnum), "mncsh.stk_reledt DESC"))
+	default:
+		// 스테이킹이력기간검색구분코드 에러
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->StkHistTrmSrchDvCd error", pMafCrdStkListInq.StkHistTrmSrchDvCd)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300018)
+		return false, bcnmafiamngcommon.MngE000300018, bcnmafiamngcommon.MngE000300018Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
+	}
+	dbGftTrscInfo = dbGftTrscInfo.Scan(&ret.StkList)
+	if err := dbGftTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->dbGftTrscInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300017)
+		return false, bcnmafiamngcommon.MngE000300017, bcnmafiamngcommon.MngE000300017Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.StkList == nil {
+		ret.StkList = make([]bmlmafiamngnft.Stk, 0)
+	}
+
+	return true, "", "", ret
+}
