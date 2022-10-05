@@ -138,3 +138,100 @@ type MafCrdDel struct {
 	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
 }
+
+// 마피아카드거래목록조회 요청
+type MafCrdTrscListInq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`             //관리자번호
+	NftCrdNo     string `json:"nft_card_number" binding:"required"`          //NFT카드번호
+	TrscTrmStrdt string `json:"transaction_term_startdt" binding:"required"` //거래기간시작일
+	TrscTrmEnddt string `json:"transaction_term_enddate" binding:"required"` //거래기간종료일
+	PageNo       int64  `json:"page_number" binding:"required"`              //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`               //페이지당출력레코드수
+}
+
+type MafCrdTrsc struct {
+	Trddy           string `json:"trdigday"`                         //거래일
+	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
+	TnsfMmbNick     string `json:"transfer_member_nickname"`         //양도회원닉네임
+	UdtkMmbNick     string `json:"undertake_member_nickname"`        //양수회원닉네임
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	NftTknId        string `json:"nft_token_id"`                     //NFT토큰ID
+	TrsnId          string `json:"transaction_id"`
+}
+
+// 마피아카드거래목록조회 회신
+type MafCrdTrscListInqReply struct {
+	MafCrdTrscList []MafCrdTrsc `json:"mafi_card_transaction_list"` //마피아카드거래목록                  //트랜잭션ID
+}
+
+// 마피아카드선물목록조회 요청
+type MafCrdGftListInq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                   //관리자번호
+	NftCrdNo        string `json:"nft_card_number" binding:"required"`                //NFT카드번호
+	GftTrscTrmStrdt string `json:"gift_transaction_term_startdt" binding:"omitempty"` //선물거래기간시작일
+	GftTrscTrmEnddt string `json:"gift_transaction_term_enddate" binding:"omitempty"` //선물거래기간종료일
+	PageNo          int64  `json:"page_number" binding:"required"`                    //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                     //페이지당출력레코드수
+}
+
+type MafCrdGft struct {
+	Trddy    string `json:"trdigday"`               //거래일
+	TrscNo   string `json:"transaction_number"`     //거래번호
+	TrscStNm string `json:"transaction_state_name"` //거래상태명
+	TnsfNm   string `json:"transfer_name"`          //양도명
+	UdtkNm   string `json:"undertake_name"`         //양수명
+}
+
+// 마피아카드선물목록조회 회신
+type MafCrdGftListInqReply struct {
+	MafCrdGftList []MafCrdGft `json:"mafi_card_gift_list"` //마피아카드선물목록
+}
+
+// 마피아카드스테이킹목록조회 요청
+type MafCrdStkListInq struct {
+	AdmnNo              string `json:"admin_number" binding:"required"`                        //관리자번호
+	NftCrdNo            string `json:"nft_card_number" binding:"required"`                     //NFT카드번호
+	StkHistTrmSrchDvCd  string `json:"stakg_history_term_search_div_code" binding:"omitempty"` //스테이킹이력기간검색구분코드
+	StkHistSrchTrmStrdt string `json:"stakg_history_search_term_startdt" binding:"omitempty"`  //스테이킹이력검색기간시작일
+	StkHistSrchTrmEnddt string `json:"stakg_history_search_term_enddate" binding:"omitempty"`  //스테이킹이력검색기간종료일
+	PageNo              int64  `json:"page_number" binding:"required"`                         //페이지번호
+	Pagerecnum          int64  `json:"pagerecnum" binding:"required"`                          //페이지당출력레코드수                 //페이지당출력레코드수
+}
+
+type Stk struct {
+	StkRegdt  string `json:"stakg_registdate"`  //스테이킹등록일
+	StkReledt string `json:"stakg_relesdate"`   //스테이킹해제일
+	StkStNm   string `json:"stakg_state_name"`  //스테이킹상태명
+	MmbNo     string `json:"member_number"`     //회원번호
+	Nick      string `json:"nickname"`          //닉네임
+	MmbStNm   string `json:"member_state_name"` //회원상태명
+}
+
+// 마피아카드스테이킹목록조회 회신
+type MafCrdStkListInqReply struct {
+	StkList []Stk `json:"stakg_list"` //스테이킹목록
+}
+
+// 마피아카드스테이킹보상목록조회 요청
+type MafCrdStkRwrdListInq struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                 //관리자번호
+	NftCrdNo         string `json:"nft_card_number" binding:"required"`              //NFT카드번호
+	StkRwrdSrchStrdt string `json:"stakg_reward_search_startdt" binding:"omitempty"` //스테이킹보상검색시작일
+	StkRwrdSrchEnddt string `json:"stakg_reward_search_enddate" binding:"omitempty"` //스테이킹보상검색종료일
+	PageNo           int64  `json:"page_number" binding:"required"`                  //페이지번호
+	Pagerecnum       int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수                        //페이지당출력레코드수                 //페이지당출력레코드수
+}
+
+type StkRwrd struct {
+	StkRwrddt string `json:"stakg_rewarddate"`  //스테이킹보상일
+	MmbNo     string `json:"member_number"`     //회원번호
+	Nick      string `json:"nickname"`          //닉네임
+	MmbStNm   string `json:"member_state_name"` //회원상태명
+	RwrdQnt   string `json:"reward_quantity"`   //보상수량
+}
+
+// 마피아카드스테이킹보상목록조회 회신
+type MafCrdStkRwrdListInqReply struct {
+	StkRwrdList []StkRwrd `json:"stakg_reward_list"` //스테이킹보상목록
+}

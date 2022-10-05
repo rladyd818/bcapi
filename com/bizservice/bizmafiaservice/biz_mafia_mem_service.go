@@ -45,7 +45,6 @@ import (
 	"github.com/markbates/goth/providers/kakao"
 	"golang.org/x/oauth2"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 var (
@@ -964,32 +963,33 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+		enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400052, bcnmafiacommon.E000400052Caus, bcnmafiacommon.E000400052Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(mmbDvic.Udid) < 1 {
+		tx.Rollback()
 		enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 회원 디바이스 정보
-	mmbDvic.MmbRegId = mmbInfo.MmbRegId
-	mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-
-	// 디바이스 정보 조회 후 없을 시 생성
-	crdValid = tx.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "udid"}},
-		DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-	}).Create(&mmbDvic)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
-		enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Caus, bcnmafiacommon.E000400023Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
+	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
+		// 회원 디바이스 정보
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+			enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Caus, bcnmafiacommon.E000400023Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Caus, bcnmafiacommon.E000400024Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
 	}
-	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
-		enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Caus, bcnmafiacommon.E000400024Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	crdValid = nil
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
@@ -1438,19 +1438,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, pRequest.Pin_No)
 
 	// -------------3. 핀번호 저장
-	crdValid = tx.Model(&mmbInfo).Update("pin_no", pinHashStr)
-	err = crdValid.Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Update(mmbInfo) pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("Pin_NoSave --> Update(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Caus, bcnmafiacommon.E000400033Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
-		enc = enc.NewErrNCode("Pin_NoSave --> Update(mmbInfo)", bcnmafiacommon.E000400034, bcnmafiacommon.E000400034Caus, bcnmafiacommon.E000400034Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	crdValid = nil
+	mmbInfo.PinNo = pinHashStr
 
 	// -------------4. 회원상태 변경 저장
 	mmbInfo.MmbStCd = string(bcnmafiamem.Pinnumbersettupcompl)
@@ -1718,21 +1706,19 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
-		enc = enc.NewErrNCode("LgnSocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
+		enc = enc.NewErrNCode("LgnSocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400052, bcnmafiacommon.E000400052Caus, bcnmafiacommon.E000400052Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(mmbDvic.Udid) < 1 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
 	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
 		// 회원 디바이스 정보
-		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-
-		// 디바이스 정보 조회 후 없을 시 생성
-		crdValid = tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "udid"}},
-			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-		}).Create(&mmbDvic)
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
@@ -2620,21 +2606,19 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
-		enc = enc.NewErrNCode("PinNoLostSave --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
+		enc = enc.NewErrNCode("PinNoLostSave --> Find(&mmbDvic)", bcnmafiacommon.E000400052, bcnmafiacommon.E000400052Caus, bcnmafiacommon.E000400052Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(mmbDvic.Udid) < 1 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400022, bcnmafiacommon.E000400022Caus, bcnmafiacommon.E000400022Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
 	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
 		// 회원 디바이스 정보
-		mmbDvic.MmbRegId = mmbInfo.MmbRegId
-		mmbDvic.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-
-		// 디바이스 정보 조회 후 없을 시 생성
-		crdValid = tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "udid"}},
-			DoUpdates: clause.AssignmentColumns([]string{"mmb_reg_id", "moddt"}),
-		}).Create(&mmbDvic)
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()

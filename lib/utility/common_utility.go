@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/gin-gonic/gin"
@@ -29,6 +30,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 )
 
 // 환경설정
@@ -905,4 +907,45 @@ func GinBodyLogMiddleware() gin.HandlerFunc {
 
 		PrintLog(bcncommon.SystemLogDebug, "Response body:::: "+res)
 	}
+}
+
+// ShortTaleString 말미 줄임
+func ShortTaleString(s string, maxLen int) string {
+	b := []byte(s)  // 대상문자열을 바이트로 변환
+	idxs := []int{} // 각 문자의 바이트스트링 인덱스
+	idx := 0        // 현재 문자의 바이트스트링 인덱스
+	for i := 0; i <= maxLen; i++ {
+		_, size := utf8.DecodeRune(b[idx:])
+		// maxLen 보다 글자수가 많으면 중단
+		if i == maxLen && size > 0 {
+			idx = idxs[i-4]
+			return s[:idx] + "..."
+		}
+		idx += size
+		idxs = append(idxs, idx)
+	}
+	return s[:idx]
+}
+
+// SendPush push 발송
+func SendPush(pParams bmlmafiacommon.PushBaseInfo) (resFlag bool, errCd string, errMsg string) {
+	var (
+		errPushMsg  string
+		pushMsgData map[string]string
+	)
+
+	// Push Data 생성
+	resFlag, errPushMsg, pushMsgData = ConvertStructToMap(pParams.Data)
+	if !resFlag {
+		PrintLog(bcncommon.SystemLogError, "SendPush->ConvertStructToMap", errPushMsg)
+	}
+
+	// Push 발송
+	resFlag, errCd, errMsg = PushFirebase(pParams.Db, pParams.MmbNo, pParams.MmbRegId, pParams.PushId, pParams.Title, pParams.Ctt, pushMsgData)
+	if !resFlag {
+		PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errCd)
+		PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errMsg)
+	}
+
+	return
 }

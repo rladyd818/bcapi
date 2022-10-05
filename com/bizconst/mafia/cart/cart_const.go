@@ -104,7 +104,15 @@ const (
 
 	// push
 	PushMsgPathDv                     = " > "
+	PushMsgSpace                      = " "
+	PushMsgNewLine                    = "\n"
 	PushMsgNewPostForFriendsTitleTail = "님의 새로운 게시글 알림"
 	PushMsgNewPostForFriendsCttMiddle = "님이 "
 	PushMsgNewPostForFriendsCttTail   = "으로 글을 작성하였습니다."
+	PushMsgNewNoticemttrsTitleTail    = " 공지 알림"
+	PushMsgNewNoticemttrsCttMiddle    = "에서 공지가 도착했습니다."
+	PushMsgNewComentTitleTail         = " 게시글 댓글 알림"
+	PushMsgNewComentCttTail           = "에 댓글을 남겼습니다."
+	PushMsgNewSymptyTitleTail         = " 게시글 감정 표현 알림"
+	PushMsgNewSymptyCttTail           = "에 감정을 표현했습니다."
 )
