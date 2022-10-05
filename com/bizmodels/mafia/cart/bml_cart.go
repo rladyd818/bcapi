@@ -684,26 +684,28 @@ type PostComentRegReply struct {
 }
 
 type PostNBlk struct {
-	CartPostRegId     string         `json:"cartl_post_reg_id"`         //카르텔게시물등록ID
-	CartBrdRegId      string         `json:"cartl_board_reg_id"`        //카르텔게시판등록ID
-	PrtsCartPostRegId string         `json:"parents_cartl_post_reg_id"` //부모카르텔게시물등록ID
-	PostLvl           int64          `json:"post_level"`                //게시물레벨
-	MmbRegId          string         `json:"member_reg_id"`             //회원등록ID
-	BltnNo            string         `json:"bulletin_number"`           //게시번호
-	Title             string         `json:"title"`                     //제목
-	Ctt               string         `json:"contents"`                  //내용
-	PostStCd          string         `json:"post_state_code"`           //게시물상태코드
-	FileApndYn        string         `json:"file_appendix_fg"`          //파일첨부여부
-	VotYn             string         `json:"vote_fg"`                   //투표여부
-	FileTotCnt        int64          `json:"file_tot_count"`            //파일총수
-	ComentTotCnt      int64          `json:"comment_tot_count"`         //댓글총수
-	ComentWrtgYn      string         `json:"comment_writing_fg"`        //댓글작성여부
-	Regdt             time.Time      `json:"registdate"`                //등록일
-	Regr              string         `json:"regusr"`                    //등록자
-	Moddt             sql.NullTime   `json:"moddate"`                   //수정일
-	Modifr            sql.NullString `json:"modusr"`                    //수정자
-	BlkMmbRegId       string         `json:"blok_member_reg_id"`        //차단회원등록ID
-	Blkfrddt          time.Time      `json:"blokfrenddate"`             //차단일
+	CartPostRegId     string         `json:"cartl_post_reg_id"`                //카르텔게시물등록ID
+	CartBrdRegId      string         `json:"cartl_board_reg_id"`               //카르텔게시판등록ID
+	CartNm            string         `json:"cartl_name" gorm:"column:cart_nm"` //카르텔명
+	BrdNm             string         `json:"board_name" gorm:"column:brd_nm"`  //게시판명
+	PrtsCartPostRegId string         `json:"parents_cartl_post_reg_id"`        //부모카르텔게시물등록ID
+	PostLvl           int64          `json:"post_level"`                       //게시물레벨
+	MmbRegId          string         `json:"member_reg_id"`                    //회원등록ID
+	BltnNo            string         `json:"bulletin_number"`                  //게시번호
+	Title             string         `json:"title"`                            //제목
+	Ctt               string         `json:"contents"`                         //내용
+	PostStCd          string         `json:"post_state_code"`                  //게시물상태코드
+	FileApndYn        string         `json:"file_appendix_fg"`                 //파일첨부여부
+	VotYn             string         `json:"vote_fg"`                          //투표여부
+	FileTotCnt        int64          `json:"file_tot_count"`                   //파일총수
+	ComentTotCnt      int64          `json:"comment_tot_count"`                //댓글총수
+	ComentWrtgYn      string         `json:"comment_writing_fg"`               //댓글작성여부
+	Regdt             time.Time      `json:"registdate"`                       //등록일
+	Regr              string         `json:"regusr"`                           //등록자
+	Moddt             sql.NullTime   `json:"moddate"`                          //수정일
+	Modifr            sql.NullString `json:"modusr"`                           //수정자
+	BlkMmbRegId       string         `json:"blok_member_reg_id"`               //차단회원등록ID
+	Blkfrddt          time.Time      `json:"blokfrenddate"`                    //차단일
 }
 
 // PostComentChgReq "CART-15-003	댓글 수정 요청"

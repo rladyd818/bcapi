@@ -928,7 +928,7 @@ func ShortTaleString(s string, maxLen int) string {
 }
 
 // SendPush push 발송
-func SendPush(pParams bmlmafiacommon.PushBaseInfo) (resFlag bool, errCd string, errMsg string) {
+func SendPush(pParams bmlmafiacommon.SendPushParam) (resFlag bool, errCd string, errMsg string) {
 	var (
 		errPushMsg  string
 		pushMsgData map[string]string
@@ -941,7 +941,7 @@ func SendPush(pParams bmlmafiacommon.PushBaseInfo) (resFlag bool, errCd string, 
 	}
 
 	// Push 발송
-	resFlag, errCd, errMsg = PushFirebase(pParams.Db, pParams.MmbNo, pParams.MmbRegId, pParams.PushId, pParams.Title, pParams.Ctt, pushMsgData)
+	resFlag, errCd, errMsg = PushFirebase(pParams.Db, "", "", pParams.PushId, pParams.Title, pParams.Ctt, pushMsgData)
 	if !resFlag {
 		PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errCd)
 		PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errMsg)
