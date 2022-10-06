@@ -66,25 +66,6 @@ const (
 	MmbNotcStCdSending     = "MB00100003" // 발송중
 	MmbNotcStCdSendSucceed = "MB00100004" // 발송완료
 	MmbNotcStCdSendFailed  = "MB00100005" // 발송실패
-
-	// 알림유형코드
-	NotcTyCdMafiaNotc     = "AL00100001" // 마피아 공지 알림
-	NotcTyCdFrnd          = "AL00100002" // 친구 알림
-	NotcTyCdStkRwrdTrm    = "AL00100003" // 마피아 스테이킹 보상 지급 알림
-	NotcTyCdCartIvtn      = "AL00100004" // 카르텔 회원 초대 알림
-	NotcTyCdCartJoinApv   = "AL00100005" // 카르텔 회원 가입 승인 알림
-	NotcTyCdCartNotc      = "AL00100006" // 카르텔 공지 알림
-	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
-	NotcTyCdCartNewSympty = "AL00100008" // 카르텔 게시글 감정 표현 알림
-	NotcTyCdCartMmbStStop = "AL00100009" // 카르텔 회원 정지 알림
-
-	// 알림 링크(이동)화면코드
-	PushLnkCdNewPostForFriends = "CM00200606" // 친구에게 나의 게시글 작성 알림 링크코드
-	PushLnkCdNewJoinCart       = "CM00200600" // 카르텔 가입 승인 알림 링크코드
-	PushLnkCdNewNoticemttrs    = "CM00200083" // 카르텔 공지사항 등록 알림 링크코드
-	PushLnkCdNewComentAtMyPost = "CM00200606" // 카르텔 게시판 본인 게시글에 댓글 등록 알림 링크코드
-	PushLnkCdNewSymptyAtMyPost = "CM00200606" // 카르텔 게시판 게시글에 감정 등록 알림 링크코드
-	PushLnkCdMmbStopCart       = "CM00200600" // 카르텔 회원 정지 알림 링크코드
 )
 
 //  오류코드

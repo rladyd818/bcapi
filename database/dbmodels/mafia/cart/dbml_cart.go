@@ -51,9 +51,10 @@ func (MmbCartScorAcqsHist) TableName() string {
 
 // MmbCartFrndIvtn : 회원카르텔친구초대
 type MmbCartFrndIvtn struct {
-	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	CartRegId string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
-	NrstInvdt time.Time `json:"nrt_invttdate" gorm:"column:nrst_invdt"`              //최근초대일
+	MmbRegId        string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`            //회원등록ID
+	CartRegId       string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`            //카르텔등록ID
+	IvtnRegMmbRegId string    `json:"invitation_reg_member_reg_id" gorm:"column:ivtn_reg_mmb_reg_id"` //초대등록회원등록ID
+	NrstInvdt       time.Time `json:"nrt_invttdate" gorm:"column:nrst_invdt"`                         //최근초대일
 }
 
 // TableName : mmb_cart_frnd_ivtn

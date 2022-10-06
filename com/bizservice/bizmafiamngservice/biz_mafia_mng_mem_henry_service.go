@@ -111,8 +111,8 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		mmbInfoNCncrnNSocs []bmlmafiamngmem.MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq
 		mmbMafCrds         []bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq
 
-		crdValid  *gorm.DB
-		urlDomain string
+		crdValid             *gorm.DB
+		urlDomain, urlPrefix string
 
 		enc *utility.ErrNCode
 		err error
@@ -169,6 +169,13 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		reply.MmbCncrnSphrList = append(reply.MmbCncrnSphrList, bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq{MmbCncrnSphrNm: v.MmbCncrnSphrNm})
 	}
 
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
+
 	// 회원의 마피아 카드 목록 조회
 	crdValid = db.Select(`nc.nft_crd_no 										NftCrdNo
 								, nc.nft_crd_dv_cd
@@ -184,8 +191,9 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 								, if(nc.utlty_crd_mont_yn = ?, '장착됨', '장착되지 않음') UtltyCrdMontYnNm
 								, nc.blkchn_dv_cd
 								, ccibcn.com_cd_nm 									BlkchnNm
-								, nc.trsn_id 										BlkchnInfoLnkUrl
-								`, bcnmafiamngmem.FlagY).
+								, nc.trsn_id
+								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
+								`, bcnmafiamngmem.FlagY, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc`, mmbInfoNCncrnNSocs[0].MmbRegId).
 		Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
@@ -203,19 +211,6 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
 
 	reply.MmbMafCrdList = mmbMafCrds
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-
-	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	for i, w := range reply.MmbMafCrdList {
-		if len(w.BlkchnInfoLnkUrl) > 0 {
-			reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-		}
-	}
 
 	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
 		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq, 0)
@@ -333,7 +328,7 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		crdValid *gorm.DB
 		err      error
 
-		urlDomain string
+		urlDomain, urlPrefix string
 	)
 
 	// 회원정보 조회
@@ -349,23 +344,30 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	}
 	crdValid = nil
 
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
+
 	// 회원의 마피아 카드 목록 조회
-	crdValid = db.Select(`nc.nft_crd_no    	NftCrdNo
+	crdValid = db.Select(`nc.nft_crd_no    		NftCrdNo
 								, nc.nft_crd_dv_cd
-								, ccidv.com_cd_nm   NftCrdDvNm
+								, ccidv.com_cd_nm   	NftCrdDvNm
 								, nc.nft_crd_grd_cd
-								, ccigrd.com_cd_nm  NftCrdGrdNm
+								, ccigrd.com_cd_nm  	NftCrdGrdNm
 								, nc.nft_crd_aflt_cd
-								, cciaflt.com_cd_nm 	NftCrdAfltNm
-								, nc.nft_crd_nm     NftCrdNm
+								, cciaflt.com_cd_nm 		NftCrdAfltNm
+								, nc.nft_crd_nm     	NftCrdNm
 								, nc.nft_crd_st_cd
-								, ccist.com_cd_nm   NftCrdStNm
+								, ccist.com_cd_nm   	NftCrdStNm
 								, nc.utlty_crd_mont_yn
-								, cciutyn.com_cd_nm UtltyCrdMontYnNm
+								, cciutyn.com_cd_nm 	UtltyCrdMontYnNm
 								, nc.blkchn_dv_cd
-								, ccibcn.com_cd_nm  BlkchnNm
-								, nc.trsn_id        BlkchnInfoLnkUrl
-								`).
+								, ccibcn.com_cd_nm  	BlkchnNm
+								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
+								`, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
 		Joins(`inner join (select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, mmbInfo.MmbRegId).
@@ -385,17 +387,6 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", mmbMafCrdList)
 
 	reply.MmbMafCrdList = mmbMafCrdList
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-
-	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	for i, w := range reply.MmbMafCrdList {
-		reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-	}
 
 	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
 		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMafCrdListInq, 0)
@@ -422,7 +413,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid *gorm.DB
 		err      error
 
-		urlDomain string
+		urlDomain, urlPrefix string
 	)
 
 	// 회원정보 조회
@@ -464,6 +455,13 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	}
 	crdValid = nil
 
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
+
 	// 거래내역 조회
 	crdValid = db.Select(`ncti.trddy 				Trddy
 								, ncti.nft_trsc_st_cd
@@ -477,10 +475,10 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 								, ncti.trsc_coin_qnt 		TrscCoinQnt
 								, ncti.trsc_comm_coin_qnt 	TrscCommCoinQnt
 								, ncti.nft_tkn_id 			NftTknId
-								, ncti.nft_tkn_id 			NftTknIdLnkUrl
+								, if(ncti.nft_tkn_id is not null && ncti.nft_tkn_id != '', concat(?, ncti.nft_tkn_id, ?), null) 			NftTknIdLnkUrl
 								, ncti.pch_trsn_id 			PchTrsnId
-								, ncti.pch_trsn_id 			PchTrsnLnkUrl
-								`).
+								, if(ncti.pch_trsn_id is not null && ncti.pch_trsn_id != '', concat(?, ncti.pch_trsn_id, ?), null) 			PchTrsnLnkUrl
+								`, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
 		Joins(`inner join (select * from nft_crd where nft_crd_no = ? and cur_ownr_mmb_reg_id = ?) nc
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, pRequest.NftCrdNo, mmbInfo.MmbRegId).
@@ -499,21 +497,6 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMafCrdTrscListInq --> Scan(&mmbMafCrdTrscList)", mmbMafCrdTrscList)
 
 	reply.MmbMafCrdTrscList = mmbMafCrdTrscList
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-
-	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	for i, w := range reply.MmbMafCrdTrscList {
-		if len(w.PchTrsnLnkUrl) > 0 {
-			// 두 링크는 동일한 링크로써 트랜잭션 조회할 수 있는 링크를 생성함
-			reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.PchTrsnLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-			reply.MmbMafCrdTrscList[i].NftTknIdLnkUrl = reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl
-		}
-	}
 
 	if len(reply.MmbMafCrdTrscList) < 1 || reply.MmbMafCrdTrscList == nil {
 		reply.MmbMafCrdTrscList = make([]bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq, 0)
@@ -904,5 +887,162 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		reply.StkRwrdHistList = make([]bmlmafiamngmem.StkRwrdHistListForMmbMgntCrdStkRwrdListInq, 0)
 	}
 
+	return reply, true, "", ""
+}
+
+// MmbMgntCartListInq : W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq
+// @Return bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string
+func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq) (bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntCartListInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// MmbMgntCartDtlsInfoInq : W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string
+func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclListInq : W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string
+func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq) (bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclDtlsInfoInq : W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string
+func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclInfoSave : W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string
+func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq) (bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclMvg : W-MNG-MEM-04-004 회원 관리 게시글 이동
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string
+func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq) (bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclMvgReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclApndFileInq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string
+func MmbMgntBltnatclApndFileInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq) (bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclComentListInq : W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string
+func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq) (bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclComentListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntBltnatclVotInfoInq : W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string
+func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntCartBltnatclScorHist : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq
+// @Return bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string
+func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq) (bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntWltListInq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq
+// @Return bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string
+func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq) (bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntWltListInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntWltDtlsInfoInq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq
+// @Return bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string
+func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply
+	)
+	return reply, true, "", ""
+}
+
+// MmbMgntWltTrscListInq : W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq
+// @Return bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string
+func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq) (bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngmem.MmbMgntWltTrscListInqReply
+	)
 	return reply, true, "", ""
 }
