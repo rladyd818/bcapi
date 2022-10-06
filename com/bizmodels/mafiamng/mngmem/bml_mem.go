@@ -66,9 +66,10 @@ type MmbMgntCartFrndIvtnListReq struct {
 	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 
-// MmbMgntBlkFrndListReply - 회원관리차단친구목록회신
+// 회원관리카르텔친구초대목록회신 - 카르텔친구초대목록
 type CartFrndIvtnList struct {
 	MmbNo         string `json:"member_number"`            //회원번호
+	CartNm        string `json:"cartl_name"`               //카르텔명
 	Nick          string `json:"nickname"`                 //닉네임
 	MmbStNm       string `json:"member_state_name"`        //회원상태명
 	MmbGrdNm      string `json:"member_grade_name"`        //회원등급명
@@ -81,4 +82,55 @@ type CartFrndIvtnList struct {
 // MmbMgntCartFrndIvtnListReply - 회원관리카르텔친구초대목록회신
 type MmbMgntCartFrndIvtnListReply struct {
 	CartFrndIvtnList []CartFrndIvtnList `json:"cartl_friend_invitation_list"` //카르텔친구초대목록
+}
+
+// MmbMgntCntnMchryListReq - 회원관리접속기기목록요청
+type MmbMgntCntnMchryListReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 회원관리접속기기목록회신 - 회원관리접속기기목록
+type MmbCntnMchryList struct {
+	Udid   string `json:"uniq_device_id"` //UDID
+	MbleOs string `json:"mobile_opsys"`   //모바일OS
+	OsVer  string `json:"opsys_version"`  //OS버전
+	AppVer string `json:"app_version"`    //앱버전
+	PushId string `json:"push_id"`        //PUSHID
+	Regdt  string `json:"registdate"`     //등록일
+	Moddt  string `json:"moddate"`        //수정일
+}
+
+// MmbMgntCntnMchryListReply - 회원관리접속기기목록회신
+type MmbMgntCntnMchryListReply struct {
+	MmbCntnMchryList []MmbCntnMchryList `json:"member_conn_machny_list"` //회원접속기기목록
+}
+
+// MmbMgntCntnMchryDtlsInfoReq - 회원관리접속기기상세정보요청
+type MmbMgntCntnMchryDtlsInfoReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`   //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"`  //회원번호
+	Udid   string `json:"uniq_device_id" binding:"required"` //UDID
+}
+
+// MmbMgntCntnMchryDtlsInfoReply - 회원관리접속기기상세정보회신
+type MmbMgntCntnMchryDtlsInfoReply struct {
+	Udid     string `json:"uniq_device_id"`    //UDID
+	MbleOs   string `json:"mobile_opsys"`      //모바일OS
+	OsVer    string `json:"opsys_version"`     //OS버전
+	DvicStCd string `json:"device_state_code"` //디바이스상태코드
+	AppVer   string `json:"app_version"`       //앱버전
+	PushId   string `json:"push_id"`           //PUSHID
+	Regdt    string `json:"registdate"`        //등록일
+	Moddt    string `json:"moddate"`           //수정일
+}
+
+// MmbMgntCntnMchryInfoSaveReq - 회원관리접속기기상세정보저장요청
+type MmbMgntCntnMchryInfoSaveReq struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`      //관리자번호
+	MmbNo    string `json:"member_number" binding:"required"`     //회원번호
+	Udid     string `json:"uniq_device_id" binding:"required"`    //UDID
+	DvicStCd string `json:"device_state_code" binding:"required"` //디바이스상태코드
 }

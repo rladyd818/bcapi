@@ -158,3 +158,146 @@ func MmbMgntCartFrndIvtnListInqReq(c *gin.Context) {
 		return
 	}
 }
+
+// MmbMgntCntnMchryListInqReq : 회원 관리 접속 기기 목록 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbMgntCntnMchryListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCntnMchryListReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCntnMchryListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCntnMchryListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MmbMgntCntnMchryDtlsInfoInqReq : 회원 관리 접속 기기 상세 정보 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbMgntCntnMchryDtlsInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCntnMchryDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MmbMgntCntnMchryDtlsInfoSaveReq : 회원 관리 접속 기기 상세 정보 저장 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbMgntCntnMchryDtlsInfoSaveReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCntnMchryInfoSaveReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCntnMchryDtlsInfoSave(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCntnMchryInfoSaveReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

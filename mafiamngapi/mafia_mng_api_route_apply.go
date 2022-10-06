@@ -74,6 +74,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/membermangementmemberfriendlistinquiry", MmbMgntMmbFrndListInqReq)               // W-MNG-MEM-07-001 회원 관리 회원 친구 목록 조회 요청
 		rgMngApiMem.POST("/membermangementblokfriendlistinquiry", MmbMgntBlkFrndListInqReq)                 // W-MNG-MEM-07-002 회원 관리 차단 친구 목록 조회 요청
 		rgMngApiMem.POST("/membermangementcartlfriendinvitationlistinquiry", MmbMgntCartFrndIvtnListInqReq) // W-MNG-MEM-07-003 회원 관리 카르텔 친구 초대 목록 조회 요청
+
+		// 접속기기
+		rgMngApiMem.POST("/membermangementconnmachnylistinquiry", MmbMgntCntnMchryListInqReq)          // W-MNG-MEM-08-001	회원 관리 접속 기기 목록 조회 요청
+		rgMngApiMem.POST("/membermangementconnmachnydetilinfoinquiry", MmbMgntCntnMchryDtlsInfoInqReq) // W-MNG-MEM-08-002	회원 관리 접속 기기 상세 정보 조회 요청
+		rgMngApiMem.POST("/membermangementconnmachnydetilinfosave", MmbMgntCntnMchryDtlsInfoSaveReq)   // W-MNG-MEM-08-003	회원 관리 접속 기기 상세 정보 저장 요청
 	}
 
 	// NFT
