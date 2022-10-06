@@ -111,8 +111,8 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		mmbInfoNCncrnNSocs []bmlmafiamngmem.MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq
 		mmbMafCrds         []bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq
 
-		crdValid  *gorm.DB
-		urlDomain string
+		crdValid             *gorm.DB
+		urlDomain, urlPrefix string
 
 		enc *utility.ErrNCode
 		err error
@@ -169,6 +169,13 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		reply.MmbCncrnSphrList = append(reply.MmbCncrnSphrList, bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq{MmbCncrnSphrNm: v.MmbCncrnSphrNm})
 	}
 
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
+
 	// 회원의 마피아 카드 목록 조회
 	crdValid = db.Select(`nc.nft_crd_no 										NftCrdNo
 								, nc.nft_crd_dv_cd
@@ -184,8 +191,9 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 								, if(nc.utlty_crd_mont_yn = ?, '장착됨', '장착되지 않음') UtltyCrdMontYnNm
 								, nc.blkchn_dv_cd
 								, ccibcn.com_cd_nm 									BlkchnNm
-								, nc.trsn_id 										BlkchnInfoLnkUrl
-								`, bcnmafiamngmem.FlagY).
+								, nc.trsn_id
+								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
+								`, bcnmafiamngmem.FlagY, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc`, mmbInfoNCncrnNSocs[0].MmbRegId).
 		Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
@@ -203,19 +211,6 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
 
 	reply.MmbMafCrdList = mmbMafCrds
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-
-	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	for i, w := range reply.MmbMafCrdList {
-		if len(w.BlkchnInfoLnkUrl) > 0 {
-			reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-		}
-	}
 
 	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
 		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq, 0)
@@ -333,7 +328,7 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		crdValid *gorm.DB
 		err      error
 
-		urlDomain string
+		urlDomain, urlPrefix string
 	)
 
 	// 회원정보 조회
@@ -349,23 +344,30 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	}
 	crdValid = nil
 
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
+
 	// 회원의 마피아 카드 목록 조회
-	crdValid = db.Select(`nc.nft_crd_no    	NftCrdNo
+	crdValid = db.Select(`nc.nft_crd_no    		NftCrdNo
 								, nc.nft_crd_dv_cd
-								, ccidv.com_cd_nm   NftCrdDvNm
+								, ccidv.com_cd_nm   	NftCrdDvNm
 								, nc.nft_crd_grd_cd
-								, ccigrd.com_cd_nm  NftCrdGrdNm
+								, ccigrd.com_cd_nm  	NftCrdGrdNm
 								, nc.nft_crd_aflt_cd
-								, cciaflt.com_cd_nm 	NftCrdAfltNm
-								, nc.nft_crd_nm     NftCrdNm
+								, cciaflt.com_cd_nm 		NftCrdAfltNm
+								, nc.nft_crd_nm     	NftCrdNm
 								, nc.nft_crd_st_cd
-								, ccist.com_cd_nm   NftCrdStNm
+								, ccist.com_cd_nm   	NftCrdStNm
 								, nc.utlty_crd_mont_yn
-								, cciutyn.com_cd_nm UtltyCrdMontYnNm
+								, cciutyn.com_cd_nm 	UtltyCrdMontYnNm
 								, nc.blkchn_dv_cd
-								, ccibcn.com_cd_nm  BlkchnNm
-								, nc.trsn_id        BlkchnInfoLnkUrl
-								`).
+								, ccibcn.com_cd_nm  	BlkchnNm
+								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
+								`, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
 		Joins(`inner join (select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, mmbInfo.MmbRegId).
@@ -385,17 +387,6 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", mmbMafCrdList)
 
 	reply.MmbMafCrdList = mmbMafCrdList
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-
-	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	for i, w := range reply.MmbMafCrdList {
-		reply.MmbMafCrdList[i].BlkchnInfoLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.BlkchnInfoLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-	}
 
 	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
 		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMafCrdListInq, 0)
@@ -422,7 +413,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid *gorm.DB
 		err      error
 
-		urlDomain string
+		urlDomain, urlPrefix string
 	)
 
 	// 회원정보 조회
@@ -464,6 +455,13 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	}
 	crdValid = nil
 
+	// 블록체인 익스플로러 도메인
+	urlDomain = bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
+
 	// 거래내역 조회
 	crdValid = db.Select(`ncti.trddy 				Trddy
 								, ncti.nft_trsc_st_cd
@@ -477,10 +475,10 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 								, ncti.trsc_coin_qnt 		TrscCoinQnt
 								, ncti.trsc_comm_coin_qnt 	TrscCommCoinQnt
 								, ncti.nft_tkn_id 			NftTknId
-								, ncti.nft_tkn_id 			NftTknIdLnkUrl
+								, if(ncti.nft_tkn_id is not null && ncti.nft_tkn_id != '', concat(?, ncti.nft_tkn_id, ?), null) 			NftTknIdLnkUrl
 								, ncti.pch_trsn_id 			PchTrsnId
-								, ncti.pch_trsn_id 			PchTrsnLnkUrl
-								`).
+								, if(ncti.pch_trsn_id is not null && ncti.pch_trsn_id != '', concat(?, ncti.pch_trsn_id, ?), null) 			PchTrsnLnkUrl
+								`, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
 		Joins(`inner join (select * from nft_crd where nft_crd_no = ? and cur_ownr_mmb_reg_id = ?) nc
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, pRequest.NftCrdNo, mmbInfo.MmbRegId).
@@ -499,21 +497,6 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMafCrdTrscListInq --> Scan(&mmbMafCrdTrscList)", mmbMafCrdTrscList)
 
 	reply.MmbMafCrdTrscList = mmbMafCrdTrscList
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-
-	// 조회된 값은 트랜잭션아이디 이므로 도메인 및 프리픽스 등을 조합하여 URL을 생성
-	for i, w := range reply.MmbMafCrdTrscList {
-		if len(w.PchTrsnLnkUrl) > 0 {
-			// 두 링크는 동일한 링크로써 트랜잭션 조회할 수 있는 링크를 생성함
-			reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix + w.PchTrsnLnkUrl + bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix
-			reply.MmbMafCrdTrscList[i].NftTknIdLnkUrl = reply.MmbMafCrdTrscList[i].PchTrsnLnkUrl
-		}
-	}
 
 	if len(reply.MmbMafCrdTrscList) < 1 || reply.MmbMafCrdTrscList == nil {
 		reply.MmbMafCrdTrscList = make([]bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq, 0)
@@ -916,6 +899,7 @@ func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	var (
 		reply bmlmafiamngmem.MmbMgntCartListInqReply
 	)
+
 	return reply, true, "", ""
 }
 

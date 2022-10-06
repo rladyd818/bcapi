@@ -463,6 +463,22 @@ type VotItemForMmbMgntBltnatclVotInfoInq struct {
 	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
 }
 
+// VotInfoNFileForMmbMgntBltnatclVotInfoInq  투표정보 및 투표항목
+type VotInfoNFileForMmbMgntBltnatclVotInfoInq struct {
+	VotTitle  string `json:"vote_title"`      //투표제목
+	VotStrdt  string `json:"vote_startdt"`    //투표시작일
+	VotEnddt  string `json:"vote_enddate"`    //투표종료일
+	VotStNm   string `json:"vote_state_name"` //투표상태명
+	VotTypNm  string `json:"vote_type_name"`  //투표유형명
+	VotNo     string `json:"vote_number"`     //투표번호
+	Regdt     string `json:"registdate"`      //등록일
+	Moddt     string `json:"moddate"`         //수정일
+	ItemNm    string `json:"item_name"`       //항목명
+	VotItemNm string `json:"vote_item_name"`  //투표항목명
+	VotImgUrl string `json:"vote_img_url"`    //투표이미지URL
+	VotCnt    int64  `json:"vote_count"`      //투표수
+}
+
 //MmbMgntCartBltnatclScorHistReq : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
 type MmbMgntCartBltnatclScorHistReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`              //관리자번호
