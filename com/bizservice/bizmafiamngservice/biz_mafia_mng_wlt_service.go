@@ -8,6 +8,8 @@ import (
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	// bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
+
 	// dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	// dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 
@@ -48,6 +50,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 			ELSE ""
 		END as blkchn_dv_nm,
 		coin_tkn_cd,
+		blkchn_dv_cd,
 		wlt_nm,
 		hold_coin_qnt as hold_coin_tkn_qnt,
 		CASE wlt_st_cd
@@ -126,7 +129,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 			wltInfo  bmlmafiamngwlt.MmbWlt
 			mmbRegId string
 		)
-		err := rows.Scan(&wltInfo.BlkchnDvNm, &wltInfo.CoinTknCd, &wltInfo.WltNm, &wltInfo.HoldCoinTknQnt, &wltInfo.WltStNm, &wltInfo.WltAddr, &wltInfo.WltRegdt, &wltInfo.ExtnWdrwTcnt, &wltInfo.ExtnWdrwStNm, &mmbRegId)
+		err := rows.Scan(&wltInfo.BlkchnDvNm, &wltInfo.CoinTknCd, &wltInfo.BlkchnDvCd, &wltInfo.WltNm, &wltInfo.HoldCoinTknQnt, &wltInfo.WltStNm, &wltInfo.WltAddr, &wltInfo.WltRegdt, &wltInfo.ExtnWdrwTcnt, &wltInfo.ExtnWdrwStNm, &mmbRegId)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
@@ -174,20 +177,22 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 
 	// 회원 지갑 조회
 	dbMmbWltInfo := db.Select(`
-		(SELECT nick FROM mmb_info WHERE mmb_no = ?) as nick,
-		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_no = ?)
+		(SELECT nick FROM mmb_info WHERE mmb_no = mi.mmb_no) as nick,
+		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_no = mi.mmb_no)
 			WHEN "MB00500005" THEN "가입완료"
 			WHEN "MB00500006" THEN "정지"
 			WHEN "MB00500007" THEN "탈퇴"
 			WHEN "MB00500008" THEN "휴면"
 			ELSE ""
 		END as mmb_st_nm,
-		DATE_FORMAT((SELECT ntrydt FROM mmb_info WHERE mmb_no = ?), '%Y.%m.%d %T') as ntrydt,
+		DATE_FORMAT((SELECT ntrydt FROM mmb_info WHERE mmb_no = mi.mmb_no), '%Y.%m.%d %T') as ntrydt,
 		CASE blkchn_dv_cd
 			WHEN "BC00100001" THEN "Klaytn"
 			WHEN "BC00100002" THEN "Ethereum"
 			ELSE ""
 		END as blkchn_dv_nm,
+		blkchn_dv_cd,
+		coin_tkn_cd,
 		CASE coin_tkn_cd
 			WHEN "BC00200001" THEN "ETH"
 			WHEN "BC00200002" THEN "Klaytn"
@@ -202,9 +207,10 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 		extn_wdrw_proc_st_cd,
 		extn_wdrw_proc_st_chgday as extn_wdrw_proc_st_chgdt,
 		biz_wlt_reg_id
-	`, pMmbWltDtlsInfoInq.MmbNo, pMmbWltDtlsInfoInq.MmbNo, pMmbWltDtlsInfoInq.MmbNo)
-	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
-	dbMmbWltInfo = dbMmbWltInfo.Where("wlt_addr = ? AND coin_tkn_cd = ?", pMmbWltDtlsInfoInq.WltAddr, pMmbWltDtlsInfoInq.CoinTknCd)
+	`)
+	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt mw")
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
+	dbMmbWltInfo = dbMmbWltInfo.Where("wlt_addr = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = ? AND mi.mmb_no = ?", pMmbWltDtlsInfoInq.WltAddr, pMmbWltDtlsInfoInq.CoinTknCd, pMmbWltDtlsInfoInq.BlkchnDvCd, pMmbWltDtlsInfoInq.MmbNo)
 	row := dbMmbWltInfo.Row()
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbMmbWltInfo.Row", err.Error())
@@ -217,7 +223,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 		bizWltRegId string
 		extrnChgdt  sql.NullTime
 	)
-	err := row.Scan(&ret.Nick, &ret.MmbStNm, &ret.Ntrydt, &ret.BlkchnDvNm, &ret.CoinTknDvNm, &ret.WltNm, &ret.WltStCd, &ret.WltAddr, &ret.HoldCoinTknQnt, &ret.ExtnWdrwTcnt, &ret.ExtnWdrwStCd, &extrnChgdt, &bizWltRegId)
+	err := row.Scan(&ret.Nick, &ret.MmbStNm, &ret.Ntrydt, &ret.BlkchnDvNm, &ret.BlkchnDvCd, &ret.CoinTknCd, &ret.CoinTknDvNm, &ret.WltNm, &ret.WltStCd, &ret.WltAddr, &ret.HoldCoinTknQnt, &ret.ExtnWdrwTcnt, &ret.ExtnWdrwStCd, &extrnChgdt, &bizWltRegId)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbMmbWltInfo.Row.Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
@@ -252,4 +258,58 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 	}
 
 	return true, "", "", ret
+}
+
+// MmbWltInfoSaveReqJob : 회원 지갑 정보 저장 작업
+// @Summary : 회원 지갑 정보를 저장한다.
+// @Description :
+// @Param db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInfoSave
+// @Return bool, string, string, string
+func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInfoSave) (bool, string, string) {
+
+	// 회원정보 조회
+	var mmbRegId string
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbWltInfoSave.MmbNo).Take(&mmbRegId)
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltInfoSaveReqJob-->dbMmbInfo.Take", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
+		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg
+	}
+
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 출금처리상태변경일을 제대로 기록하기 위해서 기존 출금처리상태코드 값을 가져온다
+	var extnWdrwProcStCd string
+	dbMmbWltInfo := db.Select("extn_wdrw_proc_st_cd").Table("mmb_wlt").Where("mmb_reg_id = ? AND wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbRegId, pMmbWltInfoSave.WltAddr, pMmbWltInfoSave.BlkchnDvCd, pMmbWltInfoSave.CoinTknCd).Take(&extnWdrwProcStCd)
+	if err := dbMmbWltInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltInfoSaveReqJob-->dbMmbWltInfo.Take", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
+		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg
+	}
+
+	// 저장할 지갑 정보
+	mmbWlt := dbmlmafiawlt.MmbWlt{
+		WltStCd: pMmbWltInfoSave.WltStCd,
+		Moddt:   sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:  sql.NullString{String: "", Valid: true},
+	}
+
+	// 기존 출금처리상태코드와 저장할 출금처리상태코드를 비교 후 다를 때 저장할 값 입력
+	if strings.Compare(extnWdrwProcStCd, pMmbWltInfoSave.ExtnWdrwStCd) != 0 {
+		mmbWlt.ExtnWdrwProcStCd = pMmbWltInfoSave.ExtnWdrwStCd
+		mmbWlt.ExtnWdrwProcStChgday = sql.NullTime{Time: srvrTime, Valid: true}
+	}
+
+	// 회원 지갑 정보 저장
+	dbMmbWltUpdates := db.Table("mmb_wlt")
+	dbMmbWltUpdates = dbMmbWltUpdates.Where("mmb_reg_id = ? AND wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbRegId, pMmbWltInfoSave.WltAddr, pMmbWltInfoSave.BlkchnDvCd, pMmbWltInfoSave.CoinTknCd)
+	dbMmbWltUpdates = dbMmbWltUpdates.Updates(mmbWlt)
+	if err := dbMmbWltUpdates.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltInfoSaveReqJob-->dbMmbWltUpdates.Updates", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400002)
+		return false, bcnmafiamngcommon.MngE000400002, bcnmafiamngcommon.MngE000400002Msg
+	}
+
+	return true, "", ""
 }

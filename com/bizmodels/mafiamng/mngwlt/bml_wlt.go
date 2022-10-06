@@ -23,6 +23,7 @@ type MmbWlt struct {
 	MmbStNm        string `json:"member_state_name"`               //회원상태명
 	BlkchnDvNm     string `json:"blockchain_div_name"`             //블록체인구분명
 	CoinTknCd      string `json:"coin_token_code"`                 //코인토큰코드
+	BlkchnDvCd     string `json:"blockchain_div_code"`             //블록체인구분코드
 	WltNm          string `json:"wallet_name"`                     //지갑명
 	HoldCoinTknQnt string `json:"holding_coin_token_quantity"`     //보유코인토큰수량
 	WltStNm        string `json:"wallet_state_name"`               //지갑상태명
@@ -39,10 +40,11 @@ type MmbWltListInqReply struct {
 
 // 회원지갑상세정보조회 요청
 type MmbWltDtlsInfoInq struct {
-	AdmnNo    string `json:"admin_number" binding:"required"`    //관리자번호
-	MmbNo     string `json:"member_number" binding:"required"`   //회원번호
-	WltAddr   string `json:"wallet_address" binding:"required"`  //지갑주소
-	CoinTknCd string `json:"coin_token_code" binding:"required"` //코인토큰코드
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	WltAddr    string `json:"wallet_address" binding:"required"`      //지갑주소
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 }
 
 // 회원지갑상세정보조회 회신
@@ -52,6 +54,8 @@ type MmbWltDtlsInfoInqReply struct {
 	MmbStNm              string `json:"member_state_name"`                      //회원상태명
 	Ntrydt               string `json:"entrydate"`                              //가입일
 	BlkchnDvNm           string `json:"blockchain_div_name"`                    //블록체인구분명
+	BlkchnDvCd           string `json:"blockchain_div_code"`                    //블록체인구분코드
+	CoinTknCd            string `json:"coin_token_code"`                        //코인토큰코드
 	CoinTknDvNm          string `json:"coin_token_div_name"`                    //코인토큰구분명
 	WltNm                string `json:"wallet_name"`                            //지갑명
 	WltStCd              string `json:"wallet_state_code"`                      //지갑상태코드
@@ -62,4 +66,15 @@ type MmbWltDtlsInfoInqReply struct {
 	ExtnWdrwTcnt         int64  `json:"external_withdrawal_times_count"`        //외부출금횟수
 	ExtnWdrwStCd         string `json:"external_withdrawal_state_code"`         //외부출금상태코드
 	ExtnWdrwStChgdt      string `json:"external_withdrawal_state_chgdate"`      //외부출금상태변경일
+}
+
+// 회원지갑정보저장 저장
+type MmbWltInfoSave struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`                   //관리자번호
+	MmbNo        string `json:"member_number" binding:"required"`                  //회원번호
+	WltAddr      string `json:"wallet_address" binding:"required"`                 //지갑주소
+	WltStCd      string `json:"wallet_state_code" binding:"required"`              //지갑상태코드
+	ExtnWdrwStCd string `json:"external_withdrawal_state_code" binding:"required"` //외부출금상태코드
+	CoinTknCd    string `json:"coin_token_code" binding:"required"`                //코인토큰코드
+	BlkchnDvCd   string `json:"blockchain_div_code" binding:"required"`            //블록체인구분코드
 }
