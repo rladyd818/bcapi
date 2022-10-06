@@ -193,18 +193,20 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
-			MmbRegId:    pMmbInfo.MmbRegId,
-			WltRegSeq:   wltRegSeq[i], // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
-			BlkchnDvCd:  bcnmafiacommon.ChainKlaytn,
-			CoinTknCd:   coinTknCd,
-			WltNm:       wltNm,
-			WltStCd:     bcnmafiacommon.WltStatusUse,
-			WltAddr:     address[2:],
-			WltPsw:      password,
-			HoldCoinQnt: decimal.Decimal{},
-			BizWltRegId: bizWltRegID,
-			Regdt:       srvrTime,
-			Regr:        "",
+			MmbRegId:         pMmbInfo.MmbRegId,
+			WltRegSeq:        wltRegSeq[i], // 지금 WltRegSeq은 static임 나중에 seq매겨서 가도록 바꿔야됨
+			BlkchnDvCd:       bcnmafiacommon.ChainKlaytn,
+			CoinTknCd:        coinTknCd,
+			WltNm:            wltNm,
+			WltStCd:          bcnmafiacommon.WltStatusUse,
+			WltAddr:          address[2:],
+			WltPsw:           password,
+			HoldCoinQnt:      decimal.Decimal{},
+			BizWltRegId:      bizWltRegID,
+			ExtnWdrwTcnt:     0,
+			ExtnWdrwProcStCd: "WL00500001",
+			Regdt:            srvrTime,
+			Regr:             "",
 		})
 	}
 
