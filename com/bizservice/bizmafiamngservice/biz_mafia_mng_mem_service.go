@@ -11,7 +11,7 @@ import (
 func init() {
 }
 
-// MmbMgntMmbFrndListInq : W-MNG-MEM-07-001 회원 관리 회원 친구 목록 조회 요청
+// MmbMgntMmbFrndListInq : W-MNG-MEM-07-001 회원 관리 회원 친구 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
@@ -49,7 +49,7 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	return true, "", "", resp
 }
 
-// MmbMgntBlkFrndListInq : W-MNG-MEM-07-002 회원 관리 차단 친구 목록 조회 요청
+// MmbMgntBlkFrndListInq : W-MNG-MEM-07-002 회원 관리 차단 친구 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBlkFrndListReq
@@ -88,38 +88,140 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	return true, "", "", resp
 }
 
-// MmbMgntCartFrndIvtnListInq : W-MNG-MEM-07-003 회원 관리 카르텔 친구 초대 목록 조회 요청
+// MmbMgntCartFrndIvtnListInq : W-MNG-MEM-07-003 회원 관리 카르텔 친구 초대 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartFrndIvtnListReq
+// @Return bool, string, string, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply
 func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartFrndIvtnListReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply) {
 	var (
 		resp bmlmafiamngmem.MmbMgntCartFrndIvtnListReply
 	)
 
-	//// 보스 목록 조회(보유 카드 갯수)
-	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
-	//d1 = db.Select(`
-	//	mi.mmb_no as mmb_no,
-	//	mi.nick as nick,
-	//	cc1.com_cd_nm AS mmb_st_cd,
-	//	mi.ntrydt as ntrydt,
-	//	COUNT(CASE WHEN nc.nft_crd_dv_cd = 'NF00100001' THEN 0 ELSE null END) AS s_crd_cnt,
-	//	COUNT(CASE WHEN nc.nft_crd_dv_cd = 'NF00100002' THEN 0 ELSE null END) AS a_crd_cnt
-	//`)
-	//d1 = d1.Table(`mmb_info mi`)
-	//d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id`)
-	//d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
-	//d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtryTrmStrdt, pRequest.NtryTrmEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
-	//d1 = d1.Group(`mi.mmb_no, mi.nick, cc1.com_cd_nm, mi.ntrydt`)
-	//
-	//err := d1.Scan(&resp.BosList).Error
-	//if err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-	//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-	//	return false, "", "", bmlmafiamngcart.BosListReply{}
-	//}
+	// 서버시간
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 카르텔 친구 초대 목록 조회
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
+	d1 = db.Select(`
+		c.cart_nm,
+		mi.mmb_no,
+		mi.nick,
+		cc1.com_cd_nm AS mmb_st_nm,
+		cc2.com_cd_nm AS mmb_grd_nm,
+		mi.act_info_rlse_yn,
+		mcfi.nrst_invdt,
+		mi.ntrydt,
+		mi.wtddt
+	`)
+	d1 = d1.Table(`mmb_info mi`)
+	d1 = d1.Joins(`INNER JOIN mmb_cart_frnd_ivtn mcfi ON mcfi.ivtn_reg_mmb_reg_id = mi.mmb_reg_id AND mcfi.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)`, pRequest.MmbNo)
+	d1 = d1.Joins(`INNER JOIN cart c ON mcfi.cart_reg_id = c.cart_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd`)
+	d1 = d1.Where(`mcfi.nrst_invdt > DATE(IF(? = '', '2022-09-01', ?)) AND mcfi.nrst_invdt <= DATE(IF(? = '', ?, ?)) AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, srvrTime, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	err := d1.Scan(&resp.CartFrndIvtnList).Error
+	if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+		return false, "", "", bmlmafiamngmem.MmbMgntCartFrndIvtnListReply{}
+	}
 
 	return true, "", "", resp
+}
+
+// MmbMgntCntnMchryListInq : W-MNG-MEM-08-001 회원 관리 접속 기기 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryListReq
+// @Return bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryListReply
+func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryListReq) (bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryListReply) {
+	var (
+		resp bmlmafiamngmem.MmbMgntCntnMchryListReply
+	)
+
+	// 회원 접속 기기 목록 조회
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
+	d1 = db.Select(`
+		md.udid,
+		cc1.com_cd_nm AS mble_os_nm,
+		md.os_ver,
+		cc2.com_cd_nm AS dvic_st_nm,
+		md.app_ver,
+		md.push_id,
+		md.regdt,
+		md.moddt
+	`)
+	d1 = d1.Table(`mmb_dvic md`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AP001' AND use_yn = 'Y') cc1 ON cc1.com_cd = md.mble_os_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AP004' AND use_yn = 'Y') cc2 ON cc2.com_cd = md.dvic_st_cd`)
+	d1 = d1.Where(`md.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo)
+
+	err := d1.Scan(&resp.MmbCntnMchryList).Error
+	if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+		return false, "", "", bmlmafiamngmem.MmbMgntCntnMchryListReply{}
+	}
+
+	return true, "", "", resp
+}
+
+// MmbMgntCntnMchryDtlsInfoInq : W-MNG-MEM-07-003 회원 관리 접속 기기 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReq
+// @Return bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply
+func MmbMgntCntnMchryDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReq) (bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply) {
+	var (
+		resp bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply
+	)
+
+	// 회원 접속 기기 상세 조회
+	d1 := db.Select(`
+		md.udid,
+		cc1.com_cd_nm AS mble_os_nm,
+		md.os_ver,
+		cc2.com_cd_nm AS dvic_st_nm,
+		md.app_ver,
+		md.push_id,
+		md.regdt,
+		md.moddt
+	`)
+	d1 = d1.Table(`mmb_dvic md`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AP001' AND use_yn = 'Y') cc1 ON cc1.com_cd = md.mble_os_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AP004' AND use_yn = 'Y') cc2 ON cc2.com_cd = md.dvic_st_cd`)
+	d1 = d1.Where(`md.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?) AND md.udid = ?`, pRequest.MmbNo, pRequest.Udid)
+
+	err := d1.Find(&resp).Error
+	if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+		return false, "", "", bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply{}
+	}
+
+	return true, "", "", resp
+}
+
+// MmbMgntCntnMchryDtlsInfoSave : W-MNG-MEM-07-003 회원 관리 접속 기기 상세 정보 저장 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryInfoSaveReq
+// @Return bool, string, string
+func MmbMgntCntnMchryDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryInfoSaveReq) (bool, string, string) {
+	var ()
+
+	// 증여로 인한 카드상태 업데이트
+	srvrTime, _ := utility.GetSrvrTime(db)
+	dNftCrd := db.Table("mmb_dvic").Where(`mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?) AND udid = ?`, pRequest.MmbNo, pRequest.Udid)
+	err := dNftCrd.Updates(map[string]interface{}{
+		"dvic_st_cd": pRequest.DvicStCd,
+		"moddt":      srvrTime,
+	}).Error
+	if err != nil {
+		//utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+		return false, "", ""
+	}
+
+	return true, "", ""
 }
