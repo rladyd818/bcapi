@@ -75,7 +75,7 @@ func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string,
 
 		// 마피아 공지 알림 전송 정보 생성
 		pushMsgDataAL00100001 := bmlmafiacommon.PushMsgDataAL00100001{
-			PushMsgCd: "",                       //알림유형코드
+			NotcTypCd: "",                       //알림유형코드
 			LnkScrnCd: "",                       //링크화면코드
 			NotiNo:    pushMsgAL00100001.NotiNo, //공지번호
 		}

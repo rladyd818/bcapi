@@ -203,12 +203,28 @@ type PushMsgAL00100001 struct {
 
 // PushMsgDataAL00100001 : 마피아 공지 알림 메시지 데이터
 type PushMsgDataAL00100001 struct {
-	PushMsgCd string `json:"push_message_code"` //푸시메시지코드
-	LnkScrnCd string `json:"lnk_screen_code"`   //링크화면코드
-	NotiNo    string `json:"notice_number"`     //공지번호
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	NotiNo    string `json:"notice_number"`   //공지번호
 }
 
-// PushCM00900002 : 친구 알림
+// PushMsgAL00100002 : 친구 알림
+type PushMsgAL00100002 struct {
+	CartNo string `json:"cartl_number"`    //카르텔번호
+	BrdNo  string `json:"board_number"`    //게시판번호
+	BltnNo string `json:"bulletin_number"` //게시번호
+}
+
+// PushMsgDataAL00100002 : 친구 알림 메시지 데이터
+type PushMsgDataAL00100002 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+	BrdNo     string `json:"board_number"`    //게시판번호
+	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
+// PushCM00900002 : 친구 알림 -> 삭제예졍
 type PushCM00900002 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
@@ -217,25 +233,25 @@ type PushCM00900002 struct {
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
-// PushCM00900003 : 보상 지급 알림
+// PushCM00900003 : 보상 지급 알림-> 삭제예졍
 type PushCM00900003 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 }
 
-// PushCM00900004 : 회원 초대 알림
+// PushCM00900004 : 회원 초대 알림-> 삭제예졍
 type PushCM00900004 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 }
 
-// PushCM00900005 : 카르텔 회원 가입 승인 알림
+// PushCM00900005 : 카르텔 회원 가입 승인 알림-> 삭제예졍
 type PushCM00900005 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 }
 
-// PushCM00900006 : 카르텔 공지 사항 등록 알림
+// PushCM00900006 : 카르텔 공지 사항 등록 알림-> 삭제예졍
 type PushCM00900006 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
@@ -244,7 +260,7 @@ type PushCM00900006 struct {
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
-// PushCM00900007 : 카르텔 게시판 본인 게시글에 댓글 등록 알림
+// PushCM00900007 : 카르텔 게시판 본인 게시글에 댓글 등록 알림-> 삭제예졍
 type PushCM00900007 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
@@ -253,7 +269,7 @@ type PushCM00900007 struct {
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
-// PushCM00900008 : 카르텔 게시판 게시글에 감정 등록 알림
+// PushCM00900008 : 카르텔 게시판 게시글에 감정 등록 알림-> 삭제예졍
 type PushCM00900008 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
@@ -262,7 +278,7 @@ type PushCM00900008 struct {
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
-// PushCM00900009 : 카르텔 회원 정지 알림
+// PushCM00900009 : 카르텔 회원 정지 알림-> 삭제예졍
 type PushCM00900009 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
