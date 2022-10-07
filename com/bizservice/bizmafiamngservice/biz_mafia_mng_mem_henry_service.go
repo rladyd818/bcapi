@@ -898,7 +898,45 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq) (bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntCartListInqReply
+		carts []bmlmafiamngmem.CartForMmbMgntCartListInq
+
+		mmbInfo dbmlmafiamem.MmbInfo
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`c.cart_reg_id
+								, c.cart_no 			CartNo
+								, c.cart_nm 			CartNm
+								, mnc.cart_ntry_st_cd
+								, ccist.com_cd_nm 		NtryStNm
+								, mnc.cart_mmb_grd_cd
+								, ccigrd.com_cd_nm 		CartMmbGrdNm
+								, mnc.cart_acqs_scor 	AcqsScor
+								, mnc.ntry_aprdt 		NtryAprdt
+								, mnc.wtddt Wtddt
+								, mnc.nrst_vistdt 		NrstVistdt
+								, mnc.vist_tcnt 		VistTcnt
+								`).
+		Model(&mmbInfo).
+		Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mnc.mmb_reg_id = ?`, pRequest.MmbNo).
+		Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id`).
+		Joins(`inner join com_cd_info ccist
+					on ccist.com_cd = mnc.cart_ntry_st_cd`).
+		Joins(`inner join com_cd_info ccigrd
+					on ccigrd.com_cd = mnc.cart_mmb_grd_cd`)
+	err = crdValid.Scan(&carts).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntCartListInq --> Scan(&stkRwrdHistList)", bcnmafiamngcommon.MngE000201018, bcnmafiamngcommon.MngE000201018Caus, bcnmafiamngcommon.MngE000201018Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.CartList = carts
 
 	return reply, true, "", ""
 }
