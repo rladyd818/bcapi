@@ -327,10 +327,11 @@ func MafCrdInfoSaveReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
+		client := c.MustGet("client").(web3.Client)
 
 		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdInfoSaveReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdInfoSave))
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdInfoSaveReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdInfoSave), client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

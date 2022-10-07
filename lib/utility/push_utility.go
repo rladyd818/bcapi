@@ -46,7 +46,7 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 			md.moddt
 		`)
 		dMmbInfo = dMmbInfo.Table("mmb_info mi")
-		dMmbInfo = dMmbInfo.Joins("INNER JOIN mmb_dvic md ON md.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+		dMmbInfo = dMmbInfo.Joins("INNER JOIN mmb_dvic md ON md.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005' AND md.dvic_st_cd = 'AP00400002'")
 
 		if len(pMmbRegId) > 0 {
 			dMmbInfo = dMmbInfo.Where("mi.mmb_reg_id = ?", pMmbRegId)
