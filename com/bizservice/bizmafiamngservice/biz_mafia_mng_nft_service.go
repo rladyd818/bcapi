@@ -695,6 +695,47 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			cart.NftCrdStCd = "NF00300010"
 		}
 
+		// 업무지갑 밸런스 가져옴
+		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300008, err.Error())
+			return false, bcnmafiamngcommon.MngE000300008, bcnmafiamngcommon.MngE000300008Msg, bmlmafiamngnft.MafCrdMingReply{}
+		}
+
+		var coinTknBalance string
+
+		balanceStr := balance.String()
+		if strings.Compare(balanceStr, "0") == 0 {
+			coinTknBalance = "0.0"
+		} else {
+			base := balanceStr[:len(balanceStr)-18]
+			back := balanceStr[len(base):]
+
+			coinTknBalance = base + "." + back
+		}
+
+		// 체인상 실제 보유 밸런스
+		holdBalance, err := decimal.NewFromString(coinTknBalance)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "balance", coinTknBalance)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300008, err.Error())
+			return false, bcnmafiamngcommon.MngE000300008, bcnmafiamngcommon.MngE000300008Msg, bmlmafiamngnft.MafCrdMingReply{}
+		}
+
+		// 업무 지갑에 보유코인수량 변경 반영
+		dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlts[idx].BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
+			"hold_coin_qnt": holdBalance,
+			"moddt":         srvrTime,
+		})
+
+		if err := dbBizWltUpdateTransfer.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300008, err.Error())
+			return false, bcnmafiamngcommon.MngE000300008, bcnmafiamngcommon.MngE000300008Msg, bmlmafiamngnft.MafCrdMingReply{}
+		}
+
 		// 카드번호 입력여부 확인
 		if strings.Compare(pMafCrdMing.NftCrdNo, "") == 0 {
 			// NFT카드번호 생성
