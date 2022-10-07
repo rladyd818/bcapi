@@ -277,7 +277,7 @@ type BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	NotiMttrRegYn string `json:"notice_mttrs_reg_fg"`  //공지사항등록여부
 	BrdCreYn      string `json:"board_creation_fg"`    //게시판생성여부
 }
-type MmbMgntCartDtlsInfoNBosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
+type CartNUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	CartNm           string `json:"cartl_name"`                 //카르텔명
 	NtryStNm         string `json:"entry_state_name"`           //가입상태명
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`    //카르텔회원등급명
@@ -384,6 +384,12 @@ type MmbMgntBltnatclMvgReq struct {
 }
 type MmbMgntBltnatclMvgReply struct {
 }
+type BrdTypForMmbMgntBltnatclMvg struct {
+	CartBrdRegId    string // 게시판등록아이디
+	BrdTypCd        string // 게시판유형코드
+	MvgCartBrdRegId string // 이동 대상 게시판등록아이디
+	MvgBrdTypCd     string // 이동 대상 게시판유형코드
+}
 
 //MmbMgntBltnatclApndFileInqReq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
 type MmbMgntBltnatclApndFileInqReq struct {
@@ -463,8 +469,8 @@ type VotItemForMmbMgntBltnatclVotInfoInq struct {
 	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
 }
 
-// VotInfoNFileForMmbMgntBltnatclVotInfoInq  투표정보 및 투표항목
-type VotInfoNFileForMmbMgntBltnatclVotInfoInq struct {
+// VotInfoNFilesForMmbMgntBltnatclVotInfoInq  투표정보 및 투표항목
+type VotInfoNFilesForMmbMgntBltnatclVotInfoInq struct {
 	VotTitle  string `json:"vote_title"`      //투표제목
 	VotStrdt  string `json:"vote_startdt"`    //투표시작일
 	VotEnddt  string `json:"vote_enddate"`    //투표종료일
@@ -477,6 +483,8 @@ type VotInfoNFileForMmbMgntBltnatclVotInfoInq struct {
 	VotItemNm string `json:"vote_item_name"`  //투표항목명
 	VotImgUrl string `json:"vote_img_url"`    //투표이미지URL
 	VotCnt    int64  `json:"vote_count"`      //투표수
+	VotTotal  int    // 파일의 총 개수
+	VotSeq    int    // 파일 순번
 }
 
 //MmbMgntCartBltnatclScorHistReq : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
@@ -490,15 +498,15 @@ type MmbMgntCartBltnatclScorHistReq struct {
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 type MmbMgntCartBltnatclScorHistReply struct {
+	TotAcqsScor      string                                       `json:"tot_acquisition_score"`          //총취득점수
 	ScorAcqsHistList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_history_list"` //점수취득이력목록
 }
 
 //ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
 type ScorAcqsHistForMmbMgntCartBltnatclScorHist struct {
-	TotAcqsScor string `json:"tot_acquisition_score"` //총취득점수
-	Acqtdt      string `json:"acqstdate"`             //취득일
-	DvNm        string `json:"div_name"`              //구분명
-	Scor        int64  `json:"score"`                 //점수
+	Acqtdt string `json:"acqstdate"` //취득일
+	DvNm   string `json:"div_name"`  //구분명
+	Scor   int64  `json:"score"`     //점수
 }
 
 //MmbMgntWltListInqReq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회

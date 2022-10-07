@@ -6,8 +6,9 @@ const (
 	FlagN = "N"
 
 	// date format
-	DateFormatForView   = "2006-01-02 15:04:05"
-	DateSpecifiersForDb = "%Y-%m-%d %h:%i:%s"
+	DateFormatForView    = "2006-01-02 15:04:05"
+	DateSpecifiersYMDHIS = "%Y-%m-%d %H:%i:%s"
+	DateSpecifiersYMD    = "%Y-%m-%d"
 
 	// blockchain domain names
 	KltnMainNetDomain = "https://scope.klaytn.com/"
@@ -43,6 +44,21 @@ const (
 	Memberstatestop       = "MB00500006" //memberstatestop	회원상태정지
 	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
+
+	// 기간검색구분코드
+	SrchDvPeriodRegdt = "CM00900001" //등록일
+	SrchDvPeriodModdt = "CM00900002" //수정일
+
+	// 게시물 상태코드
+	CartPostTempSave = "CA00900001" // 임시저장
+	CartPosting      = "CA00900002" // 게시중
+	CartPostDeleted  = "CA00900003" // 삭제
+
+	// 게시판 유형코드
+	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
+	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
+	CartBrdTypeNormal      = "CA00700003" // 일반
+
 )
 
 var (
