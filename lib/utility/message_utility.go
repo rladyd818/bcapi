@@ -1,30 +1,101 @@
 package utility
 
 import (
-	"fmt"
-	"log"
-	"net/url"
-
-	"github.com/gorilla/websocket"
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	"encoding/json"
+	"gorm.io/gorm"
 )
 
-// SendMessage :
-func SendMessage(pServerConnectHost string, pServerConnectPath string, pMessage string) (bool, string, error) {
+//
+//// SendMessage :
+//func SendMessage(pServerConnectHost string, pServerConnectPath string, pMessage string) (bool, string, error) {
+//
+//	fmt.Println("SendMessage Start")
+//
+//	u := url.URL{Scheme: "ws", Host: pServerConnectHost, Path: pServerConnectPath}
+//	log.Printf("connecting to %s", u.String())
+//
+//	sws, _, err := websocket.DefaultDialer.Dial(u.String(), nil)
+//	if err != nil {
+//		return false, "", err
+//	}
+//	defer func(sws *websocket2.Conn) {
+//		err := sws.Close()
+//		if err != nil {
+//
+//		}
+//	}(sws)
+//
+//	err = sws.WriteMessage(websocket.TextMessage, []byte(pMessage))
+//	defer func(sws *websocket2.Conn) {
+//		err := sws.Close()
+//		if err != nil {
+//		}
+//	}(sws)
+//	if err != nil {
+//		return false, "", err
+//	}
+//
+//	return true, "", nil
+//
+//}
 
-	fmt.Println("SendMessage Start")
+// AppMsgTrms : 앱 메시지 전송
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호) string, pMmbRegId(회원등록ID) string
+// @Return bool, string, string
+func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string, pData ...interface{}) (bool, string, string) {
+	var msgTitle string               // 제목
+	var msgCtt string                 // 내용
+	var resultFlag bool               // struct to map 변환 결과
+	var errPushMsg string             // struct to map 변환 오류메시지
+	var pushMsgData map[string]string // struct to map 변환용
 
-	u := url.URL{Scheme: "ws", Host: pServerConnectHost, Path: pServerConnectPath}
-	log.Printf("connecting to %s", u.String())
-
-	sws, _, err := websocket.DefaultDialer.Dial(u.String(), nil)
+	// struct to byte
+	bMarshVal, err := json.Marshal(&pData[0])
 	if err != nil {
-		return false, "", err
 	}
-	defer sws.Close()
 
-	sws.WriteMessage(websocket.TextMessage, []byte(pMessage))
-	sws.Close()
+	// 알림 템플릿 조회
 
-	return true, "", nil
+	switch pNotcTypCd {
+	case "AL00100001":
+		var pushMsgAL00100001 bmlmafiacommon.PushMsgAL00100001 // struct to map 변환용
+
+		// byte to map
+		err = json.Unmarshal(bMarshVal, &pushMsgAL00100001)
+		if err != nil {
+		}
+
+		// 알림 템플릿 정보 설정
+		//msgTitle = strings.Replace(msgTitle, "{NOTICE_TITLE}", msgTmplMmbSalePrdInfo.NtryCustNm, -1)   //알림제목
+		//msgCtt = strings.Replace(msgCtt, "{NOTICE_CONTENTS}", msgTmplMmbSalePrdInfo.NtryCustNm, -1)   //알림내용
+
+		// 마피아 공지 알림 전송 정보 생성
+		pushMsgDataAL00100001 := bmlmafiacommon.PushMsgDataAL00100001{
+			PushMsgCd: "",                       //알림유형코드
+			LnkScrnCd: "",                       //링크화면코드
+			NotiNo:    pushMsgAL00100001.NotiNo, //공지번호
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100001)
+		if !resultFlag {
+			PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errPushMsg)
+		}
+	default:
+
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg := PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
+	if !resultFlag {
+		PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+	}
+
+	return true, "", ""
 
 }

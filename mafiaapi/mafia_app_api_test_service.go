@@ -74,14 +74,14 @@ func PushTest(c *gin.Context) {
 	//var pushId string = "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw"
 
 	// 마피아 공지 알림 전송 정보 생성
-	pushCM00900001 := bmlmafiacommon.PushCM00900001{
-		NotcTypCd: "AL00100001", //알림유형코드
-		LnkScrnCd: "CM00200002", //링크화면코드
-		NotiNo:    "3",          //공지번호
+	pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
+		NotcTitle: "테스트",        //알림제목
+		NotcCtt:   "메시지내용테스트",   //알림내용
+		NotiNo:    "CM00200002", //공지번호
 	}
 
 	// Push Data 생성
-	resultFlag, errPushMsg, pushMsgData := utility.ConvertStructToMap(pushCM00900001)
+	resultFlag, errPushMsg, pushMsgData := utility.ConvertStructToMap(pushAL00100001)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errPushMsg)
 	}
@@ -91,6 +91,40 @@ func PushTest(c *gin.Context) {
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
 		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+	}
+}
+
+// PushModuleTest : 푸쉬 테스트
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func PushModuleTest(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	var notcTypCd string = "AL00100001"
+	var mmbNo string = "202206022"
+	var mmbRegId string = "M20210525010203aBc2d"
+
+	// 마피아 공지 알림 전송 정보 생성
+	pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
+		NotcTitle: "테스트",        //알림제목
+		NotcCtt:   "메시지내용테스트",   //알림내용
+		NotiNo:    "CM00200002", //공지번호
+	}
+
+	resultFlag, errPushMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushAL00100001)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->ConvertStructToMap", errPushMsg)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg := utility.AppMsgTrms(db, notcTypCd, mmbNo, mmbRegId, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.PushFirebase", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.PushFirebase", errMsg)
 	}
 }
 

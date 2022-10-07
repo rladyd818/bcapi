@@ -194,11 +194,18 @@ type FrndNpotNotcReq struct {
 	NotcYn    string `json:"note_fg" binding:"required"`              //알림여부
 }
 
-// PushCM00900001 : 마피아 공지 알림
-type PushCM00900001 struct {
-	NotcTypCd string `json:"note_type_code"`  //알림유형코드
-	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
-	NotiNo    string `json:"notice_number"`   //공지번호
+// PushMsgAL00100001 : 마피아 공지 알림
+type PushMsgAL00100001 struct {
+	NotcTitle string `json:"note_title"`    //알림제목
+	NotcCtt   string `json:"note_contents"` //알림내용
+	NotiNo    string `json:"notice_number"` //공지번호
+}
+
+// PushMsgDataAL00100001 : 마피아 공지 알림 메시지 데이터
+type PushMsgDataAL00100001 struct {
+	PushMsgCd string `json:"push_message_code"` //푸시메시지코드
+	LnkScrnCd string `json:"lnk_screen_code"`   //링크화면코드
+	NotiNo    string `json:"notice_number"`     //공지번호
 }
 
 // PushCM00900002 : 친구 알림
