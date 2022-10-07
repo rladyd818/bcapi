@@ -2,6 +2,8 @@
 package mafiaapi
 
 import (
+	"net/http"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -9,7 +11,6 @@ import (
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
 )
 
 // calbkAthtcn : 인증 요청 후 콜백 함수. 사용자 정보 및 토큰을 받음
