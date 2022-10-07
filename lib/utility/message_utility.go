@@ -64,7 +64,7 @@ func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string,
 	case "AL00100001":
 		var pushMsgAL00100001 bmlmafiacommon.PushMsgAL00100001 // struct to map 변환용
 
-		// byte to map
+		// byte to struct
 		err = json.Unmarshal(bMarshVal, &pushMsgAL00100001)
 		if err != nil {
 		}
@@ -83,7 +83,7 @@ func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string,
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100001)
 		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errPushMsg)
+			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->ConvertStructToMap", errPushMsg)
 		}
 	default:
 
@@ -92,8 +92,8 @@ func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string,
 	// Push 발송
 	resultFlag, errCd, errMsg := PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
 	if !resultFlag {
-		PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
-		PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errCd)
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errMsg)
 	}
 
 	return true, "", ""
