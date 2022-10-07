@@ -979,31 +979,21 @@ func MafCrdSaleReqJob(db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale) (bool
 // @Description :
 // @Param db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave
 // @Return bool, string, string, string
-func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave) (bool, string, string) {
+func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave, client web3.Client) (bool, string, string) {
 
 	// 기존에 저장되어있던 카드 정보 조회
-	var (
-		nftCrdRegId string
-		nftCrdDvCd  string
-	)
-	row := db.Select("nft_crd_reg_id, nft_crd_dv_cd").Table("nft_crd").Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pMafCrdInfoSave.NftCrdNo, pMafCrdInfoSave.NftCrdDvCd).Row()
-	if err := row.Err(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Row", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300001)
-		return false, bcnmafiamngcommon.MngE000300001, bcnmafiamngcommon.MngE000300001Msg
-	}
-
-	err := row.Scan(&nftCrdRegId, &nftCrdDvCd)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Take", err.Error())
+	var nftCrdInfo dbmlmafianft.NftCrd
+	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, blkchn_dv_cd, smctrt_reg_id, biz_wlt_reg_id, nft_tkn_id").Table("nft_crd").Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pMafCrdInfoSave.NftCrdNo, pMafCrdInfoSave.NftCrdDvCd).Find(&nftCrdInfo)
+	if err := dbNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Find", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300001)
 		return false, bcnmafiamngcommon.MngE000300001, bcnmafiamngcommon.MngE000300001Msg
 	}
 
 	// 카드구분코드 변동여부 확인
 	// 카드구분코드에 변동이 생기면 스마트 컨트랙트 부분까지 영향이 가기 때문에 변경 불가
-	if strings.Compare(nftCrdDvCd, pMafCrdInfoSave.NftCrdDvCd) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Take", err.Error())
+	if strings.Compare(nftCrdInfo.NftCrdDvCd, pMafCrdInfoSave.NftCrdDvCd) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->nftCrdDvCd compare error", "before", nftCrdInfo.NftCrdDvCd, "request", pMafCrdInfoSave.NftCrdDvCd)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300013)
 		return false, bcnmafiamngcommon.MngE000300013, bcnmafiamngcommon.MngE000300013Msg
 	}
@@ -1021,6 +1011,14 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
 		Modifr:       sql.NullString{String: "", Valid: true},
 	}
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
 
 	// 유틸리티 카드일 때
 	if strings.Compare(pMafCrdInfoSave.NftCrdDvCd, "NF00100004") == 0 {
@@ -1047,27 +1045,186 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 
 			nftCrd.UtltyCrdMontYn = montYn
 		}
+	} else {
+		// 카드등급코드 변동여부 확인
+		// 카드 등급코드 변동이 생기면 스마트컨트랙트에 등급변경 함수를 호출해야함
+		if strings.Compare(nftCrdInfo.NftCrdGrdCd, pMafCrdInfoSave.NftCrdGrdCd) != 0 {
+			// 스마트컨트랙트 정보 가져옴
+			var smctrtInfo dbmlmafianft.SmctrtInfo
+			dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", nftCrdInfo.SmctrtRegId, nftCrdInfo.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
+			if err := dbSmctrtInfo.Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbSmctrtInfo.Take", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012)
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+
+			// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
+			var bizWlt dbmlmafiacommon.BizWlt
+			dbBizWlt := db.Table("biz_wlt").Where("biz_wlt_reg_id = ?", nftCrdInfo.BizWltRegId).Order("regdt").Take(&bizWlt)
+			if err := dbBizWlt.Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbBizWlt.Take")
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, err.Error())
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+
+			bizWltAddr := "0x" + bizWlt.WltAddr
+
+			// 업무지갑으로 트랜잭션을 만들기 위한 준비
+			var cardGrade uint8
+			switch pMafCrdInfoSave.NftCrdGrdCd {
+			case "NF00200002":
+				cardGrade = 1 // S등급 카드
+			case "NF00200011":
+				cardGrade = 2 // A등급 카드
+			case "NF00200021":
+				cardGrade = 3 // Music
+			case "NF00200022":
+				cardGrade = 4 // Art
+			case "NF00200023":
+				cardGrade = 5 // Fashion
+			case "NF00200024":
+				cardGrade = 6 // Influence
+			case "NF00200031":
+				cardGrade = 1 // 부스트 카드
+			case "NF00200032":
+				cardGrade = 2 // 업그레이드 카드
+			case "NF00200033":
+				cardGrade = 3 // 재조합 카드
+			case "NF00200041":
+				cardGrade = 1 // 콘실리에르 카드
+			case "NF00200042":
+				cardGrade = 2 // 회계사 카드
+			case "NF00200043":
+				cardGrade = 3 // 마담 카드
+			case "NF00200044":
+				cardGrade = 4 // 스파이 카드
+			}
+
+			keyPath := filepath.Join(nftCrdInfo.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
+			password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
+			if strings.Compare(errMsg, "") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->GetPassword")
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, errMsg)
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+
+			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+				Account:      bizWltAddr,
+				To:           smctrtInfo.SmctrtAddr,
+				FuncName:     "lockGrade",
+				Path:         keyPath,
+				ContractType: smctrtInfo.SmctrtCd,
+				Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+				Password:     password,
+			}
+
+			// 컨트랙트에 변경될 카드 등급 반영
+			txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, big.NewInt(nftCrdInfo.NftTknId), cardGrade)
+			if strings.Compare(errMsg, "") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->ExecTx", "execTxInfo", execTxInfo, "id", nftCrdInfo.NftTknId, "grade", cardGrade)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, errMsg)
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+			utility.PrintLog(bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob->txInfo", "transaction hash", txInfo.Hash.String())
+
+			// // 트랜잭션 상태 확인
+			// var (
+			// 	txStatus string
+			// 	receipt  *klaytnsdkbmlcommon.ReceiptNew
+			// 	err      error
+			// )
+
+			// for i := 0; i < 3; i++ {
+			// 	time.Sleep(1 * time.Second)
+
+			// 	if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			// 		receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
+			// 		txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
+
+			// 		// 성공 혹은 실패일 때는 루프 탈출
+			// 		if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
+			// 			break
+			// 		}
+			// 	}
+			// }
+
+			// switch txStatus {
+			// case bcnmafiacommon.TxStatusP:
+			// 	// pending일 때 처리
+			// 	hashString := txInfo.Hash.Hex()
+			// 	utility.PrintLog(bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob-->pending job", hashString+" is pending")
+
+			// 	rClient := utility.RedisInit()
+			// 	defer rClient.Close()
+
+			// 	if err := rClient.SetKey("K"+hashString, nftCrdInfo.NftCrdRegId, 0); err != nil {
+			// 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+			// 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->SetKey", err.Error())
+			// 	}
+			// case bcnmafiacommon.TxStatusS:
+			// 	// 성공일 때 처리
+
+			// case bcnmafiacommon.TxStatusF:
+			// 	// 실패일 때 처리
+			// 	utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->burn failed")
+			// 	utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, txStatus)
+			// 	return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			// }
+
+			// 업무지갑 밸런스 가져옴
+			balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, err.Error())
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+
+			var coinTknBalance string
+
+			balanceStr := balance.String()
+			if strings.Compare(balanceStr, "0") == 0 {
+				coinTknBalance = "0.0"
+			} else {
+				base := balanceStr[:len(balanceStr)-18]
+				back := balanceStr[len(base):]
+
+				coinTknBalance = base + "." + back
+			}
+
+			// 체인상 실제 보유 밸런스
+			holdBalance, err := decimal.NewFromString(coinTknBalance)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->NewFromString", "balance", coinTknBalance)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, err.Error())
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+
+			// 업무 지갑에 보유코인수량 변경 반영
+			dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlt.BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
+				"hold_coin_qnt": holdBalance,
+				"moddt":         srvrTime,
+			})
+
+			if err := dbBizWltUpdateTransfer.Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlt.BizWltRegId, "hold_coin_qnt", holdBalance.String())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300012, err.Error())
+				return false, bcnmafiamngcommon.MngE000300012, bcnmafiamngcommon.MngE000300012Msg
+			}
+		}
 	}
 
 	// 카드이미지 정보 조회
 	var nowLogicPath string
-	dbNftCrdImgInfo := db.Select("img_logic_path").Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdRegId).Take(&nowLogicPath)
+	dbNftCrdImgInfo := db.Select("img_logic_path").Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Take(&nowLogicPath)
 	if err := dbNftCrdImgInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgInfo.Row.Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000300005)
 		return false, bcnmafiamngcommon.MngE000300005, bcnmafiamngcommon.MngE000300005Msg
 	}
 
-	// 트랜잭션 시작
-	tx := db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-		}
-	}()
-
 	// 카드정보 업데이트
-	dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrdRegId).Updates(nftCrd)
+	dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(nftCrd)
 	if err := dbNftCrdUpdates.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
@@ -1078,7 +1235,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 	// 이미지정보에 변동사항이 있을 때만 업데이트
 	if strings.Compare(pMafCrdInfoSave.NftCrdImgUrl, nowLogicPath) != 0 {
 		// 카드이미지 정보 업데이트
-		dbNftCrdImgUpdates := tx.Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdRegId).Updates(map[string]interface{}{"img_logic_path": pMafCrdInfoSave.NftCrdImgUrl, "moddt": srvrTime, "modifr": ""})
+		dbNftCrdImgUpdates := tx.Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"img_logic_path": pMafCrdInfoSave.NftCrdImgUrl, "moddt": srvrTime, "modifr": ""})
 		if err := dbNftCrdImgUpdates.Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
@@ -1195,7 +1352,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client w
 			Password:     password,
 		}
 
-		// 업무지갑 계정으로 민팅
+		// 업무지갑 계정으로 버닝
 		txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(bizWltAddr), big.NewInt(nftCrdInfo.NftTknId), big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->ExecTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "id", nftCrdInfo.NftTknId)
