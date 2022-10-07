@@ -2,15 +2,18 @@
 package bizmafiaservice
 
 import (
+	"bytes"
+	"compress/gzip"
+	"html/template"
+	"log"
+	"net/http"
+	"strings"
+
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
-	"html/template"
-	"log"
-	"net/http"
-	"strings"
 )
 
 var ProvidersStringMap = make(map[string]string)
@@ -171,6 +174,22 @@ func Logout(c *gin.Context) {
 	res.WriteHeader(http.StatusTemporaryRedirect)
 }
 
+func gzipString(value string) string {
+	var b bytes.Buffer
+	gz := gzip.NewWriter(&b)
+	if _, err := gz.Write([]byte(value)); err != nil {
+		return "err"
+	}
+	if err := gz.Flush(); err != nil {
+		return "err"
+	}
+	if err := gz.Close(); err != nil {
+		return "err"
+	}
+
+	return b.String()
+}
+
 // CmpltUsrAuthtctn
 // @Summary :
 // @Description : 세션이 있다면 유저 정보를 가져오고, 없다면 인증(토큰) 요청
@@ -182,7 +201,15 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	q := c.Request.URL.Query()
 	utility.PrintLog(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
 	q.Add("provider", c.Param("provider"))
+	c.Set("provider", c.Param("provider"))
+	//c.Request.Form.Set(c.Param("provider"), req)
 	c.Request.URL.RawQuery = q.Encode()
+
+	//sess := faux.Session{Name: "Homer Simpson", Email: "homer@example.com"}
+	//session, _ := gothic.Store.Get(req, gothic.SessionName)
+	//session.Values["faux"] = gzipString(sess.Marshal())
+	//err := session.Save(req, res)
+
 	gothUser, err := gothic.CompleteUserAuth(res, req)
 	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH User Info", "provider : ", gothUser.Provider,
 		"\nlocation : ", gothUser.Location,
@@ -203,6 +230,7 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 		}
 		return true, "", ""
 	} else {
+		utility.PrintLog(bcncommon.SystemLogDebug, "BeginAuthHandler", "BeginAuthHandler : ", req)
 		gothic.BeginAuthHandler(res, req)
 		return true, "", ""
 	}
