@@ -2,15 +2,16 @@
 package bizmafiaservice
 
 import (
+	"html/template"
+	"log"
+	"net/http"
+	"strings"
+
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
-	"html/template"
-	"log"
-	"net/http"
-	"strings"
 )
 
 var ProvidersStringMap = make(map[string]string)
@@ -182,6 +183,7 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	q := c.Request.URL.Query()
 	utility.PrintLog(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
 	q.Add("provider", c.Param("provider"))
+	c.Set("provider", c.Param("provider"))
 	c.Request.URL.RawQuery = q.Encode()
 	gothUser, err := gothic.CompleteUserAuth(res, req)
 	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH User Info", "provider : ", gothUser.Provider,
