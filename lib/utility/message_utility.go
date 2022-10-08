@@ -3,6 +3,7 @@ package utility
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	"encoding/json"
 	"gorm.io/gorm"
 )
@@ -44,9 +45,9 @@ import (
 // AppMsgTrms : 앱 메시지 전송
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호) string, pMmbRegId(회원등록ID) string
+// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
 // @Return bool, string, string
-func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string, pData ...interface{}) (bool, string, string) {
+func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 	var msgTitle string               // 제목
 	var msgCtt string                 // 내용
 	var resultFlag bool               // struct to map 변환 결과
@@ -54,11 +55,14 @@ func AppMsgTrms(db *gorm.DB, pNotcTypCd string, pMmbNo string, pMmbRegId string,
 	var pushMsgData map[string]string // struct to map 변환용
 
 	// struct to byte
-	bMarshVal, err := json.Marshal(&pData[0])
+	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
 	}
 
 	// 알림 템플릿 조회
+	var notcTmpl dbmlmafiacommon.NotcTmpl
+	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_st_cd = 'NF00100001'").First(&notcTmpl).Error; err != nil {
+	}
 
 	switch pNotcTypCd {
 	case "AL00100001":
