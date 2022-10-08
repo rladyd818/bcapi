@@ -324,6 +324,7 @@ type PushMsgDataAL00100008 struct {
 // PushMsgAL00100009 : 카르텔 회원 정지 알림
 type PushMsgAL00100009 struct {
 	CartNm     string `json:"cartl_name"`     //카르텔명
+	Nick       string `json:"nickname"`       //닉네임
 	StopDayCnt string `json:"stop_day_count"` //정지일수
 }
 
