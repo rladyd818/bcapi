@@ -94,12 +94,19 @@ func (NotiMttr) TableName() string {
 // NotcTmpl : 알림템플릿
 type NotcTmpl struct {
 	NotcTypCd        string `json:"note_type_code" gorm:"primary_key; column:notc_typ_cd"`   //알림유형코드
+	MbleOsCd         string `json:"mobile_opsys_code" gorm:"column:mble_os_cd"`              //모바일OS코드
+	NotcTmplNm       string `json:"note_template_name" gorm:"column:notc_tmpl_nm"`           //알림템플릿명
+	NotcTmplStCd     string `json:"note_template_state_code" gorm:"column:notc_tmpl_st_cd"`  //알림템플릿상태코드
+	NotcTitle        string `json:"note_title" gorm:"column:notc_title"`                     //알림제목
+	NotcCtt          string `json:"note_contents" gorm:"column:notc_ctt"`                    //알림내용
+	LnkCd            string `json:"lnk_code" gorm:"column:lnk_cd"`                           //링크코드
 	LnkScrnCd        string `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"`               //링크화면코드
 	LnkScrnRelayInfo string `json:"lnk_screen_relay_info" gorm:"column:lnk_scrn_relay_info"` //링크화면전달정보
-	AndidLnkUrl      string `json:"android_lnk_url" gorm:"column:andid_lnk_url"`             //ANDROID링크URL
-	IosLnkUrl        string `json:"ios_lnk_url" gorm:"column:ios_lnk_url"`                   //IOS링크URL
-	NotcCtt          string `json:"note_contents" gorm:"column:notc_ctt"`                    //알림내용
-	NotcStCd         string `json:"note_state_code" gorm:"column:notc_st_cd"`                //알림상태코드
+	LnkUrl           string `json:"lnk_url" gorm:"column:lnk_url"`                           //링크URL
+	Regdt            string `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Regr             string `json:"regusr" gorm:"column:regr"`                               //등록자
+	Moddt            string `json:"moddate" gorm:"column:moddt"`                             //수정일
+	Modifr           string `json:"modusr" gorm:"column:modifr"`                             //수정자
 }
 
 // TableName : notc_tmpl
