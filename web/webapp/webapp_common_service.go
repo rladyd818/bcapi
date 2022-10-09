@@ -32,7 +32,7 @@ func WebMain(c *gin.Context) {
 		http.StatusOK,
 		"main.html",
 		gin.H{
-			"title": "토글 하루보험",
+			"title": "",
 		},
 	)
 }
