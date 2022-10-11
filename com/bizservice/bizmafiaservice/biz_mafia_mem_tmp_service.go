@@ -97,7 +97,9 @@ func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
 func CalbkAuthtcn(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
+	utility.PrintLog(bcncommon.SystemLogDebug, "CALLBACK -> res : ", res)
 	user, err := gothic.CompleteUserAuth(res, req)
+	utility.PrintLog(bcncommon.SystemLogDebug, "CALLBACK -> CompleteUserAuth.err : ", err.Error())
 	if err != nil {
 		log.Println(res, err)
 		return
@@ -202,6 +204,7 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
 	q.Add("provider", c.Param("provider"))
 	c.Set("provider", c.Param("provider"))
+	c.Request.URL.Query().Set("state", c.Param("state"))
 	//c.Request.Form.Set(c.Param("provider"), req)
 	c.Request.URL.RawQuery = q.Encode()
 
