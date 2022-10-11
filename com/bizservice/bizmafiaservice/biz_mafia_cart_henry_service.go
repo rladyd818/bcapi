@@ -2160,7 +2160,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 // CartIvtnReq : CART-05-002	카르텔  초대  요청
 // @Summary :
-// @Description : 1주일에 한번만 가능. 가입대기인 회원은 초대 안됨. 초대 후 알림으로 메시지 전달됨.
+// @Description : 초대자는 초대대상자를 1주일에 한번만 초대 가능. 초대자는 초대대상이 다를 경우 날짜 제한없이 모두 초대 가능함. 가입대기인 회원은 초대 안됨. 초대 후 알림으로 메시지 전달됨.
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnReqReq
 // @Return bmlmafiacart.CartIvtnReqReply, bool, string, string
 func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -2177,7 +2177,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		crdValid      *gorm.DB
 	)
 
-	// 카르텔 맴버 여부 확인
+	// 초대자의 카르텔 맴버 여부 확인
 	cartNEnty, enc = GetCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> GetCartNEntryAfterCheckMember()", enc.Error())
@@ -2198,17 +2198,21 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 초대 요청자가 7일 이내 누군갈 초대 했는지 여부 확인. mmb_cart_frnd_ivtn 회원카르텔친구초대 테이블에 내가 마지막으로 초대한 날짜로 확인
-	err = db.Limit(1).Find(&frndIvtn, dbmlmafiacart.MmbCartFrndIvtn{MmbRegId: pMmbInfo.MmbRegId}).Order("nrst_invdt desc").Error
+	// 초대자가 초대대상을 초대한 이력을 조회
+	frndIvtn.MmbRegId = pMmbInfo.MmbRegId
+	frndIvtn.IvtnRegMmbRegId = frndMmbInfo.MmbRegId
+	frndIvtn.CartRegId = cartNEnty.CartRegId
+	err = db.Limit(1).Find(&frndIvtn, &frndIvtn).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndIvtn)", bcnmafiacommon.E001201051, bcnmafiacommon.E001201051Caus, bcnmafiacommon.E001201051Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Find(&frndIvtn)", frndIvtn)
+	// 초대자가 7일 이내 초대대상자를 초대 했었는지 여부 확인.
 	if !nowIsAfterDays(db, frndIvtn.NrstInvdt, 7) {
 		err = errors.New("초대 후 7일이 경과되지 않아 더이상 초대할 수 없습니다. 마지막 초대일에서 7일이 경과한 후 이용 바랍니다. 마지막 초대일 :" + frndIvtn.NrstInvdt.String())
 		enc = enc.NewErrNCode("CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus,
-			bcnmafiacommon.E001201052Msg+getKoreanDateString(frndIvtn.NrstInvdt), errors.New("탈퇴일 : "+frndIvtn.NrstInvdt.String()+", "+getKoreanDateString(frndIvtn.NrstInvdt)))
+			bcnmafiacommon.E001201052Msg+getKoreanDateString(frndIvtn.NrstInvdt), errors.New("마지막 초대일 : "+frndIvtn.NrstInvdt.String()+", "+getKoreanDateString(frndIvtn.NrstInvdt)))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2220,28 +2224,12 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> GetCartNEntryAfterCheckMember()", enc.Error())
 		// 가입정보가 없을 때에만 초대 가능
 		if len(frndCartNEnty.CartNtryStCd) < 1 {
-			// 이미 초대했는지는 알 수가 없음. 회원카르텔 친구초대 테이블에 대상회원이 등록되지 않기 때문
-			// TODO 이미 초대한 회원이지만, 다시 초대할 수 있어야 하지 않을까 생각됨. 초대 했는데? 못봤어 다시 해줘. 라고 할 수 있기 때문
-			// 초대 목록에 초대대상회원이 존재하는지 확인
-			//frndIvtn.InitMmbCartFrndIvtn()
-			//err = db.Select(`mcfi.mmb_reg_id MmbRegId, mcfi.cart_reg_id CartRegId, mcfi.nrst_invdt NrstInvdt`).
-			//	Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
-			//	Joins(`inner join (select * from mmb_cart_frnd_ivtn where mmb_reg_id = ?) mcfi on mcfi.cart_reg_id = c.cart_reg_id`, frndMmbInfo.MmbRegId).
-			//	Limit(1).Find(&frndIvtn).Error
-			//if err != nil {
-			//	enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201053, bcnmafiacommon.E001201053Caus, bcnmafiacommon.E001201053Msg, err)
-			//	return reply, false, enc.Code(), enc.Msg()
-			//}
-			//utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndIvtn", frndIvtn)
-			//if len(frndIvtn.MmbRegId) > 0 {
-			//	enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201054, bcnmafiacommon.E001201054Caus", bcnmafiacommon.E001201054Msg, nil)
-			//	return reply, false, enc.Code(), enc.Msg()
-			//}
 			// DB 시간 조회
 			srvrTime, _ = utility.GetSrvrTime(db)
 
 			// 초대 등록
 			frndIvtn.MmbRegId = pMmbInfo.MmbRegId
+			frndIvtn.IvtnRegMmbRegId = frndMmbInfo.MmbRegId
 			frndIvtn.CartRegId = cartNEnty.CartRegId
 			frndIvtn.NrstInvdt = srvrTime
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
@@ -2255,6 +2243,9 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 				enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
 				return reply, false, enc.Code(), enc.Msg()
 			}
+		} else {
+			// 가입정보가 있다면 초대대상자의 카르텔회원 상태를 반환하게 됨. 단, 메시지가 초대대상자로 되어 있지 않고 "회원"이라고만 되어 있기에 오해가 생길 수 있음. 그래서 반환되는 메시지의 회원은 초대대상 회원임.
+			return reply, false, enc.Code(), enc.Msg()
 		}
 	} else {
 		// 초대 대상 회원이 이미 기존 회원임
