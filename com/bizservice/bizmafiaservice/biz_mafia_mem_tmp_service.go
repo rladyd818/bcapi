@@ -97,10 +97,11 @@ func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
 func CalbkAuthtcn(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
-	utility.PrintLog(bcncommon.SystemLogDebug, "CALLBACK -> res : ", res)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CALLBACK -> res : ", res)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "CALLBACK -> req : ", req)
 	user, err := gothic.CompleteUserAuth(res, req)
-	utility.PrintLog(bcncommon.SystemLogDebug, "CALLBACK -> CompleteUserAuth.err : ", err.Error())
 	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogDebug, "CALLBACK -> CompleteUserAuth.err : ", err.Error())
 		log.Println(res, err)
 		return
 	}
