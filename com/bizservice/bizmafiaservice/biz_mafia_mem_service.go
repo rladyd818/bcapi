@@ -133,22 +133,29 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq, pHttpReqNRes *
 			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
 		}
 		p := provider.(*apple.Provider)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE provider -> p : ", p)
 
 		session, err := p.UnmarshalSession(`{"AuthURL":"https://appleid.apple.com/auth/authorize","AccessToken":"` + pRequest.SocCertCd + `"}`)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE session : ", session)
 
 		params := pHttpReqNRes.Req.URL.Query()
 		if params.Encode() == "" && pHttpReqNRes.Req.Method == "POST" {
 			pHttpReqNRes.Req.ParseForm()
 			params = pHttpReqNRes.Req.Form
 		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE params : ", params)
 
 		// get new token and retry fetch
 		_, err = session.Authorize(provider, params)
 		if err != nil {
-			return enc.NewErrNCode("", "", "", "", err)
+			return enc.NewErrNCode("", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 		}
 
 		gu, err := provider.FetchUser(session)
+		if err != nil {
+			return enc.NewErrNCode("", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE gu : ", gu)
 		usr.Email = gu.Email
 		usr.UserID = gu.UserID
 
