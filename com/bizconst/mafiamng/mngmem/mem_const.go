@@ -6,7 +6,6 @@ const (
 	FlagN = "N"
 
 	// date format
-	DateFormatForView    = "2006-01-02 15:04:05"
 	DateSpecifiersYMDHIS = "%Y-%m-%d %H:%i:%s"
 	DateSpecifiersYMD    = "%Y-%m-%d"
 
