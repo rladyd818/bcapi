@@ -927,7 +927,7 @@ func ShortTaleString(s string, maxLen int) string {
 	return s[:idx]
 }
 
-// SendPush push 발송
+// SendPush push 발송 -> 삭제 예정
 func SendPush(pParams bmlmafiacommon.SendPushParam) (resFlag bool, errCd string, errMsg string) {
 	var (
 		errPushMsg  string

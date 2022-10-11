@@ -210,9 +210,13 @@ type PushMsgDataAL00100001 struct {
 
 // PushMsgAL00100002 : 친구 알림
 type PushMsgAL00100002 struct {
-	CartNo string `json:"cartl_number"`    //카르텔번호
-	BrdNo  string `json:"board_number"`    //게시판번호
-	BltnNo string `json:"bulletin_number"` //게시번호
+	FrndNick      string `json:"friend_nickname"`        //친구닉네임
+	CartNm        string `json:"cartl_name"`             //카르텔명
+	BrdNm         string `json:"board_name"`             //게시판명
+	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
+	CartNo        string `json:"cartl_number"`           //카르텔번호
+	BrdNo         string `json:"board_number"`           //게시판번호
+	BltnNo        string `json:"bulletin_number"`        //게시번호
 }
 
 // PushMsgDataAL00100002 : 친구 알림 메시지 데이터
@@ -222,6 +226,112 @@ type PushMsgDataAL00100002 struct {
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 	BrdNo     string `json:"board_number"`    //게시판번호
 	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
+// PushMsgAL00100003 : 마피아 스테이킹 보상 지급 알림
+type PushMsgAL00100003 struct {
+	RwrdQnt string `json:"reward_quantity"` //보상수량
+}
+
+// PushMsgDataAL00100003 : 마피아 스테이킹 보상 지급 알림 메시지 데이터
+type PushMsgDataAL00100003 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+}
+
+// PushMsgAL00100004 : 카르텔 회원 초대 알림
+type PushMsgAL00100004 struct {
+	CartNm      string `json:"cartl_name"`                 //카르텔명
+	IvtnMmbNick string `json:"invitation_member_nickname"` //초대회원닉네임
+}
+
+// PushMsgDataAL00100004 : 카르텔 회원 초대 알림 메시지 데이터
+type PushMsgDataAL00100004 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+}
+
+// PushMsgAL00100005 : 카르텔 회원 가입 승인 알림
+type PushMsgAL00100005 struct {
+	CartNm string `json:"cartl_name"` //카르텔명
+}
+
+// PushMsgDataAL00100005 : 카르텔 회원 가입 승인 알림 메시지 데이터
+type PushMsgDataAL00100005 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+}
+
+// PushMsgAL00100006 : 카르텔 공지 알림
+type PushMsgAL00100006 struct {
+	CartNm    string `json:"cartl_name"`      //카르텔명
+	NotiTitle string `json:"notice_title"`    //공지제목
+	Regdt     string `json:"registdate"`      //등록일
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+	BrdNo     string `json:"board_number"`    //게시판번호
+	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
+// PushMsgDataAL00100006 : 카르텔 공지 알림 메시지 데이터
+type PushMsgDataAL00100006 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+	BrdNo     string `json:"board_number"`    //게시판번호
+	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
+// PushMsgAL00100007 : 카르텔 게시글 댓글 알림
+type PushMsgAL00100007 struct {
+	CartNm        string `json:"cartl_name"`             //카르텔명
+	BrdNm         string `json:"board_name"`             //게시판명
+	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
+	WrtrNick      string `json:"writer_nickname"`        //작성자닉네임
+	CartNo        string `json:"cartl_number"`           //카르텔번호
+	BrdNo         string `json:"board_number"`           //게시판번호
+	BltnNo        string `json:"bulletin_number"`        //게시번호
+}
+
+// PushMsgDataAL00100007 : 카르텔 게시글 댓글 알림 메시지 데이터
+type PushMsgDataAL00100007 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+	BrdNo     string `json:"board_number"`    //게시판번호
+	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
+// PushMsgAL00100008 : 카르텔 게시글 감정 표현 알림
+type PushMsgAL00100008 struct {
+	CartNm        string `json:"cartl_name"`             //카르텔명
+	BrdNm         string `json:"board_name"`             //게시판명
+	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
+	WrtrNick      string `json:"writer_nickname"`        //작성자닉네임
+	CartNo        string `json:"cartl_number"`           //카르텔번호
+	BrdNo         string `json:"board_number"`           //게시판번호
+	BltnNo        string `json:"bulletin_number"`        //게시번호
+}
+
+// PushMsgDataAL00100008 : 카르텔 게시글 감정 표현 알림 메시지 데이터
+type PushMsgDataAL00100008 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+	BrdNo     string `json:"board_number"`    //게시판번호
+	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
+// PushMsgAL00100009 : 카르텔 회원 정지 알림
+type PushMsgAL00100009 struct {
+	CartNm     string `json:"cartl_name"`     //카르텔명
+	Nick       string `json:"nickname"`       //닉네임
+	StopDayCnt string `json:"stop_day_count"` //정지일수
+}
+
+// PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
+type PushMsgDataAL00100009 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 }
 
 // PushCM00900002 : 친구 알림 -> 삭제예졍
