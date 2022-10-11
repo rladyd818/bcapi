@@ -266,7 +266,6 @@ type MmbMgntCartDtlsInfoInqReply struct {
 	NotiNotcYn        string                                     `json:"notice_note_fg"`              //공지글알림여부
 	ComentNotcYn      string                                     `json:"comment_note_fg"`             //댓글알림여부
 	BosUndbosAuthInfo BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq `json:"boss_undrbos_authority_info"` //보스언더보스권한정보
-	Regdt             string                                     `json:"registdate"`                  //등록일
 	Moddt             string                                     `json:"moddate"`                     //수정일
 }
 
@@ -300,7 +299,6 @@ type CartNUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	MmbMgntYn        string `json:"member_mangement_fg"`        //회원관리여부
 	NotiMttrRegYn    string `json:"notice_mttrs_reg_fg"`        //공지사항등록여부
 	BrdCreYn         string `json:"board_creation_fg"`          //게시판생성여부
-	Regdt            string `json:"registdate"`                 //등록일
 	Moddt            string `json:"moddate"`                    //수정일
 }
 
@@ -464,7 +462,6 @@ type MmbMgntBltnatclVotInfoInqReply struct {
 
 //VotItemForMmbMgntBltnatclVotInfoInq 투표항목목록
 type VotItemForMmbMgntBltnatclVotInfoInq struct {
-	ItemNm    string `json:"item_name"`      //항목명
 	VotItemNm string `json:"vote_item_name"` //투표항목명
 	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
 }
@@ -479,7 +476,6 @@ type VotInfoNFilesForMmbMgntBltnatclVotInfoInq struct {
 	VotNo     string `json:"vote_number"`     //투표번호
 	Regdt     string `json:"registdate"`      //등록일
 	Moddt     string `json:"moddate"`         //수정일
-	ItemNm    string `json:"item_name"`       //항목명
 	VotItemNm string `json:"vote_item_name"`  //투표항목명
 	VotImgUrl string `json:"vote_img_url"`    //투표이미지URL
 	VotCnt    int64  `json:"vote_count"`      //투표수
@@ -520,8 +516,10 @@ type MmbMgntWltListInqReply struct {
 
 //WltForMmbMgntWltListInq 지갑목록
 type WltForMmbMgntWltListInq struct {
+	BlkchnDvCd  string `json:"blockchain_div_code"`   //블록체인구분코드
 	BlkchnDvNm  string `json:"blockchain_div_name"`   //블록체인구분명
-	CoinTknDvNm string `json:"coin_token_div_name"`   //코인토큰구분명
+	CoinTknCd   string `json:"coin_token_code"`       //코인토큰코드
+	CoinTknNm   string `json:"coin_token_name"`       //코인토큰명
 	WltNm       string `json:"wallet_name"`           //지갑명
 	StNm        string `json:"state_name"`            //상태명
 	WltAddr     string `json:"wallet_address"`        //지갑주소
@@ -532,9 +530,11 @@ type WltForMmbMgntWltListInq struct {
 
 //MmbMgntWltDtlsInfoInqReq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
 type MmbMgntWltDtlsInfoInqReq struct {
-	AdmnNo  string `json:"admin_number" binding:"required"`   //관리자번호
-	MmbNo   string `json:"member_number" binding:"required"`  //회원번호
-	WltAddr string `json:"wallet_address" binding:"required"` //지갑주소
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	WltAddr    string `json:"wallet_address" binding:"required"`      //지갑주소
 }
 type MmbMgntWltDtlsInfoInqReply struct {
 	BlkchnDvNm           string `json:"blockchain_div_name"`                    //블록체인구분명

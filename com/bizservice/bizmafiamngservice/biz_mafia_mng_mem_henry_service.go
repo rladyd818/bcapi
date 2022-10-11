@@ -985,6 +985,7 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 								, cai.mmb_mgnt_yn MmbMgntYn
 								, cai.noti_mttr_reg_yn NotiMttrRegYn
 								, cai.brd_cre_yn BrdCreYn
+								, date_format(mnc.moddt, '%Y-%m-%d') Moddt
 								`).
 		Table(`mmb_info mi`).
 		Joins(`inner join mmb_ntry_cart mnc
@@ -1032,7 +1033,6 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		NotiMttrRegYn: cartNUndbosAuthInfo.NotiMttrRegYn,
 		BrdCreYn:      cartNUndbosAuthInfo.BrdCreYn,
 	}
-	reply.Regdt = cartNUndbosAuthInfo.Regdt
 	reply.Moddt = cartNUndbosAuthInfo.Moddt
 
 	return reply, true, "", ""
@@ -1448,7 +1448,6 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 								, date_format(pv.moddt, ?) Moddt
 								, pvi.vot_item_reg_id
 								, pvi.vot_item_no
-								, pvi.item_nm ItemNm
 								, pvif.vot_item_reg_id
 								, pvif.file_nm VotItemNm
 								, pvif.file_logic_path VotImgUrl
@@ -1500,7 +1499,6 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 
 		for _, v := range votInfoNFiles {
 			reply.VotItemList = append(reply.VotItemList, bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq{
-				ItemNm:    v.ItemNm,
 				VotItemNm: v.VotItemNm,
 				VotImgUrl: v.VotImgUrl,
 			})
@@ -1596,10 +1594,10 @@ func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		err      error
 	)
 
-	crdValid = db.Select(`mw.blkchn_dv_cd
+	crdValid = db.Select(`mw.blkchn_dv_cd BlkchnDvCd
 								, ccidv.com_cd_nm BlkchnDvNm
-								, mw.coin_tkn_cd
-								, ccitkn.com_cd_nm CoinTknDvNm
+								, mw.coin_tkn_cd CoinTknCd
+								, ccitkn.com_cd_nm CoinTknNm
 								, mw.wlt_nm WltNm
 								, mw.wlt_st_cd
 								, ccist.com_cd_nm StNm
@@ -1674,7 +1672,9 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		Joins(`inner join mmb_wlt mw
 					on mi.mmb_reg_id = mw.mmb_reg_id
 					and mi.mmb_no = ?
-					and mw.wlt_addr = ?`, pRequest.MmbNo, pRequest.WltAddr).
+					and mw.wlt_addr = ?
+					and mw.blkchn_dv_cd = ?
+					and mw.coin_tkn_cd = ?`, pRequest.MmbNo, pRequest.WltAddr, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
 		Joins(`inner join com_cd_info ccidv
     				on ccidv.com_cd = mw.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitkn
