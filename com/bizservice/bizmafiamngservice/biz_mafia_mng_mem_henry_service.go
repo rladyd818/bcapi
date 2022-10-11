@@ -61,9 +61,20 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?
-					  and mmb_st_cd = ?
-					`, utility.GetLikeSearchSrchw(pRequest.MmbNm), pRequest.MmbStCd)
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
+	if len(pRequest.MmbStCd) < 1 {
+		crdValid = crdValid.Where(`mmb_st_cd in ?`, []string{bcnmafiamngmem.Socialcertfccompl,
+			bcnmafiamngmem.Otpcertfccompl,
+			bcnmafiamngmem.Concernsphereregcompl,
+			bcnmafiamngmem.Nicknameregcompl,
+			bcnmafiamngmem.Pinnumbersettupcompl,
+			bcnmafiamngmem.Memberstatestop,
+			bcnmafiamngmem.Memberstatewithddt,
+			bcnmafiamngmem.Memberstateinatvt})
+	} else {
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, []string{pRequest.MmbStCd})
+	}
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
 		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
@@ -85,6 +96,10 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	crdValid = nil
 
 	reply.MmbList = mmbList
+
+	if len(reply.MmbList) < 1 || reply.MmbList == nil {
+		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
+	}
 
 	return reply, true, "", ""
 }
