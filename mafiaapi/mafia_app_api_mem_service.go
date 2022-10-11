@@ -707,9 +707,13 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm(tokenKey, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm(tokenKey, &httpReqNRes, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -953,9 +957,13 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

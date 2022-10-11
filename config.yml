@@ -313,7 +313,7 @@ local_service:
     prvds:
       apple:
         ky: "PX7C8LZ5WR"
-        secrt: "MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn"
+        secrt: "-----BEGIN PRIVATE KEY-----MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn-----END PRIVATE KEY-----"
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
