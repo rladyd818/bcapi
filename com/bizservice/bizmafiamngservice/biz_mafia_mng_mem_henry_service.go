@@ -1708,6 +1708,21 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		err      error
 	)
 
+	// 블록체인구분코드 유효성 검사
+	if strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnKlaytn) != 0 &&
+		strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnEthereum) != 0 {
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> BlkchnDvCd", bcnmafiamngcommon.MngE000201037, bcnmafiamngcommon.MngE000201037Caus, bcnmafiamngcommon.MngE000201037Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 코인토큰코드 유효성 검사
+	if strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknEth) != 0 &&
+		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn) != 0 &&
+		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi) != 0 {
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> CoinTknCd", bcnmafiamngcommon.MngE000201038, bcnmafiamngcommon.MngE000201038Caus, bcnmafiamngcommon.MngE000201038Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	crdValid = db.Select(`mw.blkchn_dv_cd
 								, ccidv.com_cd_nm 						BlkchnDvNm
 								, mw.coin_tkn_cd
@@ -1719,16 +1734,16 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 								, mw.hold_coin_qnt 						HoldCoinQnt
 								, mw.biz_wlt_reg_id
 								, bw.wlt_addr 							BizWltAddr
-								, bw.hold_coin_qnt
-								, bw.hold_tkn_qnt
-								, bw.hold_coin_qnt + bw.hold_tkn_qnt 	BizWltHoldCoinTknQnt
+								, if(? = ?, bw.hold_coin_qnt, if(? = ?, bw.hold_tkn_qnt, '코인토큰코드오류')) BizWltHoldCoinTknQnt
 								, mw.extn_wdrw_tcnt 					ExtnWdrwTcnt
 								, mw.extn_wdrw_proc_st_cd
 								, cciextst.com_cd_nm 					ExtnWdrwStNm
 								, date_format(mw.extn_wdrw_proc_st_chgday, '%Y-%m-%d') ExtnWdrwStChgdt
 								, date_format(mw.regdt, '%Y-%m-%d') 	Regdt
 								, date_format(mw.moddt, '%Y-%m-%d') 	Moddt
-								`).
+								`,
+		// 코인 토큰 구분에서 Klay일 경우 업무 지갑의 보유코인수량을 가져오면되고 mafi일 경우 보유토큰 수량을 가져오면됩니다
+		pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn, pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi).
 		Table(`mmb_info mi`).
 		Joins(`inner join mmb_wlt mw
 					on mi.mmb_reg_id = mw.mmb_reg_id

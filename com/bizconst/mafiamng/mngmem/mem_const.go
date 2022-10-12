@@ -24,6 +24,11 @@ const (
 	BlkchnKlaytn   = "BC00100001"
 	BlkchnEthereum = "BC00100002"
 
+	// 코인토큰코드
+	CoinTknEth    = "BC00200001"
+	CoinTknKlaytn = "BC00200002"
+	CoinTknMafi   = "BC00200003"
+
 	// 공통코드그룹
 	CdGrpMmbSt          = "MB005" // 회원상태코드
 	CdGrpStkSt          = "NF004" // NFT카드스테이킹상태코드
