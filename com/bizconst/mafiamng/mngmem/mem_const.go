@@ -28,6 +28,9 @@ const (
 	CdGrpMmbSt          = "MB005" // 회원상태코드
 	CdGrpStkSt          = "NF004" // NFT카드스테이킹상태코드
 	CdGrpStkHisPrSchDiv = "NF010" // 스테이킹이력기간검색구분코드
+	CdGrpInoutDv        = "CM006" //내외부구분코드
+	CdGrpTrDv           = "WL002" //전송구분코드
+	CdGrpTrSt           = "WL003" //전송상태코드
 
 	// 스테이킹이력기간검색구분코드
 	StkTrmStrdt = "NF01000001"
@@ -47,6 +50,9 @@ const (
 	// 기간검색구분코드
 	SrchDvPeriodRegdt = "CM00900001" //등록일
 	SrchDvPeriodModdt = "CM00900002" //수정일
+	// 지갑거래검색구분코드
+	SrchDvWltTrscWdrwMmb = "WL00400001" //출금자명
+	SrchDvWltTrscRcvMmb  = "WL00400002" //입금자명
 
 	// 게시물 상태코드
 	CartPostTempSave = "CA00900001" // 임시저장
