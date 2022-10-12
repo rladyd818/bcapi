@@ -96,7 +96,7 @@ func socCertReq(c *gin.Context) {
 			Res: c.Writer,
 		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(c, tokenKey, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
 		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
@@ -462,7 +462,7 @@ func lgnSocCertReq(c *gin.Context) {
 		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(&httpReqNRes, appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(c, &httpReqNRes, appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -713,7 +713,7 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm(tokenKey, &httpReqNRes, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm(c, tokenKey, &httpReqNRes, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -963,7 +963,7 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(c, tokenKey, &httpReqNRes, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

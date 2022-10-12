@@ -234,7 +234,7 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 		}
 		return true, "", ""
 	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "BeginAuthHandler", "BeginAuthHandler : ", req)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "BeginAuthHandler", "BeginAuthHandler : ", req)
 		gothic.BeginAuthHandler(res, req)
 		return true, "", ""
 	}

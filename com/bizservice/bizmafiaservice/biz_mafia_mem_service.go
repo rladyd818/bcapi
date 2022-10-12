@@ -8,7 +8,11 @@ package bizmafiaservice
 
 import (
 	"bytes"
+	"context"
+	"crypto/rsa"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,9 +23,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pquerna/otp"
-	"github.com/pquerna/otp/totp"
-
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -31,6 +32,12 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v4"
+	"github.com/lestrrat-go/jwx/jwk"
+	"github.com/pquerna/otp"
+	"github.com/pquerna/otp/totp"
+	"golang.org/x/oauth2"
 
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -97,7 +104,7 @@ type User struct {
 // @Description : 앱에서 소셜 상태정보(소셜 인증코드 요청 때 전달했떤 status)와 인증코드로 소셜엑세스토큰을 받은 후 백엔드로 요청파라미터로 소셜엑세스토큰을 이용하여 인증을 요청하면 소셜엑세스토큰을 이용하여 각 공급자별 유저정보를 가져옴
 // @Param pRequest *bmlmafiamem.SocCertReq
 // @Return enc *utility.ErrNCode
-func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq, pHttpReqNRes *bmlmafiamem.HttpReqNRes) (enc *utility.ErrNCode) {
+func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq, pHttpReqNRes *bmlmafiamem.HttpReqNRes) (enc *utility.ErrNCode) {
 
 	// 임의로 소셜인증을 건너뛸 때
 	// TODO : 개발용 소스코드. 서비스 오픈시 삭제 예정
@@ -127,37 +134,195 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq, pHttpReqNRes *
 	switch {
 	// 애플 - ssl 도메인을 등록 후 사용가능
 	case strings.Compare(usr.Provider, "apple") == 0:
+		res := c.Writer
+		req := c.Request
 
 		provider, err = goth.GetProvider(usr.Provider)
 		if err != nil {
 			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
 		}
-		p := provider.(*apple.Provider)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE provider -> p : ", p)
 
-		session, err := p.UnmarshalSession(`{"AuthURL":"https://appleid.apple.com/auth/authorize","AccessToken":"` + pRequest.SocCertCd + `"}`)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE session : ", session)
+		//value, err := gothic.GetFromSession(usr.Provider, req)
+		//if err != nil {
+		//	return enc.NewErrNCode("gothic.GetFromSession(usr.Provider, req)", "", "", "", err)
+		//}
+		//defer gothic.Logout(res, req)
+		//sess, err := provider.UnmarshalSession(value)
+		//if err != nil {
+		//	return enc.NewErrNCode("provider.UnmarshalSession(value)", "", "", "", err)
+		//}
 
-		params := pHttpReqNRes.Req.URL.Query()
-		if params.Encode() == "" && pHttpReqNRes.Req.Method == "POST" {
-			pHttpReqNRes.Req.ParseForm()
-			params = pHttpReqNRes.Req.Form
+		sess, err := provider.UnmarshalSession(`{"AuthURL":"https://appleid.apple.com/auth/authorize","AccessToken":"` + pRequest.SocCertCd + `"}`)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE session : ", sess)
+
+		rawAuthURL, err := sess.GetAuthURL()
+		if err != nil {
+			return enc.NewErrNCode("sess.GetAuthURL()", "", "", "", err)
 		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE rawAuthURL : ", rawAuthURL)
+
+		authURL, err := url.Parse(rawAuthURL)
+		if err != nil {
+			return enc.NewErrNCode("url.Parse(rawAuthURL)", "", "", "", err)
+		}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE authURL : ", authURL)
+
+		reqState := gothic.GetState(req)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE reqState : ", reqState)
+
+		originalState := authURL.Query().Get("state")
+		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE originalState : ", originalState)
+		if originalState != "" && (originalState != reqState) {
+			return enc.NewErrNCode("", "", "", "", errors.New("state token mismatch"))
+		}
+
+		//err = validateState(req, sess)
+		//if err != nil {
+		//	return goth.User{}, err
+		//}
+
+		//user, err := provider.FetchUser(sess)
+		//if err == nil {
+		//	// user can be found with existing session data
+		//	utility.SprintfLog(bcncommon.SystemLogDebug, "user can be found with existing session data", err)
+		//	utility.SprintfLog(bcncommon.SystemLogDebug, "provider.FetchUser(sess)", user)
+		//	return enc.NewErrNCode("", "", "", "", err)
+		//}
+
+		params := req.URL.Query()
+		if params.Encode() == "" && req.Method == "POST" {
+			req.ParseForm()
+			params = req.Form
+		}
+		params.Set("code", pRequest.SocCertCd)
+		params.Set("state", c.Param("state"))
 		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE params : ", params)
 
-		// get new token and retry fetch
-		_, err = session.Authorize(provider, params)
-		if err != nil {
-			return enc.NewErrNCode("", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
+		p := provider.(*apple.Provider)
+		//opts := []oauth2.AuthCodeOption{
+		//	// Apple requires client id & secret as headers
+		//	oauth2.SetAuthURLParam("client_id", p.ClientId()),
+		//	oauth2.SetAuthURLParam("client_secret", p.Secret()),
+		//}
+		var token *oauth2.Token
+		//token, err := p.config.Exchange(context.Background(), params.Get("code"), opts...)
+		//if err != nil {
+		//	return "", err
+		//}
+
+		s := sess.(*apple.Session)
+
+		s.AccessToken = pRequest.SocCertCd
+		s.RefreshToken = ""
+		s.ExpiresAt = time.Time{}
+
+		if idToken := token.Extra("id_token"); idToken != nil {
+			idToken, err := jwt.ParseWithClaims(idToken.(string), &apple.IDTokenClaims{}, func(t *jwt.Token) (interface{}, error) {
+				kid := t.Header["kid"].(string)
+				claims := t.Claims.(*apple.IDTokenClaims)
+				vErr := new(jwt.ValidationError)
+				if !claims.VerifyAudience(p.ClientId(), true) {
+					vErr.Inner = fmt.Errorf("audience is incorrect")
+					vErr.Errors |= jwt.ValidationErrorAudience
+				}
+				if !claims.VerifyIssuer(apple.AppleAudOrIss, true) {
+					vErr.Inner = fmt.Errorf("issuer is incorrect")
+					vErr.Errors |= jwt.ValidationErrorIssuer
+				}
+				if vErr.Errors > 0 {
+					return nil, vErr
+				}
+
+				// per OpenID Connect Core 1.0 §3.2.2.9, Access Token Validation
+				hash := sha256.Sum256([]byte(s.AccessToken))
+				halfHash := hash[0:(len(hash) / 2)]
+				encodedHalfHash := base64.RawURLEncoding.EncodeToString(halfHash)
+				if encodedHalfHash != claims.AccessTokenHash {
+					vErr.Inner = fmt.Errorf(`identity token invalid`)
+					vErr.Errors |= jwt.ValidationErrorClaimsInvalid
+					return nil, vErr
+				}
+
+				// get the public key for verifying the identity token signature
+				set, err := jwk.Fetch(context.Background(), bcnmafiamem.AppleIdTokenVerificationKeyEndpoint, jwk.WithHTTPClient(p.Client()))
+				if err != nil {
+					return nil, err
+				}
+				selectedKey, found := set.LookupKeyID(kid)
+				if !found {
+					return nil, errors.New("could not find matching public key")
+				}
+				pubKey := &rsa.PublicKey{}
+				err = selectedKey.Raw(pubKey)
+				if err != nil {
+					return nil, err
+				}
+				return pubKey, nil
+			})
+			if err != nil {
+				return enc.NewErrNCode("GetSocFetchUsr() --> ew(jwt.ValidationError)", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, err)
+			}
+
+			usr.Email = idToken.Claims.(*apple.IDTokenClaims).Email
+			usr.UserID = idToken.Claims.(*apple.IDTokenClaims).Subject
+			//s.ID = ID{
+			//	Sub:            idToken.Claims.(*IDTokenClaims).Subject,
+			//	Email:          idToken.Claims.(*IDTokenClaims).Email,
+			//	IsPrivateEmail: idToken.Claims.(*IDTokenClaims).IsPrivateEmail,
+			//}
 		}
 
-		gu, err := provider.FetchUser(session)
+		// get new token and retry fetch
+		//token, err := sess.Authorize(provider, params)
+		//if err != nil {
+		//	return enc.NewErrNCode("", "", "", "", err)
+		//}
+		utility.SprintfLog(bcncommon.SystemLogDebug, "sess.Authorize(provider, params)", token)
+
+		err = gothic.StoreInSession(usr.Provider, sess.Marshal(), req, res)
+
+		if err != nil {
+			return enc.NewErrNCode("", "", "", "", err)
+		}
+
+		gu, err := provider.FetchUser(sess)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "provider.FetchUser(sess)", gu)
 		if err != nil {
 			return enc.NewErrNCode("", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
 		}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE gu : ", gu)
-		usr.Email = gu.Email
-		usr.UserID = gu.UserID
+
+		//provider, err = goth.GetProvider(usr.Provider)
+		//if err != nil {
+		//	return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
+		//}
+		//p := provider.(*apple.Provider)
+		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE provider -> p : ", p)
+		//
+		//session, err := p.UnmarshalSession(`{"AuthURL":"https://appleid.apple.com/auth/authorize","AccessToken":"` + pRequest.SocCertCd + `"}`)
+		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE session : ", session)
+		//
+		//params := pHttpReqNRes.Req.URL.Query()
+		//if params.Encode() == "" && pHttpReqNRes.Req.Method == "POST" {
+		//	pHttpReqNRes.Req.ParseForm()
+		//	params = pHttpReqNRes.Req.Form
+		//}
+		//params.Set("code", pRequest.SocCertCd)
+		////params.Set("state", c.Param("state"))
+		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE params : ", params)
+		//
+		//// get new token and retry fetch
+		//_, err = session.Authorize(provider, params)
+		//if err != nil {
+		//	return enc.NewErrNCode("", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
+		//}
+		//
+		//gu, err := provider.FetchUser(session)
+		//if err != nil {
+		//	return enc.NewErrNCode("", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
+		//}
+		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE gu : ", gu)
+		//usr.Email = gu.Email
+		//usr.UserID = gu.UserID
 
 		return enc.NewErrNCode("", "", "", "", err)
 	// 구글
@@ -688,7 +853,7 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 //"social_acs_tkn": "qwert12345",
 //"social_prvd": "kakao"
 //"social_fake": "Y"
-func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
+func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	db *gorm.DB, pRequest *bmlmafiamem.SocCertReq) (bmlmafiamem.SocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -728,7 +893,7 @@ func SocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTok
 	//	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> takeSocialToken", enc.Error())
 	//	return reply, false, enc.Code(), enc.Msg()
 	//}
-	enc = user.GetSocFetchUsr(pRequest, pHttpReqNRes)
+	enc = user.GetSocFetchUsr(c, pRequest, pHttpReqNRes)
 	if enc != nil {
 		if enc.Err() != nil {
 			enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
@@ -1442,7 +1607,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
 // @Return bmlmafiamem.LgnSocCertReply, bool, string, string
-func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB,
+func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB,
 	pRequest *bmlmafiamem.LgnSocCertReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
 		err       error
@@ -1549,7 +1714,7 @@ func LgnSocCert(pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafia
 	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
 	//	return reply, false, enc.Code(), enc.Msg()
 	//}
-	enc = user.GetSocFetchUsr(pRequest, pHttpReqNRes)
+	enc = user.GetSocFetchUsr(c, pRequest, pHttpReqNRes)
 	if enc != nil {
 		if enc.Err() != nil {
 			enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
@@ -2058,7 +2223,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func GoglOtimpChgSocCertCnfm(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func GoglOtimpChgSocCertCnfm(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiamem.GoglOtimpChgSocCertCnfmReq) (bmlmafiamem.GoglOtimpChgSocCertCnfmReply, bool, string, string) {
 
 	var (
@@ -2087,7 +2252,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		MmbSocCertCd: pRequest.MmbSocCertCd,
 		SocCertCd:    pRequest.SocCertCd,
 	}
-	enc = user.GetSocFetchUsr(socCertReq, pHttpReqNRes)
+	enc = user.GetSocFetchUsr(c, socCertReq, pHttpReqNRes)
 	if enc != nil {
 		if enc.Err() != nil {
 			enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
@@ -2299,7 +2464,7 @@ func GoglOtimpChgCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 // @Description : 로그인시 핀번호 입력 때 핀번호 분실 프로세스이므로, 사용자 정보 없이 소셜로 사용자 조회하여 인증하는 절차
 // @Param c *gin.Context, db *gorm.DB, PinNoLostRegSocCertReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string
-func PinNoLostRegSocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
+func PinNoLostRegSocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegSocCertReq) (bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -2327,7 +2492,7 @@ func PinNoLostRegSocCert(pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes
 		MmbSocCertCd: pRequest.MmbSocCertCd,
 		SocCertCd:    pRequest.SocCertCd,
 	}
-	enc = user.GetSocFetchUsr(socCertReq, pHttpReqNRes)
+	enc = user.GetSocFetchUsr(c, socCertReq, pHttpReqNRes)
 	if enc != nil {
 		if enc.Err() != nil {
 			enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
