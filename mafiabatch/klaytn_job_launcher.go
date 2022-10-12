@@ -23,15 +23,9 @@ import (
 	"time"
 )
 
-const klaytnJobLauncherPeriod = 3 * time.Second
-const klaytnJobLauncherMaxRoutineNum = 16
-
-const klaytnJobLauncherRetryTime = 5 * time.Second
-const klaytnJobLauncherTrackRetryTime = 1 * time.Minute
-const klaytnJobLauncherTrialNumWithoutWait = 5
-
-//const klaytnJobLauncherTrialMax4NotFound = 10
-const klaytnJobLauncherTrialMax = 30
+const klaytnJobLauncherPeriod = 1 * time.Second
+const klaytnJobLauncherCyc4Redis = 5
+const klaytnJobLauncherMaxRoutineNum = 32
 
 const klaytnJobBachRedisKeyPrefix = "BlkGathTrsn_K0x"
 const klaytnJobBachRedisKeyPrefixLen = len(klaytnJobBachRedisKeyPrefix)
@@ -70,9 +64,9 @@ type jobItem struct {
 }
 
 type klaytnJobLauncherCtx struct {
-	jobList   []*jobItem
+	jobList   []interface{}
 	mu        sync.Mutex
-	runCnt    uint
+	cycCnt    uint
 	cumErrNum uint
 }
 
@@ -94,14 +88,14 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 	_ = bachExecCd
 	_ = workArg
 
-	workCtx := klaytnJobLauncherCtx{jobList: make([]*jobItem, 0, 2*klaytnJobLauncherMaxRoutineNum)}
-
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
+
+	workCtx := klaytnJobLauncherCtx{jobList: make([]interface{}, 0, 2*klaytnJobLauncherMaxRoutineNum)}
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -112,6 +106,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 	// recovery from unexpected stop/crash (if happened) - load tracking status keys
 	keys, err := rClient.Keys(klaytnJobBachTrackingRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
+		firstTm := time.Now().Add(klaytnRetryTime1)
 		var jobCtx jobItemCtx
 		for _, key := range keys {
 			err = rClient.GetKey(key, &jobCtx)
@@ -129,6 +124,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 					execJobCd:  jobCtx.ExecJobCd,
 					procTrsnId: jobCtx.ProcTrsnId,
 					state:      jobCtx.State,
+					nextTm:     firstTm,
 				}
 				workCtx.jobList = append(workCtx.jobList, &newJob)
 				utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
@@ -152,32 +148,34 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 }
 
 func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{}, err error) {
-	if availNum < 1 {
+	workCtx := w.GetArg().(*klaytnJobLauncherCtx)
+
+	defer func() {
+		if r := recover(); r != nil {
+			if len(argList) > 0 {
+				workCtx.mu.Lock()
+				workCtx.jobList = append(workCtx.jobList, argList...)
+				workCtx.mu.Unlock()
+				argList = nil
+			}
+
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherListFunc", "PANIC...", r)
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	if availNum <= 0 {
 		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
-
-	defer func(err *error) {
-		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherListFunc", "PANIC...", r)
-			*err = errors.New("panic recovered")
-		}
-	}(&err)
-
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		return nil, errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
-
-	workCtx := w.GetArg().(*klaytnJobLauncherCtx)
 
 	argList = make([]interface{}, 0, availNum) // max arguments num should be equal or less than with availNum
 	now := time.Now()
 
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.jobList) && len(argList) < availNum; idx++ {
-		if workCtx.jobList[idx].trialCnt < klaytnJobLauncherTrialNumWithoutWait || workCtx.jobList[idx].nextTm.Before(now) {
+		item := workCtx.jobList[idx].(*jobItem)
+		if item.nextTm.Before(now) {
 			// move this jobItem from workCtx.trsnList to argList... NOT COPYING!
 			argList = append(argList, workCtx.jobList[idx])
 			workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
@@ -185,40 +183,56 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 	}
 	workCtx.mu.Unlock()
 
-	if len(argList) < availNum { // if there is room to add new jobItem from redis
-		keys, rErr := rClient.Keys(klaytnJobBachRedisKeyPrefix + "*") // adding * as wildcard
-		if rErr == nil {
-			if len(keys) > 2*klaytnJobLauncherMaxRoutineNum {
-				utility.PrintLog(bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+	workCtx.cycCnt++
+	if workCtx.cycCnt == klaytnJobLauncherCyc4Redis {
+		workCtx.cycCnt = 0
+
+		if len(argList) < availNum { // if there is room to add new jobItem from redis
+			rClient := utility.RedisInit()
+			if rClient == nil {
+				if len(argList) > 0 {
+					return argList, nil // ignore redis error because it has to pass argList to batch/work
+				} else {
+					return nil, errors.New("failed to initialize redis")
+				}
 			}
+			defer rClient.Close()
 
-			var jobCtx jobItemCtx
-			for _, key := range keys {
-				if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
-					trackingKey := klaytnJobBachTrackingRedisKeyPrefix + key[klaytnJobBachRedisKeyPrefixLen:]
-					if rErr = rClient.Rename(key, trackingKey); rErr == nil {
-						newTrsn := jobItem{
-							key:        trackingKey,
-							bachJobNm:  jobCtx.BachJobNm,
-							gathday:    jobCtx.Gathday,
-							mmbWltAddr: jobCtx.MmbWltAddr,
-							bizWltAddr: jobCtx.BizWltAddr,
-							smctrtAddr: jobCtx.SmctrtAddr,
-							trsnKindCd: jobCtx.TrsnKindCd,
-							coinTknQnt: jobCtx.CoinTknQnt,
-							nftTknId:   jobCtx.NftTknId,
-							execJobCd:  jobCtx.ExecJobCd,
-							procTrsnId: jobCtx.ProcTrsnId,
-							state:      jobCtx.State,
-						}
+			keys, rErr := rClient.Keys(klaytnJobBachRedisKeyPrefix + "*") // adding * as wildcard
+			if rErr == nil {
+				if len(keys) > 2*klaytnJobLauncherMaxRoutineNum {
+					utility.PrintLog(bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+				}
 
-						if newTrsn.state != jobStateTrack {
-							newTrsn.state = jobStateRun
-						}
+				var jobCtx jobItemCtx
+				for _, key := range keys {
+					if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
+						trackingKey := klaytnJobBachTrackingRedisKeyPrefix + key[klaytnJobBachRedisKeyPrefixLen:]
+						if rErr = rClient.Rename(key, trackingKey); rErr == nil {
+							newTrsn := jobItem{
+								key:        trackingKey,
+								bachJobNm:  jobCtx.BachJobNm,
+								gathday:    jobCtx.Gathday,
+								mmbWltAddr: jobCtx.MmbWltAddr,
+								bizWltAddr: jobCtx.BizWltAddr,
+								smctrtAddr: jobCtx.SmctrtAddr,
+								trsnKindCd: jobCtx.TrsnKindCd,
+								coinTknQnt: jobCtx.CoinTknQnt,
+								nftTknId:   jobCtx.NftTknId,
+								execJobCd:  jobCtx.ExecJobCd,
+								procTrsnId: jobCtx.ProcTrsnId,
+								state:      jobCtx.State,
+								nextTm:     now,
+							}
 
-						argList = append(argList, &newTrsn)
-						if len(argList) >= availNum {
-							break
+							if newTrsn.state != jobStateTrack {
+								newTrsn.state = jobStateRun
+							}
+
+							argList = append(argList, &newTrsn)
+							if len(argList) >= availNum {
+								break
+							}
 						}
 					}
 				}
@@ -226,22 +240,29 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 		}
 	}
 
-	// DB에 배치 상태 업데이트... 업데이트 주기 설정 필요할듯
-
 	return argList, err
 }
 
 func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}) (err error) {
-	defer func(err *error) {
+	workCtx := w.GetArg().(*klaytnJobLauncherCtx)
+	done := false
+
+	defer func() {
+		if !done {
+			workCtx.mu.Lock()
+			workCtx.jobList = append(workCtx.jobList, arg)
+			workCtx.mu.Unlock()
+		}
+
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	job := arg.(*jobItem)
 
-	if job.trialCnt < klaytnJobLauncherTrialMax {
+	if job.trialCnt < klaytnTrialMax {
 		job.trialCnt++
 	}
 
@@ -257,7 +278,11 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		}
 	}
 
-	if job.trialCnt >= klaytnJobLauncherTrialMax {
+	if job.state == jobStateTrack && job.trialCnt >= klaytnTrialMax4NotFound {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
+		job.state = jobStateClear
+	} else if job.trialCnt >= klaytnTrialMax {
 		// need admin alarm
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
 		job.state = jobStateClear
@@ -266,23 +291,24 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 	if job.state == jobStateClear {
 		err = delRedisKey(job.key)
 		if err == nil {
-			return err
+			done = true
+			return nil
 		}
 	}
 
-	if job.trialCnt >= klaytnJobLauncherTrialNumWithoutWait {
-		if job.state == jobStateTrack {
-			job.nextTm = time.Now().Add(klaytnJobLauncherTrackRetryTime)
+	if job.state == jobStateTrack {
+		if job.trialCnt < klaytnTrialMax1 {
+			job.nextTm = job.nextTm.Add(klaytnRetryTime1)
+		} else if job.trialCnt < klaytnTrialMax2 {
+			job.nextTm = job.nextTm.Add(klaytnRetryTime2)
+		} else if job.trialCnt < klaytnTrialMax3 {
+			job.nextTm = job.nextTm.Add(klaytnRetryTime3)
 		} else {
-			job.nextTm = time.Now().Add(klaytnJobLauncherRetryTime)
+			job.nextTm = job.nextTm.Add(klaytnRetryTime4)
 		}
+	} else {
+		job.nextTm = job.nextTm.Add(klaytnRetryTime1)
 	}
-
-	workCtx := w.GetArg().(*klaytnJobLauncherCtx)
-
-	workCtx.mu.Lock()
-	workCtx.jobList = append(workCtx.jobList, job)
-	workCtx.mu.Unlock()
 
 	return err
 }
@@ -477,7 +503,6 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 			// delete it
 		}
 
-		job.trialCnt = 0
 		return nil
 	}
 
@@ -591,7 +616,6 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 			// delete it
 		}
 
-		job.trialCnt = 0
 		return nil
 	}
 
@@ -769,7 +793,6 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 			// delete it
 		}
 
-		job.trialCnt = 0
 		return nil
 	}
 
@@ -931,7 +954,6 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 			// delete it
 		}
 
-		job.trialCnt = 0
 		return nil
 	}
 
