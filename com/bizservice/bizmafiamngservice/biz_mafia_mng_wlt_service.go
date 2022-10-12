@@ -544,3 +544,64 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 
 	return true, "", "", ret
 }
+
+// MmbWltDptwdlDtlsInfoInqReqInfo : 회원 지갑 입출금 상세 정보 조회 요청 정보
+// @Summary : 회원 지갑 입출금 상세 정보 목록을 조회한다.
+// @Description :
+// @Param db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInq
+// @Return bool, string, string, string, bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply
+func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInq) (bool, string, string, bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply) {
+	var ret bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply
+
+	dbWltTrscInfo := db.Select(`
+		mw.extn_wdrw_tcnt,
+		CASE mw.extn_wdrw_proc_st_cd
+			WHEN "WL00500001" THEN "안전출금대상"
+			WHEN "WL00500002" THEN "바로출금가능"
+			WHEN "WL00500003" THEN "출금정지"
+			ELSE ""
+		END as extn_wdrw_st_nm,
+		CASE mw.blkchn_dv_cd
+			WHEN "BC00100001" THEN "Klaytn"
+			WHEN "BC00100002" THEN "Ethereum"
+			ELSE ""
+		END as blkchn_dv_nm,
+		CASE mwti.trms_dv_cd
+			WHEN "WL00200001" THEN "Coin"
+			WHEN "WL00200002" THEN "ERC20"
+			ELSE ""
+		END as trms_dv_nm,
+		CASE mwti.trms_st_cd
+			WHEN "WL00300001" THEN "전송중"
+			WHEN "WL00300002" THEN "전송완료"
+			WHEN "WL00300003" THEN "전송실패"
+			WHEN "WL00300004" THEN "전송요청"
+			WHEN "WL00300005" THEN "전송취소"
+			ELSE ""
+		END as trsc_st_nm,
+		mwti.trms_coin as trsc_coin_qnt,
+		mwti.trms_coin_comm as trsc_comm_coin_qnt,
+		mw.hold_coin_qnt as hold_coin_tkn_qnt,
+		mwti.wdrw_wlt_addr,
+		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as wdrw_wlt_nm,
+		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_mmb_nm,
+		mwti.rcv_wlt_addr,
+		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.rcv_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as rcv_wlt_nm,
+		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_mmb_nm,
+		trsn_id
+	`)
+
+	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mwti.mmb_reg_id")
+	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbWltDptwdlDtlsInfoInq.MmbNo)
+	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.wlt_trsc_no = ? AND mw.wlt_addr = ? AND mwti.trsn_id = ?", pMmbWltDptwdlDtlsInfoInq.WltTrscNo, pMmbWltDptwdlDtlsInfoInq.WltAddr, pMmbWltDptwdlDtlsInfoInq.TrsnId)
+	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.wlt_reg_seq = mw.wlt_reg_seq")
+	dbWltTrscInfo = dbWltTrscInfo.Find(&ret)
+	if err := dbWltTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400005)
+		return false, bcnmafiamngcommon.MngE000400005, bcnmafiamngcommon.MngE000400005Msg, bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}

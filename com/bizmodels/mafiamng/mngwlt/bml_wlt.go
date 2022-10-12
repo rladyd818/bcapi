@@ -155,3 +155,31 @@ type MmbWltDptwd struct {
 type MmbWltDptwdlListInqReply struct {
 	MmbWltDptwdlList []MmbWltDptwd `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
 }
+
+// 회원지갑입출금상세정보조회 요청
+type MmbWltDptwdlDtlsInfoInq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo     string `json:"member_number" binding:"required"`             //회원번호
+	WltTrscNo string `json:"wallet_transaction_number" binding:"required"` //지갑거래번호
+	WltAddr   string `json:"wallet_address" binding:"required"`            //지갑주소
+	TrsnId    string `json:"transaction_id" binding:"required"`            //트랜잭션ID
+}
+
+// 회원지갑입출금상세정보조회 회신
+type MmbWltDptwdlDtlsInfoInqReply struct {
+	ExtnWdrwTcnt    int64  `json:"external_withdrawal_times_count"`  //외부출금횟수
+	ExtnWdrwStNm    string `json:"external_withdrawal_state_name"`   //외부출금상태명
+	BlkchnDvNm      string `json:"blockchain_div_name"`              //블록체인구분명
+	TrmsDvNm        string `json:"tranmsn_div_name"`                 //전송구분명
+	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	HoldCoinTknQnt  string `json:"holding_coin_token_quantity"`      //보유코인토큰수량
+	WdrwWltAddr     string `json:"withdrawal_wallet_address"`        //출금지갑주소
+	WdrwWltNm       string `json:"withdrawal_wallet_name"`           //출금지갑명
+	WdrwMmbNm       string `json:"withdrawal_member_name"`           //출금회원명
+	RcvWltAddr      string `json:"receive_wallet_address"`           //입금지갑주소
+	RcvWltNm        string `json:"receive_wallet_name"`              //입금지갑명
+	RcvMmbNm        string `json:"receive_member_name"`              //입금회원명
+	TrsnId          string `json:"transaction_id"`                   //트랜잭션ID
+}
