@@ -146,7 +146,10 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 		dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_hold_dv_cd", pMafCrdListInq.NftCrdHoldDvCd)
 	}
 
-	dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_mont_yn = ?", pMafCrdListInq.UtltyMontYn)
+	// 유틸리티 장착 여부 확인
+	if strings.Compare(pMafCrdListInq.UtltyMontYn, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_mont_yn = ?", pMafCrdListInq.UtltyMontYn)
+	}
 
 	// 카드 검색일 구분 코드에 따른 분기처리
 	switch pMafCrdListInq.NftCrdSrcdyDvCd {
