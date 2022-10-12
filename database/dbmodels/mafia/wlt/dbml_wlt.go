@@ -51,6 +51,9 @@ type MmbWltTrscInfo struct {
 	TrmsCoinComm decimal.Decimal `json:"tranmsn_coin_commis" gorm:"column:trms_coin_comm"`          //전송코인수수료
 	TrsnId       string          `json:"transaction_id" gorm:"column:trsn_id"`                      //트랜잭션ID
 	Trmsdt       time.Time       `json:"tranmsndt" gorm:"column:trmsdt"`                            //전송일
+	WltTrscNo    string          `json:"wallet_transaction_number" gorm:"column:wlt_trsc_no"`       //지갑거래번호
+	MmbRegId     string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                    //회원등록ID
+	WltRegSeq    int64           `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                  //지갑등록SEQ
 }
 
 // TableName : mmb_wlt_trsc_info
