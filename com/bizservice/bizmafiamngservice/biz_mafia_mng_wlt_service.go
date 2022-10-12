@@ -462,7 +462,8 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 		mwti.trms_coin as trsc_coin_qnt,
 		mwti.trms_coin_comm as trsc_comm_coin_qnt,
 		mwti.trsn_id,
-		mwti.mmb_reg_id,
+		IFNULL((SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mw.mmb_reg_id), "") as mmb_no,
+		mwti.wlt_trsc_no,
 		mw.wlt_addr
 	`)
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
