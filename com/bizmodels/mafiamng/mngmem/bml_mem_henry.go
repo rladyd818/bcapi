@@ -266,7 +266,6 @@ type MmbMgntCartDtlsInfoInqReply struct {
 	NotiNotcYn        string                                     `json:"notice_note_fg"`              //공지글알림여부
 	ComentNotcYn      string                                     `json:"comment_note_fg"`             //댓글알림여부
 	BosUndbosAuthInfo BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq `json:"boss_undrbos_authority_info"` //보스언더보스권한정보
-	Regdt             string                                     `json:"registdate"`                  //등록일
 	Moddt             string                                     `json:"moddate"`                     //수정일
 }
 
@@ -277,7 +276,7 @@ type BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	NotiMttrRegYn string `json:"notice_mttrs_reg_fg"`  //공지사항등록여부
 	BrdCreYn      string `json:"board_creation_fg"`    //게시판생성여부
 }
-type MmbMgntCartDtlsInfoNBosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
+type CartNUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	CartNm           string `json:"cartl_name"`                 //카르텔명
 	NtryStNm         string `json:"entry_state_name"`           //가입상태명
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`    //카르텔회원등급명
@@ -300,7 +299,6 @@ type MmbMgntCartDtlsInfoNBosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	MmbMgntYn        string `json:"member_mangement_fg"`        //회원관리여부
 	NotiMttrRegYn    string `json:"notice_mttrs_reg_fg"`        //공지사항등록여부
 	BrdCreYn         string `json:"board_creation_fg"`          //게시판생성여부
-	Regdt            string `json:"registdate"`                 //등록일
 	Moddt            string `json:"moddate"`                    //수정일
 }
 
@@ -384,6 +382,12 @@ type MmbMgntBltnatclMvgReq struct {
 }
 type MmbMgntBltnatclMvgReply struct {
 }
+type BrdTypForMmbMgntBltnatclMvg struct {
+	CartBrdRegId    string // 게시판등록아이디
+	BrdTypCd        string // 게시판유형코드
+	MvgCartBrdRegId string // 이동 대상 게시판등록아이디
+	MvgBrdTypCd     string // 이동 대상 게시판유형코드
+}
 
 //MmbMgntBltnatclApndFileInqReq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
 type MmbMgntBltnatclApndFileInqReq struct {
@@ -458,13 +462,12 @@ type MmbMgntBltnatclVotInfoInqReply struct {
 
 //VotItemForMmbMgntBltnatclVotInfoInq 투표항목목록
 type VotItemForMmbMgntBltnatclVotInfoInq struct {
-	ItemNm    string `json:"item_name"`      //항목명
 	VotItemNm string `json:"vote_item_name"` //투표항목명
 	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
 }
 
-// VotInfoNFileForMmbMgntBltnatclVotInfoInq  투표정보 및 투표항목
-type VotInfoNFileForMmbMgntBltnatclVotInfoInq struct {
+// VotInfoNFilesForMmbMgntBltnatclVotInfoInq  투표정보 및 투표항목
+type VotInfoNFilesForMmbMgntBltnatclVotInfoInq struct {
 	VotTitle  string `json:"vote_title"`      //투표제목
 	VotStrdt  string `json:"vote_startdt"`    //투표시작일
 	VotEnddt  string `json:"vote_enddate"`    //투표종료일
@@ -473,10 +476,11 @@ type VotInfoNFileForMmbMgntBltnatclVotInfoInq struct {
 	VotNo     string `json:"vote_number"`     //투표번호
 	Regdt     string `json:"registdate"`      //등록일
 	Moddt     string `json:"moddate"`         //수정일
-	ItemNm    string `json:"item_name"`       //항목명
 	VotItemNm string `json:"vote_item_name"`  //투표항목명
 	VotImgUrl string `json:"vote_img_url"`    //투표이미지URL
 	VotCnt    int64  `json:"vote_count"`      //투표수
+	VotTotal  int    // 파일의 총 개수
+	VotSeq    int    // 파일 순번
 }
 
 //MmbMgntCartBltnatclScorHistReq : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
@@ -490,15 +494,15 @@ type MmbMgntCartBltnatclScorHistReq struct {
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 type MmbMgntCartBltnatclScorHistReply struct {
+	TotAcqsScor      string                                       `json:"tot_acquisition_score"`          //총취득점수
 	ScorAcqsHistList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_history_list"` //점수취득이력목록
 }
 
 //ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
 type ScorAcqsHistForMmbMgntCartBltnatclScorHist struct {
-	TotAcqsScor string `json:"tot_acquisition_score"` //총취득점수
-	Acqtdt      string `json:"acqstdate"`             //취득일
-	DvNm        string `json:"div_name"`              //구분명
-	Scor        int64  `json:"score"`                 //점수
+	Acqtdt string `json:"acqstdate"` //취득일
+	DvNm   string `json:"div_name"`  //구분명
+	Scor   int64  `json:"score"`     //점수
 }
 
 //MmbMgntWltListInqReq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
@@ -512,8 +516,10 @@ type MmbMgntWltListInqReply struct {
 
 //WltForMmbMgntWltListInq 지갑목록
 type WltForMmbMgntWltListInq struct {
+	BlkchnDvCd  string `json:"blockchain_div_code"`   //블록체인구분코드
 	BlkchnDvNm  string `json:"blockchain_div_name"`   //블록체인구분명
-	CoinTknDvNm string `json:"coin_token_div_name"`   //코인토큰구분명
+	CoinTknCd   string `json:"coin_token_code"`       //코인토큰코드
+	CoinTknNm   string `json:"coin_token_name"`       //코인토큰명
 	WltNm       string `json:"wallet_name"`           //지갑명
 	StNm        string `json:"state_name"`            //상태명
 	WltAddr     string `json:"wallet_address"`        //지갑주소
@@ -524,9 +530,11 @@ type WltForMmbMgntWltListInq struct {
 
 //MmbMgntWltDtlsInfoInqReq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
 type MmbMgntWltDtlsInfoInqReq struct {
-	AdmnNo  string `json:"admin_number" binding:"required"`   //관리자번호
-	MmbNo   string `json:"member_number" binding:"required"`  //회원번호
-	WltAddr string `json:"wallet_address" binding:"required"` //지갑주소
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	WltAddr    string `json:"wallet_address" binding:"required"`      //지갑주소
 }
 type MmbMgntWltDtlsInfoInqReply struct {
 	BlkchnDvNm           string `json:"blockchain_div_name"`                    //블록체인구분명

@@ -109,10 +109,10 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt BETWEEN ? AND ?", pMmbWltListInq.HoldCoinSrchStrQnt, pMmbWltListInq.HoldCoinSrchEndQnt)
 	} else if strings.Compare(pMmbWltListInq.HoldCoinSrchStrQnt, "") != 0 && strings.Compare(pMmbWltListInq.HoldCoinSrchEndQnt, "") == 0 {
 		// 시작 수량만 있는 경우
-		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt BETWEEN 0 AND ?", pMmbWltListInq.HoldCoinSrchStrQnt)
+		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt >= ?", pMmbWltListInq.HoldCoinSrchStrQnt)
 	} else if strings.Compare(pMmbWltListInq.HoldCoinSrchStrQnt, "") == 0 && strings.Compare(pMmbWltListInq.HoldCoinSrchEndQnt, "") != 0 {
 		// 종료 수량만 있는 경우
-		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt BETWEEN 0 AND ?", pMmbWltListInq.HoldCoinSrchEndQnt)
+		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt <= ?", pMmbWltListInq.HoldCoinSrchEndQnt)
 	}
 
 	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN ? AND ?", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
@@ -312,4 +312,235 @@ func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInf
 	}
 
 	return true, "", ""
+}
+
+// MmbWltTrscListInqReqInfo : 회원 지갑 거래 목록 조회 요청 정보
+// @Summary : 회원 지갑 거래 목록을 조회한다.
+// @Description :
+// @Param db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.MmbWltTrscListInq
+// @Return bool, string, string, string, bmlmafiamngwlt.MmbWltTrscListInqReply
+func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.MmbWltTrscListInq) (bool, string, string, bmlmafiamngwlt.MmbWltTrscListInqReply) {
+	var ret bmlmafiamngwlt.MmbWltTrscListInqReply
+
+	dbWltTrscInfo := db.Distinct(`
+		DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
+		CASE mwti.coin_tkn_cd
+			WHEN "BC00200001" THEN "ETH"
+			WHEN "BC00200002" THEN "Klaytn"
+			WHEN "BC00200003" THEN "Mafi"
+			ELSE ""
+		END as coin_tkn_dv_nm,
+		CASE mwti.trms_dv_cd
+			WHEN "WL00200001" THEN "Coin"
+			WHEN "WL00200002" THEN "ERC20"
+			ELSE ""
+		END as trms_dv_nm,
+		CASE mwti.trms_st_cd
+			WHEN "WL00300001" THEN "전송중"
+			WHEN "WL00300002" THEN "전송완료"
+			WHEN "WL00300003" THEN "전송실패"
+			WHEN "WL00300004" THEN "전송요청"
+			WHEN "WL00300005" THEN "전송취소"
+			ELSE ""
+		END as trsc_st_nm,
+		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
+		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
+		mwti.trms_coin as trms_coin_qnt,
+		mwti.trms_coin_comm as trsc_comm_coin_qnt,
+		mwti.trsn_id
+	`)
+
+	// 지갑 거래 검색 구분 코드
+	switch pMmbWltTrscListInq.WltTrscSrchDvCd {
+	case "WL00400001":
+		// 출금자명으로 검색
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr")
+	case "WL00400002":
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.rcv_wlt_addr")
+		// 입금자명으로 검색
+	default:
+		// 구분 코드가 없거나 유효하지 않은 코드일 때는 입금, 출금 모두로 검색
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr")
+	}
+
+	// 지갑 거래 검색 검색어
+	if strings.Compare(pMmbWltTrscListInq.Srchw, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.nick = ?", pMmbWltTrscListInq.Srchw)
+	}
+
+	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
+
+	// 내외부 구분 코드 확인
+	if strings.Compare(pMmbWltTrscListInq.TrmsDvSrchInoutDvCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("inout_dv_cd = ?", pMmbWltTrscListInq.TrmsDvSrchInoutDvCd)
+	}
+
+	// 전송 구분 코드
+	if strings.Compare(pMmbWltTrscListInq.TrmsDvSrchTrmsDvCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("trms_dv_cd = ?", pMmbWltTrscListInq.TrmsDvSrchTrmsDvCd)
+	}
+
+	// 전송 상태 코드
+	if strings.Compare(pMmbWltTrscListInq.TrmsStCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("trms_st_cd = ?", pMmbWltTrscListInq.TrmsStCd)
+	}
+
+	// 전송 시작일과 종료일
+	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN ? AND ?", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
+	dbWltTrscInfo = dbWltTrscInfo.Where("mw.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
+	dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltTrscListInq.PageNo), int(pMmbWltTrscListInq.Pagerecnum), "trmsdt DESC"))
+	rows, err := dbWltTrscInfo.Rows()
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Rows", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400003)
+		return false, bcnmafiamngcommon.MngE000400003, bcnmafiamngcommon.MngE000400003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
+	}
+
+	for rows.Next() {
+		var trscInfo bmlmafiamngwlt.MmbWltTrsc
+		err := rows.Scan(&trscInfo.Trmsdt, &trscInfo.CoinTknDvNm, &trscInfo.TrmsDvNm, &trscInfo.TrscStNm, &trscInfo.WdrwNm, &trscInfo.RcvNm, &trscInfo.TrscCoinQnt, &trscInfo.TrscCommCoinQnt, &trscInfo.TrsnId)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Rows.Scan", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400003)
+			return false, bcnmafiamngcommon.MngE000400003, bcnmafiamngcommon.MngE000400003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
+		}
+
+		// 링크 생성
+		if strings.Compare(trscInfo.TrsnId, "") != 0 {
+			trscInfo.TrsnLnkUrl = `https://scope.klaytn.com/tx/` + trscInfo.TrsnId
+		}
+
+		ret.MmbWltTrscList = append(ret.MmbWltTrscList, trscInfo)
+	}
+
+	// null반환 방지 코드
+	if ret.MmbWltTrscList == nil {
+		ret.MmbWltTrscList = make([]bmlmafiamngwlt.MmbWltTrsc, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// MmbWltDptwdlListInqReqInfo : 회원 지갑 입출금 목록 조회 요청 정보
+// @Summary : 회원 지갑 입출금 목록을 조회한다.
+// @Description :
+// @Param db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwlt.MmbWltDptwdlListInq
+// @Return bool, string, string, string, bmlmafiamngwlt.MmbWltDptwdlListInqReply
+func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwlt.MmbWltDptwdlListInq) (bool, string, string, bmlmafiamngwlt.MmbWltDptwdlListInqReply) {
+	var ret bmlmafiamngwlt.MmbWltDptwdlListInqReply
+
+	dbWltTrscInfo := db.Distinct(`
+		DATE_FORMAT(mwti.trms_reqdt, '%Y.%m.%d %T') as trms_reqdt,
+		DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
+		mw.extn_wdrw_tcnt,
+		CASE mw.extn_wdrw_proc_st_cd
+			WHEN "WL00500001" THEN "안전출금대상"
+			WHEN "WL00500002" THEN "바로출금가능"
+			WHEN "WL00500003" THEN "출금정지"
+			ELSE ""
+		END as extn_wdrw_st_nm,
+		CASE mw.blkchn_dv_cd
+			WHEN "BC00100001" THEN "Klaytn"
+			WHEN "BC00100002" THEN "Ethereum"
+			ELSE ""
+		END as blkchn_dv_nm,
+		CASE mwti.trms_dv_cd
+			WHEN "WL00200001" THEN "Coin"
+			WHEN "WL00200002" THEN "ERC20"
+			ELSE ""
+		END as trms_dv_nm,
+		CASE mwti.trms_st_cd
+			WHEN "WL00300001" THEN "전송중"
+			WHEN "WL00300002" THEN "전송완료"
+			WHEN "WL00300003" THEN "전송실패"
+			WHEN "WL00300004" THEN "전송요청"
+			WHEN "WL00300005" THEN "전송취소"
+			ELSE ""
+		END as trsc_st_nm,
+		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
+		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
+		mwti.trms_coin as trsc_coin_qnt,
+		mwti.trms_coin_comm as trsc_comm_coin_qnt,
+		mwti.trsn_id,
+		mwti.mmb_reg_id,
+		mw.wlt_addr
+	`)
+	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr")
+
+	// 지갑 주소 확인
+	if strings.Compare(pMmbWltDptwdlListInq.WltAddr, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mw.wlt_addr = ?", pMmbWltDptwdlListInq.WltAddr)
+	}
+
+	// 회원명 확인
+	if strings.Compare(pMmbWltDptwdlListInq.MmbNm, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE nick = ?)", pMmbWltDptwdlListInq.MmbNm)
+	}
+
+	// 거래(전송) 상태 코드 확인
+	if strings.Compare(pMmbWltDptwdlListInq.TrscStCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trms_st_cd = ?", pMmbWltDptwdlListInq.TrscStCd)
+	}
+
+	// 블록체인 구분 코드 확인
+	if strings.Compare(pMmbWltDptwdlListInq.BlkchnDvCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.blkchn_dv_cd = ?", pMmbWltDptwdlListInq.BlkchnDvCd)
+	}
+
+	// 입출금 일자 검색 구분 코드 확인
+	switch pMmbWltDptwdlListInq.DptwdlDtSrchDvCd {
+	case "WL00600001":
+		// 전송 요청일
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trms_reqdt BETWEEN ? AND ?", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
+	case "WL00600002":
+		// 전송일
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trmsdt BETWEEN ? AND ?", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
+	}
+
+	// 외부 출금 횟수 확인
+	if strings.Compare(pMmbWltDptwdlListInq.ExtnWdrwTcnt, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mw.extn_wdrw_tcnt = ?", pMmbWltDptwdlListInq.ExtnWdrwTcnt)
+	}
+
+	// 외부 출금 상태 코드 확인
+	if strings.Compare(pMmbWltDptwdlListInq.ExtnWdrwStCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mw.extn_wdrw_proc_st_cd = ?", pMmbWltDptwdlListInq.ExtnWdrwStCd)
+	}
+
+	// 전송 구분 코드 확인
+	if strings.Compare(pMmbWltDptwdlListInq.TrmsDvCd, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trms_dv_cd = ?", pMmbWltDptwdlListInq.TrmsDvCd)
+	}
+
+	// 거래 코인 검색 시작 수량
+	if strings.Compare(pMmbWltDptwdlListInq.TrscCoinSrchStrQnt, "") != 0 && strings.Compare(pMmbWltDptwdlListInq.TrscCoinSrchEndQnt, "") != 0 {
+		// 시작 & 종료 수량이 둘 다 있는 경우
+		dbWltTrscInfo = dbWltTrscInfo.Where("trms_coin BETWEEN ? AND ?", pMmbWltDptwdlListInq.TrscCoinSrchStrQnt, pMmbWltDptwdlListInq.TrscCoinSrchEndQnt)
+	} else if strings.Compare(pMmbWltDptwdlListInq.TrscCoinSrchStrQnt, "") != 0 && strings.Compare(pMmbWltDptwdlListInq.TrscCoinSrchEndQnt, "") == 0 {
+		// 시작 수량만 있는 경우
+		dbWltTrscInfo = dbWltTrscInfo.Where("trms_coin >= ?", pMmbWltDptwdlListInq.TrscCoinSrchStrQnt)
+	} else if strings.Compare(pMmbWltDptwdlListInq.TrscCoinSrchStrQnt, "") == 0 && strings.Compare(pMmbWltDptwdlListInq.TrscCoinSrchEndQnt, "") != 0 {
+		// 종료 수량만 있는 경우
+		dbWltTrscInfo = dbWltTrscInfo.Where("trms_coin <= ?", pMmbWltDptwdlListInq.TrscCoinSrchEndQnt)
+	}
+
+	// 트랜잭션 ID 확인
+	if strings.Compare(pMmbWltDptwdlListInq.TrsnId, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trsn_id = ?", pMmbWltDptwdlListInq.TrsnId)
+	}
+
+	dbWltTrscInfo = dbWltTrscInfo.Scan(&ret.MmbWltDptwdlList)
+	if err := dbWltTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400004)
+		return false, bcnmafiamngcommon.MngE000400004, bcnmafiamngcommon.MngE000400004Msg, bmlmafiamngwlt.MmbWltDptwdlListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.MmbWltDptwdlList == nil {
+		ret.MmbWltDptwdlList = make([]bmlmafiamngwlt.MmbWltDptwd, 0)
+	}
+
+	return true, "", "", ret
 }

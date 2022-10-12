@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	ethcommon "github.com/ethereum/go-ethereum/common"
+	"github.com/go-redis/redis"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
@@ -21,7 +22,8 @@ import (
 	"time"
 )
 
-const klaytnMoniPeriod = 3 * time.Second
+const klaytnMoniPeriod = 1 * time.Second
+const klaytnMoniCyc2ReadRedis = 5
 const klaytnMoniMaxRoutineNum = 64
 
 const klaytnMoniRedisKeyPrefix = "K0x"
@@ -29,11 +31,17 @@ const klaytnMoniRedisKeyPrefixLen = len(klaytnMoniRedisKeyPrefix)
 const klaytnMoniTrackingRedisKeyPrefix = "Trk_" + klaytnMoniRedisKeyPrefix
 const klaytnMoniTrackingRedisKeyPrefixLen = len(klaytnMoniTrackingRedisKeyPrefix)
 
-const klaytnMoniRetryTime = 5 * time.Second
-const klaytnMoniTrackRetryTime = 1 * time.Minute
-const klaytnMoniTrialNumWithoutWait = 5
-const klaytnMoniTrialNum4NotFound = 30
-const klaytnMoniTrialMax = 100 // 15min * 100 = 1500min = 25hour... then delete it
+const klaytnMoniRetryTime1 = 5 * time.Second
+const klaytnMoniRetryTime2 = 30 * time.Second
+const klaytnMoniRetryTime3 = 5 * time.Minute
+const klaytnMoniRetryTime4 = 30 * time.Minute
+const klaytnMoniTrialNum1 = 6                        // 5sec x 6 = 30sec
+const klaytnMoniTrialNum2 = klaytnMoniTrialNum1 + 9  // 30sec + (30sec x 9) = 30sec + 270sec = 300sec = 5min
+const klaytnMoniTrialNum3 = klaytnMoniTrialNum2 + 11 // 5min + (5min x 11) = 5min + 55min = 1hour
+const klaytnMoniTrialNum4 = klaytnMoniTrialNum3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
+
+const klaytnMoniTrialMax4NotFound = klaytnMoniTrialNum3
+const klaytnMoniTrialMax = klaytnMoniTrialNum4
 
 const (
 	stepTracking = iota
@@ -69,9 +77,9 @@ type trsnItem struct {
 }
 
 type klaytnTrsnMoniCtx struct {
-	trsnList  []*trsnItem
+	trsnList  []interface{}
 	mu        sync.Mutex
-	runCnt    uint
+	cycCnt    uint
 	cumErrNum uint
 }
 
@@ -79,14 +87,14 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 	_ = bachExecCd
 	_ = workArg
 
-	workCtx := klaytnTrsnMoniCtx{trsnList: make([]*trsnItem, 0, 2*klaytnMoniMaxRoutineNum)}
-
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnTrsnMoni", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
+
+	workCtx := klaytnTrsnMoniCtx{trsnList: make([]interface{}, 0, 2*klaytnMoniMaxRoutineNum)}
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -97,8 +105,9 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 	// recovery from unexpected stop/crash (if happened) - load tracking status keys
 	keys, err := rClient.Keys(klaytnMoniTrackingRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
+		firstTm := time.Now().Add(klaytnMoniRetryTime1)
 		for _, key := range keys {
-			newTrsn := trsnItem{key: key, step: stepTracking}
+			newTrsn := trsnItem{key: key, step: stepTracking, nextTm: firstTm}
 			err = rClient.GetKey(key, &newTrsn.value)
 			if err != nil {
 				return nil, err
@@ -122,32 +131,34 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 }
 
 func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, err error) {
-	if availNum < 1 {
+	workCtx := w.GetArg().(*klaytnTrsnMoniCtx)
+
+	defer func() {
+		if r := recover(); r != nil {
+			if len(argList) > 0 {
+				workCtx.mu.Lock()
+				workCtx.trsnList = append(workCtx.trsnList, argList...)
+				workCtx.mu.Unlock()
+				argList = nil
+			}
+
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "PANIC...", r)
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	if availNum <= 0 {
 		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
-	defer func(err *error) {
-		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "PANIC...", r)
-			*err = errors.New("panic recovered")
-		}
-	}(&err)
-
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		return nil, errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
-
-	workCtx := w.GetArg().(*klaytnTrsnMoniCtx)
-
-	argList = make([]interface{}, 0, availNum) // max arguments num should be equal or less than with availNum
+	argList = make([]interface{}, 0, availNum) // max arguments num should be equal or less than availNum
 	now := time.Now()
 
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.trsnList) && len(argList) < availNum; idx++ {
-		if workCtx.trsnList[idx].trialCnt < klaytnMoniTrialNumWithoutWait || workCtx.trsnList[idx].nextTm.Before(now) {
+		item := workCtx.trsnList[idx].(*trsnItem)
+		if item.step > stepTracking || item.nextTm.Before(now) {
 			// move this trsnItem from workCtx.trsnList to argList... NOT COPYING!
 			argList = append(argList, workCtx.trsnList[idx])
 			workCtx.trsnList = append(workCtx.trsnList[0:idx], workCtx.trsnList[idx+1:]...)
@@ -155,26 +166,46 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 	}
 	workCtx.mu.Unlock()
 
-	if len(argList) < availNum { // if there is room to add new trsnItem from redis
-		keys, rErr := rClient.Keys(klaytnMoniRedisKeyPrefix + "*") // adding * as wildcard
-		if rErr == nil {
-			if len(keys) > 2*klaytnMoniMaxRoutineNum {
-				utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+	workCtx.cycCnt++
+	if workCtx.cycCnt == klaytnMoniCyc2ReadRedis {
+		workCtx.cycCnt = 0
+
+		if len(argList) < availNum { // if there is room to add new trsnItem from redis
+			rClient := utility.RedisInit()
+			if rClient == nil {
+				if len(argList) > 0 {
+					return argList, nil // ignore redis error because it has to pass argList to batch/work
+				} else {
+					return nil, errors.New("failed to initialize redis")
+				}
 			}
 
-			for _, key := range keys {
-				trackingKey := klaytnMoniTrackingRedisKeyPrefix + key[klaytnMoniRedisKeyPrefixLen:]
-				if rErr = rClient.Rename(key, trackingKey); rErr == nil {
-					newTrsn := trsnItem{key: trackingKey, step: stepTracking}
-					rErr = rClient.GetKey(newTrsn.key, &newTrsn.value)
+			keys, rErr := rClient.Keys(klaytnMoniRedisKeyPrefix + "*") // adding * as wildcard
+			if rErr == nil {
+				if len(keys) > 2*klaytnMoniMaxRoutineNum {
+					utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+				}
+
+				firstTm := time.Now()
+				for _, key := range keys {
+					newTrsn := trsnItem{step: stepTracking, nextTm: firstTm}
+					rErr = rClient.GetKey(key, &newTrsn.value)
 					if rErr == nil {
-						argList = append(argList, &newTrsn)
-						if len(argList) >= availNum {
-							break
+						trackingKey := klaytnMoniTrackingRedisKeyPrefix + key[klaytnMoniRedisKeyPrefixLen:]
+						if rErr = rClient.Rename(key, trackingKey); rErr == nil {
+							newTrsn.key = trackingKey
+							argList = append(argList, &newTrsn)
+							if len(argList) >= availNum {
+								break
+							}
 						}
+					} else if rErr == redis.Nil {
+						utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "Found a transaction key, but no information in it. key name:", len(keys))
 					}
 				}
 			}
+
+			rClient.Close()
 		}
 	}
 
@@ -182,12 +213,21 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 }
 
 func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}) (err error) {
-	defer func(err *error) {
+	workCtx := w.GetArg().(*klaytnTrsnMoniCtx)
+	done := false
+
+	defer func() {
+		if !done {
+			workCtx.mu.Lock()
+			workCtx.trsnList = append(workCtx.trsnList, arg)
+			workCtx.mu.Unlock()
+		}
+
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	trsn := arg.(*trsnItem)
 	trsnId := trsn.key[klaytnMoniTrackingRedisKeyPrefixLen:]
@@ -204,7 +244,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		if status == statusDone {
 			trsn.trsnInfo = result
 			trsn.step = stepUpdating
-		} else if status == statusNotFound && trsn.trialCnt >= klaytnMoniTrialNum4NotFound {
+		} else if status == statusNotFound && trsn.trialCnt >= klaytnMoniTrialMax4NotFound {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
 			trsn.step = stepClearing
 		} else if trsn.trialCnt >= klaytnMoniTrialMax {
@@ -217,29 +257,33 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		err = updateDBWithTrackResult(w, ctx, trsnId, trsn.value, trsn.trsnInfo)
 		if err == nil {
 			trsn.step = stepClearing
+		} else if trsn.trialCnt >= klaytnMoniTrialMax {
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
+			trsn.step = stepClearing
 		}
 	}
 
 	if trsn.step == stepClearing {
 		err = delRedisKey(trsn.key)
 		if err == nil {
+			done = true
 			return err
 		}
 	}
 
-	if trsn.trialCnt >= klaytnMoniTrialNumWithoutWait {
-		if trsn.step == stepTracking {
-			trsn.nextTm = time.Now().Add(klaytnMoniTrackRetryTime)
+	if trsn.step == stepTracking {
+		if trsn.trialCnt < klaytnMoniTrialNum1 {
+			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime1)
+		} else if trsn.trialCnt < klaytnMoniTrialNum2 {
+			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime2)
+		} else if trsn.trialCnt < klaytnMoniTrialNum3 {
+			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime3)
 		} else {
-			trsn.nextTm = time.Now().Add(klaytnMoniRetryTime)
+			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime4)
 		}
+	} else {
+		trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime1)
 	}
-
-	workCtx := w.GetArg().(*klaytnTrsnMoniCtx)
-
-	workCtx.mu.Lock()
-	workCtx.trsnList = append(workCtx.trsnList, trsn)
-	workCtx.mu.Unlock()
 
 	return err
 }

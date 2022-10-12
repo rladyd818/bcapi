@@ -3,6 +3,7 @@ package bizmafiamngservice
 import (
 	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
@@ -37,6 +39,8 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 		mmbInfo dbmlmafiamem.MmbInfo
 
+		stCds []string
+
 		srvrTime time.Time
 
 		crdValid *gorm.DB
@@ -54,22 +58,46 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 					date_format(mmb_info.Ntrydt, ?) 	Ntrydt,
 					date_format(mmb_info.Wtddt, ?) 		Wtddt,
 					date_format(mmb_info.Inactdt, ?) 	Inactdt
-					`, bcnmafiamngmem.DateSpecifiersForDb, bcnmafiamngmem.DateSpecifiersForDb, bcnmafiamngmem.DateSpecifiersForDb).
+					`, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS).
 		Model(&mmbInfo).
 		Joins(`inner join com_cd_info ccist
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?
-					  and mmb_st_cd like ?
-					`, utility.GetLikeSearchSrchw(pRequest.MmbNm), utility.GetLikeSearchSrchw(pRequest.MmbStCd))
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
+	if len(pRequest.MmbStCd) > 0 {
+		// 회원상태코드 목록을 공통코드에서 모두 조회
+		crdValid = db.Select(`cci.com_cd`).
+			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
+			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
+			Find(&stCds)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// 회원상태코드 유효성 검사
+		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.MngE000201008, bcnmafiamngcommon.MngE000201008Caus, bcnmafiamngcommon.MngE000201008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, []string{pRequest.MmbStCd})
+	}
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
 		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
 		if len(pRequest.MmbNtryEnddt) < 1 {
 			// DB 시간 조회
 			srvrTime, _ = utility.GetSrvrTime(db)
-			pRequest.MmbNtryEnddt = srvrTime.Format(bcnmafiamngmem.DateFormatForView)
+			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
 		}
 		crdValid = crdValid.Where(`ntrydt between ? and ?
 										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
@@ -84,6 +112,10 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	crdValid = nil
 
 	reply.MmbList = mmbList
+
+	if len(reply.MmbList) < 1 || reply.MmbList == nil {
+		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
+	}
 
 	return reply, true, "", ""
 }
@@ -111,8 +143,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		mmbInfoNCncrnNSocs []bmlmafiamngmem.MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq
 		mmbMafCrds         []bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq
 
-		crdValid             *gorm.DB
-		urlDomain, urlPrefix string
+		crdValid *gorm.DB
 
 		enc *utility.ErrNCode
 		err error
@@ -169,13 +200,6 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		reply.MmbCncrnSphrList = append(reply.MmbCncrnSphrList, bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq{MmbCncrnSphrNm: v.MmbCncrnSphrNm})
 	}
 
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
-
 	// 회원의 마피아 카드 목록 조회
 	crdValid = db.Select(`nc.nft_crd_no 										NftCrdNo
 								, nc.nft_crd_dv_cd
@@ -193,7 +217,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 								, ccibcn.com_cd_nm 									BlkchnNm
 								, nc.trsn_id
 								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
-								`, bcnmafiamngmem.FlagY, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
+								`, bcnmafiamngmem.FlagY, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc`, mmbInfoNCncrnNSocs[0].MmbRegId).
 		Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
@@ -327,8 +351,6 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
-
-		urlDomain, urlPrefix string
 	)
 
 	// 회원정보 조회
@@ -343,13 +365,6 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
 
 	// 회원의 마피아 카드 목록 조회
 	crdValid = db.Select(`nc.nft_crd_no    		NftCrdNo
@@ -367,7 +382,7 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 								, nc.blkchn_dv_cd
 								, ccibcn.com_cd_nm  	BlkchnNm
 								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
-								`, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
+								`, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
 		Joins(`inner join (select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, mmbInfo.MmbRegId).
@@ -412,8 +427,6 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
-
-		urlDomain, urlPrefix string
 	)
 
 	// 회원정보 조회
@@ -455,13 +468,6 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	}
 	crdValid = nil
 
-	// 블록체인 익스플로러 도메인
-	urlDomain = bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		urlDomain = bcnmafiamngmem.KltnMainNetDomain
-	}
-	urlPrefix = urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
-
 	// 거래내역 조회
 	crdValid = db.Select(`ncti.trddy 				Trddy
 								, ncti.nft_trsc_st_cd
@@ -478,7 +484,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 								, if(ncti.nft_tkn_id is not null && ncti.nft_tkn_id != '', concat(?, ncti.nft_tkn_id, ?), null) 			NftTknIdLnkUrl
 								, ncti.pch_trsn_id 			PchTrsnId
 								, if(ncti.pch_trsn_id is not null && ncti.pch_trsn_id != '', concat(?, ncti.pch_trsn_id, ?), null) 			PchTrsnLnkUrl
-								`, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix, urlPrefix, bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
+								`, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
 		Joins(`inner join (select * from nft_crd where nft_crd_no = ? and cur_ownr_mmb_reg_id = ?) nc
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, pRequest.NftCrdNo, mmbInfo.MmbRegId).
@@ -575,7 +581,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		if len(pRequest.GftTrscEnddt) < 1 {
 			// DB 시간 조회
 			srvrTime, _ = utility.GetSrvrTime(db)
-			pRequest.GftTrscEnddt = srvrTime.Format(bcnmafiamngmem.DateFormatForView)
+			pRequest.GftTrscEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
 		}
 		subQry = subQry.Where(`gft_trddy between ? and ?
 										`, pRequest.GftTrscStrdt, pRequest.GftTrscEnddt)
@@ -737,12 +743,12 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 
 		// 시작일이 비어있다면 오늘날짜로, 아울러 종료일도 함께 오늘날짜로
 		if len(pRequest.StkTrmStrdt) < 1 {
-			pRequest.StkTrmStrdt = srvrTime.Format(bcnmafiamngmem.DateFormatForView)
-			pRequest.StkTrmEnddt = srvrTime.Format(bcnmafiamngmem.DateFormatForView)
+			pRequest.StkTrmStrdt = srvrTime.Format(bcncommon.TimeFormatDay)
+			pRequest.StkTrmEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
 		}
 		// 종료일이 비어있다면 오늘날짜로
 		if len(pRequest.StkTrmEnddt) < 1 {
-			pRequest.StkTrmEnddt = srvrTime.Format(bcnmafiamngmem.DateFormatForView)
+			pRequest.StkTrmEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
 		}
 
 		if strings.Compare(pRequest.StkHistTrmSrchDvCd, bcnmafiamngmem.StkTrmStrdt) == 0 {
@@ -857,7 +863,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	//	if len(pRequest.StkRwrdTrmEnddt) < 1 {
 	//		// DB 시간 조회
 	//		srvrTime, _ = utility.GetSrvrTime(db)
-	//		pRequest.StkRwrdTrmEnddt = srvrTime.Format(bcnmafiamngmem.DateFormatForView)
+	//		pRequest.StkRwrdTrmEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
 	//	}
 	//	subQry = subQry.Where(`gft_trddy between ? and ?
 	//									`, pRequest.StkRwrdTrmStrdt, pRequest.StkRwrdTrmEnddt)
@@ -898,7 +904,47 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq) (bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntCartListInqReply
+		carts []bmlmafiamngmem.CartForMmbMgntCartListInq
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`c.cart_reg_id
+								, c.cart_no 			CartNo
+								, c.cart_nm 			CartNm
+								, mnc.cart_ntry_st_cd
+								, ccist.com_cd_nm 		NtryStNm
+								, mnc.cart_mmb_grd_cd
+								, ccigrd.com_cd_nm 		CartMmbGrdNm
+								, mnc.cart_acqs_scor 	AcqsScor
+								, mnc.ntry_aprdt 		NtryAprdt
+								, mnc.wtddt Wtddt
+								, mnc.nrst_vistdt 		NrstVistdt
+								, mnc.vist_tcnt 		VistTcnt
+								`).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id`).
+		Joins(`inner join com_cd_info ccist
+					on ccist.com_cd = mnc.cart_ntry_st_cd`).
+		Joins(`inner join com_cd_info ccigrd
+					on ccigrd.com_cd = mnc.cart_mmb_grd_cd`)
+	err = crdValid.Scan(&carts).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntCartListInq --> Scan(&carts)", bcnmafiamngcommon.MngE000201018, bcnmafiamngcommon.MngE000201018Caus, bcnmafiamngcommon.MngE000201018Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.CartList = carts
+
+	if len(reply.CartList) < 1 || reply.CartList == nil {
+		reply.CartList = make([]bmlmafiamngmem.CartForMmbMgntCartListInq, 0)
+	}
 
 	return reply, true, "", ""
 }
@@ -910,8 +956,90 @@ func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Return bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string
 func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply
+		reply               bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply
+		cartNUndbosAuthInfo bmlmafiamngmem.CartNUndbosAuthInfoForMmbMgntCartDtlsInfoInq
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`c.cart_reg_id
+								, c.cart_nm 										CartNm
+								, mnc.cart_ntry_st_cd
+								, ccist.com_cd_nm 									NtryStNm
+								, mnc.cart_mmb_grd_cd
+								, ccigrd.com_cd_nm 									CartMmbGrdNm
+								, mnc.cart_acqs_scor 								AcqsScor
+								, date_format(mnc.ntry_reqdt, '%Y-%m-%d') 			NtryReqdt
+								, date_format(mnc.ntry_aprdt, '%Y-%m-%d') 			NtryAprdt
+								, date_format(mnc.wtddt, '%Y-%m-%d') 				Wtddt
+								, date_format(mnc.nrst_vistdt, '%Y-%m-%d') 			NrstVistdt
+								, date_format(mnc.stop_strdt, '%Y-%m-%d') 			StopStrdt
+								, date_format(mnc.stop_enddt, '%Y-%m-%d') 			StopEnddt
+								, date_format(mnc.stop_reledt, '%Y-%m-%d') 			StopReledt
+								, mnc.vist_tcnt 									VistTcnt
+								, mnc.undbos_appott_st_cd
+								, cciundst.com_cd_nm 								UndbosAppottStNm
+								, date_format(mnc.undbos_auth_regdt, '%Y-%m-%d') 	UndbosAppottdt
+								, mnc.undbos_auth_dtdissl 							UndbosDtdissl
+								, if(mnc.undbos_nft_crd_reg_id is not null and mnc.undbos_nft_crd_reg_id != '', 'Y', 'N') AppottMafCrd
+								, mnc.noti_notc_yn 									NotiNotcYn
+								, mnc.coment_notc_yn 								ComentNotcYn
+								, cai.undbos_mgnt_yn 								UndbosMgntYn
+								, cai.mmb_mgnt_yn 									MmbMgntYn
+								, cai.noti_mttr_reg_yn 								NotiMttrRegYn
+								, cai.brd_cre_yn 									BrdCreYn
+								, date_format(mnc.moddt, '%Y-%m-%d') 				Moddt
+								`).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id
+					and c.cart_no = ?`, pRequest.CartNo).
+		Joins(`inner join com_cd_info ccist
+					on ccist.com_cd = mnc.cart_ntry_st_cd`).
+		Joins(`inner join com_cd_info ccigrd
+					on ccigrd.com_cd = mnc.cart_mmb_grd_cd`).
+		Joins(`left join com_cd_info cciundst
+					on cciundst.com_cd = mnc.undbos_appott_st_cd`).
+		Joins(`left join cart_auth_info cai
+					on c.cart_reg_id = cai.cart_reg_id
+					and mi.mmb_reg_id = cai.mmb_reg_id`)
+	err = crdValid.Limit(1).Find(&cartNUndbosAuthInfo).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntCartDtlsInfoInq --> Find(&cartNUndbosAuthInfo)", bcnmafiamngcommon.MngE000201018, bcnmafiamngcommon.MngE000201018Caus, bcnmafiamngcommon.MngE000201018Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.CartNm = cartNUndbosAuthInfo.CartNm
+	reply.NtryStNm = cartNUndbosAuthInfo.NtryStNm
+	reply.CartMmbGrdNm = cartNUndbosAuthInfo.CartMmbGrdNm
+	reply.AcqsScor = cartNUndbosAuthInfo.AcqsScor
+	reply.NtryReqdt = cartNUndbosAuthInfo.NtryReqdt
+	reply.NtryAprdt = cartNUndbosAuthInfo.NtryAprdt
+	reply.Wtddt = cartNUndbosAuthInfo.Wtddt
+	reply.NrstVistdt = cartNUndbosAuthInfo.NrstVistdt
+	reply.StopStrdt = cartNUndbosAuthInfo.StopStrdt
+	reply.StopEnddt = cartNUndbosAuthInfo.StopEnddt
+	reply.StopReledt = cartNUndbosAuthInfo.StopReledt
+	reply.VistTcnt = cartNUndbosAuthInfo.VistTcnt
+	reply.UndbosAppottStNm = cartNUndbosAuthInfo.UndbosAppottStNm
+	reply.UndbosAppottdt = cartNUndbosAuthInfo.UndbosAppottdt
+	reply.UndbosDtdissl = cartNUndbosAuthInfo.UndbosDtdissl
+	reply.AppottMafCrd = cartNUndbosAuthInfo.AppottMafCrd
+	reply.NotiNotcYn = cartNUndbosAuthInfo.NotiNotcYn
+	reply.ComentNotcYn = cartNUndbosAuthInfo.ComentNotcYn
+	reply.BosUndbosAuthInfo = bmlmafiamngmem.BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq{
+		UndbosMgntYn:  cartNUndbosAuthInfo.UndbosMgntYn,
+		MmbMgntYn:     cartNUndbosAuthInfo.MmbMgntYn,
+		NotiMttrRegYn: cartNUndbosAuthInfo.NotiMttrRegYn,
+		BrdCreYn:      cartNUndbosAuthInfo.BrdCreYn,
+	}
+	reply.Moddt = cartNUndbosAuthInfo.Moddt
+
 	return reply, true, "", ""
 }
 
@@ -923,7 +1051,73 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq) (bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclListInqReply
+		posts []bmlmafiamngmem.BltnForMmbMgntBltnatclListInq
+
+		srchw    string
+		srvrTime time.Time
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
+
+	crdValid = db.Select(`cb.brd_no 							BrdNo
+								, cp.bltn_no 						BltnNo
+								, cp.title 							Title
+								, cp.ctt 							Ctt
+								, cp.post_st_cd
+								, ccist.com_cd_nm 					StNm
+								, mi.nick 							RegrNm
+								, date_format(cp.regdt, '%Y-%m-%d') Regdt
+								, date_format(cp.moddt, '%Y-%m-%d') Moddt
+								`).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mi.mmb_no = ?
+					and mi.nick like ?`, pRequest.MmbNo, srchw).
+		Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id
+					and c.cart_no = ?`, pRequest.CartNo).
+		Joins(`inner join cart_brd cb
+					on cb.cart_reg_id = c.cart_reg_id
+					and if(? = '' or ? is null, 1=1, cb.brd_no = ?)`, pRequest.BrdNo, pRequest.BrdNo, pRequest.BrdNo).
+		Joins(`inner join cart_post cp
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
+					and cp.regr = mi.mmb_reg_id
+					and if(? = '' or ? is null, 1=1, cp.bltn_no = ?)
+					and (cp.title like ? or cp.ctt like ?)`, pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo, srchw, srchw).
+		Joins(`inner join com_cd_info ccist
+					on ccist.com_cd = cp.post_st_cd`)
+	//기간 검색조건
+	if len(pRequest.TrmSrchStrdt) > 0 {
+		// 종료일은 없는 경우 오늘날짜로 조회
+		if len(pRequest.TrmSrchEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.TrmSrchEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+
+		if strings.Compare(pRequest.TrmSrchDvCd, bcnmafiamngmem.SrchDvPeriodRegdt) == 0 {
+			crdValid = crdValid.Where(`cp.regdt > ? && cp.regdt <= ?`, pRequest.TrmSrchStrdt, pRequest.TrmSrchEnddt)
+		} else if strings.Compare(pRequest.TrmSrchDvCd, bcnmafiamngmem.SrchDvPeriodModdt) == 0 {
+			crdValid = crdValid.Where(`cp.moddt > ? && cp.moddt <= ?`, pRequest.TrmSrchStrdt, pRequest.TrmSrchEnddt)
+		}
+	}
+	err = crdValid.Scan(&posts).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclListInq --> Scan(&posts)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.BltnList = posts
+
+	if len(reply.BltnList) < 1 || reply.BltnList == nil {
+		reply.BltnList = make([]bmlmafiamngmem.BltnForMmbMgntBltnatclListInq, 0)
+	}
+
 	return reply, true, "", ""
 }
 
@@ -935,7 +1129,52 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`cb.brd_no 							BrdNo
+								, cp.bltn_no 						BltnNo
+								, mi.nick 							RegrNm
+								, mimodifr.nick 					ModifrNm
+								, cp.title 							Title
+								, cp.ctt 							Ctt
+								, cp.post_st_cd 					PostStCd
+								, ccist.com_cd_nm
+								, cp.file_apnd_yn 					FileApndYn
+								, cp.vot_yn VotYn
+								, cp.coment_wrtg_yn 				ComentWrtgYn
+								, cp.file_tot_cnt 					FileTotCnt
+								, cp.coment_tot_cnt 				ComentTotCnt
+								, date_format(cp.regdt, '%Y-%m-%d') Regdt
+								, date_format(cp.moddt, '%Y-%m-%d') Moddt
+								`).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id
+					and c.cart_no = ?`, pRequest.CartNo).
+		Joins(`inner join cart_brd cb
+					on cb.cart_reg_id = c.cart_reg_id
+					and cb.brd_no = ?`, pRequest.BrdNo).
+		Joins(`inner join cart_post cp
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
+					and cp.regr = mi.mmb_reg_id
+					and cp.bltn_no = ?`, pRequest.BltnNo).
+		Joins(`left join mmb_info mimodifr
+	    			on mimodifr.mmb_reg_id = cp.modifr`).
+		Joins(`inner join com_cd_info ccist
+	    			on ccist.com_cd = cp.post_st_cd`)
+	err = crdValid.Limit(1).Find(&reply).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclDtlsInfoInq --> Scan(&reply)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -947,7 +1186,58 @@ func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq) (bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply
+
+		post dbmlmafiacart.CartPost
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	// 게시글 조회
+	crdValid = db.
+		Table(`cart c`).
+		Joins(`inner join cart_brd cb
+					on c.cart_reg_id = cb.cart_reg_id
+					and c.cart_no = ?
+					and cb.brd_no = ?`, pRequest.CartNo, pRequest.BrdNo).
+		Joins(`inner join cart_post cart_post
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id
+					and cart_post.bltn_no = ?`, pRequest.BltnNo).
+		Joins(`inner join mmb_info mi
+					on cart_post.mmb_reg_id = mi.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo)
+	err = crdValid.Limit(1).Find(&post).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 게시물상태코드 검사
+	if !(strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostTempSave) == 0 ||
+		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPosting) == 0 ||
+		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostDeleted) == 0) {
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.MngE000201022, bcnmafiamngcommon.MngE000201022Caus, bcnmafiamngcommon.MngE000201022Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	post.Title = pRequest.Title
+	post.Ctt = pRequest.Ctt
+	post.PostStCd = pRequest.PostStCd
+
+	// 게시글 저장
+	crdValid = db.Updates(&post)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Updates(&post)", bcnmafiamngcommon.MngE000201020, bcnmafiamngcommon.MngE000201020Caus, bcnmafiamngcommon.MngE000201020Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Updates(&post)", bcnmafiamngcommon.MngE000201021, bcnmafiamngcommon.MngE000201021Caus, bcnmafiamngcommon.MngE000201021Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -958,8 +1248,94 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 // @Return bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string
 func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq) (bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntBltnatclMvgReply
+		reply  bmlmafiamngmem.MmbMgntBltnatclMvgReply
+		brdTyp bmlmafiamngmem.BrdTypForMmbMgntBltnatclMvg
+
+		post dbmlmafiacart.CartPost
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	if strings.Compare(pRequest.BrdNo, pRequest.MvgBrdNo) == 0 {
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.MngE000201021, bcnmafiamngcommon.MngE000201021Caus, bcnmafiamngcommon.MngE000201021Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 게시글 조회
+	crdValid = db.
+		Table(`cart c`).
+		Joins(`inner join cart_brd cb
+					on c.cart_reg_id = cb.cart_reg_id
+					and c.cart_no = ?
+					and cb.brd_no = ?`, pRequest.CartNo, pRequest.BrdNo).
+		Joins(`inner join cart_post cart_post
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id
+					and cart_post.bltn_no = ?`, pRequest.BltnNo).
+		Joins(`inner join mmb_info mi
+					on cart_post.mmb_reg_id = mi.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo)
+	err = crdValid.Limit(1).Find(&post).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&post)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 이동할 게시판 조회
+	crdValid = db.Select(`cb.cart_brd_reg_id 	CartBrdRegId
+								, cb.brd_typ_cd 		BrdTypCd
+								, cbmvg.cart_brd_reg_id MvgCartBrdRegId
+								, cbmvg.brd_typ_cd 		MvgBrdTypCd
+								`).
+		Table(`cart c`).
+		Joins(`inner join cart_brd cb
+					on c.cart_reg_id = cb.cart_reg_id
+					and c.cart_no = ?
+					and cb.brd_no = ?`, pRequest.CartNo, pRequest.BrdNo).
+		Joins(`left join cart_brd cbmvg
+					on c.cart_reg_id = cbmvg.cart_reg_id
+					and c.cart_no = ?
+					and cbmvg.brd_no = ?`, pRequest.CartNo, pRequest.MvgBrdNo)
+	err = crdValid.Limit(1).Find(&brdTyp).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201023, bcnmafiamngcommon.MngE000201023Caus, bcnmafiamngcommon.MngE000201023Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(brdTyp.MvgCartBrdRegId) < 1 {
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201033, bcnmafiamngcommon.MngE000201033Caus, bcnmafiamngcommon.MngE000201033Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 공지사항, 한줄응원은 이동 불가능.
+	if strings.Compare(brdTyp.BrdTypCd, bcnmafiamngmem.CartBrdTypeNoticemttrs) == 0 ||
+		strings.Compare(brdTyp.BrdTypCd, bcnmafiamngmem.CartBrdTypeSingleLine) == 0 {
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201024, bcnmafiamngcommon.MngE000201024Caus, bcnmafiamngcommon.MngE000201024Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// TODO : 일반 게시판의 게시물을 공지사항으로 이동 가능한지 확인 필요
+	// 일반 게시판에서 한줄응원으로 이동 불가능
+	if strings.Compare(brdTyp.BrdTypCd, bcnmafiamngmem.CartBrdTypeNormal) == 0 {
+		if strings.Compare(brdTyp.MvgBrdTypCd, bcnmafiamngmem.CartBrdTypeSingleLine) == 0 {
+			enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201025, bcnmafiamngcommon.MngE000201025Caus, bcnmafiamngcommon.MngE000201025Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
+	// 게시글 저장
+	crdValid = db.Model(&post).Update(`cart_brd_reg_id`, brdTyp.MvgCartBrdRegId)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.MngE000201020, bcnmafiamngcommon.MngE000201020Caus, bcnmafiamngcommon.MngE000201020Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		err = errors.New("post.CartBrdRegId : " + post.CartBrdRegId + " --> brdTyp.MvgCartBrdRegId : " + brdTyp.MvgCartBrdRegId)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.MngE000201021, bcnmafiamngcommon.MngE000201021Caus, bcnmafiamngcommon.MngE000201021Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	return reply, true, "", ""
 }
 
@@ -971,7 +1347,48 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 func MmbMgntBltnatclApndFileInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq) (bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply
+		files []bmlmafiamngmem.FileForMmbMgntBltnatclApndFileInq
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`pf.reg_seq
+								, pf.apnd_file_dv_cd
+								, ccidv.com_cd_nm 					FileDvNm
+								, pf.file_nm 						FileNm
+								, pf.file_sz 						FileSz
+								, pf.file_logic_path 				FileImgUrl
+								, date_format(pf.regdt, '%Y-%m-%d') Regdt
+								`).
+		Table(`cart c`).
+		Joins(`inner join cart_brd cb
+					on c.cart_reg_id = cb.cart_reg_id
+					and c.cart_no = ?
+					and cb.brd_no = ?`, pRequest.CartNo, pRequest.BrdNo).
+		Joins(`inner join cart_post cp
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
+					and cp.bltn_no = ?`, pRequest.BltnNo).
+		Joins(`inner join mmb_info mi
+					on cp.mmb_reg_id = mi.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`left join post_file pf
+		    		on cp.cart_post_reg_id = pf.cart_post_reg_id`).
+		Joins(`left join com_cd_info ccidv
+		    		on ccidv.com_cd = pf.apnd_file_dv_cd`)
+	err = crdValid.Scan(&files).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclApndFileInq --> Scan(&files)", bcnmafiamngcommon.MngE000201026, bcnmafiamngcommon.MngE000201026Caus, bcnmafiamngcommon.MngE000201026Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.FileList = files
+
+	if len(reply.FileList) < 1 || reply.FileList == nil {
+		reply.FileList = make([]bmlmafiamngmem.FileForMmbMgntBltnatclApndFileInq, 0)
+	}
+
 	return reply, true, "", ""
 }
 
@@ -982,8 +1399,70 @@ func MmbMgntBltnatclApndFileInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 // @Return bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string
 func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq) (bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntBltnatclComentListInqReply
+		reply    bmlmafiamngmem.MmbMgntBltnatclComentListInqReply
+		comments []bmlmafiamngmem.ComentForMmbMgntBltnatclComentListInq
+
+		srchw    string
+		srvrTime time.Time
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
+
+	crdValid = db.Select(`pc.coment_reg_id
+								, pc.coment_no 				ComentNo
+								, pc.mmb_reg_id
+								, mi.mmb_reg_id
+								, mi.nick 					Wrtr
+								, pc.coment 				ComentCtt
+								, pc.coment_img_url 		ComentImgUrl
+								, pc.del_yn 				DelYn
+								, date_format(pc.regdt, ?) 	Regdt
+								, date_format(pc.moddt, ?) 	Moddt
+								`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
+		Table(`cart c`).
+		Joins(`inner join cart_brd cb
+					on c.cart_reg_id = cb.cart_reg_id
+					and c.cart_no = ?
+					and cb.brd_no = ?`, pRequest.CartNo, pRequest.BrdNo).
+		Joins(`inner join cart_post cp
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
+					and cp.bltn_no = ?`, pRequest.BltnNo).
+		Joins(`inner join mmb_info mi
+					on cp.mmb_reg_id = mi.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join post_coment pc
+    				on cp.cart_post_reg_id = pc.cart_post_reg_id
+					and pc.coment like ?`, srchw)
+	//기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
+	if len(pRequest.TrmSrchDvCd) > 0 {
+		if len(pRequest.TrmSrchEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.TrmSrchEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+
+		if strings.Compare(pRequest.TrmSrchDvCd, bcnmafiamngmem.SrchDvPeriodRegdt) == 0 {
+			crdValid = crdValid.Where(`pc.regdt > ? && pc.regdt <= ?`, pRequest.TrmSrchStrdt, pRequest.TrmSrchEnddt)
+		} else if strings.Compare(pRequest.TrmSrchDvCd, bcnmafiamngmem.SrchDvPeriodModdt) == 0 {
+			crdValid = crdValid.Where(`pc.moddt > ? && pc.moddt <= ?`, pRequest.TrmSrchStrdt, pRequest.TrmSrchEnddt)
+		}
+	}
+	err = crdValid.Scan(&comments).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclComentListInq --> Scan(&comments)", bcnmafiamngcommon.MngE000201027, bcnmafiamngcommon.MngE000201027Caus, bcnmafiamngcommon.MngE000201027Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.ComentList = comments
+
+	if len(reply.ComentList) < 1 || reply.ComentList == nil {
+		reply.ComentList = make([]bmlmafiamngmem.ComentForMmbMgntBltnatclComentListInq, 0)
+	}
+
 	return reply, true, "", ""
 }
 
@@ -994,8 +1473,83 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 // @Return bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string
 func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply
+		reply         bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply
+		votInfoNFiles []bmlmafiamngmem.VotInfoNFilesForMmbMgntBltnatclVotInfoInq
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`c.cart_reg_id
+								, pv.post_vot_reg_id
+								, pv.vot_title 					VotTitle
+								, date_format(pv.vot_strdt, ?) 	VotStrdt
+								, date_format(pv.vot_enddt, ?) 	VotEnddt
+								, pv.vot_st_cd
+								, ccist.com_cd_nm 				VotStNm
+								, pv.vot_typ_cd
+								, ccityp.com_cd_nm 				VotTypNm
+								, pv.post_vot_no 				VotNo
+								, date_format(pv.regdt, ?) 		Regdt
+								, date_format(pv.moddt, ?) 		Moddt
+								, pvi.vot_item_reg_id
+								, pvi.vot_item_no
+								, pvif.vot_item_reg_id
+								, pvif.file_nm 					VotItemNm
+								, pvif.file_logic_path 			VotImgUrl
+								, count(pvi.vot_item_reg_id) over (partition by pvi.vot_item_reg_id) VotTotal
+								, row_number() over (partition by pv.post_vot_reg_id order by pvif.reg_seq) VotSeq
+								, pvi.vot_cnt 					VotCnt
+								`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
+		Table(`cart c`).
+		Joins(`inner join cart_brd cb
+					on c.cart_reg_id = cb.cart_reg_id
+					and c.cart_no = ?
+					and cb.brd_no = ?`, pRequest.CartNo, pRequest.BrdNo).
+		Joins(`inner join cart_post cp
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
+					and cp.bltn_no = ?`, pRequest.BltnNo).
+		Joins(`inner join mmb_info mi
+					on cp.mmb_reg_id = mi.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join post_vot pv
+		    		on pv.cart_post_reg_id = cp.cart_post_reg_id`).
+		Joins(`left join com_cd_info ccist
+		    		on ccist.com_cd = pv.vot_st_cd`).
+		Joins(`left join com_cd_info ccityp
+					on ccityp.com_cd = pv.vot_typ_cd`).
+		Joins(`left join post_vot_item pvi
+		    		on pv.post_vot_reg_id = pvi.post_vot_reg_id`).
+		Joins(`left join post_vot_item_file pvif
+		    		on pvif.vot_item_reg_id = pvi.vot_item_reg_id`)
+	err = crdValid.Scan(&votInfoNFiles).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntBltnatclVotInfoInq --> Scan(&votInfoNFiles)", bcnmafiamngcommon.MngE000201028, bcnmafiamngcommon.MngE000201028Caus, bcnmafiamngcommon.MngE000201028Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.VotTitle = votInfoNFiles[0].VotTitle
+	reply.VotStrdt = votInfoNFiles[0].VotStrdt
+	reply.VotEnddt = votInfoNFiles[0].VotEnddt
+	reply.VotStNm = votInfoNFiles[0].VotStNm
+	reply.VotTypNm = votInfoNFiles[0].VotTypNm
+	reply.VotNo = votInfoNFiles[0].VotNo
+	reply.Regdt = votInfoNFiles[0].Regdt
+	reply.Moddt = votInfoNFiles[0].Moddt
+	reply.VotCnt = votInfoNFiles[0].VotCnt
+
+	if len(votInfoNFiles) < 1 {
+		reply.VotItemList = make([]bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq, 0)
+	}
+
+	for _, v := range votInfoNFiles {
+		reply.VotItemList = append(reply.VotItemList, bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq{
+			VotItemNm: v.VotItemNm,
+			VotImgUrl: v.VotImgUrl,
+		})
+	}
+
 	return reply, true, "", ""
 }
 
@@ -1006,8 +1560,85 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 // @Return bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string
 func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq) (bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply
+		reply    bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply
+		scorAcqs []bmlmafiamngmem.ScorAcqsHistForMmbMgntCartBltnatclScorHist
+
+		totScor    string
+		totScorInt int64
+		srvrTime   time.Time
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`mnc.mmb_reg_id
+								, mi.nick
+								, date_format(mcsah.acqtdt, '%Y-%m-%d') Acqtdt
+								, mcsah.scor_acqs_cd
+								, cciscqs.com_cd_nm 					DvNm
+								, mcsah.acqs_scor 						Scor
+								`).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id
+					and c.cart_no = ?`, pRequest.CartNo).
+		Joins(`inner join mmb_cart_scor_acqs_hist mcsah
+					on c.cart_reg_id = mcsah.cart_reg_id
+					and mi.mmb_reg_id = mcsah.mmb_reg_id`).
+		Joins(`inner join com_cd_info cciscqs
+    				on cciscqs.com_cd = mcsah.scor_acqs_cd`)
+	//기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
+	if len(pRequest.AcqtdtSrchStrdt) > 0 {
+		if len(pRequest.AcqtdtSrchEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.AcqtdtSrchEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		crdValid = crdValid.Where(`mcsah.acqtdt > ? && mcsah.acqtdt <= ?`, pRequest.AcqtdtSrchStrdt, pRequest.AcqtdtSrchEnddt)
+	}
+	err = crdValid.Scan(&scorAcqs).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&scorAcqs)", bcnmafiamngcommon.MngE000201029, bcnmafiamngcommon.MngE000201029Caus, bcnmafiamngcommon.MngE000201029Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.ScorAcqsHistList = scorAcqs
+
+	if len(reply.ScorAcqsHistList) < 1 || reply.ScorAcqsHistList == nil {
+		reply.ScorAcqsHistList = make([]bmlmafiamngmem.ScorAcqsHistForMmbMgntCartBltnatclScorHist, 0)
+	}
+
+	if len(pRequest.AcqtdtSrchStrdt) > 0 {
+		if len(scorAcqs) > 0 {
+			for _, v := range scorAcqs {
+				totScorInt += v.Scor
+			}
+			totScor = strconv.Itoa(int(totScorInt))
+		} else {
+			totScor = "0"
+		}
+	} else {
+		crdValid = db.Select(`mnc.cart_acqs_scor`).
+			Table(`mmb_info mi`).
+			Joins(`inner join mmb_ntry_cart mnc
+					on mi.mmb_reg_id = mnc.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+			Joins(`inner join cart c
+					on c.cart_reg_id = mnc.cart_reg_id
+					and c.cart_no = ?`, pRequest.CartNo)
+		err = crdValid.Limit(1).Find(&totScor).Error
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Find(&totScor)", bcnmafiamngcommon.MngE000201030, bcnmafiamngcommon.MngE000201030Caus, bcnmafiamngcommon.MngE000201030Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
+	reply.TotAcqsScor = totScor
+
 	return reply, true, "", ""
 }
 
@@ -1019,7 +1650,47 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq) (bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntWltListInqReply
+		wlts  []bmlmafiamngmem.WltForMmbMgntWltListInq
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	crdValid = db.Select(`mw.blkchn_dv_cd 			BlkchnDvCd
+								, ccidv.com_cd_nm 			BlkchnDvNm
+								, mw.coin_tkn_cd 			CoinTknCd
+								, ccitkn.com_cd_nm 			CoinTknNm
+								, mw.wlt_nm 				WltNm
+								, mw.wlt_st_cd
+								, ccist.com_cd_nm 			StNm
+								, mw.wlt_addr 				WltAddr
+								, mw.hold_coin_qnt 			HoldCoinQnt
+								, date_format(mw.regdt, ?) 	Regdt
+								, date_format(mw.moddt, ?) 	Moddt
+								`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_wlt mw
+					on mi.mmb_reg_id = mw.mmb_reg_id
+					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join com_cd_info ccidv
+    				on ccidv.com_cd = mw.blkchn_dv_cd`).
+		Joins(`inner join com_cd_info ccitkn
+    				on ccitkn.com_cd = mw.coin_tkn_cd`).
+		Joins(`inner join com_cd_info ccist
+    				on ccist.com_cd = mw.wlt_st_cd`)
+	err = crdValid.Scan(&wlts).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntWltListInq --> Scan(&wlts)", bcnmafiamngcommon.MngE000201031, bcnmafiamngcommon.MngE000201031Caus, bcnmafiamngcommon.MngE000201031Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.WltList = wlts
+
+	if len(reply.WltList) < 1 || reply.WltList == nil {
+		reply.WltList = make([]bmlmafiamngmem.WltForMmbMgntWltListInq, 0)
+	}
+
 	return reply, true, "", ""
 }
 
@@ -1031,7 +1702,71 @@ func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	// 블록체인구분코드 유효성 검사
+	if strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnKlaytn) != 0 &&
+		strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnEthereum) != 0 {
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> BlkchnDvCd", bcnmafiamngcommon.MngE000201037, bcnmafiamngcommon.MngE000201037Caus, bcnmafiamngcommon.MngE000201037Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 코인토큰코드 유효성 검사
+	if strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknEth) != 0 &&
+		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn) != 0 &&
+		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi) != 0 {
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> CoinTknCd", bcnmafiamngcommon.MngE000201038, bcnmafiamngcommon.MngE000201038Caus, bcnmafiamngcommon.MngE000201038Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	crdValid = db.Select(`mw.blkchn_dv_cd
+								, ccidv.com_cd_nm 						BlkchnDvNm
+								, mw.coin_tkn_cd
+								, ccitkn.com_cd_nm 						CoinTknDvNm
+								, mw.wlt_nm WltNm
+								, mw.wlt_st_cd
+								, ccist.com_cd_nm 						StNm
+								, mw.wlt_addr WltAddr
+								, mw.hold_coin_qnt 						HoldCoinQnt
+								, mw.biz_wlt_reg_id
+								, bw.wlt_addr 							BizWltAddr
+								, if(? = ?, bw.hold_coin_qnt, if(? = ?, bw.hold_tkn_qnt, '코인토큰코드오류')) BizWltHoldCoinTknQnt
+								, mw.extn_wdrw_tcnt 					ExtnWdrwTcnt
+								, mw.extn_wdrw_proc_st_cd
+								, cciextst.com_cd_nm 					ExtnWdrwStNm
+								, date_format(mw.extn_wdrw_proc_st_chgday, '%Y-%m-%d') ExtnWdrwStChgdt
+								, date_format(mw.regdt, '%Y-%m-%d') 	Regdt
+								, date_format(mw.moddt, '%Y-%m-%d') 	Moddt
+								`,
+		// 코인 토큰 구분에서 Klay일 경우 업무 지갑의 보유코인수량을 가져오면되고 mafi일 경우 보유토큰 수량을 가져오면됩니다
+		pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn, pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_wlt mw
+					on mi.mmb_reg_id = mw.mmb_reg_id
+					and mi.mmb_no = ?
+					and mw.wlt_addr = ?
+					and mw.blkchn_dv_cd = ?
+					and mw.coin_tkn_cd = ?`, pRequest.MmbNo, pRequest.WltAddr, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
+		Joins(`inner join com_cd_info ccidv
+    				on ccidv.com_cd = mw.blkchn_dv_cd`).
+		Joins(`inner join com_cd_info ccitkn
+    				on ccitkn.com_cd = mw.coin_tkn_cd`).
+		Joins(`inner join com_cd_info ccist
+    				on ccist.com_cd = mw.wlt_st_cd`).
+		Joins(`inner join biz_wlt bw
+    				on mw.biz_wlt_reg_id = bw.biz_wlt_reg_id`).
+		Joins(`inner join com_cd_info cciextst
+    				on cciextst.com_cd = mw.extn_wdrw_proc_st_cd`)
+	err = crdValid.Limit(1).Find(&reply).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> Find(&reply)", bcnmafiamngcommon.MngE000201031, bcnmafiamngcommon.MngE000201031Caus, bcnmafiamngcommon.MngE000201031Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	return reply, true, "", ""
 }
 
@@ -1042,7 +1777,139 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Return bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string
 func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq) (bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntWltTrscListInqReply
+		reply   bmlmafiamngmem.MmbMgntWltTrscListInqReply
+		wltTrsc []bmlmafiamngmem.WltTrscForMmbMgntWltTrscListInq
+
+		srchw    string
+		cds      []string
+		srvrTime time.Time
+
+		enc      *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
+
+	// 각종 코드(내외부구분코드, 전송구분코드, 전송상태코드) 유효성 검사. 3가지 코드그룹들을 모두 조회 후 존재여부를 확인.
+	crdValid = db.Select(`cci.com_cd`).
+		Table(`(select * from com_cd_grp where com_cd_grp_id in (?, ?, ?)) ccg`, bcnmafiamngmem.CdGrpInoutDv, bcnmafiamngmem.CdGrpTrDv, bcnmafiamngmem.CdGrpTrSt).
+		Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
+		Find(&cds)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 내외부구분코드
+	if len(pRequest.InoutDvCd) > 0 && !utility.ContainsString(cds, pRequest.InoutDvCd) {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.MngE000201034, bcnmafiamngcommon.MngE000201034Caus, bcnmafiamngcommon.MngE000201034Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 전송구분코드
+	if len(pRequest.TrmsDvCd) > 0 && !utility.ContainsString(cds, pRequest.TrmsDvCd) {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.MngE000201035, bcnmafiamngcommon.MngE000201035Caus, bcnmafiamngcommon.MngE000201035Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 전송상태코드
+	if len(pRequest.TrmsStCd) > 0 && !utility.ContainsString(cds, pRequest.TrmsStCd) {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.MngE000201036, bcnmafiamngcommon.MngE000201036Caus, bcnmafiamngcommon.MngE000201036Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
+
+	crdValid = db.Select(`date_format(mwti.trmsdt, '%Y-%m-%d') Trmsdt
+								, mwti.coin_tkn_cd 
+								, ccictd.com_cd_nm 					CoinTknDvNm
+								, mwti.trms_dv_cd
+								, ccitd.com_cd_nm 					TrmsDvNm
+								, mwti.trms_st_cd
+								, ccits.com_cd_nm 					TrscStNm
+								, mwti.wdrw_mmb_reg_id
+								, wmi.nick 							WdrwNm
+								, mwti.rcv_mmb_reg_id
+								, rmi.nick 							RcvNm
+								, mwti.trms_coin					TrscCoinQnt
+								, mwti.trms_coin_comm			 	TrscCommCoinQnt
+								, mwti.trsn_id				 		TrsnId
+								, if(mwti.trsn_id is not null && mwti.trsn_id != '', concat(?, mwti.trsn_id, ?), null) TrsnLnkUrl
+								`, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
+		Table(`mmb_info mi`).
+		Joins(`inner join mmb_wlt mw
+					on mi.mmb_reg_id = mw.mmb_reg_id
+					and mi.mmb_no = ?
+					and if(? = '' or ? is null, 1=1, mw.wlt_addr = ?)`, pRequest.MmbNo, pRequest.WltAddr, pRequest.WltAddr, pRequest.WltAddr).
+		Joins(`inner join mmb_wlt_trsc_info mwti
+					on mwti.coin_tkn_cd = mw.coin_tkn_cd
+					and (mwti.wdrw_wlt_addr = mw.wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr)
+					and if(? = '' or ? is null, 1=1, mwti.inout_dv_cd = ?)
+					and if(? = '' or ? is null, 1=1, mwti.trms_dv_cd = ?)
+					and if(? = '' or ? is null, 1=1, mwti.trms_st_cd = ?)`,
+			//내외부구분코드
+			pRequest.InoutDvCd, pRequest.InoutDvCd, pRequest.InoutDvCd,
+			//전송구분코드
+			pRequest.TrmsDvCd, pRequest.TrmsDvCd, pRequest.TrmsDvCd,
+			//전송상태코드
+			pRequest.TrmsStCd, pRequest.TrmsStCd, pRequest.TrmsStCd,
+		).
+		Joins(`inner join com_cd_info ccictd
+	    			on ccictd.com_cd = mwti.coin_tkn_cd`).
+		Joins(`inner join com_cd_info ccitd
+	    			on ccitd.com_cd = mwti.trms_dv_cd`).
+		Joins(`inner join com_cd_info ccits
+	    			on ccits.com_cd = mwti.trms_st_cd`).
+		// 출금자의 회원정보
+		Joins(`left join mmb_info wmi on wmi.mmb_reg_id = mwti.wdrw_mmb_reg_id`).
+		// 입금자의 회원정보
+		Joins(`left join mmb_info rmi on rmi.mmb_reg_id = mwti.rcv_mmb_reg_id`)
+	// 기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
+	if len(pRequest.TrmsdtSrchStrdt) > 0 {
+		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
+		if len(pRequest.TrmsdtSrchEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.TrmsdtSrchEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		crdValid = crdValid.Where(`mwti.trmsdt > ? && mwti.trmsdt <= ?`, pRequest.TrmsdtSrchStrdt, pRequest.TrmsdtSrchEnddt)
+	}
+	// 출금자, 입금자 조건
+	if len(pRequest.TrmsdtSrchStrdt) > 0 {
+		if strings.Compare(pRequest.WltTrscSrchDvCd, bcnmafiamngmem.SrchDvWltTrscWdrwMmb) == 0 {
+			crdValid = crdValid.Where(`wmi.nick like ?`, srchw)
+		} else if strings.Compare(pRequest.WltTrscSrchDvCd, bcnmafiamngmem.SrchDvWltTrscRcvMmb) == 0 {
+			crdValid = crdValid.Where(`rmi.nick like ?`, srchw)
+		}
+	}
+	err = crdValid.Scan(&wltTrsc).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.MngE000201032, bcnmafiamngcommon.MngE000201032Caus, bcnmafiamngcommon.MngE000201032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	reply.WltTrscList = wltTrsc
+
+	if len(reply.WltTrscList) < 1 || reply.WltTrscList == nil {
+		reply.WltTrscList = make([]bmlmafiamngmem.WltTrscForMmbMgntWltTrscListInq, 0)
+	}
+
 	return reply, true, "", ""
+}
+
+// GetKlytnExplrLinkDomain : 클레이튼 트랜잭션ID의 익스플로러 링크 URL
+func GetKlytnExplrLinkDomain() string {
+	urlDomain := bcnmafiamngmem.KltnTestNetDomain
+	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+		urlDomain = bcnmafiamngmem.KltnMainNetDomain
+	}
+	return urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
 }

@@ -125,9 +125,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// WLT
 	rgAppApiWlt := r.Group("/wlt") // 임시로 Validator주석처리
 	{
-		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)          // W-MNG-WLT-01-001	회원 지갑 목록 조회
-		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq) // W-MNG-WLT-01-002	회원 지갑 상세 정보 조회
-		rgAppApiWlt.POST("/memberwalletinfosave", MmbWltInfoSaveReq)            // W-MNG-WLT-01-003	회원 지갑 정보 저장
+		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // W-MNG-WLT-01-001 회원 지갑 목록 조회
+		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq)       // W-MNG-WLT-01-002 회원 지갑 상세 정보 조회
+		rgAppApiWlt.POST("/memberwalletinfosave", MmbWltInfoSaveReq)                  // W-MNG-WLT-01-003 회원 지갑 정보 저장
+		rgAppApiWlt.POST("/memberwallettransactionlistinquiry", MmbWltTrscListInqReq) // W-MNG-WLT-01-004 회원 지갑 거래 목록 조회
+		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq) // W-MNG-WLT-02-001 회원 지갑 입출금 목록 조회
 	}
 
 	// 카르텔

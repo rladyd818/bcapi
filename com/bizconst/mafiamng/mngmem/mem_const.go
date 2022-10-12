@@ -6,8 +6,8 @@ const (
 	FlagN = "N"
 
 	// date format
-	DateFormatForView   = "2006-01-02 15:04:05"
-	DateSpecifiersForDb = "%Y-%m-%d %h:%i:%s"
+	DateSpecifiersYMDHIS = "%Y-%m-%d %H:%i:%s"
+	DateSpecifiersYMD    = "%Y-%m-%d"
 
 	// blockchain domain names
 	KltnMainNetDomain = "https://scope.klaytn.com/"
@@ -24,10 +24,18 @@ const (
 	BlkchnKlaytn   = "BC00100001"
 	BlkchnEthereum = "BC00100002"
 
+	// 코인토큰코드
+	CoinTknEth    = "BC00200001"
+	CoinTknKlaytn = "BC00200002"
+	CoinTknMafi   = "BC00200003"
+
 	// 공통코드그룹
 	CdGrpMmbSt          = "MB005" // 회원상태코드
 	CdGrpStkSt          = "NF004" // NFT카드스테이킹상태코드
 	CdGrpStkHisPrSchDiv = "NF010" // 스테이킹이력기간검색구분코드
+	CdGrpInoutDv        = "CM006" //내외부구분코드
+	CdGrpTrDv           = "WL002" //전송구분코드
+	CdGrpTrSt           = "WL003" //전송상태코드
 
 	// 스테이킹이력기간검색구분코드
 	StkTrmStrdt = "NF01000001"
@@ -43,6 +51,24 @@ const (
 	Memberstatestop       = "MB00500006" //memberstatestop	회원상태정지
 	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
+
+	// 기간검색구분코드
+	SrchDvPeriodRegdt = "CM00900001" //등록일
+	SrchDvPeriodModdt = "CM00900002" //수정일
+	// 지갑거래검색구분코드
+	SrchDvWltTrscWdrwMmb = "WL00400001" //출금자명
+	SrchDvWltTrscRcvMmb  = "WL00400002" //입금자명
+
+	// 게시물 상태코드
+	CartPostTempSave = "CA00900001" // 임시저장
+	CartPosting      = "CA00900002" // 게시중
+	CartPostDeleted  = "CA00900003" // 삭제
+
+	// 게시판 유형코드
+	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
+	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
+	CartBrdTypeNormal      = "CA00700003" // 일반
+
 )
 
 var (
