@@ -478,6 +478,9 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			TrmsCoin:     trmsCoin,
 			TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
 			TrsnId:       "",
+			MmbRegId:     pMmbInfo.MmbRegId,
+			WltTrscNo:    utility.MakeBizNumber("W", 19),
+			WltRegSeq:    wltRegSeq,
 			InoutDvCd:    "CM00600001",
 			Trmsdt:       srvrTime,
 		}
@@ -713,6 +716,9 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			TrmsCoin:     coin,
 			TrmsCoinComm: trmsCoinComm, // 코인전송 수수료는 고정
 			TrsnId:       tx.Hash.Hex()[2:],
+			MmbRegId:     pMmbInfo.MmbRegId,
+			WltTrscNo:    utility.MakeBizNumber("W", 19),
+			WltRegSeq:    wltRegSeq,
 			InoutDvCd:    "CM00600001",
 			Trmsdt:       srvrTime,
 		}
