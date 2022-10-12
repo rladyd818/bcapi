@@ -120,8 +120,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 	rows, err := dbNftCrdInfo.Rows()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Rows", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
 	}
 
 	for rows.Next() {
@@ -132,8 +132,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 		err := rows.Scan(&wltInfo.BlkchnDvNm, &wltInfo.CoinTknCd, &wltInfo.BlkchnDvCd, &wltInfo.WltNm, &wltInfo.HoldCoinTknQnt, &wltInfo.WltStNm, &wltInfo.WltAddr, &wltInfo.WltRegdt, &wltInfo.ExtnWdrwTcnt, &wltInfo.ExtnWdrwStNm, &mmbRegId)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-			return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
 		}
 
 		// 닉네임, 회원상태명 가져옴
@@ -152,8 +152,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 		dbMmbInfo = dbMmbInfo.Take(&wltInfo)
 		if err := dbMmbInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Take", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-			return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
 		}
 
 		ret.MmbWltList = append(ret.MmbWltList, wltInfo)
@@ -214,8 +214,8 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 	row := dbMmbWltInfo.Row()
 	if err := row.Err(); err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbMmbWltInfo.Row", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
 	}
 	ret.MmbNo = pMmbWltDtlsInfoInq.MmbNo
 
@@ -226,8 +226,8 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 	err := row.Scan(&ret.Nick, &ret.MmbStNm, &ret.Ntrydt, &ret.BlkchnDvNm, &ret.BlkchnDvCd, &ret.CoinTknCd, &ret.CoinTknDvNm, &ret.WltNm, &ret.WltStCd, &ret.WltAddr, &ret.HoldCoinTknQnt, &ret.ExtnWdrwTcnt, &ret.ExtnWdrwStCd, &extrnChgdt, &bizWltRegId)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbMmbWltInfo.Row.Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
 	}
 
 	// 외부 출금 처리 상태 변경일이 null인 경우 때문에 nullTime으로 분기처리함
@@ -240,8 +240,8 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 	dbBizWltInfo := db.Select("wlt_addr, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("biz_wlt_reg_id = ?", bizWltRegId).Take(&bizWlt)
 	if err := dbBizWltInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbBizWltInfo.Take", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
 	}
 	ret.BizWltAddr = bizWlt.WltAddr
 
@@ -272,8 +272,8 @@ func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInf
 	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbWltInfoSave.MmbNo).Take(&mmbRegId)
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltInfoSaveReqJob-->dbMmbInfo.Take", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg
 	}
 
 	// DB 시간 조회
@@ -284,8 +284,8 @@ func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInf
 	dbMmbWltInfo := db.Select("extn_wdrw_proc_st_cd").Table("mmb_wlt").Where("mmb_reg_id = ? AND wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbRegId, pMmbWltInfoSave.WltAddr, pMmbWltInfoSave.BlkchnDvCd, pMmbWltInfoSave.CoinTknCd).Take(&extnWdrwProcStCd)
 	if err := dbMmbWltInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltInfoSaveReqJob-->dbMmbWltInfo.Take", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400001)
-		return false, bcnmafiamngcommon.MngE000400001, bcnmafiamngcommon.MngE000400001Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg
 	}
 
 	// 저장할 지갑 정보
@@ -307,8 +307,8 @@ func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInf
 	dbMmbWltUpdates = dbMmbWltUpdates.Updates(mmbWlt)
 	if err := dbMmbWltUpdates.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltInfoSaveReqJob-->dbMmbWltUpdates.Updates", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400002)
-		return false, bcnmafiamngcommon.MngE000400002, bcnmafiamngcommon.MngE000400002Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500002)
+		return false, bcnmafiamngcommon.ME000500002, bcnmafiamngcommon.ME000500002Msg
 	}
 
 	return true, "", ""
@@ -392,8 +392,8 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 	rows, err := dbWltTrscInfo.Rows()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Rows", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400003)
-		return false, bcnmafiamngcommon.MngE000400003, bcnmafiamngcommon.MngE000400003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500003)
+		return false, bcnmafiamngcommon.ME000500003, bcnmafiamngcommon.ME000500003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
 	}
 
 	for rows.Next() {
@@ -401,8 +401,8 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 		err := rows.Scan(&trscInfo.Trmsdt, &trscInfo.CoinTknDvNm, &trscInfo.TrmsDvNm, &trscInfo.TrscStNm, &trscInfo.WdrwNm, &trscInfo.RcvNm, &trscInfo.TrscCoinQnt, &trscInfo.TrscCommCoinQnt, &trscInfo.TrsnId)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Rows.Scan", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400003)
-			return false, bcnmafiamngcommon.MngE000400003, bcnmafiamngcommon.MngE000400003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500003)
+			return false, bcnmafiamngcommon.ME000500003, bcnmafiamngcommon.ME000500003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
 		}
 
 		// 링크 생성
@@ -533,8 +533,8 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 	dbWltTrscInfo = dbWltTrscInfo.Scan(&ret.MmbWltDptwdlList)
 	if err := dbWltTrscInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400004)
-		return false, bcnmafiamngcommon.MngE000400004, bcnmafiamngcommon.MngE000400004Msg, bmlmafiamngwlt.MmbWltDptwdlListInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500004)
+		return false, bcnmafiamngcommon.ME000500004, bcnmafiamngcommon.ME000500004Msg, bmlmafiamngwlt.MmbWltDptwdlListInqReply{}
 	}
 
 	// null반환 방지 코드

@@ -42,8 +42,8 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	err := d1.Scan(&resp.BosList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500001, err.Error())
-		return false, bcnmafiamngcommon.MngE000500001, bcnmafiamngcommon.MngE000500001Msg, bmlmafiamngcart.BosListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
+		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, bmlmafiamngcart.BosListReply{}
 	}
 
 	return true, "", "", resp
@@ -73,8 +73,8 @@ func BosDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err := d1.Find(&resp).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosDtlsInfoInq-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500002, err.Error())
-		return false, bcnmafiamngcommon.MngE000500002, bcnmafiamngcommon.MngE000500002Msg, bmlmafiamngcart.BosDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
+		return false, bcnmafiamngcommon.ME000700002, bcnmafiamngcommon.ME000700002Msg, bmlmafiamngcart.BosDtlsInfoReply{}
 	}
 
 	return true, "", "", resp
@@ -95,8 +95,8 @@ func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	err := d1.Find(&donaTgtId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500003, err.Error())
-		return false, bcnmafiamngcommon.MngE000500003, bcnmafiamngcommon.MngE000500003Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
 	}
 
 	// 증여로 인한 카드상태 업데이트
@@ -110,8 +110,8 @@ func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500004, err.Error())
-		return false, bcnmafiamngcommon.MngE000500004, bcnmafiamngcommon.MngE000500004Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
+		return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg
 	}
 
 	return true, "", ""
@@ -153,8 +153,8 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	err := d1.Scan(&resp.BosHoldCrdList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500005, err.Error())
-		return false, bcnmafiamngcommon.MngE000500005, bcnmafiamngcommon.MngE000500005Msg, bmlmafiamngcart.BosHoldCrdListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
+		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, bmlmafiamngcart.BosHoldCrdListReply{}
 	}
 
 	return true, "", "", resp
@@ -175,8 +175,8 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err := d1.Find(&wthdTgtId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->wthdTgtId-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500006, err.Error())
-		return false, bcnmafiamngcommon.MngE000500006, bcnmafiamngcommon.MngE000500006Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700006, err.Error())
+		return false, bcnmafiamngcommon.ME000700006, bcnmafiamngcommon.ME000700006Msg
 	}
 
 	// 증여로 인한 카드상태 업데이트
@@ -190,8 +190,8 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->Update", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500007, err.Error())
-		return false, bcnmafiamngcommon.MngE000500007, bcnmafiamngcommon.MngE000500007Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
+		return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
 	}
 	return true, "", ""
 }
@@ -220,8 +220,8 @@ func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err := d1.Scan(&resp.DonaCrdList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000500008, err.Error())
-		return false, bcnmafiamngcommon.MngE000500008, bcnmafiamngcommon.MngE000500008Msg, bmlmafiamngcart.DonaCrdListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
+		return false, bcnmafiamngcommon.ME000700008, bcnmafiamngcommon.ME000700008Msg, bmlmafiamngcart.DonaCrdListReply{}
 	}
 
 	return true, "", "", resp
