@@ -30,8 +30,10 @@ func BosListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.BosListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -78,8 +80,10 @@ func BosDtlsInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.BosDtlsInfoReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -126,8 +130,10 @@ func BosCrdDonaReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.BosCrdDonaReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -173,8 +179,10 @@ func BosHoldCrdListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.BosHoldCrdListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -221,8 +229,10 @@ func BosHoldCrdWthdReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.BosHoldCrdWthdReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -269,8 +279,10 @@ func DonaCrdListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.DonaCrdListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return

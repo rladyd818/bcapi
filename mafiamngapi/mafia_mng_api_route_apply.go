@@ -48,6 +48,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	rgMngApiLgn := r.Group("/lgn").Use(Validator())
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
+		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                // W-MNG-LGI-01-003	관리자 로그아웃 요청
 	}
 
 	// 공통
@@ -95,6 +96,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/membermangementconnmachnylistinquiry", MmbMgntCntnMchryListInqReq)          // W-MNG-MEM-08-001	회원 관리 접속 기기 목록 조회 요청
 		rgMngApiMem.POST("/membermangementconnmachnydetilinfoinquiry", MmbMgntCntnMchryDtlsInfoInqReq) // W-MNG-MEM-08-002	회원 관리 접속 기기 상세 정보 조회 요청
 		rgMngApiMem.POST("/membermangementconnmachnydetilinfosave", MmbMgntCntnMchryDtlsInfoSaveReq)   // W-MNG-MEM-08-003	회원 관리 접속 기기 상세 정보 저장 요청
+
+		// 약관동의
+		rgMngApiMem.POST("/membermangementstipagreelistinquiry", MmbMgntStplAgrmListInqReq) // W-MNG-MEM-09-001 회원 관리 약관 동의 목록 조회 요청
 	}
 
 	// NFT

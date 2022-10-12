@@ -41,3 +41,8 @@ type FstLgnPwdChgReqInfo struct {
 type FstLgnPwdChgReplyInfo struct {
 	SessTkn string `json:"session_token"` //세션토큰
 }
+
+// AdmnLgoutReqInfo : 관리자로그아웃요청정보
+type AdmnLgoutReqInfo struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}

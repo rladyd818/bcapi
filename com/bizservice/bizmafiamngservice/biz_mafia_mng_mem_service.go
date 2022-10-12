@@ -225,3 +225,38 @@ func MmbMgntCntnMchryDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 
 	return true, "", ""
 }
+
+// MmbMgntStplAgrmListInq : W-MNG-MEM-09-001 회원 관리 약관 동의 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReq
+// @Return bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply
+func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntStplAgrmListReq) (bool, string, string, bmlmafiamngmem.MmbMgntStplAgrmListReply) {
+	var (
+		resp bmlmafiamngmem.MmbMgntStplAgrmListReply
+	)
+
+	// 회원 접속 기기 상세 조회
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), ""))
+	d1 = db.Select(`
+		msa.agrm_dtm,
+		msa.dagrm_dtm,
+		msa.agrm_yn,
+		si.stpl_no,
+		si.stple_ver,
+		si.mdty_yn, cc1.com_cd_nm as stpl_st_nm
+	`)
+	d1 = d1.Table(`mmb_stpl_agrm msa`)
+	d1 = d1.Joins(`INNER JOIN stpl_info si ON si.stpl_reg_id = msa.stpl_reg_id`)
+	d1 = d1.Joins(`INNER JOIN mmb_info mi ON msa.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)`, pRequest.MmbNo)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CO003' AND use_yn = 'Y') cc1 ON cc1.com_cd = si.stpl_st_cd`)
+
+	err := d1.Find(&resp).Error
+	if err != nil {
+		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
+		return false, "", "", bmlmafiamngmem.MmbMgntStplAgrmListReply{}
+	}
+
+	return true, "", "", resp
+}

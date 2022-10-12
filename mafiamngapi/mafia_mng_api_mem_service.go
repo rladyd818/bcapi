@@ -30,8 +30,10 @@ func MmbMgntMmbFrndListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbFrndListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -78,8 +80,10 @@ func MmbMgntBlkFrndListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBlkFrndListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -126,8 +130,10 @@ func MmbMgntCartFrndIvtnListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartFrndIvtnListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -174,8 +180,10 @@ func MmbMgntCntnMchryListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCntnMchryListReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -222,8 +230,10 @@ func MmbMgntCntnMchryDtlsInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -270,8 +280,10 @@ func MmbMgntCntnMchryDtlsInfoSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCntnMchryInfoSaveReq)}
 
+		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
@@ -286,6 +298,56 @@ func MmbMgntCntnMchryDtlsInfoSaveReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MmbMgntStplAgrmListInqReq : 회원 관리 약관 동의 목록 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MmbMgntStplAgrmListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntStplAgrmListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntStplAgrmListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntStplAgrmListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {
