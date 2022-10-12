@@ -599,8 +599,8 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlma
 	dbWltTrscInfo = dbWltTrscInfo.Find(&ret)
 	if err := dbWltTrscInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.MngE000400005)
-		return false, bcnmafiamngcommon.MngE000400005, bcnmafiamngcommon.MngE000400005Msg, bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500005)
+		return false, bcnmafiamngcommon.ME000500005, bcnmafiamngcommon.ME000500005Msg, bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply{}
 	}
 
 	return true, "", "", ret
