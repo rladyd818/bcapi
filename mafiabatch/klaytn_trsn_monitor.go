@@ -23,7 +23,7 @@ import (
 )
 
 const klaytnMoniPeriod = 1 * time.Second
-const klaytnMoniCyc2ReadRedis = 5
+const klaytnMoniCyc4Redis = 5
 const klaytnMoniMaxRoutineNum = 64
 
 const klaytnMoniRedisKeyPrefix = "K0x"
@@ -31,17 +31,17 @@ const klaytnMoniRedisKeyPrefixLen = len(klaytnMoniRedisKeyPrefix)
 const klaytnMoniTrackingRedisKeyPrefix = "Trk_" + klaytnMoniRedisKeyPrefix
 const klaytnMoniTrackingRedisKeyPrefixLen = len(klaytnMoniTrackingRedisKeyPrefix)
 
-const klaytnMoniRetryTime1 = 5 * time.Second
-const klaytnMoniRetryTime2 = 30 * time.Second
-const klaytnMoniRetryTime3 = 5 * time.Minute
-const klaytnMoniRetryTime4 = 30 * time.Minute
-const klaytnMoniTrialNum1 = 6                        // 5sec x 6 = 30sec
-const klaytnMoniTrialNum2 = klaytnMoniTrialNum1 + 9  // 30sec + (30sec x 9) = 30sec + 270sec = 300sec = 5min
-const klaytnMoniTrialNum3 = klaytnMoniTrialNum2 + 11 // 5min + (5min x 11) = 5min + 55min = 1hour
-const klaytnMoniTrialNum4 = klaytnMoniTrialNum3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
+const klaytnRetryTime1 = 5 * time.Second
+const klaytnRetryTime2 = 30 * time.Second
+const klaytnRetryTime3 = 5 * time.Minute
+const klaytnRetryTime4 = 30 * time.Minute
+const klaytnTrialMax1 = 6                    // 5sec x 6 = 30sec
+const klaytnTrialMax2 = klaytnTrialMax1 + 9  // 30sec + (30sec x 9) = 30sec + 270sec = 300sec = 5min
+const klaytnTrialMax3 = klaytnTrialMax2 + 11 // 5min + (5min x 11) = 5min + 55min = 1hour
+const klaytnTrialMax4 = klaytnTrialMax3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
 
-const klaytnMoniTrialMax4NotFound = klaytnMoniTrialNum3
-const klaytnMoniTrialMax = klaytnMoniTrialNum4
+const klaytnTrialMax4NotFound = klaytnTrialMax3
+const klaytnTrialMax = klaytnTrialMax4
 
 const (
 	stepTracking = iota
@@ -105,7 +105,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 	// recovery from unexpected stop/crash (if happened) - load tracking status keys
 	keys, err := rClient.Keys(klaytnMoniTrackingRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
-		firstTm := time.Now().Add(klaytnMoniRetryTime1)
+		firstTm := time.Now().Add(klaytnRetryTime1)
 		for _, key := range keys {
 			newTrsn := trsnItem{key: key, step: stepTracking, nextTm: firstTm}
 			err = rClient.GetKey(key, &newTrsn.value)
@@ -167,7 +167,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 	workCtx.mu.Unlock()
 
 	workCtx.cycCnt++
-	if workCtx.cycCnt == klaytnMoniCyc2ReadRedis {
+	if workCtx.cycCnt == klaytnMoniCyc4Redis {
 		workCtx.cycCnt = 0
 
 		if len(argList) < availNum { // if there is room to add new trsnItem from redis
@@ -179,6 +179,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 					return nil, errors.New("failed to initialize redis")
 				}
 			}
+			defer rClient.Close()
 
 			keys, rErr := rClient.Keys(klaytnMoniRedisKeyPrefix + "*") // adding * as wildcard
 			if rErr == nil {
@@ -186,9 +187,8 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 					utility.PrintLog(bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
-				firstTm := time.Now()
 				for _, key := range keys {
-					newTrsn := trsnItem{step: stepTracking, nextTm: firstTm}
+					newTrsn := trsnItem{step: stepTracking, nextTm: now}
 					rErr = rClient.GetKey(key, &newTrsn.value)
 					if rErr == nil {
 						trackingKey := klaytnMoniTrackingRedisKeyPrefix + key[klaytnMoniRedisKeyPrefixLen:]
@@ -204,8 +204,6 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 					}
 				}
 			}
-
-			rClient.Close()
 		}
 	}
 
@@ -235,7 +233,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	var status int
 	var result *trackResult
 
-	if trsn.trialCnt < klaytnMoniTrialMax {
+	if trsn.trialCnt < klaytnTrialMax {
 		trsn.trialCnt++
 	}
 
@@ -244,10 +242,10 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		if status == statusDone {
 			trsn.trsnInfo = result
 			trsn.step = stepUpdating
-		} else if status == statusNotFound && trsn.trialCnt >= klaytnMoniTrialMax4NotFound {
+		} else if status == statusNotFound && trsn.trialCnt >= klaytnTrialMax4NotFound {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
 			trsn.step = stepClearing
-		} else if trsn.trialCnt >= klaytnMoniTrialMax {
+		} else if trsn.trialCnt >= klaytnTrialMax {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+trsn.key)
 			trsn.step = stepClearing
 		}
@@ -257,7 +255,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		err = updateDBWithTrackResult(w, ctx, trsnId, trsn.value, trsn.trsnInfo)
 		if err == nil {
 			trsn.step = stepClearing
-		} else if trsn.trialCnt >= klaytnMoniTrialMax {
+		} else if trsn.trialCnt >= klaytnTrialMax {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
 			trsn.step = stepClearing
 		}
@@ -272,17 +270,17 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	}
 
 	if trsn.step == stepTracking {
-		if trsn.trialCnt < klaytnMoniTrialNum1 {
-			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime1)
-		} else if trsn.trialCnt < klaytnMoniTrialNum2 {
-			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime2)
-		} else if trsn.trialCnt < klaytnMoniTrialNum3 {
-			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime3)
+		if trsn.trialCnt < klaytnTrialMax1 {
+			trsn.nextTm = trsn.nextTm.Add(klaytnRetryTime1)
+		} else if trsn.trialCnt < klaytnTrialMax2 {
+			trsn.nextTm = trsn.nextTm.Add(klaytnRetryTime2)
+		} else if trsn.trialCnt < klaytnTrialMax3 {
+			trsn.nextTm = trsn.nextTm.Add(klaytnRetryTime3)
 		} else {
-			trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime4)
+			trsn.nextTm = trsn.nextTm.Add(klaytnRetryTime4)
 		}
 	} else {
-		trsn.nextTm = trsn.nextTm.Add(klaytnMoniRetryTime1)
+		trsn.nextTm = trsn.nextTm.Add(klaytnRetryTime1)
 	}
 
 	return err
