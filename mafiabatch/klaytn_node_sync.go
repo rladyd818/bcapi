@@ -332,7 +332,11 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		TrmsCoin:    trmsVal,
 		//TrmsCoinComm: null (or 0),
 		TrsnId: string(trsnId),
-		Trmsdt: timestamp,
+		//TrmsReqdt: null,
+		Trmsdt:    timestamp,
+		WltTrscNo: utility.MakeBizNumber("W", 19),
+		//MmbRegId: null,
+		//WltRegSeq: null,
 	}
 
 	gathday := time.Now()
@@ -351,14 +355,14 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	db := w.MustGet("db").(*gorm.DB)
 
 	tx := db.Begin()
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
-	dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, trms_coin_comm").Create(&wltTrsc)
+	dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, trms_coin_comm, trms_reqdt, mmb_reg_id, wlt_reg_seq").Create(&wltTrsc)
 	if dbMmbWltTrscInfo.Error != nil {
 		tx.Rollback()
 		return dbMmbWltTrscInfo.Error
@@ -467,12 +471,12 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 	}
 
 	tx := db.Begin()
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&nftTrsc)
 	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
