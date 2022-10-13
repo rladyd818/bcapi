@@ -3,6 +3,7 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
@@ -105,12 +106,11 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 // @Description :
 // @Param db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo
 // @Return bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string
-func FstLgnPwdChg(db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo) (bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string) {
+func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo) (bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string) {
 
 	var (
 		fstLgnPwdChgReplyInfo bmlmafiamnglgn.FstLgnPwdChgReplyInfo
 		admPwd                string
-		//admnInfo              bmlmafiamnglgn.AdmnInfo
 	)
 
 	// 현재 비밀번호
@@ -155,32 +155,31 @@ func FstLgnPwdChg(db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChg
 	//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000705032Msg)
 	return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, "", "현재 비밀번호가 맞지 않습니다"
 
-	//// 세션토큰 생성
-	//token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
-	//utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	//utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	//utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	//utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	//utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	// 세션토큰 생성
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
-	//// 토큰 저장
-	//rClient := utility.RedisInit()
-	//defer rClient.Close()
-	//newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-	//	TokenInfo:       token,
-	//	RsaPrivateKey:   "",
-	//	RsaPublicKey:    "",
-	//	AppRsaPublicKey: "",
-	//	SessionAesKey:   "",
-	//}
-	//err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
-	//if err != nil {
-	//	return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-	//}
-	//
-	//lgnReplyInfo.AdmnNo = admnInfo.AdmnNo
-	//lgnReplyInfo.SessTkn = encToken
-	//
+	// 토큰 저장
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:       token,
+		RsaPrivateKey:   "",
+		RsaPublicKey:    "",
+		AppRsaPublicKey: "",
+		SessionAesKey:   "",
+	}
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	if err != nil {
+		return fstLgnPwdChgReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	fstLgnPwdChgReplyInfo.SessTkn = encToken
+
 	return fstLgnPwdChgReplyInfo, true, "", ""
 }
 

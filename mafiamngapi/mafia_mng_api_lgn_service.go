@@ -1,6 +1,7 @@
 package mafiamngapi
 
 import (
+	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -90,8 +91,11 @@ func FstLgnPwdChgReq(c *gin.Context) {
 			return
 		}
 
-		// 로그인 처리
-		fstLgnPwdChgReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.FstLgnPwdChg(db, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.FstLgnPwdChgReqInfo))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiamngcommon.MngTokenInfo)
+
+		// 비밀번호 변경 처리
+		fstLgnPwdChgReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.FstLgnPwdChg(db, appTokenInfo, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.FstLgnPwdChgReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
