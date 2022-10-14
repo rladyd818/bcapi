@@ -102,8 +102,8 @@ real_service:
     svc_url: ""
     prvds:
       apple:
-        ky: "PX7C8LZ5WR"
-        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijr\naKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICu\nIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cM\nyPvlVEBn\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
+        ky: "73S6D37N45"
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgVUXEsXrQgyIDIEBw\n3lN5LNMpy0olGdd4ONsvopyA9YmgCgYIKoZIzj0DAQehRANCAAQPzDS50C/ky+Fr\nRDfQdh3JXOCD+PkSTLf46vgI8KPCiOkBJX4fvivLz4HDTklEpUUS4kboYeI8j9sD\n1kS8y37C\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
         kid: "73S6D37N45" # key id
@@ -210,8 +210,8 @@ dev_service:
     svc_url: "http://15.164.215.90:8081"
     prvds:
       apple:
-        ky: "PX7C8LZ5WR"
-        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijr\naKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICu\nIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cM\nyPvlVEBn\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
+        ky: "73S6D37N45"
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgVUXEsXrQgyIDIEBw\n3lN5LNMpy0olGdd4ONsvopyA9YmgCgYIKoZIzj0DAQehRANCAAQPzDS50C/ky+Fr\nRDfQdh3JXOCD+PkSTLf46vgI8KPCiOkBJX4fvivLz4HDTklEpUUS4kboYeI8j9sD\n1kS8y37C\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
         kid: "73S6D37N45" # key id
@@ -318,8 +318,8 @@ local_service:
     svc_url: "http://localhost:8081"
     prvds:
       apple:
-        ky: "PX7C8LZ5WR"
-        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijr\naKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICu\nIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cM\nyPvlVEBn\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
+        ky: "73S6D37N45"
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgVUXEsXrQgyIDIEBw\n3lN5LNMpy0olGdd4ONsvopyA9YmgCgYIKoZIzj0DAQehRANCAAQPzDS50C/ky+Fr\nRDfQdh3JXOCD+PkSTLf46vgI8KPCiOkBJX4fvivLz4HDTklEpUUS4kboYeI8j9sD\n1kS8y37C\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
         kid: "73S6D37N45" # key id

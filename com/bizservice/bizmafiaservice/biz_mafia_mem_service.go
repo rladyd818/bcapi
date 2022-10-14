@@ -132,7 +132,7 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 			unique string                          // apple unique identifier
 			secret string                          // client secret. secret, teamID, clientID, keyID로 생성
 			vReq   apple.AppValidationTokenRequest // request body for authorization code verification
-			resp   apple.ValidationResponse        // response from authorization code verification
+			resp   apple.ValidationResponse        // response by authorization code verification
 			claim  *jwt.Claims
 
 			email, emailVerified, isPrivateEmail interface{}
@@ -156,7 +156,7 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 		}
 
 		vReq = apple.AppValidationTokenRequest{
-			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Kid,
+			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid,
 			ClientSecret: secret,
 			Code:         pRequest.SocCertCd,
 		}
@@ -772,10 +772,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 	//}
 	enc = user.GetSocFetchUsr(c, pRequest, pHttpReqNRes)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
@@ -1593,10 +1590,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 	//}
 	enc = user.GetSocFetchUsr(c, pRequest, pHttpReqNRes)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
@@ -2131,10 +2125,7 @@ func GoglOtimpChgSocCertCnfm(c *gin.Context, pTokenKey string, pHttpReqNRes *bml
 	}
 	enc = user.GetSocFetchUsr(c, socCertReq, pHttpReqNRes)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
@@ -2371,10 +2362,7 @@ func PinNoLostRegSocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafi
 	}
 	enc = user.GetSocFetchUsr(c, socCertReq, pHttpReqNRes)
 	if enc != nil {
-		if enc.Err() != nil {
-			enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(user.UserID) < 1 {
 		enc = enc.NewErrNCode("PinNoLostRegSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
