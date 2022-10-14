@@ -322,6 +322,5 @@ type prvd struct {
 	Secrt    string `yaml:"secrt"`
 	RdrtPath string `yaml:"rdrt_path"`
 	Tid      string `yaml:"tid"` //apple team id (=apple id prefix, appId)
-	Kid      string `yaml:"kid"` //apple key id
 	Bid      string `yaml:"bid"` //apple bundle id (=client_id)
 }

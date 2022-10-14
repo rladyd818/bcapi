@@ -150,7 +150,7 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 		//teamID - Your 10-character Team ID
 		//clientID - Your Services ID, e.g. com.aaronparecki.services
 		//keyID - Find the 10-char Key ID value from the portal
-		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Kid)
+		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
 		if err != nil {
 			return enc.NewErrNCode("GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
@@ -199,7 +199,7 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> isPrivateEmail", isPrivateEmail)
 
 		usr.UserID = unique
-		usr.Email = fmt.Sprintf("%v", isPrivateEmail)
+		usr.Email = fmt.Sprintf("%v", email)
 
 		return enc
 	// 구글
