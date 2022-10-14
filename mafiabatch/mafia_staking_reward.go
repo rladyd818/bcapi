@@ -94,12 +94,12 @@ type mmbNftCrdStkRwrdCalc struct {
 //}
 
 func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	pushCM00900003 := bmlmafiacommon.PushCM00900003{
 		NotcTypCd: "AL00100003", //알림유형코드 - 마피아 스테이킹 보상 지급 알림
@@ -300,9 +300,10 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 }
 
 func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}) (err error) {
+	_ = ctx // don't need Context here!
+
 	workCtx := w.GetArg().(*stakingRewardCtx)
 	done := false
-	_ = ctx // don't need Context here!
 
 	defer func() {
 		if done {

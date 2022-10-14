@@ -112,3 +112,74 @@ type MmbWltTrsc struct {
 type MmbWltTrscListInqReply struct {
 	MmbWltTrscList []MmbWltTrsc `json:"member_wallet_transaction_list"` //회원지갑거래목록
 }
+
+// 회원지갑입출금목록조회 요청
+type MmbWltDptwdlListInq struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`                            //관리자번호
+	WltAddr            string `json:"wallet_address" binding:"omitempty"`                         //지갑주소
+	MmbNm              string `json:"member_name" binding:"omitempty"`                            //회원명
+	TrscStCd           string `json:"transaction_state_code" binding:"omitempty"`                 //거래상태코드
+	BlkchnDvCd         string `json:"blockchain_div_code" binding:"omitempty"`                    //블록체인구분코드
+	DptwdlDtSrchDvCd   string `json:"deptwidal_date_search_div_code" binding:"omitempty"`         //입출금일자검색구분코드
+	DptwdlDtSrchStrdt  string `json:"deptwidal_date_search_startdt" binding:"omitempty"`          //입출금일자검색시작일
+	DptwdlDtSrchEnddt  string `json:"deptwidal_date_search_enddate" binding:"omitempty"`          //입출금일자검색종료일
+	ExtnWdrwTcnt       string `json:"external_withdrawal_times_count" binding:"omitempty"`        //외부출금횟수
+	ExtnWdrwStCd       string `json:"external_withdrawal_state_code" binding:"omitempty"`         //외부출금상태코드
+	TrmsDvCd           string `json:"tranmsn_div_code" binding:"omitempty"`                       //전송구분코드
+	TrscCoinSrchStrQnt string `json:"transaction_coin_search_start_quantity" binding:"omitempty"` //거래코인검색시작수량
+	TrscCoinSrchEndQnt string `json:"transaction_coin_search_end_quantity" binding:"omitempty"`   //거래코인검색종료수량
+	TrsnId             string `json:"transaction_id" binding:"omitempty"`                         //트랜잭션ID
+	PageNo             int64  `json:"page_number" binding:"required"`                             //페이지번호
+	Pagerecnum         int64  `json:"pagerecnum" binding:"required"`                              //페이지당출력레코드수
+}
+
+type MmbWltDptwd struct {
+	TrmsReqdt       string `json:"tranmsn_requestdate"`              //전송요청일
+	Trmsdt          string `json:"tranmsndt"`                        //전송일
+	ExtnWdrwTcnt    int64  `json:"external_withdrawal_times_count"`  //외부출금횟수
+	ExtnWdrwStNm    string `json:"external_withdrawal_state_name"`   //외부출금상태명
+	BlkchnDvNm      string `json:"blockchain_div_name"`              //블록체인구분명
+	TrmsDvNm        string `json:"tranmsn_div_name"`                 //전송구분명
+	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
+	WdrwNm          string `json:"withdrawal_name"`                  //출금명
+	RcvNm           string `json:"receive_name"`                     //입금명
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	TrsnId          string `json:"transaction_id"`                   //트랜잭션ID
+	MmbNo           string `json:"member_number"`                    //회원번호
+	WltTrscNo       string `json:"wallet_transaction_number"`        //지갑거래번호
+	WltAddr         string `json:"wallet_address"`                   //지갑주소
+}
+
+// 회원지갑입출금목록조회 회신
+type MmbWltDptwdlListInqReply struct {
+	MmbWltDptwdlList []MmbWltDptwd `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
+}
+
+// 회원지갑입출금상세정보조회 요청
+type MmbWltDptwdlDtlsInfoInq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo     string `json:"member_number" binding:"required"`             //회원번호
+	WltTrscNo string `json:"wallet_transaction_number" binding:"required"` //지갑거래번호
+	WltAddr   string `json:"wallet_address" binding:"required"`            //지갑주소
+	TrsnId    string `json:"transaction_id" binding:"required"`            //트랜잭션ID
+}
+
+// 회원지갑입출금상세정보조회 회신
+type MmbWltDptwdlDtlsInfoInqReply struct {
+	ExtnWdrwTcnt    int64  `json:"external_withdrawal_times_count"`  //외부출금횟수
+	ExtnWdrwStNm    string `json:"external_withdrawal_state_name"`   //외부출금상태명
+	BlkchnDvNm      string `json:"blockchain_div_name"`              //블록체인구분명
+	TrmsDvNm        string `json:"tranmsn_div_name"`                 //전송구분명
+	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
+	TrscCoinQnt     string `json:"transaction_coin_quantity"`        //거래코인수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	HoldCoinTknQnt  string `json:"holding_coin_token_quantity"`      //보유코인토큰수량
+	WdrwWltAddr     string `json:"withdrawal_wallet_address"`        //출금지갑주소
+	WdrwWltNm       string `json:"withdrawal_wallet_name"`           //출금지갑명
+	WdrwMmbNm       string `json:"withdrawal_member_name"`           //출금회원명
+	RcvWltAddr      string `json:"receive_wallet_address"`           //입금지갑주소
+	RcvWltNm        string `json:"receive_wallet_name"`              //입금지갑명
+	RcvMmbNm        string `json:"receive_member_name"`              //입금회원명
+	TrsnId          string `json:"transaction_id"`                   //트랜잭션ID
+}

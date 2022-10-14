@@ -74,18 +74,18 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			Find(&stCds)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
 
 		// 회원상태코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.MngE000201008, bcnmafiamngcommon.MngE000201008Caus, bcnmafiamngcommon.MngE000201008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -106,7 +106,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
-		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -177,7 +177,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		Scan(&mmbInfoNCncrnNSocs)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -228,7 +228,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		Scan(&mmbMafCrds)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201003, bcnmafiamngcommon.MngE000201003Caus, bcnmafiamngcommon.MngE000201003Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301003, bcnmafiamngcommon.ME000301003Caus, bcnmafiamngcommon.ME000301003Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -269,18 +269,18 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		Find(&stCds)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
 
 	// 회원상태코드 유효성 검사
 	if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.MngE000201008, bcnmafiamngcommon.MngE000201008Caus, bcnmafiamngcommon.MngE000201008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -288,18 +288,18 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301002, bcnmafiamngcommon.ME000301002Caus, bcnmafiamngcommon.ME000301002Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
 
 	// 상태코드가 동일하면 업데이트 수행하지 않음
 	if strings.Compare(mmbInfo.MmbStCd, pRequest.MmbStCd) == 0 {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.MngE000201999, bcnmafiamngcommon.MngE000201999Caus, bcnmafiamngcommon.MngE000201999Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301999, bcnmafiamngcommon.ME000301999Caus, bcnmafiamngcommon.ME000301999Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -323,11 +323,11 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	crdValid = db.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Updates(&mmbInfo)", bcnmafiamngcommon.MngE000201004, bcnmafiamngcommon.MngE000201004Caus, bcnmafiamngcommon.MngE000201004Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Updates(&mmbInfo)", bcnmafiamngcommon.ME000301004, bcnmafiamngcommon.ME000301004Caus, bcnmafiamngcommon.ME000301004Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Updates(&mmbInfo)", bcnmafiamngcommon.MngE000201005, bcnmafiamngcommon.MngE000201005Caus, bcnmafiamngcommon.MngE000201005Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Updates(&mmbInfo)", bcnmafiamngcommon.ME000301005, bcnmafiamngcommon.ME000301005Caus, bcnmafiamngcommon.ME000301005Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -357,11 +357,11 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMafCrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntMafCrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301002, bcnmafiamngcommon.ME000301002Caus, bcnmafiamngcommon.ME000301002Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -395,7 +395,7 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		Scan(&mmbMafCrdList)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", bcnmafiamngcommon.MngE000201003, bcnmafiamngcommon.MngE000201003Caus, bcnmafiamngcommon.MngE000201003Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", bcnmafiamngcommon.ME000301003, bcnmafiamngcommon.ME000301003Caus, bcnmafiamngcommon.ME000301003Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -433,11 +433,11 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301002, bcnmafiamngcommon.ME000301002Caus, bcnmafiamngcommon.ME000301002Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -446,7 +446,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`cur_ownr_mmb_reg_id = ?`, mmbInfo.MmbRegId).Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
@@ -455,15 +455,15 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid = db.Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+			enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201010, bcnmafiamngcommon.MngE000201010Caus, bcnmafiamngcommon.MngE000201010Msg, err)
+			enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301010, bcnmafiamngcommon.ME000301010Caus, bcnmafiamngcommon.ME000301010Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 해당 회원의 소유가 아님
-		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201011, bcnmafiamngcommon.MngE000201011Caus, bcnmafiamngcommon.MngE000201011Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301011, bcnmafiamngcommon.ME000301011Caus, bcnmafiamngcommon.ME000301011Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -496,7 +496,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		Scan(&mmbMafCrdTrscList)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Scan(&mmbMafCrdTrscList)", bcnmafiamngcommon.MngE000201014, bcnmafiamngcommon.MngE000201014Caus, bcnmafiamngcommon.MngE000201014Msg, err)
+		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Scan(&mmbMafCrdTrscList)", bcnmafiamngcommon.ME000301014, bcnmafiamngcommon.ME000301014Caus, bcnmafiamngcommon.ME000301014Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -537,11 +537,11 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301002, bcnmafiamngcommon.ME000301002Caus, bcnmafiamngcommon.ME000301002Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -550,7 +550,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`cur_ownr_mmb_reg_id = ?`, mmbInfo.MmbRegId).Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
@@ -559,15 +559,15 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid = db.Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201010, bcnmafiamngcommon.MngE000201010Caus, bcnmafiamngcommon.MngE000201010Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301010, bcnmafiamngcommon.ME000301010Caus, bcnmafiamngcommon.ME000301010Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 해당 회원의 소유가 아님
-		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201011, bcnmafiamngcommon.MngE000201011Caus, bcnmafiamngcommon.MngE000201011Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301011, bcnmafiamngcommon.ME000301011Caus, bcnmafiamngcommon.ME000301011Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -608,7 +608,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		Scan(&mmbMafCrdGftTrscList)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Scan(&mmbMafCrdGftTrscList)", bcnmafiamngcommon.MngE000201015, bcnmafiamngcommon.MngE000201015Caus, bcnmafiamngcommon.MngE000201015Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Scan(&mmbMafCrdGftTrscList)", bcnmafiamngcommon.ME000301015, bcnmafiamngcommon.ME000301015Caus, bcnmafiamngcommon.ME000301015Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -650,11 +650,11 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301002, bcnmafiamngcommon.ME000301002Caus, bcnmafiamngcommon.ME000301002Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -663,7 +663,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`cur_ownr_mmb_reg_id = ?`, mmbInfo.MmbRegId).Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
@@ -672,15 +672,15 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid = db.Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201010, bcnmafiamngcommon.MngE000201010Caus, bcnmafiamngcommon.MngE000201010Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301010, bcnmafiamngcommon.ME000301010Caus, bcnmafiamngcommon.ME000301010Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 해당 회원의 소유가 아님
-		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201011, bcnmafiamngcommon.MngE000201011Caus, bcnmafiamngcommon.MngE000201011Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301011, bcnmafiamngcommon.ME000301011Caus, bcnmafiamngcommon.ME000301011Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -697,18 +697,18 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 			Find(&stCds)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
 
 		// NFT카드스테이킹상태코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.NftCrdStkStCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.MngE000201013, bcnmafiamngcommon.MngE000201013Caus, bcnmafiamngcommon.MngE000201013Msg, errors.New("pRequest.NftCrdStkStCd : "+pRequest.NftCrdStkStCd))
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301013, bcnmafiamngcommon.ME000301013Caus, bcnmafiamngcommon.ME000301013Msg, errors.New("pRequest.NftCrdStkStCd : "+pRequest.NftCrdStkStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		subQry = subQry.Where(`nft_crd_stk_st_cd = ?`, pRequest.NftCrdStkStCd)
@@ -723,18 +723,18 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 			Find(&stCds)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
 
 		// 스테이킹이력기간검색구분코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.StkHistTrmSrchDvCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.MngE000201012, bcnmafiamngcommon.MngE000201012Caus, bcnmafiamngcommon.MngE000201012Msg, errors.New("pRequest.StkHistTrmSrchDvCd : "+pRequest.StkHistTrmSrchDvCd))
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301012, bcnmafiamngcommon.ME000301012Caus, bcnmafiamngcommon.ME000301012Msg, errors.New("pRequest.StkHistTrmSrchDvCd : "+pRequest.StkHistTrmSrchDvCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -778,7 +778,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		Scan(&mmbMafCrdStkHistList)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&mmbMafCrdStkHistList)", bcnmafiamngcommon.MngE000201016, bcnmafiamngcommon.MngE000201016Caus, bcnmafiamngcommon.MngE000201016Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&mmbMafCrdStkHistList)", bcnmafiamngcommon.ME000301016, bcnmafiamngcommon.ME000301016Caus, bcnmafiamngcommon.ME000301016Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -818,11 +818,11 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`mmb_no = ?`, pRequest.MmbNo).Limit(1).Find(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201001, bcnmafiamngcommon.MngE000201001Caus, bcnmafiamngcommon.MngE000201001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.MngE000201002, bcnmafiamngcommon.MngE000201002Caus, bcnmafiamngcommon.MngE000201002Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&mmbInfo)", bcnmafiamngcommon.ME000301002, bcnmafiamngcommon.ME000301002Caus, bcnmafiamngcommon.ME000301002Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -831,7 +831,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = db.Where(`cur_ownr_mmb_reg_id = ?`, mmbInfo.MmbRegId).Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
@@ -840,15 +840,15 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid = db.Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201009, bcnmafiamngcommon.MngE000201009Caus, bcnmafiamngcommon.MngE000201009Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201010, bcnmafiamngcommon.MngE000201010Caus, bcnmafiamngcommon.MngE000201010Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301010, bcnmafiamngcommon.ME000301010Caus, bcnmafiamngcommon.ME000301010Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 해당 회원의 소유가 아님
-		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.MngE000201011, bcnmafiamngcommon.MngE000201011Caus, bcnmafiamngcommon.MngE000201011Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301011, bcnmafiamngcommon.ME000301011Caus, bcnmafiamngcommon.ME000301011Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -881,7 +881,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		Scan(&stkRwrdHistList)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Scan(&stkRwrdHistList)", bcnmafiamngcommon.MngE000201017, bcnmafiamngcommon.MngE000201017Caus, bcnmafiamngcommon.MngE000201017Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Scan(&stkRwrdHistList)", bcnmafiamngcommon.ME000301017, bcnmafiamngcommon.ME000301017Caus, bcnmafiamngcommon.ME000301017Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -936,7 +936,7 @@ func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 					on ccigrd.com_cd = mnc.cart_mmb_grd_cd`)
 	err = crdValid.Scan(&carts).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCartListInq --> Scan(&carts)", bcnmafiamngcommon.MngE000201018, bcnmafiamngcommon.MngE000201018Caus, bcnmafiamngcommon.MngE000201018Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCartListInq --> Scan(&carts)", bcnmafiamngcommon.ME000301018, bcnmafiamngcommon.ME000301018Caus, bcnmafiamngcommon.ME000301018Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1010,7 +1010,7 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 					and mi.mmb_reg_id = cai.mmb_reg_id`)
 	err = crdValid.Limit(1).Find(&cartNUndbosAuthInfo).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCartDtlsInfoInq --> Find(&cartNUndbosAuthInfo)", bcnmafiamngcommon.MngE000201018, bcnmafiamngcommon.MngE000201018Caus, bcnmafiamngcommon.MngE000201018Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCartDtlsInfoInq --> Find(&cartNUndbosAuthInfo)", bcnmafiamngcommon.ME000301018, bcnmafiamngcommon.ME000301018Caus, bcnmafiamngcommon.ME000301018Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1108,7 +1108,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	}
 	err = crdValid.Scan(&posts).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclListInq --> Scan(&posts)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclListInq --> Scan(&posts)", bcnmafiamngcommon.ME000301019, bcnmafiamngcommon.ME000301019Caus, bcnmafiamngcommon.ME000301019Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1171,7 +1171,7 @@ func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	    			on ccist.com_cd = cp.post_st_cd`)
 	err = crdValid.Limit(1).Find(&reply).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclDtlsInfoInq --> Scan(&reply)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclDtlsInfoInq --> Scan(&reply)", bcnmafiamngcommon.ME000301019, bcnmafiamngcommon.ME000301019Caus, bcnmafiamngcommon.ME000301019Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1209,7 +1209,7 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 					and mi.mmb_no = ?`, pRequest.MmbNo)
 	err = crdValid.Limit(1).Find(&post).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.ME000301019, bcnmafiamngcommon.ME000301019Caus, bcnmafiamngcommon.ME000301019Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1218,7 +1218,7 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	if !(strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostTempSave) == 0 ||
 		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPosting) == 0 ||
 		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostDeleted) == 0) {
-		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.MngE000201022, bcnmafiamngcommon.MngE000201022Caus, bcnmafiamngcommon.MngE000201022Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.ME000301022, bcnmafiamngcommon.ME000301022Caus, bcnmafiamngcommon.ME000301022Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1230,11 +1230,11 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	crdValid = db.Updates(&post)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Updates(&post)", bcnmafiamngcommon.MngE000201020, bcnmafiamngcommon.MngE000201020Caus, bcnmafiamngcommon.MngE000201020Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Updates(&post)", bcnmafiamngcommon.ME000301020, bcnmafiamngcommon.ME000301020Caus, bcnmafiamngcommon.ME000301020Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Updates(&post)", bcnmafiamngcommon.MngE000201021, bcnmafiamngcommon.MngE000201021Caus, bcnmafiamngcommon.MngE000201021Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Updates(&post)", bcnmafiamngcommon.ME000301021, bcnmafiamngcommon.ME000301021Caus, bcnmafiamngcommon.ME000301021Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1259,7 +1259,7 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	)
 
 	if strings.Compare(pRequest.BrdNo, pRequest.MvgBrdNo) == 0 {
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.MngE000201021, bcnmafiamngcommon.MngE000201021Caus, bcnmafiamngcommon.MngE000201021Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.ME000301021, bcnmafiamngcommon.ME000301021Caus, bcnmafiamngcommon.ME000301021Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1278,7 +1278,7 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 					and mi.mmb_no = ?`, pRequest.MmbNo)
 	err = crdValid.Limit(1).Find(&post).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&post)", bcnmafiamngcommon.MngE000201019, bcnmafiamngcommon.MngE000201019Caus, bcnmafiamngcommon.MngE000201019Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&post)", bcnmafiamngcommon.ME000301019, bcnmafiamngcommon.ME000301019Caus, bcnmafiamngcommon.ME000301019Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1300,11 +1300,11 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 					and cbmvg.brd_no = ?`, pRequest.CartNo, pRequest.MvgBrdNo)
 	err = crdValid.Limit(1).Find(&brdTyp).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201023, bcnmafiamngcommon.MngE000201023Caus, bcnmafiamngcommon.MngE000201023Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.ME000301023, bcnmafiamngcommon.ME000301023Caus, bcnmafiamngcommon.ME000301023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(brdTyp.MvgCartBrdRegId) < 1 {
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201033, bcnmafiamngcommon.MngE000201033Caus, bcnmafiamngcommon.MngE000201033Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.ME000301033, bcnmafiamngcommon.ME000301033Caus, bcnmafiamngcommon.ME000301033Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1312,14 +1312,14 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	// 공지사항, 한줄응원은 이동 불가능.
 	if strings.Compare(brdTyp.BrdTypCd, bcnmafiamngmem.CartBrdTypeNoticemttrs) == 0 ||
 		strings.Compare(brdTyp.BrdTypCd, bcnmafiamngmem.CartBrdTypeSingleLine) == 0 {
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201024, bcnmafiamngcommon.MngE000201024Caus, bcnmafiamngcommon.MngE000201024Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.ME000301024, bcnmafiamngcommon.ME000301024Caus, bcnmafiamngcommon.ME000301024Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// TODO : 일반 게시판의 게시물을 공지사항으로 이동 가능한지 확인 필요
 	// 일반 게시판에서 한줄응원으로 이동 불가능
 	if strings.Compare(brdTyp.BrdTypCd, bcnmafiamngmem.CartBrdTypeNormal) == 0 {
 		if strings.Compare(brdTyp.MvgBrdTypCd, bcnmafiamngmem.CartBrdTypeSingleLine) == 0 {
-			enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.MngE000201025, bcnmafiamngcommon.MngE000201025Caus, bcnmafiamngcommon.MngE000201025Msg, err)
+			enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Find(&brd)", bcnmafiamngcommon.ME000301025, bcnmafiamngcommon.ME000301025Caus, bcnmafiamngcommon.ME000301025Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -1328,12 +1328,12 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	crdValid = db.Model(&post).Update(`cart_brd_reg_id`, brdTyp.MvgCartBrdRegId)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.MngE000201020, bcnmafiamngcommon.MngE000201020Caus, bcnmafiamngcommon.MngE000201020Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.ME000301020, bcnmafiamngcommon.ME000301020Caus, bcnmafiamngcommon.ME000301020Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		err = errors.New("post.CartBrdRegId : " + post.CartBrdRegId + " --> brdTyp.MvgCartBrdRegId : " + brdTyp.MvgCartBrdRegId)
-		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.MngE000201021, bcnmafiamngcommon.MngE000201021Caus, bcnmafiamngcommon.MngE000201021Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclMvg --> Scan(&reply)", bcnmafiamngcommon.ME000301021, bcnmafiamngcommon.ME000301021Caus, bcnmafiamngcommon.ME000301021Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	return reply, true, "", ""
@@ -1379,7 +1379,7 @@ func MmbMgntBltnatclApndFileInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		    		on ccidv.com_cd = pf.apnd_file_dv_cd`)
 	err = crdValid.Scan(&files).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclApndFileInq --> Scan(&files)", bcnmafiamngcommon.MngE000201026, bcnmafiamngcommon.MngE000201026Caus, bcnmafiamngcommon.MngE000201026Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclApndFileInq --> Scan(&files)", bcnmafiamngcommon.ME000301026, bcnmafiamngcommon.ME000301026Caus, bcnmafiamngcommon.ME000301026Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1453,7 +1453,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 	}
 	err = crdValid.Scan(&comments).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclComentListInq --> Scan(&comments)", bcnmafiamngcommon.MngE000201027, bcnmafiamngcommon.MngE000201027Caus, bcnmafiamngcommon.MngE000201027Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclComentListInq --> Scan(&comments)", bcnmafiamngcommon.ME000301027, bcnmafiamngcommon.ME000301027Caus, bcnmafiamngcommon.ME000301027Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1525,7 +1525,7 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 		    		on pvif.vot_item_reg_id = pvi.vot_item_reg_id`)
 	err = crdValid.Scan(&votInfoNFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntBltnatclVotInfoInq --> Scan(&votInfoNFiles)", bcnmafiamngcommon.MngE000201028, bcnmafiamngcommon.MngE000201028Caus, bcnmafiamngcommon.MngE000201028Msg, err)
+		enc = enc.NewErrNCode("MmbMgntBltnatclVotInfoInq --> Scan(&votInfoNFiles)", bcnmafiamngcommon.ME000301028, bcnmafiamngcommon.ME000301028Caus, bcnmafiamngcommon.ME000301028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1602,7 +1602,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	}
 	err = crdValid.Scan(&scorAcqs).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&scorAcqs)", bcnmafiamngcommon.MngE000201029, bcnmafiamngcommon.MngE000201029Caus, bcnmafiamngcommon.MngE000201029Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&scorAcqs)", bcnmafiamngcommon.ME000301029, bcnmafiamngcommon.ME000301029Caus, bcnmafiamngcommon.ME000301029Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1632,7 +1632,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 					and c.cart_no = ?`, pRequest.CartNo)
 		err = crdValid.Limit(1).Find(&totScor).Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Find(&totScor)", bcnmafiamngcommon.MngE000201030, bcnmafiamngcommon.MngE000201030Caus, bcnmafiamngcommon.MngE000201030Msg, err)
+			enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Find(&totScor)", bcnmafiamngcommon.ME000301030, bcnmafiamngcommon.ME000301030Caus, bcnmafiamngcommon.ME000301030Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -1681,7 +1681,7 @@ func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
     				on ccist.com_cd = mw.wlt_st_cd`)
 	err = crdValid.Scan(&wlts).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntWltListInq --> Scan(&wlts)", bcnmafiamngcommon.MngE000201031, bcnmafiamngcommon.MngE000201031Caus, bcnmafiamngcommon.MngE000201031Msg, err)
+		enc = enc.NewErrNCode("MmbMgntWltListInq --> Scan(&wlts)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1711,7 +1711,7 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	// 블록체인구분코드 유효성 검사
 	if strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnKlaytn) != 0 &&
 		strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnEthereum) != 0 {
-		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> BlkchnDvCd", bcnmafiamngcommon.MngE000201037, bcnmafiamngcommon.MngE000201037Caus, bcnmafiamngcommon.MngE000201037Msg, nil)
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> BlkchnDvCd", bcnmafiamngcommon.ME000301037, bcnmafiamngcommon.ME000301037Caus, bcnmafiamngcommon.ME000301037Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1719,7 +1719,7 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	if strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknEth) != 0 &&
 		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn) != 0 &&
 		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi) != 0 {
-		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> CoinTknCd", bcnmafiamngcommon.MngE000201038, bcnmafiamngcommon.MngE000201038Caus, bcnmafiamngcommon.MngE000201038Msg, nil)
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> CoinTknCd", bcnmafiamngcommon.ME000301038, bcnmafiamngcommon.ME000301038Caus, bcnmafiamngcommon.ME000301038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1763,7 +1763,7 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
     				on cciextst.com_cd = mw.extn_wdrw_proc_st_cd`)
 	err = crdValid.Limit(1).Find(&reply).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> Find(&reply)", bcnmafiamngcommon.MngE000201031, bcnmafiamngcommon.MngE000201031Caus, bcnmafiamngcommon.MngE000201031Msg, err)
+		enc = enc.NewErrNCode("MmbMgntWltDtlsInfoInq --> Find(&reply)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1796,11 +1796,11 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		Find(&cds)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds)", bcnmafiamngcommon.MngE000201006, bcnmafiamngcommon.MngE000201006Caus, bcnmafiamngcommon.MngE000201006Msg, err)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds)", bcnmafiamngcommon.MngE000201007, bcnmafiamngcommon.MngE000201007Caus, bcnmafiamngcommon.MngE000201007Msg, err)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1808,21 +1808,21 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	// 내외부구분코드
 	if len(pRequest.InoutDvCd) > 0 && !utility.ContainsString(cds, pRequest.InoutDvCd) {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.MngE000201034, bcnmafiamngcommon.MngE000201034Caus, bcnmafiamngcommon.MngE000201034Msg, nil)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.ME000301034, bcnmafiamngcommon.ME000301034Caus, bcnmafiamngcommon.ME000301034Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 전송구분코드
 	if len(pRequest.TrmsDvCd) > 0 && !utility.ContainsString(cds, pRequest.TrmsDvCd) {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.MngE000201035, bcnmafiamngcommon.MngE000201035Caus, bcnmafiamngcommon.MngE000201035Msg, nil)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.ME000301035, bcnmafiamngcommon.ME000301035Caus, bcnmafiamngcommon.ME000301035Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 전송상태코드
 	if len(pRequest.TrmsStCd) > 0 && !utility.ContainsString(cds, pRequest.TrmsStCd) {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.MngE000201036, bcnmafiamngcommon.MngE000201036Caus, bcnmafiamngcommon.MngE000201036Msg, nil)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.ME000301036, bcnmafiamngcommon.ME000301036Caus, bcnmafiamngcommon.ME000301036Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1892,7 +1892,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	}
 	err = crdValid.Scan(&wltTrsc).Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.MngE000201032, bcnmafiamngcommon.MngE000201032Caus, bcnmafiamngcommon.MngE000201032Msg, err)
+		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

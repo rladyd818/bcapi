@@ -1,6 +1,7 @@
 package mafiamngapi
 
 import (
+	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -90,8 +91,11 @@ func FstLgnPwdChgReq(c *gin.Context) {
 			return
 		}
 
-		// 로그인 처리
-		fstLgnPwdChgReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.FstLgnPwdChg(db, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.FstLgnPwdChgReqInfo))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiamngcommon.MngTokenInfo)
+
+		// 비밀번호 변경 처리
+		fstLgnPwdChgReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.FstLgnPwdChg(db, appTokenInfo, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.FstLgnPwdChgReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -99,6 +103,55 @@ func FstLgnPwdChgReq(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 				bcncommon.CommonResultD:   fstLgnPwdChgReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// AdmnLgoutReq : W-MNG-LGI-01-002 관리자 로그아웃 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func AdmnLgoutReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		fstLgnPwdChgReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamnglgn.AdmnLgoutReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&fstLgnPwdChgReqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 로그인 처리
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgout(db, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.AdmnLgoutReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 			})
 			return
 		} else {
