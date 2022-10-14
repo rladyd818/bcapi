@@ -168,22 +168,24 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken()", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Caus, bcnmafiacommon.E001400012Msg, err)
 		}
 
+		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> VerifyAppToken.resp", resp)
+
 		if resp.Error != "" {
+			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr --> VerifyAppToken : vReq", vReq)
 			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken() response", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, errors.New("apple returned an error: "+resp.Error+" - "+resp.ErrorDescription))
 		}
-
-		utility.PrintLog(bcncommon.SystemLogError, "resp.IDToken", resp.IDToken)
 
 		// Get the unique user ID
 		unique, err = apple.GetUniqueID(resp.IDToken)
 		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "resp.IDToken", resp.IDToken)
 			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken() unique", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Caus, bcnmafiacommon.E001400014Msg, err)
 		}
 
 		// Get the email
 		claim, err = apple.GetClaims(resp.IDToken)
 		if err != nil {
-			fmt.Println("failed to get claims: " + err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "resp.IDToken", resp.IDToken)
 			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken() claim", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
 		}
 
@@ -191,11 +193,6 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 		emailVerified = (*claim)["email_verified"]
 		isPrivateEmail = (*claim)["is_private_email"]
 
-		// Voila!
-		//fmt.Println(unique)
-		//fmt.Println(email)
-		//fmt.Println(emailVerified)
-		//fmt.Println(isPrivateEmail)
 		utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> unique", unique)
 		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> email", email)
 		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> emailVerified", emailVerified)
