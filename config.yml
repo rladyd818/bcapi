@@ -103,8 +103,11 @@ real_service:
     prvds:
       apple:
         ky: "PX7C8LZ5WR"
-        secrt: "MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn"
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijr\naKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICu\nIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cM\nyPvlVEBn\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
+        tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
+        kid: "73S6D37N45" # key id
+        bid: "com.coinvest.mafinft" #bundle id (=client_id)
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
@@ -208,8 +211,11 @@ dev_service:
     prvds:
       apple:
         ky: "PX7C8LZ5WR"
-        secrt: "MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn"
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijr\naKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICu\nIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cM\nyPvlVEBn\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
+        tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
+        kid: "73S6D37N45" # key id
+        bid: "com.coinvest.mafinft" #bundle id (=client_id)
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
@@ -313,8 +319,11 @@ local_service:
     prvds:
       apple:
         ky: "PX7C8LZ5WR"
-        secrt: "-----BEGIN PRIVATE KEY-----MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijraKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICuIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cMyPvlVEBn-----END PRIVATE KEY-----"
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg46ukBB+W2FPOoijr\naKvK1lqYKOZ6M7jscKHi/FztZHygCgYIKoZIzj0DAQehRANCAARCmWW00dJSVICu\nIt99OuFJmxUwGIf9PcsvSixXbIQ+ROQvL0OaaX2Na+/+8uzMAL0a2ei4Xs3Dl6cM\nyPvlVEBn\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
+        tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
+        kid: "73S6D37N45" # key id
+        bid: "com.coinvest.mafinft" #bundle id (=client_id)
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"

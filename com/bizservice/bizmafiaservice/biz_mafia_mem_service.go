@@ -9,10 +9,7 @@ package bizmafiaservice
 import (
 	"bytes"
 	"context"
-	"crypto/rsa"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -32,18 +29,15 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v4"
-	"github.com/lestrrat-go/jwx/jwk"
-	"github.com/pquerna/otp"
-	"github.com/pquerna/otp/totp"
-	"golang.org/x/oauth2"
-
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
-	"github.com/markbates/goth/providers/apple"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
+	"github.com/pquerna/otp"
+	"github.com/pquerna/otp/totp"
+	"github.com/tideland/gorest/jwt"
 	"gorm.io/gorm"
 )
 
@@ -124,7 +118,6 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 
 	if len(pRequest.SocCertCd) < 1 {
 		// Data is not yet retrieved, since accessToken is still empty.
-		utility.PrintLog(bcncommon.SystemLogError, "엑세스 토큰 누락으로 인증 요청할 수 없습니다.")
 		return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400005, bcnmafiacommon.E001400005Caus, bcnmafiacommon.E001400005Msg, nil)
 	}
 
@@ -134,197 +127,84 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 	switch {
 	// 애플 - ssl 도메인을 등록 후 사용가능
 	case strings.Compare(usr.Provider, "apple") == 0:
-		res := c.Writer
-		req := c.Request
 
-		provider, err = goth.GetProvider(usr.Provider)
+		var (
+			unique string                          // apple unique identifier
+			secret string                          // client secret. secret, teamID, clientID, keyID로 생성
+			vReq   apple.AppValidationTokenRequest // request body for authorization code verification
+			resp   apple.ValidationResponse        // response from authorization code verification
+			claim  *jwt.Claims
+
+			email, emailVerified, isPrivateEmail interface{}
+
+			client = apple.New() // Generate a new validation client
+		)
+
+		// 설정 파일에서 각 공급자별 정보를 가져옴
+		authCnfgrn := utility.GetConfig()
+
+		// Generate the client secret used to authenticate with Apple's validation servers
+		// Refer to the example files to see where to get secret, teamID, clientID, keyID
+
+		//signingKey - Private key from Apple obtained by going to the keys section of the developer section
+		//teamID - Your 10-character Team ID
+		//clientID - Your Services ID, e.g. com.aaronparecki.services
+		//keyID - Find the 10-char Key ID value from the portal
+		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Kid)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
+			return enc.NewErrNCode("GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
 
-		//value, err := gothic.GetFromSession(usr.Provider, req)
-		//if err != nil {
-		//	return enc.NewErrNCode("gothic.GetFromSession(usr.Provider, req)", "", "", "", err)
-		//}
-		//defer gothic.Logout(res, req)
-		//sess, err := provider.UnmarshalSession(value)
-		//if err != nil {
-		//	return enc.NewErrNCode("provider.UnmarshalSession(value)", "", "", "", err)
-		//}
+		vReq = apple.AppValidationTokenRequest{
+			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Kid,
+			ClientSecret: secret,
+			Code:         pRequest.SocCertCd,
+		}
 
-		sess, err := provider.UnmarshalSession(`{"AuthURL":"https://appleid.apple.com/auth/authorize","AccessToken":"` + pRequest.SocCertCd + `"}`)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE session : ", sess)
-
-		rawAuthURL, err := sess.GetAuthURL()
+		// Do the verification
+		err = client.VerifyAppToken(context.Background(), vReq, &resp)
 		if err != nil {
-			return enc.NewErrNCode("sess.GetAuthURL()", "", "", "", err)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr --> VerifyAppToken : secret", secret)
+			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken()", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Caus, bcnmafiacommon.E001400012Msg, err)
 		}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE rawAuthURL : ", rawAuthURL)
 
-		authURL, err := url.Parse(rawAuthURL)
+		if resp.Error != "" {
+			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken() response", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, errors.New("apple returned an error: "+resp.Error+" - "+resp.ErrorDescription))
+		}
+
+		utility.PrintLog(bcncommon.SystemLogError, "resp.IDToken", resp.IDToken)
+
+		// Get the unique user ID
+		unique, err = apple.GetUniqueID(resp.IDToken)
 		if err != nil {
-			return enc.NewErrNCode("url.Parse(rawAuthURL)", "", "", "", err)
-		}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE authURL : ", authURL)
-
-		reqState := gothic.GetState(req)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE reqState : ", reqState)
-
-		originalState := authURL.Query().Get("state")
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE originalState : ", originalState)
-		if originalState != "" && (originalState != reqState) {
-			return enc.NewErrNCode("", "", "", "", errors.New("state token mismatch"))
+			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken() unique", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Caus, bcnmafiacommon.E001400014Msg, err)
 		}
 
-		//err = validateState(req, sess)
-		//if err != nil {
-		//	return goth.User{}, err
-		//}
-
-		//user, err := provider.FetchUser(sess)
-		//if err == nil {
-		//	// user can be found with existing session data
-		//	utility.SprintfLog(bcncommon.SystemLogDebug, "user can be found with existing session data", err)
-		//	utility.SprintfLog(bcncommon.SystemLogDebug, "provider.FetchUser(sess)", user)
-		//	return enc.NewErrNCode("", "", "", "", err)
-		//}
-
-		params := req.URL.Query()
-		if params.Encode() == "" && req.Method == "POST" {
-			req.ParseForm()
-			params = req.Form
-		}
-		params.Set("code", pRequest.SocCertCd)
-		params.Set("state", c.Param("state"))
-		utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE params : ", params)
-
-		p := provider.(*apple.Provider)
-		//opts := []oauth2.AuthCodeOption{
-		//	// Apple requires client id & secret as headers
-		//	oauth2.SetAuthURLParam("client_id", p.ClientId()),
-		//	oauth2.SetAuthURLParam("client_secret", p.Secret()),
-		//}
-		var token *oauth2.Token
-		//token, err := p.config.Exchange(context.Background(), params.Get("code"), opts...)
-		//if err != nil {
-		//	return "", err
-		//}
-
-		s := sess.(*apple.Session)
-
-		s.AccessToken = pRequest.SocCertCd
-		s.RefreshToken = ""
-		s.ExpiresAt = time.Time{}
-
-		if idToken := token.Extra("id_token"); idToken != nil {
-			idToken, err := jwt.ParseWithClaims(idToken.(string), &apple.IDTokenClaims{}, func(t *jwt.Token) (interface{}, error) {
-				kid := t.Header["kid"].(string)
-				claims := t.Claims.(*apple.IDTokenClaims)
-				vErr := new(jwt.ValidationError)
-				if !claims.VerifyAudience(p.ClientId(), true) {
-					vErr.Inner = fmt.Errorf("audience is incorrect")
-					vErr.Errors |= jwt.ValidationErrorAudience
-				}
-				if !claims.VerifyIssuer(apple.AppleAudOrIss, true) {
-					vErr.Inner = fmt.Errorf("issuer is incorrect")
-					vErr.Errors |= jwt.ValidationErrorIssuer
-				}
-				if vErr.Errors > 0 {
-					return nil, vErr
-				}
-
-				// per OpenID Connect Core 1.0 §3.2.2.9, Access Token Validation
-				hash := sha256.Sum256([]byte(s.AccessToken))
-				halfHash := hash[0:(len(hash) / 2)]
-				encodedHalfHash := base64.RawURLEncoding.EncodeToString(halfHash)
-				if encodedHalfHash != claims.AccessTokenHash {
-					vErr.Inner = fmt.Errorf(`identity token invalid`)
-					vErr.Errors |= jwt.ValidationErrorClaimsInvalid
-					return nil, vErr
-				}
-
-				// get the public key for verifying the identity token signature
-				set, err := jwk.Fetch(context.Background(), bcnmafiamem.AppleIdTokenVerificationKeyEndpoint, jwk.WithHTTPClient(p.Client()))
-				if err != nil {
-					return nil, err
-				}
-				selectedKey, found := set.LookupKeyID(kid)
-				if !found {
-					return nil, errors.New("could not find matching public key")
-				}
-				pubKey := &rsa.PublicKey{}
-				err = selectedKey.Raw(pubKey)
-				if err != nil {
-					return nil, err
-				}
-				return pubKey, nil
-			})
-			if err != nil {
-				return enc.NewErrNCode("GetSocFetchUsr() --> ew(jwt.ValidationError)", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, err)
-			}
-
-			usr.Email = idToken.Claims.(*apple.IDTokenClaims).Email
-			usr.UserID = idToken.Claims.(*apple.IDTokenClaims).Subject
-			//s.ID = ID{
-			//	Sub:            idToken.Claims.(*IDTokenClaims).Subject,
-			//	Email:          idToken.Claims.(*IDTokenClaims).Email,
-			//	IsPrivateEmail: idToken.Claims.(*IDTokenClaims).IsPrivateEmail,
-			//}
-		}
-
-		// get new token and retry fetch
-		//token, err := sess.Authorize(provider, params)
-		//if err != nil {
-		//	return enc.NewErrNCode("", "", "", "", err)
-		//}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "sess.Authorize(provider, params)", token)
-
-		err = gothic.StoreInSession(usr.Provider, sess.Marshal(), req, res)
-
+		// Get the email
+		claim, err = apple.GetClaims(resp.IDToken)
 		if err != nil {
-			return enc.NewErrNCode("", "", "", "", err)
+			fmt.Println("failed to get claims: " + err.Error())
+			return enc.NewErrNCode("GetSocFetchUsr() --> VerifyAppToken() claim", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
 		}
 
-		gu, err := provider.FetchUser(sess)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "provider.FetchUser(sess)", gu)
-		if err != nil {
-			return enc.NewErrNCode("", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
-		}
+		email = (*claim)["email"]
+		emailVerified = (*claim)["email_verified"]
+		isPrivateEmail = (*claim)["is_private_email"]
 
-		//provider, err = goth.GetProvider(usr.Provider)
-		//if err != nil {
-		//	return enc.NewErrNCode("GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
-		//}
-		//p := provider.(*apple.Provider)
-		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE provider -> p : ", p)
-		//
-		//session, err := p.UnmarshalSession(`{"AuthURL":"https://appleid.apple.com/auth/authorize","AccessToken":"` + pRequest.SocCertCd + `"}`)
-		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE session : ", session)
-		//
-		//params := pHttpReqNRes.Req.URL.Query()
-		//if params.Encode() == "" && pHttpReqNRes.Req.Method == "POST" {
-		//	pHttpReqNRes.Req.ParseForm()
-		//	params = pHttpReqNRes.Req.Form
-		//}
-		//params.Set("code", pRequest.SocCertCd)
-		////params.Set("state", c.Param("state"))
-		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE params : ", params)
-		//
-		//// get new token and retry fetch
-		//_, err = session.Authorize(provider, params)
-		//if err != nil {
-		//	return enc.NewErrNCode("", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
-		//}
-		//
-		//gu, err := provider.FetchUser(session)
-		//if err != nil {
-		//	return enc.NewErrNCode("", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
-		//}
-		//utility.SprintfLog(bcncommon.SystemLogDebug, "APPLE gu : ", gu)
-		//usr.Email = gu.Email
-		//usr.UserID = gu.UserID
+		// Voila!
+		//fmt.Println(unique)
+		//fmt.Println(email)
+		//fmt.Println(emailVerified)
+		//fmt.Println(isPrivateEmail)
+		utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> unique", unique)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> email", email)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> emailVerified", emailVerified)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> isPrivateEmail", isPrivateEmail)
 
-		return enc.NewErrNCode("", "", "", "", err)
+		usr.UserID = unique
+		usr.Email = fmt.Sprintf("%v", isPrivateEmail)
+
+		return enc
 	// 구글
 	case strings.Compare(usr.Provider, "google") == 0:
 		var (
@@ -385,7 +265,7 @@ func (usr *User) GetSocFetchUsr(c *gin.Context, pRequest *bmlmafiamem.SocCertReq
 			return enc.NewErrNCode("GetSocFetchUsr() --> json.Unmarshal(responseBytes, &usr.RawData)", bcnmafiacommon.E001400010, bcnmafiacommon.E001400010Caus, bcnmafiacommon.E001400010Msg, err)
 		}
 
-		return enc.NewErrNCode("", "", "", "", err)
+		return enc
 	// 카카오
 	case strings.Compare(usr.Provider, "kakao") == 0:
 		var (
@@ -490,7 +370,7 @@ func initAuthProviders() {
 	utility.PrintLog(bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
-		apple.New(authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
+		//apple.New(authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
 		google.New(authCnfgrn.AuthConfig.AuthPrvds.Google.Ky, authCnfgrn.AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
 		kakao.New(authCnfgrn.AuthConfig.AuthPrvds.Kakao.Ky, authCnfgrn.AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
