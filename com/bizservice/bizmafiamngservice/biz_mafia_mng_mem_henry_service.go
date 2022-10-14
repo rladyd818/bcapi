@@ -1,8 +1,14 @@
 package bizmafiamngservice
 
 import (
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"database/sql"
 	"errors"
+	"io/fs"
+	"io/ioutil"
+	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -74,18 +80,18 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			Find(&stCds)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
+			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
+			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
 
 		// 회원상태코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			enc = enc.NewErrNCode("MmbMgntListInq --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -127,8 +133,152 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // @Return bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string
 func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListExlDnldReq) (bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntListExlDnldReply
+		reply   bmlmafiamngmem.MmbMgntListExlDnldReply
+		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
+
+		mmbInfo dbmlmafiamem.MmbInfo
+
+		stCds []string
+
+		srvrTime time.Time
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	// 회원 목록 조회
+	crdValid = db.
+		Select(`mmb_info.mmb_no 					MmbNo,
+					mmb_info.nick 						MmbNick,
+					ccist.com_cd_nm 					MmbStNm,
+					ccigrd.com_cd_nm 					MmbGrdNm,
+					date_format(mmb_info.Ntrydt, ?) 	Ntrydt,
+					date_format(mmb_info.Wtddt, ?) 		Wtddt,
+					date_format(mmb_info.Inactdt, ?) 	Inactdt
+					`, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS).
+		Model(&mmbInfo).
+		Joins(`inner join com_cd_info ccist
+                    on ccist.com_cd = mmb_info.mmb_st_cd`).
+		Joins(`inner join com_cd_info ccigrd
+                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
+	if len(pRequest.MmbStCd) > 0 {
+		// 회원상태코드 목록을 공통코드에서 모두 조회
+		crdValid = db.Select(`cci.com_cd`).
+			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
+			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
+			Find(&stCds)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// 회원상태코드 유효성 검사
+		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, []string{pRequest.MmbStCd})
+	}
+	// 시작일
+	if len(pRequest.MmbNtryStrdt) > 0 {
+		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
+		if len(pRequest.MmbNtryEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		crdValid = crdValid.Where(`ntrydt between ? and ?
+										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
+	}
+	crdValid = crdValid.Scan(&mmbList)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	if len(mmbList) < 1 || mmbList == nil {
+		mmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
+	}
+
+	// create xlsx
+
+	// 파일 업로드 url 생성
+	var (
+		uploadPath, uploadUrl string
+		file                  *os.File
+		client                *http.Client
+		res                   *http.Response
+		req                   *http.Request
+		body                  []byte
+		stat                  fs.FileInfo
+	)
+	// 파일업로드코드 CM00700007 관리자 회원관리목록 엑셀파일
+	// 버킷네임 확인 필요 config > aws_block_bucket_info > bucket_name
+	// 버킷네임 정해지면 어레이 몇번째인지 확인 후 상수로 등록 (예시 : MafiaBucketFile)
+	// 정책에 따른 파일 업로드 경로를 생성 및 반환해주는 함수(ApndFileRegUrl : 첨부파일등록URL요청정보)를 사용
+	// 이 때 파일업로드코드 뒤에 경로 정책을 고민해야 함.
+	var (
+		apndFileRegUrlReplyInfo       bmlmafiacommon.ApndFileRegUrlReplyInfo
+		bucketUrl, fileUpldCd, fileNm string
+		resultFlag                    bool
+	)
+
+	bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + fileUpldCd + "/?????????"
+
+	resultFlag, uploadUrl = utility.AwsS3PresingnUpLoadFile(bucketUrl, fileNm)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> AwsS3PresingnUpLoadFile", "aws s3 파일 업로드 url 생성 오류")
+		return reply, false, "", ""
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListExlDnld -> apndFileRegUrlReplyInfo", apndFileRegUrlReplyInfo)
+
+	// 엑셀 파일 S3 저장
+	file, err = os.Open(uploadPath)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> os.Open", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> uploadPath", uploadPath)
+		return reply, false, "", ""
+	}
+	defer file.Close()
+
+	stat, _ = file.Stat()
+	req, err = http.NewRequest("PUT", uploadUrl, file)
+	req.Header.Add("Content-Type", "binary/octet-stream")
+	req.ContentLength = stat.Size()
+
+	client = &http.Client{}
+	res, err = client.Do(req)
+	if err != nil {
+		panic(err)
+	}
+
+	body, err = ioutil.ReadAll(res.Body)
+	defer res.Body.Close()
+
+	// 성공시 body에 데이터 없음
+	if len(body) > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> client.Do body", string(body))
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> client.Do", "파일 업로드 실패")
+		return reply, false, "", ""
+	}
+
+	// 파일 경로 응답
+	reply.DnldUrl = uploadUrl
+
 	return reply, true, "", ""
 }
 
