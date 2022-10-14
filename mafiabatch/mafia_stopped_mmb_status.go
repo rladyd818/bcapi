@@ -24,12 +24,12 @@ type stoppedMmbStatCtx struct {
 }
 
 func setWork4StoppedMmbStat(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "setWork4StoppedMmbStat", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	workCtx := stoppedMmbStatCtx{
 		bachExecCd: bachExecCd,

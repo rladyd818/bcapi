@@ -455,12 +455,14 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal 
 	db := w.MustGet("db").(*gorm.DB)
 
 	tx := db.Begin()
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
-			tx.Rollback()
-			*err = errors.New("panic recovered")
+			if tx != nil {
+				tx.Rollback()
+			}
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
@@ -501,6 +503,8 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal 
 		return tx.Error
 	}
 
+	tx = nil
+
 	return nil
 }
 
@@ -526,12 +530,14 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 	db := w.MustGet("db").(*gorm.DB)
 
 	tx := db.Begin()
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
-			tx.Rollback()
-			*err = errors.New("panic recovered")
+			if tx != nil {
+				tx.Rollback()
+			}
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700008"
@@ -581,6 +587,14 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 		return txUpdBiz.Error
 	}
 
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
+
+	tx = nil
+
 	return nil
 }
 
@@ -599,12 +613,14 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 	db := w.MustGet("db").(*gorm.DB)
 
 	tx := db.Begin()
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
-			tx.Rollback()
-			*err = errors.New("panic recovered")
+			if tx != nil {
+				tx.Rollback()
+			}
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		txUpdNft := tx.Table("nft_crd nft")
@@ -663,22 +679,24 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 		return tx.Error
 	}
 
+	tx = nil
+
 	return nil
 }
 
 func klaytnParseReceipt(method uint32, receipt *web3.Receipt, smctrtCd string) (parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = errors.New("panic recovered")
+		}
+	}()
+
 	switch method {
 	case 0x6112e8ac: // mint(0x6112e8ac)
 		eventArgs, err2 := klaytnFindEventFromReceipt(receipt, smctrtCd, "TransferSingle")
 		if err2 != nil {
 			return parsedFrom, parsedTo, parsedId, parsedAmount, err2
 		}
-
-		defer func(err *error) {
-			if r := recover(); r != nil {
-				*err = errors.New("panic recovered")
-			}
-		}(&err)
 
 		from := common.BytesToAddress(eventArgs["operator"].(common.Hash).Bytes()) // 'from' in mint function should be 0... so, assigning operator address to from (operator should be biz wallet address)
 		to := common.BytesToAddress(eventArgs["to"].(common.Hash).Bytes())

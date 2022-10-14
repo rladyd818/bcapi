@@ -510,12 +510,15 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		status, result, trkErr := klaytnTrackTrsnStatus(ctx, client, job.procTrsnId, false)
 		if status == statusDone {
 			tx := db.Begin()
-			defer func(err *error) {
+			defer func() {
 				if r := recover(); r != nil {
-					tx.Rollback()
-					*err = errors.New("panic recovered")
+					if tx != nil {
+						tx.Rollback()
+					}
+					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobFeeCharging", "PANIC...", r)
+					err = errors.New("panic recovered")
 				}
-			}(&err)
+			}()
 
 			err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
 			if err != nil {
@@ -529,6 +532,8 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 				tx.Rollback()
 				return tx.Error
 			}
+
+			tx = nil
 
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
 				if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
@@ -623,13 +628,15 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 		status, result, trkErr := klaytnTrackTrsnStatus(ctx, client, job.procTrsnId, false)
 		if status == statusDone {
 			tx := db.Begin()
-			defer func(err *error) {
+			defer func() {
 				if r := recover(); r != nil {
-					tx.Rollback()
+					if tx != nil {
+						tx.Rollback()
+					}
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobApprove", "PANIC...", r)
-					*err = errors.New("panic recovered")
+					err = errors.New("panic recovered")
 				}
-			}(&err)
+			}()
 
 			err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
 			if err != nil {
@@ -655,6 +662,8 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 				tx.Rollback()
 				return tx.Error
 			}
+
+			tx = nil
 
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
 				if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
@@ -822,13 +831,15 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 				}
 
 				tx := db.Begin()
-				defer func(err *error) {
+				defer func() {
 					if r := recover(); r != nil {
-						tx.Rollback()
+						if tx != nil {
+							tx.Rollback()
+						}
 						utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer", "PANIC...", r)
-						*err = errors.New("panic recovered")
+						err = errors.New("panic recovered")
 					}
-				}(&err)
+				}()
 
 				err = klaytnBachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], true)
 				if err != nil {
@@ -849,6 +860,8 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 					tx.Rollback()
 					return tx.Error
 				}
+
+				tx = nil
 
 				job.execJobCd = bachExecJobCdClear
 				job.state = jobStateClear
@@ -991,13 +1004,15 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 				}
 
 				tx := db.Begin()
-				defer func(err *error) {
+				defer func() {
 					if r := recover(); r != nil {
-						tx.Rollback()
+						if tx != nil {
+							tx.Rollback()
+						}
 						utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer", "PANIC...", r)
-						*err = errors.New("panic recovered")
+						err = errors.New("panic recovered")
 					}
-				}(&err)
+				}()
 
 				if err = klaytnBachUpdateNftTrsnProcTx(tx, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], srchRslt.NftCrdRegId, srchRslt.MmbRegId, srchRslt.BizWltRegId, true); err != nil {
 					tx.Rollback()
@@ -1017,6 +1032,8 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 					tx.Rollback()
 					return tx.Error
 				}
+
+				tx = nil
 
 				job.execJobCd = bachExecJobCdClear
 				job.state = jobStateClear
@@ -1367,12 +1384,12 @@ func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAdd
 }
 
 func updateJobRedisInfo(job *jobItem) (err error) {
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "updateJobRedisInfo", "PANIC...", r)
-			*err = errors.New("panic recovered")
+			err = errors.New("panic recovered")
 		}
-	}(&err)
+	}()
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
