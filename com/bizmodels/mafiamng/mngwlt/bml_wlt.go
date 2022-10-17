@@ -162,7 +162,6 @@ type MmbWltDptwdlDtlsInfoInq struct {
 	MmbNo     string `json:"member_number" binding:"required"`             //회원번호
 	WltTrscNo string `json:"wallet_transaction_number" binding:"required"` //지갑거래번호
 	WltAddr   string `json:"wallet_address" binding:"required"`            //지갑주소
-	TrsnId    string `json:"transaction_id" binding:"required"`            //트랜잭션ID
 }
 
 // 회원지갑입출금상세정보조회 회신
@@ -182,4 +181,12 @@ type MmbWltDptwdlDtlsInfoInqReply struct {
 	RcvWltNm        string `json:"receive_wallet_name"`              //입금지갑명
 	RcvMmbNm        string `json:"receive_member_name"`              //입금회원명
 	TrsnId          string `json:"transaction_id"`                   //트랜잭션ID
+}
+
+// 회원지갑입출금출금처리 요청
+type MmbWltDptwdlWdrwProc struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo     string `json:"member_number" binding:"required"`             //회원번호
+	WltTrscNo string `json:"wallet_transaction_number" binding:"required"` //지갑거래번호
+	WltAddr   string `json:"wallet_address" binding:"required"`            //지갑주소
 }
