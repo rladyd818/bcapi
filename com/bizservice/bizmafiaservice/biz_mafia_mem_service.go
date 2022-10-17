@@ -767,6 +767,9 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		//user goth.User
 		user User
 	)
+
+	// TODO : 약관 동의 체크
+
 	// 회원가입시 단계 초기값은 신규가입
 	joinStep = bcnmafiamem.JoinStepNew
 
@@ -951,6 +954,8 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	// TODO : 웹의 경우 디바이스 별도 처리 필요.
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회

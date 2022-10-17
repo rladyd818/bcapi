@@ -46,31 +46,32 @@ func (msgi MmbSocGearInfo) InitMmbSocGearInfo() {
 
 // MmbInfo : 회원정보
 type MmbInfo struct {
-	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
-	MmbStCd         string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                //회원상태코드
-	MmbNo           string         `json:"member_number" gorm:"column:mmb_no"`                       //회원번호
-	Nick            string         `json:"nickname" gorm:"column:nick"`                              //닉네임
-	StMsg           string         `json:"state_message" gorm:"column:st_msg"`                       //상태메시지
-	KornNm          string         `json:"korean_name" gorm:"column:korn_nm"`                        //한글성명
-	EngNm           string         `json:"eng_name" gorm:"column:eng_nm"`                            //영문성명
-	Birthdt         string         `json:"birthday" gorm:"column:birthdt"`                           //생년월일
-	GndrCd          string         `json:"gendr_code" gorm:"column:gndr_cd"`                         //성별코드
-	Eml             string         `json:"email" gorm:"column:eml"`                                  //이메일
-	CphoneCntyNo    string         `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`       //휴대폰국가번호
-	CphoneNo        string         `json:"mphone_number" gorm:"column:cphone_no"`                    //휴대폰번호
-	Ci              string         `json:"ci" gorm:"column:ci"`                                      //ci
-	PinNo           string         `json:"pin_number" gorm:"column:pin_no"`                          //핀번호
-	MmbGrdCd        string         `json:"member_grade_code" gorm:"column:mmb_grd_cd"`               //회원등급코드
-	ProfNftCrdRegId string         `json:"profle_nft_card_reg_id" gorm:"column:prof_nft_crd_reg_id"` //프로필NFT카드등록ID
-	ActInfoRlseYn   string         `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"`  //활동정보공개여부
-	SysNotiNotcYn   string         `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`     //시스템공지알림여부
-	StkNotcYn       string         `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                  //스테이킹알림여부
-	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
-	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
-	Inactdt         sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
-	GoglOtimpKy     string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
-	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
-	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
+	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`               //회원등록ID
+	MmbNtryTypCd    string         `json:"member_entry_type_code" gorm:"primary_key; column:mmb_ntry_typ_cd"` //회원가입유형코드
+	MmbStCd         string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                         //회원상태코드
+	MmbNo           string         `json:"member_number" gorm:"column:mmb_no"`                                //회원번호
+	Nick            string         `json:"nickname" gorm:"column:nick"`                                       //닉네임
+	StMsg           string         `json:"state_message" gorm:"column:st_msg"`                                //상태메시지
+	KornNm          string         `json:"korean_name" gorm:"column:korn_nm"`                                 //한글성명
+	EngNm           string         `json:"eng_name" gorm:"column:eng_nm"`                                     //영문성명
+	Birthdt         string         `json:"birthday" gorm:"column:birthdt"`                                    //생년월일
+	GndrCd          string         `json:"gendr_code" gorm:"column:gndr_cd"`                                  //성별코드
+	Eml             string         `json:"email" gorm:"column:eml"`                                           //이메일
+	CphoneCntyNo    string         `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`                //휴대폰국가번호
+	CphoneNo        string         `json:"mphone_number" gorm:"column:cphone_no"`                             //휴대폰번호
+	Ci              string         `json:"ci" gorm:"column:ci"`                                               //ci
+	PinNo           string         `json:"pin_number" gorm:"column:pin_no"`                                   //핀번호
+	MmbGrdCd        string         `json:"member_grade_code" gorm:"column:mmb_grd_cd"`                        //회원등급코드
+	ProfNftCrdRegId string         `json:"profle_nft_card_reg_id" gorm:"column:prof_nft_crd_reg_id"`          //프로필NFT카드등록ID
+	ActInfoRlseYn   string         `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"`           //활동정보공개여부
+	SysNotiNotcYn   string         `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`              //시스템공지알림여부
+	StkNotcYn       string         `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                           //스테이킹알림여부
+	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                                    //가입일
+	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                       //탈퇴일
+	Inactdt         sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                                    //휴면일
+	GoglOtimpKy     string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                         //구글OTP키
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
 }
 
 // TableName : mmb_info
@@ -141,6 +142,7 @@ type MmbLgnHist struct {
 	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` //회원소셜인증코드
 	LgnIp        string    `json:"login_ip" gorm:"column:lgn_ip"`                           //로그인IP
 	LgnStCd      string    `json:"login_state_code" gorm:"column:lgn_st_cd"`                //로그인상태코드
+	LgnDvCd      string    `json:"login_div_code" gorm:"primary_key; column:lgn_dv_cd"`     //로그인구분코드
 }
 
 // TableName : mmb_lgn_hist
