@@ -50,7 +50,8 @@ type MmbWltTrscInfo struct {
 	TrmsCoin     decimal.Decimal `json:"tranmsn_coin" gorm:"column:trms_coin"`                      //전송코인
 	TrmsCoinComm decimal.Decimal `json:"tranmsn_coin_commis" gorm:"column:trms_coin_comm"`          //전송코인수수료
 	TrsnId       string          `json:"transaction_id" gorm:"column:trsn_id"`                      //트랜잭션ID
-	Trmsdt       time.Time       `json:"tranmsndt" gorm:"column:trmsdt"`                            //전송일
+	TrmsReqdt    sql.NullTime    `json:"tranmsn_requestdate" gorm:"column:trms_reqdt"`              //전송요청일
+	Trmsdt       sql.NullTime    `json:"tranmsndt" gorm:"column:trmsdt"`                            //전송일
 	WltTrscNo    string          `json:"wallet_transaction_number" gorm:"column:wlt_trsc_no"`       //지갑거래번호
 	MmbRegId     string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                    //회원등록ID
 	WltRegSeq    int64           `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                  //지갑등록SEQ
@@ -72,4 +73,23 @@ type MmbWltCntzInfo struct {
 // TableName : mmb_wlt_cntz_info
 func (MmbWltCntzInfo) TableName() string {
 	return "mmb_wlt_cntz_info"
+}
+
+// ExtnWdrwPlcy : 외부출금정책
+type ExtnWdrwPlcy struct {
+	BlkchnDvCd       string `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`               //블록체인구분코드
+	CoinTknCd        string `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`                    //코인토큰코드
+	ExtnWdrwStrTcnt  int64  `json:"external_withdrawal_start_times_count" gorm:"column:extn_wdrw_str_tcnt"`    //외부출금시작횟수
+	ExtnWdrwEndTcnt  int64  `json:"external_withdrawal_end_times_count" gorm:"column:extn_wdrw_end_tcnt"`      //외부출금종료횟수
+	MaxWdrwPosbQnt   int64  `json:"maximum_withdrawal_possible_quantity" gorm:"column:max_wdrw_posb_qnt"`      //최대출금가능수량
+	Regdt            string `json:"registdate" gorm:"column:regdt"`                                            //등록일
+	Regr             string `json:"regusr" gorm:"column:regr"`                                                 //등록자
+	Moddt            string `json:"moddate" gorm:"column:moddt"`                                               //수정일
+	Modifr           string `json:"modusr" gorm:"column:modifr"`                                               //수정자
+	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
+}
+
+// TableName : extn_wdrw_plcy
+func (ExtnWdrwPlcy) TableName() string {
+	return "extn_wdrw_plcy"
 }
