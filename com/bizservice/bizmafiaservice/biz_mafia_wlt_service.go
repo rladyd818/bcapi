@@ -874,23 +874,25 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 			}
 
-			// 기존 외부출금처리상태 코드와 변경될 코드가 다를 때만 업데이트
-			if strings.Compare(originExtnStCd, updateExtnStCd) != 0 {
-				mmbWlt := dbmlmafiawlt.MmbWlt{
-					ExtnWdrwTcnt:         updateTcnt,
-					ExtnWdrwProcStCd:     updateExtnStCd,
-					ExtnWdrwProcStChgday: sql.NullTime{Time: srvrTime, Valid: true},
-					Moddt:                sql.NullTime{Time: srvrTime, Valid: true},
-				}
+			mmbWlt := dbmlmafiawlt.MmbWlt{
+				ExtnWdrwTcnt: updateTcnt,
+				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
+				Modifr:       sql.NullString{String: "", Valid: true},
+			}
 
-				dbWltUpdates := db.Table("mmb_wlt")
-				dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, blkchnDvCd, pKlytWltWdrwReq.CoinTknCd)
-				dbWltUpdates = dbWltUpdates.Updates(mmbWlt)
-				if err := dbWltUpdates.Error; err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbWltUpdates.Updates", err.Error())
-					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013)
-					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-				}
+			// 기존 외부출금처리상태 코드는 변경될 코드가 다를 때만 업데이트
+			if strings.Compare(originExtnStCd, updateExtnStCd) != 0 {
+				mmbWlt.ExtnWdrwProcStCd = updateExtnStCd
+				mmbWlt.ExtnWdrwProcStChgday = sql.NullTime{Time: srvrTime, Valid: true}
+			}
+
+			dbWltUpdates := db.Table("mmb_wlt")
+			dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, blkchnDvCd, pKlytWltWdrwReq.CoinTknCd)
+			dbWltUpdates = dbWltUpdates.Updates(mmbWlt)
+			if err := dbWltUpdates.Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbWltUpdates.Updates", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013)
+				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 			}
 		}
 
