@@ -190,3 +190,11 @@ type MmbWltDptwdlWdrwProc struct {
 	WltTrscNo string `json:"wallet_transaction_number" binding:"required"` //지갑거래번호
 	WltAddr   string `json:"wallet_address" binding:"required"`            //지갑주소
 }
+
+// 회원지갑입출금출금취소 요청
+type MmbWltDptwdlWdrwCan struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo     string `json:"member_number" binding:"required"`             //회원번호
+	WltTrscNo string `json:"wallet_transaction_number" binding:"required"` //지갑거래번호
+	WltAddr   string `json:"wallet_address" binding:"required"`            //지갑주소
+}
