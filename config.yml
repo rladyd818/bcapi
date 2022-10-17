@@ -1,5 +1,5 @@
 # system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIAMNGAPI, MAFIABATCH
-system_run_mode: "MAFIAAPPAPI"
+system_run_mode: "MAFIAMNGAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
@@ -50,6 +50,7 @@ real_service:
     bucket_name:
       - "mafia-r-abi-file"
       - "mafia-r-file"
+      - "mafia-r-ex-down"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
@@ -157,6 +158,7 @@ dev_service:
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
+      - "mafia-d-ex-down"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
@@ -264,6 +266,7 @@ local_service:
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
+      - "mafia-d-ex-down"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"

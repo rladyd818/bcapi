@@ -13,7 +13,6 @@ import (
 	"time"
 
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"bcapi/lib/utility"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -161,6 +160,16 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 
 		enc *utility.ErrNCode
 		err error
+
+		uploadUrl string
+		file      *os.File
+		client    *http.Client
+		res       *http.Response
+		req       *http.Request
+		body      []byte
+		stat      fs.FileInfo
+
+		resultFlag bool
 	)
 
 	// 회원 목록 조회
@@ -235,19 +244,18 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	index = xlsxFile.NewSheet("member list")
 	columnPrefix := []string{"A", "B", "C", "D", "E", "F", "G"}
 	// Set value of a cell
-	//t = reflect.TypeOf(mmbList)
 	for i, mmb := range mmbList { // row
 		v = reflect.ValueOf(mmb)
-		//tf = v.Type()
 		for j := 0; j < v.NumField(); j++ { // column
 			if i == 0 {
+				// 첫 행은 컬럼명
 				xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(1), xlsxColNm[j])
 			}
 			xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(i+1), v.Field(j).Interface())
 		}
 	}
 	xlsxFile.SetActiveSheet(index)
-	xlsxFileName = xlsxFileNamePrefix + time.Now().String() + xlsxFileNameSuffix
+	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + xlsxFileNameSuffix
 	// Save spredsheet by the given path
 	if err = xlsxFile.SaveAs(xlsxFileName); err != nil {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> xlsxFile.SaveAs", bcnmafiamngcommon.ME000301039, bcnmafiamngcommon.ME000301039Caus, bcnmafiamngcommon.ME000301039Msg, err)
@@ -255,41 +263,17 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	}
 
 	// 파일 업로드 url 생성
-	var (
-		uploadPath, uploadUrl string
-		file                  *os.File
-		client                *http.Client
-		res                   *http.Response
-		req                   *http.Request
-		body                  []byte
-		stat                  fs.FileInfo
-	)
-	// 파일업로드코드 CM00700007 관리자 회원관리목록 엑셀파일
-	// 버킷네임 확인 필요 config > aws_block_bucket_info > bucket_name
-	// 버킷네임 정해지면 어레이 몇번째인지 확인 후 상수로 등록 (예시 : MafiaBucketFile)
-	// 정책에 따른 파일 업로드 경로를 생성 및 반환해주는 함수(ApndFileRegUrl : 첨부파일등록URL요청정보)를 사용
-	// 이 때 파일업로드코드 뒤에 경로 정책을 고민해야 함.
-	var (
-		apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
-		bucketUrl               string
-		resultFlag              bool
-
-		fileUpldCd = "?"
-	)
-
-	bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + fileUpldCd + "/"
-
-	resultFlag, uploadUrl = utility.AwsS3PresingnUpLoadFile(bucketUrl, xlsxFileName)
+	// 버킷 하위에 곧바로 파일을 생성
+	resultFlag, uploadUrl = utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
 	if !resultFlag {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnUpLoadFile", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListExlDnld -> apndFileRegUrlReplyInfo", apndFileRegUrlReplyInfo)
 
 	// 엑셀 파일 S3 저장
-	file, err = os.Open(uploadPath)
+	file, err = os.Open(uploadUrl)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> uploadPath", uploadPath)
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> uploadUrl", uploadUrl)
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301041, bcnmafiamngcommon.ME000301041Caus, bcnmafiamngcommon.ME000301041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -303,7 +287,8 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	client = &http.Client{}
 	res, err = client.Do(req)
 	if err != nil {
-		panic(err)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> client.Do", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	body, err = ioutil.ReadAll(res.Body)
@@ -312,7 +297,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	// 성공시 body에 데이터 없음
 	if len(body) > 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> client.Do", "파일 업로드 실패")
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> ioutil.ReadAll", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> ioutil.ReadAll", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
