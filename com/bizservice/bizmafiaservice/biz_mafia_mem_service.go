@@ -774,10 +774,10 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 	)
 
 	// TODO : 약관 동의 체크
-	if len(pRequest.AgrmStplList) < 1 {
-		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, enc)
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	//if len(pRequest.AgrmStplList) < 1 {
+	//	enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, enc)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
 
 	// 회원가입시 단계 초기값은 신규가입
 	joinStep = bcnmafiamem.JoinStepNew
