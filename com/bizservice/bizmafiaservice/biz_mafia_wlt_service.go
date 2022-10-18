@@ -689,11 +689,12 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 		var tx *web3.Transaction
 		var coin decimal.Decimal
-		var trmsDvCd, sendCoinTknErrMsg string
+		var trmsDvCd, sendCoinTknErrMsg, funcName string
 		// 코인인지 토큰인지에 따라서 작업 분기
 		switch pKlytWltWdrwReq.CoinTknCd {
 		case bcnmafiacommon.CoinTknKlay:
 
+			funcName = "coinTransfer"
 			smctrtAddr = ""
 			trmsDvCd = bcnmafiacommon.SendTypeCoin
 			sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{
@@ -736,6 +737,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		case bcnmafiacommon.CoinTknMafi:
 
 			// Mafi
+			funcName = "transfer"
 			trmsDvCd = bcnmafiacommon.SendTypeToken
 			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 				Account:      bizWltAddr,
@@ -844,7 +846,11 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			rClient := utility.RedisInit()
 			defer rClient.Close()
 
-			if err := rClient.SetKey("K"+hashString, wltRegSeq, 0); err != nil {
+			redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+				WltRegSeq: wltRegSeq,
+				Function:  funcName,
+			}
+			if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", err.Error())
 			}
