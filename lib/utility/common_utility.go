@@ -795,6 +795,26 @@ func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) 
 	return true, "", unMarshVal
 }
 
+// map to json
+func ConvertMapToJson(pMapVal map[string]interface{}) (bool, string) {
+	marShalVal, err := json.Marshal(pMapVal)
+	if err != nil {
+		return false, ""
+	}
+	retVal := string(marShalVal)
+	return true, retVal
+}
+
+// json to map
+func ConvertJsonToMap(pVal string) (bool, map[string]interface{}) {
+	var tmpMap map[string]interface{}
+	err := json.Unmarshal([]byte(pVal), &tmpMap)
+	if err != nil {
+		return false, tmpMap
+	}
+	return true, tmpMap
+}
+
 // ContainsStringForSlice dest가 target에 모두 포함되어 있는지 확인. 포함되지 않은 값 반환
 func ContainsStringForSlice(target []string, dest []string) (yn bool, failDest []string) {
 	var b bool
