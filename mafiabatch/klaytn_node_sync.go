@@ -333,7 +333,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		//TrmsCoinComm: null (or 0),
 		TrsnId: string(trsnId),
 		//TrmsReqdt: null,
-		Trmsdt:    timestamp,
+		//Trmsdt:    timestamp,
 		WltTrscNo: utility.MakeBizNumber("W", 19),
 		//MmbRegId: null,
 		//WltRegSeq: null,

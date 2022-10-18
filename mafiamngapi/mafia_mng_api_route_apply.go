@@ -131,6 +131,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/memberwallettransactionlistinquiry", MmbWltTrscListInqReq)          // W-MNG-WLT-01-004 회원 지갑 거래 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq)          // W-MNG-WLT-02-001 회원 지갑 입출금 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidaldetilinfoinquiry", MmbWltDptwdlDtlsInfoInqReq) // W-MNG-WLT-02-002 회원 지갑 입출금 상세 정보 조회
+		rgAppApiWlt.POST("/memberwalletdeptwidalwithdrawalprocess", MmbWltDptwdlWdrwProcReq)   // W-MNG-WLT-02-003 회원 지갑 입출금 출금처리
+		rgAppApiWlt.POST("/memberwalletdeptwidalwithdrawalccl", MmbWltDptwdlWdrwCanReq)        // W-MNG-WLT-02-004 회원 지갑 입출금 출금취소
 	}
 
 	// 카르텔
