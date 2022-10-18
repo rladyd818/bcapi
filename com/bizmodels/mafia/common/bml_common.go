@@ -334,6 +334,27 @@ type PushMsgDataAL00100009 struct {
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 }
 
+// MsgTrmsList : 메시지 전송 목록
+type MsgTrmsList struct {
+	MsgTrmsInfo []MsgTrmsInfo `json:"message_tranmsn_info"` //메시지전송정보
+}
+
+// MsgTrmsInfo : 메시지 전송 정보
+type MsgTrmsInfo struct {
+	MmbRegId     string `json:"member_reg_id" gorm:"column:mmb_reg_id"`              //회원등록ID
+	SndgMmbRegId string `json:"sending_member_reg_id" gorm:"column:sndg_mmb_reg_id"` //발송회원등록ID
+	PushId       string `json:"push_id" gorm:"column:push_id"`                       //푸시ID
+}
+
+// PushCM00900002 : 친구 알림 -> 삭제예졍
+type PushCM00900002 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+	BrdNo     string `json:"board_number"`    //게시판번호
+	BltnNo    string `json:"bulletin_number"` //게시번호
+}
+
 // PushCM00900003 : 보상 지급 알림-> 삭제예졍
 type PushCM00900003 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드

@@ -5,6 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
@@ -281,7 +282,7 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pMafCrdDtlsInfoInq *bmlmafiamngnft.Maf
 // @Description :
 // @Param db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel
 // @Return bool, string, string, string
-func MafCrdImgDelReqJob(db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel) (bool, string, string) {
+func MafCrdImgDelReqJob(db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 
 	// nft카드의 등록번호 조회
 	var nftCrdRegId string
@@ -297,7 +298,7 @@ func MafCrdImgDelReqJob(db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel)
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// nft카드의 이미지url 데이터 지움
-	dbCrdImgInfo := db.Table("nft_crd_img").Where("nft_crd_reg_id = ? AND img_logic_path = ?", nftCrdRegId, pMafCrdImgDel.NftCrdImgUrl).Updates(map[string]interface{}{"img_logic_path": "", "moddt": srvrTime, "modifr": ""})
+	dbCrdImgInfo := db.Table("nft_crd_img").Where("nft_crd_reg_id = ? AND img_logic_path = ?", nftCrdRegId, pMafCrdImgDel.NftCrdImgUrl).Updates(map[string]interface{}{"img_logic_path": "", "moddt": srvrTime, "modifr": pAdmnInfo.AdmnNm})
 	if err := dbCrdImgInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
@@ -344,7 +345,7 @@ func MafCrdImgDelReqJob(db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel)
 // @Description :
 // @Param db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing
 // @Return bool, string, string, string, bmlmafiamngnft.MafCrdMingReply
-func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, client web3.Client) (bool, string, string, bmlmafiamngnft.MafCrdMingReply) {
+func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string, bmlmafiamngnft.MafCrdMingReply) {
 	var ret bmlmafiamngnft.MafCrdMingReply
 
 	// NFT카드번호가 있을 때는 이미 민팅되었는지 확인
@@ -399,7 +400,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			UtltyCrdMontYn: pMafCrdMing.UtltyCrdMontYn, //유틸리티카드장착여부
 			BizWltRegId:    "",                         //업무지갑등록ID
 			Regdt:          srvrTime,                   //등록일
-			Regr:           "",                         //등록자
+			Regr:           pAdmnInfo.AdmnNm,           //등록자
 		}
 
 		// 카드번호 입력여부 확인(카드정보 입력 후 바로 민팅)
@@ -415,7 +416,6 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			cart.NftCrdRegId = nftCrdRegId //NFT카드등록ID
 			cart.NftCrdNo = newNoInfo.NewNo
 			cart.Regdt = srvrTime
-			cart.Regr = "" //등록자
 
 			if err := tx.Create(&cart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
@@ -431,7 +431,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 				ImgPhycPath:  "",                       //이미지물리경로
 				ImgLogicPath: pMafCrdMing.NftCrdImgUrl, //이미지논리경로
 				Regdt:        srvrTime,                 //등록일
-				Regr:         "",                       //등록자
+				Regr:         pAdmnInfo.AdmnNm,         //등록자
 			}
 
 			if err := tx.Create(&cartImg).Error; err != nil {
@@ -442,7 +442,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			}
 		} else {
 			cart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-			cart.Modifr = sql.NullString{String: "", Valid: true} //수정자
+			cart.Modifr = sql.NullString{String: pAdmnInfo.AdmnNm, Valid: true} //수정자
 
 			// 사전에 등록한 카드정보로 민팅
 			dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Updates(cart)
@@ -471,7 +471,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			cartImg := dbmlmafianft.NftCrdImg{
 				ImgLogicPath: pMafCrdMing.NftCrdImgUrl, //이미지논리경로
 				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: "", Valid: true},
+				Modifr:       sql.NullString{String: pAdmnInfo.AdmnNm, Valid: true},
 			}
 
 			// 이미지정보 업데이트
@@ -734,6 +734,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 		dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlts[idx].BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": holdBalance,
 			"moddt":         srvrTime,
+			"modifr":        pAdmnInfo.AdmnNm,
 		})
 
 		if err := dbBizWltUpdateTransfer.Error; err != nil {
@@ -756,7 +757,6 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			cart.NftCrdRegId = nftCrdRegId //NFT카드등록ID
 			cart.NftCrdNo = newNoInfo.NewNo
 			cart.Regdt = srvrTime
-			cart.Regr = "" //등록자
 
 			if err := tx.Create(&cart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
@@ -772,7 +772,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 				ImgPhycPath:  "",                       //이미지물리경로
 				ImgLogicPath: pMafCrdMing.NftCrdImgUrl, //이미지논리경로
 				Regdt:        srvrTime,                 //등록일
-				Regr:         "",                       //등록자
+				Regr:         pAdmnInfo.AdmnNm,         //등록자
 			}
 
 			if err := tx.Create(&cartImg).Error; err != nil {
@@ -782,8 +782,8 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 		} else {
-			cart.Moddt = sql.NullTime{Time: srvrTime, Valid: true} //수정일
-			cart.Modifr = sql.NullString{String: "", Valid: true}  //수정자
+			cart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}              //수정일
+			cart.Modifr = sql.NullString{String: pAdmnInfo.AdmnNm, Valid: true} //수정자
 
 			// 사전에 등록한 카드정보로 민팅
 			dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Updates(cart)
@@ -811,7 +811,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			cartImg := dbmlmafianft.NftCrdImg{
 				ImgLogicPath: pMafCrdMing.NftCrdImgUrl, //이미지논리경로
 				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: "", Valid: true},
+				Modifr:       sql.NullString{String: pAdmnInfo.AdmnNm, Valid: true},
 			}
 
 			// 이미지정보 업데이트
@@ -855,7 +855,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 // @Description :
 // @Param db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg
 // @Return bool, string, string, string, bmlmafiamngnft.MafCrdRegReply
-func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg) (bool, string, string, bmlmafiamngnft.MafCrdRegReply) {
+func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg, pAdminInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string, bmlmafiamngnft.MafCrdRegReply) {
 	var ret bmlmafiamngnft.MafCrdRegReply
 
 	// DB 시간 조회
@@ -909,7 +909,7 @@ func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg) (bool, s
 		UtltyCrdMontYn: pMafCrdReg.UtltyCrdMontYn, //유틸리티카드장착여부
 		BizWltRegId:    "",                        //업무지갑등록ID
 		Regdt:          srvrTime,                  //등록일
-		Regr:           "",                        //등록자
+		Regr:           pAdminInfo.AdmnNm,         //등록자
 	}
 
 	if err := tx.Create(&cart).Error; err != nil {
@@ -926,7 +926,7 @@ func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg) (bool, s
 		ImgPhycPath:  "",                      //이미지물리경로
 		ImgLogicPath: pMafCrdReg.NftCrdImgUrl, //이미지논리경로
 		Regdt:        srvrTime,                //등록일
-		Regr:         "",                      //등록자
+		Regr:         pAdminInfo.AdmnNm,       //등록자
 	}
 
 	if err := tx.Create(&cartImg).Error; err != nil {
@@ -956,7 +956,7 @@ func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg) (bool, s
 // @Description :
 // @Param db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale
 // @Return bool, string, string, string
-func MafCrdSaleReqJob(db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale) (bool, string, string) {
+func MafCrdSaleReqJob(db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale, pAdminInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -964,7 +964,7 @@ func MafCrdSaleReqJob(db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale) (bool
 	nftCrd := dbmlmafianft.NftCrd{
 		NftCrdStCd: "NF00300003",
 		Moddt:      sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:     sql.NullString{String: "", Valid: true},
+		Modifr:     sql.NullString{String: pAdminInfo.AdmnNm, Valid: true},
 	}
 
 	dbNftCrdUpdates := db.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdSale.NftCrdNo).Updates(nftCrd)
@@ -986,7 +986,7 @@ func MafCrdSaleReqJob(db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale) (bool
 // @Description :
 // @Param db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave
 // @Return bool, string, string, string
-func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave, client web3.Client) (bool, string, string) {
+func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave, pAdminInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string) {
 
 	// 기존에 저장되어있던 카드 정보 조회
 	var nftCrdInfo dbmlmafianft.NftCrd
@@ -1016,7 +1016,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 		NftCrdNm:     pMafCrdInfoSave.NftCrdNm,
 		NftCrdDestn:  pMafCrdInfoSave.NftCrdDestn,
 		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:       sql.NullString{String: "", Valid: true},
+		Modifr:       sql.NullString{String: pAdminInfo.AdmnNm, Valid: true},
 	}
 
 	// 트랜잭션 시작
@@ -1210,6 +1210,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 			dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlt.BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
 				"hold_coin_qnt": holdBalance,
 				"moddt":         srvrTime,
+				"modifr":        pAdminInfo.AdmnNm,
 			})
 
 			if err := dbBizWltUpdateTransfer.Error; err != nil {
@@ -1242,7 +1243,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 	// 이미지정보에 변동사항이 있을 때만 업데이트
 	if strings.Compare(pMafCrdInfoSave.NftCrdImgUrl, nowLogicPath) != 0 {
 		// 카드이미지 정보 업데이트
-		dbNftCrdImgUpdates := tx.Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"img_logic_path": pMafCrdInfoSave.NftCrdImgUrl, "moddt": srvrTime, "modifr": ""})
+		dbNftCrdImgUpdates := tx.Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"img_logic_path": pMafCrdInfoSave.NftCrdImgUrl, "moddt": srvrTime, "modifr": pAdminInfo.AdmnNm})
 		if err := dbNftCrdImgUpdates.Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
@@ -1268,7 +1269,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 // @Description :
 // @Param db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel
 // @Return bool, string, string, string
-func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client web3.Client) (bool, string, string) {
+func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string) {
 
 	// 기존에 저장되어있던 카드 정보 조회
 	var nftCrdInfo dbmlmafianft.NftCrd
@@ -1285,7 +1286,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client w
 	// 변경할 카드 정보
 	nftCrd := dbmlmafianft.NftCrd{
 		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr: sql.NullString{String: "", Valid: true},
+		Modifr: sql.NullString{String: pAdminInfo.AdmnNm, Valid: true},
 	}
 
 	// 카드 거래 정보
@@ -1305,6 +1306,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client w
 		NftTknId:        nftCrdInfo.NftTknId,
 		PchTrsnId:       "",
 		NftTrscStCd:     "NF00700009", // 폐기
+
 	}
 
 	// 트랜잭션 시작
@@ -1462,6 +1464,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client w
 		dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlt.BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": holdBalance,
 			"moddt":         srvrTime,
+			"modifr":        pAdminInfo.AdmnNm,
 		})
 
 		if err := dbBizWltUpdateTransfer.Error; err != nil {
