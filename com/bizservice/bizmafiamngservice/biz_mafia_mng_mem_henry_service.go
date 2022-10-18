@@ -32,7 +32,7 @@ var (
 	useConfig = utility.GetConfig()
 	// xlsx column names
 	xlsxColNm          = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
-	xlsxFileNamePrefix = "MmbMgntList_"
+	xlsxFileNamePrefix = "mem_"
 	xlsxFileNameSuffix = ".xlsx"
 )
 
@@ -150,7 +150,9 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		//field    reflect.StructField
 		//t  reflect.Type
 		//tf reflect.Type
-		v reflect.Value
+		v           reflect.Value
+		resultFlag  bool
+		downloadUrl string
 
 		stCds []string
 
@@ -168,8 +170,6 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		req       *http.Request
 		body      []byte
 		stat      fs.FileInfo
-
-		resultFlag bool
 	)
 
 	// 회원 목록 조회
@@ -187,7 +187,8 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm)).
+		Order(`mmb_info.Ntrydt desc`)
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
@@ -251,7 +252,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 				// 첫 행은 컬럼명
 				xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(1), xlsxColNm[j])
 			}
-			xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(i+1), v.Field(j).Interface())
+			xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(i+2), v.Field(j).Interface())
 		}
 	}
 	xlsxFile.SetActiveSheet(index)
@@ -266,6 +267,8 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	// 버킷 하위에 곧바로 파일을 생성
 	resultFlag, uploadUrl = utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
 	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> AwsS3PresingnUpLoadFile BucketName", useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile])
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> AwsS3PresingnUpLoadFile xlsxFileName", xlsxFileName)
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnUpLoadFile", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -296,13 +299,19 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 
 	// 성공시 body에 데이터 없음
 	if len(body) > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> client.Do", "파일 업로드 실패")
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> ioutil.ReadAll", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 다운로드 url
+	resultFlag, downloadUrl = utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
+	if !resultFlag {
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnDownLoadFile", bcnmafiamngcommon.ME000301044, bcnmafiamngcommon.ME000301044Caus, bcnmafiamngcommon.ME000301044Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 파일 경로 응답
-	reply.DnldUrl = uploadUrl
+	reply.DnldUrl = downloadUrl
 
 	return reply, true, "", ""
 }
