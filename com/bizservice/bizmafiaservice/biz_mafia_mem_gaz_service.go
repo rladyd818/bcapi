@@ -1068,6 +1068,8 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 			dbMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 			err = dbMmbInfo.Updates(map[string]interface{}{
 				"mmb_st_cd": "MB00500007",      // 회원상태코드
+				"korn_nm":   "*****",           // 한글 성명
+				"eml":       "*****",           // 이메일
 				"wtddt":     srvrTime,          // 탈퇴일
 				"moddt":     srvrTime,          // 수정일
 				"modifr":    pMmbInfo.MmbRegId, // 수정자
@@ -1085,6 +1087,8 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 			dbMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 			err := dbMmbInfo.Updates(map[string]interface{}{
 				"mmb_st_cd": "MB00500007",      // 회원상태코드
+				"korn_nm":   "*****",           // 한글 성명
+				"eml":       "*****",           // 이메일
 				"wtddt":     srvrTime,          // 탈퇴일
 				"moddt":     srvrTime,          // 수정일
 				"modifr":    pMmbInfo.MmbRegId, // 수정자
