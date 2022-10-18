@@ -81,6 +81,8 @@ func AppMsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMmbNo string,
 			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errMsg)
 			return false, "PushFirebase error", errMsg
 		}
+	} else if strings.Compare(pCntnDvCd, "CM00500002") == 0 || strings.Compare(pCntnDvCd, "CM00500003") == 0 {
+		// 알림 메시지 데이터 등록
 	}
 
 	return true, "", ""

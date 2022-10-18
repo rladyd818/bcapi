@@ -2,6 +2,7 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -110,50 +111,50 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 
 	var (
 		fstLgnPwdChgReplyInfo bmlmafiamnglgn.FstLgnPwdChgReplyInfo
-		admPwd                string
+		nowAdmPwd             string // 현재 비밀번호
 	)
 
 	// 현재 비밀번호
 	d1 := db.Select(`ign_pwd`).Table(`admn_info`).Where(`admn_nm = ?`, pFstLgnPwdChgReqInfo.AdmnNo)
-	err := d1.Find(&admPwd).Error
+	err := d1.Find(&nowAdmPwd).Error
 	if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, "", ""
+		utility.PrintLog(bcncommon.SystemLogError, "FstLgnPwdChg-->nowAdmPwd-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000200001, err.Error())
+		return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200001, bcnmafiamngcommon.ME000200001Msg
 	}
 
 	// 현재 비밀번호화 같은지 체크
-	if utility.MakeHash(pFstLgnPwdChgReqInfo.CurPwd) == admPwd {
+	if utility.MakeHash(pFstLgnPwdChgReqInfo.CurPwd) == nowAdmPwd {
 
 		// 변경 비밀번호화 현재 비밀번호가 같은지 체크
 		if pFstLgnPwdChgReqInfo.CurPwd == pFstLgnPwdChgReqInfo.ChgPwd {
 
-			//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
-			//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000705032Msg)
-			return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, "", "변경비번과 현재비번이 같습니다"
+			utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd==ChgPwd-->Check ")
+			utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200002)
+			return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200002, bcnmafiamngcommon.ME000200002Msg
 
 		} else {
 
 			// 변경 비밀번호화 변경 비밀번호 확인 값이 같은지 체크
 			if pFstLgnPwdChgReqInfo.ChgPwd == pFstLgnPwdChgReqInfo.ChgCnfmPwd {
 
-				// 현재 비밀번호와 같다면 비밂번호 변경
+				// 현재 비밀번호와 같다면 비밀번호 변경
 				pwdChg := db.Table(`admb_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.ChgPwd)
 				err = pwdChg.Updates(map[string]interface{}{
 					`lgn_pwd`: utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
 				}).Error
-				//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
-				//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000705032Msg)
-				return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, "", ""
+				utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->Update", err.Error())
+				utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200003, err.Error())
+				return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200003, bcnmafiamngcommon.ME000200003Msg
 			}
-			//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
-			//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000705032Msg)
-			return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, "", "변경 비밀번호와 변경 비밀번호 확인 번호가 일치하지 않습니다"
+			utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->ChgPwd == ChgCnfmPwd-->Check")
+			utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200004)
+			return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200004, bcnmafiamngcommon.ME000200004Msg
 		}
 	}
-	//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
-	//utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000705032Msg)
-	return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, "", "현재 비밀번호가 맞지 않습니다"
+	utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd == nowAdmPwd-->Check")
+	utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200005)
+	return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200005, bcnmafiamngcommon.ME000200005Msg
 
 	// 세션토큰 생성
 	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
@@ -188,9 +189,23 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgout(db *gorm.DB, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo) (bool, string, string) {
+func AdmnLgout(db *gorm.DB, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
 
-	var ()
+	var (
+		rClient utility.RedisClient
+	)
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
+
+	// 앱세션토큰삭제 레디스
+	err := rClient.DelKey(pTokenKey)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "AdmnLgout-->DelToken", err.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200006, err.Error())
+		return false, bcnmafiamngcommon.ME000200006, bcnmafiamngcommon.ME000200006Msg
+	}
 
 	return true, "", ""
 }

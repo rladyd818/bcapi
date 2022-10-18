@@ -136,16 +136,19 @@ func AdmnLgoutReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		fstLgnPwdChgReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamnglgn.AdmnLgoutReqInfo)}
+		admnLgoutReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamnglgn.AdmnLgoutReqInfo)}
 
 		// json 요청정보 바인딩
-		if err := c.BindJSON(&fstLgnPwdChgReqInfo); err != nil {
+		if err := c.BindJSON(&admnLgoutReqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
-		// 로그인 처리
-		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgout(db, fstLgnPwdChgReqInfo.D.(*bmlmafiamnglgn.AdmnLgoutReqInfo))
+		// 앱토큰정보
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		// 로그아웃 처리
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgout(db, admnLgoutReqInfo.D.(*bmlmafiamnglgn.AdmnLgoutReqInfo), tokenKey)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
