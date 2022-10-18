@@ -1021,8 +1021,8 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 
 	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
 	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
-		// 회원 디바이스 정보
-		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
+		// 회원 디바이스 정보. 회원의 디바이스 상태코드를 사용중으로 변경
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, DvicStCd: bcnmafiamem.DvicStUsing, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
