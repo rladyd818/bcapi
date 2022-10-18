@@ -177,7 +177,7 @@ func PushModuleTest(c *gin.Context) {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errMsg)
 	}
 
-	// Push 발송
+	// Push 대량 발송
 	resultFlag, errCd, errMsg = utility.AppMsgMassTrms(db, cntnDvCd, notcTypCd, pushIdList, pushMsgReqInfo)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", resultFlag)
