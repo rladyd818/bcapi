@@ -82,7 +82,73 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errMsg)
 			return false, "PushFirebase error", errMsg
 		}
-	} else if strings.Compare(pCntnDvCd, "CM00500002") == 0 || strings.Compare(pCntnDvCd, "CM00500003") == 0 {
+	}
+
+	msgData, err := json.Marshal(pushMsgData)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->pushMsgData jsonMarshal", errCd)
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->pushMsgData jsonMarshal", errMsg)
+		return false, "PushFirebase error", errMsg
+	}
+
+	notcRegId := MakeBizID("NT", 4)
+
+	// 알림 메시지 데이터 등록
+	// DB 시간 조회
+	srvrTime, _ := GetSrvrTime(db)
+	mmbNotc := dbmlmafiacommon.MmbNotc{
+		MmbRegId:     pMmbRegId,       //회원등록ID
+		NotcRegId:    notcRegId,       //알림등록ID
+		NotcTypCd:    pNotcTypCd,      //알림유형코드
+		NotcTitle:    msgTitle,        //알림제목
+		NotcCtt:      msgCtt,          //알림내용
+		RelayInfo:    string(msgData), //전달정보
+		Sndgdt:       srvrTime,        //발송일
+		SndgMmbRegId: pSndgMmbRegId,   //발송회원등록ID
+	}
+
+	if err := db.Create(&mmbNotc).Error; err != nil {
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->mmbNotc", err.Error())
+		return false, "PushFirebase error", err.Error()
+	}
+
+	return true, "", ""
+
+}
+
+// MsgMassTrms : 앱 메시지 대량 전송
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCntnDvCd(접속구분코드) string, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
+// @Return bool, string, string
+func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.MsgTrmsInfo, pPushMsgReqInfo ...interface{}) (bool, string, string) {
+	var pushIdList []string // PUSH ID 목록
+
+	// struct to byte
+	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
+	if err != nil {
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->Marshal", "json.Marshal error")
+		return false, "json.Marshal error", "AppMsgTrms->Marshal Error"
+	}
+
+	// 알림 템플릿 조회
+	var notcTmpl dbmlmafiacommon.NotcTmpl
+	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->notc_tmpl->select", "get info error")
+		return false, "db error", "get Info error"
+	}
+
+	// 알림유형 별 제목, 내용, 메시지데이터 생성
+	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal, pPushMsgReqInfo)
+	if !resultFlag {
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->MsgDataTrnf", errCd)
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->uMsgDataTrnf", errMsg)
+		return false, "MsgDataTrnf error", errMsg
+	}
+
+	// PUSH ID 목록 생성 및 회원 알림 정보 등록
+	for _, element := range pMsgTrmsList {
+		pushIdList = append(pushIdList, element.PushId)
 
 		msgData, err := json.Marshal(pushMsgData)
 		if err != nil {
@@ -97,14 +163,14 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 		// DB 시간 조회
 		srvrTime, _ := GetSrvrTime(db)
 		mmbNotc := dbmlmafiacommon.MmbNotc{
-			MmbRegId:     pMmbRegId,       //회원등록ID
-			NotcRegId:    notcRegId,       //알림등록ID
-			NotcTypCd:    pNotcTypCd,      //알림유형코드
-			NotcTitle:    msgTitle,        //알림제목
-			NotcCtt:      msgCtt,          //알림내용
-			RelayInfo:    string(msgData), //전달정보
-			Sndgdt:       srvrTime,        //발송일
-			SndgMmbRegId: pSndgMmbRegId,   //발송회원등록ID
+			MmbRegId:     element.MmbRegId,     //회원등록ID
+			NotcRegId:    notcRegId,            //알림등록ID
+			NotcTypCd:    pNotcTypCd,           //알림유형코드
+			NotcTitle:    msgTitle,             //알림제목
+			NotcCtt:      msgCtt,               //알림내용
+			RelayInfo:    string(msgData),      //전달정보
+			Sndgdt:       srvrTime,             //발송일
+			SndgMmbRegId: element.SndgMmbRegId, //발송회원등록ID
 		}
 
 		if err := db.Create(&mmbNotc).Error; err != nil {
@@ -113,43 +179,10 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 		}
 	}
 
-	return true, "", ""
-
-}
-
-// MsgMassTrms : 앱 메시지 대량 전송
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pCntnDvCd(접속구분코드) string, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
-// @Return bool, string, string
-func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pPushIdList []string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
-
 	// 앱 접속일 경우 처리
 	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
-		// struct to byte
-		bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
-		if err != nil {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->Marshal", "json.Marshal error")
-			return false, "json.Marshal error", "AppMsgTrms->Marshal Error"
-		}
-
-		// 알림 템플릿 조회
-		var notcTmpl dbmlmafiacommon.NotcTmpl
-		if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->notc_tmpl->select", "get info error")
-			return false, "db error", "get Info error"
-		}
-
-		// 알림유형 별 제목, 내용, 메시지데이터 생성
-		resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal, pPushMsgReqInfo)
-		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->MsgDataTrnf", errCd)
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->uMsgDataTrnf", errMsg)
-			return false, "MsgDataTrnf error", errMsg
-		}
-
 		// Push 발송
-		resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pPushIdList, msgTitle, msgCtt, pushMsgData)
+		resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pushIdList, msgTitle, msgCtt, pushMsgData)
 		if !resultFlag {
 			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errCd)
 			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errMsg)
