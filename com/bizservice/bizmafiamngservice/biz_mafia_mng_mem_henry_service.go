@@ -303,6 +303,13 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 업로드 성공 후 로컬 파일 삭제
+	err = os.Remove(xlsxFileName)
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301045, bcnmafiamngcommon.ME000301045Caus, bcnmafiamngcommon.ME000301045Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 다운로드 url
 	resultFlag, downloadUrl = utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
 	if !resultFlag {
