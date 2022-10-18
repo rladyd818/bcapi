@@ -2970,7 +2970,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentRegReq
 // @Return bmlmafiacart.PostComentRegReply, bool, string, string
-func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	pRequest *bmlmafiacart.PostComentRegReq) (bmlmafiacart.PostComentRegReply, bool, string, string) {
 	var (
 		reply      bmlmafiacart.PostComentRegReply
@@ -3582,7 +3582,7 @@ func PostComentInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Description : 댓글과 마찬가지로 권한체크하지 않음
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyRegChgReq
 // @Return bmlmafiacart.PostSymptyRegChgReply, bool, string, string
-func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	pRequest *bmlmafiacart.PostSymptyRegChgReq) (bmlmafiacart.PostSymptyRegChgReply, bool, string, string) {
 	var (
 		reply    bmlmafiacart.PostSymptyRegChgReply
@@ -4140,7 +4140,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 // @Description :
 // @Param db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReq
 // @Return bmlmafiacart.PostRegReply, bool, string, string
-func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	pRequest *bmlmafiacart.PostRegReq) (bmlmafiacart.PostRegReply, bool, string, string) {
 	var (
 		reply         bmlmafiacart.PostRegReply
@@ -5540,7 +5540,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Description :
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq
 // @Return bmlmafiacart.CartNotiMttrRegReply, bool, string, string
-func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	pRequest *bmlmafiacart.CartNotiMttrRegReq) (bmlmafiacart.CartNotiMttrRegReply, bool, string, string) {
 
 	var (
@@ -6404,7 +6404,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Description :
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherRegReq
 // @Return bmlmafiacart.OnlneCherRegReply, bool, string, string
-func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	pRequest *bmlmafiacart.OnlneCherRegReq) (bmlmafiacart.OnlneCherRegReply, bool, string, string) {
 	var (
 		reply         bmlmafiacart.OnlneCherRegReply
@@ -6794,7 +6794,8 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 		sendPushParam bmlmafiacommon.SendPushParam
 		receivers     []bmlmafiacommon.PushReceiver
 
-		mmbNotc dbmlmafiacommon.MmbNotc
+		mmbNotc  dbmlmafiacommon.MmbNotc
+		mmbNotcs []dbmlmafiacommon.MmbNotc
 
 		title    string
 		ctt      string
@@ -6857,6 +6858,7 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 		if !resFlag {
 			utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> SendPush(sendPushParam) "+errCd+" "+errMsg, sendPushParam)
 		}
+		sendPushParam.InitSendPushParam()
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
@@ -6871,18 +6873,20 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 		}
 		mmbNotc.NotcCtt = ctt
 		mmbNotc.Regdt = pParams.SrvrTime
+		mmbNotcs = append(mmbNotcs, mmbNotc)
+		mmbNotc.InitMmbNotc()
+	}
 
-		// TODO: 중복이 발생하고 있음. 디바이스 정보에 push id 가 동일한 것이 존재함. 하나의 디바이스에 하나의 push id 가 있어야 하는게 아닌가 싶음. 현재는 여러 디바이스가 하나의 push id 를 공유하고 있음.
-		crdValid = pParams.Db.Create(&mmbNotc)
-		err = crdValid.Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) err ", err.Error())
-		}
-		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
-		}
+	// 알림 내역 기록
+	crdValid = pParams.Db.Create(&mmbNotcs)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) err ", err.Error())
+	}
+	if crdValid.RowsAffected < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewPostForFriends -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
 	}
 
 	return
@@ -6895,7 +6899,8 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewNoticemttrs) (resFlag
 		sendPushParam bmlmafiacommon.SendPushParam
 		receivers     []bmlmafiacommon.PushReceiver
 
-		mmbNotc dbmlmafiacommon.MmbNotc
+		mmbNotc  dbmlmafiacommon.MmbNotc
+		mmbNotcs []dbmlmafiacommon.MmbNotc
 
 		title    string
 		ctt      string
@@ -6977,17 +6982,19 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewNoticemttrs) (resFlag
 		}
 		mmbNotc.NotcCtt = ctt
 		mmbNotc.Regdt = pParams.SrvrTime
+		mmbNotcs = append(mmbNotcs, mmbNotc)
+		mmbNotc.InitMmbNotc()
+	}
 
-		crdValid = pParams.Db.Create(&mmbNotc)
-		err = crdValid.Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) err ", err.Error())
-		}
-		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
-		}
+	crdValid = pParams.Db.Create(&mmbNotcs)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) err ", err.Error())
+	}
+	if crdValid.RowsAffected < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "PushNewNoticemttrs -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
 	}
 
 	return
@@ -7000,7 +7007,8 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		sendPushParam bmlmafiacommon.SendPushParam
 		receivers     []bmlmafiacommon.PushReceiver
 
-		mmbNotc dbmlmafiacommon.MmbNotc
+		mmbNotc  dbmlmafiacommon.MmbNotc
+		mmbNotcs []dbmlmafiacommon.MmbNotc
 
 		srvrTime time.Time
 		title    string
@@ -7087,17 +7095,19 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		}
 		mmbNotc.NotcCtt = ctt
 		mmbNotc.Regdt = srvrTime
+		mmbNotcs = append(mmbNotcs, mmbNotc)
+		mmbNotc.InitMmbNotc()
+	}
 
-		crdValid = pParams.Db.Create(&mmbNotc)
-		err = crdValid.Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) err ", err.Error())
-		}
-		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
-		}
+	crdValid = pParams.Db.Create(&mmbNotcs)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) err ", err.Error())
+	}
+	if crdValid.RowsAffected < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewComment -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
 	}
 
 	return
@@ -7110,7 +7120,8 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 		sendPushParam bmlmafiacommon.SendPushParam
 		receivers     []bmlmafiacommon.PushReceiver
 
-		mmbNotc dbmlmafiacommon.MmbNotc
+		mmbNotc  dbmlmafiacommon.MmbNotc
+		mmbNotcs []dbmlmafiacommon.MmbNotc
 
 		srvrTime time.Time
 		title    string
@@ -7196,17 +7207,19 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 		}
 		mmbNotc.NotcCtt = ctt
 		mmbNotc.Regdt = srvrTime
+		mmbNotcs = append(mmbNotcs, mmbNotc)
+		mmbNotc.InitMmbNotc()
+	}
 
-		crdValid = pParams.Db.Create(&mmbNotc)
-		err = crdValid.Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) err ", err.Error())
-		}
-		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
-			utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
-		}
+	crdValid = pParams.Db.Create(&mmbNotcs)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) 발송내역 기록 오류 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) err ", err.Error())
+	}
+	if crdValid.RowsAffected < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) 발송내역 기록 실패 ", mmbNotc)
+		utility.PrintLog(bcncommon.SystemLogError, "pushNewSympty -> Create(&mmbNotc) crdValid.RowsAffected ", crdValid.RowsAffected)
 	}
 
 	return

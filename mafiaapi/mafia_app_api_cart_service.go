@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -1158,7 +1159,17 @@ func postComentRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentReg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentRegReq))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentReg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostComentRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1408,7 +1419,17 @@ func postSymptyRegChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostSymptyRegChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyRegChgReq))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostSymptyRegChg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostSymptyRegChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1608,7 +1629,17 @@ func postRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostReg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReq))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostReg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2058,7 +2089,17 @@ func cartNotiMttrRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrReg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrReg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2308,7 +2349,17 @@ func onlneCherRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherReg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherRegReq))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherReg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.OnlneCherRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

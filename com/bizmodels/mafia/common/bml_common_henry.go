@@ -88,6 +88,14 @@ type SendPushParam struct {
 	Ctt    string
 }
 
+func (spp SendPushParam) InitSendPushParam() {
+	spp.Db = nil
+	spp.PushId = ""
+	spp.Data = interface{}(nil)
+	spp.Title = ""
+	spp.Ctt = ""
+}
+
 // PushSender 전달할 대상의 회원번호, 회원등록번호, push id 중 하나만 있으면 push 가능
 type PushSender struct {
 	MmbNo    string

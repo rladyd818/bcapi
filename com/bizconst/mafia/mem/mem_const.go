@@ -30,6 +30,19 @@ const (
 	DvicStReg    = "AP00400001" //	등록
 	DvicStUsing  = "AP00400002" //	사용
 	DvicStUnused = "AP00400003" //	미사용
+
+	// 회원가입유형코드
+	MmbNtryTpApp   = "MB00800001" //	앱회원가입
+	MmbNtryTpMblWb = "MB00800002" //	모바일웹회원가입
+	MmbNtryTpPcWb  = "MB00800003" //	웹회원가입
+
+	// 로그인구분코드
+	LgnDvAppKko    = "MB00200001" //	APP 카카오 로그인
+	LgnDvAppApl    = "MB00200002" //	APP 애플 로그인
+	LgnDvAppGgl    = "MB00200003" //	APP 구글 로그인
+	LgnDvMblWebKko = "MB00200004" //	모바일웹 카카오 로그인
+	LgnDvMblWebApl = "MB00200005" //	모바일웹 애플 로그인
+	LgnDvMblWebGgl = "MB00200006" //	모바일웹 구글 로그인
 )
 
 // 회원 상태 코드

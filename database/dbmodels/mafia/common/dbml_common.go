@@ -149,6 +149,15 @@ type MmbNotc struct {
 func (MmbNotc) TableName() string {
 	return "mmb_notc"
 }
+func (mn MmbNotc) InitMmbNotc() {
+	mn.MmbRegId = ""
+	mn.NotcTypCd = ""
+	mn.MbleOsCd = ""
+	mn.Trmsdt = time.Time{}
+	mn.MmbNotcStCd = ""
+	mn.NotcCtt = ""
+	mn.Regdt = time.Time{}
+}
 
 // BizWlt : 업무지갑
 type BizWlt struct {
