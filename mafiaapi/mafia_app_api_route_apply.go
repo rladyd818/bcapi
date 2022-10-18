@@ -294,12 +294,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)            // CART-26-001	카르텔 알림 조회 요청
 	}
 
-	// 앱 세션 토큰 발행
+	// 테스트용
 	rgAppApiTest := r.Group("/test")
 	{
-		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
-		rgAppApiTest.POST("/pushsend", PushTest)                        // COM-01-001 앱 세션 토큰 요청
-		rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // COM-01-002 업무 지갑 생성
+		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+		rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
+		rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
 	}
 }
 
@@ -403,7 +403,7 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 				return
 			}
@@ -452,7 +452,7 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
 				c.AbortWithStatus(400)
 				return
 			}
@@ -467,11 +467,11 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
 			c.AbortWithStatus(400)
 			return
 		} else {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 기타 오류")
 			c.AbortWithStatus(400)
 			return
 		}
