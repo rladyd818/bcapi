@@ -1,6 +1,8 @@
 package bizmafiamngservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	"bcapi/lib/utility"
@@ -41,9 +43,9 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	err := d1.Scan(&resp.MmbFrndList).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "", bmlmafiamngmem.MmbMgntMmbFrndListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMmbFrndListInq-->MmbMgntMmbFrndList-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
+		return false, bcnmafiamngcommon.ME000300001, bcnmafiamngcommon.ME000300001Msg, bmlmafiamngmem.MmbMgntMmbFrndListReply{}
 	}
 
 	return true, "", "", resp
@@ -80,9 +82,9 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	err := d1.Scan(&resp.MmbBlkFrndList).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "", bmlmafiamngmem.MmbMgntBlkFrndListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntBlkFrndListInq-->MmbMgntBlkFrndList-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
+		return false, bcnmafiamngcommon.ME000300002, bcnmafiamngcommon.ME000300002Msg, bmlmafiamngmem.MmbMgntBlkFrndListReply{}
 	}
 
 	return true, "", "", resp
@@ -122,9 +124,9 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	d1 = d1.Where(`mcfi.nrst_invdt > DATE(IF(? = '', '2022-09-01', ?)) AND mcfi.nrst_invdt <= DATE(IF(? = '', ?, ?)) AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, srvrTime, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 	err := d1.Scan(&resp.CartFrndIvtnList).Error
 	if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "", bmlmafiamngmem.MmbMgntCartFrndIvtnListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300003, err.Error())
+		return false, bcnmafiamngcommon.ME000300003, bcnmafiamngcommon.ME000300003Msg, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply{}
 	}
 
 	return true, "", "", resp
@@ -159,9 +161,9 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 
 	err := d1.Scan(&resp.MmbCntnMchryList).Error
 	if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "", bmlmafiamngmem.MmbMgntCntnMchryListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntCntnMchryListInq-->MmbMgntCntnMchryList-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
+		return false, bcnmafiamngcommon.ME000300004, bcnmafiamngcommon.ME000300004Msg, bmlmafiamngmem.MmbMgntCntnMchryListReply{}
 	}
 
 	return true, "", "", resp
@@ -195,9 +197,9 @@ func MmbMgntCntnMchryDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "", bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntCntnMchryDtlsInfoInq-->MmbMgntCntnMchryDtlsInfo-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300005, err.Error())
+		return false, bcnmafiamngcommon.ME000300005, bcnmafiamngcommon.ME000300005Msg, bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply{}
 	}
 
 	return true, "", "", resp
@@ -219,8 +221,9 @@ func MmbMgntCntnMchryDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 		"moddt":      srvrTime,
 	}).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
-		return false, "", ""
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntCntnMchryDtlsInfoSave-->Update", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300006, err.Error())
+		return false, bcnmafiamngcommon.ME000300006, bcnmafiamngcommon.ME000300006Msg
 	}
 
 	return true, "", ""
@@ -253,9 +256,9 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		//	utility.PrintLog(bcncommon.SystemLogError, "", err.Error())
-		return false, "", "", bmlmafiamngmem.MmbMgntStplAgrmListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntStplAgrmListInq-->MmbMgntStplAgrmList-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())
+		return false, bcnmafiamngcommon.ME000300007, bcnmafiamngcommon.ME000300007Msg, bmlmafiamngmem.MmbMgntStplAgrmListReply{}
 	}
 
 	return true, "", "", resp
