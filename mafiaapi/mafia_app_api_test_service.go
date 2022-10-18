@@ -105,7 +105,7 @@ func PushTest(c *gin.Context) {
 func PushModuleTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	var cntnDvCd string = "CM00500002"
-	var notcTypCd string = "AL00100001"
+	var notcTypCd string = "AL00100002"
 	var mmbNo string = "M1748206799241988172"
 	var sndgMmbRegId string = "M20221011002643RAsgc"
 	var mmbRegId string = "M20221011002643RAsgc"
@@ -159,13 +159,23 @@ func PushModuleTest(c *gin.Context) {
 		"daxBRYp0RTiSimp6Mv_bfF:APA91bEppcc9KF9vQaU2QQ82viHNd4eLEPhMK4opcyM-J7bfXs8dzsbVQUfawbMldICQ8Pn0hzdSpVfaH4X_KATkuYVzfkpEu4ohwbz-ISnePdKrd6cSKuGxPdDttLsG1bMf-jrp1gyC"}
 
 	// 마피아 공지 알림 전송 정보 생성
-	pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
-		NotcTitle: "전체 푸시 테스트",  //알림제목
-		NotcCtt:   "메시지내용테스트",   //알림내용
-		NotiNo:    "CM00200002", //공지번호
+	//pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
+	//	NotcTitle: "전체 푸시 테스트",  //알림제목
+	//	NotcCtt:   "메시지내용테스트",   //알림내용
+	//	NotiNo:    "CM00200002", //공지번호
+	//}
+
+	pushAL00100002 := bmlmafiacommon.PushMsgAL00100002{
+		FrndNick:      "테스트가재",                //친구닉네임
+		CartNm:        "구글 카르텔",               //카르텔명
+		BrdNm:         "공지사항",                 //게시판명
+		BltnatclTitle: "테스트용",                 //게시글제목
+		CartNo:        "31238667920b24d",      //카르텔번호
+		BrdNo:         "7006576074aad76",      //게시판번호
+		BltnNo:        "83614014483697016814", //게시번호
 	}
 
-	resultFlag, errPushMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushAL00100001)
+	resultFlag, errPushMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushAL00100002)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->ConvertStructToMap", errPushMsg)
 	}

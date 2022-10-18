@@ -91,12 +91,14 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 			return false, "PushFirebase error", errMsg
 		}
 
+		notcRegId := MakeBizID("NT", 4)
+
 		// 알림 메시지 데이터 등록
 		// DB 시간 조회
 		srvrTime, _ := GetSrvrTime(db)
 		mmbNotc := dbmlmafiacommon.MmbNotc{
 			MmbRegId:     pMmbRegId,       //회원등록ID
-			NotcRegId:    "",              //알림등록ID
+			NotcRegId:    notcRegId,       //알림등록ID
 			NotcTypCd:    pNotcTypCd,      //알림유형코드
 			NotcTitle:    msgTitle,        //알림제목
 			NotcCtt:      msgCtt,          //알림내용
