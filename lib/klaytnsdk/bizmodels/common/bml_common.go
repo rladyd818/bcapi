@@ -271,3 +271,10 @@ type FeeHistory struct {
 	GasUsedRatio  []*float64          `json:"gasUsedRatio"`
 	Reward        [][]*hexutil.Uint64 `json:"reward"`
 }
+
+// batch서버로 넘길 때 사용
+type ValuesForBatch struct {
+	WltRegSeq   int64
+	NftCrdRegId string
+	Function    string
+}

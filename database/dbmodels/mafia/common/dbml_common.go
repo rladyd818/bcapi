@@ -136,13 +136,14 @@ func (MmbGrdInfo) TableName() string {
 
 // MmbNotc : 회원알림
 type MmbNotc struct {
-	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`     //회원등록ID
-	NotcTypCd   string    `json:"note_type_code" gorm:"primary_key; column:notc_typ_cd"`   //알림유형코드
-	MbleOsCd    string    `json:"mobile_opsys_code" gorm:"primary_key; column:mble_os_cd"` //모바일OS코드
-	Trmsdt      time.Time `json:"tranmsndt" gorm:"primary_key; column:trmsdt"`             //전송일
-	MmbNotcStCd string    `json:"member_note_state_code" gorm:"column:mmb_notc_st_cd"`     //회원알림상태코드
-	NotcCtt     string    `json:"note_contents" gorm:"column:notc_ctt"`                    //알림내용
-	Regdt       time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
+	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	NotcRegId    string    `json:"note_reg_id" gorm:"primary_key; column:notc_reg_id"`  //알림등록ID
+	NotcTypCd    string    `json:"note_type_code" gorm:"column:notc_typ_cd"`            //알림유형코드
+	NotcTitle    string    `json:"note_title" gorm:"column:notc_title"`                 //알림제목
+	NotcCtt      string    `json:"note_contents" gorm:"column:notc_ctt"`                //알림내용
+	RelayInfo    string    `json:"relay_info" gorm:"column:relay_info"`                 //전달정보
+	Sndgdt       time.Time `json:"sendiingdate" gorm:"column:sndgdt"`                   //발송일
+	SndgMmbRegId string    `json:"sending_member_reg_id" gorm:"column:sndg_mmb_reg_id"` //발송회원등록ID
 }
 
 // TableName : mmb_notc

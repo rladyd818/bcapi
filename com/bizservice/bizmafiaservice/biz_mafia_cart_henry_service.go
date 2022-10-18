@@ -6864,15 +6864,15 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdFrnd
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = pParams.SrvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = pParams.SrvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = pParams.SrvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = pParams.SrvrTime
 		mmbNotcs = append(mmbNotcs, mmbNotc)
 		mmbNotc.InitMmbNotc()
 	}
@@ -6973,15 +6973,15 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewNoticemttrs) (resFlag
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdCartNotc
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = pParams.SrvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = pParams.SrvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = pParams.SrvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = pParams.SrvrTime
 		mmbNotcs = append(mmbNotcs, mmbNotc)
 		mmbNotc.InitMmbNotc()
 	}
@@ -7086,15 +7086,15 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdCartNewComent
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = srvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = srvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = srvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = srvrTime
 		mmbNotcs = append(mmbNotcs, mmbNotc)
 		mmbNotc.InitMmbNotc()
 	}
@@ -7198,15 +7198,15 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdCartNewSympty
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = srvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = srvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = srvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = srvrTime
 		mmbNotcs = append(mmbNotcs, mmbNotc)
 		mmbNotc.InitMmbNotc()
 	}
