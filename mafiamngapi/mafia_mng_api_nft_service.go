@@ -137,9 +137,9 @@ func MafCrdImgDelReq(c *gin.Context) {
 			return
 		}
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdImgDelReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdImgDel), admnInfo)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdImgDelReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdImgDel), adminInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -185,9 +185,9 @@ func MafCrdMingReq(c *gin.Context) {
 		}
 		client := c.MustGet("client").(web3.Client)
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdMingReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdMing), admnInfo, client)
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdMingReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdMing), adminInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -233,9 +233,9 @@ func MafCrdRegReq(c *gin.Context) {
 			return
 		}
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdRegReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdReg), admnInfo)
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MafCrdRegReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdReg), adminInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -281,9 +281,9 @@ func MafCrdSaleReq(c *gin.Context) {
 			return
 		}
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdSaleReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdSale), admnInfo)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdSaleReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdSale), adminInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -329,9 +329,9 @@ func MafCrdInfoSaveReq(c *gin.Context) {
 		}
 		client := c.MustGet("client").(web3.Client)
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdInfoSaveReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdInfoSave), admnInfo, client)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdInfoSaveReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdInfoSave), adminInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -377,9 +377,9 @@ func MafCrdDelReq(c *gin.Context) {
 		}
 		client := c.MustGet("client").(web3.Client)
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdDelReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdDel), admnInfo, client)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdDelReqJob(db, reqInfo.D.(*bmlmafiamngnft.MafCrdDel), adminInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
