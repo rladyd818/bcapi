@@ -6862,15 +6862,15 @@ func pushNewPostForFriends(pParams bmlmafiacommon.ParamPushNewPost) (resFlag boo
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdFrnd
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = pParams.SrvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = pParams.SrvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = pParams.SrvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = pParams.SrvrTime
 
 		// TODO: 중복이 발생하고 있음. 디바이스 정보에 push id 가 동일한 것이 존재함. 하나의 디바이스에 하나의 push id 가 있어야 하는게 아닌가 싶음. 현재는 여러 디바이스가 하나의 push id 를 공유하고 있음.
 		crdValid = pParams.Db.Create(&mmbNotc)
@@ -6968,15 +6968,15 @@ func pushNewNoticemttrs(pParams bmlmafiacommon.ParamPushNewNoticemttrs) (resFlag
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdCartNotc
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = pParams.SrvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = pParams.SrvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = pParams.SrvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = pParams.SrvrTime
 
 		crdValid = pParams.Db.Create(&mmbNotc)
 		err = crdValid.Error
@@ -7002,7 +7002,7 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 
 		mmbNotc dbmlmafiacommon.MmbNotc
 
-		srvrTime time.Time
+		//srvrTime time.Time
 		title    string
 		ctt      string
 		err      error
@@ -7072,21 +7072,21 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		}
 
 		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(pParams.Db)
+		//srvrTime, _ = utility.GetSrvrTime(pParams.Db)
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdCartNewComent
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = srvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = srvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = srvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = srvrTime
 
 		crdValid = pParams.Db.Create(&mmbNotc)
 		err = crdValid.Error
@@ -7112,7 +7112,7 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 
 		mmbNotc dbmlmafiacommon.MmbNotc
 
-		srvrTime time.Time
+		//srvrTime time.Time
 		title    string
 		ctt      string
 		err      error
@@ -7181,21 +7181,21 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 		}
 
 		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(pParams.Db)
+		//srvrTime, _ = utility.GetSrvrTime(pParams.Db)
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
 		mmbNotc.MmbRegId = v.MmbRegId
 		mmbNotc.NotcTypCd = bcnmafiacart.NotcTyCdCartNewSympty
-		mmbNotc.MbleOsCd = v.MbleOsCd
-		mmbNotc.Trmsdt = srvrTime
-		if resFlag {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
-		} else {
-			mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
-		}
-		mmbNotc.NotcCtt = ctt
-		mmbNotc.Regdt = srvrTime
+		//mmbNotc.MbleOsCd = v.MbleOsCd
+		//mmbNotc.Trmsdt = srvrTime
+		//if resFlag {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendSucceed
+		//} else {
+		//	mmbNotc.MmbNotcStCd = bcnmafiacommon.MmbNotcStCdSendFailed
+		//}
+		//mmbNotc.NotcCtt = ctt
+		//mmbNotc.Regdt = srvrTime
 
 		crdValid = pParams.Db.Create(&mmbNotc)
 		err = crdValid.Error

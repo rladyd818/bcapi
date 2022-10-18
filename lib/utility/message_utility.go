@@ -43,12 +43,12 @@ import (
 //
 //}
 
-// AppMsgTrms : 앱 메시지 전송
+// MsgTrms : 앱 메시지 전송
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pCntnDvCd(접속구분코드) string, pNotcTypCd(알림유형코드) string, pSndgMmbRegId(발송회원등록ID) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
 // @Return bool, string, string
-func AppMsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string, pMmbRegId string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
+func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string, pMmbRegId string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
@@ -115,12 +115,12 @@ func AppMsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId 
 
 }
 
-// AppMsgMassTrms : 앱 메시지 대량 전송
+// MsgMassTrms : 앱 메시지 대량 전송
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pCntnDvCd(접속구분코드) string, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
 // @Return bool, string, string
-func AppMsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pPushIdList []string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
+func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pPushIdList []string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 
 	// 앱 접속일 경우 처리
 	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
