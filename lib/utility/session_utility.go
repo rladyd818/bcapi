@@ -85,9 +85,9 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		// 보안토큰 문자열 구조체 변환
 		tokenInfo, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
 		if !resultFlag {
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
 			return tokenInfo, false, errCd, errMsg
 		}
 
@@ -98,16 +98,18 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		defer rClient.Close()
 		err := rClient.GetKey(pTkn, redisTokenInfoData)
 		if err != nil {
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-			return tokenInfo, false, "", ""
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
 		if len(redisTokenInfo.TokenInfo) > 0 {
 			return tokenInfo, true, "", ""
 		} else {
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "토큰 정보 없음")
 			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	} else {
+		PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->len(pTkn) > 0", "토큰 정보 없음")
 		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 

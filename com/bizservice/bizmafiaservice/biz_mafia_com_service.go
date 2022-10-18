@@ -50,36 +50,45 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// 회원 디바이스 정보 존재 체크
 	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
 
-	// 회원 디바이스 정보 등록
-	if mmbDvicCnt == 0 {
-		newMmbDvic := dbmlmafiamem.MmbDvic{
-			MmbRegId: "",
-			Udid:     pAppSessTknReqInfo.Udid,
-			MbleOsCd: pAppSessTknReqInfo.MbleOsCd,
-			OsVer:    pAppSessTknReqInfo.OsVer,
-			DvicStCd: "AP00400001",
-			PushId:   pAppSessTknReqInfo.PushId,
+	// 앱 접속 시 디바이스 정보 처리
+	if strings.Compare(pAppSessTknReqInfo.CntnDvCd, "CM00500001") == 0 {
+		// 회원 디바이스 정보 등록
+		if mmbDvicCnt == 0 {
+			newMmbDvic := dbmlmafiamem.MmbDvic{
+				MmbRegId: "",
+				Udid:     pAppSessTknReqInfo.Udid,
+				MbleOsCd: pAppSessTknReqInfo.MbleOsCd,
+				OsVer:    pAppSessTknReqInfo.OsVer,
+				DvicStCd: "AP00400001",
+				PushId:   pAppSessTknReqInfo.PushId,
+			}
+
+			if err := db.Create(&newMmbDvic).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+			}
+		} else {
+			// 회원 디바이스 정보 조회
+			d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
+			if err := d1.Find(&mmbDvic).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+			}
 		}
 
-		if err := db.Create(&newMmbDvic).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
-		}
-	} else {
-		// 회원 디바이스 정보 조회
-		d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
-		if err := d1.Find(&mmbDvic).Error; err != nil {
+		// 앱 버전 정보 조회
+		d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
+		d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
+		if err := d2.Find(&appVerInfo).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
-	}
 
-	// 앱 버전 정보 조회
-	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
-	d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
-	if err := d2.Find(&appVerInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		appSessTknReplyInfo.UpdateCd = appVerInfo.UpdateCd
+		appSessTknReplyInfo.LnkCd = appVerInfo.LnkCd
+		appSessTknReplyInfo.LnkScrnCd = appVerInfo.LnkScrnCd
+		appSessTknReplyInfo.NotcCtt = appVerInfo.NotcCtt
+		appSessTknReplyInfo.LnkUrl = appVerInfo.LnkUrl
 	}
 
 	// 토큰 생성
@@ -113,16 +122,11 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	}
 
 	appSessTknReplyInfo.SessTkn = encToken
-	appSessTknReplyInfo.UpdateCd = "AP00300001"
-	appSessTknReplyInfo.LnkCd = ""
-	appSessTknReplyInfo.LnkScrnCd = ""
-	appSessTknReplyInfo.NotcCtt = ""
-	appSessTknReplyInfo.LnkUrl = ""
 
 	return true, "", "", appSessTknReplyInfo
 }
 
-// GetMmbInfo : 회원 정보 조회 --> 삭제예정
+// GetMmbInfo : 회원 정보 조회
 // @Summary :
 // @Description :
 // @Paramdb *gorm.DB, pTokenMmbRegID string, pMmbNo string

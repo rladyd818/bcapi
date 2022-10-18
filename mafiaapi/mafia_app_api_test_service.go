@@ -104,9 +104,24 @@ func PushTest(c *gin.Context) {
 // @Failure 400 {string}
 func PushModuleTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	var cntnDvCd string = "CM00500001"
 	var notcTypCd string = "AL00100001"
-	var mmbNo string = "202206022"
-	var mmbRegId string = "M20210525010203aBc2d"
+	var mmbNo string = "M1748206799241988172"
+	var mmbRegId string = "M20221011002643RAsgc"
+	var pushIdList []string
+	pushIdList = []string{"eldImuQwTYyLcdLCMah31t:APA91bEyhUT5nvI87ZW7hTwzLqcA14oIWn0IKZXLah0Mx8gKHFq50JG8IJu_q9PFR_RR2J7spYN37tYoF6z8VNB22u6-M5_rSlqIJMjCdBWjY5EyrhvtWoF20AvUdkuMHhHn6rAz_Fl7",
+		"3844dc74-aa8b-4b42-841d-6772808fc492",
+		"fee4hZKYRmGkYWafIwJk5t:APA91bEzrlhEArEQNllog9aqMYMLpWh9xRkBandI9PfvCbly1naX2_Zqk70gxfS4Ciw1KqNCg1Vdow1C4LYZo0btvUpCMor0lt9hURLimJH6p0g3GzvMVBr4tmixk6o2fTYWYk32QWaH",
+		"dfPPl_9GRv-2YCDevLud7Q:APA91bFUsCW4hSTbnF9wN4BMFjsZzzG2EAYqpsL5-7MsjrtrPMH8QZoj2dePmOuPt1gGaJm_-gwPLWtSe3ze0DvSvj7mRCkn1RsSMEmu2DwcIPKXY9guEvakc55hpI_Ik9tkKVzoADe4",
+		"eldImuQwTYyLcdLCMah31t:APA91bEyhUT5nvI87ZW7hTwzLqcA14oIWn0IKZXLah0Mx8gKHFq50JG8IJu_q9PFR_RR2J7spYN37tYoF6z8VNB22u6-M5_rSlqIJMjCdBWjY5EyrhvtWoF20AvUdkuMHhHn6rAz_Fl7",
+		"eldImuQwTYyLcdLCMah31t:APA91bEyhUT5nvI87ZW7hTwzLqcA14oIWn0IKZXLah0Mx8gKHFq50JG8IJu_q9PFR_RR2J7spYN37tYoF6z8VNB22u6-M5_rSlqIJMjCdBWjY5EyrhvtWoF20AvUdkuMHhHn6rAz_Fl7",
+		"eJx1NKhuRqmHR5FaV-Rln4:APA91bFAHSoq8gI6YEYWWMCRIUSBjx6QxiHccWsFchsZ5TzmI_IffRJBQnRXVmzyUL2El6c9OTsmBqbIQlv0-CD0prGe6fO-UIt4821Kfie4Twd04_0RYj5t_K3bTnfUE2wetCvbZRo8",
+		"en0Md_1oQdOGJwiN2xJ0vf:APA91bF5uxsn06aWZbHTEYCeRw-l-WNfw6I5SVk12XY6VkBIXLwBKxpl9Q3d1odedSjbqykVfwOWCUCV1Szgza_xK0Pd9QNbSseD9tuDeW91TV15eYCPaWd9AqyfwimaP6A1LdVyTIbO",
+		"73975822-e0c5-4973-99cc-7dc2c061d0b7",
+		"eeEE5dO5TrOMkxh0W2pg83:APA91bFOBgjYcjEMhy7_an8sReSoC03urf0cBQGTd0sb0HXbTBwsGFSkEyu32nMW8TQJDQVH2oD-O66aCB4r7f04S1baWG4_47_Iz4Ek3fUW8-A1str_bUPWmO002oHqka8JPFVNMNRt",
+		"cnWtx4l0RXySI5dZcwdbSO:APA91bHu4P2ivWI3iAgXovB5MUuwpelzxWnuo8Md5wpBCq3c5aNEK80A52Ux65MFeNUAWGOchbDq2nBeeJ_5RVe3TCw1iqlaQxG1JiplPPD-J0DbAIZr1dfCF6fUrAgh41xHIh33FlyT",
+		"co7nMiaLRJa6EVaAlWf5Qi:APA91bGHDKV43pH2fmVLVnvpQeNNGXBL82vdZXZdfyAFEkP6oecPJQYKQmJ0Ha-zQ35sJTkA7C_Le1RIBC0EH-LnsXmOONODEhhlRukLYg7L6M6BusN_PP8SNCefFOJ9R_37T6T1TwNI",
+		"ea25ZUhFT9yoqLXNEb2t3s:APA91bEWO_Btq4u_tQVaCjDoneg2H-MoyM08L6oLjlGc2d32LBbZVQiGhBOmcd6zKEA3Zg5WGllnVdz-ysmcS1NCQYZC7_OXAljf4TxEnLy5GP_Edw4h11ONGb32djf5YghOsUnYYaa4"}
 
 	// 마피아 공지 알림 전송 정보 생성
 	pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
@@ -121,10 +136,19 @@ func PushModuleTest(c *gin.Context) {
 	}
 
 	// Push 발송
-	resultFlag, errCd, errMsg := utility.AppMsgTrms(db, notcTypCd, mmbNo, mmbRegId, pushMsgReqInfo)
+	resultFlag, errCd, errMsg := utility.AppMsgTrms(db, cntnDvCd, notcTypCd, mmbNo, mmbRegId, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.PushFirebase", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.PushFirebase", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", resultFlag)
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errMsg)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg = utility.AppMsgMassTrms(db, cntnDvCd, notcTypCd, pushIdList, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", resultFlag)
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errMsg)
 	}
 }
 
