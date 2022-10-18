@@ -5823,6 +5823,10 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 					on receiver_mi.mmb_reg_id = receiver_mnc.mmb_reg_id`, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') receiver_md
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`).
+		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) sender_mnc
+					on sender_mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_info where mmb_no = ?) sender_mi
+					on sender_mi.mmb_reg_id = sender_mnc.mmb_reg_id`, pMmbInfo.MmbNo).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)

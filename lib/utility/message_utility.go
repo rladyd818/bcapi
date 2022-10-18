@@ -1,12 +1,13 @@
 package utility
 
 import (
+	"encoding/json"
+	"strings"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
-	"encoding/json"
 	"gorm.io/gorm"
-	"strings"
 )
 
 //
@@ -147,6 +148,9 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 	}
 
 	// PUSH ID 목록 생성 및 회원 알림 정보 등록
+	var mmbNotcs []dbmlmafiacommon.MmbNotc
+	// DB 시간 조회
+	srvrTime, _ := GetSrvrTime(db)
 	for _, element := range pMsgTrmsList {
 		pushIdList = append(pushIdList, element.PushId)
 
@@ -160,8 +164,6 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 		notcRegId := MakeBizID("NT", 4)
 
 		// 알림 메시지 데이터 등록
-		// DB 시간 조회
-		srvrTime, _ := GetSrvrTime(db)
 		mmbNotc := dbmlmafiacommon.MmbNotc{
 			MmbRegId:     element.MmbRegId,     //회원등록ID
 			NotcRegId:    notcRegId,            //알림등록ID
@@ -172,11 +174,12 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 			Sndgdt:       srvrTime,             //발송일
 			SndgMmbRegId: element.SndgMmbRegId, //발송회원등록ID
 		}
+		mmbNotcs = append(mmbNotcs, mmbNotc)
+	}
 
-		if err := db.Create(&mmbNotc).Error; err != nil {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->mmbNotc", err.Error())
-			return false, "PushFirebase error", err.Error()
-		}
+	if err := db.Create(&mmbNotcs).Error; err != nil {
+		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->mmbNotc", err.Error())
+		return false, "PushFirebase error", err.Error()
 	}
 
 	// 앱 접속일 경우 처리
