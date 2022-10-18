@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	// bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	// bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
@@ -278,7 +279,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 // @Description :
 // @Param db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInfoSave
 // @Return bool, string, string, string
-func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInfoSave) (bool, string, string) {
+func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInfoSave, pAdminInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 
 	// 회원정보 조회
 	var mmbRegId string
@@ -305,7 +306,7 @@ func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInf
 	mmbWlt := dbmlmafiawlt.MmbWlt{
 		WltStCd: pMmbWltInfoSave.WltStCd,
 		Moddt:   sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:  sql.NullString{String: "", Valid: true},
+		Modifr:  sql.NullString{String: pAdminInfo.AdmnNm, Valid: true},
 	}
 
 	// 기존 출금처리상태코드와 저장할 출금처리상태코드를 비교 후 다를 때 저장할 값 입력
@@ -625,7 +626,7 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlma
 // @Description :
 // @Param db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc
 // @Return bool, string, string, string
-func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc, client web3.Client) (bool, string, string) {
+func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc, pAdminInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string) {
 
 	// 회원 정보 확인
 	var (
@@ -898,7 +899,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		mmbWlt := dbmlmafiawlt.MmbWlt{
 			ExtnWdrwTcnt: updateTcnt,
 			Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-			Modifr:       sql.NullString{String: "", Valid: true},
+			Modifr:       sql.NullString{String: pAdminInfo.AdmnNm, Valid: true},
 		}
 
 		// 기존 외부출금처리상태 코드는 변경될 코드가 다를 때만 업데이트
@@ -923,6 +924,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
 			"hold_coin_qnt": transferQntReturn,
 			"moddt":         srvrTime,
+			"modifr":        pAdminInfo.AdmnNm,
 		})
 
 		if err := dbWltInfoUpdateTransfer.Error; err != nil {
@@ -933,7 +935,8 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 	}
 
 	updateMap := map[string]interface{}{
-		"moddt": srvrTime,
+		"moddt":  srvrTime,
+		"modifr": pAdminInfo.AdmnNm,
 	}
 
 	switch trscInfo.CoinTknCd {
@@ -1012,7 +1015,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 // @Description :
 // @Param db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt.MmbWltDptwdlWdrwCan
 // @Return bool, string, string, string
-func MmbWltDptwdlWdrwCanReqJob(db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt.MmbWltDptwdlWdrwCan) (bool, string, string) {
+func MmbWltDptwdlWdrwCanReqJob(db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt.MmbWltDptwdlWdrwCan, pAdminInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 
 	// 회원 정보 확인
 	var (
@@ -1069,6 +1072,7 @@ func MmbWltDptwdlWdrwCanReqJob(db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt
 	dbWltInfoUpdateTransfer := tx.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
 		"hold_coin_qnt": transferQntReturn,
 		"moddt":         srvrTime,
+		"modifr":        pAdminInfo.AdmnNm,
 	})
 
 	if err := dbWltInfoUpdateTransfer.Error; err != nil {

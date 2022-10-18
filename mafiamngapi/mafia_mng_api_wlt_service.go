@@ -14,6 +14,7 @@ import (
 
 	// bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	// bmlmafiamngnft "bcapi/com/bizmodels/mafiamng/mngnft"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngwlt "bcapi/com/bizmodels/mafiamng/mngwlt"
 	"bcapi/com/bizservice/bizmafiamngservice"
 	"bcapi/lib/utility"
@@ -140,9 +141,9 @@ func MmbWltInfoSaveReq(c *gin.Context) {
 			return
 		}
 
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltInfoSaveReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltInfoSave))
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltInfoSaveReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltInfoSave), adminInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -331,9 +332,10 @@ func MmbWltDptwdlWdrwProcReq(c *gin.Context) {
 			return
 		}
 		client := c.MustGet("client").(web3.Client)
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwProcReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwProc), client)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwProcReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwProc), adminInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -377,9 +379,9 @@ func MmbWltDptwdlWdrwCanReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwCanReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwCan))
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwCanReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwCan), adminInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
