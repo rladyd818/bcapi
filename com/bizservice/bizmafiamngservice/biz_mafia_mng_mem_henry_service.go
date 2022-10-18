@@ -3,9 +3,6 @@ package bizmafiamngservice
 import (
 	"database/sql"
 	"errors"
-	"io/fs"
-	"io/ioutil"
-	"net/http"
 	"os"
 	"reflect"
 	"strconv"
@@ -14,6 +11,7 @@ import (
 
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"bcapi/lib/utility"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
@@ -147,12 +145,12 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		xlsxFile     *excelize.File
 		xlsxFileName string
 		index        int
-		//field    reflect.StructField
-		//t  reflect.Type
-		//tf reflect.Type
-		v           reflect.Value
-		resultFlag  bool
-		downloadUrl string
+		v            reflect.Value
+
+		uploadUrl    string
+		file         *os.File
+		s3Info       utility.S3Info
+		uploadOutput *manager.UploadOutput
 
 		stCds []string
 
@@ -162,14 +160,6 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 
 		enc *utility.ErrNCode
 		err error
-
-		uploadUrl string
-		file      *os.File
-		client    *http.Client
-		res       *http.Response
-		req       *http.Request
-		body      []byte
-		stat      fs.FileInfo
 	)
 
 	// 회원 목록 조회
@@ -263,18 +253,22 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 파일 업로드 url 생성
-	// 버킷 하위에 곧바로 파일을 생성
-	resultFlag, uploadUrl = utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
-	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> AwsS3PresingnUpLoadFile BucketName", useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile])
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> AwsS3PresingnUpLoadFile xlsxFileName", xlsxFileName)
+	// s3 정보
+	s3Info = utility.S3Info{
+		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile],
+	}
+	// s3 설정
+	err = s3Info.SetConfigByKey()
+	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnUpLoadFile", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 엑셀 파일 S3 저장
-	file, err = os.Open(uploadUrl)
+	// open file
+	file, err = os.Open(xlsxFileName)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> uploadUrl", uploadUrl)
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301041, bcnmafiamngcommon.ME000301041Caus, bcnmafiamngcommon.ME000301041Msg, err)
@@ -282,43 +276,21 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	}
 	defer file.Close()
 
-	stat, _ = file.Stat()
-	req, err = http.NewRequest("PUT", uploadUrl, file)
-	req.Header.Add("Content-Type", "binary/octet-stream")
-	req.ContentLength = stat.Size()
-
-	client = &http.Client{}
-	res, err = client.Do(req)
+	// upload file
+	uploadOutput, err = s3Info.UploadFile(file, xlsxFileName, "")
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> client.Do", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	body, err = ioutil.ReadAll(res.Body)
-	defer res.Body.Close()
-
-	// 성공시 body에 데이터 없음
-	if len(body) > 0 {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> ioutil.ReadAll", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 업로드 성공 후 로컬 파일 삭제
 	err = os.Remove(xlsxFileName)
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301045, bcnmafiamngcommon.ME000301045Caus, bcnmafiamngcommon.ME000301045Msg, err)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 다운로드 url
-	resultFlag, downloadUrl = utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
-	if !resultFlag {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnDownLoadFile", bcnmafiamngcommon.ME000301044, bcnmafiamngcommon.ME000301044Caus, bcnmafiamngcommon.ME000301044Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	// 파일 경로 응답
-	reply.DnldUrl = downloadUrl
+	reply.DnldUrl = uploadOutput.Location
 
 	return reply, true, "", ""
 }
