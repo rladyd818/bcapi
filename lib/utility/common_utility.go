@@ -30,7 +30,6 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 )
 
 // 환경설정
@@ -951,27 +950,4 @@ func ShortTaleString(s string, maxLen int) string {
 		idxs = append(idxs, idx)
 	}
 	return s[:idx]
-}
-
-// SendPush push 발송 -> 삭제 예정
-func SendPush(pParams bmlmafiacommon.SendPushParam) (resFlag bool, errCd string, errMsg string) {
-	var (
-		errPushMsg  string
-		pushMsgData map[string]string
-	)
-
-	// Push Data 생성
-	resFlag, errPushMsg, pushMsgData = ConvertStructToMap(pParams.Data)
-	if !resFlag {
-		PrintLog(bcncommon.SystemLogError, "SendPush->ConvertStructToMap", errPushMsg)
-	}
-
-	// Push 발송
-	resFlag, errCd, errMsg = PushFirebase(pParams.Db, "", "", pParams.PushId, pParams.Title, pParams.Ctt, pushMsgData)
-	if !resFlag {
-		PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errCd)
-		PrintLog(bcncommon.SystemLogError, "SendPush->utility.PushFirebase", errMsg)
-	}
-
-	return
 }
