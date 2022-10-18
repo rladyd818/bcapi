@@ -3,9 +3,17 @@ package bizmafiamngservice
 import (
 	"database/sql"
 	"errors"
+	"io/fs"
+	"io/ioutil"
+	"net/http"
+	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
+
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	"bcapi/lib/utility"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
@@ -16,12 +24,16 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
-	"bcapi/lib/utility"
+	excelize "github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 )
 
 var (
 	useConfig = utility.GetConfig()
+	// xlsx column names
+	xlsxColNm          = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
+	xlsxFileNamePrefix = "MmbMgntList_"
+	xlsxFileNameSuffix = ".xlsx"
 )
 
 func init() {
@@ -74,18 +86,18 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			Find(&stCds)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
+			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
+			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
 
 		// 회원상태코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			enc = enc.NewErrNCode("MmbMgntListInq --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -127,8 +139,171 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // @Return bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string
 func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListExlDnldReq) (bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntListExlDnldReply
+		reply   bmlmafiamngmem.MmbMgntListExlDnldReply
+		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
+
+		mmbInfo dbmlmafiamem.MmbInfo
+
+		xlsxFile     *excelize.File
+		xlsxFileName string
+		index        int
+		//field    reflect.StructField
+		//t  reflect.Type
+		//tf reflect.Type
+		v reflect.Value
+
+		stCds []string
+
+		srvrTime time.Time
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
+
+		uploadUrl string
+		file      *os.File
+		client    *http.Client
+		res       *http.Response
+		req       *http.Request
+		body      []byte
+		stat      fs.FileInfo
+
+		resultFlag bool
 	)
+
+	// 회원 목록 조회
+	crdValid = db.
+		Select(`mmb_info.mmb_no 					MmbNo,
+					mmb_info.nick 						MmbNick,
+					ccist.com_cd_nm 					MmbStNm,
+					ccigrd.com_cd_nm 					MmbGrdNm,
+					date_format(mmb_info.Ntrydt, ?) 	Ntrydt,
+					date_format(mmb_info.Wtddt, ?) 		Wtddt,
+					date_format(mmb_info.Inactdt, ?) 	Inactdt
+					`, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS).
+		Model(&mmbInfo).
+		Joins(`inner join com_cd_info ccist
+                    on ccist.com_cd = mmb_info.mmb_st_cd`).
+		Joins(`inner join com_cd_info ccigrd
+                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
+	if len(pRequest.MmbStCd) > 0 {
+		// 회원상태코드 목록을 공통코드에서 모두 조회
+		crdValid = db.Select(`cci.com_cd`).
+			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
+			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
+			Find(&stCds)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// 회원상태코드 유효성 검사
+		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, []string{pRequest.MmbStCd})
+	}
+	// 시작일
+	if len(pRequest.MmbNtryStrdt) > 0 {
+		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
+		if len(pRequest.MmbNtryEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		crdValid = crdValid.Where(`ntrydt between ? and ?
+										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
+	}
+	crdValid = crdValid.Scan(&mmbList)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	if len(mmbList) < 1 || mmbList == nil {
+		mmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
+	}
+
+	// create xlsx
+	xlsxFile = excelize.NewFile()
+	// create a new sheet
+	index = xlsxFile.NewSheet("member list")
+	columnPrefix := []string{"A", "B", "C", "D", "E", "F", "G"}
+	// Set value of a cell
+	for i, mmb := range mmbList { // row
+		v = reflect.ValueOf(mmb)
+		for j := 0; j < v.NumField(); j++ { // column
+			if i == 0 {
+				// 첫 행은 컬럼명
+				xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(1), xlsxColNm[j])
+			}
+			xlsxFile.SetCellValue("member list", columnPrefix[j]+strconv.Itoa(i+1), v.Field(j).Interface())
+		}
+	}
+	xlsxFile.SetActiveSheet(index)
+	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + xlsxFileNameSuffix
+	// Save spredsheet by the given path
+	if err = xlsxFile.SaveAs(xlsxFileName); err != nil {
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> xlsxFile.SaveAs", bcnmafiamngcommon.ME000301039, bcnmafiamngcommon.ME000301039Caus, bcnmafiamngcommon.ME000301039Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 파일 업로드 url 생성
+	// 버킷 하위에 곧바로 파일을 생성
+	resultFlag, uploadUrl = utility.AwsS3PresingnUpLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile], xlsxFileName)
+	if !resultFlag {
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnUpLoadFile", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 엑셀 파일 S3 저장
+	file, err = os.Open(uploadUrl)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> uploadUrl", uploadUrl)
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301041, bcnmafiamngcommon.ME000301041Caus, bcnmafiamngcommon.ME000301041Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	defer file.Close()
+
+	stat, _ = file.Stat()
+	req, err = http.NewRequest("PUT", uploadUrl, file)
+	req.Header.Add("Content-Type", "binary/octet-stream")
+	req.ContentLength = stat.Size()
+
+	client = &http.Client{}
+	res, err = client.Do(req)
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> client.Do", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	body, err = ioutil.ReadAll(res.Body)
+	defer res.Body.Close()
+
+	// 성공시 body에 데이터 없음
+	if len(body) > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> client.Do", "파일 업로드 실패")
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> ioutil.ReadAll", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 파일 경로 응답
+	reply.DnldUrl = uploadUrl
+
 	return reply, true, "", ""
 }
 

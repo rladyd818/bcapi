@@ -280,11 +280,11 @@ func (s *Schedule) Report() {
 const scheduleRedisKeyPrefix = "ScheduleWork_"
 
 func readRecord(tag string, dst interface{}) (err error) {
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
-			*err = errors.New("panic recovered in readRedisKey func")
+			err = errors.New("panic recovered in readRedisKey func")
 		}
-	}(&err)
+	}()
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -300,11 +300,11 @@ func readRecord(tag string, dst interface{}) (err error) {
 }
 
 func writeRecord(tag string, src interface{}) (err error) {
-	defer func(err *error) {
+	defer func() {
 		if r := recover(); r != nil {
-			*err = errors.New("panic recovered in writeRedisKey func")
+			err = errors.New("panic recovered in writeRedisKey func")
 		}
-	}(&err)
+	}()
 
 	rClient := utility.RedisInit()
 	if rClient == nil {

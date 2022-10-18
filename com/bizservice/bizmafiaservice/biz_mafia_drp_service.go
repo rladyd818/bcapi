@@ -9,6 +9,7 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 	"context"
+	"database/sql"
 	"strings"
 
 	"github.com/gochain/web3"
@@ -262,7 +263,8 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.K
 		TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
 		TrsnId:       "",
 		InoutDvCd:    "CM00600001",
-		Trmsdt:       srvrTime,
+		TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
+		Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
 	}
 
 	// 지갑거래정보 테이블에 거래남김
@@ -557,7 +559,8 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
 		TrsnId:       "",
 		InoutDvCd:    "CM00600001",
-		Trmsdt:       srvrTime,
+		TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
+		Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
 	}
 
 	// 지갑거래정보 테이블에 거래남김

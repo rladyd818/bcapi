@@ -32,24 +32,7 @@ type MmbMgntListExlDnldReq struct {
 	MmbNtryEnddt string `json:"member_entry_enddate" binding:"omitempty"` //회원가입종료일
 }
 type MmbMgntListExlDnldReply struct {
-	MmbList []MmbListForMmbMgntListExlDnld `json:"member_list"` //회원목록
-}
-type MmbListForMmbMgntListExlDnld struct {
-	MmbNo            string                                  `json:"member_number"`              //회원번호
-	MmbNick          string                                  `json:"member_nickname"`            //회원닉네임
-	MmbStNm          string                                  `json:"member_state_name"`          //회원상태명
-	MmbGrdNm         string                                  `json:"member_grade_name"`          //회원등급명
-	Ntrydt           string                                  `json:"entrydate"`                  //가입일
-	Wtddt            string                                  `json:"withddt"`                    //탈퇴일
-	Inactdt          string                                  `json:"inatvtdt"`                   //휴면일
-	MmbCncrnSphrList []MmbCncrnSphrListForMmbMgntListExlDnld `json:"member_concern_sphere_list"` //회원관심분야목록
-	MmbSocCertList   []MmbSocCertListForMmbMgntListExlDnld   `json:"member_social_certfc_list"`  //회원소셜인증목록
-}
-type MmbCncrnSphrListForMmbMgntListExlDnld struct {
-	MmbCncrnSphrNm string `json:"member_concern_sphere_name"` //회원관심분야명
-}
-type MmbSocCertListForMmbMgntListExlDnld struct {
-	MmbSocCertNm string `json:"member_social_certfc_name"` //회원소셜인증명
+	DnldUrl string `json:"download_url"` //다운로드URL
 }
 
 // MmbMgntMmbDtlsInfoInqReq : W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
