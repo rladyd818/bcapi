@@ -4141,11 +4141,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 		err, txErr error
 		enc        *utility.ErrNCode
 
-		pushMsgData    bmlmafiacommon.PushMsgAL00100002
-		pushMsgReqInfo map[string]string
-		pushIds        []string
-		resultFlag     bool
-		errCd, errMsg  string
+		pushMsgData      bmlmafiacommon.PushMsgAL00100002
+		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
+		pushMsgReqInfo   map[string]string
+		resultFlag       bool
+		errCd, errMsg    string
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -4381,7 +4381,10 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새글 등록자의 친구목록 조회
-	err = db.Select(`receiver_md.push_id`).
+	err = db.Select(`receiver_md.mmb_reg_id MmbRegId
+							, sender_mi.mmb_reg_id SndgMmbRegId
+							, receiver_md.push_id PushId
+							`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) sender_mf
 					on sender_mi.mmb_reg_id = sender_mf.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
@@ -4390,11 +4393,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 		// TODO : 알림 거부가 있다면 적용해야 함.
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
 					on receiver_mi.mmb_reg_id = sender_mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
-		Scan(&pushIds).Error
+		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostReg -> Scan(&pushIds)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewPostForFriends -> Scan(&pushIds)", pushIds)
+	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewPostForFriends -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
@@ -4402,7 +4405,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	}
 
 	// Push 대량 발송
-	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdFrnd, pushIds, pushMsgReqInfo)
+	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
 		enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
 	}
@@ -5559,11 +5562,11 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 		err, txErr error
 		enc        *utility.ErrNCode
 
-		pushMsgData    bmlmafiacommon.PushMsgAL00100006
-		pushMsgReqInfo map[string]string
-		pushIds        []string
-		resultFlag     bool
-		errCd, errMsg  string
+		pushMsgData      bmlmafiacommon.PushMsgAL00100006
+		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
+		pushMsgReqInfo   map[string]string
+		resultFlag       bool
+		errCd, errMsg    string
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -5807,7 +5810,10 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새 공지글 등록자의 카르텔 회원 조회
-	err = db.Select(`receiver_md.push_id`).
+	err = db.Select(`receiver_md.mmb_reg_id MmbRegId
+							, sender_mi.mmb_reg_id SndgMmbRegId
+							, receiver_md.push_id PushId
+							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 카르텔에 가입된 회원 찾기
 		Joins(`inner join (select * from mmb_ntry_cart where noti_notc_yn = ?) receiver_mnc
@@ -5817,11 +5823,11 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 					on receiver_mi.mmb_reg_id = receiver_mnc.mmb_reg_id`, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') receiver_md
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`).
-		Scan(&pushIds).Error
+		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrReg -> Scan(&pushIds)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		enc = enc.NewErrNCode("CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg -> Scan(&pushIds)", pushIds)
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
@@ -5829,7 +5835,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	}
 
 	// Push 대량 발송
-	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdCartNotc, pushIds, pushMsgReqInfo)
+	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdCartNotc, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
 		enc = enc.NewErrNCode("CartNotiMttrReg -> MsgMassTrms", errCd, "", errMsg, nil)
 	}
@@ -6437,11 +6443,11 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 		crdValid *gorm.DB
 		tx       *gorm.DB
 
-		pushAL00100002 bmlmafiacommon.PushMsgAL00100002
-		pushMsgReqInfo map[string]string
-		pushIds        []string
-		resultFlag     bool
-		errCd, errMsg  string
+		pushMsgData      bmlmafiacommon.PushMsgAL00100002
+		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
+		pushMsgReqInfo   map[string]string
+		resultFlag       bool
+		errCd, errMsg    string
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -6547,16 +6553,19 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	}
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
-	pushAL00100002.FrndNick = pMmbInfo.Nick
-	pushAL00100002.CartNm = cartNBrdNEnty.CartNm
-	pushAL00100002.BrdNm = cartNBrdNEnty.BrdNm
-	pushAL00100002.BltnatclTitle = utility.ShortTaleString(cartPost.Ctt, 10)
-	pushAL00100002.CartNo = cartNBrdNEnty.CartNo
-	pushAL00100002.BrdNo = cartNBrdNEnty.BrdNo
-	pushAL00100002.BltnNo = cartPost.BltnNo
+	pushMsgData.FrndNick = pMmbInfo.Nick
+	pushMsgData.CartNm = cartNBrdNEnty.CartNm
+	pushMsgData.BrdNm = cartNBrdNEnty.BrdNm
+	pushMsgData.BltnatclTitle = utility.ShortTaleString(cartPost.Ctt, 10)
+	pushMsgData.CartNo = cartNBrdNEnty.CartNo
+	pushMsgData.BrdNo = cartNBrdNEnty.BrdNo
+	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새글 등록자의 친구목록 조회
-	err = db.Select(`receiver_md.push_id`).
+	err = db.Select(`receiver_md.mmb_reg_id MmbRegId
+							, sender_mi.mmb_reg_id SndgMmbRegId
+							, receiver_md.push_id PushId
+							`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) sender_mf
 					on sender_mi.mmb_reg_id = sender_mf.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
@@ -6565,21 +6574,21 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 		// TODO : 알림 거부가 있다면 적용해야 함.
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
 					on receiver_mi.mmb_reg_id = sender_mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
-		Scan(&pushIds).Error
+		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostReg -> Scan(&pushIds)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		enc = enc.NewErrNCode("OnlneCherReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewPostForFriends -> Scan(&pushIds)", pushIds)
+	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
-	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushAL00100002)
+	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
-		enc = enc.NewErrNCode("PostReg -> ConvertStructToMap(pushAL00100002)", "", "", errMsg, nil)
+		enc = enc.NewErrNCode("OnlneCherReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
 	}
 
 	// Push 대량 발송
-	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdFrnd, pushIds, pushMsgReqInfo)
+	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
-		enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
+		enc = enc.NewErrNCode("OnlneCherReg -> MsgMassTrms", errCd, "", errMsg, nil)
 	}
 
 	reply.BltnNo = cartPost.BltnNo
