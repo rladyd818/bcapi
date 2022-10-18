@@ -7010,7 +7010,7 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		mmbNotc  dbmlmafiacommon.MmbNotc
 		mmbNotcs []dbmlmafiacommon.MmbNotc
 
-		srvrTime time.Time
+		// srvrTime time.Time
 		title    string
 		ctt      string
 		err      error
@@ -7080,7 +7080,7 @@ func pushNewComment(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, er
 		}
 
 		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(pParams.Db)
+		//srvrTime, _ = utility.GetSrvrTime(pParams.Db)
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc
@@ -7123,7 +7123,7 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 		mmbNotc  dbmlmafiacommon.MmbNotc
 		mmbNotcs []dbmlmafiacommon.MmbNotc
 
-		srvrTime time.Time
+		// srvrTime time.Time
 		title    string
 		ctt      string
 		err      error
@@ -7192,7 +7192,7 @@ func pushNewSympty(pParams bmlmafiacommon.ParamPushNewComent) (resFlag bool, err
 		}
 
 		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(pParams.Db)
+		//srvrTime, _ = utility.GetSrvrTime(pParams.Db)
 
 		// 발송이 실패하였더라도 정상 처리로 간주하며, 해당 발송 내역을 기록
 		// 알림 기록 mmb_notc

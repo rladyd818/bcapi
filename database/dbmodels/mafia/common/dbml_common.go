@@ -152,12 +152,13 @@ func (MmbNotc) TableName() string {
 }
 func (mn MmbNotc) InitMmbNotc() {
 	mn.MmbRegId = ""
+	mn.NotcRegId = ""
 	mn.NotcTypCd = ""
-	mn.MbleOsCd = ""
-	mn.Trmsdt = time.Time{}
-	mn.MmbNotcStCd = ""
+	mn.NotcTitle = ""
 	mn.NotcCtt = ""
-	mn.Regdt = time.Time{}
+	mn.RelayInfo = ""
+	mn.Sndgdt = time.Time{}
+	mn.SndgMmbRegId = ""
 }
 
 // BizWlt : 업무지갑
