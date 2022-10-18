@@ -731,12 +731,13 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 	transferFee := trscInfo.TrmsCoinComm.BigFloat()
 
 	var tx *web3.Transaction
-	var sendCoinTknErrMsg string
+	var sendCoinTknErrMsg, funcName string
 
 	// 코인인지 토큰인지에 따라서 작업 분기
 	switch trscInfo.CoinTknCd {
 	case "BC00200002":
 		// Coin
+		funcName = "coinTransfer"
 		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{
 			Account:  wltAddr,
 			To:       trscInfo.RcvWltAddr,
@@ -776,6 +777,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 	case "BC00200003":
 		// ERC20
+		funcName = "transfer"
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      bizWltAddr,
 			To:           trscInfo.SmctrtAddr,
@@ -858,7 +860,11 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
-		if err := rClient.SetKey("K"+hashString, trscInfo.WltRegSeq, 0); err != nil {
+		redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+			WltRegSeq: trscInfo.WltRegSeq,
+			Function:  funcName,
+		}
+		if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->SetKey", err.Error())
 		}

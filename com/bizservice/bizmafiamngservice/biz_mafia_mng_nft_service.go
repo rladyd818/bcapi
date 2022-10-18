@@ -658,7 +658,11 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, clien
 			rClient := utility.RedisInit()
 			defer rClient.Close()
 
-			if err := rClient.SetKey("K"+hashString, nftCrdRegId, 0); err != nil {
+			redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+				NftCrdRegId: nftCrdRegId,
+				Function:    "mint",
+			}
+			if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->SetKey", err.Error())
 			}
@@ -1394,7 +1398,11 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, client w
 			rClient := utility.RedisInit()
 			defer rClient.Close()
 
-			if err := rClient.SetKey("K"+hashString, nftCrdInfo.NftCrdRegId, 0); err != nil {
+			redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+				NftCrdRegId: nftCrdInfo.NftCrdRegId,
+				Function:    "burn",
+			}
+			if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", err.Error())
 			}
