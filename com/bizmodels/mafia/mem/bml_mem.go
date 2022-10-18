@@ -25,7 +25,7 @@ type MmbStp struct {
 type SocCertReq struct {
 	MmbSocCertCd    string    `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd       string    `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	AgrmStplList    []AgrmStp `json:"agree_stip_list" binding:"required"`           //동의약관목록
+	AgrmStplList    []AgrmStp `json:"agree_stip_list" binding:"omitempty"`          //동의약관목록
 	SocialUserEmail string    `json:"social_user_eml"`
 	SocialPrvd      string    `json:"social_prvd"`
 	SocialFake      string    `json:"social_fake"`
@@ -37,7 +37,7 @@ type SocCertReply struct {
 }
 
 type AgrmStp struct {
-	StplNo string `json:"stip_number" binding:"required"` //약관번호
+	StplNo string `json:"stip_number" binding:"omitempty"` //약관번호
 }
 
 // HttpReqNRes 소셜인증용 http request, response
