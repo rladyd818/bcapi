@@ -150,7 +150,8 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 }
 
 // PushFirebaseBatchResponse :
-func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, pActionCd string) (bool, string, string) {
+func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string, int) {
+	var flrCnt int = 0
 
 	// Obtain a messaging.Client from the App.
 	ctx := context.Background()
@@ -162,29 +163,25 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->firebase.NewApp(ctx, config, opt)", err)
-		return false, "", err.Error()
+		return false, "", err.Error(), flrCnt
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->app.Messaging(ctx)", err)
-		return false, "", err.Error()
+		return false, "", err.Error(), flrCnt
 	}
 
 	message := &messaging.MulticastMessage{
-		Notification: &messaging.Notification{Title: pTitle, Body: pMessage},
-		Data: map[string]string{
-			//"title":     pTitle,
-			//"contents":  pMessage,
-			"action_cd": pActionCd,
-		},
-		Tokens: pList,
+		Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
+		Data:         pTrmsMsgData,
+		Tokens:       pPushIdList,
 	}
 
 	br, err := client.SendMulticast(context.Background(), message)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
-		return false, "", err.Error()
+		return false, "", err.Error(), flrCnt
 	}
 
 	if br.FailureCount > 0 {
@@ -192,11 +189,13 @@ func PushFirebaseBatchResponse(pList []string, pTitle string, pMessage string, p
 		for idx, resp := range br.Responses {
 			if !resp.Success {
 				// The order of responses corresponds to the order of the registration tokens.
-				failedTokens = append(failedTokens, pList[idx])
+				failedTokens = append(failedTokens, pPushIdList[idx])
 			}
 		}
 
 		PrintLog(bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
+		flrCnt = br.FailureCount
 	}
-	return true, "", ""
+
+	return true, "", "", flrCnt
 }
