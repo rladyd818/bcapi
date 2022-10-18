@@ -25,6 +25,11 @@ const (
 	JoinStepX        = "JSX" // 회원가입이 아닌 로그인을 요하는 정상 회원
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
+
+	// 디바이스 상태 코드
+	DvicStReg    = "AP00400001" //	등록
+	DvicStUsing  = "AP00400002" //	사용
+	DvicStUnused = "AP00400003" //	미사용
 )
 
 // 회원 상태 코드

@@ -81,6 +81,7 @@ func (MmbInfo) TableName() string {
 
 func (mi MmbInfo) InitMmbInfo() {
 	mi.MmbRegId = ""
+	mi.MmbNtryTypCd = ""
 	mi.MmbStCd = ""
 	mi.MmbNo = ""
 	mi.Nick = ""
@@ -108,16 +109,24 @@ func (mi MmbInfo) InitMmbInfo() {
 
 // 회원 약관 동의
 type MmbStplAgrm struct {
-	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	StplRegId string    `json:"stip_reg_id" gorm:"column:stpl_reg_id"`               //약관등록ID
-	AgrmYn    string    `json:"agree_fg" gorm:"column:agrm_yn"`                      //동의여부
-	AgrmDtm   time.Time `json:"agree_daytime" gorm:"column:agrm_dtm"`                //동의일시
-	DagrmDtm  time.Time `json:"disagreement_daytime" gorm:"column:dagrm_dtm"`        //철회일시
+	MmbRegId  string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	StplRegId string       `json:"stip_reg_id" gorm:"column:stpl_reg_id"`               //약관등록ID
+	AgrmYn    string       `json:"agree_fg" gorm:"column:agrm_yn"`                      //동의여부
+	AgrmDtm   time.Time    `json:"agree_daytime" gorm:"column:agrm_dtm"`                //동의일시
+	DagrmDtm  sql.NullTime `json:"disagreement_daytime" gorm:"column:dagrm_dtm"`        //철회일시
 }
 
 // TableName : mmb_cncrn_sphr
 func (MmbStplAgrm) TableName() string {
 	return "mmb_cncrn_sphr"
+}
+
+func (msa MmbStplAgrm) InitMmbStplAgrm() {
+	msa.MmbRegId = ""
+	msa.StplRegId = ""
+	msa.AgrmYn = ""
+	msa.AgrmDtm = time.Time{}
+	msa.DagrmDtm = sql.NullTime{}
 }
 
 // MmbHoldCrd : 회원보유카드

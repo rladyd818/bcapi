@@ -438,6 +438,7 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 		crdValid = crdValid.Where(`mi.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt)
 	}
 	err = crdValid.Select(`mi.mmb_reg_id
+								, mi.mmb_ntry_typ_cd
 								, mi.mmb_st_cd
 								, mi.mmb_no
 								, mi.nick
@@ -473,6 +474,7 @@ func getMmbInfoNSocial(db *gorm.DB, pEmail string, pProvider string, pMmbInfo *d
 	utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial > pMmbInfoNSocial %+v", pMmbInfoNSocial)
 
 	pMmbInfo.MmbRegId = pMmbInfoNSocial.MmbRegId
+	pMmbInfo.MmbNtryTypCd = pMmbInfoNSocial.MmbNtryTypCd
 	pMmbInfo.MmbStCd = pMmbInfoNSocial.MmbStCd
 	pMmbInfo.MmbNo = pMmbInfoNSocial.MmbNo
 	pMmbInfo.Nick = pMmbInfoNSocial.Nick
@@ -747,6 +749,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
 		joinStep  string // 회원가입시 단계
+		stplRegId string
 		//user      goth.User // 소셜 인증 후 사용자 조회한 결과값
 		srvrTime time.Time
 		tx       *gorm.DB
@@ -755,10 +758,12 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		reply          bmlmafiamem.SocCertReply
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
 
-		comCdInfo dbmlcommon.ComCdInfo
-		mmbInfo   dbmlmafiamem.MmbInfo
-		msgi      dbmlmafiamem.MmbSocGearInfo
-		mmbDvic   dbmlmafiamem.MmbDvic
+		comCdInfo   dbmlcommon.ComCdInfo
+		mmbInfo     dbmlmafiamem.MmbInfo
+		msgi        dbmlmafiamem.MmbSocGearInfo
+		mmbDvic     dbmlmafiamem.MmbDvic
+		mmbStplAgrm dbmlmafiamem.MmbStplAgrm
+		stpls       []dbmlmafiamem.StplInfo
 
 		rClient utility.RedisClient
 		enc     *utility.ErrNCode
@@ -769,6 +774,10 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 	)
 
 	// TODO : 약관 동의 체크
+	if len(pRequest.AgrmStplList) < 1 {
+		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 회원가입시 단계 초기값은 신규가입
 	joinStep = bcnmafiamem.JoinStepNew
@@ -955,6 +964,43 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 	}
 	crdValid = nil
 
+	// 약관 목록 조회
+	err = db.Model(&stpls).Scan(&stpls).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
+		return reply, false, enc.Code(), err.Error()
+	}
+
+	// 약관 동의항목 저장
+	for _, v := range pRequest.AgrmStplList {
+		mmbStplAgrm.MmbRegId = mmbInfo.MmbRegId
+		for i := 0; i < len(stpls); i++ {
+			// StplRegId 구하기
+			if strings.Compare(stpls[i].StplRegId, v.StplNo) == 0 {
+				stplRegId = stpls[i].StplRegId
+				break
+			}
+		}
+		mmbStplAgrm.StplRegId = stplRegId
+		mmbStplAgrm.AgrmYn = bcnmafiacart.FlagY
+		mmbStplAgrm.AgrmDtm = srvrTime
+		crdValid = db.Create(&mmbStplAgrm)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbStplAgrm) mmbStplAgrm", mmbStplAgrm)
+			enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400054, bcnmafiacommon.E000400054Caus, bcnmafiacommon.E000400054Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			tx.Rollback()
+			enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400055, bcnmafiacommon.E000400055Caus, bcnmafiacommon.E000400055Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+		mmbStplAgrm.InitMmbStplAgrm()
+	}
+
 	// TODO : 웹의 경우 디바이스 별도 처리 필요.
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
@@ -975,8 +1021,8 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 
 	// 해당 회원의 동일한 디바이스가 이미 있는 경우 건너띔
 	if strings.Compare(mmbDvic.MmbRegId, mmbInfo.MmbRegId) != 0 {
-		// 회원 디바이스 정보
-		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
+		// 회원 디바이스 정보. 회원의 디바이스 상태코드를 사용중으로 변경
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, DvicStCd: bcnmafiamem.DvicStUsing, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
