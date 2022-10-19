@@ -135,6 +135,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq)         // MEM-22-001 핀 번호 분실 등록 소셜 인증
 		rgAppApiMem.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq) // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
 		rgAppApiMem.POST("/pinnumberlostsave", pinNoLostSaveReq)                          // MEM-22-003 핀번호 분실 저장
+
+		rgAppApiMem.POST("/membernotelistinquiry", MmbNotcListInqReq) // MEM-23-001 회원 알림 목록 조회 요청
 	}
 
 	// 지갑
