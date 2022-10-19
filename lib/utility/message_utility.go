@@ -66,7 +66,7 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
-	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal, pPushMsgReqInfo)
+	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
 		PrintLog(bcncommon.SystemLogError, "MsgTrms->MsgDataTrnf", errCd)
 		PrintLog(bcncommon.SystemLogError, "MsgTrms->uMsgDataTrnf", errMsg)
@@ -140,7 +140,7 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
-	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal, pPushMsgReqInfo)
+	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
 		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->MsgDataTrnf", errCd)
 		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->uMsgDataTrnf", errMsg)
@@ -201,9 +201,9 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 // MsgDataTrnf : 메시지 데이터 변환
 // @Summary :
 // @Description :
-// @Param pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte, pPushMsgReqInfo ...interface{}
+// @Param pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte
 // @Return bool, string, string, string(title), string(content), map[string]string(message data)
-func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte, pPushMsgReqInfo ...interface{}) (bool, string, string, string, string, map[string]string) {
+func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte) (bool, string, string, string, string, map[string]string) {
 	var msgTitle string               // 제목
 	var msgCtt string                 // 내용
 	var resultFlag bool               // struct to map 변환 결과
