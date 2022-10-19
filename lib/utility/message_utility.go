@@ -54,22 +54,22 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->Marshal", "json.Marshal error")
-		return false, "json.Marshal error", "AppMsgTrms->Marshal Error"
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->Marshal", "json.Marshal error")
+		return false, "json.Marshal error", "MsgTrms->Marshal Error"
 	}
 
 	// 알림 템플릿 조회
 	var notcTmpl dbmlmafiacommon.NotcTmpl
 	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->notc_tmpl->select", "get info error")
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->notc_tmpl->select", "get info error")
 		return false, "db error", "get Info error"
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
-	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal, pPushMsgReqInfo)
+	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->MsgDataTrnf", errCd)
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->uMsgDataTrnf", errMsg)
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->MsgDataTrnf", errCd)
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->uMsgDataTrnf", errMsg)
 		return false, "MsgDataTrnf error", errMsg
 	}
 
@@ -79,16 +79,16 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 		// Push 발송
 		resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
 		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errCd)
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errMsg)
+			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
+			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
 			return false, "PushFirebase error", errMsg
 		}
 	}
 
 	msgData, err := json.Marshal(pushMsgData)
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->pushMsgData jsonMarshal", errCd)
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->pushMsgData jsonMarshal", errMsg)
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errCd)
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errMsg)
 		return false, "PushFirebase error", errMsg
 	}
 
@@ -109,7 +109,7 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 	}
 
 	if err := db.Create(&mmbNotc).Error; err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->mmbNotc", err.Error())
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->mmbNotc", err.Error())
 		return false, "PushFirebase error", err.Error()
 	}
 
@@ -128,22 +128,22 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->Marshal", "json.Marshal error")
-		return false, "json.Marshal error", "AppMsgTrms->Marshal Error"
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->Marshal", "json.Marshal error")
+		return false, "json.Marshal error", "MsgMassTrms->Marshal Error"
 	}
 
 	// 알림 템플릿 조회
 	var notcTmpl dbmlmafiacommon.NotcTmpl
 	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->notc_tmpl->select", "get info error")
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->notc_tmpl->select", "get info error")
 		return false, "db error", "get Info error"
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
-	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal, pPushMsgReqInfo)
+	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->MsgDataTrnf", errCd)
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->uMsgDataTrnf", errMsg)
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->MsgDataTrnf", errCd)
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->uMsgDataTrnf", errMsg)
 		return false, "MsgDataTrnf error", errMsg
 	}
 
@@ -156,8 +156,8 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 
 		msgData, err := json.Marshal(pushMsgData)
 		if err != nil {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->pushMsgData jsonMarshal", errCd)
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->pushMsgData jsonMarshal", errMsg)
+			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
+			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
 			return false, "PushFirebase error", errMsg
 		}
 
@@ -178,8 +178,8 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 	}
 
 	if err := db.Create(&mmbNotcs).Error; err != nil {
-		PrintLog(bcncommon.SystemLogError, "AppMsgTrms->mmbNotc", err.Error())
-		return false, "PushFirebase error", err.Error()
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->mmbNotc", err.Error())
+		return false, "MsgMassTrms error", err.Error()
 	}
 
 	// 앱 접속일 경우 처리
@@ -187,10 +187,10 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 		// Push 발송
 		resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pushIdList, msgTitle, msgCtt, pushMsgData)
 		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errCd)
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", errMsg)
-			PrintLog(bcncommon.SystemLogError, "AppMsgTrms->utility.PushFirebase", flrCnt)
-			return false, "PushFirebase error", errMsg
+			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
+			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
+			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
+			return false, "MsgMassTrms error", errMsg
 		}
 	}
 
@@ -201,9 +201,9 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 // MsgDataTrnf : 메시지 데이터 변환
 // @Summary :
 // @Description :
-// @Param pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte, pPushMsgReqInfo ...interface{}
+// @Param pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte
 // @Return bool, string, string, string(title), string(content), map[string]string(message data)
-func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte, pPushMsgReqInfo ...interface{}) (bool, string, string, string, string, map[string]string) {
+func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte) (bool, string, string, string, string, map[string]string) {
 	var msgTitle string               // 제목
 	var msgCtt string                 // 내용
 	var resultFlag bool               // struct to map 변환 결과

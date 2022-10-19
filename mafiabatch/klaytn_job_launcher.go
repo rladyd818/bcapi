@@ -10,6 +10,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
+	"encoding/json"
 	"errors"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/common/hexutil"
@@ -17,6 +18,7 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"math/big"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -31,6 +33,8 @@ const klaytnJobBachRedisKeyPrefix = "BlkGathTrsn_K0x"
 const klaytnJobBachRedisKeyPrefixLen = len(klaytnJobBachRedisKeyPrefix)
 const klaytnJobBachTrackingRedisKeyPrefix = "BlkGathTrsn_Trk_K0x"
 const klaytnJobBachTrackingRedisKeyPrefixLen = len(klaytnJobBachTrackingRedisKeyPrefix)
+
+const klaytnContextDumpPrefix = "KCtxDump_"
 
 const (
 	jobBachBlkGathTrsn = "BlkGathTrsn"
@@ -84,6 +88,13 @@ type jobItemCtx struct {
 	ProcTrsnId string          `json:"proc_trsn_id"`
 }
 
+type dumpHeader struct {
+	State      int    `json:"state"`
+	ExecJobCd  string `json:"exec_job_cd"`
+	ProcTrsnId string `json:"proc_trsn_id"`
+	BizWltAddr string `json:"biz_wlt_addr"`
+}
+
 func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	_ = bachExecCd
 	_ = workArg
@@ -126,8 +137,20 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 					state:      jobCtx.State,
 					nextTm:     firstTm,
 				}
+
 				workCtx.jobList = append(workCtx.jobList, &newJob)
 				utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
+
+				fErr := loadJobItemDump(&newJob)
+				if fErr == nil {
+					newJob.saved = true
+					utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
+				} else if errors.Is(fErr, os.ErrNotExist) {
+					// normal case : no dumped file... nothing to do
+				} else {
+					// abnormal case
+					return nil, fErr
+				}
 			} else {
 				return nil, err
 			}
@@ -288,7 +311,19 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		job.state = jobStateClear
 	}
 
+	if err != nil && (job.state == jobStateUpdate || job.state == jobStateUpdateRedis) {
+		if !job.saved {
+			if writeJobItemDump(job) == nil {
+				job.saved = true
+			}
+		}
+	}
+
 	if job.state == jobStateClear {
+		if job.saved {
+			removeJobItemDump(job)
+		}
+
 		err = delRedisKey(job.key)
 		if err == nil {
 			done = true
@@ -318,9 +353,9 @@ func klaytnHandleBachGathTrsnJob(w *batch.Work, ctx context.Context, job *jobIte
 		err = klaytnBachGathTrsnJobInit(w, job)
 	}
 
-	if strings.Compare(job.execJobCd, bachExecJobCdRestart) == 0 {
-		//err = klaytnBachGathTrsnJobRestart(w, job)
-	}
+	//if strings.Compare(job.execJobCd, bachExecJobCdRestart) == 0 {
+	//	err = klaytnBachGathTrsnJobRestart(w, job)
+	//}
 
 	if err == nil && strings.Compare(job.execJobCd, bachExecJobCdFeeCharging) == 0 {
 		err = klaytnBachGathTrsnJobFeeCharging(w, ctx, job)
@@ -338,7 +373,7 @@ func klaytnHandleBachGathTrsnJob(w *batch.Work, ctx context.Context, job *jobIte
 		err = klaytnBachGathTrsnJobNftTransfer(w, ctx, job)
 	}
 
-	return nil
+	return err
 }
 
 func klaytnBachGathTrsnJobInit(w *batch.Work, job *jobItem) (err error) {
@@ -477,18 +512,17 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		trsnProc := job.updateCtx.(*dbmlmafiablk.BlkGathWltTrsnProc)
 
 		dbTrsnProc := db.Model(trsnProc).Omit("proc_enddt, comm_coin_qnt").Create(trsnProc)
-		if dbTrsnProc.Error == nil {
-			job.state = jobStateUpdateRedis
-		} else {
+		if dbTrsnProc.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobFeeCharging-->dbTrsnProc", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-			if job.saved == false {
-				// save job.updateCtx to redis
-				// if failed... need admin alarm
-				job.saved = true
-			}
-
 			return dbTrsnProc.Error
 		}
+
+		if job.saved {
+			removeJobItemDump(job)
+			job.saved = false
+		}
+
+		job.state = jobStateUpdateRedis
 	}
 
 	if job.state == jobStateUpdateRedis {
@@ -496,11 +530,13 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobFeeCharging-->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
 		if job.saved {
-			// delete it
+			removeJobItemDump(job)
+			job.saved = false
 		}
 
 		return nil
@@ -594,19 +630,17 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 		aprvTrsn := job.updateCtx.(*dbmlmafiablk.BlkGathWltTrsnProc)
 
 		txAprvTrsn := db.Model(&aprvTrsn).Omit("proc_enddt, coin_tkn_cd, trms_dv_cd, coin_tkn_qnt, comm_coin_qnt").Create(&aprvTrsn)
-		if txAprvTrsn.Error == nil {
-			job.state = jobStateUpdateRedis
-		} else {
+		if txAprvTrsn.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobApprove-->txAprvTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-
-			if job.saved == false {
-				// save job.updateCtx to redis
-				// if failed... need admin alarm
-				job.saved = true
-			}
-
 			return txAprvTrsn.Error
 		}
+
+		if job.saved {
+			removeJobItemDump(job)
+			job.saved = false
+		}
+
+		job.state = jobStateUpdateRedis
 	}
 
 	if job.state == jobStateUpdateRedis {
@@ -614,11 +648,13 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobApprove-->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
 		if job.saved {
-			// delete it
+			removeJobItemDump(job)
+			job.saved = false
 		}
 
 		return nil
@@ -775,19 +811,17 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 		sendTrsn := job.updateCtx.(*dbmlmafiablk.BlkGathWltTrsnProc)
 
 		dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
-		if dbSendTrsn.Error == nil {
-			job.state = jobStateUpdateRedis
-		} else {
+		if dbSendTrsn.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-
-			if job.saved == false {
-				// save job.updateCtx to redis
-				// if failed... need admin alarm
-				job.saved = true
-			}
-
 			return dbSendTrsn.Error
 		}
+
+		if job.saved {
+			removeJobItemDump(job)
+			job.saved = false
+		}
+
+		job.state = jobStateUpdateRedis
 	}
 
 	if job.state == jobStateUpdateRedis {
@@ -795,11 +829,13 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
 		if job.saved {
-			// delete it
+			removeJobItemDump(job)
+			job.saved = false
 		}
 
 		return nil
@@ -940,19 +976,17 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 		sendTrsn := job.updateCtx.(*dbmlmafiablk.BlkGathNftTrsnProc)
 
 		dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
-		if dbSendTrsn.Error == nil {
-			job.state = jobStateUpdateRedis
-		} else {
+		if dbSendTrsn.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobNftTransfer-->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-
-			if job.saved == false {
-				// save job.updateCtx to redis
-				// if failed... need admin alarm
-				job.saved = true
-			}
-
 			return dbSendTrsn.Error
 		}
+
+		if job.saved {
+			removeJobItemDump(job)
+			job.saved = false
+		}
+
+		job.state = jobStateUpdateRedis
 	}
 
 	if job.state == jobStateUpdateRedis {
@@ -960,11 +994,13 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobNftTransfer-->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
 		if job.saved {
-			// delete it
+			removeJobItemDump(job)
+			job.saved = false
 		}
 
 		return nil
@@ -1413,4 +1449,137 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 	err = rClient.SetKey(job.key, &jobCtx, 0)
 
 	return err
+}
+
+func writeJobItemDump(job *jobItem) (err error) {
+	done := false
+	key := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+
+	file, fErr := os.Create(key)
+	if fErr != nil {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "writeJobItemDump", "failed to create file. file name:", key)
+		return fErr
+	}
+
+	defer func() {
+		if file.Close() != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "writeJobItemDump", "failed to close file. file name:", key)
+		}
+
+		if !done {
+			// need admin alarm
+			if os.Remove(key) != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "writeJobItemDump", "failed to remove file. file name:", key)
+			}
+		}
+	}()
+
+	encoder := json.NewEncoder(file)
+
+	header := dumpHeader{
+		State:      job.state,
+		ExecJobCd:  job.execJobCd,
+		ProcTrsnId: job.procTrsnId,
+		BizWltAddr: job.bizWltAddr,
+	}
+
+	err = encoder.Encode(header)
+	if err != nil {
+		return err
+	}
+
+	if job.state == jobStateUpdate {
+		err = encoder.Encode(job.updateCtx)
+		if err != nil {
+			return err
+		}
+	}
+
+	done = true
+	return nil
+}
+
+func loadJobItemDump(job *jobItem) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	key := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+
+	file, fErr := os.Open(key)
+	if fErr != nil {
+		return fErr
+	}
+
+	defer func() {
+		if file.Close() != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "loadJobItemDump", "failed to close file. file name:", key)
+		}
+	}()
+
+	decoder := json.NewDecoder(file)
+
+	var header dumpHeader
+	err = decoder.Decode(&header)
+	if err != nil {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump header. file name:", key)
+		return
+	}
+
+	if header.State == jobStateUpdate {
+		switch header.ExecJobCd {
+		case bachExecJobCdFeeCharging:
+			var ctx dbmlmafiablk.BlkGathWltTrsnProc
+			job.updateCtx = &ctx
+
+		case bachExecJobCdApprove:
+			var ctx dbmlmafiablk.BlkGathWltTrsnProc
+			job.updateCtx = &ctx
+
+		case bachExecJobCdCoinTknTransfer:
+			var ctx dbmlmafiablk.BlkGathWltTrsnProc
+			job.updateCtx = &ctx
+
+		case bachExecJobCdNftTransfer:
+			var ctx dbmlmafiablk.BlkGathWltTrsnProc
+			job.updateCtx = &ctx
+
+			//default: should not be happened
+		}
+
+		err = decoder.Decode(job.updateCtx)
+		if err == nil {
+			job.state = header.State
+			job.execJobCd = header.ExecJobCd
+			job.procTrsnId = header.ProcTrsnId
+			job.bizWltAddr = header.BizWltAddr
+		} else {
+			// need admin alarm
+			utility.PrintLog(bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump context. file name:", key)
+
+			job.updateCtx = nil
+			return err
+		}
+	} else if header.State == jobStateUpdateRedis {
+		job.state = header.State
+		job.execJobCd = header.ExecJobCd
+		job.procTrsnId = header.ProcTrsnId
+		job.bizWltAddr = header.BizWltAddr
+	}
+
+	return nil
+}
+
+func removeJobItemDump(job *jobItem) {
+	key := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+
+	err := os.Remove(key)
+	if err != nil {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "removeJobItemDump", "failed to remove file. file name:", key)
+	}
 }

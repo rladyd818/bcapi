@@ -5,19 +5,25 @@ import "time"
 // ScrnBascInfoReq : 화면기준정보요청
 type ScrnBascInfoReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`    //관리자번호
-	AdmnMenuCd string `json:"admin_menu_code" binding:"required"` //관리자메뉴코드
+	AdmnScrnId string `json:"admin_screen_id" binding:"required"` //관리자화면ID
 }
 
 // ScrnBascInfoReply : 화면기준정보회신
 type ScrnBascInfoReply struct {
-	ComCdGrpList []ComCdGrpInfo `json:"common_code_group_list"` //공통코드그룹목록
+	ComCdGrpList []ComCdGrpInfoRet `json:"common_code_group_list"` //공통코드그룹목록
 }
 
 // ComCdGrpInfo : 공통코드 그룹 정보
 type ComCdGrpInfo struct {
-	ComCdGrpId string      `json:"common_code_group_id"`   //공통코드그룹ID
-	ComCdGrpNm string      `json:"common_code_group_name"` //공통코드그룹명
-	ComCdList  []ComCdInfo `json:"common_code_list"`       //공통코드목록
+	ComCdGrpId string `json:"common_code_group_id" gorm:"column:com_cd_grp_id"`   //공통코드그룹id
+	ComCdGrpNm string `json:"common_code_group_name" gorm:"column:com_cd_grp_nm"` //공통코드그룹명
+}
+
+// ComCdGrpInfoRet : 공통코드 그룹 정보
+type ComCdGrpInfoRet struct {
+	ComCdGrpId string      `json:"common_code_group_id" gorm:"column:com_cd_grp_id"`   //공통코드그룹id
+	ComCdGrpNm string      `json:"common_code_group_name" gorm:"column:com_cd_grp_nm"` //공통코드그룹명
+	ComCdList  []ComCdInfo `json:"common_code_list"`                                   //공통코드목록
 }
 
 // ComCdInfo : 공통코드 정보

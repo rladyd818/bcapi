@@ -104,7 +104,7 @@ func PushTest(c *gin.Context) {
 // @Failure 400 {string}
 func PushModuleTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	var cntnDvCd string = "CM00500002"
+	var cntnDvCd string = "CM00500001"
 	var notcTypCd string = "AL00100002"
 	var mmbNo string = "M1748206799241988172"
 	var sndgMmbRegId string = "M20221011002643RAsgc"

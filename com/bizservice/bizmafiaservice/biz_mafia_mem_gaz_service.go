@@ -1114,3 +1114,38 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 	}
 	return true, "", ""
 }
+
+// MmbNotcListInq : 회원알림목록조회
+// @Summary : Mafia_115
+// @Description : 각 FAQ별 내ㅅ
+// @Param db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq
+// @Return bool, string, string, bmlmafiamem.FaqCtgrInfoReply
+func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *bmlmafiamem.MmbNotcListReq) (bool, string, string, bmlmafiamem.MmbNotcListReply) {
+
+	var mmbNotcListReply bmlmafiamem.MmbNotcListReply
+
+	d1 := db.Select(`
+			mn.notc_typ_cd,
+			mn.cc1.com_cd_nm AS notc_typ_nm,
+			mn.notc_title,
+			mn.notc_ctt,
+			mn.relay_info,
+			mn.sndgdt,
+			mi.mmb_no AS snd_mmb_no,
+			mi.nick AS snd_mmb_nick
+			nci.img_logic_path AS snd_mmb_prof_nft_card_img_url
+		`)
+	d1 = d1.Table(`mmb_notc mn`)
+	d1 = d1.Joins(`INNER JOIN mmb_info mi on mi.mmb_reg_id = mn.sndg_mmb_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc on nc.nft_crd_reg_id = mi.prof_nft_crd_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AL001' AND use_yn = 'Y') cc1 on cc1.com_cd = mn.notc_typ_cd`)
+	d1 = d1.Where(`mn.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?`, pMmbNotcListReq.MmbNo)
+	if err := d1.Scan(&mmbNotcListReply).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbNotcListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000705033, err.Error())
+		return false, bcnmafiacommon.E000705033, bcnmafiacommon.E000705033Msg, bmlmafiamem.MmbNotcListReply{}
+	}
+
+	return true, "", "", mmbNotcListReply
+}

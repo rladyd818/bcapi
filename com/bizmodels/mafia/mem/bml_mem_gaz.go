@@ -297,3 +297,28 @@ type WtddtMmbNtryCartInfos struct {
 	UndbosAppottStCd  string `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"` //언더보스임명상태코드
 	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
 }
+
+// MmbNotcListReq : 회원알림목록요청
+type MmbNotcListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 회원알림목록회신 - 회원알림목록
+type MmbNotcList struct {
+	NotcTypCd               string `json:"note_type_code"`                         //알림유형코드
+	NotcTypNm               string `json:"note_type_name"`                         //알림유형명
+	NotcTitle               string `json:"note_title"`                             //알림제목
+	NotcCtt                 string `json:"note_contents"`                          //알림내용
+	RelayInfo               string `json:"relay_info"`                             //전달정보
+	Sndgdt                  string `json:"sendiingdate"`                           //발송일
+	SndgMmbNo               string `json:"sending_member_number"`                  //발송회원번호
+	SndgMmbNick             string `json:"sending_member_nickname"`                //발송회원닉네임
+	SndgMmbProfNftCrdImgUrl string `json:"sending_member_profle_nft_card_img_url"` //발송회원프로필NFT카드이미지URL
+}
+
+// MmbNotcListReply : 회원알림목록회신
+type MmbNotcListReply struct {
+	MmbNotcList []MmbNotcList `json:"member_note_list"` //회원알림목록
+}
