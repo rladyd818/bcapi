@@ -33,7 +33,9 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 	case "WM-MEM-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"MB005"}) //
 	case "WM-MEM-01-T1-T3":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"NF004"}) //
+		d = d.Where("com_cd_grp_id IN (?)", []string{"NF004", "NF010"}) //
+	case "WM-MEM-01-T2-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CM009", "CA009"}) //
 	default:
 	}
 
@@ -77,8 +79,8 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 
 	// 화면 별 추가 비즈니스 기준 정보 조회
 	switch pCartRegReq.AdmnScrnId {
-	case "WM-MEM-01-T1":
-
+	case "WM-MEM-01-T2-T1":
+		// 게시판목록
 	default:
 	}
 
