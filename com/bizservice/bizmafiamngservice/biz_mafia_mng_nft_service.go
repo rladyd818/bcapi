@@ -114,7 +114,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 
 	// 소유자 확인
 	if strings.Compare(mmbRegId, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("cur_owner_mmb_reg_id", mmbRegId)
+		dbNftCrdInfo = dbNftCrdInfo.Where("cur_ownr_mmb_reg_id", mmbRegId)
 	}
 
 	// 카드 이름 확인
@@ -400,7 +400,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			UtltyCrdMontYn: pMafCrdMing.UtltyCrdMontYn, //유틸리티카드장착여부
 			BizWltRegId:    "",                         //업무지갑등록ID
 			Regdt:          srvrTime,                   //등록일
-			Regr:           pAdmnInfo.AdmnNm,           //등록자
+			Regr:           "",                         //등록자
 		}
 
 		// 카드번호 입력여부 확인(카드정보 입력 후 바로 민팅)
@@ -416,6 +416,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			cart.NftCrdRegId = nftCrdRegId //NFT카드등록ID
 			cart.NftCrdNo = newNoInfo.NewNo
 			cart.Regdt = srvrTime
+			cart.Regr = pAdmnInfo.AdmnNm
 
 			if err := tx.Create(&cart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
@@ -644,6 +645,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			SmctrtRegId:    smctrtInfo.SmctrtRegId,     //스마트컨트랙트등록ID
 			UtltyCrdMontYn: pMafCrdMing.UtltyCrdMontYn, //유틸리티카드장착여부
 			BizWltRegId:    bizWltRegID,                //업무지갑등록ID
+			Regr:           "",                         //등록자
 		}
 
 		switch txStatus {
@@ -757,6 +759,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			cart.NftCrdRegId = nftCrdRegId //NFT카드등록ID
 			cart.NftCrdNo = newNoInfo.NewNo
 			cart.Regdt = srvrTime
+			cart.Regr = pAdmnInfo.AdmnNm
 
 			if err := tx.Create(&cart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
