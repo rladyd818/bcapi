@@ -4,6 +4,11 @@ const MafiaDomain = "mafianft.com"
 
 // 공통코드
 const (
+	// 소셜구분코드
+	Kko = "MB00400001"
+	Apl = "MB00400002"
+	Ggl = "MB00400003"
+
 	MmbGrdCapo     = "MB00700001" //	카포
 	MmbGrdGangster = "MB00700002" //	갱스터
 	MmbGrdCommon   = "MB00700003" //	시민
