@@ -2243,6 +2243,13 @@ func GoglOtimpChgSocCertCnfm(c *gin.Context, pTokenKey string, pHttpReqNRes *bml
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 요청자와 소셜로그인한 사람 일치 여부
+	if strings.Compare(mmbInfo.MmbRegId, pMmbInfo.MmbRegId) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", mmbInfo.MmbRegId, pMmbInfo.MmbRegId)
+		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 가입 단계를 체크
 	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
 	if enc != nil {
@@ -2766,7 +2773,7 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 }
 
 // SocSendRevokeToWithdrawal 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
-func SocSendRevokeToWithdrawal(db *gorm.DB, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string, pHttpReqNRes *bmlmafiamem.HttpReqNRes) (enc *utility.ErrNCode) {
+func SocSendRevokeToWithdrawal(db *gorm.DB, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
 	var (
 		//err error
 		//sessTkn   string // 반환할 세션 토큰
@@ -2817,21 +2824,28 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, pMmbNo, pMmbRegId, pMmbSocCertCd, pS
 	// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
 	enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> getMmbInfoNSocial()", enc.Error())
 		return
 	}
 
 	// 회원조회 실패시
 	if len(mmbInfo.MmbRegId) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
-		enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
+		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
+		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
 		return
 	}
 
 	// 회원 검증
 	if strings.Compare(user.UserID, msgi.SocGearKy) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> Compare(user.UserID, msgi.SocGearKy)", user.UserID, msgi.SocGearKy)
-		enc = enc.NewErrNCode("LgnSocCert --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg, errors.New("소셜 연동키와 유일한 사용자 아이디 불일치"))
+		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Compare(user.UserID, msgi.SocGearKy)", user.UserID, msgi.SocGearKy)
+		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg, errors.New("소셜 연동키와 유일한 사용자 아이디 불일치"))
+		return
+	}
+
+	// 요청자와 소셜로그인한 사람 일치 여부
+	if strings.Compare(mmbInfo.MmbRegId, pMmbRegId) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Compare(mmbInfo.MmbRegId, pMmbRegId)", mmbInfo.MmbRegId, pMmbRegId)
+		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
 		return
 	}
 
