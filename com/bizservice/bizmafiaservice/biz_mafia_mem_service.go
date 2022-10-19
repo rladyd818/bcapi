@@ -29,6 +29,7 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
@@ -2773,40 +2774,29 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 }
 
 // SocSendRevokeToWithdrawal 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
-func SocSendRevokeToWithdrawal(db *gorm.DB, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
+func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
 	var (
-		//err error
-		//sessTkn   string // 반환할 세션 토큰
-		//tokenType string
+		err    error
+		user   User
+		secret string
 
-		//user goth.User // 소셜 인증 후 사용자 조회한 결과값
-		user User
-		//tx       *gorm.DB
-		//crdValid *gorm.DB
-		//srvrTime time.Time
+		result  interface{}
+		data    url.Values
+		reqBody apple.AppValidationTokenRequest
+
+		request *http.Request
+		res     *http.Response
 
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
-		req            *bmlmafiamem.SocCertReq
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
-		//comCdInfo dbmlcommon.ComCdInfo
-		//mmbDvic   dbmlmafiamem.MmbDvic
-
-		//rClient utility.RedisClient
 	)
 
-	// -------------3-1. 앱세션토큰을 검사 - 컨트롤러에서 이미 수행함
-	// -------------3-2. [마피아 서버 -> 소셜 인증서버] 상태값과 인증코드로 인가 및 엑세스토큰을 요청함. 소셜 인증서버는 엑세스토큰을 반환해 줌
-	// -------------3-3. [마피아 서버 -> 소셜 인증서버] 엑세스 토큰으로 소셜 사용자 정보(닉네임, 이메일 등)를 획득
-	//enc = takeSocialToken(pHttpReqNRes, &user, pRequest)
-	//if enc != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-	req.MmbSocCertCd = pMmbSocCertCd // social provider division code
-	req.SocCertCd = pSocCertCd       // authorization code
-	enc = user.GetSocFetchUsr(req)
+	enc = user.GetSocFetchUsr(&bmlmafiamem.SocCertReq{
+		MmbSocCertCd: pMmbSocCertCd,
+		SocCertCd:    pSocCertCd,
+	})
 	if enc != nil {
 		return
 	}
@@ -2849,12 +2839,85 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, pMmbNo, pMmbRegId, pMmbSocCertCd, pS
 		return
 	}
 
+	// 설정 파일에서 각 공급자별 정보를 가져옴
+	authCnfgrn := utility.GetConfig()
+
 	// 각 공급자별 처리
 	if strings.Compare(providersName[pMmbSocCertCd], bcnmafiamem.Apl) == 0 {
 
+		// Generate the client secret used to authenticate with Apple's validation servers
+		// Refer to the example files to see where to get secret, teamID, clientID, keyID
+
+		//signingKey - Private key from Apple obtained by going to the keys section of the developer section
+		//teamID - Your 10-character Team ID
+		//clientID - Your Services ID, e.g. com.aaronparecki.services
+		//keyID - Find the 10-char Key ID value from the portal
+		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
+		if err != nil {
+			return enc.NewErrNCode("GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
+		}
+		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> secret", secret)
+		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
+
+		reqBody = apple.AppValidationTokenRequest{
+			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid,
+			ClientSecret: secret,
+			Code:         pSocCertCd,
+		}
+		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> reqBody", reqBody)
+
+		data = url.Values{}
+		data.Set("client_id", reqBody.ClientID)
+		data.Set("client_secret", reqBody.ClientSecret)
+		data.Set("token", reqBody.Code)
+
+		// func doRequest(ctx context.Context, client *http.Client, result interface{}, url string, data url.Values) error {
+		request, err = http.NewRequestWithContext(ctx, "POST", bcnmafiamem.RevokeAplUri, strings.NewReader(data.Encode()))
+		if err != nil {
+			return
+		}
+
+		client := NewWithURL(bcnmafiamem.RevokeAplUri)
+
+		request.Header.Add("content-type", bcnmafiamem.ContentType)
+		request.Header.Add("accept", bcnmafiamem.AcceptHeader)
+		request.Header.Add("user-agent", bcnmafiamem.UserAgent) // apple requires a user agent
+
+		res, err = client.client.Do(request)
+		if err != nil {
+			return
+		}
+
+		defer res.Body.Close()
+
+		err = json.NewDecoder(res.Body).Decode(result)
+		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Decode", err.Error())
+		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> res.Body", res.Body)
+		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> result", result)
+
+		return
 	}
 
+	enc = enc.NewErrNCode("SocSendRevokeToWithdrawal", "", "", "", err)
+
 	return
+}
+
+// Client implements ValidationClient
+type Client struct {
+	validationURL string
+	client        *http.Client
+}
+
+// NewWithURL creates a Client object with a custom URL provided
+func NewWithURL(url string) *Client {
+	client := &Client{
+		validationURL: url,
+		client: &http.Client{
+			Timeout: 5 * time.Second,
+		},
+	}
+	return client
 }
 
 func getKoreanDateString(tm time.Time) string {
@@ -2867,7 +2930,7 @@ func getKoreanDateString(tm time.Time) string {
 // @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
 // @Return gin.H
 // TODO: 개발 완료 후 서비스 오픈시 삭제 예정
-func DelMbrReq(db *gorm.DB, pRequest *bmlmafiamem.DelMbrInfoReq) (bmlmafiamem.MmbInfoForDel, bool, string, string) {
+func DelMbrReq(db *gorm.DB, ctx context.Context, pRequest *bmlmafiamem.DelMbrInfoReq) (bmlmafiamem.MmbInfoForDel, bool, string, string) {
 	var (
 		err            error
 		mmbInfoForDels []bmlmafiamem.MmbInfoForDel

@@ -4,6 +4,14 @@ const MafiaDomain = "mafianft.com"
 
 // 공통코드
 const (
+	RevokeAplUri = "https://appleid.apple.com/auth/revoke"
+	// ContentType is the one expected by Apple
+	ContentType = "application/x-www-form-urlencoded"
+	// UserAgent is required by Apple or the request will fail
+	UserAgent = "go-signin-with-apple"
+	// AcceptHeader is the content that we are willing to accept
+	AcceptHeader = "application/json"
+
 	// 소셜구분코드
 	Kko = "MB00400001"
 	Apl = "MB00400002"
