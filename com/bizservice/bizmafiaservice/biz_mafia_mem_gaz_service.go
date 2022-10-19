@@ -1140,7 +1140,7 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc on nc.nft_crd_reg_id = mi.prof_nft_crd_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AL001' AND use_yn = 'Y') cc1 on cc1.com_cd = mn.notc_typ_cd`)
-	d1 = d1.Where(`mn.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?`, pMmbNotcListReq.MmbNo)
+	d1 = d1.Where(`mn.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
 	if err := d1.Scan(&mmbNotcListReply).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbNotcListInq-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000705033, err.Error())
