@@ -25,8 +25,8 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
-
-	d1 := db.Select(`
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
+	d1 = d1.Select(`
 		mi.mmb_no,
 		mi.nick,
 		cc1.com_cd_nm AS mmb_st_nm,
@@ -63,8 +63,8 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
-
-	d1 := db.Select(`
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mb.blkfrddt ASC"))
+	d1 = d1.Select(`
 		mi.mmb_no,
 		mi.nick,
 		cc1.com_cd_nm AS mmb_st_nm,
@@ -104,7 +104,7 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 카르텔 친구 초대 목록 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mcfi.nrst_invdt ASC"))
 	d1 = db.Select(`
 		c.cart_nm,
 		mi.mmb_no,
@@ -143,7 +143,7 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	)
 
 	// 회원 접속 기기 목록 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "md.regdt ASC"))
 	d1 = db.Select(`
 		md.udid,
 		cc1.com_cd_nm AS mble_os_nm,
@@ -239,13 +239,13 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		resp bmlmafiamngmem.MmbMgntStplAgrmListReply
 	)
 
-	// 회원 접속 기기 상세 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), ""))
+	// 회원 약관 동의 목록 조회
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "msa.agrm_dtm ASC"))
 	d1 = db.Select(`
 		msa.agrm_dtm,
 		msa.dagrm_dtm,
 		msa.agrm_yn,
-		si.stpl_no,
+		si.stpl_no,ㅇ
 		si.stple_ver,
 		si.mdty_yn, cc1.com_cd_nm as stpl_st_nm
 	`)

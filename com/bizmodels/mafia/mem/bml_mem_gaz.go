@@ -307,15 +307,15 @@ type MmbNotcListReq struct {
 
 // 회원알림목록회신 - 회원알림목록
 type MmbNotcList struct {
-	NotcTypCd               string `json:"note_type_code"`                         //알림유형코드
-	NotcTypNm               string `json:"note_type_name"`                         //알림유형명
-	NotcTitle               string `json:"note_title"`                             //알림제목
-	NotcCtt                 string `json:"note_contents"`                          //알림내용
-	RelayInfo               string `json:"relay_info"`                             //전달정보
-	Sndgdt                  string `json:"sendiingdate"`                           //발송일
-	SndgMmbNo               string `json:"sending_member_number"`                  //발송회원번호
-	SndgMmbNick             string `json:"sending_member_nickname"`                //발송회원닉네임
-	SndgMmbProfNftCrdImgUrl string `json:"sending_member_profle_nft_card_img_url"` //발송회원프로필NFT카드이미지URL
+	NotcTypCd               string `json:"note_type_code" gorm:"column:notc_typ_cd"`                                           //알림유형코드
+	NotcTypNm               string `json:"note_type_name" gorm:"column:notc_typ_nm"`                                           //알림유형명
+	NotcTitle               string `json:"note_title" gorm:"column:notc_title"`                                                //알림제목
+	NotcCtt                 string `json:"note_contents" gorm:"column:notc_ctt"`                                               //알림내용
+	RelayInfo               string `json:"relay_info" gorm:"column:relay_info"`                                                //전달정보
+	Sndgdt                  string `json:"sendiingdate" gorm:"column:sndgdt"`                                                  //발송일
+	SndgMmbNo               string `json:"sending_member_number" gorm:"column:snd_mmb_no"`                                     //발송회원번호
+	SndgMmbNick             string `json:"sending_member_nickname" gorm:"column:snd_mmb_nick"`                                 //발송회원닉네임
+	SndgMmbProfNftCrdImgUrl string `json:"sending_member_profle_nft_card_img_url" gorm:"column:snd_mmb_prof_nft_card_img_url"` //발송회원프로필NFT카드이미지URL
 }
 
 // MmbNotcListReply : 회원알림목록회신
