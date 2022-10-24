@@ -287,16 +287,15 @@ func (usr *User) GetSocFetchUsr(pProvider, pSocCertCd string) (enc *utility.ErrN
 			if response != nil {
 				response.Body.Close()
 			}
-			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do provider : ", p)
 			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do provider : ", p)
-			utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> req", req)
+			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> req", req)
 			return enc.NewErrNCode("GetSocFetchUsr() --> c.Do(req)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 		}
 
 		if response.StatusCode != http.StatusOK {
-			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do provider : ", p)
 			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do provider : ", p)
-			utility.PrintLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
+			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req : ", req)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
 			return enc.NewErrNCode("GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, nil)
 		}
 
@@ -981,7 +980,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		mmbStplAgrm.MmbRegId = mmbInfo.MmbRegId
 		for i := 0; i < len(stpls); i++ {
 			// StplRegId 구하기
-			if strings.Compare(stpls[i].StplRegId, v.StplNo) == 0 {
+			if strings.Compare(stpls[i].StplNo, v.StplNo) == 0 {
 				mmbStplAgrm.StplRegId = stpls[i].StplRegId
 				break
 			}
