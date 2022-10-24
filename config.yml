@@ -1,5 +1,5 @@
 # system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIAMNGAPI, MAFIABATCH
-system_run_mode: "MAFIAMNGAPI"
+system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
@@ -100,7 +100,7 @@ real_service:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
   auth_config:
-    svc_url: ""
+    svc_url: "https://appapi.mafinft.com"
     prvds:
       apple:
         ky: "73S6D37N45"
@@ -208,7 +208,7 @@ dev_service:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
   auth_config:
-    svc_url: "http://15.164.215.90:8081"
+    svc_url: "https://devappapi.mafinft.com"
     prvds:
       apple:
         ky: "73S6D37N45"

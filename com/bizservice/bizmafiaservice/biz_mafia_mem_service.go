@@ -287,22 +287,32 @@ func (usr *User) GetSocFetchUsr(pProvider, pSocCertCd string) (enc *utility.ErrN
 			if response != nil {
 				response.Body.Close()
 			}
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do provider : ", p)
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> req", req)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.URL : ", req.URL)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.Host : ", req.Host)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.URL.Host : ", req.URL.Host)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.Method : ", req.Method)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.Name() : ", p.Name())
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.CallbackURL : ", p.CallbackURL)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.ClientKey : ", p.ClientKey)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.Secret : ", p.Secret)
 			return enc.NewErrNCode("GetSocFetchUsr() --> c.Do(req)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 		}
 
 		if response.StatusCode != http.StatusOK {
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do provider : ", p)
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req : ", req)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.URL : ", req.URL)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.Host : ", req.Host)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.URL.Host : ", req.URL.Host)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do req.Method : ", req.Method)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.Name() : ", p.Name())
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.CallbackURL : ", p.CallbackURL)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.ClientKey : ", p.ClientKey)
+			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> c.Do p.Secret : ", p.Secret)
 			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
 			return enc.NewErrNCode("GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, nil)
 		}
 
 		bits, err = ioutil.ReadAll(response.Body)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body) response.Body : ", response.Body)
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body) response.Body : ", response.Body)
 			return enc.NewErrNCode("GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
 		}
 
