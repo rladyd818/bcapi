@@ -502,7 +502,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		defer rClient.Close()
 
 		var idx int
-		bizWltRedisKey := "BWTX" + pMafCrdMing.BlkchnDvCd
+		bizWltRedisKey := "BWTX" + pMafCrdMing.BlkchnDvCd + "BC00700003"
 		getKeyErr := rClient.GetKey(bizWltRedisKey, &idx)
 		if getKeyErr != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->GetKey", "redisKey", bizWltRedisKey)
@@ -512,7 +512,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
 		var bizWlts []dbmlmafiacommon.BizWlt
-		dbBizWlts := db.Table("biz_wlt").Order("regdt").Scan(&bizWlts)
+		dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Order("regdt").Scan(&bizWlts)
 		if err := dbBizWlts.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->dbBizWlts.Scan")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
