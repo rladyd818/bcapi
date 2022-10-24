@@ -50,7 +50,7 @@ func delMbrReq(c *gin.Context) {
 			return
 		}
 
-		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
+		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, c, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -64,6 +64,44 @@ func delMbrReq(c *gin.Context) {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+func revokeApple(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.RevokeAppleReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+		req := reqInfo.D.(*bmlmafiamem.RevokeAppleReq)
+
+		enc := bizmafiaservice.SendSocRevoke(db, c, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
+
+		// 정상 처리 및 오류 정보 회신
+		if enc == nil {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, enc.Code(), enc.Error()),
 			})
 			return
 		}

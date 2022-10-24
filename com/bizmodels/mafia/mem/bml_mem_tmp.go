@@ -3,12 +3,18 @@ package mem
 
 // DelMbrInfoReq 회원 hard 삭제
 type DelMbrInfoReq struct {
-	MmbRegID        string `json:"mbr_key"`         // 회원등록아이디
+	MmbRegID        string `json:"mmb_reg_id"`      // 회원등록아이디
 	SocialUserEmail string `json:"social_user_eml"` // 회원이메일
 	SocialPrvd      string `json:"social_prvd"`     // 소셜공급자명
 }
 type DelMbrInfoReply struct {
-	MmbRegID        string `json:"mbr_key"`         // 회원등록아이디
+	MmbRegID        string `json:"mmb_reg_id"`      // 회원등록아이디
 	SocialUserEmail string `json:"social_user_eml"` // 회원이메일
 	SocialPrvd      string `json:"social_prvd"`     // 소셜공급자명
+}
+
+type RevokeAppleReq struct {
+	MmbRegID     string `json:"mmb_reg_id"`                                   // 회원등록아이디
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 }
