@@ -2830,10 +2830,26 @@ func SendSocRevoke(db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocC
 	}
 
 	// 요청자와 소셜로그인한 사람 일치 여부
-	if strings.Compare(mmbInfo.MmbRegId, pMmbRegId) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mmbInfo.MmbRegId, pMmbRegId)", mmbInfo.MmbRegId, pMmbRegId)
-		enc = enc.NewErrNCode("SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
-		return
+	switch {
+	case len(pMmbNo) > 0 && len(pMmbRegId) > 0:
+		if strings.Compare(mmbInfo.MmbNo, pMmbNo) != 0 || strings.Compare(mmbInfo.MmbRegId, pMmbRegId) != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mmbInfo.MmbNo, pMmbNo)", mmbInfo.MmbNo, pMmbNo)
+			utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mmbInfo.MmbRegId, pMmbRegId)", mmbInfo.MmbRegId, pMmbRegId)
+			enc = enc.NewErrNCode("SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+			return
+		}
+	case len(pMmbNo) > 0 && len(pMmbRegId) < 1:
+		if strings.Compare(mmbInfo.MmbNo, pMmbNo) != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mmbInfo.MmbNo, pMmbNo)", mmbInfo.MmbNo, pMmbNo)
+			enc = enc.NewErrNCode("SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+			return
+		}
+	case len(pMmbNo) < 1 && len(pMmbRegId) > 0:
+		if strings.Compare(mmbInfo.MmbRegId, pMmbRegId) != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mmbInfo.MmbRegId, pMmbRegId)", mmbInfo.MmbRegId, pMmbRegId)
+			enc = enc.NewErrNCode("SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+			return
+		}
 	}
 
 	// 설정 파일에서 각 공급자별 정보를 가져옴
