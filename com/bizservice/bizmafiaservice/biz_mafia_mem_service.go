@@ -755,12 +755,13 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		reply          bmlmafiamem.SocCertReply
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
 
-		comCdInfo   dbmlcommon.ComCdInfo
-		mmbInfo     dbmlmafiamem.MmbInfo
-		msgi        dbmlmafiamem.MmbSocGearInfo
-		mmbDvic     dbmlmafiamem.MmbDvic
-		mmbStplAgrm dbmlmafiamem.MmbStplAgrm
-		stpls       []dbmlmafiamem.StplInfo
+		comCdInfo    dbmlcommon.ComCdInfo
+		mmbInfo      dbmlmafiamem.MmbInfo
+		msgi         dbmlmafiamem.MmbSocGearInfo
+		mmbDvic      dbmlmafiamem.MmbDvic
+		mmbStplAgrm  dbmlmafiamem.MmbStplAgrm
+		mmbStplAgrms []dbmlmafiamem.MmbStplAgrm
+		stpls        []dbmlmafiamem.StplInfo
 
 		rClient utility.RedisClient
 		enc     *utility.ErrNCode
@@ -987,25 +988,32 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 				break
 			}
 		}
+		if len(stplRegId) < 1 {
+			enc = enc.NewErrNCode("SocCert --> Compare(stpls[i].StplRegId, v.StplNo)", bcnmafiacommon.E000400061, bcnmafiacommon.E000400061Caus, bcnmafiacommon.E000400061Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 		mmbStplAgrm.StplRegId = stplRegId
 		mmbStplAgrm.AgrmYn = bcnmafiacart.FlagY
 		mmbStplAgrm.AgrmDtm = srvrTime
-		crdValid = db.Create(&mmbStplAgrm)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbStplAgrm) mmbStplAgrm", mmbStplAgrm)
-			enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400054, bcnmafiacommon.E000400054Caus, bcnmafiacommon.E000400054Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
-			enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400055, bcnmafiacommon.E000400055Caus, bcnmafiacommon.E000400055Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
+		mmbStplAgrms = append(mmbStplAgrms, mmbStplAgrm)
 		mmbStplAgrm.InitMmbStplAgrm()
+		stplRegId = ""
 	}
+
+	crdValid = db.Create(&mmbStplAgrm)
+	err = crdValid.Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbStplAgrm) mmbStplAgrm", mmbStplAgrm)
+		enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400054, bcnmafiacommon.E000400054Caus, bcnmafiacommon.E000400054Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
+		enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400055, bcnmafiacommon.E000400055Caus, bcnmafiacommon.E000400055Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	// TODO : 웹의 경우 디바이스 별도 처리 필요.
 
