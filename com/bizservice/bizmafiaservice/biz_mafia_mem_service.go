@@ -100,20 +100,19 @@ type User struct {
 // @Description : 앱에서 소셜 상태정보(소셜 인증코드 요청 때 전달했떤 status)와 인증코드로 소셜엑세스토큰을 받은 후 백엔드로 요청파라미터로 소셜엑세스토큰을 이용하여 인증을 요청하면 소셜엑세스토큰을 이용하여 각 공급자별 유저정보를 가져옴
 // @Param pRequest *bmlmafiamem.SocCertReq
 // @Return enc *utility.ErrNCode
-func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *utility.ErrNCode) {
+func (usr *User) GetSocFetchUsr(pProvider, pSocCertCd string) (enc *utility.ErrNCode) {
 
 	var (
 		err      error
 		provider goth.Provider
 	)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> REQUEST", pRequest)
 
-	if len(pRequest.SocCertCd) < 1 {
+	if len(pSocCertCd) < 1 {
 		// Data is not yet retrieved, since accessToken is still empty.
 		return enc.NewErrNCode("GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400005, bcnmafiacommon.E001400005Caus, bcnmafiacommon.E001400005Msg, nil)
 	}
 
-	usr.Provider = providersName[pRequest.MmbSocCertCd]
+	usr.Provider = providersName[pProvider]
 
 	// 소셜 사용자 정보 조회
 	switch {
@@ -150,7 +149,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *utility.
 		vReq = apple.AppValidationTokenRequest{
 			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid,
 			ClientSecret: secret,
-			Code:         pRequest.SocCertCd,
+			Code:         pSocCertCd,
 		}
 
 		// Do the verification
@@ -207,7 +206,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *utility.
 		}
 		p := provider.(*google.Provider)
 
-		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pRequest.SocCertCd))
+		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pSocCertCd))
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
 			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
@@ -280,7 +279,7 @@ func (usr *User) GetSocFetchUsr(pRequest *bmlmafiamem.SocCertReq) (enc *utility.
 			return enc.NewErrNCode("GetSocFetchUsr() --> bcnmafiamem.KakaoEndpointUser", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 		}
 
-		req.Header.Add("Authorization", "Bearer "+pRequest.SocCertCd)
+		req.Header.Add("Authorization", "Bearer "+pSocCertCd)
 
 		c = p.Client()
 		response, err = c.Do(req)
@@ -802,7 +801,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		user.Provider = pRequest.SocialPrvd
 		user.UserID = uuid.New().String()
 	} else {
-		enc = user.GetSocFetchUsr(pRequest)
+		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -1670,7 +1669,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 		//	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> takeSocialToken", enc.Error())
 		//	return reply, false, enc.Code(), enc.Msg()
 		//}
-		enc = user.GetSocFetchUsr(pRequest)
+		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -2190,7 +2189,6 @@ func GoglOtimpChgSocCertCnfm(c *gin.Context, pTokenKey string, pHttpReqNRes *bml
 
 		reply          bmlmafiamem.GoglOtimpChgSocCertCnfmReply
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
-		socCertReq     *bmlmafiamem.SocCertReq
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
@@ -2206,11 +2204,7 @@ func GoglOtimpChgSocCertCnfm(c *gin.Context, pTokenKey string, pHttpReqNRes *bml
 	tokenType = bcnmafiamem.TokenTypeP
 
 	// 소셜 회원정보 조회
-	socCertReq = &bmlmafiamem.SocCertReq{
-		MmbSocCertCd: pRequest.MmbSocCertCd,
-		SocCertCd:    pRequest.SocCertCd,
-	}
-	enc = user.GetSocFetchUsr(socCertReq)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2441,7 +2435,6 @@ func PinNoLostRegSocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafi
 
 		reply          bmlmafiamem.PinNoLostRegSocCertReply
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
-		socCertReq     *bmlmafiamem.SocCertReq
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		msgi    dbmlmafiamem.MmbSocGearInfo
@@ -2457,11 +2450,7 @@ func PinNoLostRegSocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafi
 	tokenType = bcnmafiamem.TokenTypeB
 
 	// 소셜 회원정보 조회
-	socCertReq = &bmlmafiamem.SocCertReq{
-		MmbSocCertCd: pRequest.MmbSocCertCd,
-		SocCertCd:    pRequest.SocCertCd,
-	}
-	enc = user.GetSocFetchUsr(socCertReq)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2793,10 +2782,7 @@ func SendSocRevoke(db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocC
 		msgi    dbmlmafiamem.MmbSocGearInfo
 	)
 
-	enc = user.GetSocFetchUsr(&bmlmafiamem.SocCertReq{
-		MmbSocCertCd: pMmbSocCertCd,
-		SocCertCd:    pSocCertCd,
-	})
+	enc = user.GetSocFetchUsr(pMmbSocCertCd, pSocCertCd)
 	if enc != nil {
 		return
 	}
