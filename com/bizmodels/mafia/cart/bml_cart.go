@@ -1107,6 +1107,21 @@ type PostMvgReply struct {
 	BltnNo   string `json:"bulletin_number"`     //게시번호
 }
 
+// RegIdsForPostMvg 게시물 이동에 필요한 각종 등록아이디들
+type RegIdsForPostMvg struct {
+	CartRegId     string
+	CartBrdRegId  string
+	CartPostRegId string
+	CartPostStCd  string
+	MvgBrdRegId   string
+}
+
+// ReplyNosForPostMvg 응답할 게시판 및 게시물 번호
+type ReplyNosForPostMvg struct {
+	BrdNo  string
+	BltnNo string
+}
+
 // BrdInfoInqReq CART-17-007 게시판 정보 조회
 type BrdInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
