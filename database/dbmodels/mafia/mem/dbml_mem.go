@@ -118,7 +118,7 @@ type MmbStplAgrm struct {
 
 // TableName : mmb_cncrn_sphr
 func (MmbStplAgrm) TableName() string {
-	return "mmb_cncrn_sphr"
+	return "mmb_stpl_agrm"
 }
 
 func (msa MmbStplAgrm) InitMmbStplAgrm() {
