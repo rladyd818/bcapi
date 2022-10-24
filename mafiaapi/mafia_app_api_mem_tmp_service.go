@@ -89,7 +89,7 @@ func revokeApple(c *gin.Context) {
 		}
 		req := reqInfo.D.(*bmlmafiamem.RevokeAppleReq)
 
-		enc := bizmafiaservice.SocSendRevokeToWithdrawal(db, c, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
+		enc := bizmafiaservice.SendSocRevoke(db, c, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
 
 		// 정상 처리 및 오류 정보 회신
 		if enc == nil {

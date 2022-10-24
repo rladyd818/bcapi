@@ -29,6 +29,7 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+	"github.com/google/uuid"
 
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/gin-gonic/gin"
@@ -362,11 +363,11 @@ func initAuthProviders() {
 	// 설정 파일에서 각 공급자별 정보를 가져옴
 	authCnfgrn := utility.GetConfig()
 	// redirect_uri
-	appleRedirectPath := authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Apple.RdrtPath
+	//appleRedirectPath := authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Apple.RdrtPath
 	googleRedirectPath := authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Google.RdrtPath
 	kakaoRedirectPath := authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Kakao.RdrtPath
-	utility.PrintLog(bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", authCnfgrn.AuthConfig.SvcURL)
-	utility.PrintLog(bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
+	//utility.PrintLog(bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", authCnfgrn.AuthConfig.SvcURL)
+	//utility.PrintLog(bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
 		//apple.New(authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
@@ -694,32 +695,35 @@ func nowIsAfterDays(db *gorm.DB, targetT time.Time, pDuration int) bool {
 // @Return bmlmafiamem.MmbStplListReply, bool, string, string
 func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, string) {
 	var (
-		dbmlStplInfos []dbmlmafiamem.StplInfo
-		dbmlStplInfo  dbmlmafiamem.StplInfo
-		membersTips   []bmlmafiamem.MmbStp
-		reply         bmlmafiamem.MmbStplListReply
-		err           error
-		enc           *utility.ErrNCode
+		dbmlStplInfo dbmlmafiamem.StplInfo
+		membersTips  []bmlmafiamem.MmbStp
+		reply        bmlmafiamem.MmbStplListReply
+		err          error
+		enc          *utility.ErrNCode
 	)
 
 	// 약관 목록 조회
-	err = db.Model(&dbmlStplInfo).Scan(&dbmlStplInfos).Error
+	err = db.Select(`stpl_info.stpl_no				StplNo
+							, cci.com_cd_nm 				StplNm
+							, stpl_info.mdty_yn 			MdtyYn
+							, stpl_info.stpl_offr_cd 		StplOffrCd
+							, stpl_info.stpl_ctt 			StplCtt
+							, stpl_info.stpl_file_logic_path StplFileUrl
+							`).
+		Model(&dbmlStplInfo).
+		Joins(`inner join com_cd_info cci on cci.com_cd = stpl_info.stpl_offr_cd`).
+		Scan(&membersTips).Error
 	if err != nil {
 		enc = enc.NewErrNCode("MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
 		return reply, false, enc.Code(), err.Error()
 	}
 
-	for _, val := range dbmlStplInfos {
-		membersTips = append(membersTips, bmlmafiamem.MmbStp{
-			StplNo:      val.StplNo,
-			StplNm:      val.StplOffrCd,
-			MdtyYn:      val.MdtyYn,
-			StplOffrCd:  val.StplOffrCd,
-			StplCtt:     val.StplCtt,
-			StplFileUrl: val.StplFileLogicPath,
-		})
-	}
 	reply.StplList = membersTips
+
+	if len(reply.StplList) < 1 || reply.StplList == nil {
+		reply.StplList = make([]bmlmafiamem.MmbStp, 0)
+	}
+
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbStplList > reply %+v", reply)
 
 	return reply, true, "", ""
@@ -797,7 +801,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		user.Email = pRequest.SocialUserEmail
 		user.AccessToken = pRequest.SocCertCd
 		user.Provider = pRequest.SocialPrvd
-		user.UserID = "11111111"
+		user.UserID = uuid.New().String()
 	} else {
 		enc = user.GetSocFetchUsr(pRequest)
 		if enc != nil {
@@ -1036,14 +1040,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400024, bcnmafiacommon.E000400024Caus, bcnmafiacommon.E000400024Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> 1")
 	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> 2")
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SocCert --> 2", mmbInfo)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SocCert --> 2", msgi)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SocCert --> 2", rClient)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SocCert --> 2", err)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SocCert --> 2", tokenType)
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
@@ -2246,7 +2243,7 @@ func GoglOtimpChgSocCertCnfm(c *gin.Context, pTokenKey string, pHttpReqNRes *bml
 
 	// 요청자와 소셜로그인한 사람 일치 여부
 	if strings.Compare(mmbInfo.MmbRegId, pMmbInfo.MmbRegId) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", mmbInfo.MmbRegId, pMmbInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", mmbInfo.MmbRegId, pMmbInfo.MmbRegId)
 		enc = enc.NewErrNCode("GoglOtimpChgSocCertCnfm --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2773,8 +2770,8 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 	return err
 }
 
-// SocSendRevokeToWithdrawal 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
-func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
+// SendSocRevoke 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
+func SendSocRevoke(db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
 	var (
 		err    error
 		user   User
@@ -2801,11 +2798,11 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbReg
 		return
 	}
 	if len(user.UserID) < 1 {
-		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
+		enc = enc.NewErrNCode("SendSocRevoke --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
 		return
 	}
 	if len(user.Email) < 1 {
-		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		enc = enc.NewErrNCode("SendSocRevoke --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
 		return
 	}
 
@@ -2814,28 +2811,28 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbReg
 	// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
 	enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> getMmbInfoNSocial()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> getMmbInfoNSocial()", enc.Error())
 		return
 	}
 
 	// 회원조회 실패시
 	if len(mmbInfo.MmbRegId) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
-		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
+		utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> mmbInfo.MmbRegId providerLoginDvCd[user.Provider]", providerLoginDvCd[user.Provider], "user.Email", user.Email)
+		enc = enc.NewErrNCode("SendSocRevoke --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
 		return
 	}
 
 	// 회원 검증
 	if strings.Compare(user.UserID, msgi.SocGearKy) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Compare(user.UserID, msgi.SocGearKy)", user.UserID, msgi.SocGearKy)
-		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg, errors.New("소셜 연동키와 유일한 사용자 아이디 불일치"))
+		utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", user.UserID, msgi.SocGearKy)
+		enc = enc.NewErrNCode("SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg, errors.New("소셜 연동키와 유일한 사용자 아이디 불일치"))
 		return
 	}
 
 	// 요청자와 소셜로그인한 사람 일치 여부
 	if strings.Compare(mmbInfo.MmbRegId, pMmbRegId) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Compare(mmbInfo.MmbRegId, pMmbRegId)", mmbInfo.MmbRegId, pMmbRegId)
-		enc = enc.NewErrNCode("SocSendRevokeToWithdrawal --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+		utility.PrintLog(bcncommon.SystemLogError, "SendSocRevoke --> Compare(mmbInfo.MmbRegId, pMmbRegId)", mmbInfo.MmbRegId, pMmbRegId)
+		enc = enc.NewErrNCode("SendSocRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
 		return
 	}
 
@@ -2843,7 +2840,7 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbReg
 	authCnfgrn := utility.GetConfig()
 
 	// 각 공급자별 처리
-	if strings.Compare(providersName[pMmbSocCertCd], bcnmafiamem.Apl) == 0 {
+	if strings.Compare(pMmbSocCertCd, bcnmafiamem.Apl) == 0 {
 
 		// Generate the client secret used to authenticate with Apple's validation servers
 		// Refer to the example files to see where to get secret, teamID, clientID, keyID
@@ -2854,27 +2851,26 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbReg
 		//keyID - Find the 10-char Key ID value from the portal
 		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
 		if err != nil {
-			return enc.NewErrNCode("GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
+			return enc.NewErrNCode("SendSocRevoke() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
-		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> secret", secret)
-		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocRevoke --> secret", secret)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
 
 		reqBody = apple.AppValidationTokenRequest{
 			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid,
 			ClientSecret: secret,
 			Code:         pSocCertCd,
 		}
-		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> reqBody", reqBody)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocRevoke --> reqBody", reqBody)
 
 		data = url.Values{}
 		data.Set("client_id", reqBody.ClientID)
 		data.Set("client_secret", reqBody.ClientSecret)
 		data.Set("token", reqBody.Code)
 
-		// func doRequest(ctx context.Context, client *http.Client, result interface{}, url string, data url.Values) error {
 		request, err = http.NewRequestWithContext(ctx, "POST", bcnmafiamem.RevokeAplUri, strings.NewReader(data.Encode()))
 		if err != nil {
-			return
+			return enc.NewErrNCode("SendSocRevoke() --> http.NewRequestWithContext()", bcnmafiacommon.E000400059, bcnmafiacommon.E000400059Caus, bcnmafiacommon.E000400059Msg, err)
 		}
 
 		client := NewWithURL(bcnmafiamem.RevokeAplUri)
@@ -2885,20 +2881,20 @@ func SocSendRevokeToWithdrawal(db *gorm.DB, ctx context.Context, pMmbNo, pMmbReg
 
 		res, err = client.client.Do(request)
 		if err != nil {
-			return
+			return enc.NewErrNCode("SendSocRevoke() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
 		}
 
 		defer res.Body.Close()
 
 		err = json.NewDecoder(res.Body).Decode(result)
-		utility.PrintLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> Decode", err.Error())
-		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> res.Body", res.Body)
-		utility.SprintfLog(bcncommon.SystemLogError, "SocSendRevokeToWithdrawal --> result", result)
-
+		if err != nil {
+			utility.SprintfLog(bcncommon.SystemLogError, "SendSocRevoke --> Decode", err)
+			utility.SprintfLog(bcncommon.SystemLogError, "SendSocRevoke --> res.Body", res.Body)
+			utility.SprintfLog(bcncommon.SystemLogError, "SendSocRevoke --> result", result)
+			return enc.NewErrNCode("SendSocRevoke() --> Decode(result)", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
+		}
 		return
 	}
-
-	enc = enc.NewErrNCode("SocSendRevokeToWithdrawal", "", "", "", err)
 
 	return
 }
