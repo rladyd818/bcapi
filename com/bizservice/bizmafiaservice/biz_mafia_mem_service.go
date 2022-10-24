@@ -746,7 +746,6 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
 		joinStep  string // 회원가입시 단계
-		stplRegId string
 		//user      goth.User // 소셜 인증 후 사용자 조회한 결과값
 		srvrTime time.Time
 		tx       *gorm.DB
@@ -984,23 +983,22 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		for i := 0; i < len(stpls); i++ {
 			// StplRegId 구하기
 			if strings.Compare(stpls[i].StplRegId, v.StplNo) == 0 {
-				stplRegId = stpls[i].StplRegId
+				mmbStplAgrm.StplRegId = stpls[i].StplRegId
 				break
 			}
 		}
-		if len(stplRegId) < 1 {
+		// 동의항목 유효성 검사 - 동의항목의 약관번호에 맞는 약관등록아이디가 없다면 오류 발생
+		if len(mmbStplAgrm.StplRegId) < 1 {
 			enc = enc.NewErrNCode("SocCert --> Compare(stpls[i].StplRegId, v.StplNo)", bcnmafiacommon.E000400061, bcnmafiacommon.E000400061Caus, bcnmafiacommon.E000400061Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		mmbStplAgrm.StplRegId = stplRegId
 		mmbStplAgrm.AgrmYn = bcnmafiacart.FlagY
 		mmbStplAgrm.AgrmDtm = srvrTime
 		mmbStplAgrms = append(mmbStplAgrms, mmbStplAgrm)
 		mmbStplAgrm.InitMmbStplAgrm()
-		stplRegId = ""
 	}
 
-	crdValid = db.Create(&mmbStplAgrm)
+	crdValid = db.Create(&mmbStplAgrms)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
@@ -1014,8 +1012,6 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-
-	// TODO : 웹의 경우 디바이스 별도 처리 필요.
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
