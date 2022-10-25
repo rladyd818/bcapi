@@ -1,0 +1,76 @@
+pipeline {
+  agent any
+  environment {
+    IMAGE_TAG="develop"
+  }
+
+  stages {
+    stage("Source") {
+      steps {
+        git branch: 'develop', credentialsId: 'asprin107', url: 'https://github.com/reappay/bcapi.git'
+      }
+    }
+
+    stage("Build") {
+      steps {
+        sh '''
+            docker build -t rs-voting-bcapi:${IMAGE_TAG} -f ./Dockerfile .
+            docker tag rs-voting-bcapi:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("ECR login") {
+      steps {
+        sh '''
+            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+        '''
+      }
+    }
+
+    stage("Container Image Push") {
+      steps {
+        sh '''
+          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("Suspend AutoScaling Launch") {
+      steps {
+        sh '''
+          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep asg-mafia-bnd-dev)
+          echo "AutoScalingGroup Name - $ASG_NAME"
+          echo $ASG_NAME > asg_name.txt
+          aws autoscaling suspend-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
+        '''
+      }
+    }
+
+    stage ("Revision") {
+      steps {
+        sh '''
+          tar -zcvf revision.tgz --exclude=./revision.tgz .
+          s3 mv revision.tgz s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bnd-dev/${env.BUILD_ID}
+        '''
+      }
+    }
+
+//     stage ("Deploy") {
+//       steps {
+//         sh '''
+//           DEPLOYMENT_ID=$(aws deploy create-deployment --application-name cd-dg-mafia-bnd-dev --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-dev/${env.BUILD_ID}/revision.tgz,bundleType=tgz | jq -r '.deploymentId')
+//         '''
+//       }
+//     }
+
+    stage("Resume AutoScaling Launch") {
+      steps {
+        sh '''
+          ASG_NAME=$(cat asg_name.txt)
+          aws autoscaling resume-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
+        '''
+      }
+    }
+  }
+}
