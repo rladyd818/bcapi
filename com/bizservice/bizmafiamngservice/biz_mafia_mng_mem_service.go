@@ -245,7 +245,7 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		msa.agrm_dtm,
 		msa.dagrm_dtm,
 		msa.agrm_yn,
-		si.stpl_no,ㅇ
+		si.stpl_no,
 		si.stple_ver,
 		si.mdty_yn, cc1.com_cd_nm as stpl_st_nm
 	`)
