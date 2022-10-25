@@ -2245,6 +2245,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			// 초대를 요청한 회원
 			frndIvtn.IvtnRegMmbRegId = pMmbInfo.MmbRegId
 			frndIvtn.CartRegId = cartNEnty.CartRegId
+			frndIvtn.NrstInvdt = srvrTime
 			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
 			// 일주일 후 재초대가 가능하므로 upsert
 			crdValid = db.Clauses(clause.OnConflict{
