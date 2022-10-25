@@ -1099,7 +1099,7 @@ func MmbWtddtReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 		// 카테고리별FAQ정보조회
-		resultFlag, errCd, errMsg := bizmafiaservice.MmbWtddt(db, mmbInfo, reqInfo.D.(*bmlmafiamem.WtddtReqInfo), httpReqNRes, tokenKey)
+		resultFlag, errCd, errMsg := bizmafiaservice.MmbWtddt(db, c, mmbInfo, reqInfo.D.(*bmlmafiamem.WtddtReqInfo), httpReqNRes, tokenKey)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

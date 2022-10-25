@@ -9,6 +9,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
+	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"strings"
@@ -713,7 +714,7 @@ func MmbLgout(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgoutReqInfo *bmlmafia
 // @Description : MAF_111-2(체크전),(체크후)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pHttp bmlmafiamem.HttpReqNRes
 // @Return bool, string, string
-func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
+func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
 	//가입한카르텔, 가입한카르텔별등급확인
 	var (
 		wtddtMmbNtryCartInfos []bmlmafiamem.WtddtMmbNtryCartInfos     // 탈퇴회원가입카르텔정보
@@ -746,6 +747,12 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 	d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
 	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 	d1 = d1.Count(&cntNtryCart)
+
+	// 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제(애플)
+	enc := SendSocRevoke(db, c, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
+	if enc != nil {
+		return false, enc.Code(), enc.Msg()
+	}
 
 	// 회원가입이 완료된 경우에만 회원탈퇴
 	if mmbStCd == "MB00500005" {
