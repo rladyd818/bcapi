@@ -609,7 +609,7 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 
 // NotiMttrInfoInq : 공지사항정보조회
 // @Summary : Mafia_114
-// @Description : 마피아 각 공지사항 하위 내용
+// @Description : 마피아 각 공지사항 하위 정보
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq
 // @Return bool, string, string, bmlmafiamem.NotiMttrInfoReply
 func NotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq) (bool, string, string, bmlmafiamem.NotiMttrInfoReply) {
@@ -672,7 +672,7 @@ func FaqListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlm
 
 // FaqInfoInq : FAQ정보조회
 // @Summary : Mafia_115
-// @Description : 각 FAQ별 내ㅅ
+// @Description : 각 FAQ별 하위 정보
 // @Param db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq
 // @Return bool, string, string, bmlmafiamem.FaqCtgrInfoReply
 func FaqInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq) (bool, string, string, bmlmafiamem.FaqCtgrInfoReply) {
@@ -1116,15 +1116,16 @@ func MmbWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafia
 }
 
 // MmbNotcListInq : 회원알림목록조회
-// @Summary : Mafia_115
-// @Description : 각 FAQ별 내ㅅ
+// @Summary :
+// @Description :
 // @Param db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq
 // @Return bool, string, string, bmlmafiamem.FaqCtgrInfoReply
 func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *bmlmafiamem.MmbNotcListReq) (bool, string, string, bmlmafiamem.MmbNotcListReply) {
 
 	var mmbNotcListReply bmlmafiamem.MmbNotcListReply
 
-	d1 := db.Select(`
+	d1 := db.Scopes(utility.MblePaginate(int(pMmbNotcListReq.PageNo), int(pMmbNotcListReq.Pagerecnum), "mn.sndgdt DESC"))
+	d1 = d1.Select(`
 			mn.notc_typ_cd,
 			mn.cc1.com_cd_nm AS notc_typ_nm,
 			mn.notc_title,
@@ -1132,7 +1133,7 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 			mn.relay_info,
 			mn.sndgdt,
 			mi.mmb_no AS snd_mmb_no,
-			mi.nick AS snd_mmb_nick
+			mi.nick AS snd_mmb_nick,
 			nci.img_logic_path AS snd_mmb_prof_nft_card_img_url
 		`)
 	d1 = d1.Table(`mmb_notc mn`)
@@ -1141,7 +1142,7 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AL001' AND use_yn = 'Y') cc1 on cc1.com_cd = mn.notc_typ_cd`)
 	d1 = d1.Where(`mn.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
-	if err := d1.Scan(&mmbNotcListReply).Error; err != nil {
+	if err := d1.Scan(&mmbNotcListReply.MmbNotcList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbNotcListInq-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000705033, err.Error())
 		return false, bcnmafiacommon.E000705033, bcnmafiacommon.E000705033Msg, bmlmafiamem.MmbNotcListReply{}
