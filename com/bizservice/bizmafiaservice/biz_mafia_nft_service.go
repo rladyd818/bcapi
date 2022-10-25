@@ -1076,7 +1076,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 		defer rClient.Close()
 
 		var idx int
-		bizWltRedisKey := "BWTX" + pNftCrdMingReq.BlkchnDvCd
+		bizWltRedisKey := "BWTX" + pNftCrdMingReq.BlkchnDvCd + "BC00700003"
 		getKeyErr := rClient.GetKey(bizWltRedisKey, &idx)
 		if getKeyErr != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->GetKey", "redisKey", bizWltRedisKey)
@@ -1086,7 +1086,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 
 		// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
 		var bizWlts []dbmlmafiacommon.BizWlt
-		dbBizWlts := db.Table("biz_wlt").Order("regdt").Scan(&bizWlts)
+		dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Order("regdt").Scan(&bizWlts)
 		if err := dbBizWlts.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->dbBizWlts.Scan")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800015Msg, err.Error())

@@ -25,7 +25,7 @@ type MmbStp struct {
 type SocCertReq struct {
 	MmbSocCertCd    string    `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd       string    `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	AgrmStplList    []AgrmStp `json:"agree_stip_list" binding:"omitempty"`          //동의약관목록
+	AgrmStplList    []AgrmStp `json:"agree_stip_list" binding:"required"`           //동의약관목록
 	SocialUserEmail string    `json:"social_user_eml"`
 	SocialPrvd      string    `json:"social_prvd"`
 	SocialFake      string    `json:"social_fake"`
@@ -37,7 +37,7 @@ type SocCertReply struct {
 }
 
 type AgrmStp struct {
-	StplNo string `json:"stip_number" binding:"omitempty"` //약관번호
+	StplNo string `json:"stip_number" binding:"required"` //약관번호
 }
 
 // HttpReqNRes 소셜인증용 http request, response
@@ -141,7 +141,13 @@ type GoglOtimpCertReply struct {
 }
 
 // LgnSocCertReq MEM-05-001 로그인 소셜 인증 요청
-type LgnSocCertReq = SocCertReq
+type LgnSocCertReq struct {
+	MmbSocCertCd    string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd       string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	SocialUserEmail string `json:"social_user_eml"`
+	SocialPrvd      string `json:"social_prvd"`
+	SocialFake      string `json:"social_fake"`
+}
 type LgnSocCertReply struct {
 	SessTkn      string `json:"session_token"`              //세션토큰
 	MmbStCd      string `json:"member_state_code"`          //회원상태코드

@@ -14,7 +14,8 @@ type DelMbrInfoReply struct {
 }
 
 type RevokeAppleReq struct {
-	MmbRegID     string `json:"mmb_reg_id"`                                   // 회원등록아이디
+	MmbRegID     string `json:"mmb_reg_id" binding:"omitempty"`               // 회원등록아이디
+	MmbNo        string `json:"member_number" binding:"omitempty"`            //회원번호
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
 	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
 }
