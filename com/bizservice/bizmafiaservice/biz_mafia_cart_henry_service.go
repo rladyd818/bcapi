@@ -2175,7 +2175,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // @Description : 초대자는 초대대상자를 1주일에 한번만 초대 가능. 초대자는 초대대상이 다를 경우 날짜 제한없이 모두 초대 가능함. 가입대기인 회원은 초대 안됨. 초대 후 알림으로 메시지 전달됨.
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnReqReq
 // @Return bmlmafiacart.CartIvtnReqReply, bool, string, string
-func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo,
 	pRequest *bmlmafiacart.CartIvtnReqReq) (bmlmafiacart.CartIvtnReqReply, bool, string, string) {
 	var (
 		reply         bmlmafiacart.CartIvtnReqReply
@@ -2187,6 +2187,11 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		enc           *utility.ErrNCode
 		srvrTime      time.Time
 		crdValid      *gorm.DB
+
+		pushMsgData    bmlmafiacommon.PushMsgAL00100004
+		pushMsgReqInfo map[string]string
+		resultFlag     bool
+		errCd, errMsg  string
 	)
 
 	// 초대자의 카르텔 맴버 여부 확인
@@ -2211,8 +2216,10 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 초대자가 초대대상을 초대한 이력을 조회
-	frndIvtn.MmbRegId = pMmbInfo.MmbRegId
-	frndIvtn.IvtnRegMmbRegId = frndMmbInfo.MmbRegId
+	// 초대를 받은 회원
+	frndIvtn.MmbRegId = frndMmbInfo.MmbRegId
+	// 초대를 요청한 회원
+	frndIvtn.IvtnRegMmbRegId = pMmbInfo.MmbRegId
 	frndIvtn.CartRegId = cartNEnty.CartRegId
 	err = db.Limit(1).Find(&frndIvtn, &frndIvtn).Error
 	if err != nil {
@@ -2260,6 +2267,21 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			if crdValid.RowsAffected < 1 {
 				enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
 				return reply, false, enc.Code(), enc.Msg()
+			}
+
+			// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+			pushMsgData.CartNm = cartNEnty.CartNm
+			pushMsgData.IvtnMmbNick = frndMmbInfo.Nick
+
+			resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+			if !resultFlag {
+				enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
+			}
+
+			// Push 발송
+			resultFlag, errCd, errMsg = utility.MsgTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdCartIvtn, pMmbInfo.MmbRegId, frndMmbInfo.MmbNo, frndMmbInfo.MmbRegId, pushMsgReqInfo)
+			if !resultFlag {
+				enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
 			}
 		} else {
 			// 가입정보가 있다면 초대대상자의 카르텔회원 상태를 반환하게 됨. 단, 메시지가 초대대상자로 되어 있지 않고 "회원"이라고만 되어 있기에 오해가 생길 수 있음. 그래서 반환되는 메시지의 회원은 초대대상 회원임.

@@ -809,7 +809,17 @@ func cartIvtnReqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartIvtnReq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnReqReq))
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartIvtnReq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartIvtnReqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
