@@ -51,7 +51,7 @@ pipeline {
       steps {
         sh '''
           tar -zcvf revision.tgz --exclude=./revision.tgz .
-          s3 mv revision.tgz s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bnd-dev/${env.BUILD_ID}
+          aws s3 mv revision.tgz s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tgz
         '''
       }
     }
