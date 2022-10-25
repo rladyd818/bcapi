@@ -50,19 +50,22 @@ pipeline {
     stage ("Revision") {
       steps {
         sh '''
-          tar -zcvf revision.tgz --exclude=./revision.tgz .
-          aws s3 mv revision.tgz s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tgz
+          tar -cf revision.tar --exclude=./revision.tar ./
+          aws s3 mv revision.tar s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tar
         '''
       }
     }
 
-//     stage ("Deploy") {
-//       steps {
-//         sh '''
-//           DEPLOYMENT_ID=$(aws deploy create-deployment --application-name cd-dg-mafia-bnd-dev --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-dev/${env.BUILD_ID}/revision.tgz,bundleType=tgz | jq -r '.deploymentId')
-//         '''
-//       }
-//     }
+    stage ("Deploy") {
+      steps {
+        sh '''
+          DEPLOYMENT_ID=$(aws deploy create-deployment --application-name cd-mafia-bnd-dev \
+                          --deployment-group-name cd-dg-mafia-bnd-dev \
+                          --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tar,bundleType=tar \
+                          | jq -r '.deploymentId')
+        '''
+      }
+    }
 
     stage("Resume AutoScaling Launch") {
       steps {
