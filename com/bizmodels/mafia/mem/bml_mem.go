@@ -16,6 +16,7 @@ type MmbStp struct {
 	StplNo      string `json:"stip_number"`     //약관번호
 	StplNm      string `json:"stip_name"`       //약관명
 	MdtyYn      string `json:"mdtry_fg"`        //필수여부
+	StplCd      string `json:"stip_code"`       //약관코드
 	StplOffrCd  string `json:"stip_offer_code"` //약관제공코드
 	StplCtt     string `json:"stip_contents"`   //약관내용
 	StplFileUrl string `json:"stip_file_url"`   //약관파일URL
