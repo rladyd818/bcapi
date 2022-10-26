@@ -1008,7 +1008,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 	crdValid = nil
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-	if strings.Compare(pWebAppTokenInfo.TokenType, bcnmafiamem.CntnDvApp) == 0 {
+	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
 		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
 		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
 			Limit(1).Find(&mmbDvic).Error
@@ -1779,7 +1779,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 	pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-	if strings.Compare(pWebAppTokenInfo.TokenType, bcnmafiamem.CntnDvApp) == 0 {
+	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
 		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
 		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
 			Limit(1).Find(&mmbDvic).Error
@@ -2658,7 +2658,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	}
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-	if strings.Compare(pWebAppTokenInfo.TokenType, bcnmafiamem.CntnDvApp) == 0 {
+	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
 		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
 		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
 			Limit(1).Find(&mmbDvic).Error
