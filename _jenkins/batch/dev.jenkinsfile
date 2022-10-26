@@ -1,0 +1,74 @@
+pipeline {
+  agent any
+  environment {
+    IMAGE_TAG="develop"
+  }
+
+  stages {
+    stage("Source") {
+      steps {
+        git branch: 'develop', credentialsId: 'asprin107', url: 'https://github.com/reappay/bcapi.git'
+      }
+    }
+
+    stage("Build") {
+      steps {
+        sh '''
+            docker build -t ecr-mafia-batch-mgr:${IMAGE_TAG} -f ./Dockerfile .
+            docker tag ecr-mafia-batch-mgr:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("ECR login") {
+      steps {
+        sh '''
+            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+        '''
+      }
+    }
+
+    stage("Container Image Push") {
+      steps {
+        sh '''
+          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("STOP Origin") {
+      steps {
+        script {
+            withCredentials([sshUserPrivateKey(credentialsId: 'batch-user', keyFileVariable: 'identity', passphraseVariable: '', usernameVariable: 'userName')]) {
+                def remote = [:]
+                remote.name = 'batch-dev'
+                remote.host = '13.125.227.93'
+                remote.user = userName
+                remote.identityFile = identity
+                remote.allowAnyHosts = true
+                sshCommand(remote: remote, command: "docker-compose -f batch-compose.yaml down")
+                sshCommand(remote: remote, command: "docker rmi 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:develop")
+                sshRemove(remote: remote, path: '/home/ec2-user/batch-compose.yaml')
+            }
+        }
+      }
+    }
+
+    stage("Start Replacement") {
+      steps {
+        script {
+            withCredentials([sshUserPrivateKey(credentialsId: 'batch-user', keyFileVariable: 'identity', passphraseVariable: '', usernameVariable: 'userName')]) {
+                def remote = [:]
+                remote.name = 'batch-dev'
+                remote.host = '13.125.227.93'
+                remote.user = userName
+                remote.identityFile = identity
+                remote.allowAnyHosts = true
+                sshPut(remote: remote, from: '_jenkins/compose/dev/batch-compose.yaml', into: '/home/ec2-user')
+                sshCommand(remote: remote, command: "docker-compose -f batch-compose.yaml up -d")
+            }
+        }
+      }
+    }
+  }
+}
