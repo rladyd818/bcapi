@@ -39,7 +39,7 @@ pipeline {
     stage("Suspend AutoScaling Launch") {
       steps {
         sh '''
-          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep asg-mafia-bnd-dev)
+          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep mafia-bnd-dev)
           echo "AutoScalingGroup Name - $ASG_NAME"
           echo $ASG_NAME > asg_name.txt
           aws autoscaling suspend-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
