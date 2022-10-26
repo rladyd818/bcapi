@@ -12,6 +12,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
+	"fmt"
 	"math/big"
 	"net/http"
 	"path/filepath"
@@ -459,6 +460,10 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
+
+	fmt.Println("biz_wlt_reg_id: " + bizWltRegID)
+	fmt.Println("wlt_addr: " + address)
+	fmt.Println("password: " + hashed)
 
 	return true, "", ""
 }
