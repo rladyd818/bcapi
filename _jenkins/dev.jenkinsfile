@@ -63,6 +63,20 @@ pipeline {
                           --deployment-group-name cd-dg-mafia-bnd-dev \
                           --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tar,bundleType=tar \
                           | jq -r '.deploymentId')
+
+          while [ $DEPLOY_STATUS != 'Succeeded' ]; \
+          do \
+             sleep 15s; \
+             DEPLOY_STATUS=$(aws deploy get-deployment --deployment-id $DEPLOYMENT_ID | jq -r '.deploymentInfo.status'); \
+             echo "$DEPLOYMENT_ID status is $DEPLOY_STATUS"
+             if [ $DEPLOY_STATUS == 'Failed' ]; then; \
+               exit 1; \
+             elif [ $DEPLOY_STATUS == 'Stopped' ]; then; \
+               exit 1; \
+             fi; \
+          done
+
+          echo "$DEPLOYMENT_ID is Succeeded."
         '''
       }
     }
