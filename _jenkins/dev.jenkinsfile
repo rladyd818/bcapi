@@ -11,30 +11,30 @@ pipeline {
       }
     }
 
-//     stage("Build") {
-//       steps {
-//         sh '''
-//             docker build -t rs-voting-bcapi:${IMAGE_TAG} -f ./Dockerfile .
-//             docker tag rs-voting-bcapi:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
-//         '''
-//       }
-//     }
-//
-//     stage("ECR login") {
-//       steps {
-//         sh '''
-//             aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
-//         '''
-//       }
-//     }
-//
-//     stage("Container Image Push") {
-//       steps {
-//         sh '''
-//           docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
-//         '''
-//       }
-//     }
+    stage("Build") {
+      steps {
+        sh '''
+            docker build -t rs-voting-bcapi:${IMAGE_TAG} -f ./Dockerfile .
+            docker tag rs-voting-bcapi:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("ECR login") {
+      steps {
+        sh '''
+            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+        '''
+      }
+    }
+
+    stage("Container Image Push") {
+      steps {
+        sh '''
+          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+        '''
+      }
+    }
 
     stage("Suspend AutoScaling Launch") {
       steps {

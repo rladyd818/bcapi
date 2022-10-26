@@ -58,12 +58,23 @@ pipeline {
 
     stage ("Deploy") {
       steps {
-        sh '''
-          DEPLOYMENT_ID=$(aws deploy create-deployment --application-name cd-mafia-bnd-prd \
-                            --deployment-group-name cd-dg-mafia-bnd-prd \
-                            --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-prd/${BUILD_ID}/revision.tar,bundleType=tar \
-                            | jq -r '.deploymentId')
-        '''
+        script {
+          env.DEPLOYMENT_ID = sh(returnStdout: true, script:"aws deploy create-deployment --application-name cd-mafia-bnd-prd \
+            --deployment-group-name cd-dg-mafia-bnd-prd \
+            --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-prd/${BUILD_ID}/revision.tar,bundleType=tar \
+            | jq -r '.deploymentId'").trim()
+          echo "DEPLOYMENT_ID - ${DEPLOYMENT_ID}"
+          env.DEPLOY_STATUS="InProgress"
+          while("${DEPLOY_STATUS}" == "InProgress") {
+            sleep 15
+            env.DEPLOY_STATUS = sh(returnStdout: true, script:"aws deploy get-deployment --deployment-id ${DEPLOYMENT_ID} | jq -r '.deploymentInfo.status'").trim()
+            echo "${DEPLOYMENT_ID} status is ${DEPLOY_STATUS}"
+            if("${DEPLOY_STATUS}" == "Failed" || "${DEPLOY_STATUS}" == "Stopped") {
+                sh("exit 1")
+            }
+          }
+          echo "${DEPLOYMENT_ID} is ${DEPLOY_STATUS}."
+        }
       }
     }
 
