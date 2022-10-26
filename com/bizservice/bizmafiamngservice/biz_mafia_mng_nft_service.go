@@ -534,7 +534,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// 스마트컨트랙트 정보 가져옴
 		var smctrtInfo dbmlmafianft.SmctrtInfo
-		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_Addr = ? AND smctrt_st_cd = 'BC00400001'", pMafCrdMing.SmctrtAddr).Order("regdt DESC").Take(&smctrtInfo)
+		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001'", pMafCrdMing.SmctrtAddr).Order("regdt DESC").Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
@@ -1308,8 +1308,6 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		TrscAmt:         0,
 		NftTknId:        nftCrdInfo.NftTknId,
 		PchTrsnId:       "",
-		NftTrscStCd:     "NF00700009", // 폐기
-
 	}
 
 	// 트랜잭션 시작
@@ -1396,7 +1394,8 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		switch txStatus {
 		case bcnmafiacommon.TxStatusP:
 			// pending일 때 처리
-			nftCrd.NftCrdStCd = "NF00300013" // 카드상태 폐기중으로 변경
+			nftCrd.NftCrdStCd = "NF00300013"       // 카드상태 폐기중으로 변경
+			crdTrscData.NftTrscStCd = "NF00700010" // 거래상태 폐기중
 			hashString := txInfo.Hash.Hex()
 			utility.PrintLog(bcncommon.SystemLogInfo, "MafCrdDelReqJob-->pending job", hashString+" is pending")
 
@@ -1413,7 +1412,8 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 			}
 		case bcnmafiacommon.TxStatusS:
 			// 성공일 때 처리
-			nftCrd.NftCrdStCd = "NF00300006" // 카드상태 폐기로 변경
+			nftCrd.NftCrdStCd = "NF00300006"       // 카드상태 폐기로 변경
+			crdTrscData.NftTrscStCd = "NF00700009" // 거래상태 폐기완료
 
 			// 카드 거래 정보 테이블에 실제사용된 수수료 입력
 			realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
@@ -1429,10 +1429,11 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 
 		case bcnmafiacommon.TxStatusF:
 			// 실패일 때 처리
-			nftCrd.NftCrdStCd = "NF00300014" // 카드상태 폐기실패로 변경
-			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->burn failed")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, txStatus)
-			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
+			nftCrd.NftCrdStCd = "NF00300014"       // 카드상태 폐기실패로 변경
+			crdTrscData.NftTrscStCd = "NF00700011" // 거래상태 폐기실패
+			// utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->burn failed")
+			// utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, txStatus)
+			// return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
 		// 업무지갑 밸런스 가져옴

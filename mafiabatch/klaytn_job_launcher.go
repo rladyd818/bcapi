@@ -28,6 +28,7 @@ import (
 const klaytnJobLauncherPeriod = 1 * time.Second
 const klaytnJobLauncherCyc4Redis = 5
 const klaytnJobLauncherMaxRoutineNum = 32
+const klaytnJobLauncherMaxTxErrNum = 3
 
 const klaytnJobBachRedisKeyPrefix = "BlkGathTrsn_K0x"
 const klaytnJobBachRedisKeyPrefixLen = len(klaytnJobBachRedisKeyPrefix)
@@ -62,6 +63,7 @@ type jobItem struct {
 	procTrsnId string
 	state      int
 	trialCnt   uint
+	txErrCnt   uint
 	nextTm     time.Time
 	updateCtx  interface{}
 	saved      bool
@@ -74,6 +76,7 @@ type klaytnJobLauncherCtx struct {
 	cumErrNum uint
 }
 
+// redis
 type jobItemCtx struct {
 	BachJobNm  string          `json:"bach_job_nm"`
 	Gathday    time.Time       `json:"gathday"`
@@ -88,6 +91,7 @@ type jobItemCtx struct {
 	ProcTrsnId string          `json:"proc_trsn_id"`
 }
 
+// local dump
 type dumpHeader struct {
 	State      int    `json:"state"`
 	ExecJobCd  string `json:"exec_job_cd"`
@@ -309,6 +313,10 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		// need admin alarm
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
 		job.state = jobStateClear
+	} else if job.txErrCnt >= klaytnJobLauncherMaxTxErrNum {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Failed to handle this transaction. (multiple failures on BC node). Deleting redis key:"+job.key)
+		job.state = jobStateClear
 	}
 
 	if err != nil && (job.state == jobStateUpdate || job.state == jobStateUpdateRedis) {
@@ -331,18 +339,14 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		}
 	}
 
-	if job.state == jobStateTrack {
-		if job.trialCnt < klaytnTrialMax1 {
-			job.nextTm = job.nextTm.Add(klaytnRetryTime1)
-		} else if job.trialCnt < klaytnTrialMax2 {
-			job.nextTm = job.nextTm.Add(klaytnRetryTime2)
-		} else if job.trialCnt < klaytnTrialMax3 {
-			job.nextTm = job.nextTm.Add(klaytnRetryTime3)
-		} else {
-			job.nextTm = job.nextTm.Add(klaytnRetryTime4)
-		}
-	} else {
+	if job.trialCnt < klaytnTrialMax1 {
 		job.nextTm = job.nextTm.Add(klaytnRetryTime1)
+	} else if job.trialCnt < klaytnTrialMax2 {
+		job.nextTm = job.nextTm.Add(klaytnRetryTime2)
+	} else if job.trialCnt < klaytnTrialMax3 {
+		job.nextTm = job.nextTm.Add(klaytnRetryTime3)
+	} else {
+		job.nextTm = job.nextTm.Add(klaytnRetryTime4)
 	}
 
 	return err
@@ -381,6 +385,23 @@ func klaytnBachGathTrsnJobInit(w *batch.Work, job *jobItem) (err error) {
 	trsnId := job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
 
 	if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
+		dbSrch := db.Table("biz_wlt biz")
+		dbSrch = dbSrch.Select("biz.wlt_addr")
+		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdKlaytn)
+		dbSrch = dbSrch.Where("biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
+		dbSrch = dbSrch.Limit(1).Find(&job.bizWltAddr)
+		if dbSrch.Error != nil {
+			return dbSrch.Error
+		} else if strings.Compare(job.bizWltAddr, "") == 0 {
+			// need admin alarm
+			utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobInit->dbSrch (coin)", "[FATAL] Failed to find biz wallet... ignoring trsnId:"+trsnId+" mmbWltAddr:"+job.mmbWltAddr)
+
+			job.execJobCd = bachExecJobCdClear
+			job.state = jobStateClear
+
+			return errors.New("failed to find biz wallet")
+		}
+
 		job.execJobCd = bachExecJobCdFeeCharging
 		job.state = jobStateRun
 
@@ -395,9 +416,14 @@ func klaytnBachGathTrsnJobInit(w *batch.Work, job *jobItem) (err error) {
 		dbSrch = dbSrch.Select("cntz_apv_yn, biz.wlt_addr AS biz_wlt_addr")
 		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdMafi)
 		dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt_addr = ?", "0x"+job.smctrtAddr)
-		dbSrch = dbSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
+		if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
+			dbSrch = dbSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
+		} else { // trsnKindCdNft
+			dbSrch = dbSrch.Joins("INNER JOIN nft_crd nft ON nft.smctrt_reg_id = smctrt.smctrt_reg_id AND nft.nft_tkn_id = ?", job.nftTknId)
+			dbSrch = dbSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = nft.biz_wlt_reg_id")
+		}
 		dbSrch = dbSrch.Where("cntz.wlt_reg_seq = wlt.wlt_reg_seq AND cntz.smctrt_reg_id = smctrt.smctrt_reg_id")
-		dbSrch = dbSrch.Find(&srchRslt)
+		dbSrch = dbSrch.Limit(1).Find(&srchRslt)
 		if dbSrch.Error != nil {
 			return dbSrch.Error
 		} else if strings.Compare(srchRslt.BizWltAddr, "") == 0 {
@@ -442,30 +468,20 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 
 	if job.state == jobStateRun {
 		var trsnInfo *web3.Transaction
-		var coinTknCd2Send string
-		if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
-			coinTknCd2Send = coinTknCdKlaytn
-		} else {
-			coinTknCd2Send = coinTknCdMafi
-		}
 
 		var srchRslt struct {
-			BizWltAddr  string
-			BizWltPsw   string
+			WltPsw      string
 			HoldCoinQnt decimal.Decimal
 			SrvrTime    time.Time
 		}
 
-		dbWltSrch := db.Table("mmb_wlt wlt")
-		dbWltSrch = dbWltSrch.Select("biz.wlt_addr AS biz_wlt_addr, biz.wlt_psw AS biz_wlt_psw, biz.hold_coin_qnt, now() AS srvr_time")
-		dbWltSrch = dbWltSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
-		dbWltSrch = dbWltSrch.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCd2Send)
+		dbWltSrch := db.Table("biz_wlt")
+		dbWltSrch = dbWltSrch.Select("wlt_psw, hold_coin_qnt, now() AS srvr_time")
+		dbWltSrch = dbWltSrch.Where("wlt_addr = ?", job.bizWltAddr)
 		dbWltSrch = dbWltSrch.Limit(1).Find(&srchRslt)
 		if dbWltSrch.Error != nil {
 			return dbWltSrch.Error
 		}
-
-		job.bizWltAddr = srchRslt.BizWltAddr
 
 		var feeDec decimal.Decimal
 		var feeBig *big.Int
@@ -480,7 +496,7 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		}
 
 		path := filepath.Join(blkchnDvCdKlaytn, "0x"+job.bizWltAddr, "0x"+job.bizWltAddr+".json")
-		trsnInfo, err = klaytnBachSendCoin(client, job.bizWltAddr, job.mmbWltAddr, feeBig, srchRslt.BizWltPsw, bcnmafiacommon.Wk, path, bcnmafiacommon.MafiaBucketBwKeyFile)
+		trsnInfo, err = klaytnBachSendCoin(client, job.bizWltAddr, job.mmbWltAddr, feeBig, srchRslt.WltPsw, bcnmafiacommon.Wk, path, bcnmafiacommon.MafiaBucketBwKeyFile)
 		if err != nil {
 			return err
 		}
@@ -582,6 +598,7 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 			} else {
 				// retry
 				job.state = jobStateRun
+				job.txErrCnt++
 			}
 
 			job.trialCnt = 0
@@ -713,6 +730,7 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 				// retry from fee charging
 				job.execJobCd = bachExecJobCdFeeCharging
 				job.state = jobStateRun
+				job.txErrCnt++
 			}
 
 			job.trialCnt = 0
@@ -916,6 +934,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 				} else {
 					job.state = jobStateRun
 				}
+				job.txErrCnt++
 			}
 
 			job.trialCnt = 0
@@ -1081,6 +1100,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 
 				// retry
 				job.state = jobStateRun
+				job.txErrCnt++
 			}
 
 			job.trialCnt = 0
@@ -1172,10 +1192,14 @@ func klaytnBachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee
 		txNftProc = txNftProc.Updates(updStr)
 		if txNftProc.Error != nil {
 			return txNftProc.Error
-		} else if txNftProc.RowsAffected != 2 {
+		} else if txNftProc.RowsAffected == 1 {
+			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnBachUpdateWltTrsnProcTx->txNftProc", "something wrong... is it duplicate? need to check blk_gath_trsn with trsnId:", trsnId)
+			return nil
+		} else if txNftProc.RowsAffected == 2 { // normal case
+			return nil
+		} else {
 			return errors.New("failed to update")
 		}
-		return nil
 	} else {
 		txNftProc := tx.Table("blk_gath_wlt_trsn_proc proc")
 		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
@@ -1545,7 +1569,7 @@ func loadJobItemDump(job *jobItem) (err error) {
 			job.updateCtx = &ctx
 
 		case bachExecJobCdNftTransfer:
-			var ctx dbmlmafiablk.BlkGathWltTrsnProc
+			var ctx dbmlmafiablk.BlkGathNftTrsnProc
 			job.updateCtx = &ctx
 
 			//default: should not be happened

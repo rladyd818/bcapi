@@ -17,6 +17,11 @@ const (
 	Apl = "MB00400002"
 	Ggl = "MB00400003"
 
+	// 접속구분코드
+	CntnDvApp    = "CM00500001"
+	CntnDvWeb    = "CM00500002"
+	CntnDvMblWeb = "CM00500003"
+
 	MmbGrdCapo     = "MB00700001" //	카포
 	MmbGrdGangster = "MB00700002" //	갱스터
 	MmbGrdCommon   = "MB00700003" //	시민
