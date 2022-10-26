@@ -772,6 +772,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 
 		user User
 	)
+	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> 회원가입!!!!")
 
 	// 동의항목 확인 - 필수
 	if len(pRequest.AgrmStplList) < 1 {
@@ -1573,6 +1574,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 		rClient utility.RedisClient
 		enc     *utility.ErrNCode
 	)
+	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> 로그인 !!!!")
 
 	tokenType = bcnmafiamem.TokenTypeB
 
