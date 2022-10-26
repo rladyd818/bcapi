@@ -65,14 +65,14 @@ pipeline {
                           | jq -r '.deploymentId')
 
           DEPLOY_STATUS=""
-          while [ "$DEPLOY_STATUS" != "Succeeded" ]; \
+          while [ $DEPLOY_STATUS != "Succeeded" ]; \
           do \
              sleep 15s; \
              DEPLOY_STATUS=$(aws deploy get-deployment --deployment-id $DEPLOYMENT_ID | jq -r '.deploymentInfo.status'); \
              echo "$DEPLOYMENT_ID status is $DEPLOY_STATUS"
-             if [ "$DEPLOY_STATUS" == "Failed" ]; then \
+             if [ $DEPLOY_STATUS == "Failed" ]; then \
                exit 1; \
-             elif [ "$DEPLOY_STATUS" == "Stopped" ]; then \
+             elif [ $DEPLOY_STATUS == "Stopped" ]; then \
                exit 1; \
              fi \
           done
