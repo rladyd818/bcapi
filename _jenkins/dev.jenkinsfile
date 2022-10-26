@@ -11,30 +11,30 @@ pipeline {
       }
     }
 
-    stage("Build") {
-      steps {
-        sh '''
-            docker build -t rs-voting-bcapi:${IMAGE_TAG} -f ./Dockerfile .
-            docker tag rs-voting-bcapi:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
-        '''
-      }
-    }
-
-    stage("ECR login") {
-      steps {
-        sh '''
-            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
-        '''
-      }
-    }
-
-    stage("Container Image Push") {
-      steps {
-        sh '''
-          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
-        '''
-      }
-    }
+//     stage("Build") {
+//       steps {
+//         sh '''
+//             docker build -t rs-voting-bcapi:${IMAGE_TAG} -f ./Dockerfile .
+//             docker tag rs-voting-bcapi:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+//         '''
+//       }
+//     }
+//
+//     stage("ECR login") {
+//       steps {
+//         sh '''
+//             aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+//         '''
+//       }
+//     }
+//
+//     stage("Container Image Push") {
+//       steps {
+//         sh '''
+//           docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+//         '''
+//       }
+//     }
 
     stage("Suspend AutoScaling Launch") {
       steps {
@@ -58,27 +58,23 @@ pipeline {
 
     stage ("Deploy") {
       steps {
-        sh '''
-          DEPLOYMENT_ID=$(aws deploy create-deployment --application-name cd-mafia-bnd-dev \
-                          --deployment-group-name cd-dg-mafia-bnd-dev \
-                          --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tar,bundleType=tar \
-                          | jq -r '.deploymentId')
-
-          DEPLOY_STATUS="InProgress"
-          while [ "$DEPLOY_STATUS" == "InProgress" ];
-          do
-             sleep 15
-             DEPLOY_STATUS=$(aws deploy get-deployment --deployment-id $DEPLOYMENT_ID | jq -r '.deploymentInfo.status')
-             echo "$DEPLOYMENT_ID status is $DEPLOY_STATUS"
-             if [ "$DEPLOY_STATUS" == "Failed" ]; then
-               exit 1
-             elif [ "$DEPLOY_STATUS" == "Stopped" ]; then
-               exit 1
-             fi
-          done
-
-          echo "$DEPLOYMENT_ID is $DEPLOY_STATUS."
-        '''
+        script {
+          env.DEPLOYMENT_ID = sh(returnStdout: true, script:"aws deploy create-deployment --application-name cd-mafia-bnd-dev \
+            --deployment-group-name cd-dg-mafia-bnd-dev \
+            --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tar,bundleType=tar \
+            | jq -r '.deploymentId'").trim()
+          echo "DEPLOYMENT_ID - ${DEPLOYMENT_ID}"
+          env.DEPLOY_STATUS="InProgress"
+          while("${DEPLOY_STATUS}" == "InProgress") {
+            sleep 15
+            env.DEPLOY_STATUS = sh(returnStdout: true, script:"aws deploy get-deployment --deployment-id ${DEPLOYMENT_ID} | jq -r '.deploymentInfo.status'").trim()
+            echo "${DEPLOYMENT_ID} status is ${DEPLOY_STATUS}"
+            if("${DEPLOY_STATUS}" == "Failed" || "${DEPLOY_STATUS}" == "Stopped") {
+                sh("exit 1")
+            }
+          }
+          echo "${DEPLOYMENT_ID} is ${DEPLOY_STATUS}."
+        }
       }
     }
 
