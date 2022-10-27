@@ -411,7 +411,7 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 			if strings.Compare(redisVal.Function, "burn") != 0 {
 				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-burn' whereas redis funcName is not 'burn'")
 			}
-			//return updateNftBurnRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
+			return updateNftBurnRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
 		}
 	}
 
@@ -557,13 +557,13 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700008"
 
-		updTrscStr["nft.nft_crd_st_cd"] = "NF00300004"
+		updTrscStr["nft.nft_crd_st_cd"] = "NF00300012"
 		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
 		updTrscStr["nft.modifr"] = ""
 		updTrscStr["nft.moddt"] = gorm.Expr("now()")
 
 		txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
-		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700007' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
 		txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ?", nftCrdRegId)
 		txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 		if txUpdTrsc.Error != nil {
@@ -577,7 +577,7 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700005"
 
 		txUpdTrsc := tx.Table("nft_crd_trsc_info trsc")
-		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700007' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
 		txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 		if txUpdTrsc.Error != nil {
 			tx.Rollback()
@@ -677,6 +677,81 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
 		"biz.modifr":        "",
 		"biz.moddt":         gorm.Expr("now()"),
+	}
+
+	txUpdBiz := tx.Table("biz_wlt biz")
+	txUpdBiz = txUpdBiz.Where("biz.wlt_addr = ?", bizWltAddr)
+	txUpdBiz = txUpdBiz.Updates(updBizStr)
+	if txUpdBiz.Error != nil {
+		tx.Rollback()
+		return txUpdBiz.Error
+	}
+
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
+
+	tx = nil
+
+	return nil
+}
+
+func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
+	client := w.MustGet("klaytn").(web3.Client)
+
+	bizWltAddr := rslt.from.Hex()[2:]
+
+	// get coin balance
+	coinBal, errBal := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
+	if errBal != nil {
+		return errBal
+	}
+
+	updBizStr := map[string]interface{}{
+		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
+		"biz.modifr":        "",
+		"biz.moddt":         gorm.Expr("now()"),
+	}
+
+	updTrscStr := map[string]interface{}{
+		"nft.modifr":              "",
+		"nft.moddt":               gorm.Expr("now()"),
+		"trsc.trsc_comm_coin_qnt": decimal.NewFromBigInt(rslt.fee, -18),
+		"trsc.trsc_cpldt":         rslt.timestamp,
+	}
+
+	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
+		updTrscStr["nft.nft_crd_st_cd"] = "NF00300006"
+		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
+		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700009"
+	} else {
+		updTrscStr["nft.nft_crd_st_cd"] = "NF00300014"
+		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700011"
+	}
+
+	db := w.MustGet("db").(*gorm.DB)
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			if tx != nil {
+				tx.Rollback()
+			}
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
+	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700010' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+	txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300013'", nftCrdRegId)
+	txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
+	if txUpdTrsc.Error != nil {
+		tx.Rollback()
+		return txUpdTrsc.Error
+	} else if txUpdTrsc.RowsAffected != 2 {
+		utility.PrintLog(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. It could be processed already. trsnId:"+trsnId)
 	}
 
 	txUpdBiz := tx.Table("biz_wlt biz")

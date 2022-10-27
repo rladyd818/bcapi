@@ -613,6 +613,22 @@ func klaytnParseInput4NodeSync(smctrtCd string, input []byte, from *common.Addre
 		parsed = parsingReceipt
 		trsnKindCd = trsnKindCdNft
 
+	case 0xf5298aca: // function: burn(0xf5298aca) - 4bytes [0:4]
+		// arg1: from address - 32bytes [4:36]
+		// arg2: id - 32bytes [36:68]
+		// arg3: amount - 32bytes [68:100]
+		// erc1155
+
+		var newFrom common.Address
+		parsedFrom = &newFrom
+		parsedFrom.SetBytes(input[4:36])
+
+		parsedId = new(big.Int).SetBytes(input[36:68])
+		parsedAmount = new(big.Int).SetBytes(input[68:100])
+
+		trsnKindCd = trsnKindCdNft
+		parsed = parsingSuc
+
 	default:
 		// unknown (or not need to parse) functions
 		// do nothing, so it returns all default values including nil for error
