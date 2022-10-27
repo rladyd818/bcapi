@@ -44,7 +44,7 @@ pipeline {
                 remote.name = 'batch-dev'
                 remote.host = '13.125.227.93'
                 remote.user = userName
-                remote.identityFile = identity
+                remote.identity = identity
                 remote.allowAnyHosts = true
                 sshCommand(remote: remote, command: "docker-compose -f batch-compose.yaml down")
                 sshCommand(remote: remote, command: "docker rmi 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:develop")
@@ -62,7 +62,7 @@ pipeline {
                 remote.name = 'batch-dev'
                 remote.host = '13.125.227.93'
                 remote.user = userName
-                remote.identityFile = identity
+                remote.identity = identity
                 remote.allowAnyHosts = true
                 sshPut(remote: remote, from: '_jenkins/compose/dev/batch-compose.yaml', into: '/home/ec2-user')
                 sshCommand(remote: remote, command: "docker-compose -f batch-compose.yaml up -d")
