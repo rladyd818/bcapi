@@ -1,0 +1,23 @@
+version: "3.5"
+services:
+  web:
+    container_name: bcapi
+    build: ./
+    working_dir: /app
+    command: ./main MAFIAAPPAPI DEV
+    ports:
+      - "8081:8081"
+      - "3306:3306"
+      - "8651:8651"
+      - "8545:8545"
+    volumes:
+      - /var/run:/host/var/run
+      - /home/ubuntu/bcapi:/home/reappay/bcapi
+#    extra_hosts:
+#      # - "host.docker.internal:host-gateway"
+#      - "peer0.org1.fabric.reappay.net:116.126.85.11"
+#      - "peer0.org2.fabric.reappay.net:116.126.85.12"
+#      - "peer0.org3.fabric.reappay.net:116.126.85.13"
+#      - "orderer.fabric.reappay.net:116.126.85.14"
+#      - "orderer1.fabric.reappay.net:116.126.85.14"
+#      - "orderer2.fabric.reappay.net:116.126.85.14"
