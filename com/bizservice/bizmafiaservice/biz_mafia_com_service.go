@@ -539,7 +539,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		// 토큰전송
 
 		var smctrtInfo map[string]interface{}
-		dbSmctrtInfo := db.Select("smctrt_addr, com_cd_nm")
+		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
 		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
@@ -557,20 +557,22 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 		}
 
-		comCdNm, ok := smctrtInfo["com_cd_nm"].(string)
+		smctrtType, ok := smctrtInfo["refn_value_1"].(string)
 		if !ok {
-			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->com_cd_nm", "'com_cd_nm' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->com_cd_nm", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
 			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 		}
 
 		var funcName string
-		switch comCdNm {
-		case "ERC20":
+		switch smctrtType {
+		case "metaMafia":
 			funcName = "transfer"
 			// transferFrom을 사용할 경우 아래쪽의 GetInputData호출시 파라미터를 transferFrom에 맞게 바꿔줘야함
 			// funcName = "transferFrom"
-		case "ERC1155":
+		case "mafiaNft":
+			funcName = "safeTransferFrom"
+		case "unionCard":
 			funcName = "safeTransferFrom"
 		}
 
