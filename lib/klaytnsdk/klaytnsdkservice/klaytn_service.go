@@ -40,10 +40,11 @@ const (
 )
 
 var (
-	useConfig bmlcommon.SysUseConfig // 환경설정
-	s3Info    klaytnmodel.S3Info
-	abiMap    = make(map[string]string)
-	loadFlag  = false
+	useConfig   bmlcommon.SysUseConfig // 환경설정
+	s3Info      klaytnmodel.S3Info
+	abiMap      = make(map[string]string)
+	loadFlag    = false
+	rClientHost string
 )
 
 type PSFileInfo struct {
@@ -77,6 +78,14 @@ func init() {
 			}
 		}
 	}()
+
+	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
+	switch useConfig.SystemMode {
+	case bcncommon.SystemModeReal:
+		rClientHost = useConfig.KlaytnServer[1]
+	default:
+		rClientHost = useConfig.KlaytnServer[0]
+	}
 }
 
 // CreateAccount : go-ethereum의 keystore를 이용하여 지갑을 생성하여 반환하는 함수
@@ -245,7 +254,7 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 // @Param txHash common.Hash
 // @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, error) {
-	rClient, err := rpc.Dial(useConfig.KlaytnServer[1])
+	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceiptNew->Dial", err.Error())
 		return &klaytnmodel.ReceiptNew{}, err
@@ -269,7 +278,7 @@ func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, erro
 // @Return uint64, error
 func BlockNumber() (uint64, error) {
 	var emptyRet uint64
-	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
+	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->Dial", err.Error())
 		return emptyRet, err
@@ -344,7 +353,7 @@ func SendCoinNew(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, c
 // @Return string, error
 func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, error) {
 	var emptyRet string
-	rClient, err := rpc.Dial(useConfig.KlaytnServer[0])
+	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
 		return emptyRet, err

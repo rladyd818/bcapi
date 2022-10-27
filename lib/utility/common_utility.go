@@ -186,8 +186,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.RealService.Eth.EthUseYn
 		useConfig.EthServer = config.RealService.Eth.EthServer
-		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
-		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
+		useConfig.KlaytnUseYn = config.RealService.Klaytn.KlaytnUseYn
+		useConfig.KlaytnServer = config.RealService.Klaytn.KlaytnServer
 
 		useConfig.AuthConfig.SvcURL = config.RealService.AuthConfig.SvcURL
 		useConfig.AuthConfig.AuthPrvds.Kakao.Ky = config.RealService.AuthConfig.AuthPrvds.Kakao.Ky
@@ -248,8 +248,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.DevService.Eth.EthUseYn
 		useConfig.EthServer = config.DevService.Eth.EthServer
-		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
-		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
+		useConfig.KlaytnUseYn = config.DevService.Klaytn.KlaytnUseYn
+		useConfig.KlaytnServer = config.DevService.Klaytn.KlaytnServer
 
 		useConfig.AuthConfig.SvcURL = config.DevService.AuthConfig.SvcURL
 		useConfig.AuthConfig.AuthPrvds.Kakao.Ky = config.DevService.AuthConfig.AuthPrvds.Kakao.Ky
