@@ -13,5 +13,5 @@ COPY . ./
 RUN CGO_ENABLED=0 GOOS=linux go build -o main main.go
 # 3306 5433 7050 7051 7054 5984
 EXPOSE 8081
-CMD ["/app/main", "MAFIAMNGAPI", "REL"]
+CMD ["/app/main", "MAFIAAPPAPI", "REL"]
 #ENTRYPOINT [ "main", "IOTAPI", "REL" ]
