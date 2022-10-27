@@ -305,7 +305,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 				return statusPending, nil, nil
 			}
 
-			receipt, err := klaytnsdkservice.GetTransactionReceipt(client, trsnId, ctx)
+			receipt, err := klaytnsdkservice.GetTransactionReceiptNew(txHash)
 			if err == nil {
 				rslt = &trackResult{}
 
@@ -356,7 +356,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 					}
 				}
 
-				rslt.fee = new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(receipt.GasUsed))
+				rslt.fee = new(big.Int).Mul(new(big.Int).SetUint64(receipt.EffectiveGasPrice), new(big.Int).SetUint64(receipt.GasUsed))
 				rslt.timestamp = block.Timestamp
 
 				if receipt.Status > 0 {
@@ -367,7 +367,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 
 				return statusDone, rslt, nil
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceipt", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceiptNew", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
 				return statusPending, nil, err // returning pending status
 			}
 		}
@@ -773,7 +773,7 @@ func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	return nil
 }
 
-func klaytnParseReceipt(method uint32, receipt *web3.Receipt, smctrtCd string) (parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
+func klaytnParseReceipt(method uint32, receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string) (parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = errors.New("panic recovered")
@@ -801,7 +801,7 @@ func klaytnParseReceipt(method uint32, receipt *web3.Receipt, smctrtCd string) (
 	return
 }
 
-func klaytnFindEventFromReceipt(receipt *web3.Receipt, smctrtCd string, name2Find string) (map[string]interface{}, error) {
+func klaytnFindEventFromReceipt(receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string, name2Find string) (map[string]interface{}, error) {
 	abiMap := klaytnsdkservice.GetAbiMap()
 	if abiMap == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get AbiMap")
