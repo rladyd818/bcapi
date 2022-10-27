@@ -39,7 +39,7 @@ pipeline {
     stage("STOP Origin") {
       steps {
         script {
-            withCredentials([sshUserPrivateKey(credentialsId: 'batch-user', keyFileVariable: 'identity', passphraseVariable: '', usernameVariable: 'userName')]) {
+            withCredentials([sshUserPrivateKey(credentialsId: 'api-dev-ec2-user', keyFileVariable: 'identity', passphraseVariable: '', usernameVariable: 'userName')]) {
                 def remote = [:]
                 remote.name = 'batch-dev'
                 remote.host = '13.125.227.93'
@@ -57,7 +57,7 @@ pipeline {
     stage("Start Replacement") {
       steps {
         script {
-            withCredentials([sshUserPrivateKey(credentialsId: 'batch-user', keyFileVariable: 'identity', passphraseVariable: '', usernameVariable: 'userName')]) {
+            withCredentials([sshUserPrivateKey(credentialsId: 'api-dev-ec2-user', keyFileVariable: 'identity', passphraseVariable: '', usernameVariable: 'userName')]) {
                 def remote = [:]
                 remote.name = 'batch-dev'
                 remote.host = '13.125.227.93'
