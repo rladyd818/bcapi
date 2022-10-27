@@ -1074,6 +1074,8 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 	}
 
 	reply.SessTkn = sessTkn
+	reply.MmbStCd = mmbInfo.MmbStCd
+	reply.MmbNtryStMsg = comCdInfo.RefnValue1
 
 	return reply, true, "", ""
 }
@@ -1707,7 +1709,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpProcessStep", enc.Code(), enc.Msg())
 
-		if strings.Compare(enc.Code(), bcnmafiacommon.E000400012) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400012) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400013) == 0 {
+		if strings.Compare(enc.Code(), bcnmafiacommon.E000400012) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400013) == 0 {
 			// 정지, 휴면
 			joinStep = bcnmafiamem.JoinStepErr
 		} else if strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0 {
@@ -1752,6 +1754,8 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 
 		return reply, true, enc.Code(), enc.Msg()
 	case bcnmafiamem.JoinStepNew, bcnmafiamem.JoinStepRejoin:
+		reply.MmbStCd = ""
+		reply.MmbNtryStMsg = ""
 		// 회원이 아니어서 가입이 필요한 경우
 		enc = enc.NewErrNCode("LgnSocCert --> JoinStepX", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, err)
 		return reply, true, enc.Code(), enc.Msg()
