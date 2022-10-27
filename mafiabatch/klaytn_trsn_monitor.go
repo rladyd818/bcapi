@@ -69,7 +69,7 @@ type trackResult struct {
 
 type trsnItem struct {
 	key      string
-	value    string
+	value    klaytnsdkbmlcommon.ValuesForBatch
 	trsnInfo *trackResult
 	step     int
 	trialCnt uint
@@ -382,30 +382,46 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 	}
 }
 
-func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) error {
+func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, redisVal klaytnsdkbmlcommon.ValuesForBatch, rslt *trackResult) error {
 	switch rslt.trsnKindCd {
 	case trsnKindCdCoin:
-		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal, rslt)
+		if strings.Compare(redisVal.Function, "coinTransfer") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'coin' whereas redis funcName is not 'coinTransfer'")
+		}
+		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdERC20:
-		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal, rslt)
+		if strings.Compare(redisVal.Function, "transfer") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'erc20' whereas redis funcName is not 'transfer'")
+		}
+		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdNft:
 		if rslt.method == 0xf242432a { // safeTransferFrom(0xf242432a)
-			return updateNftTrsnRslt(w, ctx, trsnId, redisVal, rslt)
+			if strings.Compare(redisVal.Function, "safeTransferFrom") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-transfer' whereas redis funcName is not 'safeTransferFrom'")
+			}
+			return updateNftTrsnRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
 		} else if rslt.method == 0x6112e8ac { // mint(0x6112e8ac)
-			return updateNftMintRslt(w, ctx, trsnId, redisVal, rslt)
+			if strings.Compare(redisVal.Function, "mint") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-mint' whereas redis funcName is not 'mint'")
+			}
+			return updateNftMintRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
+		} else if rslt.method == 0xf5298aca { // burn(0xf5298aca)
+			if strings.Compare(redisVal.Function, "burn") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-burn' whereas redis funcName is not 'burn'")
+			}
+			//return updateNftBurnRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
 		}
 	}
 
 	return errors.New("[FATAL] unknown trsnKindCd - method. should not be happened")
 }
 
-func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) (err error) {
+func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	// assume this transaction is withdrawal to an external account
-	mmbWltRegSeq := redisVal
 	bizWltAddr := rslt.from.Hex()[2:]
 
 	// get coin balance
@@ -467,7 +483,7 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
 		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = 'BC00100001'", trsnId)
-		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", mmbWltRegSeq)
+		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", wltRegSeq)
 		txUpdAll = txUpdAll.Updates(updTrscStr)
 		if txUpdAll.Error != nil {
 			tx.Rollback()
@@ -508,11 +524,10 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal 
 	return nil
 }
 
-func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) (err error) {
+func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	// assume this transaction is withdrawal to an external account
-	nftCrdRegId := redisVal
 	bizWltAddr := rslt.from.Hex()[2:]
 
 	// get coin balance
@@ -598,10 +613,9 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 	return nil
 }
 
-func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) (err error) {
+func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
-	nftCrdRegId := redisVal
 	bizWltAddr := rslt.from.Hex()[2:]
 
 	// get coin balance
