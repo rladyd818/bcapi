@@ -444,11 +444,12 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 	}
 
 	// !!!!! gorm db의 where, order chainning 은 분리가 되지 않기 때문에 서브쿼리를 이용함 !!!!!
+	crdValid = db.Table(`(?) a`, subQry)
 	// 탈퇴한 회원이 신규 가입시 탈퇴했던 계정을 유지한 채로 새로 회원등록이 되므로 한 소셜정보로 탈퇴한 계정으로 인해 여러 계정이 있을 수 있으므로 탈퇴한 계정은 제거시킴
 	// 계정이 1개만 존재하는 경우 탈퇴계정을 확인하여야 하기 때문에 조회된 계정 개수를 확인해야만 함
 	if cnt > 1 {
 		// 탈퇴된 회원을 제외하고 조회 - 회원이 조회되지 않을 수 있기 때문에 가상으로 조회
-		err = db.Table(`(?) a`, subQry).Where(`a.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt).Count(&cnt).Error
+		err = crdValid.Where(`a.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt).Count(&cnt).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> pSocUserID %s, pProvider %s", pSocUserID, pProvider)
 			return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Caus, bcnmafiacommon.E000400003Msg, err)
@@ -772,7 +773,6 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 
 		user User
 	)
-	utility.PrintLog(bcncommon.SystemLogError, "SocCert --> 회원가입!!!!")
 
 	// 동의항목 확인 - 필수
 	if len(pRequest.AgrmStplList) < 1 {
@@ -1574,7 +1574,6 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 		rClient utility.RedisClient
 		enc     *utility.ErrNCode
 	)
-	utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> 로그인 !!!!")
 
 	tokenType = bcnmafiamem.TokenTypeB
 
