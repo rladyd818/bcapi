@@ -556,13 +556,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		// 전송자가 보유한 밸런스에서 전송수량만큼 차감
 		afterTransferQnt := holdCoinQnt.Sub(rcvCoinQnt)
 
-		var trmsDvCd string
-		if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 {
-			trmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
-		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknMafi) == 0 {
-			trmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
-		}
-
 		trmsCoinComm, err := decimal.NewFromString(pKlytWltWdrwReq.TrmsComm)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", "trms_comm", pKlytWltWdrwReq.TrmsComm)
@@ -574,13 +567,11 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			TrscRegId:    utility.MakeBizID("T", 5),
 			BlkchnDvCd:   blkchnDvCd,
 			CoinTknCd:    pKlytWltWdrwReq.CoinTknCd,
-			TrmsDvCd:     trmsDvCd,
 			TrmsStCd:     "WL00300004", // 전송요청
 			WdrwMmbRegId: pMmbInfo.MmbRegId,
 			WdrwWltAddr:  wltAddr[2:],
 			RcvMmbRegId:  targetRegId,
 			RcvWltAddr:   pKlytWltWdrwReq.RcvWltAddr[2:],
-			SmctrtAddr:   "",
 			TrmsCoin:     rcvCoinQnt,
 			TrmsCoinComm: trmsCoinComm, // 코인전송 수수료는 고정
 			TrsnId:       "",
@@ -589,6 +580,14 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			WltRegSeq:    wltRegSeq,
 			InoutDvCd:    "CM00600001",
 			TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
+		}
+
+		if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 {
+			wltTrscInfo.TrmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
+			wltTrscInfo.SmctrtAddr = ""
+		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknMafi) == 0 {
+			wltTrscInfo.TrmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
+			wltTrscInfo.SmctrtAddr = smctrtAddr
 		}
 
 		// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
