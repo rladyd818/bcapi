@@ -268,7 +268,7 @@ func main() {
 
 		var klaytnclient web3.Client
 
-		switch SystemRunMode {
+		switch SystemMode {
 		case bcncommon.SystemModeReal:
 			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
 		default:
@@ -331,7 +331,7 @@ func main() {
 
 		var klaytnclient web3.Client
 
-		switch SystemRunMode {
+		switch SystemMode {
 		case bcncommon.SystemModeReal:
 			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
 		default:
@@ -405,7 +405,7 @@ func main() {
 				klaytnUrl    string
 			)
 
-			switch SystemRunMode {
+			switch SystemMode {
 			case bcncommon.SystemModeReal:
 				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
 				klaytnUrl = useConfig.KlaytnServer[1]
