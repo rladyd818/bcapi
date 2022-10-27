@@ -1246,12 +1246,12 @@ func klaytnBachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee
 		}
 		return nil
 	} else {
-		txNftProc := tx.Table("blk_gath_nft_trsn_proc")
-		txNftProc = txNftProc.Where("proc_trsn_id = ?", procTrsnId)
+		txNftProc := tx.Table("blk_gath_nft_trsn_proc proc")
+		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
 		txNftProc = txNftProc.Updates(updStr)
 		if txNftProc.Error != nil {
 			return txNftProc.Error
-		} else if txNftProc.RowsAffected != 2 {
+		} else if txNftProc.RowsAffected != 1 {
 			return errors.New("failed to update")
 		}
 		return nil
