@@ -400,11 +400,10 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 	var (
 		err      error
 		cnt      int64
-		subQry   *gorm.DB
 		crdValid *gorm.DB
 	)
 	// 애플의 경우 이메일이 변경될 수 있음. 애플회원이 이메일을 숨길 경우 애플에서 제공하는 별도의 이메일 주소로 변경됨. 그러므로 이메일이 아닌 소셜키로 조회
-	subQry = db.Select(`mi.mmb_reg_id
+	crdValid = db.Select(`mi.mmb_reg_id
 								, mi.mmb_ntry_typ_cd
 								, mi.mmb_st_cd
 								, mi.mmb_no
@@ -437,29 +436,29 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 		Joins(`inner join (select * from mmb_soc_gear_info where mmb_soc_cert_cd = ?) msgi
 				on msgi.mmb_reg_id = mi.mmb_reg_id
 				and msgi.soc_gear_ky = ?`, pProvider, pSocUserID) // 소셜연동키(이메일), 회원 소셜 인증 코드(공급자)
-	err = subQry.Count(&cnt).Error
+	err = crdValid.Count(&cnt).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> pSocUserID %s, pProvider %s", pSocUserID, pProvider)
 		return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Caus, bcnmafiacommon.E000400003Msg, err)
 	}
 
-	// !!!!! gorm db의 where, order chainning 은 분리가 되지 않기 때문에 서브쿼리를 이용함 !!!!!
-	crdValid = db.Table(`(?) a`, subQry)
+	// db 인스언스 재사용을 위한 신규 세션 생성
+	crdValid = crdValid.Session(&gorm.Session{})
 	// 탈퇴한 회원이 신규 가입시 탈퇴했던 계정을 유지한 채로 새로 회원등록이 되므로 한 소셜정보로 탈퇴한 계정으로 인해 여러 계정이 있을 수 있으므로 탈퇴한 계정은 제거시킴
 	// 계정이 1개만 존재하는 경우 탈퇴계정을 확인하여야 하기 때문에 조회된 계정 개수를 확인해야만 함
 	if cnt > 1 {
 		// 탈퇴된 회원을 제외하고 조회 - 회원이 조회되지 않을 수 있기 때문에 가상으로 조회
-		err = crdValid.Where(`a.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt).Count(&cnt).Error
+		err = crdValid.Where(`mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt).Count(&cnt).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogDebug, "getMmbInfoNSocial --> pSocUserID %s, pProvider %s", pSocUserID, pProvider)
 			return enc.NewErrNCode("getMmbInfoNSocial() --> count(pMmbInfoNSocial)", bcnmafiacommon.E000400003, bcnmafiacommon.E000400003Caus, bcnmafiacommon.E000400003Msg, err)
 		}
-		// 전혀 조회되지 않았다면 탈퇴회원중 탈퇴일 마지막인 회원으로 조회
 		if cnt < 1 {
-			crdValid = db.Table(`(?) a`, subQry).Order(`a.wtddt desc`).Limit(1)
+			// 전혀 조회되지 않았다면 탈퇴회원중 탈퇴일 마지막인 회원으로 조회
+			crdValid = crdValid.Order(`wtddt desc`).Limit(1)
 		} else {
 			// 탈퇴회원이 아닌 정상회원을 조회
-			crdValid = db.Table(`(?) a`, subQry).Where(`a.mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt)
+			crdValid = crdValid.Where(`mmb_st_cd != ?`, bcnmafiamem.Memberstatewithddt)
 		}
 	}
 	err = crdValid.Find(&pMmbInfoNSocial).Error
