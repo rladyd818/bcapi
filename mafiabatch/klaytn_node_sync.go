@@ -138,7 +138,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		var pBlock *web3.Block
 		pBlock, err = klaytnsdkservice.GetBlockByNumber(client, workCtx.blockNum+1, true, ctx)
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
+			//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
 
 			err = klaytnProcessTransactions(w, ctx, client, pBlock.TxDetails, pBlock.Timestamp)
 			if err == nil {
