@@ -69,7 +69,7 @@ type trackResult struct {
 
 type trsnItem struct {
 	key      string
-	value    string
+	value    klaytnsdkbmlcommon.ValuesForBatch
 	trsnInfo *trackResult
 	step     int
 	trialCnt uint
@@ -305,7 +305,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 				return statusPending, nil, nil
 			}
 
-			receipt, err := klaytnsdkservice.GetTransactionReceipt(client, trsnId, ctx)
+			receipt, err := klaytnsdkservice.GetTransactionReceiptNew(txHash)
 			if err == nil {
 				rslt = &trackResult{}
 
@@ -356,7 +356,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 					}
 				}
 
-				rslt.fee = new(big.Int).Mul(tx.GasPrice, new(big.Int).SetUint64(receipt.GasUsed))
+				rslt.fee = new(big.Int).Mul(new(big.Int).SetUint64(receipt.EffectiveGasPrice), new(big.Int).SetUint64(receipt.GasUsed))
 				rslt.timestamp = block.Timestamp
 
 				if receipt.Status > 0 {
@@ -367,7 +367,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 
 				return statusDone, rslt, nil
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceipt", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceiptNew", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
 				return statusPending, nil, err // returning pending status
 			}
 		}
@@ -382,30 +382,46 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 	}
 }
 
-func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) error {
+func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, redisVal klaytnsdkbmlcommon.ValuesForBatch, rslt *trackResult) error {
 	switch rslt.trsnKindCd {
 	case trsnKindCdCoin:
-		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal, rslt)
+		if strings.Compare(redisVal.Function, "coinTransfer") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'coin' whereas redis funcName is not 'coinTransfer'")
+		}
+		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdERC20:
-		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal, rslt)
+		if strings.Compare(redisVal.Function, "transfer") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'erc20' whereas redis funcName is not 'transfer'")
+		}
+		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdNft:
 		if rslt.method == 0xf242432a { // safeTransferFrom(0xf242432a)
-			return updateNftTrsnRslt(w, ctx, trsnId, redisVal, rslt)
+			if strings.Compare(redisVal.Function, "safeTransferFrom") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-transfer' whereas redis funcName is not 'safeTransferFrom'")
+			}
+			return updateNftTrsnRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
 		} else if rslt.method == 0x6112e8ac { // mint(0x6112e8ac)
-			return updateNftMintRslt(w, ctx, trsnId, redisVal, rslt)
+			if strings.Compare(redisVal.Function, "mint") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-mint' whereas redis funcName is not 'mint'")
+			}
+			return updateNftMintRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
+		} else if rslt.method == 0xf5298aca { // burn(0xf5298aca)
+			if strings.Compare(redisVal.Function, "burn") != 0 {
+				utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-burn' whereas redis funcName is not 'burn'")
+			}
+			return updateNftBurnRslt(w, ctx, trsnId, redisVal.NftCrdRegId, rslt)
 		}
 	}
 
 	return errors.New("[FATAL] unknown trsnKindCd - method. should not be happened")
 }
 
-func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) (err error) {
+func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	// assume this transaction is withdrawal to an external account
-	mmbWltRegSeq := redisVal
 	bizWltAddr := rslt.from.Hex()[2:]
 
 	// get coin balance
@@ -467,7 +483,7 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
 		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = 'BC00100001'", trsnId)
-		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", mmbWltRegSeq)
+		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", wltRegSeq)
 		txUpdAll = txUpdAll.Updates(updTrscStr)
 		if txUpdAll.Error != nil {
 			tx.Rollback()
@@ -508,11 +524,10 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal 
 	return nil
 }
 
-func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) (err error) {
+func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	// assume this transaction is withdrawal to an external account
-	nftCrdRegId := redisVal
 	bizWltAddr := rslt.from.Hex()[2:]
 
 	// get coin balance
@@ -542,13 +557,13 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700008"
 
-		updTrscStr["nft.nft_crd_st_cd"] = "NF00300004"
+		updTrscStr["nft.nft_crd_st_cd"] = "NF00300012"
 		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
 		updTrscStr["nft.modifr"] = ""
 		updTrscStr["nft.moddt"] = gorm.Expr("now()")
 
 		txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
-		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700007' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
 		txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ?", nftCrdRegId)
 		txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 		if txUpdTrsc.Error != nil {
@@ -562,7 +577,7 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700005"
 
 		txUpdTrsc := tx.Table("nft_crd_trsc_info trsc")
-		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700007' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
 		txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 		if txUpdTrsc.Error != nil {
 			tx.Rollback()
@@ -598,10 +613,9 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 	return nil
 }
 
-func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, redisVal string, rslt *trackResult) (err error) {
+func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
-	nftCrdRegId := redisVal
 	bizWltAddr := rslt.from.Hex()[2:]
 
 	// get coin balance
@@ -684,7 +698,82 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, redisVal stri
 	return nil
 }
 
-func klaytnParseReceipt(method uint32, receipt *web3.Receipt, smctrtCd string) (parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
+func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
+	client := w.MustGet("klaytn").(web3.Client)
+
+	bizWltAddr := rslt.from.Hex()[2:]
+
+	// get coin balance
+	coinBal, errBal := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
+	if errBal != nil {
+		return errBal
+	}
+
+	updBizStr := map[string]interface{}{
+		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
+		"biz.modifr":        "",
+		"biz.moddt":         gorm.Expr("now()"),
+	}
+
+	updTrscStr := map[string]interface{}{
+		"nft.modifr":              "",
+		"nft.moddt":               gorm.Expr("now()"),
+		"trsc.trsc_comm_coin_qnt": decimal.NewFromBigInt(rslt.fee, -18),
+		"trsc.trsc_cpldt":         rslt.timestamp,
+	}
+
+	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
+		updTrscStr["nft.nft_crd_st_cd"] = "NF00300006"
+		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
+		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700009"
+	} else {
+		updTrscStr["nft.nft_crd_st_cd"] = "NF00300014"
+		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700011"
+	}
+
+	db := w.MustGet("db").(*gorm.DB)
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			if tx != nil {
+				tx.Rollback()
+			}
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
+	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700010' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+	txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300013'", nftCrdRegId)
+	txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
+	if txUpdTrsc.Error != nil {
+		tx.Rollback()
+		return txUpdTrsc.Error
+	} else if txUpdTrsc.RowsAffected != 2 {
+		utility.PrintLog(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. It could be processed already. trsnId:"+trsnId)
+	}
+
+	txUpdBiz := tx.Table("biz_wlt biz")
+	txUpdBiz = txUpdBiz.Where("biz.wlt_addr = ?", bizWltAddr)
+	txUpdBiz = txUpdBiz.Updates(updBizStr)
+	if txUpdBiz.Error != nil {
+		tx.Rollback()
+		return txUpdBiz.Error
+	}
+
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
+
+	tx = nil
+
+	return nil
+}
+
+func klaytnParseReceipt(method uint32, receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string) (parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = errors.New("panic recovered")
@@ -712,7 +801,7 @@ func klaytnParseReceipt(method uint32, receipt *web3.Receipt, smctrtCd string) (
 	return
 }
 
-func klaytnFindEventFromReceipt(receipt *web3.Receipt, smctrtCd string, name2Find string) (map[string]interface{}, error) {
+func klaytnFindEventFromReceipt(receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string, name2Find string) (map[string]interface{}, error) {
 	abiMap := klaytnsdkservice.GetAbiMap()
 	if abiMap == nil {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get AbiMap")

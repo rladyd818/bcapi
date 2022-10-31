@@ -9,6 +9,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/utility"
 	"context"
+	"database/sql"
 	"encoding/hex"
 	"errors"
 	"github.com/gochain/gochain/v3/common"
@@ -22,14 +23,16 @@ import (
 	"time"
 )
 
-const klaytnSyncPeriod = 10 * time.Second
-const klaytnSyncPeriodFast = 20 * time.Millisecond
+const klaytnSyncPeriod = 5 * time.Second
+const klaytnSyncPeriodFast = 50 * time.Millisecond
 const klaytnSyncPeriodError = 3 * time.Second
 
-const klaytnMaxBlockNum2Process = 100
+const klaytnBlockNum2Process = 25
+const klaytnBlockNum2ProcessFast = 50
 const klaytnBufferBlockNum = 60 // 1 min
 const klaytnMaxNodeQueryNum = 8
-const klaytnMaxRetryNum = uint8(3)
+const klaytnRetryThr = 3
+const klaytnReconThr = uint8(30)
 
 type klaytnNodeSyncCtx struct {
 	bachExecCd      string
@@ -89,8 +92,8 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		}
 	}
 
-	if workCtx.bcNodeCumErrNum > klaytnMaxRetryNum {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Recovering...")
+	if workCtx.bcNodeCumErrNum > klaytnReconThr {
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Recovering Klaytn connection...")
 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
@@ -126,19 +129,23 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	}
 
 	var delay = klaytnSyncPeriod
-	if latestBlockNum > (workCtx.blockNum + klaytnMaxBlockNum2Process) {
-		if latestBlockNum > (workCtx.blockNum + (10 * klaytnMaxBlockNum2Process)) {
+	if latestBlockNum > (workCtx.blockNum + klaytnBlockNum2Process) {
+		if latestBlockNum > (workCtx.blockNum + (20 * klaytnBlockNum2Process)) {
 			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnNodeSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.blockNum)
+			latestBlockNum = workCtx.blockNum + klaytnBlockNum2ProcessFast
+		} else {
+			latestBlockNum = workCtx.blockNum + klaytnBlockNum2Process
 		}
-		latestBlockNum = workCtx.blockNum + klaytnMaxBlockNum2Process
 		delay = klaytnSyncPeriodFast
 	}
+
+	utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "Processing Blocks", workCtx.blockNum+1, "~", latestBlockNum)
 
 	for workCtx.blockNum < latestBlockNum {
 		var pBlock *web3.Block
 		pBlock, err = klaytnsdkservice.GetBlockByNumber(client, workCtx.blockNum+1, true, ctx)
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
+			//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
 
 			err = klaytnProcessTransactions(w, ctx, client, pBlock.TxDetails, pBlock.Timestamp)
 			if err == nil {
@@ -176,8 +183,7 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 	}
 
 	//*
-	var idx, doneNum int
-	var errNum uint8
+	var idx, doneNum, errNum int
 	chDone := make(chan klaytnQueryResult, klaytnMaxNodeQueryNum)
 
 	if txLen >= klaytnMaxNodeQueryNum {
@@ -202,10 +208,11 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 					idx++
 				}
 			} else {
-				if errNum > klaytnMaxRetryNum {
+				if errNum > klaytnRetryThr {
 					return errors.New("klaytnMaxRetryNum exceeded")
 				} else {
 					errNum++
+					time.Sleep(10 * time.Millisecond)
 					go klaytnProcessTx(w, ctx, chDone, client, doneMsg.tx, timestamp)
 				}
 			}
@@ -242,7 +249,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := klaytnParseInput4NodeSync(smctrtCd, tx.Input, &from); parsed == parsingSuc {
 					if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMemRegId, isBizWlt := haveKlaytnAccount((*blkchnAddr)(newTo)); isKnownTo && !isBizWlt { // when "to" is known
-							bSuc, _, err = klaytnCheckReceipt(ctx, client, hash)
+							bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
 								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
@@ -270,7 +277,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 			// we only concern "unknown 'from' and known 'to'" case
 			if isKnownTo, toMmbRegId, isBizWlt := haveKlaytnAccount((*blkchnAddr)(to)); isKnownTo && !isBizWlt {
 				if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom {
-					bSuc, _, err = klaytnCheckReceipt(ctx, client, hash)
+					bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
 						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", tx.Value, hash, timestamp)
@@ -285,20 +292,20 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 	chDone <- klaytnQueryResult{tx, err}
 }
 
-func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, uint64, error) { // (bSuc bool, gasUsed uint64, err error)
+func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, error) { // (bSuc bool, gasUsed uint64, err error)
 	newCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
 	receipt, err := klaytnsdkservice.GetTransactionReceipt(client, txHash.Hex(), newCtx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "checkReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
-		return false, 0, err
+		return false, err
 	}
 
 	if receipt.Status > 0 {
-		return true, receipt.GasUsed, nil
+		return true, nil
 	} else {
-		return false, receipt.GasUsed, nil
+		return false, nil
 	}
 }
 
@@ -333,7 +340,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		//TrmsCoinComm: null (or 0),
 		TrsnId: string(trsnId),
 		//TrmsReqdt: null,
-		//Trmsdt:    timestamp,
+		Trmsdt:    sql.NullTime{Time: timestamp, Valid: true},
 		WltTrscNo: utility.MakeBizNumber("W", 19),
 		//MmbRegId: null,
 		//WltRegSeq: null,
@@ -612,6 +619,22 @@ func klaytnParseInput4NodeSync(smctrtCd string, input []byte, from *common.Addre
 		// since input data don't have token ID, needs to parse event logs from receipt
 		parsed = parsingReceipt
 		trsnKindCd = trsnKindCdNft
+
+	case 0xf5298aca: // function: burn(0xf5298aca) - 4bytes [0:4]
+		// arg1: from address - 32bytes [4:36]
+		// arg2: id - 32bytes [36:68]
+		// arg3: amount - 32bytes [68:100]
+		// erc1155
+
+		var newFrom common.Address
+		parsedFrom = &newFrom
+		parsedFrom.SetBytes(input[4:36])
+
+		parsedId = new(big.Int).SetBytes(input[36:68])
+		parsedAmount = new(big.Int).SetBytes(input[68:100])
+
+		trsnKindCd = trsnKindCdNft
+		parsed = parsingSuc
 
 	default:
 		// unknown (or not need to parse) functions

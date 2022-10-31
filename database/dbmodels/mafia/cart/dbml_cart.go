@@ -82,11 +82,11 @@ func (MmbCartBrdBkmk) TableName() string {
 }
 
 // InitMmbCartBrdBkmk : MmbCartBrdBkmk{} 초기화
-func (mmbCartBrdBkmk *MmbCartBrdBkmk) InitMmbCartBrdBkmk() {
-	mmbCartBrdBkmk.MmbRegId = ""
-	mmbCartBrdBkmk.CartBrdRegId = ""
-	mmbCartBrdBkmk.Regdt = time.Time{}
-	mmbCartBrdBkmk.Regr = ""
+func (mcbb *MmbCartBrdBkmk) InitMmbCartBrdBkmk() {
+	mcbb.MmbRegId = ""
+	mcbb.CartBrdRegId = ""
+	mcbb.Regdt = time.Time{}
+	mcbb.Regr = ""
 }
 
 // MmbPostSympty : 회원게시물공감
@@ -103,12 +103,12 @@ func (MmbPostSympty) TableName() string {
 	return "mmb_post_sympty"
 }
 
-func (mmbPostSympty MmbPostSympty) InitMmbPostSympty() {
-	mmbPostSympty.CartPostRegId = ""
-	mmbPostSympty.MmbRegId = ""
-	mmbPostSympty.SymptyIconCd = ""
-	mmbPostSympty.Regdt = time.Time{}
-	mmbPostSympty.Regr = ""
+func (mps *MmbPostSympty) InitMmbPostSympty() {
+	mps.CartPostRegId = ""
+	mps.MmbRegId = ""
+	mps.SymptyIconCd = ""
+	mps.Regdt = time.Time{}
+	mps.Regr = ""
 }
 
 // MmbPostDcl : 회원게시물신고
@@ -230,15 +230,15 @@ type CartBrdAuth struct {
 }
 
 // InitCartBrdAuth : CartBrdAuth{} 초기화
-func (cartBrdAuth *CartBrdAuth) InitCartBrdAuth() {
-	cartBrdAuth.CartBrdRegId = ""
-	cartBrdAuth.CartMmbGrdCd = ""
-	cartBrdAuth.Reg = ""
-	cartBrdAuth.Inq = ""
-	cartBrdAuth.Chg = ""
-	cartBrdAuth.Del = ""
-	cartBrdAuth.Mvg = ""
-	cartBrdAuth.AdmnAuthYn = ""
+func (cba *CartBrdAuth) InitCartBrdAuth() {
+	cba.CartBrdRegId = ""
+	cba.CartMmbGrdCd = ""
+	cba.Reg = ""
+	cba.Inq = ""
+	cba.Chg = ""
+	cba.Del = ""
+	cba.Mvg = ""
+	cba.AdmnAuthYn = ""
 }
 
 // TableName : cart_brd_auth
@@ -269,25 +269,25 @@ type CartPost struct {
 }
 
 // InitCartPost : CartPost{} 초기화
-func (cartPost *CartPost) InitCartPost() {
-	cartPost.CartPostRegId = ""        //카르텔게시물등록ID
-	cartPost.CartBrdRegId = ""         //카르텔게시판등록ID
-	cartPost.PrtsCartPostRegId = ""    //부모카르텔게시물등록ID
-	cartPost.PostLvl = int64(0)        //게시물레벨
-	cartPost.MmbRegId = ""             //회원등록ID
-	cartPost.BltnNo = ""               //게시번호
-	cartPost.Title = ""                //제목
-	cartPost.Ctt = ""                  //내용
-	cartPost.PostStCd = ""             //게시물상태코드
-	cartPost.FileApndYn = ""           //파일첨부여부
-	cartPost.VotYn = ""                //투표여부
-	cartPost.FileTotCnt = int64(0)     //파일총수
-	cartPost.ComentTotCnt = int64(0)   //댓글총수
-	cartPost.ComentWrtgYn = ""         //댓글작성여부
-	cartPost.Regdt = time.Time{}       //등록일
-	cartPost.Regr = ""                 //등록자
-	cartPost.Moddt = sql.NullTime{}    //수정일
-	cartPost.Modifr = sql.NullString{} //수정자
+func (cp *CartPost) InitCartPost() {
+	cp.CartPostRegId = ""        //카르텔게시물등록ID
+	cp.CartBrdRegId = ""         //카르텔게시판등록ID
+	cp.PrtsCartPostRegId = ""    //부모카르텔게시물등록ID
+	cp.PostLvl = int64(0)        //게시물레벨
+	cp.MmbRegId = ""             //회원등록ID
+	cp.BltnNo = ""               //게시번호
+	cp.Title = ""                //제목
+	cp.Ctt = ""                  //내용
+	cp.PostStCd = ""             //게시물상태코드
+	cp.FileApndYn = ""           //파일첨부여부
+	cp.VotYn = ""                //투표여부
+	cp.FileTotCnt = int64(0)     //파일총수
+	cp.ComentTotCnt = int64(0)   //댓글총수
+	cp.ComentWrtgYn = ""         //댓글작성여부
+	cp.Regdt = time.Time{}       //등록일
+	cp.Regr = ""                 //등록자
+	cp.Moddt = sql.NullTime{}    //수정일
+	cp.Modifr = sql.NullString{} //수정자
 }
 
 // TableName : cart_post
@@ -329,14 +329,14 @@ type PostVotItem struct {
 }
 
 // InitPostVotItem : PostVotItem 초기화
-func (postVotItem PostVotItem) InitPostVotItem() {
-	postVotItem.VotItemRegId = ""
-	postVotItem.PostVotRegId = ""
-	postVotItem.VotItemNo = ""
-	postVotItem.ItemNm = ""
-	postVotItem.SrtSeq = int64(0)
-	postVotItem.VotCnt = int64(0)
-	postVotItem.Regdt = time.Time{}
+func (pvi *PostVotItem) InitPostVotItem() {
+	pvi.VotItemRegId = ""
+	pvi.PostVotRegId = ""
+	pvi.VotItemNo = ""
+	pvi.ItemNm = ""
+	pvi.SrtSeq = int64(0)
+	pvi.VotCnt = int64(0)
+	pvi.Regdt = time.Time{}
 }
 
 // TableName : post_vot_item
@@ -358,16 +358,16 @@ type PostVotItemFile struct {
 }
 
 // InitPostVotItemFile : PostVotItemFile 초기화
-func (postVotItemFile *PostVotItemFile) InitPostVotItemFile() {
-	postVotItemFile.VotItemRegId = ""
-	postVotItemFile.RegSeq = int64(0)
-	postVotItemFile.ApndFileDvCd = ""
-	postVotItemFile.FilePhycPath = ""
-	postVotItemFile.FileLogicPath = ""
-	postVotItemFile.FileNm = ""
-	postVotItemFile.FileSz = int64(0)
-	postVotItemFile.Regdt = time.Time{}
-	postVotItemFile.Regr = ""
+func (pvif *PostVotItemFile) InitPostVotItemFile() {
+	pvif.VotItemRegId = ""
+	pvif.RegSeq = int64(0)
+	pvif.ApndFileDvCd = ""
+	pvif.FilePhycPath = ""
+	pvif.FileLogicPath = ""
+	pvif.FileNm = ""
+	pvif.FileSz = int64(0)
+	pvif.Regdt = time.Time{}
+	pvif.Regr = ""
 }
 
 // TableName : post_vot_item_file
@@ -389,16 +389,16 @@ type PostFile struct {
 }
 
 // InitPostFile : PostFile{} 초기화
-func (postFile *PostFile) InitPostFile() {
-	postFile.CartPostRegId = ""
-	postFile.RegSeq = 0
-	postFile.ApndFileDvCd = ""
-	postFile.FilePhycPath = ""
-	postFile.FileLogicPath = ""
-	postFile.FileNm = ""
-	postFile.FileSz = int64(0)
-	postFile.Regdt = time.Time{}
-	postFile.Regr = ""
+func (pf *PostFile) InitPostFile() {
+	pf.CartPostRegId = ""
+	pf.RegSeq = 0
+	pf.ApndFileDvCd = ""
+	pf.FilePhycPath = ""
+	pf.FileLogicPath = ""
+	pf.FileNm = ""
+	pf.FileSz = int64(0)
+	pf.Regdt = time.Time{}
+	pf.Regr = ""
 }
 
 // TableName : post_file
@@ -421,18 +421,18 @@ type PostComent struct {
 	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
 }
 
-func (postComment *PostComent) InitPostComment() {
-	postComment.ComentRegId = ""
-	postComment.ComentNo = ""
-	postComment.PrtsComentRegId = ""
-	postComment.CartPostRegId = ""
-	postComment.ComentLvl = -1
-	postComment.MmbRegId = ""
-	postComment.Coment = ""
-	postComment.ComentImgUrl = ""
-	postComment.DelYn = ""
-	postComment.Regdt = time.Now()
-	postComment.Moddt = sql.NullTime{}
+func (pc *PostComent) InitPostComment() {
+	pc.ComentRegId = ""
+	pc.ComentNo = ""
+	pc.PrtsComentRegId = ""
+	pc.CartPostRegId = ""
+	pc.ComentLvl = -1
+	pc.MmbRegId = ""
+	pc.Coment = ""
+	pc.ComentImgUrl = ""
+	pc.DelYn = ""
+	pc.Regdt = time.Now()
+	pc.Moddt = sql.NullTime{}
 }
 
 // TableName : post_coment

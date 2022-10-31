@@ -1,0 +1,15 @@
+version: "3.5"
+services:
+  web:
+    container_name: bcapi-batch
+    image: 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:release
+    working_dir: /app
+    command: ./main MAFIABATCH REL
+    ports:
+      - "8081:8081"
+      - "3306:3306"
+      - "8651:8651"
+      - "8545:8545"
+    volumes:
+      - /var/run:/host/var/run
+      - /home/ubuntu/bcapi:/home/reappay/bcapi

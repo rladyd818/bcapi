@@ -36,7 +36,7 @@ func (MmbSocGearInfo) TableName() string {
 	return "mmb_soc_gear_info"
 }
 
-func (msgi MmbSocGearInfo) InitMmbSocGearInfo() {
+func (msgi *MmbSocGearInfo) InitMmbSocGearInfo() {
 	msgi.MmbRegId = ""
 	msgi.MmbSocCertCd = ""
 	msgi.SocGearKy = ""
@@ -79,7 +79,7 @@ func (MmbInfo) TableName() string {
 	return "mmb_info"
 }
 
-func (mi MmbInfo) InitMmbInfo() {
+func (mi *MmbInfo) InitMmbInfo() {
 	mi.MmbRegId = ""
 	mi.MmbNtryTypCd = ""
 	mi.MmbStCd = ""
@@ -121,7 +121,7 @@ func (MmbStplAgrm) TableName() string {
 	return "mmb_stpl_agrm"
 }
 
-func (msa MmbStplAgrm) InitMmbStplAgrm() {
+func (msa *MmbStplAgrm) InitMmbStplAgrm() {
 	msa.MmbRegId = ""
 	msa.StplRegId = ""
 	msa.AgrmYn = ""

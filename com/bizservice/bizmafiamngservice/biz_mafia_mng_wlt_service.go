@@ -74,7 +74,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 			ELSE ""
 		END as wlt_st_nm,
 		wlt_addr,
-		regdt as wlt_regdt,
+		DATE_FORMAT(regdt, '%Y.%m.%d %T') as wlt_regdt,
 		extn_wdrw_tcnt,
 		CASE extn_wdrw_proc_st_cd
 			WHEN "WL00500001" THEN "안전출금대상"

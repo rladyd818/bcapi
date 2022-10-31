@@ -577,14 +577,14 @@ type BrdAuthForBrdReg struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
-func (brdAuthForBrdReg BrdAuthForBrdReg) InitBrdAuthForBrdReg() {
-	brdAuthForBrdReg.CartMmbGrdCd = ""
-	brdAuthForBrdReg.RegYn = ""
-	brdAuthForBrdReg.InqYn = ""
-	brdAuthForBrdReg.ChgYn = ""
-	brdAuthForBrdReg.DelYn = ""
-	brdAuthForBrdReg.MvgYn = ""
-	brdAuthForBrdReg.AdmnAuthYn = ""
+func (ba *BrdAuthForBrdReg) InitBrdAuthForBrdReg() {
+	ba.CartMmbGrdCd = ""
+	ba.RegYn = ""
+	ba.InqYn = ""
+	ba.ChgYn = ""
+	ba.DelYn = ""
+	ba.MvgYn = ""
+	ba.AdmnAuthYn = ""
 }
 
 // BrdChgReq "CART-10-003	게시판 수정 요청"

@@ -150,7 +150,7 @@ type MmbNotc struct {
 func (MmbNotc) TableName() string {
 	return "mmb_notc"
 }
-func (mn MmbNotc) InitMmbNotc() {
+func (mn *MmbNotc) InitMmbNotc() {
 	mn.MmbRegId = ""
 	mn.NotcRegId = ""
 	mn.NotcTypCd = ""
