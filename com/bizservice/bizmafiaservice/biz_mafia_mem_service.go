@@ -391,7 +391,7 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 }
 
 // getMmbInfoNSocial
-// @Summary : 공급자와 이메일로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
+// @Summary : 공급자와 소셜키(소셜아이디)로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Description : 탈퇴된 회원은 가장 마지막으로 탈퇴한 회원을 조회함.
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
@@ -807,9 +807,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
-		// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
-		// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
+		// 소셜키(소셜아이디)로 회원을 조회
 		enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 		if enc != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial()", enc.Error())
@@ -818,7 +816,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 
 		// 이미 회원인 경우
 		if len(mmbInfo.MmbRegId) > 0 {
-			// 회원 상태에 따른 joinStep
+			// 아래 함수는 회원상태코드가 현재의 단계에 부합하는지와 회원가입이 완료되었는지를 체크하기 때문에 Pinnumbersettupcompl일 때는 에러를 반환하지 않으므로 소셜인증요청시에서는 로그인으로 유도하도록 오류를 생성해야 함.
 			enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
 			if enc != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep()", enc.Code(), enc.Msg())
@@ -1658,9 +1656,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		// 소셜 엑세스토큰은 클라이언트로 전달되고, 서버에서는 가지고 있지 않는다.
-		// 소셜 로그인시는 인증 절차를 다시 밟아서 엑세스토큰을 새로 발급 받는다.
-		// -------------3-4. 엑세스토큰으로 회원정보를 조회 - 소셜인증코드(엑세스토큰), 소셜연동키(소셜회원번호), 회원상태코드(MB00500005) 등
+		// 소셜키(소셜아이디)로 회원을 조회
 		enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 		if enc != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
