@@ -623,7 +623,7 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 }
 
 // checkSignUpProcessStep 회원가입 단계 수행 중 회원정보를 조회하여 회원상태보다 이전 이전단계를 요청했을 때 예외처리
-// @Summary :
+// @Summary : 회원가입이 완료된 회원인지를 체크하는 함수
 // @Description : nowStep 기수행 조건임 - 이 단계를 완료해야지만 진행할 수 있으므로 이 단계가 아닌 경우 예외처리됨.
 // @Param db *gorm.DB, mmbStCd string, conditionStep bcnmafiamem.Status, withdrawalDt time.Time
 // @Return enc *utility.ErrNCode
@@ -821,7 +821,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 			// 회원 상태에 따른 joinStep
 			enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
 			if enc != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep", enc.Code(), enc.Msg())
+				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep()", enc.Code(), enc.Msg())
 
 				// 회원의 상태에 따른 처리
 				switch mmbInfo.MmbStCd {
@@ -857,8 +857,16 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 					reply.MmbNtryStMsg = comCdInfo.RefnValue1
 					return reply, true, "", ""
 				case bcnmafiamem.Pinnumbersettupcompl:
+					// 회원가입이 완료인 경우 enc가 nil 이기 때문에 이 case는 수행되지 않음.
 					// 회원가입이 이미 완료된 회원
-					enc = enc.NewErrNCode("SocCert --> JoinStepX", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
+					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
+					return reply, false, enc.Code(), enc.Msg()
+				}
+			} else {
+				// 회원가입이 완료인 경우 enc가 nil 임.
+				// enc가 nil이고 회원가입이 완료된 경우 로그인을 안내해야 함.
+				if strings.Compare(mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl) == 0 {
+					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 			}
@@ -1630,9 +1638,6 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 			}
 		}
 		crdValid = nil
-		mmbInfo.InitMmbInfo()
-		msgi.InitMmbSocGearInfo()
-		mmbInfoNSocial = bmlmafiamem.MmbInfoNSocial{}
 	} else {
 		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
 		if enc != nil {
@@ -1658,7 +1663,7 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 
 		// 회원조회 실패시
 		if len(mmbInfo.MmbRegId) < 1 {
-			enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, errors.New("회원정보 없음"))
+			enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial()", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, errors.New("회원정보 없음"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -1679,11 +1684,11 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 		case bcnmafiamem.Memberstatewithddt:
 			if strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0 { // E000400035 탈퇴 후 7일 경과
 				// 정상 회원가입 절차를 거치며, 세션토큰 및 회원상태에 대해 가입 이후의 값으로 응답하게 됨.
-				enc = enc.NewErrNCode("LgnSocCert --> JoinStepX", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, err)
+				enc = enc.NewErrNCode("LgnSocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, err)
 			}
 			// E000400013 탈퇴 후 7일 경과되지 않은 회원
 			return reply, false, enc.Code(), enc.Msg()
-		case bcnmafiamem.Socialcertfccompl, bcnmafiamem.Otpcertfccompl, bcnmafiamem.Concernsphereregcompl, bcnmafiamem.Nicknameregcompl, bcnmafiamem.Pinnumbersettupcompl:
+		case bcnmafiamem.Socialcertfccompl, bcnmafiamem.Otpcertfccompl, bcnmafiamem.Concernsphereregcompl, bcnmafiamem.Nicknameregcompl:
 			// 상태코드 메시지
 			err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
 				Limit(1).Find(&comCdInfo).Error
@@ -1705,6 +1710,8 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 			reply.MmbStCd = mmbInfo.MmbStCd
 			reply.MmbNtryStMsg = comCdInfo.RefnValue1
 			return reply, true, "", ""
+		case bcnmafiamem.Pinnumbersettupcompl:
+			// 정상회원이면 로그인 진행
 		}
 	}
 
