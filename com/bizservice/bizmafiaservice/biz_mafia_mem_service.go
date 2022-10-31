@@ -861,6 +861,7 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 					return reply, false, enc.Code(), enc.Msg()
 				}
 			} else {
+				// 회원의 상태코드가 정상회원가입 상태이거나, 상태코드가 없는 경우 이 케이스로 진입하기 때문에 아래 정상회원인 경우에 대한 로그인 유도를 위한 오류를 반환함.
 				switch mmbInfo.MmbStCd {
 				case bcnmafiamem.Pinnumbersettupcompl:
 					// enc가 nil이고 회원가입이 완료된 경우 로그인을 안내해야 함.
