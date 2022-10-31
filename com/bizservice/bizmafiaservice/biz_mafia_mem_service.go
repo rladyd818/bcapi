@@ -392,7 +392,7 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 
 // getMmbInfoNSocial
 // @Summary : 공급자와 이메일로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
-// @Description : 회원탈퇴된 회원은 필터링하여 조회함.
+// @Description : 탈퇴된 회원은 가장 마지막으로 탈퇴한 회원을 조회함.
 // @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return error
 func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInfo *dbmlmafiamem.MmbInfo,
@@ -856,17 +856,23 @@ func SocCert(c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReq
 					reply.MmbStCd = mmbInfo.MmbStCd
 					reply.MmbNtryStMsg = comCdInfo.RefnValue1
 					return reply, true, "", ""
-				case bcnmafiamem.Pinnumbersettupcompl:
+				case bcnmafiamem.Nothing, bcnmafiamem.Pinnumbersettupcompl:
 					// 회원가입이 완료인 경우 enc가 nil 이기 때문에 이 case는 수행되지 않음.
 					// 회원가입이 이미 완료된 회원
 					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
 					return reply, false, enc.Code(), enc.Msg()
 				}
 			} else {
-				// 회원가입이 완료인 경우 enc가 nil 임.
-				// enc가 nil이고 회원가입이 완료된 경우 로그인을 안내해야 함.
-				if strings.Compare(mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl) == 0 {
+				switch mmbInfo.MmbStCd {
+				case bcnmafiamem.Pinnumbersettupcompl:
+					// enc가 nil이고 회원가입이 완료된 경우 로그인을 안내해야 함.
 					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				case bcnmafiamem.Nothing:
+					// 이 때만 회원가입 처리됨.
+				default:
+					// 이 경우는 있을 수 없으므로 오류 처리
+					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
 					return reply, false, enc.Code(), enc.Msg()
 				}
 			}
@@ -1679,6 +1685,10 @@ func LgnSocCert(c *gin.Context, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTo
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {
+		case bcnmafiamem.Nothing:
+			// 회원조회는 실패하지 않았는데, 회원상태코드가 없는 경우로 오류임.
+			enc = enc.NewErrNCode("LgnSocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		case bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt:
 			return reply, false, enc.Code(), enc.Msg()
 		case bcnmafiamem.Memberstatewithddt:
