@@ -1123,10 +1123,10 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtR
 }
 
 // MmbNotcListInq : 회원알림목록조회
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pFaqCtgrInfoIReq *bmlmafiamem.FaqCtgrInfoReq
-// @Return bool, string, string, bmlmafiamem.FaqCtgrInfoReply
+// @Summary : MAF_118
+// @Description : 회원이 받은 알림 목록
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *bmlmafiamem.MmbNotcListReq
+// @Return bool, string, string, bmlmafiamem.MmbNotcListReply
 func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *bmlmafiamem.MmbNotcListReq) (bool, string, string, bmlmafiamem.MmbNotcListReply) {
 
 	var mmbNotcListReply bmlmafiamem.MmbNotcListReply
