@@ -749,9 +749,11 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtR
 	d1 = d1.Count(&cntNtryCart)
 
 	// 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제(애플)
-	enc := SendSocRevoke(db, c, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
-	if enc != nil {
-		return false, enc.Code(), enc.Msg()
+	if pWtddtReqInfo.MmbSocCertCd == "MB00400002" {
+		enc := SendSocRevoke(db, c, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
+		if enc != nil {
+			return false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// 회원가입이 완료된 경우에만 회원탈퇴
