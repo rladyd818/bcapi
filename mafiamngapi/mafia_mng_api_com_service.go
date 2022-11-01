@@ -1,9 +1,16 @@
 package mafiamngapi
 
 import (
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	"context"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"
+	"path/filepath"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -69,83 +76,83 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 	}
 }
 
-//// ImgUpldReq : 이미지 업로드요청
-//// @Summary
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param db *gorm.DB,
-//// @Success 200 {object}
-//// @Failure 400 {string}
-//func ImgUpldReq(c *gin.Context) {
-//	//db := c.MustGet("db").(*gorm.DB)
-//
-//	// API 버전 1.0.0 처리
-//	switch c.Request.Header.Get(bcncommon.HeaderV) {
-//	case bcncommon.V100:
-//
-//		// 요청정보
-//		var apndFileRegUrlReqInfo bmlmafiacommon.ApndFileRegUrlReqInfo
-//		var apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
-//		var bucketUrl string
-//
-//		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
-//		apndFileRegUrlReqInfo.FileUpldCd = c.PostForm("file_upload_code")
-//		apndFileRegUrlReqInfo.ApndFileDvCd = c.PostForm("appendix_file_div_code")
-//		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
-//		if err == nil {
-//			PhyFileName := filepath.Base(upldFileHeadr.Filename)
-//			FileExtension := filepath.Ext(upldFileHeadr.Filename)
-//			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
-//
-//			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-//			bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
-//
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
-//
-//			// AWS S3 Client 생성
-//			s3Client := utility.AwsS3Client()
-//
-//			uploader := manager.NewUploader(s3Client)
-//			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-//				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-//				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
-//				Body:   upldFile,
-//			})
-//			if err != nil {
-//				// 오류 회신
-//				c.JSON(http.StatusOK, gin.H{
-//					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
-//					bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
-//				})
-//				return
-//			}
-//
-//			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
-//
-//			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
-//
-//			// 정상 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-//				bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
-//			})
-//		} else {
-//			// 오류 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
-//				bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
-//			})
-//			return
-//		}
-//	default:
-//		// 오류 회신 : 400 오류
-//		c.AbortWithStatus(400)
-//		return
-//	}
-//}
+// ImgUpldReq : 이미지 업로드요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func ImgUpldReq(c *gin.Context) {
+	//db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		var apndFileRegUrlReqInfo bmlmafiacommon.ApndFileRegUrlReqInfo
+		var apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
+		var bucketUrl string
+
+		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
+		apndFileRegUrlReqInfo.FileUpldCd = c.PostForm("file_upload_code")
+		apndFileRegUrlReqInfo.ApndFileDvCd = c.PostForm("appendix_file_div_code")
+		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
+		if err == nil {
+			PhyFileName := filepath.Base(upldFileHeadr.Filename)
+			FileExtension := filepath.Ext(upldFileHeadr.Filename)
+			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
+
+			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+			bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
+
+			// AWS S3 Client 생성
+			s3Client := utility.AwsS3Client()
+
+			uploader := manager.NewUploader(s3Client)
+			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
+				Body:   upldFile,
+			})
+			if err != nil {
+				// 오류 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+					bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+				})
+				return
+			}
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+
+			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+			})
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+				bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
