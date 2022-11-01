@@ -1,6 +1,9 @@
 package bizmafiaservice
 
 import (
+	"strings"
+	"time"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
@@ -11,8 +14,6 @@ import (
 	"bcapi/lib/utility"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
-	"strings"
-	"time"
 )
 
 func init() {
@@ -277,7 +278,7 @@ func CartMmbStop(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bml
 
 	var (
 		endDt  time.Time
-		dayNum int = 0
+		dayNum = 0
 		mmbGrd bmlmafiacart.MmbGrd
 	)
 

@@ -2,6 +2,7 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/batch"
@@ -20,7 +21,6 @@ import (
 const stakingRewardPeriod = 1000 * time.Millisecond
 const stakingRewardMaxRoutineNum = 32
 const stakingRewardMaxCumErrNum = 5
-const pushTitle string = "마피아 스테이킹 보상 지급"
 const pushTrialMax = 3
 
 var rewardCoinQnt = map[string]int{
@@ -34,8 +34,6 @@ var rewardCoinQnt = map[string]int{
 	"NF00200043": 25,  // union: madam
 	"NF00200044": 8,   // union: spy
 }
-
-var pushMsgData map[string]string
 
 const (
 	stepCalculating = 0 + iota
@@ -100,19 +98,6 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 			err = errors.New("panic recovered")
 		}
 	}()
-
-	pushCM00900003 := bmlmafiacommon.PushCM00900003{
-		NotcTypCd: "AL00100003", //알림유형코드 - 마피아 스테이킹 보상 지급 알림
-		LnkScrnCd: "CM00200400", //링크화면코드 - 스테이킹 메인
-	}
-
-	var resultFlag bool
-	var errPushMsg string
-	resultFlag, errPushMsg, pushMsgData = utility.ConvertStructToMap(pushCM00900003)
-	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4StakingReward->ConvertStructToMap", errPushMsg)
-		return nil, errors.New(errPushMsg)
-	}
 
 	launchTm := workArg.(time.Time)
 	refTm := time.Date(launchTm.Year(), launchTm.Month(), launchTm.Day(), 0, 0, 0, 0, launchTm.Location())
@@ -396,7 +381,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 			dbRwrd := db.Table("mmb_nft_crd_stk_rwrd_calc").Create(rwrdList)
 			if dbRwrd.Error == nil {
 				mmbInfo.step = stepPushing
-				mmbInfo.pushMsg = "마피아로부터 " + rwrdTotal.String() + " mafi 스테이킹 보상 지급이 완료되었습니다."
+				mmbInfo.pushMsg = rwrdTotal.String()
 			} else {
 				return dbRwrd.Error
 			}
@@ -404,14 +389,15 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	}
 
 	if mmbInfo.step == stepPushing && mmbInfo.StkNotc {
-		resultFlag, errCd, errMsg := utility.PushFirebase(db, "", mmbInfo.MmbRegId, "", pushTitle, mmbInfo.pushMsg, pushMsgData)
+		msg := bmlmafiacommon.PushMsgAL00100003{RwrdQnt: mmbInfo.pushMsg}
+		resultFlag, errCd, errMsg := utility.MsgTrms(db, "CM00500001", bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
 		if !resultFlag {
-			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->PushFirebase", errCd, errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
 			mmbInfo.pushErrCnt++
 			if mmbInfo.pushErrCnt < pushTrialMax {
 				return errors.New(errMsg)
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->PushFirebase", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
+				utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
 			}
 		}
 	}
@@ -498,6 +484,7 @@ func moveAllRecords(db *gorm.DB, sqnc int) (err error) {
 	}
 }
 
+/*
 func insertTestColumns(db *gorm.DB, sqnc int, refTm time.Time) {
 	num2Insert := 500
 	rwrdList := make([]mmbNftCrdStkRwrdCalc, num2Insert, num2Insert)
@@ -545,3 +532,4 @@ func checkDuplicate(id string, list []mmbNftCrdStkRwrdCalc, num int) bool {
 
 	return true
 }
+*/

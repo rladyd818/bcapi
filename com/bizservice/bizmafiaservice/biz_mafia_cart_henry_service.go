@@ -2287,7 +2287,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 			// Push 발송
 			resultFlag, errCd, errMsg = utility.MsgTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdCartIvtn, pMmbInfo.MmbRegId, frndMmbInfo.MmbNo, frndMmbInfo.MmbRegId, pushMsgReqInfo)
 			if !resultFlag {
-				enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
+				enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
 			}
 		} else {
 			// 가입정보가 있다면 초대대상자의 카르텔회원 상태를 반환하게 됨. 단, 메시지가 초대대상자로 되어 있지 않고 "회원"이라고만 되어 있기에 오해가 생길 수 있음. 그래서 반환되는 메시지의 회원은 초대대상 회원임.
@@ -3220,7 +3220,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 	// Push 발송
 	resultFlag, errCd, errMsg = utility.MsgTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdCartNewComent, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
 	if !resultFlag {
-		enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
+		enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
 	}
 
 	reply.ComentNo = comment.ComentNo
@@ -3772,7 +3772,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 		// Push 발송
 		resultFlag, errCd, errMsg = utility.MsgTrms(db, pWebAppTokenInfo.TokenCntnDvCd, bcnmafiacart.NotcTyCdCartNewSympty, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
 		if !resultFlag {
-			enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
+			enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
 		}
 	}
 	crdValid = nil
@@ -4482,15 +4482,13 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새글 등록자의 친구목록 조회
-	err = db.Select(`receiver_md.mmb_reg_id MmbRegId
+	err = db.Select(`receiver_mi.mmb_reg_id MmbRegId
 							, sender_mi.mmb_reg_id SndgMmbRegId
-							, receiver_md.push_id PushId
+     						, (select push_id from mmb_dvic where mmb_reg_id = sender_mf.mmb_frnd_reg_id)    PushId
 							`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) sender_mf
 					on sender_mi.mmb_reg_id = sender_mf.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
-		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') receiver_md
-					on receiver_md.mmb_reg_id = sender_mf.mmb_frnd_reg_id`).
 		// TODO : 알림 거부가 있다면 적용해야 함.
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
 					on receiver_mi.mmb_reg_id = sender_mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
@@ -5895,9 +5893,9 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새 공지글 등록자의 카르텔 회원 조회
-	err = db.Select(`receiver_md.mmb_reg_id MmbRegId
+	err = db.Select(`receiver_mi.mmb_reg_id MmbRegId
 							, sender_mi.mmb_reg_id SndgMmbRegId
-							, receiver_md.push_id PushId
+     						, (select push_id from mmb_dvic where mmb_reg_id = sender_mf.mmb_frnd_reg_id)    PushId
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 카르텔에 가입된 회원 찾기
@@ -5906,8 +5904,6 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 		// 게시자를 제외한 정상회원만 조회
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and mmb_reg_id != ?) receiver_mi
 					on receiver_mi.mmb_reg_id = receiver_mnc.mmb_reg_id`, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.MmbRegId).
-		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') receiver_md
-					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`).
 		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) sender_mnc
 					on sender_mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_info where mmb_no = ?) sender_mi
@@ -6651,15 +6647,13 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새글 등록자의 친구목록 조회
-	err = db.Select(`receiver_md.mmb_reg_id MmbRegId
+	err = db.Select(`receiver_mi.mmb_reg_id MmbRegId
 							, sender_mi.mmb_reg_id SndgMmbRegId
-							, receiver_md.push_id PushId
+     						, (select push_id from mmb_dvic where mmb_reg_id = sender_mf.mmb_frnd_reg_id)    PushId
 							`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) sender_mf
 					on sender_mi.mmb_reg_id = sender_mf.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
-		Joins(`inner join (select * from mmb_dvic where push_id is not null and push_id != '' and mmb_reg_id is not null and mmb_reg_id != '') receiver_md
-					on receiver_md.mmb_reg_id = sender_mf.mmb_frnd_reg_id`).
 		// TODO : 알림 거부가 있다면 적용해야 함.
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
 					on receiver_mi.mmb_reg_id = sender_mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
