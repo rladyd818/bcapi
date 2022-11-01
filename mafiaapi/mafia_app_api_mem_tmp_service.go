@@ -50,7 +50,7 @@ func delMbrReq(c *gin.Context) {
 			return
 		}
 
-		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, c, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
+		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
