@@ -4,7 +4,6 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
-	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
@@ -406,15 +405,10 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		// 카드번호 입력여부 확인(카드정보 입력 후 바로 민팅)
 		if strings.Compare(pMafCrdMing.NftCrdNo, "") == 0 {
 			// NFT카드번호 생성
-			var newNoInfo bmlmafiamngcommon.NewNoInfo
-			if err := db.Select("cnft.fn_get_biz_no(99999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->bmlmafiamngcommon.NewNoInfo")
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
-			}
+			cardNo := utility.MakeBizNumber("C", 19)
 
 			cart.NftCrdRegId = nftCrdRegId //NFT카드등록ID
-			cart.NftCrdNo = newNoInfo.NewNo
+			cart.NftCrdNo = cardNo
 			cart.Regdt = srvrTime
 			cart.Regr = pAdmnInfo.AdmnNm
 
@@ -749,15 +743,10 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		// 카드번호 입력여부 확인
 		if strings.Compare(pMafCrdMing.NftCrdNo, "") == 0 {
 			// NFT카드번호 생성
-			var newNoInfo bmlmafiamngcommon.NewNoInfo
-			if err := db.Select("cnft.fn_get_biz_no(99999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
-			}
+			cardNo := utility.MakeBizNumber("C", 19)
 
 			cart.NftCrdRegId = nftCrdRegId //NFT카드등록ID
-			cart.NftCrdNo = newNoInfo.NewNo
+			cart.NftCrdNo = cardNo
 			cart.Regdt = srvrTime
 			cart.Regr = pAdmnInfo.AdmnNm
 
@@ -882,12 +871,7 @@ func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg, pAdminIn
 	}
 
 	// NFT카드번호 생성
-	var newNoInfo bmlmafiamngcommon.NewNoInfo
-	if err := db.Select("cnft.fn_get_biz_no(99999) as new_no").Table("dummy").Find(&newNoInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->bmlmafiamngcommon.NewNoInfo")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
-		return false, bcnmafiamngcommon.ME000400010, bcnmafiamngcommon.ME000400010Msg, bmlmafiamngnft.MafCrdRegReply{}
-	}
+	cardNo := utility.MakeBizNumber("C", 19)
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -900,7 +884,7 @@ func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg, pAdminIn
 	// NFT카드 생성
 	cart := dbmlmafianft.NftCrd{
 		NftCrdRegId:    nftCrdRegId,               //NFT카드등록ID
-		NftCrdNo:       newNoInfo.NewNo,           //NFT카드번호
+		NftCrdNo:       cardNo,                    //NFT카드번호
 		NftCrdDvCd:     pMafCrdReg.NftCrdDvCd,     //NFT카드구분코드
 		NftCrdGrdCd:    pMafCrdReg.NftCrdGrdCd,    //NFT카드등급코드
 		NftCrdAfltCd:   pMafCrdReg.NftCrdAfltCd,   //NFT카드계열코드
