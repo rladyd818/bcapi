@@ -1922,6 +1922,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mmb_info`, pRequest.MmbNo, bcnmafiamem.Pinnumbersettupcompl).
 		Joins(`inner join (select * from mmb_ntry_cart) mmb_ntry_cart
     				on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id`).
+		Joins(`inner join cart c on c.cart_reg_id = mmb_ntry_cart.cart_reg_id and c.cart_no = ?`, pRequest.CartNo).
 		Joins(`left join com_cd_info
 					on com_cd_info.com_cd = mmb_ntry_cart.cart_mmb_grd_cd`).
 		Joins(`left join nft_crd
