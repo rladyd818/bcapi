@@ -2277,6 +2277,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 			}
 
 			// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+			pushMsgData.CartNo = cartNEnty.CartNo
 			pushMsgData.CartNm = cartNEnty.CartNm
 			pushMsgData.IvtnMmbNick = frndMmbInfo.Nick
 
