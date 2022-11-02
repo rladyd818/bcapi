@@ -896,7 +896,7 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		// 카르텔가입상태 : 활동중
 		Joins(`inner join (select * from mmb_ntry_cart where cart_ntry_st_cd = ?) mmb_ntry_cart
 					on mmb_ntry_cart.mmb_reg_id = mmb_info.mmb_reg_id
-					and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)`,
+					and (mmb_info.mmb_st_cd = ? or mmb_info.mmb_st_cd = ? or mmb_info.mmb_st_cd = ?)`,
 			bcnmafiacart.CartNtryStJoined, bcnmafiamem.Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Joins(`left join com_cd_info
 					on com_cd_info.com_cd = mmb_ntry_cart.cart_mmb_grd_cd`).
