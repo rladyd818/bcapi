@@ -241,6 +241,7 @@ type PushMsgDataAL00100003 struct {
 
 // PushMsgAL00100004 : 카르텔 회원 초대 알림
 type PushMsgAL00100004 struct {
+	CartNo      string `json:"cartl_number"`               //카르텔번호
 	CartNm      string `json:"cartl_name"`                 //카르텔명
 	IvtnMmbNick string `json:"invitation_member_nickname"` //초대회원닉네임
 }
@@ -249,17 +250,20 @@ type PushMsgAL00100004 struct {
 type PushMsgDataAL00100004 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
 }
 
 // PushMsgAL00100005 : 카르텔 회원 가입 승인 알림
 type PushMsgAL00100005 struct {
-	CartNm string `json:"cartl_name"` //카르텔명
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
 }
 
 // PushMsgDataAL00100005 : 카르텔 회원 가입 승인 알림 메시지 데이터
 type PushMsgDataAL00100005 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
 }
 
 // PushMsgAL00100006 : 카르텔 공지 알림
@@ -323,6 +327,7 @@ type PushMsgDataAL00100008 struct {
 
 // PushMsgAL00100009 : 카르텔 회원 정지 알림
 type PushMsgAL00100009 struct {
+	CartNo     string `json:"cartl_number"`   //카르텔번호
 	CartNm     string `json:"cartl_name"`     //카르텔명
 	Nick       string `json:"nickname"`       //닉네임
 	StopDayCnt string `json:"stop_day_count"` //정지일수
@@ -332,6 +337,7 @@ type PushMsgAL00100009 struct {
 type PushMsgDataAL00100009 struct {
 	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
 }
 
 // MsgTrmsList : 메시지 전송 목록
