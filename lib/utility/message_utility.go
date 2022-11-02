@@ -361,8 +361,9 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100004 := bmlmafiacommon.PushMsgDataAL00100004{
-			NotcTypCd: pNotcTmpl.NotcTypCd, //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd, //링크화면코드
+			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
+			CartNo:    pushMsgAL00100004.CartNo, //카르텔번호
 		}
 
 		// Push Data 생성
@@ -399,8 +400,9 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100005 := bmlmafiacommon.PushMsgDataAL00100005{
-			NotcTypCd: pNotcTmpl.NotcTypCd, //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd, //링크화면코드
+			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
+			CartNo:    pushMsgAL00100005.CartNo, //카르텔번호
 		}
 
 		// Push Data 생성
@@ -598,8 +600,9 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100009 := bmlmafiacommon.PushMsgDataAL00100009{
-			NotcTypCd: pNotcTmpl.NotcTypCd, //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd, //링크화면코드
+			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
+			CartNo:    pushMsgAL00100009.CartNo, //카르텔번호
 		}
 
 		// Push Data 생성
