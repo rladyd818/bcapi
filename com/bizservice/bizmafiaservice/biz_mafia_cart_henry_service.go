@@ -262,6 +262,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 							, mnc.undbos_nft_crd_reg_id
 							, mnc.vist_tcnt
 							, mnc.nrst_vistdt
+							, mi.mmb_no
 							, mi.mmb_st_cd
 							, mi.wtddt MmbWtddt
 							`).
@@ -365,6 +366,7 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 							, mnc.undbos_auth_dtdissl
 							, mnc.undbos_nft_crd_reg_id
 							, mnc.vist_tcnt
+							, mi.mmb_no
 							, mi.mmb_st_cd
 							, mi.wtddt MmbWtddt
 							`).

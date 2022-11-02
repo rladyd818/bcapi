@@ -65,4 +65,57 @@ const (
 	LgnDvMblWebKko = "MB00200004" //	모바일웹 카카오 로그인
 	LgnDvMblWebApl = "MB00200005" //	모바일웹 애플 로그인
 	LgnDvMblWebGgl = "MB00200006" //	모바일웹 구글 로그인
+
+	// NFT카드상태코드
+	NftCrdStReg                 = "NF00300001" // 등록
+	NftCrdStPublished           = "NF00300002" // 발행완료
+	NftCrdStSold                = "NF00300003" // 판매
+	NftCrdStHolding             = "NF00300004" // 보유중
+	NftCrdStStaking             = "NF00300005" // 스테이킹중
+	NftCrdStAbrogation          = "NF00300006" // 폐기
+	NftCrdStStopTrading         = "NF00300007" // 거래중지
+	NftCrdStPublishing          = "NF00300008" // 발행중
+	NftCrdStMintingComplete     = "NF00300009" //	민팅완료
+	NftCrdStMintingFailure      = "NF00300010" //	민팅실패
+	NftCrdStWithdrawal          = "NF00300011" //	출금중
+	NftCrdStWithdrawalCompleted = "NF00300012" //	출금완료
+	NftCrdStAbrogating          = "NF00300013" //	폐기중
+	NftCrdStAbrogated           = "NF00300014" //	폐기완료
+
+	// NFT카드구분코드
+	NftCrdGrdS   = "NF00100001" // S카드
+	NftCrdGrdA   = "NF00100002" // A카드
+	NftCrdGrdG   = "NF00100003" // 일반 카드
+	NftCrdGrdUtl = "NF00100004" // 유틸리티 카드
+	NftCrdGrdUno = "NF00100005" // 유니온 카드
+	NftCrdGrdNft = "NF00100006" // NFT 카드
+
+	// NFT카드보유구분코드
+	NftOwnDvPurchase                 = "NF00900001" // NFT카드구매'
+	NftOwnDvGift                     = "NF00900002" // 선물'
+	NftOwnDvUndbossAppmt             = "NF00900003" // 언더보스임명'
+	NftOwnDvUndbossDismissalWithdraw = "NF00900004" // 언더보스해임회수'
+
+	// 내외부구분코드
+	TxIn  = "CM00600001" //	내부
+	TxOut = "CM00600002" //	외부
+
+	// 거래구분코드
+	TxDvPurchase         = "NF00800001" //	구매
+	TxDvTransOwner       = "NF00800002" //	소유권 이전
+	TxDvUndbossAppmt     = "NF00800003" //	언더보스임명
+	TxDvUndbossDismissal = "NF00800004" //	언더보스해임
+	TxDvCartWithdrawal   = "NF00800005" //	카르텔탈퇴
+	TxDvMemberWithdrawal = "NF00800006" //	회원탈퇴
+
+	// NFT 거래 상태 코드
+	NftTxStBasket              = "NF00700001" //	장바구니
+	NftTxStPaying              = "NF00700002" //	결재중 : 법정화폐 기준 코인 전송 처리 중
+	NftTxStPaymentCompleted    = "NF00700003" //	결재완료 : 법정화폐 기준 코인 전송 완료
+	NftTxStPurchasingProgress  = "NF00700004" //	구매처리중 : 블록체인 처리 중
+	NftTxStPurchaseFailure     = "NF00700005" //	구매실패 : 블록체인 처리 실패
+	NftTxStHolding             = "NF00700006" //	보유중 : 블록체인까지 처리 완료
+	NftTxStBeingTransOwner     = "NF00700007" //	소유권이전중 : 양수자 결재 및 구매 처리
+	NftTxStTransOwnerCompleted = "NF00700008" //	소유권이전완료 : 양수자 보유중시 완료
+	NftTxStAbrogation          = "NF00700009" //	폐기 : NFT 버닝
 )

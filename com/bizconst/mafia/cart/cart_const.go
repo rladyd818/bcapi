@@ -47,6 +47,10 @@ const (
 	CartMmbLvGangster = "CA00400004" //	갱스터
 	CartMmbLvCommon   = "CA00400005" //	시민
 
+	//언더보스임명상태코드
+	UndbosAppott  = "CA00500001" //	언더보스임명
+	UndbosDismssl = "CA00500002" //	언더보스해임
+
 	// 게시판 유형코드
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
