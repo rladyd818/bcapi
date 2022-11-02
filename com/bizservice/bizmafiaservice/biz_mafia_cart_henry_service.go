@@ -368,13 +368,12 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 							, mi.mmb_st_cd
 							, mi.wtddt MmbWtddt
 							`).
-		Table(`(select * from mmb_info where mmb_reg_id = ? or mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi`,
-			pMmbRegId, pMmbNo, bcnmafiamem.Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
 		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc
-					on mnc.mmb_reg_id = mi.mmb_reg_id`, pMmbRegId).
-		Joins(`left join (select * from cart where cart_no = ?) c
-					on c.cart_reg_id = mnc.cart_reg_id`, pCartNo).
-		Order(`c.cart_reg_id desc`).
+					on mnc.cart_reg_id = c.cart_reg_id`, pMmbRegId).
+		Joins(`left join (select * from mmb_info where mmb_reg_id = ? or mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
+					on mi.mmb_reg_id = mnc.mmb_reg_id`,
+			pMmbRegId, pMmbNo, bcnmafiamem.Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Limit(1).Find(&cartNEnty)
 	err = crdValid.Error
 	if err != nil {
@@ -384,28 +383,30 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetCartNEntryAfterCheckMember --> Find(&cartNEnty)", cartNEnty)
 	// 카르텔만 조회
 	// 카르텔 등록아이디가 조회되지 않았다면, 요청한 카르텔이 존재하는지 확인
-	cart.CartNo = pCartNo
-	crdValid = db.Limit(1).Find(&cart, &cart)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
-		return cartNEnty, enc
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "GetCartNEntryAfterCheckMember --> Find(&cart)", cart)
-	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
-		return cartNEnty, enc
-	}
-
-	if len(cartNEnty.CartNtryStCd) < 1 {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth --> Find(&cart)", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-		return cartNEnty, enc
+	if len(cartNEnty.CartRegId) < 1 {
+		cart.CartNo = pCartNo
+		crdValid = db.Limit(1).Find(&cart, &cart)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			return cartNEnty, enc
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+			return cartNEnty, enc
+		}
 	}
 
 	// 회원의 가입상태 확인
 	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetCartNEntryAfterCheckMember --> checkSignUpProcessStep()", enc.Error())
+		return cartNEnty, enc
+	}
+
+	// 카르텔 가입상태코드 확인
+	if len(cartNEnty.CartNtryStCd) < 1 {
+		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth --> Find(&cartNEnty)", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
 		return cartNEnty, enc
 	}
 
@@ -434,6 +435,7 @@ func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
 
 	// 카르텔 상태 오류
 	if len(pCartStCd) < 1 {
+		utility.PrintLog(bcncommon.SystemLogError, "getErrorMsgForCartSt --> pCartStCd", pCartStCd)
 		return enc.NewErrNCode("getErrorMsgForCartSt", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 	}
 
@@ -2210,8 +2212,13 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> cartNEnty", cartNEnty)
 
 	// 초대 대상 회원정보 조회
-	err = db.Limit(1).Find(&frndMmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo}).Error
+	crdValid = db.Limit(1).Find(&frndMmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo})
+	err = crdValid.Error
 	if err != nil {
+		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndMmbInfo)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
 		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndMmbInfo)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2228,18 +2235,21 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	// 초대를 요청한 회원
 	frndIvtn.IvtnRegMmbRegId = pMmbInfo.MmbRegId
 	frndIvtn.CartRegId = cartNEnty.CartRegId
-	err = db.Limit(1).Find(&frndIvtn, &frndIvtn).Error
+	crdValid = db.Limit(1).Find(&frndIvtn, &frndIvtn)
+	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndIvtn)", bcnmafiacommon.E001201051, bcnmafiacommon.E001201051Caus, bcnmafiacommon.E001201051Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Find(&frndIvtn)", frndIvtn)
-	// 초대자가 7일 이내 초대대상자를 초대 했었는지 여부 확인.
-	if !nowIsAfterDays(db, frndIvtn.NrstInvdt, 7) {
-		err = errors.New("초대 후 7일이 경과되지 않아 더이상 초대할 수 없습니다. 마지막 초대일에서 7일이 경과한 후 이용 바랍니다. 마지막 초대일 :" + frndIvtn.NrstInvdt.String())
-		enc = enc.NewErrNCode("CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus,
-			bcnmafiacommon.E001201052Msg+getKoreanDateString(frndIvtn.NrstInvdt), errors.New("마지막 초대일 : "+frndIvtn.NrstInvdt.String()+", "+getKoreanDateString(frndIvtn.NrstInvdt)))
-		return reply, false, enc.Code(), enc.Msg()
+	if crdValid.RowsAffected > 0 {
+		// 초대자가 7일 이내 초대대상자를 초대 했었는지 여부 확인.
+		if !nowIsAfterDays(db, frndIvtn.NrstInvdt, 7) {
+			err = errors.New("초대 후 7일이 경과되지 않아 더이상 초대할 수 없습니다. 마지막 초대일에서 7일이 경과한 후 이용 바랍니다. 마지막 초대일 :" + frndIvtn.NrstInvdt.String())
+			enc = enc.NewErrNCode("CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus,
+				bcnmafiacommon.E001201052Msg+getKoreanDateString(frndIvtn.NrstInvdt), errors.New("마지막 초대일 : "+frndIvtn.NrstInvdt.String()+", "+getKoreanDateString(frndIvtn.NrstInvdt)))
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// 초대할 회원의 카르텔 참여중 여부 및 정보 확인
@@ -2247,7 +2257,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	frndCartNEnty, enc = GetCartNEntryAfterCheckMember(db, frndMmbInfo.MmbRegId, frndMmbInfo.MmbNo, pRequest.CartNo)
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty", frndCartNEnty)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> GetCartNEntryAfterCheckMember()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> GetCartNEntryAfterCheckMember()", enc.Msg(), frndCartNEnty.CartNtryStCd, len(frndCartNEnty.CartNtryStCd) < 1)
 		// 가입정보가 없을 때에만 초대 가능
 		if len(frndCartNEnty.CartNtryStCd) < 1 {
 			// DB 시간 조회
@@ -2277,6 +2287,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 			}
 
 			// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+			pushMsgData.CartNo = cartNEnty.CartNo
 			pushMsgData.CartNm = cartNEnty.CartNm
 			pushMsgData.IvtnMmbNick = frndMmbInfo.Nick
 
