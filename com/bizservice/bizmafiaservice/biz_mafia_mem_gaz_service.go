@@ -44,7 +44,7 @@ func MpagMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMpagMainReq *bm
 						IFNULL(mi.st_msg, '') as st_msg
 					`)
 	dbMainInfo = dbMainInfo.Table("mmb_info mi")
-	dbMainInfo = dbMainInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
+	dbMainInfo = dbMainInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
 	dbMainInfo = dbMainInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id AND mi.mmb_st_cd IN ('MB00500005')")
 	dbMainInfo = dbMainInfo.Where("mi.mmb_no = ?", pMpagMainReq.MmbNo)
 
@@ -99,9 +99,9 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			(SELECT COUNT(blk_mmb_reg_id) FROM mmb_blk WHERE mmb_reg_id = ?) as blk_cnt
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.cur_ownr_mmb_reg_id")
-	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id")
-	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ? AND mi.mmb_st_cd IN ('MB00500005')", pMmbInfoInq.MmbNo)
+	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
+	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON mi.prof_nft_crd_reg_id = nci.nft_crd_reg_id AND mi.mmb_st_cd IN ('MB00500005')")
+	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", pMmbInfoInq.MmbNo)
 
 	if err := dbMmbInfo.Find(&mpagMmbInfoReply.BasicInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MpagMmbInfoInq-->basicInfo MmbNo : ", pMmbInfoInq.MmbNo, err.Error())
