@@ -50,7 +50,14 @@ func delMbrReq(c *gin.Context) {
 			return
 		}
 
-		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.DelMbrReq(db, tokenKey, httpReqNRes, reqInfo.D.(*bmlmafiamem.DelMbrInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -89,7 +96,7 @@ func revokeApple(c *gin.Context) {
 		}
 		req := reqInfo.D.(*bmlmafiamem.RevokeAppleReq)
 
-		enc := bizmafiaservice.SendSocRevoke(db, c, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
+		enc := bizmafiaservice.SendSocAplRevoke(db, c, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
 
 		// 정상 처리 및 오류 정보 회신
 		if enc == nil {

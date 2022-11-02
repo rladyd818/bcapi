@@ -1,6 +1,8 @@
 package bizmafiaservice
 
 import (
+	"strings"
+
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
@@ -12,7 +14,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
-	"strings"
 )
 
 func init() {
@@ -750,7 +751,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtR
 
 	// 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제(애플)
 	if pWtddtReqInfo.MmbSocCertCd == "MB00400002" {
-		enc := SendSocRevoke(db, c, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
+		enc := SendSocAplRevoke(db, c, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
 		if enc != nil {
 			return false, enc.Code(), enc.Msg()
 		}
