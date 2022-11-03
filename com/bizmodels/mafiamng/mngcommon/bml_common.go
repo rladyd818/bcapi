@@ -50,3 +50,21 @@ type MngTokenInfo struct {
 type NewNoInfo struct {
 	NewNo string `json:"new_number" gorm:"column:new_no"` //신규번호
 }
+
+// AdmnMenuInfo : 관리자메뉴정보
+type AdmnMenuInfo struct {
+	MenuNm  string `json:"menu_name" gorm:"primary_key; column:menu_nm"` //메뉴명
+	LnkYn   string `json:"lnk_fg" gorm:"column:lnk_yn"`                  //링크여부
+	MenuLvl int64  `json:"menu_level" gorm:"column:menu_lvl"`            //메뉴레벨
+	MenuUrl string `json:"menu_url" gorm:"column:menu_url"`              //메뉴URL
+}
+
+// AdmnMenuListInqReq : 관리자메뉴목록조회요청
+type AdmnMenuListInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}
+
+// AdmnMenuListInqReply : 관리자메뉴목록조회회신
+type AdmnMenuListInqReply struct {
+	AdmnMenuList []AdmnMenuInfo `json:"admin_menu_list"` //관리자메뉴목록
+}
