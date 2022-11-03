@@ -56,6 +56,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 		rgMngApiCom.POST("/imgupload", ImgUpldReq)                             // W-MNG-COM-01-002 이미지 업로드 요청
+		rgMngApiCom.POST("/menuinquiry", AdmnMenuListInqReq)                   // W-MNG-COM-01-003	메뉴조회
 	}
 
 	// 회원관리
