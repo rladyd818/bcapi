@@ -54,6 +54,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		srvrTime time.Time
 
 		crdValid *gorm.DB
+		testDB   *gorm.DB
 
 		enc *utility.ErrNCode
 		err error
@@ -78,20 +79,20 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
-		crdValid = db.Select(`cci.com_cd`).
+		testDB = db.Select(`cci.com_cd`).
 			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
 			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
 			Find(&stCds)
-		err = crdValid.Error
+		err = testDB.Error
 		if err != nil {
 			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		if crdValid.RowsAffected < 1 {
+		if testDB.RowsAffected < 1 {
 			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		crdValid = nil
+		testDB = nil
 
 		// 회원상태코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
@@ -99,7 +100,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		crdValid = crdValid.Where(`mmb_st_cd = ?`, []string{pRequest.MmbStCd})
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
 	}
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
@@ -157,6 +158,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		srvrTime time.Time
 
 		crdValid *gorm.DB
+		testDB   *gorm.DB
 
 		enc *utility.ErrNCode
 		err error
@@ -182,20 +184,20 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
-		crdValid = db.Select(`cci.com_cd`).
+		testDB = db.Select(`cci.com_cd`).
 			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
 			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
 			Find(&stCds)
-		err = crdValid.Error
+		err = testDB.Error
 		if err != nil {
 			enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		if crdValid.RowsAffected < 1 {
+		if testDB.RowsAffected < 1 {
 			enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		crdValid = nil
+		testDB = nil
 
 		// 회원상태코드 유효성 검사
 		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
@@ -203,7 +205,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		crdValid = crdValid.Where(`mmb_st_cd = ?`, []string{pRequest.MmbStCd})
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
 	}
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
