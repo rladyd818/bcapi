@@ -1,0 +1,90 @@
+pipeline {
+  agent any
+  environment {
+    IMAGE_TAG="release"
+  }
+
+  stages {
+    stage("Source") {
+      steps {
+        git branch: 'release', credentialsId: 'asprin107', url: 'https://github.com/reappay/bcapi.git'
+      }
+    }
+
+    stage("Build") {
+      steps {
+        sh '''
+            docker build -t ecr-mafia-bof-mgr:${IMAGE_TAG} -f ./Dockerfile .
+            docker tag ecr-mafia-bof-mgr:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-bof-mgr:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("ECR login") {
+      steps {
+        sh '''
+            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+        '''
+      }
+    }
+
+    stage("Container Image Push") {
+      steps {
+        sh '''
+          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-bof-mgr:${IMAGE_TAG}
+        '''
+      }
+    }
+
+    stage("Suspend AutoScaling Launch") {
+      steps {
+        sh '''
+          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep mafia-bof-prd)
+          echo "AutoScalingGroup Name - $ASG_NAME"
+          echo $ASG_NAME > asg_name.txt
+          aws autoscaling suspend-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
+        '''
+      }
+    }
+
+    stage ("Revision") {
+      steps {
+        sh '''
+          tar -cvf revision.tar --exclude=./revision.tar *
+          aws s3 mv revision.tar s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bof-prd/${BUILD_ID}/revision.tar
+        '''
+      }
+    }
+
+    stage ("Deploy") {
+      steps {
+        script {
+          env.DEPLOYMENT_ID = sh(returnStdout: true, script:"aws deploy create-deployment --application-name cd-mafia-bof-prd \
+            --deployment-group-name cd-dg-mafia-bof-prd \
+            --s3-location bucket=s3-mafia-cicd-mgr,key=AutoScalingGroup/asg-mafia-bof-prd/${BUILD_ID}/revision.tar,bundleType=tar \
+            | jq -r '.deploymentId'").trim()
+          echo "DEPLOYMENT_ID - ${DEPLOYMENT_ID}"
+          env.DEPLOY_STATUS="InProgress"
+          while("${DEPLOY_STATUS}" == "InProgress") {
+            sleep 15
+            env.DEPLOY_STATUS = sh(returnStdout: true, script:"aws deploy get-deployment --deployment-id ${DEPLOYMENT_ID} | jq -r '.deploymentInfo.status'").trim()
+            echo "${DEPLOYMENT_ID} status is ${DEPLOY_STATUS}"
+            if("${DEPLOY_STATUS}" == "Failed" || "${DEPLOY_STATUS}" == "Stopped") {
+                sh("exit 1")
+            }
+          }
+          echo "${DEPLOYMENT_ID} is ${DEPLOY_STATUS}."
+        }
+      }
+    }
+
+    stage("Resume AutoScaling Launch") {
+      steps {
+        sh '''
+          ASG_NAME=$(cat asg_name.txt)
+          aws autoscaling resume-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
+        '''
+      }
+    }
+  }
+}
