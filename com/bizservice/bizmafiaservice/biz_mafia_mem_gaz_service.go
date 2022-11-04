@@ -214,7 +214,7 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 	}
 	// 프로필nft카드 업데이트
 	srvrTime, _ := utility.GetSrvrTime(db)
-	if len(profCrdId) > 0 {
+	if strings.Compare(profCrdId, "") != 0 {
 		dbProfCrdUpdt := tx.Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pProfInfoSaveReq.MmbNo)
 		err = dbProfCrdUpdt.Update("prof_nft_crd_reg_id", profCrdId).Error
 		if err != nil {
@@ -1116,8 +1116,8 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtR
 
 	} else {
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000705032Msg)
-		return false, bcnmafiacommon.E000705032, bcnmafiacommon.E000705032Msg
+		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700032Msg)
+		return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700032Msg
 	}
 	return true, "", ""
 }
@@ -1151,8 +1151,8 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 	d1 = d1.Where(`mn.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
 	if err := d1.Scan(&mmbNotcListReply.MmbNotcList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbNotcListInq-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000705033, err.Error())
-		return false, bcnmafiacommon.E000705033, bcnmafiacommon.E000705033Msg, bmlmafiamem.MmbNotcListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700033, err.Error())
+		return false, bcnmafiacommon.E000700033, bcnmafiacommon.E000700033Msg, bmlmafiamem.MmbNotcListReply{}
 	}
 
 	return true, "", "", mmbNotcListReply
