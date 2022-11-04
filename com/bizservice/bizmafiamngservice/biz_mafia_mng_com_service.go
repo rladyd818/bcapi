@@ -3,6 +3,7 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
@@ -105,4 +106,40 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 	scrnBascInfoReply.ComCdGrpList = comCdGrpInfoRet
 
 	return scrnBascInfoReply, true, "", ""
+}
+
+// AdmnMenuListInq : 관리자 메뉴 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuListInqReq *bmlmafiamngcommon.AdmnMenuListInqReq
+// @Return []bmlmafiamngcommon.AdmnMenuInfo, bool, string, string
+func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuListInqReq *bmlmafiamngcommon.AdmnMenuListInqReq) ([]bmlmafiamngcommon.AdmnMenuInfo, bool, string, string) {
+
+	var (
+		admnMenuList []bmlmafiamngcommon.AdmnMenuInfo
+	)
+
+	// 관리자 권한 메뉴 조회
+	d1 := db.Select(`
+	mi.menu_cd,
+	cc4.com_cd_nm as menu_nm,
+	mi.menu_lvl,
+	mi.lnk_yn,
+	mi.menu_url
+	`)
+	d1 = d1.Table("admn_info ai")
+	d1 = d1.Joins("INNER JOIN admn_auth_grp_mapp aagm ON aagm.admn_reg_id = ai.admn_reg_id AND ai.admn_st_cd = 'MG00100003' AND ai.admn_reg_id = ? AND ai.admn_no = ?", pAdmnInfo.AdmnRegId, pAdmnMenuListInqReq.AdmnNo)
+	d1 = d1.Joins("INNER JOIN admn_auth_grp aag ON aag.auth_grp_reg_id = aagm.auth_grp_reg_id AND aag.use_yn = 'Y'")
+	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG002' AND use_yn = 'Y') cc2 ON cc2.com_cd = aag.auth_grp_cd")
+	d1 = d1.Joins("INNER JOIN admn_auth_grp_menu_mapp agmm ON agmm.auth_grp_reg_id = aag.auth_grp_reg_id")
+	d1 = d1.Joins("INNER JOIN admn_menu_info mi ON mi.menu_cd = agmm.menu_cd AND mi.use_yn = 'Y'")
+	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm,prts_com_cd,srt_seq FROM com_cd_info WHERE com_cd_grp_id = 'MG003' AND use_yn = 'Y') cc4 ON cc4.com_cd = mi.menu_cd")
+	d1 = d1.Order("mi.srt_seq")
+
+	if err := d1.Scan(&admnMenuList).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdList", err.Error())
+		return admnMenuList, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	return admnMenuList, true, "", ""
 }
