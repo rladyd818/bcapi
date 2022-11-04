@@ -99,7 +99,6 @@ type MmbInfoForDel struct {
 
 // CncrnSphrSaveReq MEM-04-001 관심분야 저장 요청
 type CncrnSphrSaveReq struct {
-	MmbNo        string        `json:"member_number"`                          //회원번호
 	CncrnSphrCds []CncrnSphrCd `json:"concern_sphere_list" binding:"required"` //관심분야코드목록
 }
 type CncrnSphrCd struct {
@@ -110,7 +109,6 @@ type CncrnSphrSaveReply struct {
 
 // NickSaveReq MEM-04-002 닉네임 저장 요청
 type NickSaveReq struct {
-	MmbNo string `json:"member_number"`                    //회원번호
 	Nick  string `json:"nickname" binding:"required"`      //닉네임
 	StMsg string `json:"state_message" binding:"required"` //상태메시지
 }
@@ -127,14 +125,14 @@ type Pin_NoSaveReply struct {
 	MmbNo   string `json:"member_number"` //회원번호
 }
 
-// MEM-04-004 Google OTP 키 조회
+// GoglOtimpKyInqReq MEM-04-004 Google OTP 키 조회
 type GoglOtimpKyInqReq struct {
 }
 type GoglOtimpKyInqReply struct {
 	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
 }
 
-// MEM-04-005 Google OTP 키 조회
+// GoglOtimpCertReq MEM-04-005 Google OTP 키 조회
 type GoglOtimpCertReq struct {
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }

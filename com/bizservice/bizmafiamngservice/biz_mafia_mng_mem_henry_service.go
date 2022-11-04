@@ -95,8 +95,8 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		testDB = nil
 
 		// 회원상태코드 유효성 검사
-		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-			enc = enc.NewErrNCode("MmbMgntListInq --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+		if !utility.ContainsStringInSlice(stCds, pRequest.MmbStCd) {
+			enc = enc.NewErrNCode("MmbMgntListInq --> ContainsStringInSlice", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -200,8 +200,8 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		testDB = nil
 
 		// 회원상태코드 유효성 검사
-		if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-			enc = enc.NewErrNCode("MmbMgntListExlDnld --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+		if !utility.ContainsStringInSlice(stCds, pRequest.MmbStCd) {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> ContainsStringInSlice", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -444,8 +444,8 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	crdValid = nil
 
 	// 회원상태코드 유효성 검사
-	if !utility.ContainsString(stCds, pRequest.MmbStCd) {
-		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+	if !utility.ContainsStringInSlice(stCds, pRequest.MmbStCd) {
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsStringInSlice", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -872,8 +872,8 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid = nil
 
 		// NFT카드스테이킹상태코드 유효성 검사
-		if !utility.ContainsString(stCds, pRequest.NftCrdStkStCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301013, bcnmafiamngcommon.ME000301013Caus, bcnmafiamngcommon.ME000301013Msg, errors.New("pRequest.NftCrdStkStCd : "+pRequest.NftCrdStkStCd))
+		if !utility.ContainsStringInSlice(stCds, pRequest.NftCrdStkStCd) {
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsStringInSlice", bcnmafiamngcommon.ME000301013, bcnmafiamngcommon.ME000301013Caus, bcnmafiamngcommon.ME000301013Msg, errors.New("pRequest.NftCrdStkStCd : "+pRequest.NftCrdStkStCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		subQry = subQry.Where(`nft_crd_stk_st_cd = ?`, pRequest.NftCrdStkStCd)
@@ -898,8 +898,8 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		crdValid = nil
 
 		// 스테이킹이력기간검색구분코드 유효성 검사
-		if !utility.ContainsString(stCds, pRequest.StkHistTrmSrchDvCd) {
-			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsString", bcnmafiamngcommon.ME000301012, bcnmafiamngcommon.ME000301012Caus, bcnmafiamngcommon.ME000301012Msg, errors.New("pRequest.StkHistTrmSrchDvCd : "+pRequest.StkHistTrmSrchDvCd))
+		if !utility.ContainsStringInSlice(stCds, pRequest.StkHistTrmSrchDvCd) {
+			enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> ContainsStringInSlice", bcnmafiamngcommon.ME000301012, bcnmafiamngcommon.ME000301012Caus, bcnmafiamngcommon.ME000301012Msg, errors.New("pRequest.StkHistTrmSrchDvCd : "+pRequest.StkHistTrmSrchDvCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -1971,23 +1971,23 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	crdValid = nil
 
 	// 내외부구분코드
-	if len(pRequest.InoutDvCd) > 0 && !utility.ContainsString(cds, pRequest.InoutDvCd) {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.ME000301034, bcnmafiamngcommon.ME000301034Caus, bcnmafiamngcommon.ME000301034Msg, nil)
+	if len(pRequest.InoutDvCd) > 0 && !utility.ContainsStringInSlice(cds, pRequest.InoutDvCd) {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301034, bcnmafiamngcommon.ME000301034Caus, bcnmafiamngcommon.ME000301034Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 전송구분코드
-	if len(pRequest.TrmsDvCd) > 0 && !utility.ContainsString(cds, pRequest.TrmsDvCd) {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.ME000301035, bcnmafiamngcommon.ME000301035Caus, bcnmafiamngcommon.ME000301035Msg, nil)
+	if len(pRequest.TrmsDvCd) > 0 && !utility.ContainsStringInSlice(cds, pRequest.TrmsDvCd) {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301035, bcnmafiamngcommon.ME000301035Caus, bcnmafiamngcommon.ME000301035Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 전송상태코드
-	if len(pRequest.TrmsStCd) > 0 && !utility.ContainsString(cds, pRequest.TrmsStCd) {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsString.cds", cds)
-		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsString", bcnmafiamngcommon.ME000301036, bcnmafiamngcommon.ME000301036Caus, bcnmafiamngcommon.ME000301036Msg, nil)
+	if len(pRequest.TrmsStCd) > 0 && !utility.ContainsStringInSlice(cds, pRequest.TrmsStCd) {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
+		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301036, bcnmafiamngcommon.ME000301036Caus, bcnmafiamngcommon.ME000301036Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

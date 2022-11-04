@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
@@ -71,6 +72,10 @@ var (
 	}
 
 	authCnfgrn bmlcommon.SysUseConfig
+
+	notAllowedString = " !@#$%^&*()-=+`~[]\\{}|;':\",./<>?"
+	nickRuneSizeMax  = 20
+	stMsgRuneSizeMax = 30
 )
 
 func init() {
@@ -1263,9 +1268,9 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	// 대상회원의 관심분야공통코드목록을 모두를 다시 생성
 	for _, v := range pRequest.CncrnSphrCds {
 		// 관심분야코드 검사
-		if !utility.ContainsString(comCds, v.CncrnSphrCd) {
+		if !utility.ContainsStringInSlice(comCds, v.CncrnSphrCd) {
 			tx.Rollback()
-			enc = enc.NewErrNCode("CncrnSphrSave --> ContainsString", bcnmafiacommon.E000400051, bcnmafiacommon.E000400051Caus, bcnmafiacommon.E000400051Msg, errors.New("v.CncrnSphrCd : "+v.CncrnSphrCd))
+			enc = enc.NewErrNCode("CncrnSphrSave --> ContainsStringInSlice", bcnmafiacommon.E000400051, bcnmafiacommon.E000400051Caus, bcnmafiacommon.E000400051Msg, errors.New("v.CncrnSphrCd : "+v.CncrnSphrCd))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -1327,11 +1332,13 @@ func CncrnSphrSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.NickSaveReq) (bmlmafiamem.NickSaveReply, bool, string, string) {
 
 	var (
-		enc      *utility.ErrNCode
-		err      error
-		tx       *gorm.DB
-		crdValid *gorm.DB
-		srvrTime time.Time
+		enc           *utility.ErrNCode
+		err           error
+		tx            *gorm.DB
+		crdValid      *gorm.DB
+		srvrTime      time.Time
+		yn            bool
+		failedStrings string
 
 		reply bmlmafiamem.NickSaveReply
 
@@ -1344,6 +1351,35 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pReq
 	enc = checkSetpAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Concernsphereregcompl)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NickSave --> checkSetpAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 닉네임 길이 검사
+	utility.PrintLog(bcncommon.SystemLogDebug, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", utf8.RuneCountInString(pRequest.Nick), len(pRequest.Nick), pRequest.Nick)
+	if utf8.RuneCountInString(pRequest.Nick) > nickRuneSizeMax {
+		utility.PrintLog(bcncommon.SystemLogError, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", utf8.RuneCountInString(pRequest.Nick), pRequest.Nick)
+		enc = enc.NewErrNCode("NickSave --> utf8.RuneCountInString(pRequest.Nick)", bcnmafiacommon.E000400055, bcnmafiacommon.E000400055Caus, bcnmafiacommon.E000400055Msg+" "+failedStrings, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 상태메시지 길이 검사
+	if utf8.RuneCountInString(pRequest.StMsg) > stMsgRuneSizeMax {
+		utility.PrintLog(bcncommon.SystemLogError, "NickSave --> utf8.RuneCountInString(pRequest.StMsg)", utf8.RuneCountInString(pRequest.StMsg), pRequest.StMsg)
+		enc = enc.NewErrNCode("NickSave --> utf8.RuneCountInString(pRequest.StMsg)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg+" "+failedStrings, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 닉네임 허용특수문자(_), 띄어쓰기 불허
+	yn, failedStrings = utility.NotAllowContainsString(pRequest.Nick, notAllowedString)
+	if !yn {
+		enc = enc.NewErrNCode("NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg+" "+failedStrings, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 상태메시지 허용특수문자(_), 띄어쓰기 불허
+	yn, failedStrings = utility.NotAllowContainsString(pRequest.StMsg, notAllowedString)
+	if !yn {
+		enc = enc.NewErrNCode("NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400054, bcnmafiacommon.E000400054Caus, bcnmafiacommon.E000400054Msg+" "+failedStrings, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

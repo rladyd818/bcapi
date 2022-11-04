@@ -814,11 +814,41 @@ func ConvertJsonToMap(pVal string) (bool, map[string]interface{}) {
 	return true, tmpMap
 }
 
-// ContainsStringForSlice dest가 target에 모두 포함되어 있는지 확인. 포함되지 않은 값 반환
-func ContainsStringForSlice(target []string, dest []string) (yn bool, failDest []string) {
+// NotAllowContainsString dest가 target에 하나라도 포함되어 있다면 false. 포함된 값 반환
+func NotAllowContainsString(target string, dest string) (yn bool, containsDest string) {
 	var b bool
+	yn = true
 	for _, w := range dest {
 		b = ContainsString(target, w)
+		if b {
+			yn = false
+			if unicode.IsSpace(w) {
+				containsDest = containsDest + "공백"
+			} else {
+				containsDest = containsDest + string(w)
+			}
+		}
+	}
+	return yn, containsDest
+}
+
+// ContainsString checks if a string is present in a string
+func ContainsString(s string, str rune) bool {
+	for _, v := range s {
+		if v == str {
+			return true
+		}
+	}
+
+	return false
+}
+
+// ContainsStringSlice dest가 target에 모두 포함되어 있는지 확인. 포함되지 않은 값 반환
+func ContainsStringSlice(target []string, dest []string) (yn bool, failDest []string) {
+	var b bool
+	yn = true
+	for _, w := range dest {
+		b = ContainsStringInSlice(target, w)
 		if !b {
 			yn = false
 			failDest = append(failDest, w)
@@ -827,8 +857,8 @@ func ContainsStringForSlice(target []string, dest []string) (yn bool, failDest [
 	return yn, failDest
 }
 
-// ContainsString checks if a string is present in a slice
-func ContainsString(s []string, str string) bool {
+// ContainsStringInSlice checks if a string is present in a slice
+func ContainsStringInSlice(s []string, str string) bool {
 	for _, v := range s {
 		if v == str {
 			return true
@@ -880,11 +910,13 @@ func (e *ErrNCode) WrapCode(code string) {
 }
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
-	if err != nil {
-		PrintLog(bcncommon.SystemLogError, tag, err.Error())
-	}
 	if len(code) > 0 || len(name) > 0 {
-		PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+		PrintLog(bcncommon.SystemLogError, tag, code, msg)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogDebug, tag, code, name, msg, err.Error())
+		} else {
+			PrintLog(bcncommon.SystemLogDebug, tag, code, name, msg)
+		}
 	}
 	return &ErrNCode{code: code, msg: msg, err: err}
 }
