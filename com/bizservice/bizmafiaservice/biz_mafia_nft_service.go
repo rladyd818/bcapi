@@ -644,7 +644,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytNftTrscReq *bmlmafianft.KlytNftTrscReq,
 	dbCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id, biz_wlt_reg_id")
 	dbCrdInfo = dbCrdInfo.Table("nft_crd")
 	dbCrdInfo = dbCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
-	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND prof_nft_crd_reg_id != nft_crd.nft_crd_reg_id AND (utlty_crd_mont_yn = 'N' OR utlty_crd_mont_yn IS NULL)", pKlytNftTrscReq.NftCrdNo, pMmbInfo.MmbRegId)
+	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND IFNULL(prof_nft_crd_reg_id, '') != nft_crd.nft_crd_reg_id AND (utlty_crd_mont_yn = 'N' OR utlty_crd_mont_yn IS NULL)", pKlytNftTrscReq.NftCrdNo, pMmbInfo.MmbRegId)
 	dbCrdInfo = dbCrdInfo.Take(&nftCrdInfo)
 	if err := dbCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob-->Scan", "card_number", pKlytNftTrscReq.NftCrdNo, "mmb_reg_id", pMmbInfo.MmbRegId)
