@@ -132,6 +132,7 @@ type MmbBasicInfo struct {
 	WrtgAtclCnt   int64  `json:"writing_articles_count" gorm:"column:cart_post_cnt"` //작성글수
 	MmbFrndYn     string `json:"member_friend_fg"`                                   //회원친구여부
 	BlkMmbYn      string `json:"blok_member_fg"`                                     //차단회원여부
+	SelfYn        string `json:"self_fg"`                                            //본인여부
 }
 
 // 회원정보회신 - 관심분야목록

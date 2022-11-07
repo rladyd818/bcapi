@@ -704,6 +704,12 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 					mmbInfoReply.CncrnSphrList = make([]bmlmafiacommon.CncrnSphrList, 0)
 				}
 
+				// 대상이 본인일 경우
+				mmbInfoReply.MmbBasicInfo.SelfYn = "N"
+				if pMmbInfo.MmbNo == pMmbInfoReq.InqMmbNo {
+					mmbInfoReply.MmbBasicInfo.SelfYn = "Y"
+				}
+
 				// 친구목록에 해당회원이 있는지 확인
 				mmbInfoReply.MmbBasicInfo.MmbFrndYn = "N"
 				for _, v := range frndId {
@@ -750,6 +756,12 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 				// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 				if mmbInfoReply.CncrnSphrList == nil {
 					mmbInfoReply.CncrnSphrList = make([]bmlmafiacommon.CncrnSphrList, 0)
+				}
+
+				// 대상이 본인일 경우
+				mmbInfoReply.MmbBasicInfo.SelfYn = "N"
+				if pMmbInfo.MmbNo == pMmbInfoReq.InqMmbNo {
+					mmbInfoReply.MmbBasicInfo.SelfYn = "Y"
 				}
 
 				// 친구목록에 해당회원이 있는지 확인
@@ -800,6 +812,12 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 			if mmbInfoReply.CncrnSphrList == nil {
 				mmbInfoReply.CncrnSphrList = make([]bmlmafiacommon.CncrnSphrList, 0)
+			}
+
+			// 대상이 본인일 경우
+			mmbInfoReply.MmbBasicInfo.SelfYn = "N"
+			if pMmbInfo.MmbNo == pMmbInfoReq.InqMmbNo {
+				mmbInfoReply.MmbBasicInfo.SelfYn = "Y"
 			}
 
 			// 친구목록에 해당회원이 있는지 확인
@@ -892,6 +910,13 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 		FrndRegId string
 	)
 
+	// 본인 친구 추가 불가
+	if pMmbInfo.MmbNo == pFrndAddInfoReq.FrndMmbNo {
+		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->FrndNo == MyNo")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700036)
+		return false, bcnmafiacommon.E000700036, bcnmafiacommon.E000700036Msg
+	}
+
 	// 친구의 회원등록ID
 	err := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pFrndAddInfoReq.FrndMmbNo).Find(&FrndRegId).Error
 	if err != nil {
@@ -959,6 +984,13 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 	var (
 		BlkRegId string
 	)
+
+	// 본인 차단 불가
+	if pMmbInfo.MmbNo == pMmbBlkInfoReq.BlkMmbNo {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbBlk-->blkMmbRegNo == MyNo")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700037)
+		return false, bcnmafiacommon.E000700037, bcnmafiacommon.E000700037Msg
+	}
 
 	// 차단할 회원의 등록ID
 	dbBlkMmbRegId := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbBlkInfoReq.BlkMmbNo)
