@@ -85,6 +85,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/mypagmemberinfoinquiry", MpagMmbInfoInqReq) // MEM-07-001 회원정보조회요청
 		rgAppApiMem.POST("/nftcardlistinquiry", NftCrdListInqReq)      // MEM-07-002 NFT카드목록조회요청
 		rgAppApiMem.POST("/profleinfosave", ProfInfoSaveReq)           // MEM-07-003 프로필정보저장요청
+		rgAppApiMem.POST("/proflemaficardsettup", ProfMafCrdSettpReq)  // MEM-07-004 프로필 마피아 카드 설정
 
 		// 친구
 		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // MEM-08-001 친구목록조회요청

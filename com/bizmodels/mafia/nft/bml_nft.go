@@ -133,7 +133,8 @@ type HoldMafCrdList struct {
 	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`         //NFT카드구분코드
 	NftCrdGrdCd  string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`      //NFT카드등급코드
 	NftCrdAfltCd string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"` //NFT카드계열코드
-	StkYn        string `json:"stakg_fg" gorm:"column:stk_yn"`                         //스테이킹여부
+	ProfSettpYn  string `json:"profle_settup_fg"`
+	StkYn        string `json:"stakg_fg" gorm:"column:stk_yn"` //스테이킹여부
 }
 
 // NFT메인정보조회 요청
