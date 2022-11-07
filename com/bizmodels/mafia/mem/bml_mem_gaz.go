@@ -87,6 +87,13 @@ type ProfInfoSaveReq struct {
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                 //관심분야목록
 }
 
+// 프로필마피아카드설정 요청
+type ProfMafCrdSettp struct {
+	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
+	SettpYn  string `json:"settup_fg" binding:"required"`        //설정여부
+}
+
 // 친구목록정보회신 - 친구목록
 type FrndList struct {
 	FrndMmbNo        string `json:"friend_member_number" gorm:"column:mmb_no"`            //친구회원번호
