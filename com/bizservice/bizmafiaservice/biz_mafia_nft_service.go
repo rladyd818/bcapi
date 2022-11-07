@@ -306,6 +306,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 		nft_crd.nft_crd_dv_cd,
 		nft_crd.nft_crd_grd_cd,
 		nft_crd.nft_crd_aflt_cd,
+		CASE prof_nft_crd_reg_id = nft_crd.nft_crd_reg_id WHEN true THEN 'Y' ELSE 'N' END as prof_settp_yn,
 		CASE (SELECT count(*) FROM mmb_nft_crd_stk_hist WHERE nft_crd_reg_id = nft_crd.nft_crd_reg_id AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_nft_crd_stk_hist.mmb_reg_id = mmb_info.mmb_reg_id) WHEN 0 THEN 'N' ELSE 'Y' END as stk_yn`)
 	mafCrdInfoTx = mafCrdInfoTx.Table("nft_crd")
 	mafCrdInfoTx = mafCrdInfoTx.Joins("JOIN nft_crd_img ON nft_crd.nft_crd_reg_id = nft_crd_img.nft_crd_reg_id")
