@@ -1235,6 +1235,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
 
 	crdValid = db.Select(`cb.brd_no 							BrdNo
+								, cb.brd_nm 						BrdNm
 								, cp.bltn_no 						BltnNo
 								, cp.title 							Title
 								, cp.ctt 							Ctt
