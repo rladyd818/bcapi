@@ -129,6 +129,7 @@ type CartPostSrchRsltForCartUnfySrch struct {
 	Nick             string                    `json:"nickname"`                //닉네임
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string                    `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string                    `json:"post_member_state_code"`  //게시회원상태코드
 	BlkMmbYn         string                    `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string                    `json:"contents"`                //내용
 	SymptyIconCd     string                    `json:"sympaty_icon_code"`       //공감아이콘코드
@@ -151,6 +152,7 @@ type CartPostNFileForCartUnfySrch struct {
 	Nick             string `json:"nickname"`                //닉네임
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시회원상태코드
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string `json:"contents"`                //내용
 	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
@@ -202,6 +204,7 @@ type PostForCartPostSrch struct {
 	BrdNo            string                    `json:"board_number"`            //게시판번호
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
 	MmbNo            string                    `json:"member_number"`           //회원번호
+	MmbStCd          string                    `json:"member_state_code"`       //회원상태코드
 	BlkMmbYn         string                    `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string                    `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string                    `json:"nickname"`                //닉네임
@@ -226,6 +229,7 @@ type PostNFileForCartPostSrch struct {
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	MmbNo            string `json:"member_number"`           //회원번호
+	MmbStCd          string `json:"member_state_code"`       //회원상태코드
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
@@ -336,6 +340,7 @@ type PostForCartInfoInq struct {
 	BrdNo            string                   `json:"board_number"`            //게시판번호
 	BltnNo           string                   `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string                   `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string                   `json:"post_member_state_code"`  //게시회원상태코드
 	PostMmbNick      string                   `json:"post_member_nickname"`    //게시물회원닉네임
 	BlkMmbYn         string                   `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string                   `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
@@ -359,6 +364,7 @@ type PostNFilesForCartInfoInq struct {
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시회원상태코드
 	PostMmbNick      string `json:"post_member_nickname"`    //게시물회원닉네임
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
@@ -386,29 +392,31 @@ type BltnAtclListInqReply struct {
 
 // PostForBltnAtclListInq 게시물목록
 type PostForBltnAtclListInq struct {
-	BltnNo       string                       `json:"bulletin_number"`      //게시번호
-	PostMmbNo    string                       `json:"post_member_number"`   //게시회원번호
-	PostMmbNick  string                       `json:"post_member_nickname"` //게시물회원닉네임
-	BlkMmbYn     string                       `json:"blok_member_fg"`       //차단회원여부
-	Ctt          string                       `json:"contents"`             //내용
-	SymptyIconCd string                       `json:"sympaty_icon_code"`    //공감아이콘코드
-	SymptyCnt    int64                        `json:"sympaty_count"`        //공감수
-	ComentCnt    int64                        `json:"comment_count"`        //댓글수
-	Regdt        string                       `json:"registdate"`           //등록일
+	BltnNo       string                       `json:"bulletin_number"`        //게시번호
+	PostMmbNo    string                       `json:"post_member_number"`     //게시회원번호
+	PostMmbStCd  string                       `json:"post_member_state_code"` //게시회원상태코드
+	PostMmbNick  string                       `json:"post_member_nickname"`   //게시물회원닉네임
+	BlkMmbYn     string                       `json:"blok_member_fg"`         //차단회원여부
+	Ctt          string                       `json:"contents"`               //내용
+	SymptyIconCd string                       `json:"sympaty_icon_code"`      //공감아이콘코드
+	SymptyCnt    int64                        `json:"sympaty_count"`          //공감수
+	ComentCnt    int64                        `json:"comment_count"`          //댓글수
+	Regdt        string                       `json:"registdate"`             //등록일
 	PostFileList []PostFileForBltnAtclListInq `json:"post_file_list"`
 }
 
 // PostInfoForBltnAtclListInq 게시물 목록
 type PostInfoForBltnAtclListInq struct {
 	PostRegId    string
-	BltnNo       string `json:"bulletin_number"`      //게시번호
-	PostMmbNo    string `json:"post_member_number"`   //게시회원번호
-	PostMmbNick  string `json:"post_member_nickname"` //게시물회원닉네임
-	BlkMmbYn     string `json:"blok_member_fg"`       //차단회원여부
-	Ctt          string `json:"contents"`             //내용
-	SymptyIconCd string `json:"sympaty_icon_code"`    //공감아이콘코드
-	ComentCnt    int64  `json:"comment_count"`        //댓글수
-	Regdt        string `json:"registdate"`           //등록일
+	BltnNo       string `json:"bulletin_number"`        //게시번호
+	PostMmbNo    string `json:"post_member_number"`     //게시회원번호
+	PostMmbStCd  string `json:"post_member_state_code"` //게시회원상태코드
+	PostMmbNick  string `json:"post_member_nickname"`   //게시물회원닉네임
+	BlkMmbYn     string `json:"blok_member_fg"`         //차단회원여부
+	Ctt          string `json:"contents"`               //내용
+	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
+	Regdt        string `json:"registdate"`             //등록일
 }
 
 // PostFileForBltnAtclListInq 게시물파일목록
@@ -659,6 +667,7 @@ type ComentForPostComentListInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
 	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbStCd             string `json:"comment_member_state_code"`              //댓글회원상태코드
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
@@ -764,6 +773,7 @@ type PostComentInfoInqReply struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
 	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbStCd             string `json:"comment_member_state_code"`              //댓글회원상태코드
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
@@ -833,6 +843,7 @@ type PostInfoInqReply struct {
 	BltnNo                  string                   `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string                   `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string                   `json:"post_member_number"`                  //게시물회원번호
+	PostMmbStCd             string                   `json:"post_member_state_code"`              //게시회원상태코드
 	PostMmbProfNftCrdImgUrl string                   `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
 	PostMmbNick             string                   `json:"post_member_nickname"`                //게시물회원닉네임
 	PostRegdt               string                   `json:"post_registdate"`                     //게시물등록일
@@ -854,6 +865,7 @@ type PostInfoForPostInfoInq struct {
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
+	PostMmbStCd             string `json:"post_member_state_code"`              //게시회원상태코드
 	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
 	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
 	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
@@ -915,6 +927,7 @@ type ComentForPostInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
 	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbStCd             string `json:"comment_member_state_code"`              //댓글회원상태코드
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
@@ -1176,6 +1189,7 @@ type PostForBrdPostListInq struct {
 	BrdNo            string                      `json:"board_number"`            //게시판번호
 	BltnNo           string                      `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string                      `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string                      `json:"post_member_state_code"`  //게시회원상태코드
 	PostMmbNick      string                      `json:"post_member_nickname"`    //게시물회원닉네임
 	BlkMmbYn         string                      `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string                      `json:"contents"`                //내용
@@ -1193,6 +1207,7 @@ type PostInfoForBrdPostListInq struct {
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시회원상태코드
 	PostMmbNick      string `json:"post_member_nickname"`    //게시물회원닉네임
 	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
 	Ctt              string `json:"contents"`                //내용
@@ -1361,6 +1376,7 @@ type ComentForCartNotiMttrInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
 	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbStCd             string `json:"comment_member_state_code"`              //댓글회원상태코드
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
 	Coment                    string `json:"comment"`                                //댓글
@@ -1471,6 +1487,7 @@ type PostForOnlneCherListInq struct {
 	BrdNo                   string `json:"board_number"`                        //게시판번호
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
+	PostMmbStCd             string `json:"post_member_state_code"`              //게시회원상태코드
 	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
 	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
@@ -1492,6 +1509,7 @@ type OnlneCherInfoInqReply struct {
 	BltnNo                  string                      `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string                      `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string                      `json:"post_member_number"`                  //게시물회원번호
+	PostMmbStCd             string                      `json:"post_member_state_code"`              //게시회원상태코드
 	PostMmbProfNftCrdImgUrl string                      `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
 	PostMmbNick             string                      `json:"post_member_nickname"`                //게시물회원닉네임
 	PostRegdt               string                      `json:"post_registdate"`                     //게시물등록일
@@ -1506,6 +1524,7 @@ type OnlneCherInfoForOnlneCherInfoInq struct {
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
+	PostMmbStCd             string `json:"post_member_state_code"`              //게시회원상태코드
 	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
 	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
 	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
@@ -1525,6 +1544,7 @@ type ComentForOnlneCherInfoInq struct {
 	ComentNo                  string `json:"comment_number"`                         //댓글번호
 	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
 	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbStCd             string `json:"comment_member_state_code"`              //댓글회원상태코드
 	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
 	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
 	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
