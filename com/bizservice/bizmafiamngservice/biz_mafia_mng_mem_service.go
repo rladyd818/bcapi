@@ -246,7 +246,7 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		msa.dagrm_dtm,
 		msa.agrm_yn,
 		si.stpl_no,
-		si.stple_ver,
+		si.stpl_ver,
 		si.mdty_yn, cc1.com_cd_nm as stpl_st_nm
 	`)
 	d1 = d1.Table(`mmb_stpl_agrm msa`)
@@ -254,7 +254,7 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	d1 = d1.Joins(`INNER JOIN mmb_info mi ON msa.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)`, pRequest.MmbNo)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CO003' AND use_yn = 'Y') cc1 ON cc1.com_cd = si.stpl_st_cd`)
 
-	err := d1.Find(&resp).Error
+	err := d1.Find(&resp.MmbStplAgrmList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntStplAgrmListInq-->MmbMgntStplAgrmList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())
