@@ -11,6 +11,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
+
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
@@ -271,6 +272,59 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave->Commit Error", txErr.Error())
 		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+	}
+
+	return true, "", ""
+}
+
+// ProfMafCrdSettpReqJob : 프로필 마피아 카드 설정 요청 작업
+// @Summary : 회원의 프로필 마피아 카드 설정 정보를 변경한다
+// @Description : 변경된 프로필 저장
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfMafCrdSettp *bmlmafiamem.ProfMafCrdSettp
+// @Return bool, string, string
+func ProfMafCrdSettpReqJob(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfMafCrdSettp *bmlmafiamem.ProfMafCrdSettp) (bool, string, string) {
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 프로필 카드 등록 해제
+	if strings.Compare(pProfMafCrdSettp.NftCrdNo, "") == 0 {
+		dbMmbInfoUpdates := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Updates(map[string]interface{}{
+			"prof_nft_crd_reg_id": "",
+			"moddt":               srvrTime,
+		})
+
+		if err := dbMmbInfoUpdates.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "ProfMafCrdSettpReqJob-->dbMmbInfoUpdates.Updates", "mmb_reg_id", pMmbInfo.MmbRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		}
+
+		if dbMmbInfoUpdates.RowsAffected == 0 {
+			utility.PrintLog(bcncommon.SystemLogInfo, "ProfMafCrdSettpReqJob-->dbMmbInfoUpdates.Updates result", dbMmbInfoUpdates.RowsAffected)
+		}
+	} else {
+		var crdRegId string
+		dbCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd != ?", pProfMafCrdSettp.NftCrdNo, pMmbInfo.MmbRegId, bcnmafiacommon.CardUt).Take(&crdRegId)
+		if err := dbCrdInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "ProfMafCrdSettpReqJob-->dbCrdInfo.Take", "mmb_reg_id", pMmbInfo.MmbRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		}
+
+		dbUpdateMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).UpdateColumns(map[string]interface{}{
+			"prof_nft_crd_reg_id": crdRegId,
+			"moddt":               srvrTime,
+		})
+
+		if err := dbUpdateMmbInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "ProfMafCrdSettpReqJob-->dbUpdateMmbInfo.Updates", "mmb_reg_id", pMmbInfo.MmbRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		}
+
+		if dbUpdateMmbInfo.RowsAffected == 0 {
+			utility.PrintLog(bcncommon.SystemLogInfo, "ProfMafCrdSettpReqJob-->dbUpdateMmbInfo.Updates result", dbUpdateMmbInfo.RowsAffected)
+		}
 	}
 
 	return true, "", ""
