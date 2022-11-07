@@ -445,7 +445,7 @@ type ProfileForCartMenuInq struct {
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`                              //카르텔회원등급명
 }
 
-// BrdForCartMenuInq 게시판목록
+// BrdNAuthForCartMenuInq 게시판목록
 type BrdNAuthForCartMenuInq struct {
 	BrdNo     string                `json:"board_number"`      //게시판번호
 	BrdTypCd  string                `json:"board_type_code"`   //게시판유형코드

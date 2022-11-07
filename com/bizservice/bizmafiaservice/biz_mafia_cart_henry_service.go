@@ -2510,6 +2510,9 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 요청정보 누락방지를 위한 기본설정값
+	cartBrd.RlseYn = bcnmafiacart.FlagN
+
 	// 게시판 정보
 	cartBrd.CartBrdRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCarBrd, bcnmafiacart.SuffixRegIdCarBrd) //카르텔게시판등록ID
 	cartBrd.CartRegId = cart.CartRegId                                                                       //카르텔등록ID
@@ -2960,11 +2963,8 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
     				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 		Joins(`inner join (select * from cart where cart_no = ?) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-		Joins(`inner join mmb_ntry_cart
-					on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id
-					and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`inner join mmb_info
-					on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+					on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`left join nft_crd_img
@@ -4195,11 +4195,8 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
     					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 			Joins(`inner join (select * from cart where cart_no = ?) cart
 						on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-			Joins(`inner join mmb_ntry_cart
-						on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id
-						and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`inner join mmb_info
-						on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+						on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 			Joins(`left join nft_crd_img
@@ -4332,6 +4329,10 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 요청정보에 없는 경우 기본값 N으로 설정
+	cartPost.FileApndYn = bcnmafiacart.FlagN
+	cartPost.VotYn = bcnmafiacart.FlagN
 
 	//-- 게시물 등록
 	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
@@ -5598,10 +5599,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
     					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 			Joins(`inner join (select * from cart where cart_no = ?) cart
 						on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-			Joins(`inner join mmb_ntry_cart
-						on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id
-						and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
-			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 			Joins(`left join nft_crd_img
@@ -5742,6 +5740,11 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 요청정보에 없는 경우 기본값 N으로 설정
+	cartPost.FileApndYn = bcnmafiacart.FlagN
+	cartPost.VotYn = bcnmafiacart.FlagN
+	cartPost.ComentWrtgYn = bcnmafiacart.FlagN
 
 	//-- 공지사항 등록
 	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdNoticemttrs, bcnmafiacart.SuffixRegIdNoticemttrs)
@@ -6497,11 +6500,8 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
     					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 			Joins(`inner join (select * from cart where cart_no = ?) cart
 						on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-			Joins(`inner join mmb_ntry_cart
-						on cart_brd.cart_reg_id = mmb_ntry_cart.cart_reg_id
-						and mmb_ntry_cart.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`inner join mmb_info
-						on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`).
+						on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 			Joins(`left join nft_crd_img
@@ -6647,11 +6647,10 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
-	// 한줄응원에는 다음 주석들의 내용이 포함되지 않음
-	//cartPost.FileApndYn = pRequest.FileApndYn
-	//cartPost.VotYn = pRequest.VotYn
-	//cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
-	//cartPost.ComentTotCnt = 0
+	cartPost.FileApndYn = bcnmafiacart.FlagN
+	cartPost.VotYn = bcnmafiacart.FlagN
+	cartPost.FileTotCnt = 0
+	cartPost.ComentTotCnt = 0
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
