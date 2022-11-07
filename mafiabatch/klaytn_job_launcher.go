@@ -1132,6 +1132,11 @@ func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.
 		Password: password,
 	}
 
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "from", fromAddr)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "to", toAddr)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "value", value)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "valueString", value.String())
+
 	trsnInfo, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, value, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobInit-->SendCoin", errMsg)
