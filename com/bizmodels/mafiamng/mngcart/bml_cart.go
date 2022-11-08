@@ -3,7 +3,7 @@ package mngcart
 // BosListReq - 보스목록요청
 type BosListReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`       //관리자번호
-	MmbNm        string `json:"member_name" binding:"omitempty"`       //회원명
+	Nick         string `json:"nickname" binding:"omitempty"`          //닉네임
 	NtryTrmStrdt string `json:"entry_term_startdt" binding:"required"` //가입기간시작일
 	NtryTrmEnddt string `json:"entry_term_enddate" binding:"required"` //가입기간종료일
 	PageNo       int64  `json:"page_number" binding:"required"`        //페이지번호

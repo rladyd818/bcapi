@@ -36,7 +36,7 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	d1 = d1.Table(`mmb_info mi`)
 	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id`)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
-	d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtryTrmStrdt, pRequest.NtryTrmEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtryTrmStrdt, pRequest.NtryTrmEnddt, "%"+strings.TrimSpace(pRequest.Nick)+"%")
 	d1 = d1.Group(`mi.mmb_no, mi.nick, cc1.com_cd_nm, mi.ntrydt`)
 
 	err := d1.Scan(&resp.BosList).Error
@@ -47,7 +47,7 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.BosList == nil {
+	if resp.BosList == nil && len(resp.BosList) == 0 {
 		resp.BosList = make([]bmlmafiamngcart.BosList, 0)
 	}
 
@@ -227,6 +227,11 @@ func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		utility.PrintLog(bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
 		return false, bcnmafiamngcommon.ME000700008, bcnmafiamngcommon.ME000700008Msg, bmlmafiamngcart.DonaCrdListReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.DonaCrdList == nil && len(resp.DonaCrdList) == 0 {
+		resp.DonaCrdList = make([]bmlmafiamngcart.DonaCrdList, 0)
 	}
 
 	return true, "", "", resp
