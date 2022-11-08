@@ -43,7 +43,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 
 	// 닉네임으로 회원 정보 쿼리
 	var mmbRegId string
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("nick = ?", pMafCrdListInq.OwnrNm)
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("nick LIKE ?", "%"+pMafCrdListInq.OwnrNm+"%")
 	dbMmbInfo = dbMmbInfo.Limit(1).Find(&mmbRegId)
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Find", err.Error())
@@ -118,7 +118,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 
 	// 카드 이름 확인
 	if strings.Compare(pMafCrdListInq.NftCrdNm, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_nm = ?", pMafCrdListInq.NftCrdNm)
+		dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_nm LIKE ?", "%"+pMafCrdListInq.NftCrdNm+"%")
 	}
 
 	// 카드 상태 코드 확인

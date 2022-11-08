@@ -89,7 +89,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 	// 회원 확인
 	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
 		dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick = ?", pMmbWltListInq.MmbNm)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
 	}
 
 	// 지갑 상태 코드 확인
@@ -114,7 +114,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 
 	// 지갑 주소 확인
 	if strings.Compare(pMmbWltListInq.WltAddr, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("wlt_addr = ?", pMmbWltListInq.WltAddr)
+		dbNftCrdInfo = dbNftCrdInfo.Where("wlt_addr LIKE ?", "%"+pMmbWltListInq.WltAddr+"%")
 	}
 
 	// 보유 코인 검색 시작 수량 확인
