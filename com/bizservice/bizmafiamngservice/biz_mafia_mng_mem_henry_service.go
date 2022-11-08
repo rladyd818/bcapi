@@ -1,19 +1,8 @@
 package bizmafiamngservice
 
 import (
-	"database/sql"
-	"errors"
-	"os"
-	"reflect"
-	"strconv"
-	"strings"
-	"time"
-
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	"bcapi/lib/utility"
-	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
-
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -22,8 +11,21 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
+	"bcapi/lib/utility"
+	"bytes"
+	"database/sql"
+	"errors"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/gin-gonic/gin"
+	paginate "github.com/morkid/paginate"
 	excelize "github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
+	"io/ioutil"
+	"os"
+	"reflect"
+	"strconv"
+	"strings"
+	"time"
 )
 
 var (
@@ -35,6 +37,135 @@ var (
 )
 
 func init() {
+}
+
+// MmbMgntListInq1 : W-MNG-MEM-01-001	회원 관리 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
+// @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
+func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
+	var (
+		reply   bmlmafiamngmem.MmbMgntListInqReply
+		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
+
+		mmbInfo dbmlmafiamem.MmbInfo
+
+		stCds []string
+
+		srvrTime time.Time
+
+		crdValid *gorm.DB
+		testDB   *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
+	)
+
+	// 회원 목록 조회
+	crdValid = db.
+		Select(`mmb_info.mmb_no 					MmbNo,
+					mmb_info.nick 						MmbNick,
+					ccist.com_cd_nm 					MmbStNm,
+					ccigrd.com_cd_nm 					MmbGrdNm,
+					date_format(mmb_info.Ntrydt, ?) 	Ntrydt,
+					date_format(mmb_info.Wtddt, ?) 		Wtddt,
+					date_format(mmb_info.Inactdt, ?) 	Inactdt
+					`, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS).
+		Model(&mmbInfo).
+		Joins(`inner join com_cd_info ccist
+                    on ccist.com_cd = mmb_info.mmb_st_cd`).
+		Joins(`inner join com_cd_info ccigrd
+                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
+	if len(pRequest.MmbStCd) > 0 {
+		// 회원상태코드 목록을 공통코드에서 모두 조회
+		testDB = db.Select(`cci.com_cd`).
+			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
+			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
+			Find(&stCds)
+		err = testDB.Error
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if testDB.RowsAffected < 1 {
+			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		testDB = nil
+
+		// 회원상태코드 유효성 검사
+		if !utility.ContainsStringInSlice(stCds, pRequest.MmbStCd) {
+			enc = enc.NewErrNCode("MmbMgntListInq --> ContainsStringInSlice", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
+	}
+	// 시작일
+	if len(pRequest.MmbNtryStrdt) > 0 {
+		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
+		if len(pRequest.MmbNtryEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		crdValid = crdValid.Where(`ntrydt between ? and ?
+										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
+	}
+	//size := pRequest.Pagerecnum
+	//page := pRequest.PageNo
+	//sort := ""
+	//data := `
+	//	{
+	//		"page": "%d",
+	//		"size": "%d",
+	//		"sort": "%s",
+	//		"filters": "%s"
+	//	}
+	//`
+	//query := fmt.Sprintf(data, page, size, sort, "")
+	flag, query := utility.ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pRequest.PageNo, 10), "size": strconv.FormatInt(pRequest.Pagerecnum, 10), "sort": "", "filters": ""})
+	if !flag {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> ConvertMapToJson err", query)
+		enc = enc.NewErrNCode("MmbMgntListInq --> ConvertMapToJson", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
+	c.Request.Body = body
+	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> query", query)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> body", body)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request.Body", c.Request.Body)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request", c.Request)
+
+	_ = paginate.New().Response(crdValid, c.Request, &mmbList)
+
+	//str, err := json.MarshalIndent(result, "", "  ")
+	//utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> MarshalIndent", string(str))
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> MarshalIndent err", err.Error())
+	//	enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+
+	//crdValid = crdValid.Scan(&mmbList)
+	//err = crdValid.Error
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
+	//	enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+	crdValid = nil
+
+	reply.MmbList = mmbList
+
+	if len(reply.MmbList) < 1 || reply.MmbList == nil {
+		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
+	}
+
+	return reply, true, "", ""
 }
 
 // MmbMgntListInq : W-MNG-MEM-01-001	회원 관리 목록 조회

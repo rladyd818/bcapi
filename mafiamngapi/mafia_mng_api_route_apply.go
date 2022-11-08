@@ -64,6 +64,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	rgMngApiMem := r.Group("/mem").Use(Validator())
 	{
 		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                   // W-MNG-MEM-01-001	회원 관리 목록 조회
+		rgMngApiMem.POST("/membermangementlistinquiry1", mmbMgntListInq1)                 // W-MNG-MEM-01-001	회원 관리 목록 조회1
 		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)         // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
 		rgMngApiMem.POST("/membermangementmemberdetilinfoinquiry", mmbMgntMmbDtlsInfoInq) // W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
 		rgMngApiMem.POST("/membermangementmemberinfosave", mmbMgntMmbInfoSave)            // W-MNG-MEM-01-004	회원 관리 회원 정보 저장
