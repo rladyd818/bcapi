@@ -598,7 +598,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		"Data":  data,
 	}
 
-	out, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())

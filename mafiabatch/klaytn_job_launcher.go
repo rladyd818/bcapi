@@ -61,6 +61,8 @@ type jobItem struct {
 	nftTknId   int64
 	execJobCd  string
 	procTrsnId string
+	gasPrice   int64
+	gasUsed    int64
 	state      int
 	trialCnt   uint
 	txErrCnt   uint
@@ -89,6 +91,8 @@ type jobItemCtx struct {
 	State      int             `json:"state"`
 	ExecJobCd  string          `json:"exec_job_cd"`
 	ProcTrsnId string          `json:"proc_trsn_id"`
+	GasPrice   int64           `json:"gas_price"`
+	GasUsed    int64           `json:"gas_used"`
 }
 
 // local dump
@@ -138,6 +142,8 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 					nftTknId:   jobCtx.NftTknId,
 					execJobCd:  jobCtx.ExecJobCd,
 					procTrsnId: jobCtx.ProcTrsnId,
+					gasPrice:   jobCtx.GasPrice,
+					gasUsed:    jobCtx.GasUsed,
 					state:      jobCtx.State,
 					nextTm:     firstTm,
 				}
@@ -248,6 +254,8 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 								nftTknId:   jobCtx.NftTknId,
 								execJobCd:  jobCtx.ExecJobCd,
 								procTrsnId: jobCtx.ProcTrsnId,
+								gasPrice:   jobCtx.GasPrice,
+								gasUsed:    jobCtx.GasUsed,
 								state:      jobCtx.State,
 								nextTm:     now,
 							}
@@ -485,21 +493,25 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 
 		var feeDec decimal.Decimal
 		var feeBig *big.Int
+		var gasPrice, gasUsed int64
 		if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
 			value := job.coinTknQnt.Mul(decimal.New(1, 18)).BigInt()
-			feeDec, feeBig, err = klaytnCalcTrsnFee2SendCoin(client, job.bizWltAddr, job.mmbWltAddr, value)
+			feeDec, feeBig, gasPrice, gasUsed, err = klaytnCalcTrsnFee2SendCoin(client, job.bizWltAddr, job.mmbWltAddr, value)
 			if err != nil {
 				return err
 			}
 		} else {
-			feeDec, feeBig, err = klaytnCalcTrsnFee2Approve(client, job.bizWltAddr, job.mmbWltAddr, job.smctrtAddr, job.trsnKindCd)
+			feeDec, feeBig, gasPrice, gasUsed, err = klaytnCalcTrsnFee2Approve(client, job.bizWltAddr, job.mmbWltAddr, job.smctrtAddr, job.trsnKindCd)
 			if err != nil {
 				return err
 			}
 		}
 
+		job.gasPrice = gasPrice
+		job.gasUsed = gasUsed
+
 		path := filepath.Join(blkchnDvCdKlaytn, "0x"+job.bizWltAddr, "0x"+job.bizWltAddr+".json")
-		trsnInfo, err = klaytnBachSendCoin(client, job.bizWltAddr, job.mmbWltAddr, feeBig, srchRslt.WltPsw, bcnmafiacommon.Wk, path, bcnmafiacommon.MafiaBucketBwKeyFile)
+		trsnInfo, err = klaytnBachSendCoin(client, job.bizWltAddr, job.mmbWltAddr, feeBig, srchRslt.WltPsw, bcnmafiacommon.Wk, path, bcnmafiacommon.MafiaBucketBwKeyFile, 0, 0)
 		if err != nil {
 			return err
 		}
@@ -774,7 +786,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 
 			path := filepath.Join(blkchnDvCdKlaytn, srchRslt.MmbRegId, "0x"+job.mmbWltAddr+".json")
 			value := job.coinTknQnt.Mul(decimal.New(1, 18)).BigInt()
-			trsnInfo, err = klaytnBachSendCoin(client, job.mmbWltAddr, job.bizWltAddr, value, srchRslt.MmbWltPsw, bcnmafiacommon.MWk, path, bcnmafiacommon.MafiaBucketMmKeyFile)
+			trsnInfo, err = klaytnBachSendCoin(client, job.mmbWltAddr, job.bizWltAddr, value, srchRslt.MmbWltPsw, bcnmafiacommon.MWk, path, bcnmafiacommon.MafiaBucketMmKeyFile, job.gasPrice, job.gasUsed)
 			if err != nil {
 				return err
 			}
@@ -1117,7 +1129,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 	return nil
 }
 
-func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int) (trsnInfo *web3.Transaction, err error) {
+func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasUsed int64) (trsnInfo *web3.Transaction, err error) {
 	password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachSendCoin-->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
@@ -1132,14 +1144,13 @@ func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.
 		Password: password,
 	}
 
-	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "from", fromAddr)
-	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "to", toAddr)
-	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "value", value)
-	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "valueString", value.String())
-
-	trsnInfo, errMsg = klaytnsdkservice.SendCoin(sendCoinInfo, value, client)
+	if gasUsed == 0 {
+		trsnInfo, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, value, client)
+	} else {
+		trsnInfo, errMsg = klaytnsdkservice.SendCoinWithFixedFee(sendCoinInfo, value, client, gasPrice, gasUsed)
+	}
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobInit-->SendCoin", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachSendCoin-->SendCoinNew", errMsg)
 		return nil, errors.New(errMsg)
 	}
 
@@ -1314,7 +1325,7 @@ func klaytnBachUpdateBizWltCoin(client web3.Client, ctx context.Context, tx *gor
 	}
 }
 
-func klaytnCalcTrsnFee2SendCoin(client web3.Client, bizWltAddr, mmbWltAddr string, value *big.Int) (decimal.Decimal, *big.Int, error) {
+func klaytnCalcTrsnFee2SendCoin(client web3.Client, bizWltAddr, mmbWltAddr string, value *big.Int) (decimal.Decimal, *big.Int, int64, int64, error) {
 	mmbWlt := common.HexToAddress(mmbWltAddr)
 	bizWlt := common.HexToAddress(bizWltAddr)
 
@@ -1325,22 +1336,22 @@ func klaytnCalcTrsnFee2SendCoin(client web3.Client, bizWltAddr, mmbWltAddr strin
 		"Data":  "",
 	}
 
-	feeString, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	feeString, gasPrice, gasUsed, err := klaytnsdkservice.GetEstimateGas(msg, client)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnCalcTrsnFee2SendCoin-->GetEstimateGas", err)
-		return decimal.Zero, nil, err
+		return decimal.Zero, nil, 0, 0, err
 	}
 
 	feeDec, err := decimal.NewFromString(feeString)
 	if err != nil {
-		return decimal.Zero, nil, err
+		return decimal.Zero, nil, 0, 0, err
 	}
 
 	feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
-	return feeDec, feeBig, nil
+	return feeDec, feeBig, gasPrice, gasUsed, nil
 }
 
-func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctrtAddr string, trsnKindCd string) (decimal.Decimal, *big.Int, error) {
+func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctrtAddr string, trsnKindCd string) (decimal.Decimal, *big.Int, int64, int64, error) {
 	input := make([]byte, 68, 68)
 
 	if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
@@ -1383,19 +1394,19 @@ func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctr
 		"Data":  hexutil.Encode(input),
 	}
 
-	feeString, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	feeString, gasPrice, gasUsed, err := klaytnsdkservice.GetEstimateGas(msg, client)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnCalcTrsnFee2Approve-->GetEstimateGas", err)
-		return decimal.Zero, nil, err
+		return decimal.Zero, nil, 0, 0, err
 	}
 
 	feeDec, err := decimal.NewFromString(feeString)
 	if err != nil {
-		return decimal.Zero, nil, err
+		return decimal.Zero, nil, 0, 0, err
 	}
 
 	feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
-	return feeDec, feeBig, nil
+	return feeDec, feeBig, gasPrice, gasUsed, nil
 }
 
 func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string) (trsn *web3.Transaction, srvrTime time.Time, err error) {
@@ -1477,6 +1488,8 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 		State:      job.state,
 		ExecJobCd:  job.execJobCd,
 		ProcTrsnId: job.procTrsnId,
+		GasPrice:   job.gasPrice,
+		GasUsed:    job.gasUsed,
 	}
 	err = rClient.SetKey(job.key, &jobCtx, 0)
 
