@@ -4,6 +4,11 @@ package mngcommon
 const (
 	MaxPaginateListCnt = 9999 // 최대 목록 수
 	DfltListCnt        = 10   // 기본 목록 수
+
+	// 게시판 상태코드
+	CartBrdReg    = "CA00800001" // 등록
+	CartBrdUsing  = "CA00800002" // 사용
+	CartBrdUnused = "CA00800003" // 미사용
 )
 
 //  오류코드
@@ -11,6 +16,11 @@ const (
 	// klaytn 오류
 	ME000100001    = "ME000300001"
 	ME000100001Msg = ""
+
+	// 공통오류 - henry
+	ME000101001     = "ME000101001"
+	ME000101001Caus = "게시판 목록 조회 오류"
+	ME000101001Msg  = "서버 오류 입니다. 게시판 목록 조회시 오류가 발생하였습니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
 
 	// 로그인 로그아웃 오류
 	ME000200001    = "ME000200001"
