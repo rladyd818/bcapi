@@ -138,4 +138,10 @@ const (
 	PushLnkCdNewComentAtMyPost = "CM00200606" // 카르텔 게시판 본인 게시글에 댓글 등록 알림 링크코드
 	PushLnkCdNewSymptyAtMyPost = "CM00200606" // 카르텔 게시판 게시글에 감정 등록 알림 링크코드
 	PushLnkCdMmbStopCart       = "CM00200600" // 카르텔 회원 정지 알림 링크코드
+
+	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
+	CdGrpIdSymptyIcon     = "CA011" // 	공감아이콘 그룹코드
+	CdGrpIdPostDclRsn     = "CA012" // 	게시물신고사유 그룹코드
+	CdGrpIdComentDclRsn   = "CA013" // 	게시물댓글신고사유 그룹코드
+	CdGrpIdVotTyp         = "CA014" // 	투표유형 그룹코드
 )

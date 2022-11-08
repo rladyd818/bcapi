@@ -2090,6 +2090,10 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Find(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
 
+	if !(strings.Compare(pRequest.BrdBkmkYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdBkmkYn, bcnmafiacart.FlagN) == 0) {
+		enc = enc.NewErrNCode("CartMenuBkmkReg --> pRequest.BrdBkmkYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdBkmkYn : "+pRequest.BrdBkmkYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	// Y 일 경우 등록요청
 	switch pRequest.BrdBkmkYn {
 	case bcnmafiacart.FlagY:
@@ -2510,9 +2514,6 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 요청정보 누락방지를 위한 기본설정값
-	cartBrd.RlseYn = bcnmafiacart.FlagN
-
 	// 게시판 정보
 	cartBrd.CartBrdRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCarBrd, bcnmafiacart.SuffixRegIdCarBrd) //카르텔게시판등록ID
 	cartBrd.CartRegId = cart.CartRegId                                                                       //카르텔등록ID
@@ -2523,7 +2524,11 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartBrd.ApndImgFileCnt = cartBaseBrd.ApndImgFileCnt                                                      //첨부이미지파일수
 	cartBrd.ApndVideoFileCnt = cartBaseBrd.ApndVideoFileCnt                                                  //첨부동영상파일수
 	cartBrd.SrtSeq = brdCount + 1                                                                            //정렬순서 - 해당 카르텔 게시판의 수를 1만큼 증가시켜 등록함
-	cartBrd.RlseYn = pRequest.BrdRlseYn                                                                      //공개여부
+	if !(strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagN) == 0) {
+		enc = enc.NewErrNCode("BrdReg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrd)", cartBrd)
 
 	// 카르텔 보드 생성
@@ -2679,6 +2684,10 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		cartBrd.ApndImgFileCnt = cartNBrdNEnty.ApndImgFileCnt
 		cartBrd.ApndVideoFileCnt = cartNBrdNEnty.ApndVideoFileCnt
 		cartBrd.SrtSeq = cartNBrdNEnty.SrtSeq
+		if !(strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagN) == 0) {
+			enc = enc.NewErrNCode("BrdChg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
+			return reply, false, enc.Code(), enc.Msg()
+		}
 		cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
 		utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
 
@@ -3582,6 +3591,7 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 삭제된 댓글은 수정할 수 없음
 	if strings.Compare(comment.DelYn, bcnmafiacart.FlagY) == 0 {
 		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
@@ -3590,11 +3600,16 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 회원 게시물 댓글 신고 schema
 	commentDcl.ComentRegId = comment.ComentRegId
 	commentDcl.MmbRegId = pMmbInfo.MmbRegId
+	// 게시물신고사유코드 검사
+	b, e := ExistComCd(db, bcnmafiacart.CdGrpIdComentDclRsn, pRequest.ComentDclRsnCd)
+	if !b {
+		enc = enc.NewErrNCode("PostComentReg --> pRequest.ComentDclRsnCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	commentDcl.ComentDclRsnCd = pRequest.ComentDclRsnCd
 	commentDcl.Rptdt = srvrTime
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostComentDcl --> upsert(&commentDcl)", commentDcl)
-	//err = db.Create(&commentDcl).Error
-	// 댓글신고사유코드를 변경하여 신고할 경우를 대응하기 위한 upsert
+	// 댓글신고사유코드 upsert
 	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "coment_reg_id"}, {Name: "mmb_reg_id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"coment_dcl_rsn_cd"}),
@@ -3833,6 +3848,12 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 	sympty.InitMmbPostSympty()
 	sympty.CartPostRegId = postNBlk.CartPostRegId
 	sympty.MmbRegId = pMmbInfo.MmbRegId
+	// 공감아이콘코드 검사
+	b, e := ExistComCd(db, bcnmafiacart.CdGrpIdSymptyIcon, pRequest.SymptyIconCd)
+	if !b {
+		enc = enc.NewErrNCode("PostComentReg --> pRequest.SymptyIconCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	sympty.SymptyIconCd = pRequest.SymptyIconCd
 	sympty.Regdt = srvrTime
 	sympty.Regr = pMmbInfo.MmbRegId
@@ -4330,9 +4351,15 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// 요청정보에 없는 경우 기본값 N으로 설정
-	cartPost.FileApndYn = bcnmafiacart.FlagN
-	cartPost.VotYn = bcnmafiacart.FlagN
+	// 요청정보 검사
+	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
+		enc = enc.NewErrNCode("CartMenuBkmkReg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if !(strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.VotYn, bcnmafiacart.FlagN) == 0) {
+		enc = enc.NewErrNCode("CartMenuBkmkReg --> pRequest.VotYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.VotYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	//-- 게시물 등록
 	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
@@ -4375,6 +4402,13 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
 			postFile.RegSeq = int64(i)
+			// 첨부파일구분코드 검사
+			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !b {
+				tx.Rollback()
+				enc = enc.NewErrNCode("PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
@@ -4419,6 +4453,13 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 		postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 		postVot.VotTitle = pRequest.VotInfo.VotTitle
 		postVot.VotEnddt = endDt
+		// 투표유형코드 검사
+		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
+		if !b {
+			tx.Rollback()
+			enc = enc.NewErrNCode("PostComentReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
 		postVot.VotStCd = bcnmafiacart.VotInProgress
 		postVot.Regdt = srvrTime
@@ -4687,6 +4728,10 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	//cartPost.Title = ""
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
+	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
+		enc = enc.NewErrNCode("PostChg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	cartPost.FileApndYn = pRequest.FileApndYn
 	//cartPost.VotYn = pRequest.VotYn
 	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
@@ -4720,6 +4765,13 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
 			postFile.RegSeq = int64(i)
+			// 첨부파일구분코드 검사
+			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !b {
+				tx.Rollback()
+				enc = enc.NewErrNCode("PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
@@ -5247,6 +5299,12 @@ func PostDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	mmbPostDcl.CartPostRegId = cartPost.CartPostRegId
 	mmbPostDcl.MmbRegId = pMmbInfo.MmbRegId
+	// 게시물신고사유코드 검사
+	b, e := ExistComCd(db, bcnmafiacart.CdGrpIdPostDclRsn, pRequest.PostDclRsnCd)
+	if !b {
+		enc = enc.NewErrNCode("PostComentReg --> pRequest.PostDclRsnCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	mmbPostDcl.PostDclRsnCd = pRequest.PostDclRsnCd
 	mmbPostDcl.Rptdt = srvrTime
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostDcl --> upsert(&mmbPostDcl)", mmbPostDcl)
@@ -5741,10 +5799,22 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// 요청정보에 없는 경우 기본값 N으로 설정
-	cartPost.FileApndYn = bcnmafiacart.FlagN
-	cartPost.VotYn = bcnmafiacart.FlagN
-	cartPost.ComentWrtgYn = bcnmafiacart.FlagN
+	// 요청정보 검사
+	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
+		tx.Rollback()
+		enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if !(strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.VotYn, bcnmafiacart.FlagN) == 0) {
+		tx.Rollback()
+		enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.VotYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.VotYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if !(strings.Compare(pRequest.ComentWrtgYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.ComentWrtgYn, bcnmafiacart.FlagN) == 0) {
+		tx.Rollback()
+		enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.ComentWrtgYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.ComentWrtgYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	//-- 공지사항 등록
 	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdNoticemttrs, bcnmafiacart.SuffixRegIdNoticemttrs)
@@ -5787,6 +5857,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
 			postFile.RegSeq = int64(i)
+			// 첨부파일구분코드 검사
+			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !b {
+				tx.Rollback()
+				enc = enc.NewErrNCode("CartNotiMttrReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
@@ -5833,6 +5910,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 		postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 		postVot.VotTitle = pRequest.VotInfo.VotTitle
 		postVot.VotEnddt = endDt
+		// 투표유형코드 검사
+		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
+		if !b {
+			tx.Rollback()
+			enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
 		postVot.VotStCd = bcnmafiacart.VotInProgress
 		postVot.Regdt = srvrTime
@@ -6104,6 +6188,10 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	cartPost.Title = pRequest.PostTitle
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
+	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
+		enc = enc.NewErrNCode("CartNotiMttrChg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	cartPost.FileApndYn = pRequest.FileApndYn
 	//cartPost.VotYn = pRequest.VotYn
 	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
@@ -6136,6 +6224,13 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
 			postFile.RegSeq = int64(i)
+			// 첨부파일구분코드 검사
+			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !b {
+				tx.Rollback()
+				enc = enc.NewErrNCode("CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
@@ -7033,4 +7128,29 @@ func GetScorAndAddHistory(tx *gorm.DB, pScorDvCd string, pMmbRegId string, pCart
 	crdValid = nil
 
 	return rScoreInt, rEnc
+}
+
+// ExistComCd 공통코드 검사
+func ExistComCd(db *gorm.DB, targetGrpCd string, comCd string) (bool, error) {
+	var (
+		crdValid  *gorm.DB
+		comCdInfo dbmlcommon.ComCdInfo
+		comCds    []string
+		err       error
+	)
+
+	comCdInfo.ComCdGrpCd = targetGrpCd
+	crdValid = db.Select(`com_cd`).Model(&comCdInfo).Scan(&comCds)
+	err = crdValid.Error
+	if err != nil {
+		return false, err
+	}
+	if crdValid.RowsAffected < 1 || len(comCds) < 1 {
+		return false, errors.New("wrong code group")
+	}
+	// 코드 검사
+	if !utility.ContainsStringInSlice(comCds, comCd) {
+		return false, errors.New("not exist code")
+	}
+	return true, err
 }
