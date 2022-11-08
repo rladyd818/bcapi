@@ -343,26 +343,49 @@ func SendCoinNew(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, c
 		Value:        value,
 	}
 
-	return klaytnsdkutility.SendNewTx(txData)
+	return klaytnsdkutility.SendNewTx(txData, 0, 0)
+}
+
+// SendCoinWithFixedFee : 지정한 gasPrice, gasLimit 값을 사용하여 코인을 전송하는 함수(EIP-1559)
+// @Summary :
+// @Description : SendCoinNew 함수에서 파생
+// @Param sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client, gasPrice, gasLimit int64
+// @Return *web3.Transaction, string
+func SendCoinWithFixedFee(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client, gasPrice, gasLimit int64) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := klaytnmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       sendCoinInfo.To,
+		FromAddr:     sendCoinInfo.Account,
+		Input:        make([]byte, 0),
+		Value:        value,
+	}
+
+	return klaytnsdkutility.SendNewTx(txData, gasPrice, gasLimit)
 }
 
 // GetEstimateGas : 트랜잭션 실행 가스를 예측하여 반환하는 함수
 // @Summary :
 // @Description :
 // @Param msg map[string]interface{}, client web3.Client
-// @Return string, error
-func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, error) {
+// @Return string, int64, int64, error
+func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, int64, int64, error) {
 	var emptyRet string
 	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
-		return emptyRet, err
+		return emptyRet, 0, 0, err
 	}
 
 	gasPrice, errGas := client.GetGasPrice(context.Background())
 	if errGas != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->GetGasPrice", errGas)
-		return emptyRet, errGas
+		return emptyRet, 0, 0, errGas
 	}
 
 	gasPriceString := common.ToHex(gasPrice.Bytes())
@@ -382,36 +405,36 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, err
 	callError := rClient.CallContext(context.TODO(), &gasUsedHexStr, "eth_estimateGas", msg)
 	if callError != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError.Error())
-		return emptyRet, callError
+		return emptyRet, 0, 0, callError
 	}
 
 	gasUsedInt64, err := strconv.ParseInt(gasUsedHexStr, 0, 64)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
-		return emptyRet, err
+		return emptyRet, 0, 0, err
 	}
 
 	var feeHistory klaytnmodel.FeeHistory
 	historyError := rClient.CallContext(context.TODO(), &feeHistory, "eth_feeHistory", []interface{}{"0x1", "latest", make([]float64, 0)}...)
 	if historyError != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_feeHistory", historyError.Error())
-		return emptyRet, historyError
+		return emptyRet, 0, 0, historyError
 	}
 
 	if feeHistory.BaseFeePerGas == nil || len(feeHistory.BaseFeePerGas) == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->length check", callError.Error())
-		return emptyRet, errors.New("length error")
+		return emptyRet, 0, 0, errors.New("length error")
 	}
 
 	gasInt64, err := strconv.ParseInt(feeHistory.BaseFeePerGas[0].String(), 0, 64)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
-		return emptyRet, err
+		return emptyRet, 0, 0, err
 	}
 
 	ret := klaytnsdkutility.GetTxFee(gasInt64, gasUsedInt64)
 
-	return ret, nil
+	return ret, gasInt64, gasUsedInt64, nil
 }
 
 // ExecTx : 트랜잭션을 요청하는 함수
@@ -467,7 +490,7 @@ func ExecNewTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...in
 		Value:        big.NewInt(0),
 	}
 
-	return klaytnsdkutility.SendNewTx(txData)
+	return klaytnsdkutility.SendNewTx(txData, 0, 0)
 }
 
 // getLatestAbiMap : Get latest abi info from s3 bucket

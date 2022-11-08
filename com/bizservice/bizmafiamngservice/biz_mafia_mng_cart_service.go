@@ -46,6 +46,11 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, bmlmafiamngcart.BosListReply{}
 	}
 
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.BosList == nil {
+		resp.BosList = make([]bmlmafiamngcart.BosList, 0)
+	}
+
 	return true, "", "", resp
 }
 

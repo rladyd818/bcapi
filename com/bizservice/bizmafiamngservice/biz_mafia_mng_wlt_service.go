@@ -89,7 +89,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 	// 회원 확인
 	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
 		dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick = ?", pMmbWltListInq.MmbNm)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
 	}
 
 	// 지갑 상태 코드 확인
@@ -114,7 +114,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 
 	// 지갑 주소 확인
 	if strings.Compare(pMmbWltListInq.WltAddr, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("wlt_addr = ?", pMmbWltListInq.WltAddr)
+		dbNftCrdInfo = dbNftCrdInfo.Where("wlt_addr LIKE ?", "%"+pMmbWltListInq.WltAddr+"%")
 	}
 
 	// 보유 코인 검색 시작 수량 확인
@@ -603,7 +603,7 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlma
 		mwti.rcv_wlt_addr,
 		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.rcv_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as rcv_wlt_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_mmb_nm,
-		trsn_id,
+		trsn_id
 	`)
 
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")

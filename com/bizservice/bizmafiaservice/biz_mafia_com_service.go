@@ -598,7 +598,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		"Data":  data,
 	}
 
-	out, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
@@ -892,7 +892,7 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035)
 		return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
