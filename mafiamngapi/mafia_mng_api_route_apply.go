@@ -139,7 +139,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgMngApiCart := r.Group("/cart").Use(Validator())
+	rgMngApiCart := r.Group("/cart").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiCart.POST("/bosslistinquiry", BosListInqReq)                   // W-MNG-CART-01-001	보스 목록 조회 요청
 		rgMngApiCart.POST("/bossdetilinfoinquiry", BosDtlsInfoInqReq)          // W-MNG-CART-01-002	보스 상세 정보 조회 요청
