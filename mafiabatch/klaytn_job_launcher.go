@@ -488,6 +488,9 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
 			value := job.coinTknQnt.Mul(decimal.New(1, 18)).BigInt()
 			feeDec, feeBig, err = klaytnCalcTrsnFee2SendCoin(client, job.bizWltAddr, job.mmbWltAddr, value)
+			if err != nil {
+				return err
+			}
 		} else {
 			feeDec, feeBig, err = klaytnCalcTrsnFee2Approve(client, job.bizWltAddr, job.mmbWltAddr, job.smctrtAddr, job.trsnKindCd)
 			if err != nil {
@@ -505,7 +508,7 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 
 		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
-			Gathday:       job.gathday,
+			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
 			TrsnId:        job.key[klaytnJobBachTrackingRedisKeyPrefixLen:],
 			BachExecJobCd: bachExecJobCdFeeCharging,
@@ -624,7 +627,7 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 
 		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
-			Gathday:       job.gathday,
+			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
 			TrsnId:        job.key[klaytnJobBachTrackingRedisKeyPrefixLen:],
 			BachExecJobCd: bachExecJobCdApprove,
@@ -806,7 +809,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 
 		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
-			Gathday:       job.gathday,
+			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
 			TrsnId:        job.key[klaytnJobBachTrackingRedisKeyPrefixLen:],
 			BachExecJobCd: bachExecJobCdCoinTknTransfer,
@@ -974,7 +977,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 
 		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathNftTrsnProc{
-			Gathday:       job.gathday,
+			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
 			TrsnId:        job.key[klaytnJobBachTrackingRedisKeyPrefixLen:],
 			BachExecJobCd: bachExecJobCdCoinTknTransfer,
@@ -1129,7 +1132,12 @@ func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.
 		Password: password,
 	}
 
-	trsnInfo, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, value, client)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "from", fromAddr)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "to", toAddr)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "value", value)
+	utility.PrintLog(bcncommon.SystemLogError, "----TEST----", "valueString", value.String())
+
+	trsnInfo, errMsg = klaytnsdkservice.SendCoin(sendCoinInfo, value, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobInit-->SendCoin", errMsg)
 		return nil, errors.New(errMsg)
@@ -1311,8 +1319,8 @@ func klaytnCalcTrsnFee2SendCoin(client web3.Client, bizWltAddr, mmbWltAddr strin
 	bizWlt := common.HexToAddress(bizWltAddr)
 
 	msg := map[string]interface{}{
-		"From":  mmbWlt,
-		"To":    bizWlt,
+		"From":  bizWlt, //mmbWlt,
+		"To":    mmbWlt, //bizWlt,
 		"Value": hexutil.EncodeUint64(value.Uint64()),
 		"Data":  "",
 	}
@@ -1363,13 +1371,13 @@ func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctr
 	}
 
 	// set address - 12bytes 0x00 + 20bytes address
-	bizWlt := common.HexToAddress("0x" + bizWltAddr)
+	operatorWlt := common.HexToAddress("0x" + mmbWltAddr) //common.HexToAddress("0x" + bizWltAddr)
 	for i := 0; i < 20; i++ {
-		input[16+i] = bizWlt[i]
+		input[16+i] = operatorWlt[i]
 	}
 
 	msg := map[string]interface{}{
-		"From":  common.HexToAddress(mmbWltAddr),
+		"From":  common.HexToAddress(bizWltAddr), //common.HexToAddress(mmbWltAddr),
 		"To":    common.HexToAddress(smctrtAddr),
 		"Value": hexutil.EncodeUint64(0),
 		"Data":  hexutil.Encode(input),

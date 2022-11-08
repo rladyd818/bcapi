@@ -348,25 +348,26 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	crdValid = nil
 	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", mmbInfoNCncrnNSocs)
 
-	for _, v := range mmbInfoNCncrnNSocs {
-		if v.CnCrnSeq == 1 {
-			reply.MmbNo = v.MmbNo
-			reply.MmbNick = v.MmbNick
-			reply.MmbStCd = v.MmbStCd
-			reply.MmbStNm = v.MmbStNm
-			reply.MmbGrdCd = v.MmbGrdCd
-			reply.MmbGrdNm = v.MmbGrdNm
-			reply.Ntrydt = v.Ntrydt
-			reply.Wtddt = v.Wtddt
-			reply.Inactdt = v.Inactdt
-			// 하나의 계정은 하나의 소셜계정만 가질 수 있음. 이메일로 검색한다면 이야기가 달라질 수도 있음. 하지만, 동일 이메일이 과연 한사람인지는 다시 생각해봐야할 문제. 실수 또는 고의로 동일 이메일로 만들 수도 있기 때문. 충분히 가능한 이야기.
-			reply.MmbSocCertList = append(reply.MmbSocCertList, bmlmafiamngmem.MmbSocCertListForMmbMgntMmbDtlsInfoInq{MmbSocCertNm: v.MmbSocCertNm})
+	if len(mmbInfoNCncrnNSocs) > 0 {
+		for _, v := range mmbInfoNCncrnNSocs {
+			if v.CnCrnSeq == 1 {
+				reply.MmbNo = v.MmbNo
+				reply.MmbNick = v.MmbNick
+				reply.MmbStCd = v.MmbStCd
+				reply.MmbStNm = v.MmbStNm
+				reply.MmbGrdCd = v.MmbGrdCd
+				reply.MmbGrdNm = v.MmbGrdNm
+				reply.Ntrydt = v.Ntrydt
+				reply.Wtddt = v.Wtddt
+				reply.Inactdt = v.Inactdt
+				// 하나의 계정은 하나의 소셜계정만 가질 수 있음. 이메일로 검색한다면 이야기가 달라질 수도 있음. 하지만, 동일 이메일이 과연 한사람인지는 다시 생각해봐야할 문제. 실수 또는 고의로 동일 이메일로 만들 수도 있기 때문. 충분히 가능한 이야기.
+				reply.MmbSocCertList = append(reply.MmbSocCertList, bmlmafiamngmem.MmbSocCertListForMmbMgntMmbDtlsInfoInq{MmbSocCertNm: v.MmbSocCertNm})
+			}
+			reply.MmbCncrnSphrList = append(reply.MmbCncrnSphrList, bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq{MmbCncrnSphrNm: v.MmbCncrnSphrNm})
 		}
-		reply.MmbCncrnSphrList = append(reply.MmbCncrnSphrList, bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq{MmbCncrnSphrNm: v.MmbCncrnSphrNm})
-	}
 
-	// 회원의 마피아 카드 목록 조회
-	crdValid = db.Select(`nc.nft_crd_no 										NftCrdNo
+		// 회원의 마피아 카드 목록 조회
+		crdValid = db.Select(`nc.nft_crd_no 										NftCrdNo
 								, nc.nft_crd_dv_cd
 								, ccidv.com_cd_nm 									NftCrdDvNm
 								, nc.nft_crd_grd_cd
@@ -383,23 +384,28 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 								, nc.trsn_id
 								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
 								`, bcnmafiamngmem.FlagY, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
-		Table(`(select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc`, mmbInfoNCncrnNSocs[0].MmbRegId).
-		Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
-		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
-		Joins(`inner join com_cd_info cciaflt on cciaflt.com_cd = nc.nft_crd_aflt_cd`).
-		Joins(`inner join com_cd_info ccist on ccist.com_cd = nc.nft_crd_st_cd`).
-		Joins(`left join com_cd_info cciutyn on cciutyn.com_cd = nc.utlty_crd_mont_yn`).
-		Joins(`inner join com_cd_info ccibcn on ccibcn.com_cd = nc.blkchn_dv_cd`).
-		Scan(&mmbMafCrds)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301003, bcnmafiamngcommon.ME000301003Caus, bcnmafiamngcommon.ME000301003Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
+			Table(`(select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc`, mmbInfoNCncrnNSocs[0].MmbRegId).
+			Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
+			Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
+			Joins(`inner join com_cd_info cciaflt on cciaflt.com_cd = nc.nft_crd_aflt_cd`).
+			Joins(`inner join com_cd_info ccist on ccist.com_cd = nc.nft_crd_st_cd`).
+			Joins(`left join com_cd_info cciutyn on cciutyn.com_cd = nc.utlty_crd_mont_yn`).
+			Joins(`inner join com_cd_info ccibcn on ccibcn.com_cd = nc.blkchn_dv_cd`).
+			Scan(&mmbMafCrds)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301003, bcnmafiamngcommon.ME000301003Caus, bcnmafiamngcommon.ME000301003Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+		utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
 
-	reply.MmbMafCrdList = mmbMafCrds
+		reply.MmbMafCrdList = mmbMafCrds
+	}
+
+	if len(reply.MmbCncrnSphrList) < 1 || reply.MmbCncrnSphrList == nil {
+		reply.MmbCncrnSphrList = make([]bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq, 0)
+	}
 
 	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
 		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq, 0)
@@ -1229,6 +1235,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
 
 	crdValid = db.Select(`cb.brd_no 							BrdNo
+								, cb.brd_nm 						BrdNm
 								, cp.bltn_no 						BltnNo
 								, cp.title 							Title
 								, cp.ctt 							Ctt
@@ -1694,25 +1701,25 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	reply.VotTitle = votInfoNFiles[0].VotTitle
-	reply.VotStrdt = votInfoNFiles[0].VotStrdt
-	reply.VotEnddt = votInfoNFiles[0].VotEnddt
-	reply.VotStNm = votInfoNFiles[0].VotStNm
-	reply.VotTypNm = votInfoNFiles[0].VotTypNm
-	reply.VotNo = votInfoNFiles[0].VotNo
-	reply.Regdt = votInfoNFiles[0].Regdt
-	reply.Moddt = votInfoNFiles[0].Moddt
-	reply.VotCnt = votInfoNFiles[0].VotCnt
-
 	if len(votInfoNFiles) < 1 {
 		reply.VotItemList = make([]bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq, 0)
-	}
+	} else {
+		reply.VotTitle = votInfoNFiles[0].VotTitle
+		reply.VotStrdt = votInfoNFiles[0].VotStrdt
+		reply.VotEnddt = votInfoNFiles[0].VotEnddt
+		reply.VotStNm = votInfoNFiles[0].VotStNm
+		reply.VotTypNm = votInfoNFiles[0].VotTypNm
+		reply.VotNo = votInfoNFiles[0].VotNo
+		reply.Regdt = votInfoNFiles[0].Regdt
+		reply.Moddt = votInfoNFiles[0].Moddt
+		reply.VotCnt = votInfoNFiles[0].VotCnt
 
-	for _, v := range votInfoNFiles {
-		reply.VotItemList = append(reply.VotItemList, bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq{
-			VotItemNm: v.VotItemNm,
-			VotImgUrl: v.VotImgUrl,
-		})
+		for _, v := range votInfoNFiles {
+			reply.VotItemList = append(reply.VotItemList, bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq{
+				VotItemNm: v.VotItemNm,
+				VotImgUrl: v.VotImgUrl,
+			})
+		}
 	}
 
 	return reply, true, "", ""

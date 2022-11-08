@@ -306,6 +306,7 @@ type MmbMgntBltnatclListInqReply struct {
 //BltnForMmbMgntBltnatclListInq 게시목록
 type BltnForMmbMgntBltnatclListInq struct {
 	BrdNo  string `json:"board_number"`    //게시판번호
+	BrdNm  string `json:"board_name"`      //게시판명
 	BltnNo string `json:"bulletin_number"` //게시번호
 	Title  string `json:"title"`           //제목
 	Ctt    string `json:"contents"`        //내용

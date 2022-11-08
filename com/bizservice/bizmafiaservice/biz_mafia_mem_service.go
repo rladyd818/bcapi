@@ -2933,6 +2933,8 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 		rClient           utility.RedisClient
 		testDb            *gorm.DB
 		srvrTime          time.Time
+		cleanYn           bool
+		errMsg            string
 	)
 	// redis client
 	rClient = *utility.RedisInit()
@@ -3253,12 +3255,19 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			// 로그아웃 및 세션토큰 삭제
 			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
 			if err != nil {
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 
 			rtnMmbInfoForDels = append(rtnMmbInfoForDels, v)
 
+		}
+
+		_, cleanYn, _, errMsg = CleanCart(tx)
+		if !cleanYn {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error clean cartel", errMsg)
 		}
 	}
 
@@ -3271,4 +3280,178 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 	}
 
 	return rtnMmbInfoForDels, true, "", ""
+}
+
+// CleanCart 삭제된 회원에 대해 카르텔의 모든 정보를 클리닝
+func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
+	var (
+		reply       bmlmafiamem.MmbCleanReply
+		postComents []bmlmafiamem.PostComent
+		cartPosts   []bmlmafiamem.CartPost
+		carts       []bmlmafiamem.Cart
+
+		comentCnt int64
+		err       error
+		crdValid  *gorm.DB
+
+		cart       dbmlmafiacart.Cart
+		cartPost   dbmlmafiacart.CartPost
+		postComent dbmlmafiacart.PostComent
+	)
+
+	// 카르텔의 보스 조회
+	crdValid = db.Select(`ct.cart_reg_id
+								, ct.cart_no
+								, ct.cart_nm
+								, ct.cart_st_cd
+								, ct.cart_credt
+								, ct.cur_mmb_cnt
+								, ct.cart_destn
+								, ct.cncrn_sphr_cd
+								, ct.cart_lvl_cd
+								, ct.ntry_apv_yn
+								, ct.nft_crd_reg_id
+								, ct.regdt
+								, ct.regr
+								, ct.moddt
+								, ct.modifr
+								, mi.mmb_reg_id
+								`).
+		Table(`cart ct`).
+		Joins(`inner join (select * from mmb_ntry_cart group by cart_reg_id) mnc on ct.cart_reg_id = mnc.cart_reg_id`).
+		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = ?`,
+			bcnmafiacart.CartMmbLvBoss).
+		Find(&carts)
+	err = crdValid.Error
+	if err != nil {
+		db.Rollback()
+		return reply, false, "", err.Error()
+	}
+	for _, v := range carts {
+		// 조회되지 않았다면 카르텔 폐쇄
+		if len(v.MiMmbRegId) < 1 && v.CartStCd != bcnmafiacart.CartLockOut {
+			crdValid = db.Model(&cart).Where(`cart_reg_id`, v.CartRegId).Update(`cart_st_cd`, bcnmafiacart.CartLockOut)
+			err = crdValid.Error
+			if err != nil {
+				db.Rollback()
+				return reply, false, "", err.Error()
+			}
+			if crdValid.RowsAffected < 0 {
+				db.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cart)", cart)
+				return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
+			}
+			// 폐쇄된 카르텔 번호 회신
+			reply.CartsNo = append(reply.CartsNo, v.CartRegId)
+		}
+	}
+
+	// 댓글을 적용 후 아래 게시글에서 카운트 함
+	// 모든 댓글을 조회 후 회원정보가 있는지 확인하여 존재하지 않는 회원의 글을 모두 조회
+	crdValid = db.Select(`pc.coment_reg_id ComentRegId
+								, pc.coment_no ComentNo
+								, pc.prts_coment_reg_id PrtsComentRegId
+								, pc.cart_post_reg_id CartPostRegId
+								, pc.coment_lvl ComentLvl
+								, pc.mmb_reg_id MmbRegId
+								, pc.coment Coment
+								, pc.coment_img_url ComentImgUrl
+								, pc.del_yn DelYn
+								, pc.regdt Regdt
+								, pc.moddt Moddt
+								, mi.mmb_reg_id MiMmbRegId
+								`).
+		Table(`post_coment pc`).
+		Joins(`left join mmb_info mi on mi.mmb_reg_id = pc.mmb_reg_id`).
+		Find(&postComents)
+	err = crdValid.Error
+	if err != nil {
+		db.Rollback()
+		return reply, false, "", err.Error()
+	}
+	// 조회된 모든 댓글의 삭제여부를 삭제로 변경
+	for _, v := range postComents {
+		if len(v.MiMmbRegId) < 1 && v.DelYn != bcnmafiacart.FlagY {
+			crdValid = db.Model(&postComent).Where(`coment_reg_id`, v.ComentRegId).Update(`del_yn`, bcnmafiacart.FlagY)
+			err = crdValid.Error
+			if err != nil {
+				db.Rollback()
+				return reply, false, "", err.Error()
+			}
+			if crdValid.RowsAffected < 0 {
+				db.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
+				return reply, false, "", "카르텔 댓글 상태 업데이트 삭제 실패"
+			}
+			reply.PostComentsNo = append(reply.PostComentsNo, v.ComentNo)
+		}
+	}
+
+	// 모든 게시물 조회 후 회원정보가 있는지 확인하여 존재하지 않는 회원의 글은 모두 삭제 처리
+	crdValid = db.Select(`cp.cart_post_reg_id
+									, cp.cart_brd_reg_id
+									, cp.prts_cart_post_reg_id
+									, cp.post_lvl
+									, cp.mmb_reg_id MmbRegId
+									, cp.bltn_no
+									, cp.title
+									, cp.ctt
+									, cp.post_st_cd
+									, cp.file_apnd_yn
+									, cp.vot_yn
+									, cp.file_tot_cnt
+									, cp.coment_tot_cnt
+									, cp.coment_wrtg_yn
+									, cp.regdt
+									, cp.regr
+									, cp.moddt
+									, cp.modifr
+									, mi.mmb_reg_id MiMmbRegId
+									`).
+		Table(`cart_post cp`).
+		Joins(`left join mmb_info mi on mi.mmb_reg_id = cp.mmb_reg_id`).
+		Find(&cartPosts)
+	// 게시물을 등록한 회원정보가 없으면 조회수 0
+	err = crdValid.Error
+	if err != nil {
+		db.Rollback()
+		return reply, false, "", err.Error()
+	}
+	for _, v := range cartPosts {
+		// 게시물의 댓글 수
+		comentCnt = 0
+		crdValid = db.Table(`cart_post cp`).
+			Joins(`inner join post_coment pc
+						on pc.cart_post_reg_id = cp.cart_post_reg_id
+						and cp.cart_post_reg_id = ?
+						and pc.del_yn = ?`,
+				v.CartPostRegId, bcnmafiacart.FlagN).
+			Count(&comentCnt)
+		utility.PrintLog(bcncommon.SystemLogDebug, "Count(&comentCnt)", comentCnt)
+		err = crdValid.Error
+		if err != nil {
+			db.Rollback()
+			return reply, false, "", err.Error()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "Find(&cartPost)", cartPost)
+		if v.ComentTotCnt != comentCnt {
+			crdValid = db.Model(&cartPost).Where(`cart_post_reg_id`, v.CartPostRegId).Update(`coment_tot_cnt`, comentCnt)
+			if len(v.MiMmbRegId) < 1 && v.PostStCd != bcnmafiacart.CartPostDeleted {
+				crdValid = crdValid.Update(`post_st_cd`, bcnmafiacart.CartPostDeleted)
+				reply.CartPostsNo = append(reply.CartPostsNo, v.BltnNo)
+			}
+			err = crdValid.Error
+			if err != nil {
+				db.Rollback()
+				return reply, false, "", err.Error()
+			}
+			if crdValid.RowsAffected < 0 {
+				db.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+				return reply, false, "", "카르텔 게시물 상태 업데이트 삭제 실패"
+			}
+		}
+	}
+
+	return reply, true, "", ""
 }

@@ -33,6 +33,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 		rgAthctnAPIs.GET("/auth/:provider/callback1", getAuthCode)
 		rgAthctnAPIs.GET("/test", reqAuth)
 		rgAthctnAPIs.POST("/delmbr", delMbrReq)        // 회원 hard 삭제 - 테스트
+		rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)   // 삭제 회원의 카르텔 흔적 청소
 		rgAthctnAPIs.POST("/revokeApple", revokeApple) // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
 	}
 
