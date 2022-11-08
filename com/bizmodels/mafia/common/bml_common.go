@@ -122,7 +122,7 @@ type MmbInfoReq struct {
 
 }
 
-// 회원정보회신 - 관심분야목록
+// 회원정보회신 - 기본정보
 type MmbBasicInfo struct {
 	MmbNo         string `json:"member_number" gorm:"column:mmb_no"`                 //회원번호
 	ProfNftCrdImg string `json:"profle_nft_card_img" gorm:"column:img_logic_path"`   //프로필NFT카드이미지
@@ -142,7 +142,7 @@ type CncrnSphrList struct {
 	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지url
 }
 
-// MmbInfoReply : 회원 정보 회신
+// MmbInfoReply : 회원정보회신
 type MmbInfoReply struct {
 	MmbBasicInfo  MmbBasicInfo
 	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"` //관심분야목록

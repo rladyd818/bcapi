@@ -68,3 +68,16 @@ type AdmnMenuListInqReq struct {
 type AdmnMenuListInqReply struct {
 	AdmnMenuList []AdmnMenuInfo `json:"admin_menu_list"` //관리자메뉴목록
 }
+
+// ApndFileRegUrlReqInfo : 첨부파일등록URL요청정보
+type ApndFileRegUrlReqInfo struct {
+	MmbNo        string `json:"member_number" binding:"required"`          //회원번호
+	FileUpldCd   string `json:"file_upload_code" binding:"required"`       //파일업로드코드
+	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"` //첨부파일구분코드
+	ApndFileNm   string `json:"appendix_file_name" binding:"required"`     //첨부파일명
+}
+
+// ApndFileRegUrlReplyInfo : 첨부파일등록URL회신정보
+type ApndFileRegUrlReplyInfo struct {
+	FileUrl string `json:"file_url"` //파일URL
+}

@@ -892,7 +892,7 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035)
 		return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 

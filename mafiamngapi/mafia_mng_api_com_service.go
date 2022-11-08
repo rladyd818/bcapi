@@ -2,7 +2,6 @@ package mafiamngapi
 
 import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"context"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -93,8 +92,8 @@ func ImgUpldReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		var apndFileRegUrlReqInfo bmlmafiacommon.ApndFileRegUrlReqInfo
-		var apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
+		var apndFileRegUrlReqInfo bmlmafiamngcommon.ApndFileRegUrlReqInfo
+		var apndFileRegUrlReplyInfo bmlmafiamngcommon.ApndFileRegUrlReplyInfo
 		var bucketUrl string
 
 		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
