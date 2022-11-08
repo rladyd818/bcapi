@@ -777,7 +777,7 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytNftTrscReq *bmlmafianft.KlytNftTrscReq,
 			"Data":  data,
 		}
 
-		out, err := klaytnsdkservice.GetEstimateGas(msg, client)
+		out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())

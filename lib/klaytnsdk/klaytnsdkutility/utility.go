@@ -464,21 +464,37 @@ func SendTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
 // SendNewTx : EIP-1559 트랜잭션을 전송하고, *web3.Transaction을 반환하는 함수
 // @Summary :
 // @Description :
-// @Param txData klaytn_model.TxData
+// @Param txData klaytn_model.TxData, gasPrice, gasLimit int64
 // @Return *web3.Transaction, string
-func SendNewTx(txData klaytn_model.TxData) (*web3.Transaction, string) {
+func SendNewTx(txData klaytn_model.TxData, gasPrice, gasLimit int64) (*web3.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->CreateTx")
 		return nil, creaTxErr
 	}
 
+	// override gasPrice
+	var gasPriceTemp *big.Int
+	if gasPrice == 0 {
+		gasPriceTemp = tx.GasPrice()
+	} else {
+		gasPriceTemp = big.NewInt(gasPrice)
+	}
+
+	// override gasLimit
+	var gasLimitTemp uint64
+	if gasLimit == 0 {
+		gasLimitTemp = GAS_LIMIT
+	} else {
+		gasLimitTemp = uint64(gasLimit)
+	}
+
 	ethTx := ethtypes.NewTx(&ethtypes.DynamicFeeTx{
 		ChainID:   txData.ChainID,
 		Nonce:     tx.Nonce(),
-		GasTipCap: tx.GasPrice(),
-		GasFeeCap: tx.GasPrice(),
-		Gas:       GAS_LIMIT,
+		GasTipCap: gasPriceTemp,
+		GasFeeCap: gasPriceTemp,
+		Gas:       gasLimitTemp,
 		To:        (*ethcommon.Address)(tx.To()),
 		Value:     txData.Value,
 		Data:      txData.Input,
