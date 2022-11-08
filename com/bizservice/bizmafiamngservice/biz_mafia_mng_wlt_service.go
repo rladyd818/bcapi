@@ -82,13 +82,21 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 			WHEN "WL00500003" THEN "출금정지"
 			ELSE ""
 		END as extn_wdrw_st_nm,
-		mmb_wlt.mmb_reg_id
+		IFNULL(mmb_no, "") as mmb_no,
+		IFNULL(nick, "미존재") as nick,
+		CASE mmb_st_cd
+			WHEN "MB00500005" THEN "가입완료"
+			WHEN "MB00500006" THEN "정지"
+			WHEN "MB00500007" THEN "탈퇴"
+			WHEN "MB00500008" THEN "휴면"
+			ELSE ""
+		END as mmb_st_nm
 		`)
 	dbNftCrdInfo = dbNftCrdInfo.Table("mmb_wlt")
+	dbNftCrdInfo = dbNftCrdInfo.Joins("LEFT OUTER JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 
 	// 회원 확인
 	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
 	}
 
@@ -131,46 +139,11 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 
 	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN ? AND ?", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
 	dbNftCrdInfo = dbNftCrdInfo.Scopes(utility.MblePaginate(int(pMmbWltListInq.PageNo), int(pMmbWltListInq.Pagerecnum), "regdt DESC"))
-	rows, err := dbNftCrdInfo.Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Rows", err.Error())
+	dbNftCrdInfo = dbNftCrdInfo.Scan(&ret.MmbWltList)
+	if err := dbNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
-	}
-
-	for rows.Next() {
-		var (
-			wltInfo  bmlmafiamngwlt.MmbWlt
-			mmbRegId string
-		)
-		err := rows.Scan(&wltInfo.BlkchnDvNm, &wltInfo.CoinTknCd, &wltInfo.BlkchnDvCd, &wltInfo.WltNm, &wltInfo.HoldCoinTknQnt, &wltInfo.WltStNm, &wltInfo.WltAddr, &wltInfo.WltRegdt, &wltInfo.ExtnWdrwTcnt, &wltInfo.ExtnWdrwStNm, &mmbRegId)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
-			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
-		}
-
-		// 닉네임, 회원상태명 가져옴
-		dbMmbInfo := db.Select(`
-		mmb_no,
-		nick, 
-		CASE mmb_st_cd
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm`)
-		dbMmbInfo = dbMmbInfo.Table("mmb_info")
-		dbMmbInfo = dbMmbInfo.Where("mmb_reg_id = ?", mmbRegId)
-		dbMmbInfo = dbMmbInfo.Take(&wltInfo)
-		if err := dbMmbInfo.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Take", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
-			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
-		}
-
-		ret.MmbWltList = append(ret.MmbWltList, wltInfo)
 	}
 
 	// null반환 방지 코드
@@ -370,8 +343,8 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 		// 출금자명으로 검색
 		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr")
 	case "WL00400002":
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.rcv_wlt_addr")
 		// 입금자명으로 검색
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.rcv_wlt_addr")
 	default:
 		// 구분 코드가 없거나 유효하지 않은 코드일 때는 입금, 출금 모두로 검색
 		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr")
