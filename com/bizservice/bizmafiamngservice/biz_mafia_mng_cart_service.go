@@ -47,7 +47,7 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.BosList == nil && len(resp.BosList) == 0 {
+	if resp.BosList == nil {
 		resp.BosList = make([]bmlmafiamngcart.BosList, 0)
 	}
 
@@ -162,6 +162,11 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, bmlmafiamngcart.BosHoldCrdListReply{}
 	}
 
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.BosHoldCrdList == nil {
+		resp.BosHoldCrdList = make([]bmlmafiamngcart.BosHoldCrdList, 0)
+	}
+
 	return true, "", "", resp
 }
 
@@ -230,7 +235,7 @@ func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.DonaCrdList == nil && len(resp.DonaCrdList) == 0 {
+	if resp.DonaCrdList == nil {
 		resp.DonaCrdList = make([]bmlmafiamngcart.DonaCrdList, 0)
 	}
 

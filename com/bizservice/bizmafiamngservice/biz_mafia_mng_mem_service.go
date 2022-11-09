@@ -25,6 +25,7 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
+
 	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
 	d1 = d1.Select(`
 		mi.mmb_no,
@@ -39,13 +40,23 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("INNER JOIN mmb_frnd mf ON mf.mmb_frnd_reg_id = mi.mmb_reg_id AND mf.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)", pRequest.MmbNo)
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' and use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
-	d1 = d1.Where(" mi.ntrydt > DATE(IF(? = '', '2022-09-01', ?)) AND mi.ntrydt <= DATE(IF(? = '', ?, ?)) AND mi.nick LIKE ?", pRequest.NtrydtSrchStrdt, pRequest.NtrydtSrchStrdt, pRequest.NtrydtSrchEnddt, srvrTime, pRequest.NtrydtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+
+	if len(pRequest.NtrydtSrchStrdt) > 0 && len(pRequest.NtrydtSrchEnddt) < 1 {
+		d1 = d1.Where(`mi.ntrydt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.NtrydtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	} else if len(pRequest.NtrydtSrchStrdt) > 0 && len(pRequest.NtrydtSrchEnddt) > 0 {
+		d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtrydtSrchStrdt, pRequest.NtrydtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	}
 
 	err := d1.Scan(&resp.MmbFrndList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMmbFrndListInq-->MmbMgntMmbFrndList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
 		return false, bcnmafiamngcommon.ME000300001, bcnmafiamngcommon.ME000300001Msg, bmlmafiamngmem.MmbMgntMmbFrndListReply{}
+	}
+
+	// null반환 방지 코드
+	if resp.MmbFrndList == nil {
+		resp.MmbFrndList = make([]bmlmafiamngmem.MmbFrndList, 0)
 	}
 
 	return true, "", "", resp
@@ -63,6 +74,7 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
+
 	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mb.blkfrddt ASC"))
 	d1 = d1.Select(`
 		mi.mmb_no,
@@ -78,13 +90,23 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("INNER JOIN mmb_blk mb oN mb.blk_mmb_reg_id = mi.mmb_reg_id AND mb.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)", pRequest.MmbNo)
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
-	d1 = d1.Where("mb.blkfrddt > DATE(IF(? = '', '2022-09-01', ?)) AND mb.blkfrddt <= DATE(IF(? = '', ?, ?)) AND mi.nick LIKE ?", pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt, srvrTime, pRequest.BlkfrddtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+
+	if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) < 1 {
+		d1 = d1.Where(`mi.blkfrddt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	} else if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) > 0 {
+		d1 = d1.Where(`mi.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	}
 
 	err := d1.Scan(&resp.MmbBlkFrndList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntBlkFrndListInq-->MmbMgntBlkFrndList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
 		return false, bcnmafiamngcommon.ME000300002, bcnmafiamngcommon.ME000300002Msg, bmlmafiamngmem.MmbMgntBlkFrndListReply{}
+	}
+
+	// null반환 방지 코드
+	if resp.MmbBlkFrndList == nil {
+		resp.MmbBlkFrndList = make([]bmlmafiamngmem.MmbBlkFrndList, 0)
 	}
 
 	return true, "", "", resp
@@ -121,12 +143,23 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	d1 = d1.Joins(`INNER JOIN cart c ON mcfi.cart_reg_id = c.cart_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd`)
-	d1 = d1.Where(`mcfi.nrst_invdt > DATE(IF(? = '', '2022-09-01', ?)) AND mcfi.nrst_invdt <= DATE(IF(? = '', ?, ?)) AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, srvrTime, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+
+	if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) < 1 {
+		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	} else if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) > 0 {
+		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ? AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+	}
+
 	err := d1.Scan(&resp.CartFrndIvtnList).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300003, err.Error())
 		return false, bcnmafiamngcommon.ME000300003, bcnmafiamngcommon.ME000300003Msg, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply{}
+	}
+
+	// null반환 방지 코드
+	if resp.CartFrndIvtnList == nil {
+		resp.CartFrndIvtnList = make([]bmlmafiamngmem.CartFrndIvtnList, 0)
 	}
 
 	return true, "", "", resp
@@ -164,6 +197,11 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntCntnMchryListInq-->MmbMgntCntnMchryList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
 		return false, bcnmafiamngcommon.ME000300004, bcnmafiamngcommon.ME000300004Msg, bmlmafiamngmem.MmbMgntCntnMchryListReply{}
+	}
+
+	// null반환 방지 코드
+	if resp.MmbCntnMchryList == nil {
+		resp.MmbCntnMchryList = make([]bmlmafiamngmem.MmbCntnMchryList, 0)
 	}
 
 	return true, "", "", resp
