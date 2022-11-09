@@ -31,8 +31,6 @@ func mmbMgntListInq1(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -42,7 +40,7 @@ func mmbMgntListInq1(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInqSimplyPaginationSample(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInqSimplyPaginationSample(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -82,8 +80,6 @@ func mmbMgntListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -93,7 +89,7 @@ func mmbMgntListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -133,8 +129,6 @@ func mmbMgntListExlDnld(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListExlDnldReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -144,7 +138,7 @@ func mmbMgntListExlDnld(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListExlDnld(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListExlDnldReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListExlDnld(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListExlDnldReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -184,8 +178,6 @@ func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -195,7 +187,7 @@ func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -286,8 +278,6 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -297,7 +287,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -337,8 +327,6 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -348,7 +336,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -388,8 +376,6 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -399,7 +385,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -439,8 +425,6 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkHistListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -450,7 +434,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -490,8 +474,6 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -501,7 +483,7 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -541,8 +523,6 @@ func mmbMgntCartListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -552,7 +532,7 @@ func mmbMgntCartListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -592,8 +572,6 @@ func mmbMgntCartDtlsInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -603,7 +581,7 @@ func mmbMgntCartDtlsInfoInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -643,8 +621,6 @@ func mmbMgntBltnatclListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -654,7 +630,7 @@ func mmbMgntBltnatclListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -694,8 +670,6 @@ func mmbMgntBltnatclDtlsInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -705,7 +679,7 @@ func mmbMgntBltnatclDtlsInfoInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -745,8 +719,6 @@ func mmbMgntBltnatclInfoSave(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -756,7 +728,7 @@ func mmbMgntBltnatclInfoSave(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclInfoSave(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclInfoSave(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -796,8 +768,6 @@ func mmbMgntBltnatclMvg(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclMvgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -807,7 +777,7 @@ func mmbMgntBltnatclMvg(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclMvg(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclMvgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclMvg(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclMvgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -847,8 +817,6 @@ func mmbMgntBltnatclApndFileInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -858,7 +826,7 @@ func mmbMgntBltnatclApndFileInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclApndFileInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclApndFileInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -898,8 +866,6 @@ func mmbMgntBltnatclComentListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclComentListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -909,7 +875,7 @@ func mmbMgntBltnatclComentListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclComentListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclComentListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclComentListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclComentListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -949,8 +915,6 @@ func mmbMgntBltnatclVotInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -960,7 +924,7 @@ func mmbMgntBltnatclVotInfoInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclVotInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclVotInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1000,8 +964,6 @@ func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1011,7 +973,7 @@ func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartBltnatclScorHist(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartBltnatclScorHist(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1051,8 +1013,6 @@ func mmbMgntWltListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1062,7 +1022,7 @@ func mmbMgntWltListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1102,8 +1062,6 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1113,7 +1071,7 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1153,8 +1111,6 @@ func mmbMgntWltTrscListInq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1164,7 +1120,7 @@ func mmbMgntWltTrscListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
