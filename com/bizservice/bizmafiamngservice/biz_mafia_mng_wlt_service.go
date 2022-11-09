@@ -69,8 +69,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 		hold_coin_qnt as hold_coin_tkn_qnt,
 		CASE wlt_st_cd
 			WHEN "WL00100001" THEN "사용"
-			WHEN "WL00100001" THEN "미사용"
-			WHEN "WL00100001" THEN "정지"
+			WHEN "WL00100002" THEN "미사용"
+			WHEN "WL00100003" THEN "정지"
 			ELSE ""
 		END as wlt_st_nm,
 		wlt_addr,
@@ -334,28 +334,33 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
 		mwti.trms_coin as trms_coin_qnt,
 		mwti.trms_coin_comm as trsc_comm_coin_qnt,
-		mwti.trsn_id
+		mwti.trsn_id,
+		CASE
+			WHEN mwti.trsn_id != "" THEN CONCAT("https://scope.klaytn.com/tx/", mwti.trsn_id)
+			ELSE ""
+		END as trsn_lnk_url
 	`)
 
 	// 지갑 거래 검색 구분 코드
 	switch pMmbWltTrscListInq.WltTrscSrchDvCd {
 	case "WL00400001":
 		// 출금자명으로 검색
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr")
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.wdrw_mmb_reg_id")
 	case "WL00400002":
 		// 입금자명으로 검색
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.rcv_wlt_addr")
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.rcv_mmb_reg_id")
 	default:
 		// 구분 코드가 없거나 유효하지 않은 코드일 때는 입금, 출금 모두로 검색
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr")
+		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.wdrw_mmb_reg_id or mi.mmb_reg_id = mwti.rcv_mmb_reg_id")
 	}
+
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr")
+	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
 
 	// 지갑 거래 검색 검색어
 	if strings.Compare(pMmbWltTrscListInq.Srchw, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.nick = ?", pMmbWltTrscListInq.Srchw)
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltTrscListInq.Srchw+"%")
 	}
-
-	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
 
 	// 내외부 구분 코드 확인
 	if strings.Compare(pMmbWltTrscListInq.TrmsDvSrchInoutDvCd, "") != 0 {
@@ -374,30 +379,13 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 
 	// 전송 시작일과 종료일
 	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN ? AND ?", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
-	dbWltTrscInfo = dbWltTrscInfo.Where("mw.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
+	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
 	dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltTrscListInq.PageNo), int(pMmbWltTrscListInq.Pagerecnum), "trmsdt DESC"))
-	rows, err := dbWltTrscInfo.Rows()
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Rows", err.Error())
+	dbWltTrscInfo = dbWltTrscInfo.Scan(&ret.MmbWltTrscList)
+	if err := dbWltTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500003)
 		return false, bcnmafiamngcommon.ME000500003, bcnmafiamngcommon.ME000500003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
-	}
-
-	for rows.Next() {
-		var trscInfo bmlmafiamngwlt.MmbWltTrsc
-		err := rows.Scan(&trscInfo.Trmsdt, &trscInfo.CoinTknDvNm, &trscInfo.TrmsDvNm, &trscInfo.TrscStNm, &trscInfo.WdrwNm, &trscInfo.RcvNm, &trscInfo.TrscCoinQnt, &trscInfo.TrscCommCoinQnt, &trscInfo.TrsnId)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Rows.Scan", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500003)
-			return false, bcnmafiamngcommon.ME000500003, bcnmafiamngcommon.ME000500003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
-		}
-
-		// 링크 생성
-		if strings.Compare(trscInfo.TrsnId, "") != 0 {
-			trscInfo.TrsnLnkUrl = `https://scope.klaytn.com/tx/` + trscInfo.TrsnId
-		}
-
-		ret.MmbWltTrscList = append(ret.MmbWltTrscList, trscInfo)
 	}
 
 	// null반환 방지 코드
