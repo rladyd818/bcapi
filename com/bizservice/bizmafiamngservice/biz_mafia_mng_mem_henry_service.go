@@ -15,7 +15,6 @@ import (
 	"database/sql"
 	"errors"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
-	"github.com/gin-gonic/gin"
 	excelize "github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 	"os"
@@ -41,7 +40,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
-func MmbMgntListInqSimplyPaginationSample(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
+func MmbMgntListInqSimplyPaginationSample(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
 	var (
 		reply   bmlmafiamngmem.MmbMgntListInqReply
 		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
@@ -114,7 +113,7 @@ func MmbMgntListInqSimplyPaginationSample(db *gorm.DB, c *gin.Context, pAdmnInfo
 										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
 	}
 
-	err, sp = sp.SimplyPagination(crdValid, c, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()

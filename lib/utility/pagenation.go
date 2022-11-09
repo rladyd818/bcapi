@@ -6,11 +6,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"github.com/gin-gonic/gin"
+	"fmt"
 	"github.com/morkid/paginate"
 	"gorm.io/gorm"
 	"io/ioutil"
-	"strconv"
+	"net/http"
 )
 
 // Param :
@@ -128,21 +128,33 @@ func (sp *SimplyPageInfo) SetPage(page int64) {
 	sp.Page = page
 }
 
-func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, c *gin.Context, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
+func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
 	var (
-		err        error
-		query      string
-		pageResult paginate.Page
+		err         error
+		data, query string
+		pageResult  paginate.Page
+		req         *http.Request
 	)
+
+	data = `
+		{
+			"page": "%d",
+			"size": "%d",
+			"sort": "%s",
+			"filters": "%s"
+		}
+	`
 	// pageNo를 1부터 시작하는 숫자로 정했으므로 이 모듈에 맞춰 1을 빼줌
-	query, err = ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pageNo-1, 10), "size": strconv.FormatInt(pageRecNum, 10), "sort": "", "filters": ""})
-	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "TinyDefaultPagination --> query", query)
-		return err, &SimplyPageInfo{}
-	}
+	query = fmt.Sprintf(data, pageNo-1, pageRecNum, "", "")
+
 	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
-	c.Request.Body = body
-	pageResult = paginate.New().With(db).Request(c.Request).Response(res)
+
+	req = &http.Request{
+		Method: "POST",
+		Body:   body,
+	}
+
+	pageResult = paginate.New().With(db).Request(req).Response(res)
 
 	str, err := json.MarshalIndent(pageResult, "", "  ")
 	PrintLog(bcncommon.SystemLogDebug, "TinyDefaultPagination --> MarshalIndent str", string(str))

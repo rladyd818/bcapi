@@ -42,7 +42,7 @@ func mmbMgntListInq1(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInqSimplyPaginationSample(db, c, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInqSimplyPaginationSample(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
