@@ -69,8 +69,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 		hold_coin_qnt as hold_coin_tkn_qnt,
 		CASE wlt_st_cd
 			WHEN "WL00100001" THEN "사용"
-			WHEN "WL00100001" THEN "미사용"
-			WHEN "WL00100001" THEN "정지"
+			WHEN "WL00100002" THEN "미사용"
+			WHEN "WL00100003" THEN "정지"
 			ELSE ""
 		END as wlt_st_nm,
 		wlt_addr,
