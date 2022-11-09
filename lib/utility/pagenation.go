@@ -114,14 +114,14 @@ func MblePaginate(pPage int, pPageSize int, pOrderString string) func(db *gorm.D
 }
 
 type SimplyPageInfo struct {
-	Page       int64 `json:"page_no"`                // 현재 페이지의 번호
-	Size       int64 `json:"size_number"`            // 페이지당 목록 수
-	MaxPage    int64 `json:"max_page_no"`            // 마지막페이지 번호?
-	TotalPages int64 `json:"total_pages_number"`     // 페이지 총 수
-	Total      int64 `json:"total_records_number"`   // 레코드 총 수
-	Last       bool  `json:"last_bool"`              // 마지막 페이지 여부
-	First      bool  `json:"first_bool"`             // 첫 페이지 여부
-	Visible    int64 `json:"current_records_number"` // 현재 페이지의 레코드 수
+	Page       int64 `json:"page_number"`               // 페이지	번호 - 현재 페이지의 번호
+	Size       int64 `json:"page_per_record_count"`     // 페이지	당	레코드	수 - 페이지당 목록 수
+	TotalPages int64 `json:"page_tot_count"`            // 페이지	총	수 - 페이지 총 수
+	Total      int64 `json:"record_tot_count"`          // 레코드	총	수 - 레코드 총 수
+	Last       bool  `json:"last_page_fg"`              // 최종	페이지	여부 - 마지막 페이지 여부
+	First      bool  `json:"first1_page_fg"`            // 첫번째	페이지	여부 - 첫 페이지 여부
+	Visible    int64 `json:"current_page_record_count"` // 현재	페이지	레코드	수 - 현재 페이지의 레코드 수
+	//MaxPage    int64 `json:"max_page_no"`            // 최대 페이지 번호 - request에서 1부터 요청하고, 쿼리 요청전에 데이터를 만들 때 1을 빼서 적용하기 때문에 필요 없음
 }
 
 func (sp *SimplyPageInfo) SetPage(page int64) {
@@ -134,7 +134,8 @@ func (sp *SimplyPageInfo) SimplyPaginationDefault(db *gorm.DB, c *gin.Context, p
 		query      string
 		pageResult paginate.Page
 	)
-	query, err = ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pageNo, 10), "size": strconv.FormatInt(pageRecNum, 10), "sort": "", "filters": ""})
+	// pageNo를 1부터 시작하는 숫자로 정했으므로 이 모듈에 맞춰 1을 빼줌
+	query, err = ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pageNo-1, 10), "size": strconv.FormatInt(pageRecNum, 10), "sort": "", "filters": ""})
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "TinyDefaultPagination --> query", query)
 		return err, &SimplyPageInfo{}
@@ -153,11 +154,11 @@ func (sp *SimplyPageInfo) SimplyPaginationDefault(db *gorm.DB, c *gin.Context, p
 	return err, &SimplyPageInfo{
 		Page:       pageResult.Page,
 		Size:       pageResult.Size,
-		MaxPage:    pageResult.MaxPage,
 		TotalPages: pageResult.TotalPages,
 		Total:      pageResult.Total,
 		Last:       pageResult.Last,
 		First:      pageResult.First,
 		Visible:    pageResult.Visible,
+		//MaxPage:    pageResult.MaxPage,
 	}
 }
