@@ -125,44 +125,48 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 	// recovery from unexpected stop/crash (if happened) - load tracking status keys
 	keys, err := rClient.Keys(klaytnJobBachTrackingRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
-		firstTm := time.Now().Add(klaytnRetryTime1)
-		var jobCtx jobItemCtx
-		for _, key := range keys {
-			err = rClient.GetKey(key, &jobCtx)
-			if err == nil {
-				newJob := jobItem{
-					key:        key,
-					bachJobNm:  jobCtx.BachJobNm,
-					gathday:    jobCtx.Gathday,
-					mmbWltAddr: jobCtx.MmbWltAddr,
-					bizWltAddr: jobCtx.BizWltAddr,
-					smctrtAddr: jobCtx.SmctrtAddr,
-					trsnKindCd: jobCtx.TrsnKindCd,
-					coinTknQnt: jobCtx.CoinTknQnt,
-					nftTknId:   jobCtx.NftTknId,
-					execJobCd:  jobCtx.ExecJobCd,
-					procTrsnId: jobCtx.ProcTrsnId,
-					gasPrice:   jobCtx.GasPrice,
-					gasUsed:    jobCtx.GasUsed,
-					state:      jobCtx.State,
-					nextTm:     firstTm,
-				}
+		if len(keys) > 0 {
+			utility.PrintLog(bcncommon.SystemLogInfo, "setWork4KlaytnJobLauncher", "Found", len(keys), "redis key(s) to recover")
 
-				workCtx.jobList = append(workCtx.jobList, &newJob)
-				utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
+			firstTm := time.Now().Add(klaytnRetryTime1)
+			var jobCtx jobItemCtx
+			for _, key := range keys {
+				err = rClient.GetKey(key, &jobCtx)
+				if err == nil {
+					newJob := jobItem{
+						key:        key,
+						bachJobNm:  jobCtx.BachJobNm,
+						gathday:    jobCtx.Gathday,
+						mmbWltAddr: jobCtx.MmbWltAddr,
+						bizWltAddr: jobCtx.BizWltAddr,
+						smctrtAddr: jobCtx.SmctrtAddr,
+						trsnKindCd: jobCtx.TrsnKindCd,
+						coinTknQnt: jobCtx.CoinTknQnt,
+						nftTknId:   jobCtx.NftTknId,
+						execJobCd:  jobCtx.ExecJobCd,
+						procTrsnId: jobCtx.ProcTrsnId,
+						gasPrice:   jobCtx.GasPrice,
+						gasUsed:    jobCtx.GasUsed,
+						state:      jobCtx.State,
+						nextTm:     firstTm,
+					}
 
-				fErr := loadJobItemDump(&newJob)
-				if fErr == nil {
-					newJob.saved = true
-					utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
-				} else if errors.Is(fErr, os.ErrNotExist) {
-					// normal case : no dumped file... nothing to do
+					workCtx.jobList = append(workCtx.jobList, &newJob)
+					utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
+
+					fErr := loadJobItemDump(&newJob)
+					if fErr == nil {
+						newJob.saved = true
+						utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
+					} else if errors.Is(fErr, os.ErrNotExist) {
+						// normal case : no dumped file... nothing to do
+					} else {
+						// abnormal case
+						return nil, fErr
+					}
 				} else {
-					// abnormal case
-					return nil, fErr
+					return nil, err
 				}
-			} else {
-				return nil, err
 			}
 		}
 	} else {
