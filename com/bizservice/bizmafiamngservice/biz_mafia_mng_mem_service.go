@@ -92,9 +92,9 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
 
 	if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) < 1 {
-		d1 = d1.Where(`mi.blkfrddt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mb.blkfrddt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 	} else if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) > 0 {
-		d1 = d1.Where(`mi.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mb.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 	}
 
 	err := d1.Scan(&resp.MmbBlkFrndList).Error
