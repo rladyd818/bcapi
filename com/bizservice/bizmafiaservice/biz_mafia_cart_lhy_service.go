@@ -41,7 +41,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 
 		// 사용된 Star카드 카운트
 		// 카르텔 보스 등급이고 카르텔 참여중, S카드 이고, 카드를 보유중이거나 스테이킹중
-		d1 = d1.Table("nft_crd nc")
+		d1 := db.Table("nft_crd nc")
 		d1 = d1.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = nc.cur_ownr_mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400001' and mnc.cart_ntry_st_cd = 'CA00300004' and nc.nft_crd_dv_cd = 'NF00100001' and nc.nft_crd_grd_cd = 'NF00200002' and nc.nft_crd_st_cd IN ('NF00300004','NF00300005')")
 		d1 = d1.Count(&nftStarCrdUseCnt)
 
