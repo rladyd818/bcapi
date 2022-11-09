@@ -36,12 +36,12 @@ var (
 func init() {
 }
 
-// MmbMgntListInq1 : W-MNG-MEM-01-001	회원 관리 목록 조회
+// MmbMgntListInqSimplyPaginationSample : W-MNG-MEM-01-001	회원 관리 목록 조회 ---- 페이지네이션 셈플
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
-func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
+func MmbMgntListInqSimplyPaginationSample(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
 	var (
 		reply   bmlmafiamngmem.MmbMgntListInqReply
 		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
@@ -113,8 +113,8 @@ func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnI
 		crdValid = crdValid.Where(`ntrydt between ? and ?
 										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
 	}
-
-	err, sp = sp.SimplyPaginationDefault(crdValid, c, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
+	리
+	err, sp = sp.SimplyPagination(crdValid, c, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -122,41 +122,6 @@ func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnI
 
 	reply.MmbList = mmbList
 	reply.PageInfo = sp
-
-	//if false {
-	//	query, err := utility.ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pRequest.PageNo, 10), "size": strconv.FormatInt(pRequest.Pagerecnum, 10), "sort": "", "filters": ""})
-	//	if err != nil {
-	//		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> ConvertMapToJson err", query)
-	//		enc = enc.NewErrNCode("MmbMgntListInq --> ConvertMapToJson", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, nil)
-	//		return reply, false, enc.Code(), enc.Msg()
-	//	}
-	//	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
-	//	c.Request.Body = body
-	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> query", query)
-	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> body", body)
-	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request.Body", c.Request.Body)
-	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request", c.Request)
-	//
-	//	//_ = paginate.New().Response(crdValid, c.Request, &mmbList)
-	//	result := paginate.New().With(crdValid).Request(c.Request).Response(&mmbList)
-	//
-	//	str, err := json.MarshalIndent(result, "", "  ")
-	//	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> MarshalIndent", string(str))
-	//	if err != nil {
-	//		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> MarshalIndent err", err.Error())
-	//		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
-	//		return reply, false, enc.Code(), enc.Msg()
-	//	}
-	//}
-
-	//crdValid = crdValid.Scan(&mmbList)
-	//err = crdValid.Error
-	//if err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
-	//	enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-	//crdValid = nil
 
 	if len(reply.MmbList) < 1 || reply.MmbList == nil {
 		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)

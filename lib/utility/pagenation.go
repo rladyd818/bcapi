@@ -128,7 +128,7 @@ func (sp *SimplyPageInfo) SetPage(page int64) {
 	sp.Page = page
 }
 
-func (sp *SimplyPageInfo) SimplyPaginationDefault(db *gorm.DB, c *gin.Context, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
+func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, c *gin.Context, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
 	var (
 		err        error
 		query      string

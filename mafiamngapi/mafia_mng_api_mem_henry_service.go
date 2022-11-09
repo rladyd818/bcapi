@@ -16,7 +16,7 @@ import (
 func init() {
 }
 
-// mmbMgntListInq1 : W-MNG-MEM-01-001	회원 관리 목록 조회
+// mmbMgntListInq1 : W-MNG-MEM-01-001	회원 관리 목록 조회 ---- 페이지네이션 셈플
 // @Summary
 // @Description
 // @Accept  json
@@ -42,7 +42,7 @@ func mmbMgntListInq1(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq1(db, c, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInqSimplyPaginationSample(db, c, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
