@@ -5,6 +5,7 @@ import (
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
+
 	"gorm.io/gorm"
 )
 
@@ -142,4 +143,23 @@ func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuLi
 	}
 
 	return admnMenuList, true, "", ""
+}
+
+// SmctrtListInqReqInfo : 스마트컨트랙트 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq
+// @Return bool, string, string, bmlmafiamngcommon.SmctrtListInqReply
+func SmctrtListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq) (bool, string, string, bmlmafiamngcommon.SmctrtListInqReply) {
+
+	var ret bmlmafiamngcommon.SmctrtListInqReply
+
+	dbSmctrtInfo := db.Select("smctrt_addr, smctrt_nm").Table("smctrt_info").Where("smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ? AND smctrt_addr IS NOT NULL", pSmctrtListInq.BlkchnDvCd)
+	dbSmctrtInfo = dbSmctrtInfo.Scan(&ret.SmctrtList)
+	if err := dbSmctrtInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SmctrtListInqReqInfo-->dbSmctrtInfo.Scan", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.SmctrtListInqReply{}
+	}
+
+	return true, "", "", ret
 }
