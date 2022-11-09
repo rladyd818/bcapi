@@ -113,7 +113,7 @@ func MmbMgntListInqSimplyPaginationSample(db *gorm.DB, c *gin.Context, pAdmnInfo
 		crdValid = crdValid.Where(`ntrydt between ? and ?
 										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
 	}
-	리
+
 	err, sp = sp.SimplyPagination(crdValid, c, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
