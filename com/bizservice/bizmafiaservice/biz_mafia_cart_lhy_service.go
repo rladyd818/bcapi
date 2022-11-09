@@ -26,20 +26,30 @@ func init() {
 func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacart.CartRegReq) (bmlmafiacart.CartRegReply, bool, string, string) {
 
 	var (
-		nftStarCrdCnt int64 = 0 // nft 스타카드 보유 카운트
-		cartRegReply  bmlmafiacart.CartRegReply
+		nftStarCrdCnt       int64 = 0 // nft 스타카드 보유 카운트
+		nftStarCrdUseCnt    int64 = 0 // nft 스타카드 사용 카운트
+		nftStarCrdNotUseCnt int64 = 0 // nft 스타카드 미사용 카운트
+		cartRegReply        bmlmafiacart.CartRegReply
 	)
 
 	// 회원 정보가 있으면 카르텔 생성
 	if len(pMmbInfo.MmbRegId) > 0 {
 		// 카르텔 개설 조건 체크
 		// Star카드 보유 여부 체크
+		// S카드 이고, 카드를 보유중이거나 스테이킹중
 		db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100001'").Where("nft_crd_grd_cd = 'NF00200002'").Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").Count(&nftStarCrdCnt)
 
-		nftStarCrdCnt = 1
+		// 사용된 Star카드 카운트
+		// 카르텔 보스 등급이고 카르텔 참여중, S카드 이고, 카드를 보유중이거나 스테이킹중
+		d1 = d1.Table("nft_crd nc")
+		d1 = d1.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = nc.cur_ownr_mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400001' and mnc.cart_ntry_st_cd = 'CA00300004' and nc.nft_crd_dv_cd = 'NF00100001' and nc.nft_crd_grd_cd = 'NF00200002' and nc.nft_crd_st_cd IN ('NF00300004','NF00300005')")
+		d1 = d1.Count(&nftStarCrdUseCnt)
+
+		// 보유 Star카드 - 사용된 Star카드 = 현재 사용 가능한 Star카드 수 체크
+		nftStarCrdNotUseCnt = nftStarCrdCnt - nftStarCrdUseCnt
 
 		// Star카드 보유 시 카르텔 생성
-		if nftStarCrdCnt > 0 {
+		if nftStarCrdCnt > 0 && nftStarCrdNotUseCnt > 0 {
 
 			// 트랜잭션 Start
 			tx := db.Begin()
