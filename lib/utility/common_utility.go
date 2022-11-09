@@ -775,6 +775,15 @@ func MakeHashForSignup(mmbRegId string, target string) string {
 	return hexutil.Encode(pinHash[:])[2:]
 }
 
+// Recast struct type cast &a to &b
+func Recast(a, b interface{}) error {
+	js, err := json.Marshal(a)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(js, b)
+}
+
 // ConvertStructToMap : struct to map
 func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) {
 	var unMarshVal map[string]string // struct to map 변환용
@@ -795,23 +804,23 @@ func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) 
 }
 
 // map to json
-func ConvertMapToJson(pMapVal map[string]interface{}) (bool, string) {
-	marShalVal, err := json.Marshal(pMapVal)
+func ConvertMapToJson(pMapVal map[string]interface{}) (retVal string, err error) {
+	var marShalVal []byte
+	marShalVal, err = json.Marshal(pMapVal)
 	if err != nil {
-		return false, ""
+		return "", err
 	}
-	retVal := string(marShalVal)
-	return true, retVal
+	retVal = string(marShalVal)
+	return retVal, err
 }
 
 // json to map
-func ConvertJsonToMap(pVal string) (bool, map[string]interface{}) {
-	var tmpMap map[string]interface{}
-	err := json.Unmarshal([]byte(pVal), &tmpMap)
+func ConvertJsonToMap(pVal string) (tmpMap map[string]interface{}, err error) {
+	err = json.Unmarshal([]byte(pVal), &tmpMap)
 	if err != nil {
-		return false, tmpMap
+		return tmpMap, err
 	}
-	return true, tmpMap
+	return tmpMap, err
 }
 
 // NotAllowContainsString dest가 target에 하나라도 포함되어 있다면 false. 포함된 값 반환

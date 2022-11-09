@@ -12,15 +12,12 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
-	"bytes"
 	"database/sql"
 	"errors"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/gin-gonic/gin"
-	paginate "github.com/morkid/paginate"
 	excelize "github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
-	"io/ioutil"
 	"os"
 	"reflect"
 	"strconv"
@@ -58,6 +55,7 @@ func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnI
 		crdValid *gorm.DB
 		testDB   *gorm.DB
 
+		sp  *utility.SimplyPageInfo
 		enc *utility.ErrNCode
 		err error
 	)
@@ -115,39 +113,40 @@ func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnI
 		crdValid = crdValid.Where(`ntrydt between ? and ?
 										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
 	}
-	//size := pRequest.Pagerecnum
-	//page := pRequest.PageNo
-	//sort := ""
-	//data := `
-	//	{
-	//		"page": "%d",
-	//		"size": "%d",
-	//		"sort": "%s",
-	//		"filters": "%s"
-	//	}
-	//`
-	//query := fmt.Sprintf(data, page, size, sort, "")
-	flag, query := utility.ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pRequest.PageNo, 10), "size": strconv.FormatInt(pRequest.Pagerecnum, 10), "sort": "", "filters": ""})
-	if !flag {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> ConvertMapToJson err", query)
-		enc = enc.NewErrNCode("MmbMgntListInq --> ConvertMapToJson", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, nil)
+
+	err, sp = sp.SimplyPaginationDefault(crdValid, c, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
-	c.Request.Body = body
-	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> query", query)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> body", body)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request.Body", c.Request.Body)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request", c.Request)
 
-	_ = paginate.New().Response(crdValid, c.Request, &mmbList)
+	reply.MmbList = mmbList
+	reply.PageInfo = sp
 
-	//str, err := json.MarshalIndent(result, "", "  ")
-	//utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> MarshalIndent", string(str))
-	//if err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> MarshalIndent err", err.Error())
-	//	enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
-	//	return reply, false, enc.Code(), enc.Msg()
+	//if false {
+	//	query, err := utility.ConvertMapToJson(map[string]interface{}{"page": strconv.FormatInt(pRequest.PageNo, 10), "size": strconv.FormatInt(pRequest.Pagerecnum, 10), "sort": "", "filters": ""})
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> ConvertMapToJson err", query)
+	//		enc = enc.NewErrNCode("MmbMgntListInq --> ConvertMapToJson", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, nil)
+	//		return reply, false, enc.Code(), enc.Msg()
+	//	}
+	//	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
+	//	c.Request.Body = body
+	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> query", query)
+	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> body", body)
+	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request.Body", c.Request.Body)
+	//	utility.SprintfLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> c.Request", c.Request)
+	//
+	//	//_ = paginate.New().Response(crdValid, c.Request, &mmbList)
+	//	result := paginate.New().With(crdValid).Request(c.Request).Response(&mmbList)
+	//
+	//	str, err := json.MarshalIndent(result, "", "  ")
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> MarshalIndent", string(str))
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> MarshalIndent err", err.Error())
+	//		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
+	//		return reply, false, enc.Code(), enc.Msg()
+	//	}
 	//}
 
 	//crdValid = crdValid.Scan(&mmbList)
@@ -157,9 +156,7 @@ func MmbMgntListInq1(db *gorm.DB, c *gin.Context, pAdmnInfo bmlmafiamnglgn.AdmnI
 	//	enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 	//	return reply, false, enc.Code(), enc.Msg()
 	//}
-	crdValid = nil
-
-	reply.MmbList = mmbList
+	//crdValid = nil
 
 	if len(reply.MmbList) < 1 || reply.MmbList == nil {
 		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)

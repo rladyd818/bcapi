@@ -1,5 +1,9 @@
 package mngmem
 
+import (
+	"bcapi/lib/utility"
+)
+
 // MmbMgntListInqReq : W-MNG-MEM-01-001	회원 관리 목록 조회
 type MmbMgntListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
@@ -11,7 +15,8 @@ type MmbMgntListInqReq struct {
 	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
 }
 type MmbMgntListInqReply struct {
-	MmbList []MmbListForMmbMgntListInq `json:"member_list"` //회원목록
+	MmbList  []MmbListForMmbMgntListInq `json:"member_list"` //회원목록
+	PageInfo *utility.SimplyPageInfo    `json:"page_info"`   //
 }
 type MmbListForMmbMgntListInq struct {
 	MmbNo    string `json:"member_number"`     //회원번호
