@@ -81,3 +81,20 @@ type ApndFileRegUrlReqInfo struct {
 type ApndFileRegUrlReplyInfo struct {
 	FileUrl string `json:"file_url"` //파일URL
 }
+
+// SmctrtListInq : 스마트컨트랙트목록조희요청
+type SmctrtListInq struct {
+	AdmnId     string `json:"admin_number" binding:"required"`        //관리자ID
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+}
+
+// SmctrtInfo : 스마트컨트랙트정보
+type SmctrtInfo struct {
+	SmctrtAddr string `json:"smartcontract_address"` //스마트컨트랙트주소
+	SmctrtNm   string `json:"smartcontract_name"`    //스마트컨트랙트명
+}
+
+// SmctrtListInqReply : 스마트컨트랙트목록조회회신
+type SmctrtListInqReply struct {
+	SmctrtList []SmctrtInfo `json:"smartcontract_list"` //스마트컨트랙트목록
+}
