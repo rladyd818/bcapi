@@ -40,11 +40,12 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("INNER JOIN mmb_frnd mf ON mf.mmb_frnd_reg_id = mi.mmb_reg_id AND mf.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)", pRequest.MmbNo)
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' and use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
+	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 
 	if len(pRequest.NtrydtSrchStrdt) > 0 && len(pRequest.NtrydtSrchEnddt) < 1 {
-		d1 = d1.Where(`mi.ntrydt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.NtrydtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mi.ntrydt BETWEEN ? AND ?`, pRequest.NtrydtSrchStrdt, srvrTime)
 	} else if len(pRequest.NtrydtSrchStrdt) > 0 && len(pRequest.NtrydtSrchEnddt) > 0 {
-		d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtrydtSrchStrdt, pRequest.NtrydtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.NtrydtSrchStrdt, pRequest.NtrydtSrchEnddt)
 	}
 
 	err := d1.Scan(&resp.MmbFrndList).Error
@@ -90,11 +91,12 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("INNER JOIN mmb_blk mb oN mb.blk_mmb_reg_id = mi.mmb_reg_id AND mb.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)", pRequest.MmbNo)
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
+	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 
 	if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) < 1 {
-		d1 = d1.Where(`mb.blkfrddt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mb.blkfrddt BETWEEN ? AND ?`, pRequest.BlkfrddtSrchStrdt, srvrTime)
 	} else if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) > 0 {
-		d1 = d1.Where(`mb.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mb.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt)
 	}
 
 	err := d1.Scan(&resp.MmbBlkFrndList).Error
@@ -143,11 +145,12 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	d1 = d1.Joins(`INNER JOIN cart c ON mcfi.cart_reg_id = c.cart_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd`)
+	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 
 	if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) < 1 {
-		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN ? AND ?`, pRequest.InvdtSrchStrdt, srvrTime)
 	} else if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) > 0 {
-		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt)
 	}
 
 	err := d1.Scan(&resp.CartFrndIvtnList).Error
