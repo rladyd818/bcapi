@@ -33,6 +33,7 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		cc1.com_cd_nm AS mmb_st_nm,
 		cc2.com_cd_nm AS mmb_grd_nm,
 		mf.notc_yn,
+		mf.regdt,
 		mi.ntrydt,
 		mi.wtddt
 	`)
@@ -42,10 +43,10 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' and use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
 	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Nick)+"%")
 
-	if len(pRequest.NtrydtSrchStrdt) > 0 && len(pRequest.NtrydtSrchEnddt) < 1 {
-		d1 = d1.Where(`mi.ntrydt BETWEEN ? AND ?`, pRequest.NtrydtSrchStrdt, srvrTime)
-	} else if len(pRequest.NtrydtSrchStrdt) > 0 && len(pRequest.NtrydtSrchEnddt) > 0 {
-		d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.NtrydtSrchStrdt, pRequest.NtrydtSrchEnddt)
+	if len(pRequest.RegdtSrchStrdt) > 0 && len(pRequest.RegdtSrchEnddt) < 1 {
+		d1 = d1.Where(`mf.regdt BETWEEN ? AND ?`, pRequest.RegdtSrchStrdt, srvrTime)
+	} else if len(pRequest.RegdtSrchStrdt) > 0 && len(pRequest.RegdtSrchEnddt) > 0 {
+		d1 = d1.Where(`mf.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.RegdtSrchStrdt, pRequest.RegdtSrchEnddt)
 	}
 
 	err := d1.Scan(&resp.MmbFrndList).Error

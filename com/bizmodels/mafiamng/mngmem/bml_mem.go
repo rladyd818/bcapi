@@ -2,13 +2,13 @@ package mngmem
 
 // MmbMgntMmbFrndListReq - 회원관리회원친구목록요청
 type MmbMgntMmbFrndListReq struct {
-	AdmnNo          string `json:"admin_number" binding:"required"`              //관리자번호
-	MmbNo           string `json:"member_number" binding:"required"`             //회원번호
-	NtrydtSrchStrdt string `json:"entrydate_search_startdt" binding:"omitempty"` //가입일검색시작일
-	NtrydtSrchEnddt string `json:"entrydate_search_enddate" binding:"omitempty"` //가입일검색종료일
-	Nick            string `json:"nickname" binding:"omitempty"`                 //회원명
-	PageNo          int64  `json:"page_number" binding:"required"`               //페이지번호
-	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+	AdmnNo         string `json:"admin_number" binding:"required"`               //관리자번호
+	MmbNo          string `json:"member_number" binding:"required"`              //회원번호
+	RegdtSrchStrdt string `json:"registdate_search_startdt" binding:"omitempty"` //등록일검색시작일
+	RegdtSrchEnddt string `json:"registdate_search_enddate" binding:"omitempty"` //등록일검색종료일
+	Nick           string `json:"nickname" binding:"omitempty"`                  //회원명
+	PageNo         int64  `json:"page_number" binding:"required"`                //페이지번호
+	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                 //페이지당출력레코드수
 }
 
 // 회원관리회원친구목록회신 - 회원친구목록
@@ -18,6 +18,7 @@ type MmbFrndList struct {
 	MmbStNm  string `json:"member_state_name" gorm:"column:mmb_st_nm"`  //회원상태명
 	MmbGrdNm string `json:"member_grade_name" gorm:"column:mmb_grd_nm"` //회원등급명
 	NotcYn   string `json:"note_fg" gorm:"column:notc_yn"`              //알림여부
+	Regdt    string `json:"registdate"`                                 //등록일
 	Ntrydt   string `json:"entrydate" gorm:"column:ntrydt"`             //가입일
 	Wtddt    string `json:"withddt" gorm:"column:wtddt"`                //탈퇴일
 }
