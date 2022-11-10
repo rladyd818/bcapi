@@ -147,7 +147,7 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) < 1 {
 		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN ? AND ? AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, srvrTime, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 	} else if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) > 0 {
-		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ? AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
+		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt, "%"+strings.TrimSpace(pRequest.MmbNm)+"%")
 	}
 
 	err := d1.Scan(&resp.CartFrndIvtnList).Error
