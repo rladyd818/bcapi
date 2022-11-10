@@ -6,7 +6,7 @@ type MmbMgntMmbFrndListReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`             //회원번호
 	NtrydtSrchStrdt string `json:"entrydate_search_startdt" binding:"omitempty"` //가입일검색시작일
 	NtrydtSrchEnddt string `json:"entrydate_search_enddate" binding:"omitempty"` //가입일검색종료일
-	MmbNm           string `json:"member_name" binding:"omitempty"`              //회원명
+	Nick            string `json:"nickname" binding:"omitempty"`                 //회원명
 	PageNo          int64  `json:"page_number" binding:"required"`               //페이지번호
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
@@ -33,7 +33,7 @@ type MmbMgntBlkFrndListReq struct {
 	MmbNo             string `json:"member_number" binding:"required"`                 //회원번호
 	BlkfrddtSrchStrdt string `json:"blokfrenddate_search_startdt" binding:"omitempty"` //차단일검색시작일
 	BlkfrddtSrchEnddt string `json:"blokfrenddate_search_enddate" binding:"omitempty"` //차단일검색종료일
-	MmbNm             string `json:"member_name" binding:"omitempty"`                  //회원명
+	Nick              string `json:"nickname" binding:"omitempty"`                     //회원명
 	PageNo            int64  `json:"page_number" binding:"required"`                   //페이지번호
 	Pagerecnum        int64  `json:"pagerecnum" binding:"required"`                    //페이지당출력레코드수
 }
@@ -61,7 +61,7 @@ type MmbMgntCartFrndIvtnListReq struct {
 	MmbNo          string `json:"member_number" binding:"required"`             //회원번호
 	InvdtSrchStrdt string `json:"invttdate_search_startdt" binding:"omitempty"` //초대일검색시작일
 	InvdtSrchEnddt string `json:"invttdate_search_enddate" binding:"omitempty"` //초대일검색종료일
-	MmbNm          string `json:"member_name" binding:"omitempty"`              //회원명
+	Nick           string `json:"nickname" binding:"omitempty"`                 //회원명
 	PageNo         int64  `json:"page_number" binding:"required"`               //페이지번호
 	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
