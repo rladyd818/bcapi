@@ -119,7 +119,7 @@ type SimplyPageInfo struct {
 	TotalPages int64 `json:"page_tot_count"`            // 페이지	총	수 - 페이지 총 수
 	Total      int64 `json:"record_tot_count"`          // 레코드	총	수 - 레코드 총 수
 	Last       bool  `json:"last_page_fg"`              // 최종	페이지	여부 - 마지막 페이지 여부
-	First      bool  `json:"first1_page_fg"`            // 첫번째	페이지	여부 - 첫 페이지 여부
+	First      bool  `json:"first_page_fg"`             // 첫번째	페이지	여부 - 첫 페이지 여부
 	Visible    int64 `json:"current_page_record_count"` // 현재	페이지	레코드	수 - 현재 페이지의 레코드 수
 	//MaxPage    int64 `json:"max_page_no"`            // 최대 페이지 번호 - request에서 1부터 요청하고, 쿼리 요청전에 데이터를 만들 때 1을 빼서 적용하기 때문에 필요 없음
 }
@@ -164,7 +164,7 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 	}
 
 	return err, &SimplyPageInfo{
-		Page:       pageResult.Page,
+		Page:       pageResult.Page + 1,
 		Size:       pageResult.Size,
 		TotalPages: pageResult.TotalPages,
 		Total:      pageResult.Total,
