@@ -68,15 +68,15 @@ type MmbMgntCartFrndIvtnListReq struct {
 
 // 회원관리카르텔친구초대목록회신 - 카르텔친구초대목록
 type CartFrndIvtnList struct {
-	MmbNo         string `json:"member_number"`            //회원번호
-	CartNm        string `json:"cartl_name"`               //카르텔명
-	Nick          string `json:"nickname"`                 //닉네임
-	MmbStNm       string `json:"member_state_name"`        //회원상태명
-	MmbGrdNm      string `json:"member_grade_name"`        //회원등급명
-	ActInfoRlseYn string `json:"activity_info_release_fg"` //활동정보공개여부
-	Invdt         string `json:"invttdate"`                //초대일
-	Ntrydt        string `json:"entrydate"`                //가입일
-	Wtddt         string `json:"withddt"`                  //탈퇴일
+	MmbNo         string `json:"member_number" gorm:"column:mmb_no"`                      //회원번호
+	CartNm        string `json:"cartl_name" gorm:"column:cart_nm"`                        //카르텔명
+	Nick          string `json:"nickname" gorm:"column:nick"`                             //닉네임
+	MmbStNm       string `json:"member_state_name" gorm:"column:mmb_st_nm"`               //회원상태명
+	MmbGrdNm      string `json:"member_grade_name" gorm:"column:mmb_grd_nm"`              //회원등급명
+	ActInfoRlseYn string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
+	Invdt         string `json:"invttdate" gorm:"column:nrst_invdt"`                      //초대일
+	Ntrydt        string `json:"entrydate" gorm:"column:ntrydt"`                          //가입일
+	Wtddt         string `json:"withddt" gorm:"column:wtddt"`                             //탈퇴일
 }
 
 // MmbMgntCartFrndIvtnListReply - 회원관리카르텔친구초대목록회신
