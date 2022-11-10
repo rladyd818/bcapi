@@ -6,7 +6,7 @@ type MmbMgntMmbFrndListReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`             //회원번호
 	NtrydtSrchStrdt string `json:"entrydate_search_startdt" binding:"omitempty"` //가입일검색시작일
 	NtrydtSrchEnddt string `json:"entrydate_search_enddate" binding:"omitempty"` //가입일검색종료일
-	MmbNm           string `json:"member_name" binding:"omitempty"`              //회원명
+	Nick            string `json:"nickname" binding:"omitempty"`                 //회원명
 	PageNo          int64  `json:"page_number" binding:"required"`               //페이지번호
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
@@ -33,7 +33,7 @@ type MmbMgntBlkFrndListReq struct {
 	MmbNo             string `json:"member_number" binding:"required"`                 //회원번호
 	BlkfrddtSrchStrdt string `json:"blokfrenddate_search_startdt" binding:"omitempty"` //차단일검색시작일
 	BlkfrddtSrchEnddt string `json:"blokfrenddate_search_enddate" binding:"omitempty"` //차단일검색종료일
-	MmbNm             string `json:"member_name" binding:"omitempty"`                  //회원명
+	Nick              string `json:"nickname" binding:"omitempty"`                     //회원명
 	PageNo            int64  `json:"page_number" binding:"required"`                   //페이지번호
 	Pagerecnum        int64  `json:"pagerecnum" binding:"required"`                    //페이지당출력레코드수
 }
@@ -61,22 +61,22 @@ type MmbMgntCartFrndIvtnListReq struct {
 	MmbNo          string `json:"member_number" binding:"required"`             //회원번호
 	InvdtSrchStrdt string `json:"invttdate_search_startdt" binding:"omitempty"` //초대일검색시작일
 	InvdtSrchEnddt string `json:"invttdate_search_enddate" binding:"omitempty"` //초대일검색종료일
-	MmbNm          string `json:"member_name" binding:"omitempty"`              //회원명
+	Nick           string `json:"nickname" binding:"omitempty"`                 //회원명
 	PageNo         int64  `json:"page_number" binding:"required"`               //페이지번호
 	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 
 // 회원관리카르텔친구초대목록회신 - 카르텔친구초대목록
 type CartFrndIvtnList struct {
-	MmbNo         string `json:"member_number"`            //회원번호
-	CartNm        string `json:"cartl_name"`               //카르텔명
-	Nick          string `json:"nickname"`                 //닉네임
-	MmbStNm       string `json:"member_state_name"`        //회원상태명
-	MmbGrdNm      string `json:"member_grade_name"`        //회원등급명
-	ActInfoRlseYn string `json:"activity_info_release_fg"` //활동정보공개여부
-	Invdt         string `json:"invttdate"`                //초대일
-	Ntrydt        string `json:"entrydate"`                //가입일
-	Wtddt         string `json:"withddt"`                  //탈퇴일
+	MmbNo         string `json:"member_number" gorm:"column:mmb_no"`                      //회원번호
+	CartNm        string `json:"cartl_name" gorm:"column:cart_nm"`                        //카르텔명
+	Nick          string `json:"nickname" gorm:"column:nick"`                             //닉네임
+	MmbStNm       string `json:"member_state_name" gorm:"column:mmb_st_nm"`               //회원상태명
+	MmbGrdNm      string `json:"member_grade_name" gorm:"column:mmb_grd_nm"`              //회원등급명
+	ActInfoRlseYn string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
+	Invdt         string `json:"invttdate" gorm:"column:nrst_invdt"`                      //초대일
+	Ntrydt        string `json:"entrydate" gorm:"column:ntrydt"`                          //가입일
+	Wtddt         string `json:"withddt" gorm:"column:wtddt"`                             //탈퇴일
 }
 
 // MmbMgntCartFrndIvtnListReply - 회원관리카르텔친구초대목록회신
