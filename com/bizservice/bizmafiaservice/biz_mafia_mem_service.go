@@ -13,10 +13,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	"image/png"
 	"io"
 	"io/ioutil"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -36,6 +39,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
+
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 	"google.golang.org/appengine"
@@ -76,6 +80,10 @@ var (
 	notAllowedString = " !@#$%^&*()-=+`~[]\\{}|;':\",./<>?"
 	nickRuneSizeMax  = 20
 	stMsgRuneSizeMax = 30
+
+	qrFileNamePrefix    = "mem"
+	qrFileNameDelimiter = "_"
+	qrFileNameSuffix    = ".png"
 )
 
 func init() {
@@ -99,6 +107,52 @@ func init() {
 		google.New(authCnfgrn.AuthConfig.AuthPrvds.Google.Ky, authCnfgrn.AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
 		kakao.New(authCnfgrn.AuthConfig.AuthPrvds.Kakao.Ky, authCnfgrn.AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
+}
+
+// getQRUrl create QR image and upload bucket
+func getQRUrl(key *otp.Key) (url string, enc *utility.ErrNCode) {
+	var (
+		err        error
+		qrFileName string
+
+		buf bytes.Buffer
+		img image.Image
+	)
+
+	// QR 이미지 파일명
+	qrFileName = qrFileNamePrefix + qrFileNameDelimiter + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + qrFileNameDelimiter + key.Secret() + qrFileNameSuffix
+
+	// QR 이미지 생성
+	img, err = key.Image(200, 200)
+	if err != nil {
+		enc = enc.NewErrNCode("getQRUrl --> key.Image", bcnmafiacommon.E000400057, bcnmafiacommon.E000400057Caus, bcnmafiacommon.E000400057Msg, errors.New("key.Secret() -> "+key.Secret()))
+	}
+	err = png.Encode(&buf, img)
+	if err != nil {
+		enc = enc.NewErrNCode("getQRUrl --> png.Encode", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+	}
+
+	// qr 이미지 파일 저장
+	err = ioutil.WriteFile(qrFileName, buf.Bytes(), 0644)
+	if err != nil {
+		enc = enc.NewErrNCode("getQRUrl --> ioutil.WriteFile", bcnmafiacommon.E000400059, bcnmafiacommon.E000400059Caus, bcnmafiacommon.E000400059Msg, errors.New("qrFileName -> "+qrFileName))
+	}
+
+	defer func() {
+		// 업로드 성공여부와 관계없이 로컬 파일 삭제. 실패하더라도 파일은 삭제
+		err = os.Remove(qrFileName)
+		if err != nil {
+			enc = enc.NewErrNCode("getQRUrl --> os.Remove", bcncommon.E000100011, bcncommon.E000100011Caus, bcncommon.E000100011Msg, err)
+		}
+	}()
+
+	// 로컬파일을 버킷에 업로드
+	url, enc = utility.UploadLocalFileIntoS3(qrFileName, bcnmafiacommon.MafiaBucketExFile)
+	if enc != nil {
+		enc = enc.NewErrNCode("getQRUrl --> utility.UploadLocalFileIntoS3", bcncommon.E000100010, bcncommon.E000100010Caus, bcncommon.E000100010Msg, err)
+		return url, enc
+	}
+	return url, enc
 }
 
 // User 소셜 회원정보
@@ -1118,6 +1172,12 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 	utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> key", key.String())
 	utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> code", key.Secret())
 
+	// QR
+	reply.QrDnldUrl, enc = getQRUrl(key)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -1128,7 +1188,7 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 	crdValid = db.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> Updates(&mmbInfo) mmbInfo", mmbInfo)
+		utility.PrintLog(bcncommon.SystemLogError, "GoglOtimpKyInq --> Updates(&mmbInfo) mmbInfo", mmbInfo)
 		enc = enc.NewErrNCode("GoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiacommon.E000400039, bcnmafiacommon.E000400039Caus, bcnmafiacommon.E000400039Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2339,6 +2399,12 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpChgKyInq --> totp.Generate() mmbInfo.Eml", mmbInfo.Eml)
 		enc = enc.NewErrNCode("GoglOtimpChgKyInq --> totp.Generate()", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Caus, bcnmafiacommon.E000400041Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// QR
+	reply.QrDnldUrl, enc = getQRUrl(key)
+	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

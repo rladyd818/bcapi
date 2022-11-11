@@ -120,7 +120,8 @@ type Pin_NoSaveReply struct {
 type GoglOtimpKyInqReq struct {
 }
 type GoglOtimpKyInqReply struct {
-	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+	GoglOtimpKy string `json:"gogle_otp_key"`   //구글OTP키
+	QrDnldUrl   string `json:"qr_download_url"` //QR다운로드URL
 }
 
 // GoglOtimpCertReq MEM-04-005 Google OTP 키 조회
@@ -195,7 +196,8 @@ type GoglOtimpChgKyInqReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 type GoglOtimpChgKyInqReply struct {
-	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+	GoglOtimpKy string `json:"gogle_otp_key"`   //구글OTP키
+	QrDnldUrl   string `json:"qr_download_url"` //QR다운로드URL
 }
 
 // GoglOtimpChgCertReq MEM-21-004 Google OTP 변경

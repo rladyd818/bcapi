@@ -3,6 +3,7 @@ package utility
 // reference https://github.com/tae2089/goAws/blob/main/s3/s3.go
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bytes"
 	"context"
 	"errors"
@@ -185,4 +186,53 @@ func (s *S3Info) CreateBucket(bucketName string, region types.BucketLocationCons
 		panic(err)
 	}
 	fmt.Println(output.Location)
+}
+
+// UploadLocalFileIntoS3 로컬파일을 버킷에 업로드
+func UploadLocalFileIntoS3(qrFileName string, bucket int) (url string, enc *ErrNCode) {
+	var (
+		qrFile *os.File
+
+		s3Info       S3Info
+		uploadOutput *manager.UploadOutput
+
+		err error
+	)
+
+	// s3 정보
+	s3Info = S3Info{
+		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		BucketName:   useConfig.AwsBucketInfoBucketName[bucket],
+	}
+	// s3 설정
+	err = s3Info.SetConfigByKey()
+	if err != nil {
+		return url, enc.NewErrNCode("UploadLocalFileIntoS3 --> AwsS3PresingnUpLoadFile", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
+	}
+
+	// open file
+	qrFile, err = os.Open(qrFileName)
+	if err != nil {
+		return url, enc.NewErrNCode("UploadLocalFileIntoS3 --> os.Open", bcncommon.E000100008, bcncommon.E000100008Caus, bcncommon.E000100008Msg, err)
+	}
+	defer func() {
+		if err = qrFile.Close(); err != nil {
+			PrintLog(bcncommon.SystemLogError, "UploadLocalFileIntoS3 -> file.Close()", err.Error())
+		}
+	}()
+	fileInfo, err := qrFile.Stat()
+	PrintLog(bcncommon.SystemLogDebug, "UploadLocalFileIntoS3 --> os.Open fileInfo.Size()", fileInfo.Size())
+
+	// upload file
+	uploadOutput, err = s3Info.UploadFile(qrFile, qrFileName, "")
+	if err != nil {
+		return url, enc.NewErrNCode("UploadLocalFileIntoS3 --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+	}
+	SprintfLog(bcncommon.SystemLogDebug, "UploadLocalFileIntoS3 --> s3Info.UploadFile uploadOutput.Location", uploadOutput.Location)
+
+	url = uploadOutput.Location
+
+	return url, enc
 }
