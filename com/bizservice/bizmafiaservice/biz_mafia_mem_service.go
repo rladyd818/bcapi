@@ -77,7 +77,7 @@ var (
 
 	authCnfgrn bmlcommon.SysUseConfig
 
-	notAllowedString = " !@#$%^&*()-=+`~[]\\{}|;':\",./<>?"
+	notAllowedString = " !@#$%^&*()-=_+`~[]\\{}|;':\",./<>?"
 	nickRuneSizeMax  = 20
 	stMsgRuneSizeMax = 30
 
@@ -730,8 +730,8 @@ func checkSignUpProcessStep(db *gorm.DB, pMmbStCd string, pConditionStep string,
 }
 
 // checkSetpAndGetMmbInfoAndGetSocialGearInfo 회원정보와 소셜연동정보를 조회하여 가입 단계를 체크
-// @Summary :
-// @Description : 회원상태코드를 확인하여 프로세스에 맞는 단계가 맞는지 확인
+// @Summary : 회원상태코드를 확인하여 프로세스에 맞는 단계가 맞는지 확인.
+// @Description : pConditionStep이 회원상태코드와 동일하다면 오류 메시지가 없음.
 // @Param db *gorm.DB, mmbStCd string, conditionStep bcnmafiamem.Status, withdrawalDt time.Time
 // @Return error
 func checkSetpAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo,
@@ -1429,17 +1429,10 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pReq
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 닉네임 허용특수문자(_), 띄어쓰기 불허
-	yn, failedStrings = utility.NotAllowContainsString(pRequest.Nick, notAllowedString)
+	// 닉네임 허용특수문자(_)
+	yn, failedStrings = utility.NotAllowContainsString(pRequest.Nick, notAllowedString, "_")
 	if !yn {
 		enc = enc.NewErrNCode("NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg+" "+failedStrings, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	// 상태메시지 허용특수문자(_), 띄어쓰기 불허
-	yn, failedStrings = utility.NotAllowContainsString(pRequest.StMsg, notAllowedString)
-	if !yn {
-		enc = enc.NewErrNCode("NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400054, bcnmafiacommon.E000400054Caus, bcnmafiacommon.E000400054Msg+" "+failedStrings, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1476,8 +1469,9 @@ func NickSave(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pReq
 
 	mmbInfo.Nick = pRequest.Nick
 	mmbInfo.StMsg = pRequest.StMsg
+	utility.PrintLog(bcncommon.SystemLogError, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
 	// 회원상태 변경
-	mmbInfo.MmbStCd = bcnmafiamem.Nicknameregcompl
+	//mmbInfo.MmbStCd = bcnmafiamem.Nicknameregcompl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
