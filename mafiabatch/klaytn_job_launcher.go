@@ -636,7 +636,7 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		trsnInfo, srvrTime, err := klaytnSendApproveReq(db, client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr)
+		trsnInfo, srvrTime, err := klaytnSendApproveReq(db, client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.gasPrice, job.gasUsed)
 		if err != nil {
 			return nil
 		}
@@ -1413,7 +1413,7 @@ func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctr
 	return feeDec, feeBig, gasPrice, gasUsed, nil
 }
 
-func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string) (trsn *web3.Transaction, srvrTime time.Time, err error) {
+func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string, gasPrice, gasLimit int64) (trsn *web3.Transaction, srvrTime time.Time, err error) {
 	var wltInfo struct {
 		MmbRegId string
 		WltPsw   string
@@ -1452,10 +1452,10 @@ func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAdd
 
 	if strings.Compare(wltInfo.SmctrtCd, smctrtCdERC20) == 0 {
 		execTxInfo.FuncName = "approve"
-		trsn, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), big.NewInt(0x7FFFFFFF))
+		trsn, errMsg = klaytnsdkservice.ExecNewTxWithFixedFee(execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), big.NewInt(0x7FFFFFFF))
 	} else { // erc721, erc1155(nft, staking, union, ...)
 		execTxInfo.FuncName = "setApprovalForAll"
-		trsn, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), true)
+		trsn, errMsg = klaytnsdkservice.ExecNewTxWithFixedFee(execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), true)
 	}
 
 	if strings.Compare(errMsg, "") != 0 {
