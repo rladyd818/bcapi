@@ -493,6 +493,34 @@ func ExecNewTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...in
 	return klaytnsdkutility.SendNewTx(txData, 0, 0)
 }
 
+// ExecNewTxWithFixedFee : 지정한 gasPrice, gasLimit 값을 사용하여 트랜잭션을 요청하는 함수(EIP-1559 동적 가스비 적용)
+// @Summary :
+// @Description : ExecNewTx 함수에서 파생
+// @Param execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, garPrice, gasLimit int64, args ...interface{}
+// @Return *web3.Transaction, string
+func ExecNewTxWithFixedFee(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, gasPrice, gasLimit int64, args ...interface{}) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(execTxInfo.Path, execTxInfo.Bucket, execTxInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	input, errMsg := klaytnsdkutility.GetInputData(abiMap[execTxInfo.ContractType], execTxInfo.FuncName, args...)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := klaytnmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       execTxInfo.To,
+		FromAddr:     execTxInfo.Account,
+		Input:        input,
+		Value:        big.NewInt(0),
+	}
+
+	return klaytnsdkutility.SendNewTx(txData, gasPrice, gasLimit)
+}
+
 // getLatestAbiMap : Get latest abi info from s3 bucket
 // @Summary : This function is automatically called by goroutin every 5minutes to get the latest abi information from the s3 bucket
 // @Description :
