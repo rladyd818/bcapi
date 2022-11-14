@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"database/sql"
 	"math/big"
 	"strings"
 
@@ -943,6 +944,7 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 			MmbFrndRegId: FrndRegId,
 			NotcYn:       notcYn,
 			Regdt:        srvrTime,
+			Moddt:        sql.NullTime{},
 		}
 		if err = db.Create(&FrndAdd).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())

@@ -143,6 +143,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 카르텔
 	rgMngApiCart := r.Group("/cart").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
+		// 보스 관리
 		rgMngApiCart.POST("/bosslistinquiry", BosListInqReq)                   // W-MNG-CART-01-001	보스 목록 조회 요청
 		rgMngApiCart.POST("/bossdetilinfoinquiry", BosDtlsInfoInqReq)          // W-MNG-CART-01-002	보스 상세 정보 조회 요청
 		rgMngApiCart.POST("/bosscarddonation", BosCrdDonaReq)                  // W-MNG-CART-01-003	보스 카드 증여 요청
@@ -150,6 +151,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCart.POST("/bossholdingcardwithdrawal", BosHoldCrdWthdReq)     // W-MNG-CART-01-005	보스 보유 카드 회수 요청
 		rgMngApiCart.POST("/donationcardlistinquiry", DonaCrdListInqReq)       // W-MNG-CART-01-006	증여 카드 목록 조회 요청
 
+		// 추천 카르텔 관리
+		rgMngApiCart.POST("/recomtargetcartllistinquiry", RcmdTgtCartListInqReq) // W-MNG-CART-02-001 추천 대상 카르텔 목록 조회 요청
+		rgMngApiCart.POST("/recomcartllistinquiry", RcmdCartListInqReq)          // W-MNG-CART-02-002 추천 카르텔 목록 조회 요청
+		rgMngApiCart.POST("/recomcartlreg", RcmdCartRegReq)                      // W-MNG-CART-02-003 추천 카르텔 등록 요청
+		rgMngApiCart.POST("/recomcartldelete", RcmdCartDelReq)                   // W-MNG-CART-02-004 추천 카르텔 삭제 요청
 	}
 }
 
