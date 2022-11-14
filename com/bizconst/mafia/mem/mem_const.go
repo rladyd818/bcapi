@@ -58,6 +58,10 @@ const (
 	MmbNtryTpMblWb = "MB00800002" //	모바일웹회원가입
 	MmbNtryTpPcWb  = "MB00800003" //	웹회원가입
 
+	// 모바일OS코드
+	MblOsAnd = "AP00100001" //	Android
+	MblOsApl = "AP00100002" //	iOS
+
 	// 로그인구분코드
 	LgnDvAppKko    = "MB00200001" //	APP 카카오 로그인
 	LgnDvAppApl    = "MB00200002" //	APP 애플 로그인
@@ -118,4 +122,7 @@ const (
 	NftTxStBeingTransOwner     = "NF00700007" //	소유권이전중 : 양수자 결재 및 구매 처리
 	NftTxStTransOwnerCompleted = "NF00700008" //	소유권이전완료 : 양수자 보유중시 완료
 	NftTxStAbrogation          = "NF00700009" //	폐기 : NFT 버닝
+
+	// 파일업로드코드
+	FileUploadOtp = "CM00700007" //	OTP이미지
 )
