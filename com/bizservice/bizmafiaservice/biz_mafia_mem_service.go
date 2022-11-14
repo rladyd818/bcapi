@@ -615,6 +615,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 		newWebAppTokenInfo.TokenMmbRegID,
 		newWebAppTokenInfo.TokenMmbCntnIP,
 		newWebAppTokenInfo.TokenUDID,
+		newWebAppTokenInfo.TokenMbleOsCd,
 	)
 	if success != true {
 		utility.PrintLog(bcncommon.SystemLogDebug, `newWebAppTokenInfo TokenType=%s TokenCntnDvCd=%s TokenMmbSocCertCd=%s TokenMmbSocCertCd=%s TokenMmbNo=%s
