@@ -58,6 +58,10 @@ const (
 	MmbNtryTpMblWb = "MB00800002" //	모바일웹회원가입
 	MmbNtryTpPcWb  = "MB00800003" //	웹회원가입
 
+	// 모바일OS코드
+	MblOsAnd = "AP00100001" //	Android
+	MblOsApl = "AP00100002" //	iOS
+
 	// 로그인구분코드
 	LgnDvAppKko    = "MB00200001" //	APP 카카오 로그인
 	LgnDvAppApl    = "MB00200002" //	APP 애플 로그인
