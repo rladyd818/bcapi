@@ -162,7 +162,7 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pWebAppToken
 	}
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, cartNBrdNEnty.MmbStCd, pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.Pinnumbersettupcompl, cartNBrdNEnty.MmbWtddt)
+	enc = checkSignUpProcessStep(db, cartNBrdNEnty.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Pinnumbersettupcompl, cartNBrdNEnty.MmbWtddt)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> checkSignUpProcessStep()", enc.Error())
 		return cartNBrdNEnty, enc
@@ -314,7 +314,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pWebAppTokenInf
 	}
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> checkSignUpProcessStep()", enc.Error())
 		return cartNEnty, enc
@@ -418,7 +418,7 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pWebAppTokenIn
 	}
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetCartNEntryAfterCheckMember --> checkSignUpProcessStep()", enc.Error())
 		return cartNEnty, enc
@@ -1971,7 +1971,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&profile)", profile)
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = checkSignUpProcessStep(db, cartNEnty.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartMenuInq --> checkSignUpProcessStep()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2259,7 +2259,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, frndMmbInfo.MmbStCd, pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.Pinnumbersettupcompl, frndMmbInfo.Wtddt.Time)
+	enc = checkSignUpProcessStep(db, frndMmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Pinnumbersettupcompl, frndMmbInfo.Wtddt.Time)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> checkSignUpProcessStep()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
