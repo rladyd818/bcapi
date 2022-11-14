@@ -27,7 +27,7 @@ var (
 	useConfig = utility.GetConfig()
 	// xlsx column names
 	xlsxColNm          = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
-	xlsxFileNamePrefix = "mem_"
+	xlsxFileNamePrefix = "MmbMgntList_"
 	xlsxFileNameSuffix = ".xlsx"
 )
 
@@ -343,7 +343,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 		}
 	}
 	xlsxFile.SetActiveSheet(index)
-	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + xlsxFileNameSuffix
+	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + utility.MakeStrRandom(5) + xlsxFileNameSuffix
 	// Save spredsheet by the given path
 	if err = xlsxFile.SaveAs(xlsxFileName); err != nil {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> xlsxFile.SaveAs", bcnmafiamngcommon.ME000301039, bcnmafiamngcommon.ME000301039Caus, bcnmafiamngcommon.ME000301039Msg, err)
@@ -359,7 +359,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 	}()
 
 	// 로컬파일을 버킷에 업로드
-	reply.DnldUrl, enc = utility.UploadLocalFileIntoS3(xlsxFileName, bcnmafiacommon.MafiaBucketExFile)
+	reply.DnldUrl, enc = utility.AwsS3UploadLocalFile(xlsxFileName, bcnmafiacommon.MafiaBucketExFile, "")
 	if enc != nil {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> utility.UploadLocalFileIntoS3", bcncommon.E000100010, bcncommon.E000100010Caus, bcncommon.E000100010Msg, err)
 		return reply, false, enc.Code(), enc.Msg()

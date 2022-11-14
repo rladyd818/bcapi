@@ -118,4 +118,7 @@ const (
 	NftTxStBeingTransOwner     = "NF00700007" //	소유권이전중 : 양수자 결재 및 구매 처리
 	NftTxStTransOwnerCompleted = "NF00700008" //	소유권이전완료 : 양수자 보유중시 완료
 	NftTxStAbrogation          = "NF00700009" //	폐기 : NFT 버닝
+
+	// 파일업로드코드
+	FileUploadOtp = "CM00700007" //	OTP이미지
 )

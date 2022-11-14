@@ -81,9 +81,7 @@ var (
 	nickRuneSizeMax  = 20
 	stMsgRuneSizeMax = 30
 
-	qrFileNamePrefix    = "mem"
-	qrFileNameDelimiter = "_"
-	qrFileNameSuffix    = ".png"
+	qrFileNameSuffix = ".png"
 )
 
 func init() {
@@ -112,15 +110,28 @@ func init() {
 // getQRUrl create QR image and upload bucket
 func getQRUrl(key *otp.Key) (url string, enc *utility.ErrNCode) {
 	var (
-		err        error
-		qrFileName string
+		err error
+
+		qrFileName            string // qr 파일명
+		reverseKeyFront       string // otp 키의 역정렬 문자열의 앞자리
+		reverseKeyBack        string // otp 키의 역정렬 문자열의 뒷자리
+		reverseStrSeperateNum = 16   //otp 키의 역정렬 문자열의 분리위치 - otp 키는 총 32자리임
 
 		buf bytes.Buffer
 		img image.Image
 	)
 
-	// QR 이미지 파일명
-	qrFileName = qrFileNamePrefix + qrFileNameDelimiter + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + qrFileNameDelimiter + key.Secret() + qrFileNameSuffix
+	// otp 키의 앞 10자리의 역정렬 문자
+	for i, v := range key.Secret() {
+		if i <= reverseStrSeperateNum {
+			reverseKeyFront = string(v) + reverseKeyFront
+		} else {
+			reverseKeyBack = string(v) + reverseKeyBack
+		}
+	}
+
+	// QR 이미지 파일명 : "QR" + otp키 앞 16자리의 역정렬 문자열 + 랜덤문자2자리 + otp키 뒤 16자리의 역정렬 문자열 + ".png" - 총문자열수 : 40
+	qrFileName = "QR" + reverseKeyFront + utility.MakeStrRandom(2) + reverseKeyBack + qrFileNameSuffix
 
 	// QR 이미지 생성
 	img, err = key.Image(200, 200)
@@ -147,7 +158,7 @@ func getQRUrl(key *otp.Key) (url string, enc *utility.ErrNCode) {
 	}()
 
 	// 로컬파일을 버킷에 업로드
-	url, enc = utility.UploadLocalFileIntoS3(qrFileName, bcnmafiacommon.MafiaBucketExFile)
+	url, enc = utility.AwsS3UploadLocalFile(qrFileName, bcnmafiacommon.MafiaBucketFile, bcnmafiamem.FileUploadOtp+"/"+time.Now().Format(bcncommon.TimeFormatDay))
 	if enc != nil {
 		enc = enc.NewErrNCode("getQRUrl --> utility.UploadLocalFileIntoS3", bcncommon.E000100010, bcncommon.E000100010Caus, bcncommon.E000100010Msg, err)
 		return url, enc
