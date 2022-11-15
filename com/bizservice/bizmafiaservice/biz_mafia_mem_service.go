@@ -1024,7 +1024,7 @@ func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, 
 	mmbInfo.Nick = user.NickName
 	mmbInfo.KornNm = user.Name
 	mmbInfo.Eml = user.Email
-	mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCapo
+	mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
 	mmbInfo.ActInfoRlseYn = bcnmafiacart.FlagY
 	mmbInfo.SysNotiNotcYn = bcnmafiacart.FlagY
 	mmbInfo.StkNotcYn = bcnmafiacart.FlagY
