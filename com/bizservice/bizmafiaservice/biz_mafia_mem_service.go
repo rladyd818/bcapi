@@ -506,6 +506,7 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 								, mi.wtddt
 								, mi.inactdt
 								, mi.gogl_otimp_ky
+								, mi.chg_gogl_otimp_ky
 								, mi.moddt
 								, mi.modifr
 								, msgi.mmb_soc_cert_cd
@@ -576,6 +577,7 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 	pMmbInfo.Wtddt = pMmbInfoNSocial.Wtddt
 	pMmbInfo.Inactdt = pMmbInfoNSocial.Inactdt
 	pMmbInfo.GoglOtimpKy = pMmbInfoNSocial.GoglOtimpKy
+	pMmbInfo.ChgGoglOtimpKy = pMmbInfoNSocial.ChgGoglOtimpKy
 	pMmbInfo.Moddt = pMmbInfoNSocial.Moddt
 	pMmbInfo.Modifr = pMmbInfoNSocial.Modifr
 
