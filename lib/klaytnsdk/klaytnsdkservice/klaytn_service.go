@@ -28,6 +28,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/common/hexutil"
+	"github.com/gochain/gochain/v3/core/types"
 	"gorm.io/gorm"
 
 	// "github.com/gochain/gochain/v3/crypto"
@@ -715,4 +716,48 @@ func CheckReceiptStatus(txHashStr string, receipt *klaytnsdkbmlcommon.ReceiptNew
 	}
 
 	return txStatus
+}
+
+// GetLogs : web3.Client에 연결된 체인에서 필터링된 로그를 반환하는 함수
+// @Summary :
+// @Description :
+// @Param client rpc.Client, ctx context.Context, fromBlock uint64, toBlock uint64, addresses, topics []string, pBlockHash *string
+// @Return *web3.Receipt, error
+func GetLogs(rClient *rpc.Client, ctx context.Context, fromBlock, toBlock uint64, addresses, topics [][]string, pBlockHash *string) (logs []types.Log, err error) {
+	if rClient == nil {
+		rClient, err = rpc.Dial(rClientHost)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "GetLogs->Dial", err)
+			return nil, err
+		}
+	}
+
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	msg := map[string]interface{}{
+		"FromBlock": hexutil.EncodeUint64(fromBlock),
+		"ToBlock":   hexutil.EncodeUint64(toBlock),
+	}
+
+	if addresses != nil {
+		msg["Address"] = addresses
+	}
+
+	if topics != nil {
+		msg["Topics"] = topics
+	}
+
+	if pBlockHash != nil {
+		msg["BlockHash"] = *pBlockHash
+	}
+
+	err = rClient.CallContext(ctx, &logs, "klay_getLogs", msg)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetLogs->CallContext", err)
+		return nil, err
+	}
+
+	return logs, nil
 }
