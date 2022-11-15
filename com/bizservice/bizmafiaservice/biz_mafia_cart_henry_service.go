@@ -1588,8 +1588,8 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 					on mi.mmb_reg_id = cp.mmb_reg_id`).
 		Joins(`inner join (select * from cart_brd_auth where inq = ?) cba
 					on cba.cart_brd_reg_id = cb.cart_brd_reg_id
-					and cba.cart_mmb_grd_cd = (select cart_mmb_grd_cd from mmb_ntry_cart where mmb_reg_id = ? and cart_reg_id = (select cart_reg_id from cart where cart_no = ?))`,
-			bcnmafiacart.FlagY, pMmbInfo.MmbRegId, pRequest.CartNo).
+					and cba.cart_mmb_grd_cd = ?`,
+			bcnmafiacart.FlagY, bcnmafiacart.CartMmbLvCommon).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
 					on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Order(`cp.regdt desc`).
@@ -1659,8 +1659,8 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`inner join (select * from cart_brd_auth where inq = ?) cba
 					on cba.cart_brd_reg_id = cb.cart_brd_reg_id
-					and cba.cart_mmb_grd_cd = (select cart_mmb_grd_cd from mmb_ntry_cart where mmb_reg_id = ? and cart_reg_id = (select cart_reg_id from cart where cart_no = ?))`,
-			bcnmafiacart.FlagY, pMmbInfo.MmbRegId, pRequest.CartNo).
+					and cba.cart_mmb_grd_cd = ?`,
+			bcnmafiacart.FlagY, bcnmafiacart.CartMmbLvCommon).
 		Joins(`left join post_file
 					on post_file.cart_post_reg_id = cp.cart_post_reg_id`).
 		Order(`cp.regdt desc, post_file.reg_seq desc`).

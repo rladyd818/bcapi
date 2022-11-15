@@ -70,6 +70,7 @@ type MmbInfo struct {
 	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
 	Inactdt         sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
 	GoglOtimpKy     string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
+	ChgGoglOtimpKy  string         `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`        //변경구글OTP키
 	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
 }
@@ -104,6 +105,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Wtddt = sql.NullTime{}
 	mi.Inactdt = sql.NullTime{}
 	mi.GoglOtimpKy = ""
+	mi.ChgGoglOtimpKy = ""
 	mi.Moddt = sql.NullTime{}
 	mi.Modifr = sql.NullString{}
 }
