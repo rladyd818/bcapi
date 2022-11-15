@@ -313,3 +313,192 @@ func DonaCrdListInqReq(c *gin.Context) {
 		return
 	}
 }
+
+// RcmdTgtCartListInqReq : 추천 대상 카르텔 목록 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func RcmdTgtCartListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.RcmdTgtCartListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.RcmdTgtCartListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.RcmdTgtCartListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// RcmdCartListInqReq : 추천 카르텔 목록 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func RcmdCartListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.RcmdCartListInq(db, admnInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// RcmdCartRegReq : 추천 카르텔 등록 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func RcmdCartRegReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.RcmdCartRegReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.RcmdCartReg(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.RcmdCartRegReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// RcmdCartDelReq : 추천 카르텔 삭제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func RcmdCartDelReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.RcmdCartDelReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.RcmdCartDel(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.RcmdCartDelReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

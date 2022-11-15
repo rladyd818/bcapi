@@ -102,3 +102,50 @@ type DonaCrdList struct {
 type DonaCrdListReply struct {
 	DonaCrdList []DonaCrdList `json:"donation_card_list"` //증여카드목록
 }
+
+// RcmdTgtCartListReq - 추천대상카르텔목록요청
+type RcmdTgtCartListReq struct {
+	CartNm string `json:"cartl_name" binding:"omitempty"` //카르텔명
+}
+
+// 추천대상카르텔목록회신 - 추천대상카르텔목록
+type RcmdTgtCartList struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
+}
+
+// RcmdTgtCartListReply - 추천대상카르텔목록회신
+type RcmdTgtCartListReply struct {
+	RcmdTgtCartList []RcmdTgtCartList `json:"recom_target_cartl_list"` //추천대상카르텔목록
+}
+
+// 추천카르텔목록회신 - 추천카르텔목록
+type RcmdCartList struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
+}
+
+// RcmdCartListReply - 추천카르텔목록회신
+type RcmdCartListReply struct {
+	RcmdCartList []RcmdCartList `json:"recom_cartl_list"` //추천카르텔목록
+}
+
+// 추천카르텔등록요청정보 - 등록카르텔목록
+type RegCartList struct {
+	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
+}
+
+// RcmdCartRegReqInfo - 추천카르텔등록요청정보
+type RcmdCartRegReqInfo struct {
+	RegCartList []RegCartList `json:"reg_cartl_list" binding:"required"` //등록카르텔목록
+}
+
+// 추천카르텔삭제요청정보 - 삭제카르텔목록
+type DelCartList struct {
+	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
+}
+
+// RcmdCartDelReqInfo - 추천카르텔삭제요청정보
+type RcmdCartDelReqInfo struct {
+	DelCartList []DelCartList `json:"delete_cartl_list" binding:"required"` //삭제카르텔목록
+}

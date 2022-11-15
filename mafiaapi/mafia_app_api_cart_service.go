@@ -256,7 +256,17 @@ func cartUnfySrchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartUnfySrch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartUnfySrchReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartUnfySrch(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartUnfySrchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -306,7 +316,17 @@ func cartMmbSrchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMmbSrch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbSrchReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMmbSrch(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartMmbSrchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -356,7 +376,17 @@ func cartPostSrchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartPostSrch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartPostSrchReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartPostSrch(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartPostSrchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -504,7 +534,17 @@ func cartNtryReqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNtryReq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNtryReqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNtryReq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartNtryReqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -604,7 +644,17 @@ func bltnAtclListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -654,7 +704,17 @@ func cartMenuInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartMenuInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -705,7 +765,17 @@ func cartMenuBkmkRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuBkmkReg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuBkmkReg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -755,7 +825,17 @@ func cartIvtnMmbListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartIvtnMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnMmbListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartIvtnMmbListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartIvtnMmbListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -865,7 +945,17 @@ func brdListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -915,7 +1005,17 @@ func brdRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdReg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdRegReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdReg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -965,7 +1065,17 @@ func brdChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdChgReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdChg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1015,7 +1125,17 @@ func brdDelReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdDel(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdDelReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdDel(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1065,7 +1185,17 @@ func brdAuthPlcyInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdAuthPlcyInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdAuthPlcyInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdAuthPlcyInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdAuthPlcyInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1115,7 +1245,17 @@ func postComentListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostComentListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1225,7 +1365,17 @@ func postComentChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentChgReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentChg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostComentChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1275,7 +1425,17 @@ func postComentDelReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentDel(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDelReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentDel(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostComentDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1325,7 +1485,17 @@ func postComentDclReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentDcl(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDclReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentDcl(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostComentDclReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1375,7 +1545,17 @@ func postComentInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentInfoInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentInfoInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostComentInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1485,7 +1665,17 @@ func postSymptyInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostSymptyInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostSymptyInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostSymptyInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1535,7 +1725,17 @@ func regBrdInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.RegBrdInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.RegBrdInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.RegBrdInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.RegBrdInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1585,7 +1785,17 @@ func postInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostInfoInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostInfoInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1695,7 +1905,17 @@ func postChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1745,7 +1965,17 @@ func postDelReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDel(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostDelReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDel(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1795,7 +2025,17 @@ func postMvgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostMvg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostMvgReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostMvg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostMvgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1845,7 +2085,17 @@ func brdInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdInfoInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdInfoInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1895,7 +2145,17 @@ func brdPostListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdPostListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdPostListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdPostListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.BrdPostListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1945,7 +2205,17 @@ func postDclReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDcl(db, mmbInfo, reqInfo.D.(*bmlmafiacart.PostDclReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDcl(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.PostDclReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1995,7 +2265,17 @@ func cartNotiMttrListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2045,7 +2325,17 @@ func cartNotiMttrInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrInfoInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrInfoInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2155,7 +2445,17 @@ func cartNotiMttrChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrChg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2205,7 +2505,17 @@ func cartNotiMttrDelReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrDel(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrDelReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrDel(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2255,7 +2565,17 @@ func onlneCherListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherListInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.OnlneCherListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2305,7 +2625,17 @@ func onlneCherInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherInfoInqReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherInfoInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.OnlneCherInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2415,7 +2745,17 @@ func onlneCherChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherChgReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherChg(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.OnlneCherChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2465,7 +2805,17 @@ func onlneCherDelReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherDel(db, mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherDelReq))
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherDel(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacart.OnlneCherDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -3127,7 +3477,9 @@ func CartSettpInfoInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
+
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 카르텔본인회원정보조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartSettpInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartSettpInfoReq))
 
@@ -3177,7 +3529,9 @@ func CartNotcInqReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
+
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 카르텔전체회원검색
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartNotcInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq))
 
@@ -3227,7 +3581,9 @@ func CartAllMmbSrchReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
+
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		// 카르텔전체회원검색
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartAllMmbSrch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq))
 

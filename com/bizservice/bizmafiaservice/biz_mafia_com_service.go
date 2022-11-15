@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"database/sql"
 	"math/big"
 	"strings"
 
@@ -99,7 +100,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -160,6 +161,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.ntrydt,
 					mi.wtddt,
 					mi.inactdt,
+					mi.gogl_otimp_ky,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -185,6 +187,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					ntrydt,
 					wtddt,
 					inactdt,
+					gogl_otimp_ky,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
@@ -225,6 +228,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.ntrydt,
 					mi.wtddt,
 					mi.inactdt,
+					mi.gogl_otimp_ky,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -250,6 +254,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					ntrydt,
 					wtddt,
 					inactdt,
+					gogl_otimp_ky,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
@@ -289,6 +294,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					mi.ntrydt,
 					mi.wtddt,
 					mi.inactdt,
+					mi.gogl_otimp_ky,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -314,6 +320,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					ntrydt,
 					wtddt,
 					inactdt,
+					gogl_otimp_ky,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
@@ -943,6 +950,7 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 			MmbFrndRegId: FrndRegId,
 			NotcYn:       notcYn,
 			Regdt:        srvrTime,
+			Moddt:        sql.NullTime{},
 		}
 		if err = db.Create(&FrndAdd).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())

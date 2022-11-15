@@ -823,18 +823,24 @@ func ConvertJsonToMap(pVal string) (tmpMap map[string]interface{}, err error) {
 	return tmpMap, err
 }
 
-// NotAllowContainsString dest가 target에 하나라도 포함되어 있다면 false. 포함된 값 반환
-func NotAllowContainsString(target string, dest string) (yn bool, containsDest string) {
+// NotAllowContainsString dest가 target에 하나라도 포함되어 있다면 false. 포함된 값 반환.
+func NotAllowContainsString(target string, dest string, allowStr string) (yn bool, containsDest string) {
 	var b bool
 	yn = true
-	for _, w := range dest {
-		b = ContainsString(target, w)
-		if b {
-			yn = false
-			if unicode.IsSpace(w) {
-				containsDest = containsDest + "공백"
-			} else {
-				containsDest = containsDest + string(w)
+	if len(allowStr) > 0 {
+		for _, w := range dest {
+			for _, v := range allowStr {
+				if w != v {
+					b = ContainsString(target, w)
+					if b {
+						yn = false
+						if unicode.IsSpace(w) {
+							containsDest = containsDest + "공백"
+						} else {
+							containsDest = containsDest + string(w)
+						}
+					}
+				}
 			}
 		}
 	}

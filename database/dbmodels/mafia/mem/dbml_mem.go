@@ -103,6 +103,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Ntrydt = time.Time{}
 	mi.Wtddt = sql.NullTime{}
 	mi.Inactdt = sql.NullTime{}
+	mi.GoglOtimpKy = ""
 	mi.Moddt = sql.NullTime{}
 	mi.Modifr = sql.NullString{}
 }

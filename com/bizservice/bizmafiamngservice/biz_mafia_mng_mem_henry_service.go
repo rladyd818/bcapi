@@ -14,7 +14,6 @@ import (
 	"bcapi/lib/utility"
 	"database/sql"
 	"errors"
-	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	excelize "github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 	"os"
@@ -28,7 +27,7 @@ var (
 	useConfig = utility.GetConfig()
 	// xlsx column names
 	xlsxColNm          = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
-	xlsxFileNamePrefix = "mem_"
+	xlsxFileNamePrefix = "MmbMgntList_"
 	xlsxFileNameSuffix = ".xlsx"
 )
 
@@ -241,11 +240,6 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 		index        int
 		v            reflect.Value
 
-		uploadUrl    string
-		file         *os.File
-		s3Info       utility.S3Info
-		uploadOutput *manager.UploadOutput
-
 		stCds []string
 
 		srvrTime time.Time
@@ -349,55 +343,27 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 		}
 	}
 	xlsxFile.SetActiveSheet(index)
-	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + xlsxFileNameSuffix
+	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + utility.MakeStrRandom(5) + xlsxFileNameSuffix
 	// Save spredsheet by the given path
 	if err = xlsxFile.SaveAs(xlsxFileName); err != nil {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> xlsxFile.SaveAs", bcnmafiamngcommon.ME000301039, bcnmafiamngcommon.ME000301039Caus, bcnmafiamngcommon.ME000301039Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// s3 정보
-	s3Info = utility.S3Info{
-		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
-		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketExFile],
-	}
-	// s3 설정
-	err = s3Info.SetConfigByKey()
-	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> AwsS3PresingnUpLoadFile", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	// open file
-	file, err = os.Open(xlsxFileName)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> uploadUrl", uploadUrl)
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301041, bcnmafiamngcommon.ME000301041Caus, bcnmafiamngcommon.ME000301041Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
 	defer func() {
-		if err = file.Close(); err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld -> file.Close()", err.Error())
+		// 업로드 성공여부와 관계없이 로컬 파일 삭제. 실패하더라도 파일은 삭제
+		err = os.Remove(xlsxFileName)
+		if err != nil {
+			enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Remove", bcncommon.E000100011, bcncommon.E000100011Caus, bcncommon.E000100011Msg, err)
 		}
 	}()
 
-	// upload file
-	uploadOutput, err = s3Info.UploadFile(file, xlsxFileName, "")
-	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
+	// 로컬파일을 버킷에 업로드
+	reply.DnldUrl, enc = utility.AwsS3UploadLocalFile(xlsxFileName, bcnmafiacommon.MafiaBucketExFile, "")
+	if enc != nil {
+		enc = enc.NewErrNCode("MmbMgntListExlDnld --> utility.UploadLocalFileIntoS3", bcncommon.E000100010, bcncommon.E000100010Caus, bcncommon.E000100010Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-
-	// 업로드 성공 후 로컬 파일 삭제
-	err = os.Remove(xlsxFileName)
-	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListExlDnld --> os.Open", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	reply.DnldUrl = uploadOutput.Location
 
 	return reply, true, "", ""
 }
