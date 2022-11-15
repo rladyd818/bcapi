@@ -601,13 +601,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 			}
 
-			// 회원 지갑 거래 정보 생성
-			if tx := db.Create(&wltTrscInfo); tx.Error != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Create")
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900011, err.Error())
-				return false, bcnmafiacommon.E000900011, bcnmafiacommon.E000900011Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-			}
-
 		case "WL00500002":
 			// 바로출금가능
 			/*
