@@ -98,3 +98,36 @@ type CartPost struct {
 	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                   //수정자
 	MiMmbRegId        string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                        //회원등록ID
 }
+
+type PostNComent struct {
+	ComentRegId     string       `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
+	ComentNo        string       `json:"comment_number" gorm:"primary_key; column:coment_no"`     //댓글번호
+	PrtsComentRegId string       `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //상위댓글등록ID
+	CartPostRegId   string       `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`        //카르텔게시물등록ID
+	ComentLvl       int          `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
+	CMmbRegId       string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
+	Coment          string       `json:"comment" gorm:"column:coment"`                            //댓글
+	ComentImgUrl    string       `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
+	DelYn           string       `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
+	CRegdt          time.Time    `json:"registdate" gorm:"column:regdt"`                          //등록일
+	CModdt          sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
+
+	//CartPostRegId     string         `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
+	CartBrdRegId      string         `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
+	PrtsCartPostRegId string         `json:"parents_cartl_post_reg_id" gorm:"column:prts_cart_post_reg_id"` //부모카르텔게시물등록ID
+	PostLvl           int64          `json:"post_level" gorm:"column:post_lvl"`                             //게시물레벨
+	PMmbRegId         string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                        //회원등록ID
+	BltnNo            string         `json:"bulletin_number" gorm:"column:bltn_no"`                         //게시번호
+	Title             string         `json:"title" gorm:"column:title"`                                     //제목
+	Ctt               string         `json:"contents" gorm:"column:ctt"`                                    //내용
+	PostStCd          string         `json:"post_state_code" gorm:"column:post_st_cd"`                      //게시물상태코드
+	FileApndYn        string         `json:"file_appendix_fg" gorm:"column:file_apnd_yn"`                   //파일첨부여부
+	VotYn             string         `json:"vote_fg" gorm:"column:vot_yn"`                                  //투표여부
+	FileTotCnt        int64          `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     //파일총수
+	ComentTotCnt      int64          `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                //댓글총수
+	ComentWrtgYn      string         `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               //댓글작성여부
+	PRegdt            time.Time      `json:"registdate" gorm:"column:regdt"`                                //등록일
+	PRegr             string         `json:"regusr" gorm:"column:regr"`                                     //등록자
+	PModdt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	PModifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                   //수정자
+}
