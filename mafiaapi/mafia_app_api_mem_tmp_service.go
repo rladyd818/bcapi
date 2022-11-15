@@ -2,6 +2,7 @@
 package mafiaapi
 
 import (
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"net/http"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -127,7 +128,17 @@ func revokeApple(c *gin.Context) {
 		}
 		req := reqInfo.D.(*bmlmafiamem.RevokeAppleReq)
 
-		enc := bizmafiaservice.SendSocAplRevoke(db, c, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		enc := bizmafiaservice.SendSocAplRevoke(db, c, appTokenInfo, "", req.MmbRegID, req.MmbSocCertCd, req.SocCertCd)
 
 		// 정상 처리 및 오류 정보 회신
 		if enc == nil {
