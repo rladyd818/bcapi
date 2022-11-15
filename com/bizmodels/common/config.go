@@ -321,6 +321,7 @@ type prvd struct {
 	Ky       string `yaml:"ky"`
 	Secrt    string `yaml:"secrt"`
 	RdrtPath string `yaml:"rdrt_path"`
-	Tid      string `yaml:"tid"` //apple team id (=apple id prefix, appId)
-	Bid      string `yaml:"bid"` //apple bundle id (=client_id)
+	Tid      string `yaml:"tid"`     //apple team id (=apple id prefix, appId)
+	BidApp   string `yaml:"bid_app"` //apple app bundle id (=client_id)
+	BidWeb   string `yaml:"bid_web"` //apple web bundle id (=client_id)
 }

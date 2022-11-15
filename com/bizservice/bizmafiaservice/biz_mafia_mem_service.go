@@ -192,7 +192,7 @@ type User struct {
 // @Description : 앱에서 소셜 공급자로부터 소셜엑세스토큰을 받은 후 백엔드로 소셜엑세스토큰을 이용하여 인증을 요청하면 이 함수에서 소셜엑세스토큰을 이용(애플은 인증코드를 이용)하여 각 공급자별 유저정보를 가져옴
 // @Param pProvider, pSocCertCd string
 // @Return enc *utility.ErrNCode
-func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string) (enc *utility.ErrNCode) {
+func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo) (enc *utility.ErrNCode) {
 
 	var (
 		err      error
@@ -214,6 +214,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string) (enc *utility.ErrNC
 	case strings.Compare(usr.Provider, "apple") == 0:
 
 		var (
+			bid    string                          // apple client id
 			unique string                          // apple unique identifier
 			secret string                          // client secret. secret, teamID, clientID, keyID로 생성
 			vReq   apple.AppValidationTokenRequest // request body for authorization code verification
@@ -225,6 +226,13 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string) (enc *utility.ErrNC
 			client = apple.New() // Generate a new validation client
 		)
 
+		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
+		// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
+		if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
+			bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
+		}
+		utility.PrintLog(bcncommon.SystemLogError, "GetSocFetchUsr --> bid", bid)
+
 		// Generate the client secret used to authenticate with Apple's validation servers
 		// Refer to the example files to see where to get secret, teamID, clientID, keyID
 
@@ -232,13 +240,13 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string) (enc *utility.ErrNC
 		//teamID - Your 10-character Team ID
 		//clientID - Your Services ID, e.g. com.aaronparecki.services
 		//keyID - Find the 10-char Key ID value from the portal
-		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
+		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
 		if err != nil {
 			return enc.NewErrNCode("GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
 
 		vReq = apple.AppValidationTokenRequest{
-			ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid,
+			ClientID:     bid,
 			ClientSecret: secret,
 			Code:         pSocCertCd,
 		}
@@ -904,7 +912,7 @@ func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, 
 		user.UserID = uuid.New().String()
 	} else {
 		// 소셜인증
-		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
+		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -1810,7 +1818,7 @@ func LgnSocCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey strin
 		}
 		crdValid = nil
 	} else {
-		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
+		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -2385,7 +2393,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 	tokenType = bcnmafiamem.TokenTypeP
 
 	// 소셜 회원정보 조회
-	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2667,7 +2675,7 @@ func PinNoLostRegSocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAp
 	tokenType = bcnmafiamem.TokenTypeB
 
 	// 소셜 회원정보 조회
-	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2987,11 +2995,12 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 // @Description : 소셜로그인을 필요로 하며, 소셜아이디와 회원의 소셜아이디가 동일 계정인지 확인 후 처리하기 때문에 회원번호 또는 회원등록아이디가 필요함.
 // @Param db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string
 // @Return error
-func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
+func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
 	var (
 		err    error
 		user   User
 		secret string
+		bid    string
 
 		result  interface{}
 		data    url.Values
@@ -3020,7 +3029,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pMmbNo, pMmbRegId, pMmbSocCer
 		return enc.NewErrNCode("SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드, 소셜인증코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
 	}
 
-	enc = user.GetSocFetchUsr(pMmbSocCertCd, pSocCertCd)
+	enc = user.GetSocFetchUsr(pMmbSocCertCd, pSocCertCd, pWebAppTokenInfo)
 	if enc != nil {
 		return
 	}
@@ -3061,6 +3070,12 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pMmbNo, pMmbRegId, pMmbSocCer
 		return enc.NewErrNCode("SendSocAplRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 	}
 
+	bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
+	// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
+	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
+		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
+	}
+
 	// Generate the client secret used to authenticate with Apple's validation servers
 	// Refer to the example files to see where to get secret, teamID, clientID, keyID
 
@@ -3068,7 +3083,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pMmbNo, pMmbRegId, pMmbSocCer
 	//teamID - Your 10-character Team ID
 	//clientID - Your Services ID, e.g. com.aaronparecki.services
 	//keyID - Find the 10-char Key ID value from the portal
-	secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
+	secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 	}
@@ -3076,7 +3091,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pMmbNo, pMmbRegId, pMmbSocCer
 	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
 
 	reqBody = apple.AppValidationTokenRequest{
-		ClientID:     authCnfgrn.AuthConfig.AuthPrvds.Apple.Bid,
+		ClientID:     bid,
 		ClientSecret: secret,
 		Code:         pSocCertCd,
 	}

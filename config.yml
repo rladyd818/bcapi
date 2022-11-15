@@ -1,5 +1,5 @@
 # system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIAMNGAPI, MAFIABATCH
-system_run_mode: "MAFIAMNGAPI"
+system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
@@ -107,7 +107,8 @@ real_service:
         secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgVUXEsXrQgyIDIEBw\n3lN5LNMpy0olGdd4ONsvopyA9YmgCgYIKoZIzj0DAQehRANCAAQPzDS50C/ky+Fr\nRDfQdh3JXOCD+PkSTLf46vgI8KPCiOkBJX4fvivLz4HDTklEpUUS4kboYeI8j9sD\n1kS8y37C\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
-        bid: "com.coinvest.mafinft" #bundle id (=client_id)
+        bid_app: "com.coinvest.mafinft" #app bundle id (=client_id)
+        bid_web: "mafinft.coinvest.com" #web bundle id (=client_id)
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
@@ -215,7 +216,8 @@ dev_service:
         secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgVUXEsXrQgyIDIEBw\n3lN5LNMpy0olGdd4ONsvopyA9YmgCgYIKoZIzj0DAQehRANCAAQPzDS50C/ky+Fr\nRDfQdh3JXOCD+PkSTLf46vgI8KPCiOkBJX4fvivLz4HDTklEpUUS4kboYeI8j9sD\n1kS8y37C\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
-        bid: "com.coinvest.mafinft" #bundle id (=client_id)
+        bid_app: "com.coinvest.mafinft" #app bundle id (=client_id)
+        bid_web: "mafinft.coinvest.com" #web bundle id (=client_id)
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
@@ -323,7 +325,8 @@ local_service:
         secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgVUXEsXrQgyIDIEBw\n3lN5LNMpy0olGdd4ONsvopyA9YmgCgYIKoZIzj0DAQehRANCAAQPzDS50C/ky+Fr\nRDfQdh3JXOCD+PkSTLf46vgI8KPCiOkBJX4fvivLz4HDTklEpUUS4kboYeI8j9sD\n1kS8y37C\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "8VP2VB4RY6" # team id (=apple id prefix, appId)
-        bid: "com.coinvest.mafinft" #bundle id (=client_id)
+        bid_app: "com.coinvest.mafinft" #app bundle id (=client_id)
+        bid_web: "mafinft.coinvest.com" #web bundle id (=client_id)
       google:
         ky: "352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com"
         secrt: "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"
