@@ -452,13 +452,13 @@ type MmbMgntBltnatclVotInfoInqReply struct {
 	Regdt       string                                `json:"registdate"`      //등록일
 	Moddt       string                                `json:"moddate"`         //수정일
 	VotItemList []VotItemForMmbMgntBltnatclVotInfoInq `json:"vote_item_list"`  //투표항목목록
-	VotCnt      int64                                 `json:"vote_count"`      //투표수
 }
 
 //VotItemForMmbMgntBltnatclVotInfoInq 투표항목목록
 type VotItemForMmbMgntBltnatclVotInfoInq struct {
 	VotItemNm string `json:"vote_item_name"` //투표항목명
 	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
+	VotCnt    int64  `json:"vote_count"`     //투표수
 }
 
 // VotInfoNFilesForMmbMgntBltnatclVotInfoInq  투표정보 및 투표항목

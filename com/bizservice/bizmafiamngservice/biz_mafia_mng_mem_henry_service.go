@@ -1752,9 +1752,9 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltn
 								, pvif.vot_item_reg_id
 								, pvif.file_nm 					VotItemNm
 								, pvif.file_logic_path 			VotImgUrl
+								, pvi.vot_cnt 					VotCnt
 								, count(pvi.vot_item_reg_id) over (partition by pvi.vot_item_reg_id) VotTotal
 								, row_number() over (partition by pv.post_vot_reg_id order by pvif.reg_seq) VotSeq
-								, pvi.vot_cnt 					VotCnt
 								`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
 		Table(`cart c`).
 		Joins(`inner join cart_brd cb
@@ -1794,12 +1794,12 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltn
 		reply.VotNo = votInfoNFiles[0].VotNo
 		reply.Regdt = votInfoNFiles[0].Regdt
 		reply.Moddt = votInfoNFiles[0].Moddt
-		reply.VotCnt = votInfoNFiles[0].VotCnt
 
 		for _, v := range votInfoNFiles {
 			reply.VotItemList = append(reply.VotItemList, bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq{
 				VotItemNm: v.VotItemNm,
 				VotImgUrl: v.VotImgUrl,
+				VotCnt:    v.VotCnt,
 			})
 		}
 	}
