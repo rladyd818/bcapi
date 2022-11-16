@@ -1599,14 +1599,6 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 		enc = enc.NewErrNCode("GoglOtimpKyInq --> totp.Generate()", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Caus, bcnmafiacommon.E000400041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> key", key.String())
-	utility.PrintLog(bcncommon.SystemLogDebug, "GoglOtimpKyInq --> code", key.Secret())
-
-	// QR
-	reply.QrDnldUrl, enc = getQRUrl(key)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -1630,6 +1622,7 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 
 	// 8. 키 반환
 	reply.GoglOtimpKy = key.Secret()
+	reply.Nick = mmbInfo.Nick
 
 	return reply, true, "", ""
 }
@@ -2548,12 +2541,6 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// QR
-	reply.QrDnldUrl, enc = getQRUrl(key)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -2575,6 +2562,7 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 	crdValid = nil
 
 	reply.GoglOtimpKy = mmbInfo.GoglOtimpKy
+	reply.Nick = mmbInfo.Nick
 
 	return reply, true, "", ""
 }
