@@ -15,6 +15,7 @@ import (
 	"database/sql"
 	"errors"
 	excelize "github.com/xuri/excelize/v2"
+	"github.com/xuri/nfp"
 	"gorm.io/gorm"
 	"os"
 	"reflect"
@@ -23,12 +24,27 @@ import (
 	"time"
 )
 
+const (
+	xlsxFileNamePrefix = "[마피아회원목록]"
+	xlsxFileNameSuffix = ".xlsx"
+)
+
 var (
 	useConfig = utility.GetConfig()
 	// xlsx column names
-	xlsxColNm          = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
-	xlsxFileNamePrefix = "MmbMgntList_"
-	xlsxFileNameSuffix = ".xlsx"
+	xlsxColNm = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
+	// 회원상태코드명
+	mmbStCdNm = map[string]string{
+		"":           "모든회원상태",
+		"MB00500001": "소셜인증완료",
+		"MB00500002": "otp인증완료",
+		"MB00500003": "관심분야등록완료",
+		"MB00500004": "닉네임등록완료",
+		"MB00500005": "회원등록완료",
+		"MB00500006": "회원상태정지",
+		"MB00500007": "회원상태탈퇴",
+		"MB00500008": "회원상태휴면",
+	}
 )
 
 func init() {
@@ -249,7 +265,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 		}
 	}
 	xlsxFile.SetActiveSheet(index)
-	xlsxFileName = xlsxFileNamePrefix + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + utility.MakeStrRandom(5) + xlsxFileNameSuffix
+	xlsxFileName = xlsxFileNamePrefix + mmbStCdNm[pRequest.MmbStCd] + nfp.ParenOpen + pRequest.MmbNtryStrdt + nfp.Dash + pRequest.MmbNtryEnddt + nfp.ParenClose + nfp.Underscore + time.Now().Format(bcncommon.TimeFormatHHMMSECNOH) + utility.MakeStrRandom(5) + xlsxFileNameSuffix
 	// Save spredsheet by the given path
 	if err = xlsxFile.SaveAs(xlsxFileName); err != nil {
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> xlsxFile.SaveAs", bcnmafiamngcommon.ME000301039, bcnmafiamngcommon.ME000301039Caus, bcnmafiamngcommon.ME000301039Msg, err)
