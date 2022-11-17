@@ -200,7 +200,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.RealService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.RealService.AuthConfig.AuthPrvds.Apple.RdrtPath
 		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.Bid = config.RealService.AuthConfig.AuthPrvds.Apple.Bid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisMode = config.DevService.Redis.RedisMode
@@ -262,7 +263,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.DevService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.DevService.AuthConfig.AuthPrvds.Apple.RdrtPath
 		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.Bid = config.RealService.AuthConfig.AuthPrvds.Apple.Bid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 	case bcncommon.SystemModeLocal:
 
@@ -326,7 +328,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.LocalService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.LocalService.AuthConfig.AuthPrvds.Apple.RdrtPath
 		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.Bid = config.RealService.AuthConfig.AuthPrvds.Apple.Bid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
 	default:
 	}
 	return useConfig

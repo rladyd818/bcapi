@@ -34,100 +34,6 @@ var (
 func init() {
 }
 
-// MmbMgntListInqSimplyPaginationSample : W-MNG-MEM-01-001	회원 관리 목록 조회 ---- 페이지네이션 셈플
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq
-// @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
-func MmbMgntListInqSimplyPaginationSample(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
-	var (
-		reply   bmlmafiamngmem.MmbMgntListInqReply
-		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
-
-		mmbInfo dbmlmafiamem.MmbInfo
-
-		stCds []string
-
-		srvrTime time.Time
-
-		crdValid *gorm.DB
-		testDB   *gorm.DB
-
-		sp  *utility.SimplyPageInfo
-		enc *utility.ErrNCode
-		err error
-	)
-
-	// 회원 목록 조회
-	crdValid = db.
-		Select(`mmb_info.mmb_no 					MmbNo,
-					mmb_info.nick 						MmbNick,
-					ccist.com_cd_nm 					MmbStNm,
-					ccigrd.com_cd_nm 					MmbGrdNm,
-					date_format(mmb_info.Ntrydt, ?) 	Ntrydt,
-					date_format(mmb_info.Wtddt, ?) 		Wtddt,
-					date_format(mmb_info.Inactdt, ?) 	Inactdt
-					`, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS).
-		Model(&mmbInfo).
-		Joins(`inner join com_cd_info ccist
-                    on ccist.com_cd = mmb_info.mmb_st_cd`).
-		Joins(`inner join com_cd_info ccigrd
-                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
-	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
-	if len(pRequest.MmbStCd) > 0 {
-		// 회원상태코드 목록을 공통코드에서 모두 조회
-		testDB = db.Select(`cci.com_cd`).
-			Table(`(select * from com_cd_grp where com_cd_grp_id = ?) ccg`, bcnmafiamngmem.CdGrpMmbSt).
-			Joins(`inner join com_cd_info cci on cci.com_cd_grp_id = ccg.com_cd_grp_id`).
-			Find(&stCds)
-		err = testDB.Error
-		if err != nil {
-			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301006, bcnmafiamngcommon.ME000301006Caus, bcnmafiamngcommon.ME000301006Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if testDB.RowsAffected < 1 {
-			enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&stCds)", bcnmafiamngcommon.ME000301007, bcnmafiamngcommon.ME000301007Caus, bcnmafiamngcommon.ME000301007Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		testDB = nil
-
-		// 회원상태코드 유효성 검사
-		if !utility.ContainsStringInSlice(stCds, pRequest.MmbStCd) {
-			enc = enc.NewErrNCode("MmbMgntListInq --> ContainsStringInSlice", bcnmafiamngcommon.ME000301008, bcnmafiamngcommon.ME000301008Caus, bcnmafiamngcommon.ME000301008Msg, errors.New("pRequest.MmbStCd : "+pRequest.MmbStCd))
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
-	}
-	// 시작일
-	if len(pRequest.MmbNtryStrdt) > 0 {
-		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
-		if len(pRequest.MmbNtryEnddt) < 1 {
-			// DB 시간 조회
-			srvrTime, _ = utility.GetSrvrTime(db)
-			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
-		}
-		crdValid = crdValid.Where(`date_format(ntrydt, '%Y-%m-%d') >= ? and date_format(ntrydt, '%Y-%m-%d') <= ?
-										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
-	}
-
-	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
-	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	reply.MmbList = mmbList
-	reply.PageInfo = sp
-
-	if len(reply.MmbList) < 1 || reply.MmbList == nil {
-		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
-	}
-
-	return reply, true, "", ""
-}
-
 // MmbMgntListInq : W-MNG-MEM-01-001	회원 관리 목록 조회
 // @Summary :
 // @Description :
@@ -166,7 +72,7 @@ func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bm
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm))
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.Nick))
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
@@ -265,7 +171,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.MmbNm)).
+		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.Nick)).
 		Order(`mmb_info.Ntrydt desc`)
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
@@ -1740,9 +1646,9 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltn
 								, pvif.vot_item_reg_id
 								, pvif.file_nm 					VotItemNm
 								, pvif.file_logic_path 			VotImgUrl
+								, pvi.vot_cnt 					VotCnt
 								, count(pvi.vot_item_reg_id) over (partition by pvi.vot_item_reg_id) VotTotal
 								, row_number() over (partition by pv.post_vot_reg_id order by pvif.reg_seq) VotSeq
-								, pvi.vot_cnt 					VotCnt
 								`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
 		Table(`cart c`).
 		Joins(`inner join cart_brd cb
@@ -1782,12 +1688,12 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltn
 		reply.VotNo = votInfoNFiles[0].VotNo
 		reply.Regdt = votInfoNFiles[0].Regdt
 		reply.Moddt = votInfoNFiles[0].Moddt
-		reply.VotCnt = votInfoNFiles[0].VotCnt
 
 		for _, v := range votInfoNFiles {
 			reply.VotItemList = append(reply.VotItemList, bmlmafiamngmem.VotItemForMmbMgntBltnatclVotInfoInq{
 				VotItemNm: v.VotItemNm,
 				VotImgUrl: v.VotImgUrl,
+				VotCnt:    v.VotCnt,
 			})
 		}
 	}

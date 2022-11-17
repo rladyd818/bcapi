@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -769,7 +770,7 @@ func MmbLgout(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgoutReqInfo *bmlmafia
 // @Description : MAF_111-2(체크전),(체크후)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pHttp bmlmafiamem.HttpReqNRes
 // @Return bool, string, string
-func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
+func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
 	//가입한카르텔, 가입한카르텔별등급확인
 	var (
 		wtddtMmbNtryCartInfos []bmlmafiamem.WtddtMmbNtryCartInfos     // 탈퇴회원가입카르텔정보
@@ -803,7 +804,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pMmbInfo bmlmafiamem.MmbInfo, pWtddtR
 	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 	d1 = d1.Count(&cntNtryCart)
 
-	enc := SendSocAplRevoke(db, c, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
+	enc := SendSocAplRevoke(db, c, pWebAppTokenInfo, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}

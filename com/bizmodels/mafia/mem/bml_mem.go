@@ -81,6 +81,8 @@ type MmbInfoNSocial struct {
 	Ntrydt          time.Time      `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
 	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
 	Inactdt         sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
+	GoglOtimpKy     string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
+	ChgGoglOtimpKy  string         `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`        //변경구글OTP키
 	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
 	MmbSocCertCd    string         `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"`  //회원소셜인증코드
@@ -120,8 +122,8 @@ type Pin_NoSaveReply struct {
 type GoglOtimpKyInqReq struct {
 }
 type GoglOtimpKyInqReply struct {
-	GoglOtimpKy string `json:"gogle_otp_key"`   //구글OTP키
-	QrDnldUrl   string `json:"qr_download_url"` //QR다운로드URL
+	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+	MmbNo       string `json:"member_number"` //회원번호
 }
 
 // GoglOtimpCertReq MEM-04-005 Google OTP 키 조회
@@ -196,8 +198,8 @@ type GoglOtimpChgKyInqReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 type GoglOtimpChgKyInqReply struct {
-	GoglOtimpKy string `json:"gogle_otp_key"`   //구글OTP키
-	QrDnldUrl   string `json:"qr_download_url"` //QR다운로드URL
+	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+	MmbNo       string `json:"member_number"` //회원번호
 }
 
 // GoglOtimpChgCertReq MEM-21-004 Google OTP 변경

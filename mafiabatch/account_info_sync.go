@@ -367,6 +367,17 @@ func haveKlaytnAccount(account *blkchnAddr) (result bool, mmbRegId string, isBiz
 	}
 }
 
+func haveKlaytnMmbAccount(account *blkchnAddr) (result bool, mmbRegId string) {
+	klaytnMutex.RLock()
+	defer klaytnMutex.RUnlock()
+
+	if val, exist := klaytnAccountList[*account]; exist {
+		return true, val
+	} else {
+		return false, ""
+	}
+}
+
 func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
