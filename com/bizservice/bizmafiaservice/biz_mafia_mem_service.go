@@ -1622,7 +1622,7 @@ func GoglOtimpKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB
 
 	// 8. 키 반환
 	reply.GoglOtimpKy = key.Secret()
-	reply.Nick = mmbInfo.Nick
+	reply.MmbNo = mmbInfo.MmbNo
 
 	return reply, true, "", ""
 }
@@ -2562,7 +2562,7 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 	crdValid = nil
 
 	reply.GoglOtimpKy = mmbInfo.GoglOtimpKy
-	reply.Nick = mmbInfo.Nick
+	reply.MmbNo = mmbInfo.MmbNo
 
 	return reply, true, "", ""
 }

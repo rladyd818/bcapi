@@ -123,7 +123,7 @@ type GoglOtimpKyInqReq struct {
 }
 type GoglOtimpKyInqReply struct {
 	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
-	Nick        string `json:"nickname"`      //닉네임
+	MmbNo       string `json:"member_number"` //회원번호
 }
 
 // GoglOtimpCertReq MEM-04-005 Google OTP 키 조회
@@ -199,7 +199,7 @@ type GoglOtimpChgKyInqReq struct {
 }
 type GoglOtimpChgKyInqReply struct {
 	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
-	Nick        string `json:"nickname"`      //닉네임
+	MmbNo       string `json:"member_number"` //회원번호
 }
 
 // GoglOtimpChgCertReq MEM-21-004 Google OTP 변경
