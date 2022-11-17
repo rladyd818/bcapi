@@ -2,11 +2,10 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
-	dbmlmafiamngcart "bcapi/database/dbmodels/mafiamng/mngcart"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 	"strings"
@@ -264,9 +263,9 @@ func RcmdTgtCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	d1 = d1.Where(`c.cart_reg_id NOT IN (SELECT rc.cart_reg_id FROM rcmd_cart rc) AND c.cart_nm LIKE ?`, "%"+strings.TrimSpace(pRequest.CartNm)+"%")
 	err := d1.Scan(&resp.RcmdTgtCartList).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
-		return false, "", "", bmlmafiamngcart.RcmdTgtCartListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
+		return false, bcnmafiamngcommon.ME000800001, bcnmafiamngcommon.ME000800001Msg, bmlmafiamngcart.RcmdTgtCartListReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -296,9 +295,9 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 	d1 = d1.Joins(`INNER JOIN cart c ON c.cart_reg_id = rc.cart_reg_id`)
 	err := d1.Scan(&resp.RcmdCartList).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
-		return false, "", "", bmlmafiamngcart.RcmdCartListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800002, err.Error())
+		return false, bcnmafiamngcommon.ME000800002, bcnmafiamngcommon.ME000800002Msg, bmlmafiamngcart.RcmdCartListReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -316,7 +315,7 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 // @Return bool, string, string
 func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdCartRegReqInfo) (bool, string, string) {
 
-	var rcmdCart []dbmlmafiamngcart.RcmdCart
+	var rcmdCart []dbmlmafiacart.RcmdCart
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -326,36 +325,38 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		}
 	}()
 
-	rcmdCart = make([]dbmlmafiamngcart.RcmdCart, len(pRequest.RegCartList))
+	// 추천 카르텔 선택 등록
+	rcmdCart = make([]dbmlmafiacart.RcmdCart, len(pRequest.RegCartList))
 	for idx, value := range pRequest.RegCartList {
 
 		var cartRegId string
+		var seq = int64(idx) + 1
 
 		// 카르텔 ID 조회
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
 		err := d1.Find(&cartRegId).Error
 		if err != nil {
-			//utility.PrintLog(bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
-			//utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
-			return false, "", ""
+			utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
-		rcmdCart[idx].SrtSeq = 0
+		rcmdCart[idx].SrtSeq = seq
 	}
 
 	if err := tx.Create(&rcmdCart).Error; err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg-->RcmdCart-->Create", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800004, err.Error())
 		tx.Rollback()
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		//utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave->Commit Error", txErr.Error())
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg->Commit Error", txErr.Error())
+		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
 	}
 
 	return true, "", ""
@@ -368,7 +369,7 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // @Return bool, string, string
 func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdCartDelReqInfo) (bool, string, string) {
 
-	var rcmdCart []dbmlmafiamngcart.RcmdCart
+	var rcmdCart []dbmlmafiacart.RcmdCart
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -378,7 +379,8 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		}
 	}()
 
-	rcmdCart = make([]dbmlmafiamngcart.RcmdCart, len(pRequest.DelCartList))
+	// 추천 카르텔 선택 삭제
+	rcmdCart = make([]dbmlmafiacart.RcmdCart, len(pRequest.DelCartList))
 	for idx, value := range pRequest.DelCartList {
 
 		var cartRegId string
@@ -387,27 +389,26 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
 		err := d1.Find(&cartRegId).Error
 		if err != nil {
-			//utility.PrintLog(bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
-			//utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
-			return false, "", ""
+			utility.PrintLog(bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
-		rcmdCart[idx].SrtSeq = 0
 	}
 
 	if err := tx.Delete(&rcmdCart).Error; err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartDel-->RcmdCart-->Delete", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800005, err.Error())
 		tx.Rollback()
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave->Commit Error", txErr.Error())
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
+		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
 	}
 
 	return true, "", ""
