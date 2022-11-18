@@ -111,7 +111,7 @@ func main() {
 	case bcncommon.SystemModeLocal:
 		gin.SetMode(gin.DebugMode)
 		port = config.LocalService.ServiceNetwork.Port
-		dbTarget = config.DevService.DataBase.Target
+		dbTarget = config.LocalService.DataBase.Target
 	default:
 	}
 
