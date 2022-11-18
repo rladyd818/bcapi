@@ -62,7 +62,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 회원관리
-	rgMngApiMem := r.Group("/mem").Use(Validator())
+	rgMngApiMem := r.Group("/mem").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                    // W-MNG-MEM-01-001	회원 관리 목록 조회
 		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)          // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
@@ -236,7 +236,11 @@ func Validator() gin.HandlerFunc {
 		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
+		reqBody, err := utility.PrettyString(string(ByteBody))
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 
 		type D struct {
 			AdmnNo string `json:"admin_number"`
@@ -247,7 +251,7 @@ func Validator() gin.HandlerFunc {
 		}
 
 		var wrapedD WrapedD
-		err := json.Unmarshal(ByteBody, &wrapedD)
+		err = json.Unmarshal(ByteBody, &wrapedD)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 			c.AbortWithStatus(400)
