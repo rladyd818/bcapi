@@ -1377,6 +1377,11 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnat
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntBltnatclInfoSave --> Find(&post)", post)
+	if len(post.CartPostRegId) < 1 {
+		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 게시물상태코드 검사
 	if !(strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostTempSave) == 0 ||
@@ -1386,7 +1391,12 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnat
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	post.Title = pRequest.Title
+	// 빈문자열인 경우 update 되지 않음. gorm 에서 필터링 되는 듯 함. 그래서 스페이스 문자열로 업데이트
+	if len(pRequest.Title) < 1 {
+		post.Title = &sql.NullString{}
+	} else {
+		post.Title = &sql.NullString{String: pRequest.Title, Valid: true}
+	}
 	post.Ctt = pRequest.Ctt
 	post.PostStCd = pRequest.PostStCd
 
