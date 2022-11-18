@@ -904,17 +904,35 @@ func CartClse(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlma
 
 		// 카르텔에 남아있는 회원 수가 1명일때 폐쇄(보스)
 		if mmbCount == 1 {
+			// 카르텔 상태 변경
 			err = db.Exec(`
 			UPDATE cart c
 			SET 
 			c.cart_st_cd = 'CA00100004',
+			c.cur_mmb_cnt = cur_mmb_cnt - 1
 			c.moddt = ?,
 			c.modifr = ?
 			WHERE c.cart_no = ? AND c.cart_st_cd = 'CA00100002'
 		`, srvrTime, pMmbInfo.MmbRegId, pCartClseInfoReq.CartNo).Error
 
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CartClse-->Updates", err.Error())
+				utility.PrintLog(bcncommon.SystemLogError, "CartClse-->Cart-->Updates", err.Error())
+				return false, bcnmafiacommon.E001205011, bcnmafiacommon.E001205011Msg
+			}
+
+			// 카르텔 가입상태 변경
+			err = db.Exec(`
+			UPDATE mmb_ntry_cart mnc
+			SET 
+			mnc.cart_ntry_st_cd = 'CA00300006',
+			mnc.moddt = ?,
+			mnc.modifr = ?,
+			mnc.wtddt = ?
+			WHERE mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?) AND mnc.mmb_reg_id = ?
+		`, srvrTime, pMmbInfo.MmbRegId, srvrTime, pCartClseInfoReq.CartNo, pMmbInfo.MmbRegId).Error
+
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartClse-->MmbNtryCart-->Updates", err.Error())
 				return false, bcnmafiacommon.E001205011, bcnmafiacommon.E001205011Msg
 			}
 			return true, "", ""
