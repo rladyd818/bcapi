@@ -147,6 +147,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiamem.MpagMmbInfoReply{}
 		}
 
+		// 카르텔 개설 가능 여부
 		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
 		for _, v := range cartRegCrd {
 			if v == sCrdId {
