@@ -359,7 +359,7 @@ type MmbMgntBltnatclInfoSaveReq struct {
 	CartNo   string `json:"cartl_number" binding:"required"`    //카르텔번호
 	BrdNo    string `json:"board_number" binding:"required"`    //게시판번호
 	BltnNo   string `json:"bulletin_number" binding:"required"` //게시번호
-	Title    string `json:"title" binding:"required"`           //제목
+	Title    string `json:"title" binding:"omitempty"`          //제목
 	Ctt      string `json:"contents" binding:"required"`        //내용
 	PostStCd string `json:"post_state_code" binding:"required"` //게시물상태코드
 }
