@@ -248,24 +248,24 @@ func (CartBrdAuth) TableName() string {
 
 // CartPost : 카르텔게시물
 type CartPost struct {
-	CartPostRegId     string         `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
-	CartBrdRegId      string         `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
-	PrtsCartPostRegId string         `json:"parents_cartl_post_reg_id" gorm:"column:prts_cart_post_reg_id"` //부모카르텔게시물등록ID
-	PostLvl           int64          `json:"post_level" gorm:"column:post_lvl"`                             //게시물레벨
-	MmbRegId          string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                        //회원등록ID
-	BltnNo            string         `json:"bulletin_number" gorm:"column:bltn_no"`                         //게시번호
-	Title             string         `json:"title" gorm:"column:title"`                                     //제목
-	Ctt               string         `json:"contents" gorm:"column:ctt"`                                    //내용
-	PostStCd          string         `json:"post_state_code" gorm:"column:post_st_cd"`                      //게시물상태코드
-	FileApndYn        string         `json:"file_appendix_fg" gorm:"column:file_apnd_yn"`                   //파일첨부여부
-	VotYn             string         `json:"vote_fg" gorm:"column:vot_yn"`                                  //투표여부
-	FileTotCnt        int64          `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     //파일총수
-	ComentTotCnt      int64          `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                //댓글총수
-	ComentWrtgYn      string         `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               //댓글작성여부
-	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                //등록일
-	Regr              string         `json:"regusr" gorm:"column:regr"`                                     //등록자
-	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                   //수정일
-	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                   //수정자
+	CartPostRegId     string          `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
+	CartBrdRegId      string          `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
+	PrtsCartPostRegId string          `json:"parents_cartl_post_reg_id" gorm:"column:prts_cart_post_reg_id"` //부모카르텔게시물등록ID
+	PostLvl           int64           `json:"post_level" gorm:"column:post_lvl"`                             //게시물레벨
+	MmbRegId          string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                        //회원등록ID
+	BltnNo            string          `json:"bulletin_number" gorm:"column:bltn_no"`                         //게시번호
+	Title             *sql.NullString `json:"title" gorm:"column:title"`                                     //제목
+	Ctt               string          `json:"contents" gorm:"column:ctt"`                                    //내용
+	PostStCd          string          `json:"post_state_code" gorm:"column:post_st_cd"`                      //게시물상태코드
+	FileApndYn        string          `json:"file_appendix_fg" gorm:"column:file_apnd_yn"`                   //파일첨부여부
+	VotYn             string          `json:"vote_fg" gorm:"column:vot_yn"`                                  //투표여부
+	FileTotCnt        int64           `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     //파일총수
+	ComentTotCnt      int64           `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                //댓글총수
+	ComentWrtgYn      string          `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               //댓글작성여부
+	Regdt             time.Time       `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr              string          `json:"regusr" gorm:"column:regr"`                                     //등록자
+	Moddt             sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr            sql.NullString  `json:"modusr" gorm:"column:modifr"`                                   //수정자
 }
 
 // InitCartPost : CartPost{} 초기화
@@ -276,7 +276,7 @@ func (cp *CartPost) InitCartPost() {
 	cp.PostLvl = int64(0)        //게시물레벨
 	cp.MmbRegId = ""             //회원등록ID
 	cp.BltnNo = ""               //게시번호
-	cp.Title = ""                //제목
+	cp.Title = &sql.NullString{} //제목
 	cp.Ctt = ""                  //내용
 	cp.PostStCd = ""             //게시물상태코드
 	cp.FileApndYn = ""           //파일첨부여부
