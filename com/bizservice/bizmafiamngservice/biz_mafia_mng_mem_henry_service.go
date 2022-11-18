@@ -1401,9 +1401,10 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnat
 
 	// 빈문자열인 경우 update 되지 않음. gorm 에서 필터링 되는 듯 함. 그래서 스페이스 문자열로 업데이트
 	if len(pRequest.Title) < 1 {
-		pRequest.Title = nfp.Whitespace
+		post.Title = &sql.NullString{}
+	} else {
+		post.Title = &sql.NullString{String: pRequest.Title, Valid: true}
 	}
-	post.Title = pRequest.Title
 	post.Ctt = pRequest.Ctt
 	post.PostStCd = pRequest.PostStCd
 
