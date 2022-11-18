@@ -418,7 +418,11 @@ func Validator() gin.HandlerFunc {
 			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
+			reqBody, err := utility.PrettyString(string(ByteBody))
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
+			}
+			utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 
 			type D struct {
 				MemberNumber string `json:"member_number"`
@@ -429,7 +433,7 @@ func Validator() gin.HandlerFunc {
 			}
 
 			var wrapedD WrapedD
-			err := json.Unmarshal(ByteBody, &wrapedD)
+			err = json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 				c.AbortWithStatus(400)
@@ -467,7 +471,11 @@ func Validator() gin.HandlerFunc {
 			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()--> PATH", c.FullPath(), "\nValidator()-->ByteBody\n", string(ByteBody))
+			reqBody, err := utility.PrettyString(string(ByteBody))
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
+			}
+			utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))

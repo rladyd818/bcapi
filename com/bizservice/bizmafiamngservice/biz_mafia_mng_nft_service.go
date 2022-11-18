@@ -411,6 +411,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			cart.NftCrdNo = cardNo
 			cart.Regdt = srvrTime
 			cart.Regr = pAdmnInfo.AdmnNm
+			cart.CertKy = pMafCrdMing.CertKy
 
 			if err := tx.Create(&cart).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
@@ -438,6 +439,11 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		} else {
 			cart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 			cart.Modifr = sql.NullString{String: pAdmnInfo.AdmnNm, Valid: true} //수정자
+
+			// 인증키로 들어온 값이 있을 때만 덮어씌움
+			if strings.Compare(pMafCrdMing.CertKy, "") != 0 {
+				cart.CertKy = pMafCrdMing.CertKy
+			}
 
 			// 사전에 등록한 카드정보로 민팅
 			dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Updates(cart)
@@ -535,35 +541,23 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
-		// 업무지갑으로 트랜잭션을 만들기 위한 준비
-		var cardGrade uint8
-		switch pMafCrdMing.NftCrdGrdCd {
-		case "NF00200002":
-			cardGrade = 1 // S등급 카드
-		case "NF00200011":
-			cardGrade = 2 // A등급 카드
-		case "NF00200021":
-			cardGrade = 3 // Music
-		case "NF00200022":
-			cardGrade = 4 // Art
-		case "NF00200023":
-			cardGrade = 5 // Fashion
-		case "NF00200024":
-			cardGrade = 6 // Influence
-		case "NF00200031":
-			cardGrade = 1 // 부스트 카드
-		case "NF00200032":
-			cardGrade = 2 // 업그레이드 카드
-		case "NF00200033":
-			cardGrade = 3 // 재조합 카드
-		case "NF00200041":
-			cardGrade = 1 // 콘실리에르 카드
-		case "NF00200042":
-			cardGrade = 2 // 회계사 카드
-		case "NF00200043":
-			cardGrade = 3 // 마담 카드
-		case "NF00200044":
-			cardGrade = 4 // 스파이 카드
+		// 카드 등급과 발행번호 prefix를 가져옴
+		var (
+			cardGrade uint8
+			prefixID  string
+		)
+		row := db.Select("refn_value_1, refn_value_2").Table("com_cd_info").Where("com_cd = ?", pMafCrdMing.NftCrdGrdCd).Row()
+		if err := row.Err(); err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob->comCdInfo.Row")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+		}
+
+		rowErr := row.Scan(&cardGrade, &prefixID)
+		if rowErr != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob->comCdInfo.Row.Scan")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, rowErr.Error())
+			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
 		keyPath := filepath.Join(pMafCrdMing.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
@@ -638,6 +632,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			BlkchnDvCd:     pMafCrdMing.BlkchnDvCd,     //블록체인구분코드
 			SmctrtRegId:    smctrtInfo.SmctrtRegId,     //스마트컨트랙트등록ID
 			UtltyCrdMontYn: pMafCrdMing.UtltyCrdMontYn, //유틸리티카드장착여부
+			CertKy:         pMafCrdMing.CertKy,         //인증키
 			BizWltRegId:    bizWltRegID,                //업무지갑등록ID
 			Regr:           "",                         //등록자
 		}
@@ -664,6 +659,22 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			}
 		case bcnmafiacommon.TxStatusS:
 			// 성공일 때 처리
+
+			// 유니온카드일 때
+			if strings.Compare(pMafCrdMing.NftCrdDvCd, "NF00100005") == 0 {
+				// NFT 카드 발행 SEQ 조회
+				var issSeq int64
+				dbNftCrdInfo := db.Select("MAX(nft_crd_iss_seq) + 1").Table("nft_crd").Take(&issSeq)
+				if err := dbNftCrdInfo.Error; err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob->ParseInt(tokenId)")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+					return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+				}
+
+				cart.NftCrdIssSeq = issSeq
+				cart.NftCrdIssNo = prefixID + strconv.FormatInt(issSeq, 10)
+			}
+
 			abiMap := klaytnsdkservice.GetAbiMap()
 			ok, logs := klaytnsdkservice.GetEventLogs(*receipt, abiMap[smctrtInfo.SmctrtCd])
 
@@ -895,6 +906,7 @@ func MafCrdRegReqJob(db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg, pAdminIn
 		SmctrtRegId:    smctrtInfo.SmctrtRegId,    //스마트컨트랙트등록ID
 		UtltyCrdMontYn: pMafCrdReg.UtltyCrdMontYn, //유틸리티카드장착여부
 		BizWltRegId:    "",                        //업무지갑등록ID
+		CertKy:         pMafCrdReg.CertKy,         //인증키
 		Regdt:          srvrTime,                  //등록일
 		Regr:           pAdminInfo.AdmnNm,         //등록자
 	}

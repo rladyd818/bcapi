@@ -31,6 +31,10 @@ type NftCrd struct {
 	Regr               string         `json:"regusr" gorm:"column:regr"`                                       //등록자
 	Moddt              sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     //수정일
 	Modifr             sql.NullString `json:"modusr" gorm:"column:modifr"`                                     //수정자
+	CertKy             string         `json:"certfc_key" gorm:"column:cert_ky"`                                //인증키
+	CmbnRcgnValue      string         `json:"combination_recognition_value" gorm:"column:cmbn_rcgn_value"`     //조합식별값
+	NftCrdIssNo        string         `json:"nft_card_issue_number" gorm:"column:nft_crd_iss_no"`              //NFT카드발행번호
+	NftCrdIssSeq       int64          `json:"nft_card_issue_seq" gorm:"column:nft_crd_iss_seq"`                //NFT카드발행SEQ
 }
 
 // TableName : nft_crd

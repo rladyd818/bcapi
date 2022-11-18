@@ -85,6 +85,7 @@ type MafCrdMing struct {
 	NftCrdNm       string `json:"nft_card_name" binding:"required"`           //NFT카드명
 	NftCrdDestn    string `json:"nft_card_desctn" binding:"omitempty"`        //NFT카드설명
 	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
+	CertKy         string `json:"certfc_key" binding:"omitempty"`             //인증키
 	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
 	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
 	SmctrtAddr     string `json:"smartcontract_address" binding:"required"`   //스마트컨트랙트주소
@@ -107,6 +108,7 @@ type MafCrdReg struct {
 	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
 	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
 	SmctrtAddr     string `json:"smartcontract_address" binding:"required"`   //스마트컨트랙트주소
+	CertKy         string `json:"certfc_key" binding:"omitempty"`             //인증키
 }
 
 // 마피아카드등록 회신
