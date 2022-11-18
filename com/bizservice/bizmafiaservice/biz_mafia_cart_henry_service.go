@@ -3237,7 +3237,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 	post.PostLvl = postNBlk.PostLvl
 	post.MmbRegId = postNBlk.MmbRegId
 	post.BltnNo = postNBlk.BltnNo
-	post.Title = postNBlk.Title
+	post.Title = &sql.NullString{String: postNBlk.Title, Valid: true}
 	post.Ctt = postNBlk.Ctt
 	post.PostStCd = postNBlk.PostStCd
 	post.FileApndYn = postNBlk.FileApndYn
@@ -3277,7 +3277,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNm = postNBlk.CartNm
 	pushMsgData.BrdNm = postNBlk.BrdNm
-	pushMsgData.BltnatclTitle = post.Title
+	pushMsgData.BltnatclTitle = post.Title.String
 	pushMsgData.WrtrNick = pMmbInfo.Nick
 	pushMsgData.CartNo = pRequest.CartNo
 	pushMsgData.BrdNo = pRequest.BrdNo
@@ -4382,7 +4382,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	cartPost.Title = ""
+	cartPost.Title = &sql.NullString{}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = pRequest.FileApndYn
@@ -5837,7 +5837,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	cartPost.Title = pRequest.PostTitle
+	cartPost.Title = &sql.NullString{String: pRequest.PostTitle, Valid: true}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = pRequest.FileApndYn
@@ -6042,7 +6042,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	}
 
 	pushMsgData.CartNm = cartNBrdNEnty.CartNm
-	pushMsgData.NotiTitle = cartPost.Title
+	pushMsgData.NotiTitle = cartPost.Title.String
 	pushMsgData.Regdt = cartPost.Regdt.Format(bcncommon.TimeFormatDay)
 	pushMsgData.CartNo = cartNBrdNEnty.CartNo
 	pushMsgData.BrdNo = cartNBrdNEnty.BrdNo
@@ -6199,7 +6199,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	//cartPost.PostLvl = 0
 	//cartPost.MmbRegId = pMmbInfo.MmbRegId
 	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	cartPost.Title = pRequest.PostTitle
+	cartPost.Title = &sql.NullString{String: pRequest.PostTitle, Valid: true}
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
 	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
@@ -6753,7 +6753,7 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	cartPost.Title = ""
+	cartPost.Title = &sql.NullString{}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = bcnmafiacart.FlagN
