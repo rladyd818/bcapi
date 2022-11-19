@@ -158,8 +158,8 @@ type UninCrdMingInfo struct {
 	NftCrdDvCd       string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                           //NFT카드구분코드
 	NftCrdGrdCd      string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                        //NFT카드등급코드
 	NftCrdAfltCd     string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`                   //NFT카드계열코드
-	IssQnt           int64  `json:"issue_quantity" gorm:"column:iss_qnt"`                                    //발행수량
-	IssCpltQnt       int64  `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                         //발행완료수량
+	IssQnt           int    `json:"issue_quantity" gorm:"column:iss_qnt"`                                    //발행수량
+	IssCpltQnt       int    `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                         //발행완료수량
 	NftNm            string `json:"nft_name" gorm:"column:nft_nm"`                                           //NFT명
 	NftDestn         string `json:"nft_desctn" gorm:"column:nft_destn"`                                      //NFT설명
 }

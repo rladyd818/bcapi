@@ -22,50 +22,53 @@ func init() {
 func UninCrdMing(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (bool, string, string) {
 
 	var (
-		uninCrdMingList []dbmlmafianft.UninCrdMingInfo // 대량NFT민팅목록
+		uninCrdMingList []dbmlmafianft.UninCrdMingInfo // 유니온카드민팅정보
 	)
 
 	// 민팅 현황 테이블 조회
-	d := db.Select("regdt, reg_sqnc, seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, img_url")
-	d = d.Table("lrgq_nft_ming_info")
-	d = d.Where("nft_crd_dv_cd = ?", pMafCrdMing.NftCrdDvCd)
+	d := db.Select("unin_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn")
+	d = d.Table("unin_crd_ming_info")
 	rows, err := d.Scan(&uninCrdMingList).Rows()
 	defer rows.Close()
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMing-->lrgq_nft_ming_info", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMing-->uninCrdMingList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 민팅 현황 테이블 loop
 	for rows.Next() {
-		var uninCrdMingInfo dbmlmafianft.UninCrdMingInfo // 대량NFT민팅정보
+		var uninCrdMingInfo dbmlmafianft.UninCrdMingInfo // 유니온카드민팅정보
 
 		err := db.ScanRows(rows, &uninCrdMingInfo)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdGrpInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMing-->UninCrdMingInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-		pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftNm
-		pMafCrdMing.NftCrdDestn = uninCrdMingInfo.NftDestn
-		pMafCrdMing.NftCrdImgUrl = ""
+		// 완료된 수량 이어서 민팅
+		for i := 1; i <= uninCrdMingInfo.IssCpltQnt; i++ {
+			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftNm
+			pMafCrdMing.NftCrdDestn = uninCrdMingInfo.NftDestn
+			pMafCrdMing.NftCrdImgUrl = ""
 
-		// 민팅 서비스 호출
-		resultFlag, errCd, errMsg, ret := MafCrdMingReqJob(db, pMafCrdMing, pAdmnInfo, pClient)
-		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", resultFlag)
-		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errMsg)
-		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->ret", ret)
+			// 민팅 서비스 호출
+			resultFlag, errCd, errMsg, ret := MafCrdMingReqJob(db, pMafCrdMing, pAdmnInfo, pClient)
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", resultFlag)
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errMsg)
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->ret", ret)
 
-		// 민팅된 카드 조회
+			// 민팅된 카드 조회
 
-		// NFT meta data json 파일 생성
+			// NFT meta data json 파일 생성
 
-		// NFT meta data json 파일 업로드
-		//https: //mafiarunc.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//유니온카드
-		//https: //mafiarmaf.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//마피아카드
+			// NFT meta data json 파일 업로드
+			// https: //mafiarunc.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//유니온카드
+			// https: //mafiarmaf.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//마피아카드
 
-		// 민팅 완료건수 업데이트
+			// 민팅 완료건수 업데이트
+
+		}
 
 	}
 
