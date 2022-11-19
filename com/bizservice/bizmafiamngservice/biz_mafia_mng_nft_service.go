@@ -623,18 +623,19 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// NFT카드 생성
 		cart := dbmlmafianft.NftCrd{
-			NftCrdNo:       pMafCrdMing.NftCrdNo,       //NFT카드번호
-			NftCrdDvCd:     pMafCrdMing.NftCrdDvCd,     //NFT카드구분코드
-			NftCrdGrdCd:    pMafCrdMing.NftCrdGrdCd,    //NFT카드등급코드
-			NftCrdAfltCd:   pMafCrdMing.NftCrdAfltCd,   //NFT카드계열코드
-			NftCrdNm:       pMafCrdMing.NftCrdNm,       //NFT카드명
-			NftCrdDestn:    pMafCrdMing.NftCrdDestn,    //NFT카드설명
-			BlkchnDvCd:     pMafCrdMing.BlkchnDvCd,     //블록체인구분코드
-			SmctrtRegId:    smctrtInfo.SmctrtRegId,     //스마트컨트랙트등록ID
-			UtltyCrdMontYn: pMafCrdMing.UtltyCrdMontYn, //유틸리티카드장착여부
-			CertKy:         pMafCrdMing.CertKy,         //인증키
-			BizWltRegId:    bizWltRegID,                //업무지갑등록ID
-			Regr:           "",                         //등록자
+			NftCrdNo:        pMafCrdMing.NftCrdNo,        //NFT카드번호
+			NftCrdDvCd:      pMafCrdMing.NftCrdDvCd,      //NFT카드구분코드
+			NftCrdGrdCd:     pMafCrdMing.NftCrdGrdCd,     //NFT카드등급코드
+			NftCrdAfltCd:    pMafCrdMing.NftCrdAfltCd,    //NFT카드계열코드
+			NftCrdNm:        pMafCrdMing.NftCrdNm,        //NFT카드명
+			NftCrdDestn:     pMafCrdMing.NftCrdDestn,     //NFT카드설명
+			BlkchnDvCd:      pMafCrdMing.BlkchnDvCd,      //블록체인구분코드
+			SmctrtRegId:     smctrtInfo.SmctrtRegId,      //스마트컨트랙트등록ID
+			UtltyCrdMontYn:  pMafCrdMing.UtltyCrdMontYn,  //유틸리티카드장착여부
+			CertKy:          pMafCrdMing.CertKy,          //인증키
+			BizWltRegId:     bizWltRegID,                 //업무지갑등록ID
+			SaleNftCrdRegId: pMafCrdMing.SaleNftCrdRegId, //판매NFT카드등록ID
+			Regr:            "",                          //등록자
 		}
 
 		switch txStatus {
