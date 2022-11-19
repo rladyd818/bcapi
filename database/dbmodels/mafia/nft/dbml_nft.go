@@ -162,6 +162,9 @@ type UninCrdMingInfo struct {
 	IssCpltQnt       int    `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                         //발행완료수량
 	NftNm            string `json:"nft_name" gorm:"column:nft_nm"`                                           //NFT명
 	NftDestn         string `json:"nft_desctn" gorm:"column:nft_destn"`                                      //NFT설명
+	CertKyPfx        string `json:"certfc_key_prfix" gorm:"column:cert_ky_pfx"`                              //인증키프리픽스
+	IssNoPfx         string `json:"issue_number_prfix" gorm:"column:iss_no_pfx"`                             //발행번호프리픽스
+	ImgFilePfx       string `json:"img_file_prfix" gorm:"column:img_file_pfx"`                               //이미지파일프리픽스
 }
 
 // TableName : union_card_mintg_info
