@@ -195,17 +195,3 @@ type CoinMrkpInfo struct {
 func (CoinMrkpInfo) TableName() string {
 	return "coin_markp_info"
 }
-
-// CoinMrkpInfo : 코인시세정보
-type CoinMrkpInfo struct {
-	BlkchnDvCd string `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"` //블록체인구분코드
-	CoinTknCd  string `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`      //코인토큰코드
-	LegtDvCd   string `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`      //법정화폐구분코드
-	CoinTknQnt string `json:"coin_token_quantity" gorm:"column:coin_tkn_qnt"`              //코인토큰수량
-	Moddt      string `json:"moddate" gorm:"column:moddt"`                                 //수정일
-}
-
-// TableName : coin_markp_info
-func (CoinMrkpInfo) TableName() string {
-	return "coin_markp_info"
-}
