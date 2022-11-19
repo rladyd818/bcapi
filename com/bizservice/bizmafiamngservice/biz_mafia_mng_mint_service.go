@@ -9,6 +9,7 @@ import (
 	"bcapi/lib/utility"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
+	"strconv"
 )
 
 func init() {
@@ -19,10 +20,11 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 // @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
-func UninCrdMing(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (bool, string, string) {
+func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (bool, string, string) {
 
 	var (
 		uninCrdMingList []dbmlmafianft.UninCrdMingInfo // 유니온카드민팅정보
+		pMafCrdMing     *bmlmafiamngnft.MafCrdMing
 	)
 
 	// 민팅 현황 테이블 조회
@@ -47,9 +49,19 @@ func UninCrdMing(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo 
 
 		// 완료된 수량 이어서 민팅
 		for i := 1; i <= uninCrdMingInfo.IssCpltQnt; i++ {
+			var curSeq string
+			curSeq = strconv.Itoa(i)
+			curLen := 4 - len(curSeq)
+			curSeqString := utility.LeftPad2Len(curSeq, "0", curLen)
+
+			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftCrdDvCd
+			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftCrdGrdCd
 			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftNm
 			pMafCrdMing.NftCrdDestn = uninCrdMingInfo.NftDestn
-			pMafCrdMing.NftCrdImgUrl = ""
+			pMafCrdMing.NftCrdImgUrl = uninCrdMingInfo.ImgFilePfx + curSeqString
+			pMafCrdMing.CertKy = uninCrdMingInfo.CertKyPfx + curSeqString
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->pMafCrdMing", pMafCrdMing)
 
 			// 민팅 서비스 호출
 			resultFlag, errCd, errMsg, ret := MafCrdMingReqJob(db, pMafCrdMing, pAdmnInfo, pClient)
