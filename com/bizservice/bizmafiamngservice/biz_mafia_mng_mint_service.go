@@ -22,14 +22,14 @@ func init() {
 func UninCrdMing(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (bool, string, string) {
 
 	var (
-		lrgqNftMingList []dbmlmafianft.LrgqNftMingInfo // 대량NFT민팅목록
+		uninCrdMingList []dbmlmafianft.UninCrdMingInfo // 대량NFT민팅목록
 	)
 
 	// 민팅 현황 테이블 조회
 	d := db.Select("regdt, reg_sqnc, seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, img_url")
 	d = d.Table("lrgq_nft_ming_info")
 	d = d.Where("nft_crd_dv_cd = ?", pMafCrdMing.NftCrdDvCd)
-	rows, err := d.Scan(&lrgqNftMingList).Rows()
+	rows, err := d.Scan(&uninCrdMingList).Rows()
 	defer rows.Close()
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMing-->lrgq_nft_ming_info", err.Error())
@@ -38,17 +38,17 @@ func UninCrdMing(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo 
 
 	// 민팅 현황 테이블 loop
 	for rows.Next() {
-		var lrgqNftMingInfo dbmlmafianft.LrgqNftMingInfo // 대량NFT민팅정보
+		var uninCrdMingInfo dbmlmafianft.UninCrdMingInfo // 대량NFT민팅정보
 
-		err := db.ScanRows(rows, &lrgqNftMingInfo)
+		err := db.ScanRows(rows, &uninCrdMingInfo)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdGrpInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-		pMafCrdMing.NftCrdNm = lrgqNftMingInfo.NftNm
-		pMafCrdMing.NftCrdDestn = lrgqNftMingInfo.NftDestn
-		pMafCrdMing.NftCrdImgUrl = lrgqNftMingInfo.ImgUrl
+		pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftNm
+		pMafCrdMing.NftCrdDestn = uninCrdMingInfo.NftDestn
+		pMafCrdMing.NftCrdImgUrl = ""
 
 		// 민팅 서비스 호출
 		resultFlag, errCd, errMsg, ret := MafCrdMingReqJob(db, pMafCrdMing, pAdmnInfo, pClient)
