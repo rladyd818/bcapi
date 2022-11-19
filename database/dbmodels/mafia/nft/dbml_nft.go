@@ -11,6 +11,8 @@ import (
 type NftCrd struct {
 	NftCrdRegId        string         `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`       //NFT카드등록ID
 	NftCrdNo           string         `json:"nft_card_number" gorm:"column:nft_crd_no"`                        //NFT카드번호
+	NftCrdIssNo        string         `json:"nft_card_issue_number" gorm:"column:nft_crd_iss_no"`              //NFT카드발행번호
+	NftCrdIssSeq       int64          `json:"nft_card_issue_seq" gorm:"column:nft_crd_iss_seq"`                //NFT카드발행SEQ
 	NftCrdDvCd         string         `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                   //NFT카드구분코드
 	NftCrdGrdCd        string         `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                //NFT카드등급코드
 	NftCrdAfltCd       string         `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`           //NFT카드계열코드
@@ -27,14 +29,13 @@ type NftCrd struct {
 	UtltyCrdIstdt      sql.NullTime   `json:"utilty_card_installationdate" gorm:"column:utlty_crd_istdt"`      //유틸리티카드장착일
 	UtltyCrdMontReledt sql.NullTime   `json:"utilty_card_mount_relesdate" gorm:"column:utlty_crd_mont_reledt"` //유틸리티카드장착해제일
 	BizWltRegId        string         `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`                  //업무지갑등록ID
+	CmbnRcgnValue      string         `json:"combination_recognition_value" gorm:"column:cmbn_rcgn_value"`     //조합식별값
+	CertKy             string         `json:"certfc_key" gorm:"column:cert_ky"`                                //인증키
+	SaleNftCrdRegId    string         `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"`            //판매NFT카드등록ID
 	Regdt              time.Time      `json:"registdate" gorm:"column:regdt"`                                  //등록일
 	Regr               string         `json:"regusr" gorm:"column:regr"`                                       //등록자
 	Moddt              sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     //수정일
 	Modifr             sql.NullString `json:"modusr" gorm:"column:modifr"`                                     //수정자
-	CertKy             string         `json:"certfc_key" gorm:"column:cert_ky"`                                //인증키
-	CmbnRcgnValue      string         `json:"combination_recognition_value" gorm:"column:cmbn_rcgn_value"`     //조합식별값
-	NftCrdIssNo        string         `json:"nft_card_issue_number" gorm:"column:nft_crd_iss_no"`              //NFT카드발행번호
-	NftCrdIssSeq       int64          `json:"nft_card_issue_seq" gorm:"column:nft_crd_iss_seq"`                //NFT카드발행SEQ
 }
 
 // TableName : nft_crd
