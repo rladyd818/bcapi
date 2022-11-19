@@ -151,3 +151,71 @@ type NftCrdPriceInfo struct {
 func (NftCrdPriceInfo) TableName() string {
 	return "nft_crd_price_info"
 }
+
+// UninCrdMingInfo : 유니온카드민팅정보
+type UninCrdMingInfo struct {
+	UninCrdMingRegId string `json:"union_card_mintg_reg_id" gorm:"primary_key; column:unin_crd_ming_reg_id"` //유니온카드민팅등록ID
+	NftCrdDvCd       string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                           //NFT카드구분코드
+	NftCrdGrdCd      string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                        //NFT카드등급코드
+	NftCrdAfltCd     string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`                   //NFT카드계열코드
+	IssQnt           int64  `json:"issue_quantity" gorm:"column:iss_qnt"`                                    //발행수량
+	IssCpltQnt       int64  `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                         //발행완료수량
+	NftNm            string `json:"nft_name" gorm:"column:nft_nm"`                                           //NFT명
+	NftDestn         string `json:"nft_desctn" gorm:"column:nft_destn"`                                      //NFT설명
+}
+
+// TableName : union_card_mintg_info
+func (UninCrdMingInfo) TableName() string {
+	return "union_card_mintg_info"
+}
+
+// UninCrdMingJobInfo : 유니온카드민팅작업정보
+type UninCrdMingJobInfo struct {
+	UninCrdMingRegId string `json:"union_card_mintg_reg_id" gorm:"primary_key; column:unin_crd_ming_reg_id"` //유니온카드민팅등록ID
+	Seq              int64  `json:"seq" gorm:"primary_key; column:seq"`                                      //SEQ
+	NftMingStCd      string `json:"nft_mintg_state_code" gorm:"column:nft_ming_st_cd"`                       //NFT민팅상태코드
+	CertKy           string `json:"certfc_key" gorm:"column:cert_ky"`                                        //인증키
+	NftCrdNo         string `json:"nft_card_number" gorm:"column:nft_crd_no"`                                //NFT카드번호
+	TrsnId           string `json:"transaction_id" gorm:"column:trsn_id"`                                    //트랜잭션ID
+	NftTknId         string `json:"nft_token_id" gorm:"column:nft_tkn_id"`                                   //NFT토큰ID
+	MingCpldt        string `json:"mintg_compdt" gorm:"column:ming_cpldt"`                                   //민팅완료일
+}
+
+// TableName : union_card_mintg_job_info
+func (UninCrdMingJobInfo) TableName() string {
+	return "union_card_mintg_job_info"
+}
+
+// UninCrdMingInfo : 유니온카드민팅정보
+type UninCrdMingInfo struct {
+	UninCrdMingRegId string `json:"union_card_mintg_reg_id" gorm:"primary_key; column:unin_crd_ming_reg_id"` //유니온카드민팅등록ID
+	NftCrdDvCd       string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                           //NFT카드구분코드
+	NftCrdGrdCd      string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                        //NFT카드등급코드
+	NftCrdAfltCd     string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`                   //NFT카드계열코드
+	IssQnt           int64  `json:"issue_quantity" gorm:"column:iss_qnt"`                                    //발행수량
+	IssCpltQnt       int64  `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                         //발행완료수량
+	NftNm            string `json:"nft_name" gorm:"column:nft_nm"`                                           //NFT명
+	NftDestn         string `json:"nft_desctn" gorm:"column:nft_destn"`                                      //NFT설명
+}
+
+// TableName : union_card_mintg_info
+func (UninCrdMingInfo) TableName() string {
+	return "union_card_mintg_info"
+}
+
+// UninCrdMingJobInfo : 유니온카드민팅작업정보
+type UninCrdMingJobInfo struct {
+	UninCrdMingRegId string `json:"union_card_mintg_reg_id" gorm:"primary_key; column:unin_crd_ming_reg_id"` //유니온카드민팅등록ID
+	Seq              int64  `json:"seq" gorm:"primary_key; column:seq"`                                      //SEQ
+	NftMingStCd      string `json:"nft_mintg_state_code" gorm:"column:nft_ming_st_cd"`                       //NFT민팅상태코드
+	CertKy           string `json:"certfc_key" gorm:"column:cert_ky"`                                        //인증키
+	NftCrdNo         string `json:"nft_card_number" gorm:"column:nft_crd_no"`                                //NFT카드번호
+	TrsnId           string `json:"transaction_id" gorm:"column:trsn_id"`                                    //트랜잭션ID
+	NftTknId         string `json:"nft_token_id" gorm:"column:nft_tkn_id"`                                   //NFT토큰ID
+	MingCpldt        string `json:"mintg_compdt" gorm:"column:ming_cpldt"`                                   //민팅완료일
+}
+
+// TableName : union_card_mintg_job_info
+func (UninCrdMingJobInfo) TableName() string {
+	return "union_card_mintg_job_info"
+}
