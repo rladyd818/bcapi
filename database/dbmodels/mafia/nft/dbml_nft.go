@@ -165,6 +165,7 @@ type UninCrdMingInfo struct {
 	CertKyPfx        string `json:"certfc_key_prfix" gorm:"column:cert_ky_pfx"`                              //인증키프리픽스
 	IssNoPfx         string `json:"issue_number_prfix" gorm:"column:iss_no_pfx"`                             //발행번호프리픽스
 	ImgFilePfx       string `json:"img_file_prfix" gorm:"column:img_file_pfx"`                               //이미지파일프리픽스
+	SaleNftCrdRegId  string `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"`                    //판매NFT카드등록ID
 }
 
 // TableName : union_card_mintg_info
