@@ -185,3 +185,36 @@ func (s *S3Info) CreateBucket(bucketName string, region types.BucketLocationCons
 	}
 	fmt.Println(output.Location)
 }
+
+// NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
+// @Summary
+// @Description
+// @Param pNftCrdDvCd string, pOrgFldr string, pTgtFldr string
+// @Return result bool, imgUrl string, errCd string, errMsg string
+func NftCardMove(pNftCrdDvCd string, pOrgFldr string, pTgtFldr string) (result bool, imgUrl string, errCd string, errMsg string) {
+
+	// AWS S3 Client 생성
+	//s3Client := AwsS3Client()
+	//s3Client.CopyObject()
+
+	//uploader := manager.NewUploader(s3Client)
+	//uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
+	//	Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+	//	Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
+	//	Body:   upldFile,
+	//})
+	//if err != nil {
+	//	// 오류 회신
+	//	c.JSON(http.StatusOK, gin.H{
+	//		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+	//		bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+	//	})
+	//	return
+	//}
+	//
+	//utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+	//
+	//apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+
+	return true, "", "", ""
+}

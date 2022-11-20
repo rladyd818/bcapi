@@ -238,3 +238,15 @@ type StkRwrd struct {
 type MafCrdStkRwrdListInqReply struct {
 	StkRwrdList []StkRwrd `json:"stakg_reward_list"` //스테이킹보상목록
 }
+
+// NFT 1155 Type Json
+type Nft1155Json struct {
+	Name        string                `json:"name"`
+	Description string                `json:"description"`
+	Image       string                `json:"image"`
+	Properties  []Nft1155JsonProperty `json:"properties"`
+}
+
+type Nft1155JsonProperty struct {
+	Property string `json:"property"`
+}

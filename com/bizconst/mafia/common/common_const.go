@@ -15,9 +15,11 @@ const (
 	MafiaBucketBwKeyFile = 1 // 업무 지갑 키파일
 	MafiaBucketMmKeyFile = 2 // 회원 지갑 키파일
 
-	MafiaBucketAbiFile = 0 // abi 파일
-	MafiaBucketFile    = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
-	MafiaBucketExFile  = 2 // 관리자 엑셀 파일
+	MafiaBucketAbiFile        = 0 // abi 파일
+	MafiaBucketFile           = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
+	MafiaBucketExFile         = 2 // 관리자 엑셀 파일
+	MafiaBucketNftCrdFile     = 3 // 마피아 NFT 카드 이미지, Json 파일
+	MafiaBucketNftUninCrdFile = 4 // 마피아 유니온 카드 이미지, Json  파일
 )
 
 // 페이징

@@ -2,14 +2,23 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngnft "bcapi/com/bizmodels/mafiamng/mngnft"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
+	"context"
+	"encoding/json"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
+	"io/ioutil"
+	"os"
 	"strconv"
+	//gim "github.com/ozankasikci/go-image-merge"
 )
 
 func init() {
@@ -24,11 +33,11 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 	var (
 		uninCrdMingList []dbmlmafianft.UninCrdMingInfo // 유니온카드민팅정보
-		pMafCrdMing     *bmlmafiamngnft.MafCrdMing
+
 	)
 
 	// 민팅 현황 테이블 조회
-	d := db.Select("unin_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn")
+	d := db.Select("unin_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
 	d = d.Table("unin_crd_ming_info")
 	rows, err := d.Scan(&uninCrdMingList).Rows()
 	defer rows.Close()
@@ -48,37 +57,121 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 		}
 
 		// 완료된 수량 이어서 민팅
-		for i := 1; i <= uninCrdMingInfo.IssCpltQnt; i++ {
-			var curSeq string
-			curSeq = strconv.Itoa(i)
-			curLen := 4 - len(curSeq)
-			curSeqString := utility.LeftPad2Len(curSeq, "0", curLen)
+		for i := uninCrdMingInfo.IssCpltQnt + 1; i <= uninCrdMingInfo.IssQnt; i++ {
 
-			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftCrdDvCd
-			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftCrdGrdCd
-			pMafCrdMing.NftCrdNm = uninCrdMingInfo.NftNm
-			pMafCrdMing.NftCrdDestn = uninCrdMingInfo.NftDestn
-			pMafCrdMing.NftCrdImgUrl = uninCrdMingInfo.ImgFilePfx + curSeqString
-			pMafCrdMing.CertKy = uninCrdMingInfo.CertKyPfx + curSeqString
+			var (
+				curSeq    string              // 카드발행번호
+				newNftCrd dbmlmafianft.NftCrd //NFT카드 정보 조회용
+			)
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->pMafCrdMing", pMafCrdMing)
+			curSeq = strconv.Itoa(i)                                                                                      // 일련번호
+			curSeqString := utility.LeftPad2Len(curSeq, "0", 4)                                                           // 일련번호 문자로 변환
+			curImgFileNm := uninCrdMingInfo.ImgFilePfx + curSeqString + ".png"                                            // 이미지 파일명
+			curImgUrl := useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile] + "/" + curImgFileNm // 이미지 파일 url
 
-			// 민팅 서비스 호출
-			resultFlag, errCd, errMsg, ret := MafCrdMingReqJob(db, pMafCrdMing, pAdmnInfo, pClient)
+			// NFT 민팅 요청 정보 생성
+			mafCrdMing := bmlmafiamngnft.MafCrdMing{
+				NftCrdDvCd:      uninCrdMingInfo.NftCrdDvCd,
+				NftCrdGrdCd:     uninCrdMingInfo.NftCrdGrdCd,
+				NftCrdNm:        uninCrdMingInfo.NftNm,
+				NftCrdDestn:     uninCrdMingInfo.NftDestn,
+				NftCrdImgUrl:    curImgUrl,
+				CertKy:          uninCrdMingInfo.CertKyPfx + curSeqString,
+				SaleNftCrdRegId: uninCrdMingInfo.SaleNftCrdRegId,
+				AdmnNo:          pAdmnInfo.AdmnNo,
+				UtltyCrdMontYn:  "N",
+				BlkchnDvCd:      "BC00100001",
+				SmctrtAddr:      "0x6a5256e09263cbf735fd66d5afbc72ad32f5e925",
+			}
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMing", mafCrdMing)
+
+			//// 민팅 서비스 호출
+			//var resultFlag bool = false
+			//resultFlag = true
+			resultFlag, errCd, errMsg, mafCrdMingReply := MafCrdMingReqJob(db, &mafCrdMing, pAdmnInfo, pClient)
 			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", resultFlag)
 			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errCd)
 			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errMsg)
-			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->ret", ret)
+			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMingReply", mafCrdMingReply)
 
 			// 민팅된 카드 조회
+			err := db.Where("nft_crd_no = ?", mafCrdMingReply.NftCrdNo).First(&newNftCrd)
+			if err.Error != nil {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
-			// NFT meta data json 파일 생성
+			// 민팅 성공하면 json 파일 생성하여 s3 이미지에 업로드
+			if resultFlag {
 
-			// NFT meta data json 파일 업로드
-			// https: //mafiarunc.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//유니온카드
-			// https: //mafiarmaf.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//마피아카드
+				// 이미지 업로드
+				//var (
+				//	tgtImgFldr string = "" // 이미지 업로드 대상 url
+				//)
+				//tgtImgFldr = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + mafCrdMingReply.NftCrdNo
+				//utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->tgtImgFldr", tgtImgFldr)
 
-			// 민팅 완료건수 업데이트
+				// NFT meta data json 파일 생성
+				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
+				var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
+				var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
+				nft1155JsonProperty.Property = ""
+				nft1155JsonProperties = append(nft1155JsonProperties, nft1155JsonProperty)
+
+				nft1155Json := bmlmafiamngnft.Nft1155Json{
+					Name:        uninCrdMingInfo.NftNm,
+					Description: uninCrdMingInfo.NftDestn,
+					Image:       curImgUrl,
+					Properties:  nft1155JsonProperties,
+				}
+
+				metadataJson, err := json.MarshalIndent(nft1155Json, "", " ")
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				var nft1155JsonFileUrl string
+				var nft1155JsonFileNm string
+				nft1155JsonFileNm = strconv.Itoa(int(newNftCrd.NftTknId)) + ".json"
+				nft1155JsonFileUrl = useConfig.LocalImageFilePath + "/" + nft1155JsonFileNm
+
+				err = ioutil.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// NFT meta data json 파일 업로드
+				// https: //mafiarunc.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//유니온카드
+				// https: //mafiarmaf.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//마피아카드
+				f, err := os.Open(nft1155JsonFileUrl)
+
+				// AWS S3 Client 생성
+				s3Client := utility.AwsS3Client()
+
+				uploader := manager.NewUploader(s3Client)
+				uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
+					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
+					Key:    aws.String(nft1155JsonFileNm),
+					Body:   f,
+				})
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+
+				// 민팅 완료건수 업데이트
+				err = db.Exec(`
+				UPDATE cnft.unin_crd_ming_info SET
+				iss_cplt_qnt = iss_cplt_qnt + 1
+				WHERE unin_crd_ming_reg_id = ?`, uninCrdMingInfo.UninCrdMingRegId).Error
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+			} else {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 		}
 
@@ -108,7 +201,19 @@ func MafCrdMing(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bm
 
 	// 마피아 카드 중복 민팅 체크
 
-	// 랜덤 이미지 생성
+	//// 랜덤 이미지 생성
+	//// accepts *Grid instances, grid unit count x, grid unit count y
+	//// returns an *image.RGBA object
+	//grids := []*gim.Grid{
+	//	{ImageFilePath: "file.jpg"},
+	//	{ImageFilePath: "file.png"},
+	//}
+	//rgba, err := gim.New(grids, 2, 1).Merge()
+	//
+	//// save the output to jpg or png
+	//file, err := os.Create("file/path.jpg|png")
+	//err = jpeg.Encode(file, rgba, &jpeg.Options{Quality: 80})
+	//err = png.Encode(file, rgba)
 
 	// NFT meta data json 파일 생성
 
