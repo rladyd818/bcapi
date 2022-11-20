@@ -282,7 +282,6 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 // @Param
 // @Success 200 {object}
 // @Failure 400 {string}
-// @Router
 func UploadGcloudFile(pLocalFilePath string, pUploadPath string, pUploadFileName string) (result bool, fileurl string, errCd string, errMsg string) {
 	ctx := context.Background()
 	client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))
