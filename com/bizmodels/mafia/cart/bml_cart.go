@@ -158,6 +158,7 @@ type CartPostNFileForCartUnfySrch struct {
 	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	Regdt            string `json:"registdate"`              //등록일
 	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
 	FileUrl          string `json:"file_url"`                //파일URL
@@ -236,6 +237,7 @@ type PostNFileForCartPostSrch struct {
 	Ctt              string `json:"contents"`                //내용
 	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
 	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
@@ -371,6 +373,7 @@ type PostNFilesForCartInfoInq struct {
 	Ctt              string `json:"contents"`                //내용
 	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
 	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
@@ -415,6 +418,7 @@ type PostInfoForBltnAtclListInq struct {
 	BlkMmbYn     string `json:"blok_member_fg"`         //차단회원여부
 	Ctt          string `json:"contents"`               //내용
 	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
+	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
 	ComentCnt    int64  `json:"comment_count"`          //댓글수
 	Regdt        string `json:"registdate"`             //등록일
 }
@@ -1201,8 +1205,8 @@ type PostForBrdPostListInq struct {
 	PostFileList     []PostFileForBrdPostListInq `json:"post_file_list"`
 }
 
-// PostInfoForBrdPostListInq 게시물 목록
-type PostInfoForBrdPostListInq struct {
+// PostNFileForBrdPostListInq 게시물 목록
+type PostNFileForBrdPostListInq struct {
 	PostRegId        string
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
@@ -1213,8 +1217,14 @@ type PostInfoForBrdPostListInq struct {
 	Ctt              string `json:"contents"`                //내용
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	Regdt            string `json:"registdate"`              //등록일
+	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
+	FileUrl          string `json:"file_url"`                //파일URL
+	FileTotal        int    // 파일의 총 개수
+	FileSeq          int    // 파일 순번
 }
 
 // PostFileForBrdPostListInq 게시물파일목록

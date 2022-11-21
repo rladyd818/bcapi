@@ -164,8 +164,8 @@ func (MmbLgnHist) TableName() string {
 
 // MmbFrnd : 회원 친구
 type MmbFrnd struct {
-	MmbRegId     string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	MmbFrndRegId string       `json:"member_friend_reg_id" gorm:"column:mmb_frnd_reg_id"`  //회원친구등록ID
+	MmbRegId     string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID - 친구를 요청한 회원
+	MmbFrndRegId string       `json:"member_friend_reg_id" gorm:"column:mmb_frnd_reg_id"`  //회원친구등록ID - 친구 등록된 회원
 	NotcYn       string       `json:"note_fg" gorm:"column:notc_yn"`                       //알림여부
 	Regdt        time.Time    `json:"registdate" gorm:"column:regdt"`                      //등록일
 	Moddt        sql.NullTime `json:"moddate" gorm:"column:moddt"`                         //수정일
@@ -178,8 +178,8 @@ func (MmbFrnd) TableName() string {
 
 // MmbBlk : 회원 차단
 type MmbBlk struct {
-	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	BlkMmbRegId string    `json:"blok_member_reg_id" gorm:"column:blk_mmb_reg_id"`     //차단회원등록ID
+	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID - 차단을 요청한 회원
+	BlkMmbRegId string    `json:"blok_member_reg_id" gorm:"column:blk_mmb_reg_id"`     //차단회원등록ID - 차단된 회원
 	Blkfrddt    time.Time `json:"blokfrenddate" gorm:"column:blkfrddt"`                //차단일
 }
 
