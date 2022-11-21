@@ -190,3 +190,30 @@ type UninCrdMingJobInfo struct {
 func (UninCrdMingJobInfo) TableName() string {
 	return "union_card_mintg_job_info"
 }
+
+// SaleNftCrd : 판매NFT카드
+type SaleNftCrd struct {
+	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	NftCrdDvCd      string    `json:"nft_card_div_code" gorm:"primary_key; column:nft_crd_dv_cd"`        //NFT카드구분코드
+	NftCrdGrdCd     string    `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"`     //NFT카드등급코드
+	SaleQnt         int64     `json:"sl_quantity" gorm:"column:sale_qnt"`                                //판매수량
+	SaleCpltQnt     int64     `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                     //판매완료수량
+	NftNm           string    `json:"nft_name" gorm:"column:nft_nm"`                                     //NFT명
+	NftDestn        string    `json:"nft_desctn" gorm:"column:nft_destn"`                                //NFT설명
+	SaleStCd        string    `json:"sl_state_code" gorm:"column:sale_st_cd"`                            //판매상태코드
+	SaleBlkchnDvCd  string    `json:"sl_blockchain_div_code" gorm:"column:sale_blkchn_dv_cd"`            //판매블록체인구분코드
+	SaleCoinTknCd   string    `json:"sl_coin_token_code" gorm:"column:sale_coin_tkn_cd"`                 //판매코인토큰코드
+	SaleCoinTknQnt  string    `json:"sl_coin_token_quantity" gorm:"column:sale_coin_tkn_qnt"`            //판매코인토큰수량
+	SaleLegtDvCd    string    `json:"sl_leglter_div_code" gorm:"column:sale_legt_dv_cd"`                 //판매법정화폐구분코드
+	SaleLegtPrice   int64     `json:"sl_leglter_price" gorm:"column:sale_legt_price"`                    //판매법정화폐가격
+	SaleImgUrl      string    `json:"sl_img_url" gorm:"column:sale_img_url"`                             //판매이미지URL
+	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string    `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자
+}
+
+// TableName : sale_nft_crd
+func (SaleNftCrd) TableName() string {
+	return "sale_nft_crd"
+}
