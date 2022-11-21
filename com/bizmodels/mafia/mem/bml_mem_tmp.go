@@ -38,6 +38,13 @@ type MmbCleanReply struct {
 	CartsNo       []string
 	CartPostsNo   []string
 	PostComentsNo []string
+	Sympty        []SymptyInfo
+}
+
+type SymptyInfo struct {
+	CartPostRegId string
+	MmbRegId      string
+	SymptyIconCd  string
 }
 
 // Cart : 카르텔
@@ -130,4 +137,15 @@ type PostNComent struct {
 	PRegr             string         `json:"regusr" gorm:"column:regr"`                                     //등록자
 	PModdt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                   //수정일
 	PModifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                   //수정자
+}
+
+type PostSymptyMmbInfo struct {
+	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
+	MmbRegId      string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`           //회원등록ID
+	SymptyIconCd  string    `json:"sympaty_icon_code" gorm:"column:sympty_icon_cd"`                //공감아이콘코드
+	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr          string    `json:"regusr" gorm:"column:regr"`                                     //등록자
+	MmbStCd       string    `json:"member_state_code" gorm:"column:mmb_st_cd"`                     //회원상태코드
+	MmbNo         string    `json:"member_number" gorm:"column:mmb_no"`                            //회원번호
+	Nick          string    `json:"nickname" gorm:"column:nick"`                                   //닉네임
 }

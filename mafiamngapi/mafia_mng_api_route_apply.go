@@ -39,13 +39,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 로그인
-	rgMngApiLg := r.Group("/lg")
+	rgMngApiLg := r.Group("/lg").Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
 	}
 
 	// 로그인
-	rgMngApiLgn := r.Group("/lgn").Use(Validator())
+	rgMngApiLgn := r.Group("/lgn").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                // W-MNG-LGI-01-003	관리자 로그아웃 요청
@@ -106,7 +106,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(Validator())
+	rgAppApiNft := r.Group("/nft").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListInqReq)          // W-MNG-NFT-01-001	마피아 카드 목록 조회
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
@@ -130,7 +130,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// WLT
-	rgAppApiWlt := r.Group("/wlt").Use(Validator())
+	rgAppApiWlt := r.Group("/wlt").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                         // W-MNG-WLT-01-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq)                // W-MNG-WLT-01-002 회원 지갑 상세 정보 조회

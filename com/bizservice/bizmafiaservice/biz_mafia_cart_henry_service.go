@@ -1832,7 +1832,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	var (
 		reply        bmlmafiacart.BltnAtclListInqReply
 		cartNEnty    bmlmafiacart.CartNEnty
-		postList     []bmlmafiacart.PostInfoForBltnAtclListInq
+		postList     []bmlmafiacart.PostNFileForBltnAtclListInq
 		postFileList []bmlmafiacart.PostFileForBltnAtclListInq
 		err          error
 		enc          *utility.ErrNCode
@@ -1859,6 +1859,11 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 					, mps_post.cnt													SymptyCnt
 					, cp.coment_tot_cnt 											ComentCnt
 					, cp.regdt 														Regdt
+					, cp.file_apnd_yn 																	FileApndYn
+					, post_file.apnd_file_dv_cd 														ApndFileDvCd
+					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), post_file.file_logic_path, '') 	FileUrl
+					, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id)	FileTotal
+					, row_number() over (partition by cp.cart_post_reg_id order by cp.regdt) 			FileSeq
 					`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1887,6 +1892,9 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 		Joins(`inner join (select * from cart_brd_auth where inq = ?) cba
 					on cba.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
+		// 게시물의 첨부파일
+		Joins(`left join post_file
+					on post_file.cart_post_reg_id = cp.cart_post_reg_id`).
 		Order(`cp.regdt desc`).
 		Scan(&postList).Error
 	if err != nil {
@@ -1895,43 +1903,50 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postList)", postList)
 
+	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
+	var (
+		postNum int    = 0  // 게시물의 번호
+		fileNum int         // 각 게시물의 첨부파일 번호 - 게시물 append 시 총개수로 초기화되며, 첨부파일이 append 될 때마다 감소하여 0이 되면 게시물의 번호가 증가됨.
+		bltnNo  string = "" // 게시물이 변경되는 기준이 되는 게시물 번호
+	)
+
 	for _, v := range postList {
-		err = db.Select(`pf.apnd_file_dv_cd 															ApndFileDvCd
-							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	FileUrl
-							`).
-			Table(`(select * from post_file where cart_post_reg_id = ?) pf`, v.PostRegId).
-			// 게시물 상태 게시중
-			Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
-					on cp.cart_post_reg_id = pf.cart_post_reg_id`, v.PostRegId, bcnmafiacart.CartPosting).
-			Joins(`inner join (select * from mmb_info) mmb_info
-					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
-			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
-         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Scan(&postFileList).Error
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postFileList) v.PostRegId", v.PostRegId)
-			enc = enc.NewErrNCode("BltnAtclListInq --> Scan(&postFileList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
+		if strings.Compare(bltnNo, v.BltnNo) != 0 {
+			reply.PostList = append(reply.PostList, bmlmafiacart.PostForBltnAtclListInq{
+				BltnNo:       v.BltnNo,
+				PostMmbNo:    v.PostMmbNo,
+				PostMmbStCd:  v.PostMmbStCd,
+				PostMmbNick:  v.PostMmbNick,
+				BlkMmbYn:     v.BlkMmbYn,
+				Ctt:          v.Ctt,
+				SymptyIconCd: v.SymptyIconCd,
+				SymptyCnt:    v.SymptyCnt,
+				ComentCnt:    v.ComentCnt,
+				Regdt:        v.Regdt,
+				PostFileList: postFileList,
+			})
+			bltnNo = v.BltnNo
+			fileNum = v.FileTotal
 		}
 
-		if len(postFileList) < 1 || postFileList == nil {
-			postFileList = make([]bmlmafiacart.PostFileForBltnAtclListInq, 0)
+		// 첨부파일여부가 Y이고, 첨부파일 수가 0보다 클 경우 첨부파일이 존재
+		if strings.Compare(v.FileApndYn, bcnmafiacart.FlagY) == 0 && v.FileTotal > 0 {
+			if strings.Compare(bltnNo, v.BltnNo) == 0 {
+				reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileForBltnAtclListInq{
+					ApndFileDvCd: v.ApndFileDvCd,
+					FileUrl:      v.FileUrl,
+				})
+				fileNum--
+			}
+			// 첨부파일이 모두 등록되면 게시물 번호를 증가
+			if fileNum == 0 {
+				postNum++
+			}
+		} else {
+			// 첨부파일이 존재하지 않을 경우 첨부파일 목록을 비우고 게시물 번호 증가
+			reply.PostList[postNum].PostFileList = make([]bmlmafiacart.PostFileForBltnAtclListInq, 0)
+			postNum++
 		}
-
-		reply.PostList = append(reply.PostList, bmlmafiacart.PostForBltnAtclListInq{
-			BltnNo:       v.BltnNo,
-			PostMmbNo:    v.PostMmbNo,
-			PostMmbStCd:  v.PostMmbStCd,
-			PostMmbNick:  v.PostMmbNick,
-			BlkMmbYn:     v.BlkMmbYn,
-			Ctt:          v.Ctt,
-			SymptyIconCd: v.SymptyIconCd,
-			SymptyCnt:    v.SymptyCnt,
-			ComentCnt:    v.ComentCnt,
-			Regdt:        v.Regdt,
-			PostFileList: postFileList,
-		})
-		postFileList = nil
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
@@ -1951,8 +1966,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 		reply     bmlmafiacart.CartMenuInqReply
 		cartNEnty bmlmafiacart.CartNEnty
 		profile   bmlmafiacart.ProfileForCartMenuInq
-		brds      []bmlmafiacart.BrdForCartMenuInq
-		brdAuth   bmlmafiacart.BrdAuthForCartMenuInq
+		brdInfos  []bmlmafiacart.BrdInfoForCartMenuInq
 		brdNAuths []bmlmafiacart.BrdNAuthForCartMenuInq
 		err       error
 		enc       *utility.ErrNCode
@@ -2001,11 +2015,18 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	reply.CartMmbGrdNm = profile.CartMmbGrdNm
 
 	// 카르텔의 게시판 목록
-	err = db.Select(`cart_brd.brd_no 											BrdNo
-						, cart_brd.brd_typ_cd 										BrdTypCd
-						, com_cd_info.com_cd_nm 									BrdTypNm
-						, cart_brd.brd_nm 											BrdNm
+	err = db.Select(`cart_brd.brd_no 		BrdNo
+						, cart_brd.brd_typ_cd 		BrdTypCd
+						, com_cd_info.com_cd_nm 	BrdTypNm
+						, cart_brd.brd_nm 			BrdNm
 						, if(mmb_cart_brd_bkmk.cart_brd_reg_id is null, 'N', 'Y') 	BrdBkmkYn
+						, cba.cart_mmb_grd_cd 		CartMmbGrdCd
+						, cba.reg					RegYn
+						, cba.inq		 			InqYn
+						, cba.chg		 			ChgYn
+						, cba.del	 				DelYn
+						, cba.mvg	 				MvgYn
+						, cba.admn_auth_yn	 		AdmnAuthYn
 						`).
 		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing).
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
@@ -2014,45 +2035,34 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
     				on mmb_cart_brd_bkmk.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join com_cd_info
 					on com_cd_info.com_cd = cart_brd.brd_typ_cd`).
-		Scan(&brds).Error
+		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
+    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
+					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
+					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
+		Scan(&brdInfos).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartMenuInq --> Scan(&brds)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&brds)", brds)
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&brdInfos)", brdInfos)
 
-	for _, v := range brds {
-		err = db.Select(`cba.cart_mmb_grd_cd CartMmbGrdCd
-							, cba.reg				RegYn
-							, cba.inq		 		InqYn
-							, cba.chg		 		ChgYn
-							, cba.del	 			DelYn
-							, cba.mvg	 			MvgYn
-							, cba.admn_auth_yn	 	AdmnAuthYn
-							`).
-			Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_no = ?) cart_brd`,
-				cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdNo).
-			Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
-			Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
-    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
-					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
-					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
-			Limit(1).Find(&brdAuth).Error
-		if err != nil {
-			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
-
+	for _, v := range brdInfos {
 		brdNAuths = append(brdNAuths, bmlmafiacart.BrdNAuthForCartMenuInq{
 			BrdNo:     v.BrdNo,
 			BrdTypCd:  v.BrdTypCd,
 			BrdNm:     v.BrdNm,
 			BrdBkmkYn: v.BrdBkmkYn,
-			BrdAuth:   brdAuth,
+			BrdAuth: bmlmafiacart.BrdAuthForCartMenuInq{
+				CartMmbGrdCd: v.CartMmbGrdCd,
+				RegYn:        v.RegYn,
+				InqYn:        v.InqYn,
+				ChgYn:        v.ChgYn,
+				DelYn:        v.DelYn,
+				MvgYn:        v.MvgYn,
+				AdmnAuthYn:   v.AdmnAuthYn,
+			},
 		})
 	}
 
@@ -2380,7 +2390,6 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlm
 		reply       bmlmafiacart.BrdListInqReply
 		cartNEnty   bmlmafiacart.CartNEnty
 		cartBrdList []bmlmafiacart.BrdForBrdListInq
-		brdAuth     bmlmafiacart.BrdAuthForBrdListInq
 		brdNAuths   []bmlmafiacart.BrdNAuthForBrdListInq
 		err         error
 		enc         *utility.ErrNCode
@@ -2399,6 +2408,13 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlm
 					, cart_brd.brd_typ_cd 	BrdTypCd
 					, cci.com_cd_nm 		BrdTypNm
 					, cart_brd.brd_nm 		BrdNm
+					, cba.cart_mmb_grd_cd 	CartMmbGrdCd
+					, cba.reg             	RegYn
+					, cba.inq             	InqYn
+					, cba.chg             	ChgYn
+					, cba.del             	DelYn
+					, cba.mvg             	MvgYn
+					, cba.admn_auth_yn    	AdmnAuthYn
 					`).
 		// 게시판 상태 : 사용중
 		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing).
@@ -2407,6 +2423,12 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlm
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from com_cd_info) cci
 					on cci.com_cd = cart_brd.brd_typ_cd`).
+		Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
+    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
+					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
+					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
 		Find(&cartBrdList).Error
 	if err != nil {
 		enc = enc.NewErrNCode("BrdListInq --> Find(&cartBrdList)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
@@ -2414,37 +2436,20 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlm
 	}
 
 	for _, v := range cartBrdList {
-		err = db.Select(`cba.cart_mmb_grd_cd CartMmbGrdCd
-							, cba.reg				RegYn
-							, cba.inq		 		InqYn
-							, cba.chg		 		ChgYn
-							, cba.del	 			DelYn
-							, cba.mvg	 			MvgYn
-							, cba.admn_auth_yn	 	AdmnAuthYn
-							`).
-			Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_no = ?) cart_brd`,
-				cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdNo).
-			Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
-			Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
-    				on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
-					on mi.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`inner join (select * from cart_brd_auth where cart_mmb_grd_cd = ?) cba
-					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
-			Limit(1).Find(&brdAuth).Error
-		if err != nil {
-			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
-
 		brdNAuths = append(brdNAuths, bmlmafiacart.BrdNAuthForBrdListInq{
 			BrdNo:    v.BrdNo,
 			BrdTypCd: v.BrdTypCd,
 			BrdTypNm: v.BrdTypNm,
 			BrdNm:    v.BrdNm,
-			BrdAuth:  brdAuth,
+			BrdAuth: bmlmafiacart.BrdAuthForBrdListInq{
+				CartMmbGrdCd: v.CartMmbGrdCd,
+				RegYn:        v.RegYn,
+				InqYn:        v.InqYn,
+				ChgYn:        v.ChgYn,
+				DelYn:        v.DelYn,
+				MvgYn:        v.MvgYn,
+				AdmnAuthYn:   v.AdmnAuthYn,
+			},
 		})
 	}
 

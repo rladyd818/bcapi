@@ -974,6 +974,9 @@ func PrettyString(str string) (string, error) {
 // GinBodyLogMiddleware gin 응답 본문 로깅 미들웨어
 func GinBodyLogMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+			return
+		}
 		blw := &bodyLogWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
 		c.Writer = blw
 		c.Next()

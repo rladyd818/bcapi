@@ -408,8 +408,8 @@ type PostForBltnAtclListInq struct {
 	PostFileList []PostFileForBltnAtclListInq `json:"post_file_list"`
 }
 
-// PostInfoForBltnAtclListInq 게시물 목록
-type PostInfoForBltnAtclListInq struct {
+// PostNFileForBltnAtclListInq 게시물 목록
+type PostNFileForBltnAtclListInq struct {
 	PostRegId    string
 	BltnNo       string `json:"bulletin_number"`        //게시번호
 	PostMmbNo    string `json:"post_member_number"`     //게시회원번호
@@ -421,6 +421,11 @@ type PostInfoForBltnAtclListInq struct {
 	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
 	ComentCnt    int64  `json:"comment_count"`          //댓글수
 	Regdt        string `json:"registdate"`             //등록일
+	FileApndYn   string `json:"file_appendix_fg"`       //파일첨부여부
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+	FileTotal    int    // 파일의 총 개수
+	FileSeq      int    // 파일 순번
 }
 
 // PostFileForBltnAtclListInq 게시물파일목록
@@ -458,12 +463,19 @@ type BrdNAuthForCartMenuInq struct {
 	BrdAuth   BrdAuthForCartMenuInq `json:"board_authority"`   //게시판권한
 }
 
-// BrdForCartMenuInq 게시판목록
-type BrdForCartMenuInq struct {
-	BrdNo     string `json:"board_number"`      //게시판번호
-	BrdTypCd  string `json:"board_type_code"`   //게시판유형코드
-	BrdNm     string `json:"board_name"`        //게시판명
-	BrdBkmkYn string `json:"board_bookmark_fg"` //게시판즐겨찾기여부
+// BrdInfoForCartMenuInq 게시판목록
+type BrdInfoForCartMenuInq struct {
+	BrdNo        string `json:"board_number"`            //게시판번호
+	BrdTypCd     string `json:"board_type_code"`         //게시판유형코드
+	BrdNm        string `json:"board_name"`              //게시판명
+	BrdBkmkYn    string `json:"board_bookmark_fg"`       //게시판즐겨찾기여부
+	CartMmbGrdCd string `json:"cartl_member_grade_code"` //카르텔회원등급코드
+	RegYn        string `json:"reg_fg"`                  //등록여부
+	InqYn        string `json:"inquiry_fg"`              //조회여부
+	ChgYn        string `json:"change_fg"`               //수정여부
+	DelYn        string `json:"delete_fg"`               //삭제여부
+	MvgYn        string `json:"moving_fg"`               //이동여부
+	AdmnAuthYn   string `json:"admin_authority_fg"`      //관리자권한여부
 }
 
 // BrdAuthForCartMenuInq 게시판권한
@@ -540,10 +552,17 @@ type BrdListInqReply struct {
 
 // BrdForBrdListInq 게시판목록
 type BrdForBrdListInq struct {
-	BrdNo    string `json:"board_number"`    //게시판번호
-	BrdTypCd string `json:"board_type_code"` //게시판유형코드
-	BrdTypNm string `json:"board_type_name"` //게시판유형명
-	BrdNm    string `json:"board_name"`      //게시판명
+	BrdNo        string `json:"board_number"`            //게시판번호
+	BrdTypCd     string `json:"board_type_code"`         //게시판유형코드
+	BrdTypNm     string `json:"board_type_name"`         //게시판유형명
+	BrdNm        string `json:"board_name"`              //게시판명
+	CartMmbGrdCd string `json:"cartl_member_grade_code"` //카르텔회원등급코드
+	RegYn        string `json:"reg_fg"`                  //등록여부
+	InqYn        string `json:"inquiry_fg"`              //조회여부
+	ChgYn        string `json:"change_fg"`               //수정여부
+	DelYn        string `json:"delete_fg"`               //삭제여부
+	MvgYn        string `json:"moving_fg"`               //이동여부
+	AdmnAuthYn   string `json:"admin_authority_fg"`      //관리자권한여부
 }
 
 // BrdNAuthForBrdListInq 게시판목록
