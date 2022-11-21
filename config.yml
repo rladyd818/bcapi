@@ -51,6 +51,8 @@ real_service:
       - "mafia-r-abi-file"
       - "mafia-r-file"
       - "mafia-r-ex-down"
+      - "mafiarmaf"
+      - "mafiarunc"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
@@ -160,6 +162,8 @@ dev_service:
       - "mafia-d-abi-file"
       - "mafia-d-file"
       - "mafia-d-ex-down"
+      - "mafiadmaf-d"
+      - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
@@ -248,7 +252,7 @@ local_service:
   system_log:
     local_directory: "D:/DevelopmentSource/Golang/application/go/src/log"
   image_file:
-    local_directory: ""
+    local_directory: "./tempfile"
     image_url: ""
   upload_file:
     local_directory: "D:/DevelopmentSource/Golang/application/go/src/file"
@@ -269,6 +273,8 @@ local_service:
       - "mafia-d-abi-file"
       - "mafia-d-file"
       - "mafia-d-ex-down"
+      - "mafiadmaf-d"
+      - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"

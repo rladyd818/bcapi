@@ -15,9 +15,11 @@ const (
 	MafiaBucketBwKeyFile = 1 // 업무 지갑 키파일
 	MafiaBucketMmKeyFile = 2 // 회원 지갑 키파일
 
-	MafiaBucketAbiFile = 0 // abi 파일
-	MafiaBucketFile    = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
-	MafiaBucketExFile  = 2 // 관리자 엑셀 파일
+	MafiaBucketAbiFile        = 0 // abi 파일
+	MafiaBucketFile           = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
+	MafiaBucketExFile         = 2 // 관리자 엑셀 파일
+	MafiaBucketNftCrdFile     = 3 // 마피아 NFT 카드 이미지, Json 파일
+	MafiaBucketNftUninCrdFile = 4 // 마피아 유니온 카드 이미지, Json  파일
 )
 
 // 페이징
@@ -57,6 +59,10 @@ const (
 	WltStatusUse     = "WL00100001" // 사용
 	WltStatusNotUse  = "WL00100002" // 미사용
 	WltStatusBlocked = "WL00100003" // 정지
+
+	// 화폐구분
+	LegtKrw = "BC00800001" // Korea Won
+	LegtUsd = "BC00800002" // US Dollar
 )
 
 // 알림
@@ -496,6 +502,8 @@ const (
 	E001100004Msg = "Transaction 처리중에 오류가 발생했습니다."
 	E001100005    = "E001100005"
 	E001100005Msg = "올바르지 않은 OTP 인증 번호 입니다. 다시 확인하신 후 입력해 주시기 바랍니다."
+	E001100006    = "E001100006"
+	E001100006Msg = "판매 정보를 가져오는 중에 오류가 발생했습니다."
 
 	// 카르텔 오류
 	E001200001    = "E001200001"

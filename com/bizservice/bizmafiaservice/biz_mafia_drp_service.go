@@ -623,3 +623,182 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 
 	return true, "", "", ret
 }
+
+// SaleNftCrdListInqReqJob : 판매 NFT 카드 목록 조회 요청 작업
+// @Summary : 판매중엔 NFT 카드를 조회한다.
+// @Description :
+// @Param db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNftCrdListInq, client web3.Client
+// @Return bool, string, string, string, bmlmafiadrp.SaleNftCrdListInqReply
+func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNftCrdListInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.SaleNftCrdListInqReply) {
+	var ret bmlmafiadrp.SaleNftCrdListInqReply
+
+	dbSaleNftCrdInfo := db.Select(`
+		nft_sale_no,
+		nft_crd_dv_cd,
+		CASE nft_crd_dv_cd
+			WHEN 'NF00100001' THEN 'S카드'
+			WHEN 'NF00100002' THEN 'A카드'
+			WHEN 'NF00100003' THEN '일반 카드'
+			WHEN 'NF00100004' THEN '유틸리티 카드'
+			WHEN 'NF00100005' THEN '유니온 카드'
+			WHEN 'NF00100006' THEN 'NFT 카드'
+			ELSE ''
+		END as nft_crd_dv_nm,
+		nft_crd_grd_cd,
+		CASE nft_crd_grd_cd
+			WHEN 'NF00200001' THEN '등급없음'
+			WHEN 'NF00200002' THEN 'S등급 카드'
+			WHEN 'NF00200011' THEN 'A등급 카드'
+			WHEN 'NF00200021' THEN 'Music'
+			WHEN 'NF00200022' THEN 'Art'
+			WHEN 'NF00200023' THEN 'Fashion'
+			WHEN 'NF00200024' THEN 'Influence'
+			WHEN 'NF00200031' THEN '부스트 카드'
+			WHEN 'NF00200032' THEN '업그레이드 카드'
+			WHEN 'NF00200033' THEN '재조합 카드'
+			WHEN 'NF00200041' THEN '콘실리에르 카드'
+			WHEN 'NF00200042' THEN '회계사 카드'
+			WHEN 'NF00200043' THEN '마담 카드'
+			WHEN 'NF00200044' THEN '스파이 카드'
+			ELSE ''
+		END as nft_crd_grd_nm,
+		sale_qnt,
+		sale_cplt_qnt,
+		nft_nm,
+		nft_destn,
+		sale_st_cd,
+		CASE sale_st_cd
+			WHEN 'NF01500001' THEN '등록'
+			WHEN 'NF01500002' THEN '민팅중'
+			WHEN 'NF01500003' THEN '민팅완료'
+			WHEN 'NF01500004' THEN '판매중'
+			WHEN 'NF01500005' THEN '판매중단'
+			WHEN 'NF01500006' THEN '판매종료'
+			WHEN 'NF01500007' THEN '판매완료'
+			WHEN 'NF01500008' THEN '판매취소'
+			WHEN 'NF01500009' THEN '판매예약대기'
+			WHEN 'NF01500010' THEN '판매예약중'
+			ELSE ''
+		END as sale_st_nm,
+		sale_coin_tkn_cd,
+		CASE sale_coin_tkn_cd
+			WHEN 'BC00200001' THEN 'ETH'
+			WHEN 'BC00200002' THEN 'Klaytn'
+			WHEN 'BC00200003' THEN 'Mafi'
+			ELSE ''
+		END as sale_coin_tkn_nm,
+		sale_coin_tkn_qnt,
+		sale_legt_dv_cd,
+		sale_legt_price,
+		sale_img_url
+	`)
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Table("sale_nft_crd")
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004'")
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Scan(&ret.NftCrdSaleList)
+	if err := dbSaleNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdListInqReply{}
+	}
+
+	for idx, saleInfo := range ret.NftCrdSaleList {
+		coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(saleInfo.SaleCoinTknCd, saleInfo.SaleLegtDvCd)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->GetCoinLegtPriceRatio")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+			return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdListInqReply{}
+		}
+
+		ret.NftCrdSaleList[idx].SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(saleInfo.SaleLegtPrice)).String()
+	}
+
+	return true, "", "", ret
+}
+
+// SaleNftCrdInfoInqReqJob : 판매 NFT 카드 정보 조회 요청 작업
+// @Summary : 판매 NFT 카드 정보를 조회한다.
+// @Description :
+// @Param db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNftCrdInfoInq, client web3.Client
+// @Return bool, string, string, string, bmlmafiadrp.SaleNftCrdInfoInqReply
+func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNftCrdInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.SaleNftCrdInfoInqReply) {
+	var ret bmlmafiadrp.SaleNftCrdInfoInqReply
+
+	dbSaleNftCrdInfo := db.Select(`
+		nft_crd_dv_cd,
+		CASE nft_crd_dv_cd
+			WHEN 'NF00100001' THEN 'S카드'
+			WHEN 'NF00100002' THEN 'A카드'
+			WHEN 'NF00100003' THEN '일반 카드'
+			WHEN 'NF00100004' THEN '유틸리티 카드'
+			WHEN 'NF00100005' THEN '유니온 카드'
+			WHEN 'NF00100006' THEN 'NFT 카드'
+			ELSE ''
+		END as nft_crd_dv_nm,
+		nft_crd_grd_cd,
+		CASE nft_crd_grd_cd
+			WHEN 'NF00200001' THEN '등급없음'
+			WHEN 'NF00200002' THEN 'S등급 카드'
+			WHEN 'NF00200011' THEN 'A등급 카드'
+			WHEN 'NF00200021' THEN 'Music'
+			WHEN 'NF00200022' THEN 'Art'
+			WHEN 'NF00200023' THEN 'Fashion'
+			WHEN 'NF00200024' THEN 'Influence'
+			WHEN 'NF00200031' THEN '부스트 카드'
+			WHEN 'NF00200032' THEN '업그레이드 카드'
+			WHEN 'NF00200033' THEN '재조합 카드'
+			WHEN 'NF00200041' THEN '콘실리에르 카드'
+			WHEN 'NF00200042' THEN '회계사 카드'
+			WHEN 'NF00200043' THEN '마담 카드'
+			WHEN 'NF00200044' THEN '스파이 카드'
+			ELSE ''
+		END as nft_crd_grd_nm,
+		sale_qnt,
+		sale_cplt_qnt,
+		nft_nm,
+		nft_destn,
+		sale_st_cd,
+		CASE sale_st_cd
+			WHEN 'NF01500001' THEN '등록'
+			WHEN 'NF01500002' THEN '민팅중'
+			WHEN 'NF01500003' THEN '민팅완료'
+			WHEN 'NF01500004' THEN '판매중'
+			WHEN 'NF01500005' THEN '판매중단'
+			WHEN 'NF01500006' THEN '판매종료'
+			WHEN 'NF01500007' THEN '판매완료'
+			WHEN 'NF01500008' THEN '판매취소'
+			WHEN 'NF01500009' THEN '판매예약대기'
+			WHEN 'NF01500010' THEN '판매예약중'
+			ELSE ''
+		END as sale_st_nm,
+		sale_coin_tkn_cd,
+		CASE sale_coin_tkn_cd
+			WHEN 'BC00200001' THEN 'ETH'
+			WHEN 'BC00200002' THEN 'Klaytn'
+			WHEN 'BC00200003' THEN 'Mafi'
+			ELSE ''
+		END as sale_coin_tkn_nm,
+		sale_coin_tkn_qnt,
+		sale_legt_dv_cd,
+		sale_legt_price,
+		sale_img_url
+	`)
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Table("sale_nft_crd")
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004' AND nft_sale_no = ?", pSaleNftCrdInfoInq.NftSaleNo)
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Scan(&ret)
+	if err := dbSaleNftCrdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdInfoInqReqJob-->Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
+	}
+
+	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(ret.SaleCoinTknCd, ret.SaleLegtDvCd)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdInfoInqReqJob-->GetCoinLegtPriceRatio")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
+	}
+
+	ret.SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(ret.SaleLegtPrice)).String()
+
+	return true, "", "", ret
+}
