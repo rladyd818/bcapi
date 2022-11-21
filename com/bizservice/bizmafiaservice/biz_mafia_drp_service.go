@@ -701,6 +701,17 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdListInqReply{}
 	}
 
+	for idx, saleInfo := range ret.NftCrdSaleList {
+		coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(saleInfo.SaleCoinTknCd, saleInfo.SaleLegtDvCd)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->GetCoinLegtPriceRatio")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+			return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdListInqReply{}
+		}
+
+		ret.NftCrdSaleList[idx].SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(saleInfo.SaleLegtPrice)).String()
+	}
+
 	return true, "", "", ret
 }
 
@@ -779,6 +790,15 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
 	}
+
+	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(ret.SaleCoinTknCd, ret.SaleLegtDvCd)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdInfoInqReqJob-->GetCoinLegtPriceRatio")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
+	}
+
+	ret.SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(ret.SaleLegtPrice)).String()
 
 	return true, "", "", ret
 }
