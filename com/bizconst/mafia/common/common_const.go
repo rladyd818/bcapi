@@ -59,6 +59,10 @@ const (
 	WltStatusUse     = "WL00100001" // 사용
 	WltStatusNotUse  = "WL00100002" // 미사용
 	WltStatusBlocked = "WL00100003" // 정지
+
+	// 화폐구분
+	LegtKrw = "BC00800001" // Korea Won
+	LegtUsd = "BC00800002" // US Dollar
 )
 
 // 알림

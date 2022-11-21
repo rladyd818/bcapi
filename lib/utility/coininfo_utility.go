@@ -2,13 +2,21 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"encoding/json"
+	"errors"
+	"github.com/shopspring/decimal"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm/logger"
+	"gorm.io/gorm/schema"
 	"io/ioutil"
 	"math/big"
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -27,6 +35,84 @@ type coinReciveInfo struct {
 	maxPrice         string `json:"max_price"`
 	prevClosingPrice string `json:"prev_closing_price"`
 	coinDate         string `json:"date"`
+}
+
+const defSyncPeriod = 11 * time.Minute
+const exprPeriod = 20 * time.Minute
+const selfLoadThr = 15 * time.Minute // db에서 가격 정보 획득 실패 또는 만료된 경우, 직접 정보 취득을 위한 대기 시간
+
+type coinSyncCtxType struct {
+	db         *gorm.DB
+	mu4Info    sync.Mutex
+	exprTm     time.Time
+	selfLoadTm time.Time
+}
+
+var coinSyncCtx coinSyncCtxType
+
+type coinPriceInfo struct {
+	coinTknQnt decimal.Decimal
+	legtPrice  decimal.Decimal
+}
+
+var coinPriceKlayUsd coinPriceInfo
+
+func init() {
+	db, err := initDb(GetConfig().DataBaseTarget)
+	if err != nil {
+		PrintLog(bcncommon.SystemLogError, "init(coin_utility)->initDb", err)
+		return
+	}
+
+	coinSyncCtx.db = db
+	var nextSync time.Duration
+	nextSync, err = syncCoinPriceInfoFromDb(&coinSyncCtx)
+	if err != nil {
+		coinSyncCtx.exprTm = time.Now()
+		coinSyncCtx.selfLoadTm = coinSyncCtx.exprTm
+
+		nextSync = time.Second // need fast sync here!
+		PrintLog(bcncommon.SystemLogError, "init(coin_utility)->syncPriceInfoFromDb", err)
+	}
+
+	go func() {
+		timer := time.NewTimer(nextSync)
+
+		for {
+			select {
+			case <-timer.C:
+				nextSync, err = syncCoinPriceInfoFromDb(&coinSyncCtx)
+				if err != nil {
+					if coinSyncCtx.selfLoadTm.Before(time.Now()) {
+						_ = getPriceDirect(&coinSyncCtx, bcnmafiacommon.LegtUsd)
+					}
+				}
+
+				timer = time.NewTimer(nextSync)
+			}
+		}
+	}()
+}
+
+// due to cycle import issue, added db-init function below
+func initDb(target string) (*gorm.DB, error) {
+	dbConfig := target
+	gormConfig := &gorm.Config{NamingStrategy: schema.NamingStrategy{SingularTable: true}}
+
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		gormConfig = &gorm.Config{Logger: logger.Default.LogMode(logger.Info)}
+	}
+
+	db, err := gorm.Open(mysql.Open(dbConfig), gormConfig)
+
+	db.Set("gorm:table_options", "charset=utf8mb4")
+
+	if err != nil {
+		PrintLog(bcncommon.SystemLogError, "initDb", err)
+		panic(err)
+	}
+
+	return db, err
 }
 
 // GetPrice 코인 openAPI
@@ -174,4 +260,133 @@ func FloatStrToBigInt(floatStr string) *big.Int {
 	ret.SetString(finalStr, 10)
 
 	return ret
+}
+
+// function name : syncPriceInfoFromDb
+// @Summary : 코인 가격을 db에서 가져오는 함수
+// @Description :
+// @Param floatStr : db *gorm.DB, blkchnDvCd, coinTknCd, legtDvCd string
+// @Return : coinTknQnt, legtPrice decimal.Decimal, err error
+func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err error) {
+	var priceInfo []struct {
+		BlkchnDvCd string          `gorm:"column:blkchn_dv_cd"`
+		CoinTknCd  string          `gorm:"column:coin_tkn_cd"`
+		LegtDvCd   string          `gorm:"column:legt_dv_cd"`
+		CoinTknQnt decimal.Decimal `gorm:"column:coin_tkn_qnt"`
+		LegtPrice  decimal.Decimal `gorm:"column:legt_price"`
+		Moddt      time.Time       `gorm:"column:moddt"`
+		Curdt      time.Time       `gorm:"column:curdt"`
+	}
+
+	dbPrice := ctx.db.Table("coin_mrkp_info")
+	dbPrice = dbPrice.Select("blkchn_dv_cd, coin_tkn_cd, legt_dv_cd, coin_tkn_qnt, legt_price, moddt, now() AS curdt")
+	dbPrice = dbPrice.Limit(100).Find(&priceInfo)
+	if dbPrice.Error == nil && len(priceInfo) > 0 {
+		// assume that moddt for all rows are the same
+		elapsed := priceInfo[0].Curdt.Sub(priceInfo[0].Moddt)
+
+		if elapsed >= exprPeriod {
+			errMsg := "coinPrice info from db is expired"
+			PrintLog(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", errMsg)
+			return 30 * time.Second, errors.New(errMsg)
+		}
+
+		coinSyncCtx.mu4Info.Lock()
+		defer coinSyncCtx.mu4Info.Unlock()
+
+		// set coinPrice info
+		for _, info := range priceInfo {
+			if strings.Compare(info.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 && strings.Compare(info.LegtDvCd, bcnmafiacommon.LegtUsd) == 0 {
+				coinPriceKlayUsd.coinTknQnt = info.CoinTknQnt
+				coinPriceKlayUsd.legtPrice = info.LegtPrice
+			} else {
+				// not implemented
+			}
+		}
+
+		now := time.Now()
+		ctx.exprTm = now.Add(exprPeriod - elapsed)
+		ctx.selfLoadTm = now.Add(selfLoadThr - elapsed)
+
+		if defSyncPeriod > elapsed {
+			return defSyncPeriod - elapsed, nil
+		} else {
+			return time.Minute, nil
+		}
+	} else {
+		PrintLog(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", "failed to read coinPrice info from db. err:", dbPrice.Error)
+		return 10 * time.Second, dbPrice.Error // moddtInLocal is not set... so default time
+	}
+}
+
+func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
+	var currency string
+	if strings.Compare(legtDvCd, bcnmafiacommon.LegtKrw) == 0 {
+		currency = "krw"
+	} else if strings.Compare(legtDvCd, bcnmafiacommon.LegtUsd) == 0 {
+		currency = "usd"
+	} else {
+		return errors.New("unsupported legtDvCd")
+	}
+
+	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=ethereum,klay-token&vs_currencies=" + currency)
+	if hErr != nil {
+		return hErr
+	}
+
+	defer func() {
+		if resp.Body.Close() != nil {
+			PrintLog(bcncommon.SystemLogError, "getPriceDirect", "failed to close response")
+		}
+	}()
+
+	var coinInfo map[string]map[string]float64
+
+	dec := json.NewDecoder(resp.Body)
+	err = dec.Decode(&coinInfo)
+	if err != nil {
+		return err
+	} else {
+		for _, coin := range coinInfo {
+			if coin[currency] == 0 {
+				return errors.New("failed to get price info from CoinGecko")
+			}
+		}
+	}
+
+	ctx.mu4Info.Lock()
+	defer ctx.mu4Info.Unlock()
+
+	// implemented klay-usd only
+	coinPriceKlayUsd.coinTknQnt = decimal.NewFromFloat(1 / coinInfo["klay-token"][currency])
+	coinPriceKlayUsd.legtPrice = decimal.NewFromFloat(coinInfo["klay-token"][currency])
+
+	now := time.Now()
+	ctx.exprTm = now.Add(exprPeriod)
+	ctx.selfLoadTm = now.Add(selfLoadThr)
+
+	//PrintLog(bcncommon.SystemLogError, "getPriceDirect", "synced priceInfo directly.", coinPriceKlayUsd.coinTknQnt, coinPriceKlayUsd.legtPrice)
+
+	return nil
+}
+
+func GetCoinLegtPriceRatio(coinTknCd, legtDvCd string) (coinTknQnt, legtPrice decimal.Decimal, err error) {
+	var coin *coinPriceInfo
+
+	// find target coinInfo first
+	if strings.Compare(coinTknCd, bcnmafiacommon.CoinTknKlay) == 0 && strings.Compare(legtDvCd, bcnmafiacommon.LegtUsd) == 0 {
+		coin = &coinPriceKlayUsd
+	} else {
+		return decimal.Zero, decimal.Zero, errors.New("unsupported coinTknCd or legtDvCd... not implemented")
+	}
+
+	coinSyncCtx.mu4Info.Lock()
+	defer coinSyncCtx.mu4Info.Unlock()
+
+	// check whether it is expired and return
+	if time.Now().Before(coinSyncCtx.exprTm) {
+		return coin.coinTknQnt, coin.legtPrice, nil
+	} else {
+		return decimal.Zero, decimal.Zero, errors.New("price info is expired")
+	}
 }
