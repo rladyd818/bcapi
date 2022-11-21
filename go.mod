@@ -18,6 +18,7 @@ require (
 	github.com/gochain/gochain/v3 v3.4.9
 	github.com/gochain/web3 v0.2.87
 	github.com/google/uuid v1.2.0
+	github.com/hako/durafmt v0.0.0-20210608085754-5c1018a4e16b
 	github.com/hyperledger/fabric-sdk-go v1.0.0
 	github.com/imdario/mergo v0.3.13
 	github.com/markbates/goth v1.72.0
@@ -29,6 +30,7 @@ require (
 	github.com/tideland/gorest v2.15.5+incompatible
 	github.com/vasiliyaltunin/gorobots v0.0.0-20190109064117-26fdf0017bd8
 	github.com/xuri/excelize/v2 v2.6.1
+	github.com/xuri/nfp v0.0.0-20220409054826-5e722a1d9e22
 	google.golang.org/api v0.81.0
 	google.golang.org/appengine v1.6.7
 	google.golang.org/protobuf v1.28.0
@@ -100,7 +102,6 @@ require (
 	github.com/gorilla/securecookie v1.1.1 // indirect
 	github.com/gorilla/sessions v1.1.1 // indirect
 	github.com/gorilla/websocket v1.5.0 // indirect
-	github.com/hako/durafmt v0.0.0-20210608085754-5c1018a4e16b // indirect
 	github.com/hashicorp/golang-lru v0.5.5-0.20210104140557-80c98217689d // indirect
 	github.com/hashicorp/hcl v1.0.0 // indirect
 	github.com/hyperledger/fabric-config v0.0.5 // indirect
@@ -124,7 +125,6 @@ require (
 	github.com/modern-go/reflect2 v1.0.1 // indirect
 	github.com/mohae/deepcopy v0.0.0-20170929034955-c48cc78d4826 // indirect
 	github.com/morkid/gocache v1.0.0 // indirect
-	github.com/ozankasikci/go-image-merge v0.2.2 // indirect
 	github.com/pelletier/go-toml v1.8.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
@@ -151,7 +151,6 @@ require (
 	github.com/valyala/fasthttp v1.22.0 // indirect
 	github.com/weppos/publicsuffix-go v0.5.0 // indirect
 	github.com/xuri/efp v0.0.0-20220603152613-6918739fd470 // indirect
-	github.com/xuri/nfp v0.0.0-20220409054826-5e722a1d9e22 // indirect
 	github.com/zmap/zcrypto v0.0.0-20190729165852-9051775e6a2e // indirect
 	github.com/zmap/zlint v0.0.0-20190806154020-fd021b4cfbeb // indirect
 	go.opencensus.io v0.23.0 // indirect
