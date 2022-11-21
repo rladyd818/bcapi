@@ -162,8 +162,8 @@ dev_service:
       - "mafia-d-abi-file"
       - "mafia-d-file"
       - "mafia-d-ex-down"
-      - "mafiarmaf-d"
-      - "mafiarunc-d"
+      - "mafiadmaf-d"
+      - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"
@@ -273,8 +273,8 @@ local_service:
       - "mafia-d-abi-file"
       - "mafia-d-file"
       - "mafia-d-ex-down"
-      - "mafiarmaf-d"
-      - "mafiarunc-d"
+      - "mafiadmaf-d"
+      - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLZG7OEQEF"

@@ -64,10 +64,29 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				newNftCrd dbmlmafianft.NftCrd //NFT카드 정보 조회용
 			)
 
-			curSeq = strconv.Itoa(i)                                                                                      // 일련번호
-			curSeqString := utility.LeftPad2Len(curSeq, "0", 4)                                                           // 일련번호 문자로 변환
-			curImgFileNm := uninCrdMingInfo.ImgFilePfx + curSeqString + ".png"                                            // 이미지 파일명
-			curImgUrl := useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile] + "/" + curImgFileNm // 이미지 파일 url
+			curSeq = strconv.Itoa(i)                                           // 일련번호
+			curSeqString := utility.LeftPad2Len(curSeq, "0", 4)                // 일련번호 문자로 변환
+			curImgFileNm := uninCrdMingInfo.ImgFilePfx + curSeqString + ".png" // 이미지 파일명
+			//curImgUrl := useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile] + "/" + curImgFileNm // 이미지 파일 url
+
+			fImage, err := os.Open("./uploadfile/nftimage/mafia_ia.png")
+
+			// AWS S3 Client 생성
+			imageS3Client := utility.AwsS3Client()
+			imageUploader := manager.NewUploader(imageS3Client)
+
+			uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Key:    aws.String("CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
+				Body:   fImage,
+			})
+			if err != nil {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			curImgUrl := uploadOutput.Location
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 			// NFT 민팅 요청 정보 생성
 			mafCrdMing := bmlmafiamngnft.MafCrdMing{
@@ -96,20 +115,13 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMingReply", mafCrdMingReply)
 
 			// 민팅된 카드 조회
-			err := db.Where("nft_crd_no = ?", mafCrdMingReply.NftCrdNo).First(&newNftCrd)
-			if err.Error != nil {
+			err = db.Where("nft_crd_no = ?", mafCrdMingReply.NftCrdNo).First(&newNftCrd).Error
+			if err != nil {
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 민팅 성공하면 json 파일 생성하여 s3 이미지에 업로드
 			if resultFlag {
-
-				// 이미지 업로드
-				//var (
-				//	tgtImgFldr string = "" // 이미지 업로드 대상 url
-				//)
-				//tgtImgFldr = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + mafCrdMingReply.NftCrdNo
-				//utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->tgtImgFldr", tgtImgFldr)
 
 				// NFT meta data json 파일 생성
 				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
@@ -140,19 +152,20 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
+				//time.Sleep(2 * time.Second)
+
 				// NFT meta data json 파일 업로드
 				// https: //mafiarunc.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//유니온카드
 				// https: //mafiarmaf.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//마피아카드
-				f, err := os.Open(nft1155JsonFileUrl)
+				jsons3Client := utility.AwsS3Client()
+				jsonUploader := manager.NewUploader(jsons3Client)
 
-				// AWS S3 Client 생성
-				s3Client := utility.AwsS3Client()
+				jsonFile, err := os.Open(nft1155JsonFileUrl)
 
-				uploader := manager.NewUploader(s3Client)
-				uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
+				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
 					Key:    aws.String(nft1155JsonFileNm),
-					Body:   f,
+					Body:   jsonFile,
 				})
 				if err != nil {
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -179,6 +192,29 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 	return true, "", ""
 }
+
+// 이미지 업로드
+//var (
+//	tgtImgFldr string = "" // 이미지 업로드 대상 url
+//)
+//tgtImgFldr = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + mafCrdMingReply.NftCrdNo
+//utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->tgtImgFldr", tgtImgFldr)
+//// Copy an object to another name.
+//
+//// CopyObject is "Pull an object from the source bucket + path".
+//// The semantics of CopySource varies depending on whether you're using Amazon S3 on Outposts,
+//// or through access points.
+//// See https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html#API_CopyObject_RequestSyntax
+//fmt.Println("Copy an object from another bucket to our bucket.")
+//_, err = client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+//Bucket:     aws.String(name),
+//CopySource: aws.String(name + "/path/myfile.jpg"),
+//Key:        aws.String("other/file.jpg"),
+//})
+//
+//if err != nil {
+//panic("Couldn't copy the object to a new key")
+//}
 
 // MafCrdMing : 마피아 카드 민팅
 // @Summary :
