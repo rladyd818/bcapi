@@ -655,8 +655,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 	// 조회하는 회원 상태코드
 	err = db.Select("mmb_st_cd").Table("mmb_info").Where("mmb_no = ?", pMmbInfoReq.InqMmbNo).Find(&inqStCd).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->inqRegId InqMmbNo : ", pMmbInfoReq.InqMmbNo, err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700026, err.Error())
+		utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->inqStCd InqMmbNo : ", pMmbInfoReq.InqMmbNo, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
 		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 	// 본인 친구들 ID

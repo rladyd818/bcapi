@@ -153,7 +153,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 		err = d2.Count(&nftSCrdUseCnt).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MpagMmbInfoInq-->nftUseSCrdCnt UseSCrdCnt : ", nftSCrdUseCnt, err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700024, err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700038, err.Error())
 			return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiamem.MpagMmbInfoReply{}
 		}
 

@@ -1,5 +1,5 @@
 # system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIAMNGAPI, MAFIABATCH
-system_run_mode: "MAFIAAPPAPI"
+system_run_mode: "MAFIAMNGAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
