@@ -986,7 +986,7 @@ func GinBodyLogMiddleware() gin.HandlerFunc {
 			PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
 		}
 
-		PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Response", "\n", GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", res, "\n")
+		PrintLog(bcncommon.SystemLogDebug, "\nAPI Response ::::::::::::::", "\n", GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", res, "\n")
 	}
 }
 

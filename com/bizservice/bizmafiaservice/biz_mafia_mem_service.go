@@ -58,6 +58,13 @@ import (
 )
 
 var (
+	// 토큰의 접속구분코드를 로그인구분코드로 변환
+	cntnToLgnDvCd = map[string]string{
+		"CM00500001": "MB00200001", // APP(CM00500001) : APP 로그인(MB00200001)
+		"CM00500002": "MB00200003", // Web(CM00500002) : 모바일웹 로그인(MB00200003)
+		"CM00500003": "MB00200002", // Mobile Web(CM00500003) : 웹 로그인(MB00200002)
+	}
+
 	// 소셜 인증 공급자의 공통코드와 공급자명
 	providersName = map[string]string{
 		"MB00400001": "kakao",
@@ -694,6 +701,7 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 		MmbSocCertCd: pMsgi.MmbSocCertCd,
 		LgnStCd:      stLoginSocial["Y"],
 		LgnIp:        pTokenInfo.TokenMmbCntnIP,
+		LgnDvCd:      cntnToLgnDvCd[pTokenInfo.TokenCntnDvCd],
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "saveMmbLgnHist --> mmbLgnHist", mmbLgnHist)
 	switch {
@@ -3781,15 +3789,19 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 		cartPosts             []bmlmafiamem.CartPost
 		carts                 []bmlmafiamem.Cart
 
+		socs       []string
+		delRegIds  []string
 		comentCnt  int64
 		err, txErr error
 		tx         *gorm.DB
 		crdValid   *gorm.DB
 
-		cart          dbmlmafiacart.Cart
-		cartPost      dbmlmafiacart.CartPost
-		postComent    dbmlmafiacart.PostComent
-		mmbPostSympty dbmlmafiacart.MmbPostSympty
+		cart           dbmlmafiacart.Cart
+		cartPost       dbmlmafiacart.CartPost
+		postComent     dbmlmafiacart.PostComent
+		mmbPostSympty  dbmlmafiacart.MmbPostSympty
+		mmbNtryCart    dbmlmafiacart.MmbNtryCart
+		mmbSocGearInfo dbmlmafiamem.MmbSocGearInfo
 	)
 
 	// DB 트랜잭션 시작
@@ -3803,6 +3815,54 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 
 	if err = tx.Error; err != nil {
 		return reply, false, "", err.Error()
+	}
+
+	// 소셜로그인 테이블 정리
+	crdValid = tx.Select(`msgi.mmb_reg_id`).Table(`mmb_soc_gear_info msgi`).Joins(`left join mmb_info mi on mi.mmb_reg_id = msgi.mmb_reg_id`).
+		Where(`mi.mmb_reg_id is null`)
+	err = crdValid.Find(&socs).Error
+	if err != nil {
+		tx.Rollback()
+		return reply, false, "", err.Error()
+	}
+	crdValid = nil
+	for _, t := range socs {
+		crdValid = tx.Where(`mmb_reg_id = ?`, t).Delete(&mmbSocGearInfo)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			return reply, false, "", err.Error()
+		}
+		if crdValid.RowsAffected == 1 {
+			reply.Soc = append(reply.Soc, t)
+		} else {
+			tx.Rollback()
+			return reply, false, "", "미피아 소셜 가입 정보 삭제 실패"
+		}
+	}
+
+	// 카르텔 가입정보 테이블 정리
+	crdValid = tx.Select(`mnc.mmb_reg_id`).Table(`cart c`).Joins(`inner join mmb_ntry_cart mnc on mnc.cart_reg_id = c.cart_reg_id`).
+		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id`).Where(`mi.mmb_reg_id is null`)
+	err = crdValid.Find(&delRegIds).Error
+	if err != nil {
+		tx.Rollback()
+		return reply, false, "", err.Error()
+	}
+	crdValid = nil
+	for _, u := range delRegIds {
+		crdValid = tx.Where(`mmb_reg_id = ?`, u).Delete(&mmbNtryCart)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			return reply, false, "", err.Error()
+		}
+		if crdValid.RowsAffected == 1 {
+			reply.NtryCart = append(reply.NtryCart, u)
+		} else {
+			tx.Rollback()
+			return reply, false, "", "카르텔 가입 정보 삭제 실패"
+		}
 	}
 
 	// 카르텔의 보스 조회

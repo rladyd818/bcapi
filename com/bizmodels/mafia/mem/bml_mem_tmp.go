@@ -35,6 +35,8 @@ type MmbInfoForDel struct {
 }
 
 type MmbCleanReply struct {
+	Soc           []string
+	NtryCart      []string
 	CartsNo       []string
 	CartPostsNo   []string
 	PostComentsNo []string
