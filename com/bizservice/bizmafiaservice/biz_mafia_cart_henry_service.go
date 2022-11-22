@@ -35,6 +35,7 @@ var (
 	}
 )
 
+// regedMmb 가입된 회원의 필터링
 func regedMmb(db *gorm.DB, pMmbStCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTargetStep string, pWithdrawalDt time.Time) (enc *utility.ErrNCode) {
 	// 회원의 가입상태 확인
 	enc = checkSignUpProcessStep(db, pMmbStCd, pWebAppTokenInfo, pTargetStep, pWithdrawalDt)
