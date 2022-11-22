@@ -87,8 +87,9 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 
 	var (
 		mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
-		sCrdId           string
-		cartRegCrd       []string
+		nftSCrdCnt       int64 = 0 // nft 스타카드 보유 카운트
+		nftSCrdUseCnt    int64 = 0 // nft 스타카드 사용 카운트
+		nftSCrdNotUseCnt int64 = 0 // nft 스타카드 미사용 카운트
 	)
 
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 활동정보공개, 차단회원 수
@@ -131,32 +132,39 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 		mpagMmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
 	}
 
-	// 회원이 가지고 있는 s카드 id
-	err := db.Select("nft_crd_reg_id").Table("nft_crd").Where("cur_ownr_mmb_reg_id = ? AND nft_crd_st_cd = 'NF00300004' AND nft_crd_dv_cd = 'NF00100001'", pMmbInfo.MmbRegId).Find(&sCrdId).Error
+	// 회원이 가지고 있는 s카드 개수
+	// s카드 이고, 카드를 보유하거나 스테이킹 중
+	d1 := db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ? AND nft_crd_st_cd IN ('NF00300004', 'NF00300005') AND nft_crd_dv_cd = 'NF00100001'", pMmbInfo.MmbRegId)
+	err := d1.Count(&nftSCrdCnt).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MpagMmbInfoInq-->sCrdId MmbRegId : ", pMmbInfo.MmbRegId, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "MpagMmbInfoInq-->nftSCrdCnt SCrdCnt : ", nftSCrdCnt, err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700024, err.Error())
 		return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiamem.MpagMmbInfoReply{}
 	}
 
-	if len(sCrdId) > 0 {
-		// 전체카르텔에서 회원이 가진 s카드가 사용되는지 확인
-		err = db.Select("nft_crd_reg_id").Table("cart").Where("cart_st_cd IN('CA00100001', 'CA00100002', 'CA00100003')").Scan(&cartRegCrd).Error
+	// S카드 보유중일시
+	if nftSCrdCnt > 0 {
+
+		// 회원의 s카드중 카르텔 생성에 사용된 s카드 개수
+		// 보유자 본인, 카르텔등록S카드이며, 카르텔상태가(등록, 운영, 정지)이고 카드를 보유중이거나 스테이킹중
+		d2 := db.Table("nft_crd nc")
+		d2 = d2.Joins("INNER JOIN cart c ON c.nft_crd_reg_id = nc.nft_crd_reg_id AND c.cart_st_cd IN('CA00100001', 'CA00100002', 'CA00100003')")
+		d2 = d2.Where("cur_ownr_mmb_reg_id = ? AND nft_crd_st_cd IN ('NF00300004', 'NF00300005') AND nft_crd_dv_cd = 'NF00100001'", pMmbInfo.MmbRegId)
+		err = d2.Count(&nftSCrdUseCnt).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MpagMmbInfoInq-->useSCrd", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "MpagMmbInfoInq-->nftUseSCrdCnt UseSCrdCnt : ", nftSCrdUseCnt, err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700024, err.Error())
 			return false, bcnmafiacommon.E000700001, bcnmafiacommon.E000700001Msg, bmlmafiamem.MpagMmbInfoReply{}
 		}
 
-		// 카르텔 개설 가능 여부
-		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
-		for _, v := range cartRegCrd {
-			if v == sCrdId {
-				mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "N"
-				break
-			}
+		// 보유 S카드 - 사용된 S카드 = 현재 사용 가능한 S카드 수 체크
+		nftSCrdNotUseCnt = nftSCrdCnt - nftSCrdUseCnt
+
+		mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "N"
+		if nftSCrdNotUseCnt > 0 {
+			mpagMmbInfoReply.BasicInfo.CartOpenPosbYn = "Y"
 		}
 	}
-
 	return true, "", "", mpagMmbInfoReply
 }
 
