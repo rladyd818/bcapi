@@ -10,7 +10,6 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"database/sql"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -840,11 +839,6 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
 	}
 
-	// SaleImgUrl string `json:"sl_img_url"`  //판매이미지URL
-	// PchQnt string `json:"purchase_quantity"`  //구매수량
-	// CoinTknCd string `json:"coin_token_code"`  //코인토큰코드
-	// CoinTknQnt string `json:"coin_token_quantity"`  //코인토큰수량
-
 	// 가격정보를 만들기 위해 조회
 	var SaleNftCrd bmlmafiadrp.KlytSaleNftCrdPchQuery
 	dbSaleNftCrdInfo := db.Select(`
@@ -923,8 +917,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
 	}
-
-	fmt.Println("1달러당 코인 개수: ", coinBasePrice.String())
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->coinBasePrice", "1달러당 코인 갯수", coinBasePrice.String())
 
 	pchQnt, err := strconv.ParseInt(pKlytSaleNftCrdPch.PchQnt, 10, 64)
 	if err != nil {
@@ -954,17 +947,16 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 
 	// 1달러당 코인개수 * 법정화폐가격 = 카드 1개의 가격
 	crdPrice := coinBasePrice.Ceil().Mul(SaleLegtPriceDecimal)
-	if strings.Compare(crdPrice.String(), pKlytSaleNftCrdPch.CoinTknQnt) != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytSaleNftCrdPchReqJob-->compare price", "client", pKlytSaleNftCrdPch.CoinTknQnt, "server", crdPrice.String())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001)
-		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
-	}
 
 	// 카드 1개의 가격 * 구매개수 = 총 가격
 	totalPrice := crdPrice.Mul(pchQntDecimal)
-
-	fmt.Println("1개당 가격: ", crdPrice.String())
-	fmt.Println("토탈 가격: ", totalPrice.String())
+	if strings.Compare(totalPrice.String(), pKlytSaleNftCrdPch.CoinTknQnt) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytSaleNftCrdPchReqJob-->compare price", "client", pKlytSaleNftCrdPch.CoinTknQnt, "server", totalPrice.String())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001)
+		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
+	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->crdPrice", "1개당 가격", crdPrice.String())
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->totalPrice", "토탈 가격", totalPrice.String())
 
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
@@ -974,8 +966,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
 	}
-
-	fmt.Println("회원 보유 코인: ", wltInfo.HoldCoinQnt.String())
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->totalPrice", "회원 보유 코인", wltInfo.HoldCoinQnt.String())
 
 	// 카드 판매 가격보다 보유 밸런스가 작을 때
 	if totalPrice.Cmp(wltInfo.HoldCoinQnt) > 0 {
@@ -1142,8 +1133,8 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
 	}
 
-	ret.CoinTknCd = SaleNftCrd.SaleCoinTknCd
-	ret.CoinTknQnt = totalPrice.String()
+	ret.CoinTknCd = pKlytSaleNftCrdPch.CoinTknCd
+	ret.CoinTknQnt = pKlytSaleNftCrdPch.CoinTknQnt
 	ret.NftCrdDvCd = SaleNftCrd.NftCrdDvCd
 	ret.NftCrdDvNm = SaleNftCrd.NftCrdDvNm
 	ret.NftCrdGrdCd = SaleNftCrd.NftCrdGrdCd
@@ -1153,7 +1144,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 	ret.PchQnt = pKlytSaleNftCrdPch.PchQnt
 	ret.SaleCoinTknCd = SaleNftCrd.SaleCoinTknCd
 	ret.SaleCoinTknNm = SaleNftCrd.SaleCoinTknNm
-	ret.SaleCoinTknQnt = SaleNftCrd.SaleCoinTknQnt
+	ret.SaleCoinTknQnt = crdPrice.String()
 	ret.SaleImgUrl = SaleNftCrd.SaleImgUrl
 	ret.SaleLegtDvCd = SaleNftCrd.SaleLegtDvCd
 	ret.SaleLegtPrice = SaleNftCrd.SaleLegtPrice
