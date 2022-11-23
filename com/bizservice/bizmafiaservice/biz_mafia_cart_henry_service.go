@@ -1151,6 +1151,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					on cart_img.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`inner join rcmd_cart
 					on rcmd_cart.cart_reg_id = cart.cart_reg_id`).
+		Order(`rcmd_cart.srt_seq asc`).
 		Find(&rcmdCarts).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartMainInfoInq --> Find(&rcmdCarts)", bcnmafiacommon.E001201029, bcnmafiacommon.E001201029Caus, bcnmafiacommon.E001201029Msg, err)
@@ -1232,6 +1233,7 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListInqReq) (bm
 		Joins(`left join (select * from cart_post where post_st_cd = ? and date_format(regdt, '%Y-%m-%d') = curdate()) cart_post_new
 					on cart_post_new.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).
 		Group(`cart.cart_no, cart_img.img_logic_path, cart.cart_nm, cart.ntry_apv_yn`).
+		Order(`rcmd_cart.srt_seq asc`).
 		Scan(&rcmdCarts).Error
 	if err != nil {
 		enc = enc.NewErrNCode("RcmdCartListInq --> Scan(&rcmdCarts)", bcnmafiacommon.E001201029, bcnmafiacommon.E001201029Caus, bcnmafiacommon.E001201029Msg, err)
@@ -1387,7 +1389,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 					bcnmafiacommon.E001201036Msg, errors.New("탈퇴일 : "+cartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(cartNEnty.Wtddt.Time)))
 				return reply, false, enc.Code(), enc.Msg()
 			} else {
-				// 카르텔 탈퇴회원인 경우 7일 경과되었따면 재가입 처리
+				// 카르텔 탈퇴회원인 경우 7일 경과되었다면 재가입 처리
 				var (
 					cartNtryStCd string    // 카르텔 가입 상태 코드
 					ntryAprdt    time.Time // 가입 승인일
