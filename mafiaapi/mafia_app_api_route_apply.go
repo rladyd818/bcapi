@@ -176,6 +176,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiDrp.POST("/utiltynftcardpurchase", KlytUtltyNftCrdPchReq)          // DRP-04-001 유틸리티 NFT 카드 구매 요청
 		rgAppApiDrp.POST("/slnftcardlistinquiry", SaleNftCrdListInqReq)            // DRP-05-001 판매 NFT 카드 목록 조회
 		rgAppApiDrp.POST("/slnftcardinfoinquiry", SaleNftCrdInfoInqReq)            // DRP-05-002 판매 NFT 카드 정보 조회
+		rgAppApiDrp.POST("/slnftcardpurchase", KlytSaleNftCrdPchReq)               // DRP-06-001 Klaytn 판매 NFT 카드 구매 요청
 	}
 
 	// Staking
