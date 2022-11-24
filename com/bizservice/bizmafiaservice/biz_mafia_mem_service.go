@@ -2569,7 +2569,7 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 	}
 	crdValid = nil
 
-	reply.GoglOtimpKy = mmbInfo.GoglOtimpKy
+	reply.GoglOtimpKy = mmbInfo.ChgGoglOtimpKy
 	reply.MmbNo = mmbInfo.MmbNo
 
 	return reply, true, "", ""
