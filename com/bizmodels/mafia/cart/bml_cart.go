@@ -251,8 +251,9 @@ type CartMainInfoInqReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 type CartMainInfoInqReply struct {
-	RcmdCartList []RcmdCartForCartMainInfoInq `json:"recom_cartl_list"`  //추천카르텔목록
-	MmbCartList  []MmbCartForCartMainInfoInq  `json:"member_cartl_list"` //회원카르텔목록
+	RcmdCartList   []RcmdCartForCartMainInfoInq `json:"recom_cartl_list"`       //추천카르텔목록
+	MmbCartList    []MmbCartForCartMainInfoInq  `json:"member_cartl_list"`      //회원카르텔목록
+	CartOpenPosbYn string                       `json:"cartl_open_possible_fg"` //카르텔개설가능여부
 }
 
 // RcmdCartForCartMainInfoInq 추천카르텔목록
