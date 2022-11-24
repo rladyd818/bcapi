@@ -564,6 +564,26 @@ func getErrorMsgForCartPostSt(pPostRegId string, pPostStCd string) (enc *utility
 	return enc
 }
 
+// getCartOpenPosbYN 회원의 카르텔 개설 가능여부
+func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.ErrNCode) {
+	var (
+		crdValid *gorm.DB
+		err      error
+	)
+	crdValid = db.Select(`if(count(nc.nft_crd_reg_id) > 0, ?, ?)`, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbRegId).
+		Joins(`inner join (select * from nft_crd where nft_crd_st_cd IN (?, ?) AND nft_crd_dv_cd = ?) nc
+                    on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking, bcnmafiamem.NftCrdGrdS).
+		Joins(`inner join (select * from cart where cart_st_cd != ?) c
+                    on c.nft_crd_reg_id = nc.nft_crd_reg_id`, bcnmafiacart.CartLockOut)
+	err = crdValid.Limit(1).Find(&yn).Error
+	if err != nil {
+		db.Rollback()
+		enc = enc.NewErrNCode("getCartOpenPosbYN() -- > Find(&yn)", bcnmafiacommon.E001201002, bcnmafiacommon.E001201002Caus, bcnmafiacommon.E001201002Msg, err)
+	}
+	return
+}
+
 // CartMainUnfySrch
 // @Summary : CART-01-001	카르텔  메인  통합  검색
 // @Description : 권한확인 필요 없음
@@ -1191,6 +1211,12 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	if len(reply.MmbCartList) < 1 || reply.MmbCartList == nil {
 		reply.MmbCartList = make([]bmlmafiacart.MmbCartForCartMainInfoInq, 0)
+	}
+
+	// 회원의 카르텔 개설 가능여부
+	reply.CartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo.MmbRegId)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	return reply, true, "", ""
