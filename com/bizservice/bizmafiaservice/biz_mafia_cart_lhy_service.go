@@ -275,8 +275,49 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 		return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	// 현재 회원으로 가입된 회원 중 일반카드 4장 포함 이상 가지고 있는 회원
-	// 회원등급이 카포
+	// 정책 변경으로 인한 임시 주석 처리
+
+	//// 현재 회원으로 가입된 회원 중 일반카드 4장 포함 이상 가지고 있는 회원
+	//// 회원등급이 카포
+	//d2 := db.Select(`
+	//	mi.mmb_no,
+	//	nci.img_logic_path as prof_nft_crd_img_url,
+	//	mi.nick,
+	//	cc1.com_cd_nm as cart_mmb_grd_nm
+	//`)
+	//d2 = d2.Table("mmb_info mi")
+	//d2 = d2.Joins(`inner join (
+	//						select
+	//							cur_ownr_mmb_reg_id as mmb_reg_id,
+	//							nft_crd_dv_cd,
+	//							count(*) crd_cnt
+	//						from nft_crd
+	//						where nft_crd_st_cd in ('NF00300004','NF00300005')
+	//						and nft_crd_dv_cd = 'NF00100003'
+	//						group by cur_ownr_mmb_reg_id, nft_crd_dv_cd) mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.crd_cnt > 3`)
+	//d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400003'")
+	//d2 = d2.Joins("inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = ?", pCartUndbosTgtrInqReq.CartNo)
+	//d2 = d2.Joins("inner join (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA004' AND use_yn = 'Y') cc1 ON cc1.com_cd = mnc.cart_mmb_grd_cd")
+	//d2 = d2.Joins("left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_reg_id = mi.prof_nft_crd_reg_id")
+	//d2 = d2.Joins("left outer join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id")
+
+	//// 닉네임 검색
+	//if len(strings.TrimSpace(pCartUndbosTgtrInqReq.Srchw)) > 0 {
+	//	d2 = d2.Where("mi.nick like ?", "%"+strings.TrimSpace(pCartUndbosTgtrInqReq.Srchw)+"%")
+	//}
+	//
+	//// 페이징
+	//d2.Scopes(utility.MblePaginate(pCartUndbosTgtrInqReq.PageNo, pCartUndbosTgtrInqReq.Pagerecnum, "mi.nick"))
+	//
+	//// 언더보스	대상자 목록 검색
+	//if err := d2.Find(&undbosTgtrList).Error; err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "CartUndbosTgtrInq-->undbosTgtrList", err.Error())
+	//	return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
+
+	//// 현재 회원으로 가입된 회원 중 일반카드 4장 포함 이상 가지고 있는 회원
+
+	// 회원등급이 시민(일반)
 	d2 := db.Select(`
 		mi.mmb_no,
 		nci.img_logic_path as prof_nft_crd_img_url,
@@ -284,16 +325,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 		cc1.com_cd_nm as cart_mmb_grd_nm
 	`)
 	d2 = d2.Table("mmb_info mi")
-	d2 = d2.Joins(`inner join (
-							select 
-								cur_ownr_mmb_reg_id as mmb_reg_id, 
-								nft_crd_dv_cd, 
-								count(*) crd_cnt
-							from nft_crd 
-							where nft_crd_st_cd in ('NF00300004','NF00300005')
-							and nft_crd_dv_cd = 'NF00100003'
-							group by cur_ownr_mmb_reg_id, nft_crd_dv_cd) mhc on mhc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mhc.crd_cnt > 3`)
-	d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400003'")
+	d2 = d2.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = 'CA00400005' and mi.mmb_st_cd = 'MB00500005'")
 	d2 = d2.Joins("inner join cart crt on crt.cart_reg_id = mnc.cart_reg_id and crt.cart_no = ?", pCartUndbosTgtrInqReq.CartNo)
 	d2 = d2.Joins("inner join (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA004' AND use_yn = 'Y') cc1 ON cc1.com_cd = mnc.cart_mmb_grd_cd")
 	d2 = d2.Joins("left outer join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_reg_id = mi.prof_nft_crd_reg_id")
