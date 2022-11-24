@@ -574,7 +574,7 @@ func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.E
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbRegId).
 		Joins(`inner join (select * from nft_crd where nft_crd_st_cd IN (?, ?) AND nft_crd_dv_cd = ?) nc
                     on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking, bcnmafiamem.NftCrdGrdS).
-		Joins(`inner join (select * from cart where cart_st_cd != ?) c
+		Joins(`inner join (select * from cart where cart_st_cd <> ?) c
                     on c.nft_crd_reg_id = nc.nft_crd_reg_id`, bcnmafiacart.CartLockOut)
 	err = crdValid.Limit(1).Find(&yn).Error
 	if err != nil {
@@ -1154,11 +1154,12 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq) (bmlmafiacart.CartMainInfoInqReply, bool, string, string) {
 
 	var (
-		reply        bmlmafiacart.CartMainInfoInqReply
-		mmbCartLists []bmlmafiacart.MmbCartForCartMainInfoInq
-		rcmdCarts    []bmlmafiacart.RcmdCartForCartMainInfoInq
-		err          error
-		enc          *utility.ErrNCode
+		reply          bmlmafiacart.CartMainInfoInqReply
+		mmbCartLists   []bmlmafiacart.MmbCartForCartMainInfoInq
+		rcmdCarts      []bmlmafiacart.RcmdCartForCartMainInfoInq
+		err            error
+		enc            *utility.ErrNCode
+		cartOpenPosbYn string
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -1192,7 +1193,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, mmb_ntry_cart.cart_ntry_st_cd 													CartNtryStCd
 						, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStNm
 						`).
-		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ? where cart_ntry_st_cd != ? and cart_ntry_st_cd != ? and cart_ntry_st_cd != ?) mmb_ntry_cart`,
+		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ?) mmb_ntry_cart`,
 			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoinReject, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		Joins(`inner join (SELECT * FROM mmb_info WHERE mmb_reg_id = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) and mmb_no = ?) mmb_info
 					on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`,
@@ -1215,10 +1216,11 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	// 회원의 카르텔 개설 가능여부
-	reply.CartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo.MmbRegId)
+	cartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo.MmbRegId)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	reply.CartOpenPosbYn = cartOpenPosbYn
 
 	return reply, true, "", ""
 }
