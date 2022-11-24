@@ -3066,11 +3066,16 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		return enc.NewErrNCode("SendSocAplRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 	}
 
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd)
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> bcnmafiamem.CntnDvApp", bcnmafiamem.CntnDvApp)
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0)", !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0))
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> ??", !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0))
 	bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
 	// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
-	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
+	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0) {
 		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> bid", bid)
 
 	// Generate the client secret used to authenticate with Apple's validation servers
 	// Refer to the example files to see where to get secret, teamID, clientID, keyID
