@@ -2998,7 +2998,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		secret string
 		bid    string
 
-		result  interface{}
+		result  *interface{}
 		data    url.Values
 		reqBody apple.AppValidationTokenRequest
 
@@ -3097,6 +3097,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	data.Set("client_id", reqBody.ClientID)
 	data.Set("client_secret", reqBody.ClientSecret)
 	data.Set("token", reqBody.Code)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> data", data)
 
 	ctx = appengine.NewContext(c.Request)
 	request, err = http.NewRequestWithContext(ctx, "POST", bcnmafiamem.RevokeAplUri, strings.NewReader(data.Encode()))
@@ -3109,11 +3110,13 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	request.Header.Add("content-type", bcnmafiamem.ContentType)
 	request.Header.Add("accept", bcnmafiamem.AcceptHeader)
 	request.Header.Add("user-agent", bcnmafiamem.UserAgent) // apple requires a user agent
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request", request)
 
 	res, err = client.client.Do(request)
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
 	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> client.client.Do(request)", res)
 
 	defer func(Body io.ReadCloser) {
 		err := Body.Close()
@@ -3123,7 +3126,9 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		}
 	}(res.Body)
 
-	err = json.NewDecoder(res.Body).Decode(result)
+	dec := json.NewDecoder(res.Body)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> json.NewDecoder(res.Body)", dec)
+	err = dec.Decode(&result)
 	if err != nil {
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> Decode", err)
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> res.Body", res.Body)
