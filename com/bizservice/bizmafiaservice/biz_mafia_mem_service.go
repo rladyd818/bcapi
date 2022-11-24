@@ -3100,6 +3100,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	data.Set("client_id", reqBody.ClientID)
 	data.Set("client_secret", reqBody.ClientSecret)
 	data.Set("token", reqBody.Code)
+	data.Set("token_type_hint", bcnmafiamem.TokenTypeHint)
 
 	ctx = appengine.NewContext(c.Request)
 	request, err = http.NewRequestWithContext(ctx, "POST", bcnmafiamem.RevokeAplUri, strings.NewReader(data.Encode()))
