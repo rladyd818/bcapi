@@ -1090,14 +1090,6 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		wltTrscInfos = append(wltTrscInfos, wltTrscInfo)
 	}
 
-	// 판매 NFT 카드 테이블에 판매완료된 수량 업데이트
-	dbSaleNftCrdUpdates := db.Table("sale_nft_crd")
-	dbSaleNftCrdUpdates = dbSaleNftCrdUpdates.Where("nft_crd_dv_cd = ? AND nft_crd_grd_cd = ? AND sale_blkchn_dv_cd = ? AND sale_coin_tkn_cd = ?", SaleNftCrd.NftCrdDvCd, SaleNftCrd.NftCrdGrdCd, SaleNftCrd.SaleBlkchnDvCd, SaleNftCrd.SaleCoinTknCd)
-	dbSaleNftCrdUpdates = dbSaleNftCrdUpdates.Updates(map[string]interface{}{
-		"sale_cplt_qnt": SaleNftCrd.SaleCpltQnt + pchQnt,
-		"moddt":         srvrTime,
-	})
-
 	// 트랜잭션 생성
 	tx := db.Begin()
 	defer func() {
@@ -1106,8 +1098,16 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		}
 	}()
 
+	// 판매 NFT 카드 테이블에 판매완료된 수량 업데이트
+	dbSaleNftCrdUpdates := tx.Table("sale_nft_crd")
+	dbSaleNftCrdUpdates = dbSaleNftCrdUpdates.Where("nft_crd_dv_cd = ? AND nft_crd_grd_cd = ? AND sale_blkchn_dv_cd = ? AND sale_coin_tkn_cd = ?", SaleNftCrd.NftCrdDvCd, SaleNftCrd.NftCrdGrdCd, SaleNftCrd.SaleBlkchnDvCd, SaleNftCrd.SaleCoinTknCd)
+	dbSaleNftCrdUpdates = dbSaleNftCrdUpdates.Updates(map[string]interface{}{
+		"sale_cplt_qnt": SaleNftCrd.SaleCpltQnt + pchQnt,
+		"moddt":         srvrTime,
+	})
+
 	// 지갑거래정보 테이블에 거래남김
-	if tx := db.Create(&wltTrscInfos); tx.Error != nil {
+	if tx := tx.Create(&wltTrscInfos); tx.Error != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "KlytSaleNftCrdPchReqJob-->Create")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -1115,7 +1115,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 	}
 
 	// NFT 카드 거래 정보 테이블에 거래남김
-	if tx := db.Create(&crdTrscDatas); tx.Error != nil {
+	if tx := tx.Create(&crdTrscDatas); tx.Error != nil {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "KlytSaleNftCrdPchReqJob-->Create")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -1125,7 +1125,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 	// 구매후 갱신되어야할 회원 밸런스값 (보유밸런스 - 판매가격)
 	afterBuyQnt := wltInfo.HoldCoinQnt.Sub(totalPrice)
 
-	dbWltInfoUpdate := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, SaleNftCrd.SaleCoinTknCd).UpdateColumns(map[string]interface{}{
+	dbWltInfoUpdate := tx.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, SaleNftCrd.SaleCoinTknCd).UpdateColumns(map[string]interface{}{
 		"hold_coin_qnt": afterBuyQnt,
 		"moddt":         srvrTime,
 	})
