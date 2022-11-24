@@ -1815,12 +1815,8 @@ type CartMmbList struct {
 
 // CartAllMmbSrchReply : 카르텔전체회원검색회신
 type CartAllMmbSrchReply struct {
-	CartMmbList      []CartMmbList          `json:"cartl_member_list"`       //카르텔회원목록
-	MmbNo            string                 `json:"member_number"`           //회원번호
-	ProfNftCrdImgUrl string                 `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string                 `json:"nickname"`                //닉네임
-	CartMmbGrdNm     string                 `json:"cartl_member_grade_name"` //카르텔회원등급명
-	PageInfo         bmlcommon.PageDtlsInfo `json:"page_info"`               //페이지정보
+	CartMmbList []CartMmbList          `json:"cartl_member_list"` //카르텔회원목록
+	PageInfo    bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
 }
 
 // CartNotcInqInfoReq : 카르텔알림조회정보요청
