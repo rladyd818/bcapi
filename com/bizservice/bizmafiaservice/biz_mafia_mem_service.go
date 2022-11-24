@@ -2989,6 +2989,7 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 // SendSocAplRevoke 마피아 회원탈퇴시 소셜공급자 애플에게 마피아와 연결된 개인정보 삭제 요청
 // @Summary : 마피아 회원탈퇴시 소셜공급자에 등록된 엑세스토큰 및 리프래시 토큰을 삭제 요청. 애플이 아닌 다른 공급자로 요청시 무시됨.
 // @Description : 소셜로그인을 필요로 하며, 소셜아이디와 회원의 소셜아이디가 동일 계정인지 확인 후 처리하기 때문에 회원번호 또는 회원등록아이디가 필요함.
+// @Reference : https://developer.apple.com/documentation/sign_in_with_apple/revoke_tokens
 // @Param db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string
 // @Return error
 func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
@@ -2999,7 +3000,6 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		bid    string
 		dump   []byte
 
-		result  *interface{}
 		data    url.Values
 		reqBody apple.AppValidationTokenRequest
 
@@ -3067,13 +3067,9 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		return enc.NewErrNCode("SendSocAplRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 	}
 
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd)
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> bcnmafiamem.CntnDvApp", bcnmafiamem.CntnDvApp)
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0)", !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0))
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> ??", !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0))
 	bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
 	// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
-	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0) {
+	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
 		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
 	}
 	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> bid", bid)
@@ -3114,13 +3110,6 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	request.Header.Add("accept", bcnmafiamem.AcceptHeader)
 	request.Header.Add("user-agent", bcnmafiamem.UserAgent) // apple requires a user agent
 
-	dump, err = httputil.DumpRequestOut(request, true)
-	if err != nil {
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
-	}
-
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
-
 	res, err = client.client.Do(request)
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
@@ -3134,33 +3123,24 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		}
 	}(res.Body)
 
-	dump, err = httputil.DumpResponse(res, true)
-	if err != nil {
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
-	}
-
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
-
+	// 연동 결과 코드 200이면 정상 처리. body 는 없음
 	if res.StatusCode != 200 {
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> secret", secret)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> reqBody", reqBody)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> data", data)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> request", request)
+		dump, err = httputil.DumpRequestOut(request, true)
+		if err != nil {
+			utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
+		}
+
+		utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
+
+		dump, err = httputil.DumpResponse(res, true)
+		if err != nil {
+			utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+		}
+
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
 		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request) res.StatusCode", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, errors.New(strconv.Itoa(res.StatusCode)))
 	}
-
-	dec := json.NewDecoder(res.Body)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> json.NewDecoder(res.Body)", dec)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> json.NewDecoder(res.Body)", &dec)
-	err = dec.Decode(&result)
-	if err != nil {
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> Decode", err)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> res.Body", res.Body)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> res.Body", &res.Body)
-		return enc.NewErrNCode("SendSocAplRevoke() --> Decode(result)", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
-	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> result", result)
 
 	return
 }
