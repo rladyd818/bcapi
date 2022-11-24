@@ -3124,23 +3124,24 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		}
 	}(res.Body)
 
+	// 요청정보
+	dump, err = httputil.DumpRequestOut(request, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
+
+	// 응답정보
+	dump, err = httputil.DumpResponse(res, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
 	// 연동 결과 코드 200이면 정상 처리. body 는 없음
 	if res.StatusCode != 200 {
-		// 요청정보
-		dump, err = httputil.DumpRequestOut(request, true)
-		if err != nil {
-			utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
-		}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
 
-		// 응답정보
-		dump, err = httputil.DumpResponse(res, true)
-		if err != nil {
-			utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
-		}
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
-
-		// 오류 메시지 확인 result.error
+		// 오류 메시지 확인 result.ErrorResponse.error
 		dec := json.NewDecoder(res.Body)
 		err = dec.Decode(&result)
 		if err != nil {
