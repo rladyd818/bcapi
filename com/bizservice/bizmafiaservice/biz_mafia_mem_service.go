@@ -20,6 +20,7 @@ import (
 	"io"
 	"io/ioutil"
 	"net/http"
+	"net/http/httputil"
 	"net/url"
 	"os"
 	"strconv"
@@ -2996,6 +2997,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		user   User
 		secret string
 		bid    string
+		dump   []byte
 
 		result  *interface{}
 		data    url.Values
@@ -3111,6 +3113,13 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	request.Header.Add("accept", bcnmafiamem.AcceptHeader)
 	request.Header.Add("user-agent", bcnmafiamem.UserAgent) // apple requires a user agent
 
+	dump, err = httputil.DumpRequestOut(request, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
+	}
+
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
+
 	res, err = client.client.Do(request)
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
@@ -3124,6 +3133,13 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		}
 	}(res.Body)
 
+	dump, err = httputil.DumpResponse(res, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+	}
+
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
 	if res.StatusCode != 200 {
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> secret", secret)
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
@@ -3135,13 +3151,15 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 
 	dec := json.NewDecoder(res.Body)
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> json.NewDecoder(res.Body)", dec)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> json.NewDecoder(res.Body)", &dec)
 	err = dec.Decode(&result)
 	if err != nil {
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> Decode", err)
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> res.Body", res.Body)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> result", result)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> res.Body", &res.Body)
 		return enc.NewErrNCode("SendSocAplRevoke() --> Decode(result)", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> result", result)
 
 	return
 }
