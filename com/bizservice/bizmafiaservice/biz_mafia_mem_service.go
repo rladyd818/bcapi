@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"google.golang.org/appengine"
 	"gorm.io/gorm/clause"
 	"image"
 	"image/png"
@@ -41,18 +42,16 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 
-	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
-	"google.golang.org/appengine"
-
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
+	"github.com/shopspring/decimal"
 	"github.com/tideland/gorest/jwt"
 	"gorm.io/gorm"
 )
@@ -3088,21 +3087,17 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> secret", secret)
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
 
 	reqBody = apple.AppValidationTokenRequest{
 		ClientID:     bid,
 		ClientSecret: secret,
 		Code:         pSocCertCd,
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> reqBody", reqBody)
 
 	data = url.Values{}
 	data.Set("client_id", reqBody.ClientID)
 	data.Set("client_secret", reqBody.ClientSecret)
 	data.Set("token", reqBody.Code)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> data", data)
 
 	ctx = appengine.NewContext(c.Request)
 	request, err = http.NewRequestWithContext(ctx, "POST", bcnmafiamem.RevokeAplUri, strings.NewReader(data.Encode()))
@@ -3115,13 +3110,11 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	request.Header.Add("content-type", bcnmafiamem.ContentType)
 	request.Header.Add("accept", bcnmafiamem.AcceptHeader)
 	request.Header.Add("user-agent", bcnmafiamem.UserAgent) // apple requires a user agent
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request", request)
 
 	res, err = client.client.Do(request)
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
 	}
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> client.client.Do(request)", res)
 
 	defer func(Body io.ReadCloser) {
 		err := Body.Close()
@@ -3130,6 +3123,15 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 			return
 		}
 	}(res.Body)
+
+	if res.StatusCode != 200 {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> secret", secret)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> reqBody", reqBody)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> data", data)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> request", request)
+		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request) res.StatusCode", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, errors.New(strconv.Itoa(res.StatusCode)))
+	}
 
 	dec := json.NewDecoder(res.Body)
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> json.NewDecoder(res.Body)", dec)
