@@ -1192,7 +1192,8 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, mmb_ntry_cart.cart_ntry_st_cd 													CartNtryStCd
 						, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStNm
 						`).
-		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart`, pMmbInfo.MmbRegId).
+		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ? where cart_ntry_st_cd != ? and cart_ntry_st_cd != ? and cart_ntry_st_cd != ?) mmb_ntry_cart`,
+			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoinReject, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		Joins(`inner join (SELECT * FROM mmb_info WHERE mmb_reg_id = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) and mmb_no = ?) mmb_info
 					on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`,
 			pMmbInfo.MmbRegId, bcnmafiamem.Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt, pRequest.MmbNo).
