@@ -665,7 +665,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			if strings.Compare(pMafCrdMing.NftCrdDvCd, "NF00100005") == 0 {
 				// NFT 카드 발행 SEQ 조회
 				var issSeq int64
-				dbNftCrdInfo := db.Select("IFNULL(MAX(nft_crd_iss_seq), 0) + 1").Table("nft_crd").Where("nft_crd_dv_cd = ? AND nft_crd_grd_cd = ?").Take(&issSeq)
+				dbNftCrdInfo := db.Select("IFNULL(MAX(nft_crd_iss_seq), 0) + 1").Table("nft_crd").Where("nft_crd_dv_cd = ? AND nft_crd_grd_cd = ?", pMafCrdMing.NftCrdDvCd, pMafCrdMing.NftCrdGrdCd).Take(&issSeq)
 				if err := dbNftCrdInfo.Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob->ParseInt(tokenId)")
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
