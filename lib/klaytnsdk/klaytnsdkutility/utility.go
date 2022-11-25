@@ -550,7 +550,7 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	out, err := callMsgData.Client.Call(context.Background(), msg)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CallMsg-->Call", err)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300010, errGas.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300010, err.Error())
 		return emptyRet, bcnmafiacommon.E000300010Msg
 	}
 
