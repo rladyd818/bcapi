@@ -228,6 +228,7 @@ type PushMsgDataAL00100002 struct {
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 	BrdNo     string `json:"board_number"`    //게시판번호
+	BrdTypCd  string `json:"board_type_code"` //게시판유형코드
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
@@ -276,6 +277,7 @@ type PushMsgAL00100006 struct {
 	Regdt     string `json:"registdate"`      //등록일
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 	BrdNo     string `json:"board_number"`    //게시판번호
+	BrdTypCd  string `json:"board_type_code"` //게시판유형코드
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
@@ -285,6 +287,7 @@ type PushMsgDataAL00100006 struct {
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 	BrdNo     string `json:"board_number"`    //게시판번호
+	BrdTypCd  string `json:"board_type_code"` //게시판유형코드
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
@@ -296,6 +299,7 @@ type PushMsgAL00100007 struct {
 	WrtrNick      string `json:"writer_nickname"`        //작성자닉네임
 	CartNo        string `json:"cartl_number"`           //카르텔번호
 	BrdNo         string `json:"board_number"`           //게시판번호
+	BrdTypCd      string `json:"board_type_code"`        //게시판유형코드
 	BltnNo        string `json:"bulletin_number"`        //게시번호
 }
 
@@ -305,6 +309,7 @@ type PushMsgDataAL00100007 struct {
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 	BrdNo     string `json:"board_number"`    //게시판번호
+	BrdTypCd  string `json:"board_type_code"` //게시판유형코드
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
@@ -316,6 +321,7 @@ type PushMsgAL00100008 struct {
 	WrtrNick      string `json:"writer_nickname"`        //작성자닉네임
 	CartNo        string `json:"cartl_number"`           //카르텔번호
 	BrdNo         string `json:"board_number"`           //게시판번호
+	BrdTypCd      string `json:"board_type_code"`        //게시판유형코드
 	BltnNo        string `json:"bulletin_number"`        //게시번호
 }
 
@@ -325,6 +331,7 @@ type PushMsgDataAL00100008 struct {
 	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 	BrdNo     string `json:"board_number"`    //게시판번호
+	BrdTypCd  string `json:"board_type_code"` //게시판유형코드
 	BltnNo    string `json:"bulletin_number"` //게시번호
 }
 
