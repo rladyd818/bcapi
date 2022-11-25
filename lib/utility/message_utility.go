@@ -152,7 +152,10 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 	// DB 시간 조회
 	srvrTime, _ := GetSrvrTime(db)
 	for _, element := range pMsgTrmsList {
-		pushIdList = append(pushIdList, element.PushId)
+		// 웹 사용자의 경우 디바이스가 없어 pushId를 체크
+		if len(element.PushId) > 0 {
+			pushIdList = append(pushIdList, element.PushId)
+		}
 
 		msgData, err := json.Marshal(pushMsgData)
 		if err != nil {
