@@ -263,8 +263,16 @@ func ProfMafCrdSettpReqJob(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfMafCr
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
+	// 들어온 설정여부 유효성 확인
+	upperSettpYn := strings.ToUpper(pProfMafCrdSettp.SettpYn)
+	if strings.Compare(upperSettpYn, "N") != 0 && strings.Compare(upperSettpYn, "Y") != 0 {
+		utility.PrintLog(bcncommon.SystemLogInfo, "ProfMafCrdSettpReqJob-->compare upperSettpYn", upperSettpYn)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003)
+		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+	}
+
 	// 프로필 카드 등록 해제
-	if strings.Compare(pProfMafCrdSettp.NftCrdNo, "") == 0 {
+	if strings.Compare(pProfMafCrdSettp.NftCrdNo, "") == 0 || strings.Compare(upperSettpYn, "N") == 0 {
 		dbMmbInfoUpdates := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Updates(map[string]interface{}{
 			"prof_nft_crd_reg_id": "",
 			"moddt":               srvrTime,
