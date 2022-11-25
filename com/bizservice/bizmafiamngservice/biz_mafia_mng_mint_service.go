@@ -80,7 +80,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				AdmnNo:          pAdmnInfo.AdmnNo,
 				UtltyCrdMontYn:  "N",
 				BlkchnDvCd:      "BC00100001",
-				SmctrtAddr:      "0x6a5256e09263cbf735fd66d5afbc72ad32f5e925",
+				SmctrtAddr:      "0xBd048158C1D7469F82F91253BD02A50CDcB7BD99", //개발계 : 0x6a5256e09263cbf735fd66d5afbc72ad32f5e925   운영계 : 0xBd048158C1D7469F82F91253BD02A50CDcB7BD99
 			}
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMing", mafCrdMing)
