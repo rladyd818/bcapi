@@ -73,18 +73,6 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 		return false, "MsgDataTrnf error", errMsg
 	}
 
-	// 앱 접속일 경우 처리
-	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
-
-		// Push 발송
-		resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
-		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
-			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
-			return false, "PushFirebase error", errMsg
-		}
-	}
-
 	msgData, err := json.Marshal(pushMsgData)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errCd)
@@ -111,6 +99,18 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 	if err := db.Create(&mmbNotc).Error; err != nil {
 		PrintLog(bcncommon.SystemLogError, "MsgTrms->mmbNotc", err.Error())
 		return false, "PushFirebase error", err.Error()
+	}
+
+	// 앱 접속일 경우 처리
+	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
+
+		// Push 발송
+		resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
+		if !resultFlag {
+			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
+			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
+			return false, "PushFirebase error", errMsg
+		}
 	}
 
 	return true, "", ""
