@@ -1,69 +1,101 @@
 package mafiamngapi
 
-// "net/http"
-
-// "github.com/gin-gonic/gin"
-// "gorm.io/gorm"
-
-// bcncommon "bcapi/com/bizconst/common"
-// bmlcommon "bcapi/com/bizmodels/common"
-// bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
-// "bcapi/com/bizservice/bizmafiamngservice"
-// "bcapi/lib/utility"
-
-// var (
-// 	useConfig = utility.GetConfig()
-// )
+import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	"bcapi/com/bizservice/bizmafiamngservice"
+	"bcapi/lib/utility"
+	"github.com/gin-gonic/gin"
+	"github.com/gochain/web3"
+	"gorm.io/gorm"
+	"net/http"
+)
 
 func init() {
 }
 
-// ScrnBascInfoInqReq : 화면 기준정보 조회 요청
-// @Summary
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
-// func ScrnBascInfoInqReq(c *gin.Context) {
-// 	db := c.MustGet("db").(*gorm.DB)
+//StartMint : 민팅 시작
+//@Summary
+//@Description
+//@Accept  json
+//@Produce  json
+//@Param db *gorm.DB,
+//@Success 200 {object}
+//@Failure 400 {string}
+func StartMint(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
 
-// 	// API 버전 1.0.0 처리
-// 	switch c.Request.Header.Get(bcncommon.HeaderV) {
-// 	case bcncommon.V100:
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
 
-// 		// 요청정보
-// 		scrnBascInfoReq := bmlcommon.WrapRequestD{D: new(bmlmafiamngcommon.ScrnBascInfoReq)}
+		client := c.MustGet("client").(web3.Client)
 
-// 		// json 요청정보 바인딩
-// 		if err := c.BindJSON(&scrnBascInfoReq); err != nil {
-// 			c.AbortWithStatus(400)
-// 			return
-// 		}
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-// 		// 화면 기존 정보 조회
-// 		scrnBascInfoReply, resultFlag, errCd, errMsg := bizmafiamngservice.ScrnBascInfoInq(db, scrnBascInfoReq.D.(*bmlmafiamngcommon.ScrnBascInfoReq))
+		// 화면 기존 정보 조회
+		resultFlag, errCd, errMsg := bizmafiamngservice.UninCrdMing(db, adminInfo, client)
 
-// 		// 정상 처리 및 오류 정보 회신
-// 		if resultFlag {
-// 			// 정상 회신
-// 			c.JSON(http.StatusOK, gin.H{
-// 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-// 				bcncommon.CommonResultD:   scrnBascInfoReply,
-// 			})
-// 			return
-// 		} else {
-// 			// 오류 회신
-// 			c.JSON(http.StatusOK, gin.H{
-// 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-// 				bcncommon.CommonResultD:   "",
-// 			})
-// 			return
-// 		}
-// 	default:
-// 		// 오류 회신 : 400 오류
-// 		c.AbortWithStatus(400)
-// 		return
-// 	}
-// }
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+//StartMafiaMint : 마피아 카드 민팅 시작
+//@Summary
+//@Description
+//@Accept  json
+//@Produce  json
+//@Param db *gorm.DB,
+//@Success 200 {object}
+//@Failure 400 {string}
+func StartMafiaMint(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		client := c.MustGet("client").(web3.Client)
+
+		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		// 화면 기존 정보 조회
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdMing(db, adminInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

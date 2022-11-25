@@ -13,12 +13,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"google.golang.org/appengine"
 	"gorm.io/gorm/clause"
 	"image"
 	"image/png"
 	"io"
 	"io/ioutil"
 	"net/http"
+	"net/http/httputil"
 	"net/url"
 	"os"
 	"strconv"
@@ -41,23 +43,28 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 
-	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
-	"google.golang.org/appengine"
-
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
+	"github.com/shopspring/decimal"
 	"github.com/tideland/gorest/jwt"
 	"gorm.io/gorm"
 )
 
 var (
+	// 토큰의 접속구분코드를 로그인구분코드로 변환
+	cntnToLgnDvCd = map[string]string{
+		"CM00500001": "MB00200001", // APP(CM00500001) : APP 로그인(MB00200001)
+		"CM00500002": "MB00200003", // Web(CM00500002) : 모바일웹 로그인(MB00200003)
+		"CM00500003": "MB00200002", // Mobile Web(CM00500003) : 웹 로그인(MB00200002)
+	}
+
 	// 소셜 인증 공급자의 공통코드와 공급자명
 	providersName = map[string]string{
 		"MB00400001": "kakao",
@@ -694,6 +701,7 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 		MmbSocCertCd: pMsgi.MmbSocCertCd,
 		LgnStCd:      stLoginSocial["Y"],
 		LgnIp:        pTokenInfo.TokenMmbCntnIP,
+		LgnDvCd:      cntnToLgnDvCd[pTokenInfo.TokenCntnDvCd],
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "saveMmbLgnHist --> mmbLgnHist", mmbLgnHist)
 	switch {
@@ -2561,7 +2569,7 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 	}
 	crdValid = nil
 
-	reply.GoglOtimpKy = mmbInfo.GoglOtimpKy
+	reply.GoglOtimpKy = mmbInfo.ChgGoglOtimpKy
 	reply.MmbNo = mmbInfo.MmbNo
 
 	return reply, true, "", ""
@@ -2981,6 +2989,7 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 // SendSocAplRevoke 마피아 회원탈퇴시 소셜공급자 애플에게 마피아와 연결된 개인정보 삭제 요청
 // @Summary : 마피아 회원탈퇴시 소셜공급자에 등록된 엑세스토큰 및 리프래시 토큰을 삭제 요청. 애플이 아닌 다른 공급자로 요청시 무시됨.
 // @Description : 소셜로그인을 필요로 하며, 소셜아이디와 회원의 소셜아이디가 동일 계정인지 확인 후 처리하기 때문에 회원번호 또는 회원등록아이디가 필요함.
+// @Reference : https://developer.apple.com/documentation/sign_in_with_apple/revoke_tokens
 // @Param db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string
 // @Return error
 func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
@@ -2989,8 +2998,9 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		user   User
 		secret string
 		bid    string
+		dump   []byte
 
-		result  interface{}
+		result  *interface{}
 		data    url.Values
 		reqBody apple.AppValidationTokenRequest
 
@@ -3006,15 +3016,15 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		msgi          dbmlmafiamem.MmbSocGearInfo
 	)
 
+	// 요청정보 누락 검사
+	if (len(pMmbNo) < 1 && len(pMmbRegId) < 1) || len(pMmbSocCertCd) < 1 || len(pSocCertCd) < 1 {
+		return enc.NewErrNCode("SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드, 소셜인증코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
+	}
+
 	// 각 공급자별 처리
 	if strings.Compare(pMmbSocCertCd, bcnmafiamem.Apl) != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendSocAplRevoke --> Compare(pMmbSocCertCd, bcnmafiamem.Apl)", "애플이 아니므로 아무런 처리 없음.")
 		return
-	}
-
-	// 요청정보 누락 검사
-	if (len(pMmbNo) < 1 && len(pMmbRegId) < 1) || len(pMmbSocCertCd) < 1 || len(pSocCertCd) < 1 {
-		return enc.NewErrNCode("SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드, 소셜인증코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
 	}
 
 	enc = user.GetSocFetchUsr(pMmbSocCertCd, pSocCertCd, pWebAppTokenInfo)
@@ -3063,6 +3073,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
 		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
 	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> bid", bid)
 
 	// Generate the client secret used to authenticate with Apple's validation servers
 	// Refer to the example files to see where to get secret, teamID, clientID, keyID
@@ -3075,20 +3086,18 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	if err != nil {
 		return enc.NewErrNCode("SendSocAplRevoke() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> secret", secret)
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> providersName[pMmbSocCertCd]", providersName[pMmbSocCertCd])
 
 	reqBody = apple.AppValidationTokenRequest{
 		ClientID:     bid,
 		ClientSecret: secret,
 		Code:         pSocCertCd,
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> reqBody", reqBody)
 
 	data = url.Values{}
 	data.Set("client_id", reqBody.ClientID)
 	data.Set("client_secret", reqBody.ClientSecret)
 	data.Set("token", reqBody.Code)
+	data.Set("token_type_hint", bcnmafiamem.TokenTypeHint)
 
 	ctx = appengine.NewContext(c.Request)
 	request, err = http.NewRequestWithContext(ctx, "POST", bcnmafiamem.RevokeAplUri, strings.NewReader(data.Encode()))
@@ -3115,12 +3124,32 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		}
 	}(res.Body)
 
-	err = json.NewDecoder(res.Body).Decode(result)
+	// 요청정보
+	dump, err = httputil.DumpRequestOut(request, true)
 	if err != nil {
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> Decode", err)
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> res.Body", res.Body)
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
+
+	// 응답정보
+	dump, err = httputil.DumpResponse(res, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
+	// 연동 결과 코드 200이면 정상 처리. body 는 없음
+	if res.StatusCode != 200 {
+
+		// 오류 메시지 확인 result.ErrorResponse.error
+		dec := json.NewDecoder(res.Body)
+		err = dec.Decode(&result)
+		if err != nil {
+			return enc.NewErrNCode("SendSocAplRevoke() --> Decode(result)", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
+		}
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> result", result)
-		return enc.NewErrNCode("SendSocAplRevoke() --> Decode(result)", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
+
+		return enc.NewErrNCode("SendSocAplRevoke() --> client.Do(request) res.StatusCode", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, errors.New(strconv.Itoa(res.StatusCode)))
 	}
 
 	return
@@ -3775,22 +3804,90 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 // CleanCart 삭제된 회원에 대해 카르텔의 모든 정보를 클리닝
 func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 	var (
-		reply       bmlmafiamem.MmbCleanReply
-		postComents []bmlmafiamem.PostComent
-		cartPosts   []bmlmafiamem.CartPost
-		carts       []bmlmafiamem.Cart
+		reply                 bmlmafiamem.MmbCleanReply
+		postSymptyMmbInfoList []bmlmafiamem.PostSymptyMmbInfo
+		postComents           []bmlmafiamem.PostComent
+		cartPosts             []bmlmafiamem.CartPost
+		carts                 []bmlmafiamem.Cart
 
-		comentCnt int64
-		err       error
-		crdValid  *gorm.DB
+		socs       []string
+		delRegIds  []string
+		comentCnt  int64
+		err, txErr error
+		tx         *gorm.DB
+		crdValid   *gorm.DB
 
-		cart       dbmlmafiacart.Cart
-		cartPost   dbmlmafiacart.CartPost
-		postComent dbmlmafiacart.PostComent
+		cart           dbmlmafiacart.Cart
+		cartPost       dbmlmafiacart.CartPost
+		postComent     dbmlmafiacart.PostComent
+		mmbPostSympty  dbmlmafiacart.MmbPostSympty
+		mmbNtryCart    dbmlmafiacart.MmbNtryCart
+		mmbSocGearInfo dbmlmafiamem.MmbSocGearInfo
 	)
 
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		return reply, false, "", err.Error()
+	}
+
+	// 소셜로그인 테이블 정리
+	crdValid = tx.Select(`msgi.mmb_reg_id`).Table(`mmb_soc_gear_info msgi`).Joins(`left join mmb_info mi on mi.mmb_reg_id = msgi.mmb_reg_id`).
+		Where(`mi.mmb_reg_id is null`)
+	err = crdValid.Find(&socs).Error
+	if err != nil {
+		tx.Rollback()
+		return reply, false, "", err.Error()
+	}
+	crdValid = nil
+	for _, t := range socs {
+		crdValid = tx.Where(`mmb_reg_id = ?`, t).Delete(&mmbSocGearInfo)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			return reply, false, "", err.Error()
+		}
+		if crdValid.RowsAffected == 1 {
+			reply.Soc = append(reply.Soc, t)
+		} else {
+			tx.Rollback()
+			return reply, false, "", "미피아 소셜 가입 정보 삭제 실패"
+		}
+	}
+
+	// 카르텔 가입정보 테이블 정리
+	crdValid = tx.Select(`mnc.mmb_reg_id`).Table(`cart c`).Joins(`inner join mmb_ntry_cart mnc on mnc.cart_reg_id = c.cart_reg_id`).
+		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id`).Where(`mi.mmb_reg_id is null`)
+	err = crdValid.Find(&delRegIds).Error
+	if err != nil {
+		tx.Rollback()
+		return reply, false, "", err.Error()
+	}
+	crdValid = nil
+	for _, u := range delRegIds {
+		crdValid = tx.Where(`mmb_reg_id = ?`, u).Delete(&mmbNtryCart)
+		err = crdValid.Error
+		if err != nil {
+			tx.Rollback()
+			return reply, false, "", err.Error()
+		}
+		if crdValid.RowsAffected == 1 {
+			reply.NtryCart = append(reply.NtryCart, u)
+		} else {
+			tx.Rollback()
+			return reply, false, "", "카르텔 가입 정보 삭제 실패"
+		}
+	}
+
 	// 카르텔의 보스 조회
-	crdValid = db.Select(`ct.cart_reg_id
+	crdValid = tx.Select(`ct.cart_reg_id
 								, ct.cart_no
 								, ct.cart_nm
 								, ct.cart_st_cd
@@ -3814,20 +3911,20 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 		Find(&carts)
 	err = crdValid.Error
 	if err != nil {
-		db.Rollback()
+		tx.Rollback()
 		return reply, false, "", err.Error()
 	}
 	for _, v := range carts {
 		// 조회되지 않았다면 카르텔 폐쇄
 		if len(v.MiMmbRegId) < 1 && v.CartStCd != bcnmafiacart.CartLockOut {
-			crdValid = db.Model(&cart).Where(`cart_reg_id`, v.CartRegId).Update(`cart_st_cd`, bcnmafiacart.CartLockOut)
+			crdValid = tx.Model(&cart).Where(`cart_reg_id`, v.CartRegId).Update(`cart_st_cd`, bcnmafiacart.CartLockOut)
 			err = crdValid.Error
 			if err != nil {
-				db.Rollback()
+				tx.Rollback()
 				return reply, false, "", err.Error()
 			}
 			if crdValid.RowsAffected < 0 {
-				db.Rollback()
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cart)", cart)
 				return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
 			}
@@ -3838,7 +3935,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 
 	// 댓글을 적용 후 아래 게시글에서 카운트 함
 	// 모든 댓글을 조회 후 회원정보가 있는지 확인하여 존재하지 않는 회원의 글을 모두 조회
-	crdValid = db.Select(`pc.coment_reg_id ComentRegId
+	crdValid = tx.Select(`pc.coment_reg_id ComentRegId
 								, pc.coment_no ComentNo
 								, pc.prts_coment_reg_id PrtsComentRegId
 								, pc.cart_post_reg_id CartPostRegId
@@ -3856,20 +3953,20 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 		Find(&postComents)
 	err = crdValid.Error
 	if err != nil {
-		db.Rollback()
+		tx.Rollback()
 		return reply, false, "", err.Error()
 	}
 	// 조회된 모든 댓글의 삭제여부를 삭제로 변경
 	for _, v := range postComents {
 		if len(v.MiMmbRegId) < 1 && v.DelYn != bcnmafiacart.FlagY {
-			crdValid = db.Model(&postComent).Where(`coment_reg_id`, v.ComentRegId).Update(`del_yn`, bcnmafiacart.FlagY)
+			crdValid = tx.Model(&postComent).Where(`coment_reg_id`, v.ComentRegId).Update(`del_yn`, bcnmafiacart.FlagY)
 			err = crdValid.Error
 			if err != nil {
-				db.Rollback()
+				tx.Rollback()
 				return reply, false, "", err.Error()
 			}
 			if crdValid.RowsAffected < 0 {
-				db.Rollback()
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
 				return reply, false, "", "카르텔 댓글 상태 업데이트 삭제 실패"
 			}
@@ -3878,7 +3975,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 	}
 
 	// 모든 게시물 조회 후 회원정보가 있는지 확인하여 존재하지 않는 회원의 글은 모두 삭제 처리
-	crdValid = db.Select(`cp.cart_post_reg_id
+	crdValid = tx.Select(`cp.cart_post_reg_id
 									, cp.cart_brd_reg_id
 									, cp.prts_cart_post_reg_id
 									, cp.post_lvl
@@ -3904,13 +4001,13 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 	// 게시물을 등록한 회원정보가 없으면 조회수 0
 	err = crdValid.Error
 	if err != nil {
-		db.Rollback()
+		tx.Rollback()
 		return reply, false, "", err.Error()
 	}
 	for _, v := range cartPosts {
 		// 게시물의 댓글 수
 		comentCnt = 0
-		crdValid = db.Table(`cart_post cp`).
+		crdValid = tx.Table(`cart_post cp`).
 			Joins(`inner join post_coment pc
 						on pc.cart_post_reg_id = cp.cart_post_reg_id
 						and cp.cart_post_reg_id = ?
@@ -3920,27 +4017,84 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Count(&comentCnt)", comentCnt)
 		err = crdValid.Error
 		if err != nil {
-			db.Rollback()
+			tx.Rollback()
 			return reply, false, "", err.Error()
 		}
+		crdValid = nil
 		utility.PrintLog(bcncommon.SystemLogDebug, "Find(&cartPost)", cartPost)
 		if v.ComentTotCnt != comentCnt {
-			crdValid = db.Model(&cartPost).Where(`cart_post_reg_id`, v.CartPostRegId).Update(`coment_tot_cnt`, comentCnt)
+			crdValid = tx.Model(&cartPost).Where(`cart_post_reg_id`, v.CartPostRegId).Update(`coment_tot_cnt`, comentCnt)
 			if len(v.MiMmbRegId) < 1 && v.PostStCd != bcnmafiacart.CartPostDeleted {
 				crdValid = crdValid.Update(`post_st_cd`, bcnmafiacart.CartPostDeleted)
 				reply.CartPostsNo = append(reply.CartPostsNo, v.BltnNo)
 			}
 			err = crdValid.Error
 			if err != nil {
-				db.Rollback()
+				tx.Rollback()
 				return reply, false, "", err.Error()
 			}
 			if crdValid.RowsAffected < 0 {
-				db.Rollback()
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
 				return reply, false, "", "카르텔 게시물 상태 업데이트 삭제 실패"
 			}
 		}
+		crdValid = nil
+
+		// 공감의 삭제된 사용자의 공감을 삭제
+		crdValid = tx.Select(`mps.cart_post_reg_id	CartPostRegId
+								, mps.mmb_reg_id			MmbRegId
+								, mps.sympty_icon_cd		SymptyIconCd
+								, mps.regdt					Regdt
+								, mps.regr					Regr
+								, mi.mmb_st_cd				MmbStCd
+								, mi.mmb_no					MmbNo
+								, mi.nick					Nick
+								`).
+			Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mps`, v.CartPostRegId).
+			Joins(`left join mmb_info mi
+						on mi.mmb_reg_id = mps.mmb_reg_id`)
+		err = crdValid.Find(&postSymptyMmbInfoList).Error
+		if err != nil {
+			tx.Rollback()
+			return reply, false, "", err.Error()
+		}
+		crdValid = nil
+		if len(postSymptyMmbInfoList) > 0 {
+			for _, w := range postSymptyMmbInfoList {
+				// 게시자가 회원정보가 없다면 삭제
+				if len(w.MmbNo) < 1 {
+					mmbPostSympty.CartPostRegId = w.CartPostRegId
+					mmbPostSympty.MmbRegId = w.MmbRegId
+					crdValid = tx.Delete(&mmbPostSympty)
+					err = crdValid.Error
+					if err != nil {
+						tx.Rollback()
+						return reply, false, "", err.Error()
+					}
+					if crdValid.RowsAffected == 1 {
+						reply.Sympty = append(reply.Sympty, bmlmafiamem.SymptyInfo{
+							CartPostRegId: w.CartPostRegId,
+							MmbRegId:      w.MmbRegId,
+							SymptyIconCd:  w.SymptyIconCd,
+						})
+					} else {
+						tx.Rollback()
+						utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+						return reply, false, "", "공감 삭제 실패"
+					}
+					crdValid = nil
+				}
+			}
+		}
+		crdValid = nil
+	}
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		return reply, false, "", err.Error()
 	}
 
 	return reply, true, "", ""

@@ -111,8 +111,10 @@ var allWorkList = []workContext{
 	{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
 	{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
 	{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
+	//{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
 	{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
 	{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
+	{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
 	//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: ""},
 }
 

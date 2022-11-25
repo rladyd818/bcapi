@@ -316,6 +316,7 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdCartRegReqInfo) (bool, string, string) {
 
 	var rcmdCart []dbmlmafiacart.RcmdCart
+	var maxSeq int64 // 추천카르텔최고등록순번
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -325,23 +326,35 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		}
 	}()
 
-	// 추천 카르텔 선택 등록
+	// 추천 카르텔 최고 등록 순번 조회
+	err := db.Select(`rc.srt_seq`).Table(`rcmd_cart rc ORDER BY rc.srt_seq DESC LIMIT 1`).Find(&maxSeq).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg-->MaxRcmdCartRegSeq-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800006, err.Error())
+		return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
+	}
+
+	// 추천 카르텔 등록
 	rcmdCart = make([]dbmlmafiacart.RcmdCart, len(pRequest.RegCartList))
 	for idx, value := range pRequest.RegCartList {
 
 		var cartRegId string
-		var seq = int64(idx) + 1
 
 		// 카르텔 ID 조회
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
-		err := d1.Find(&cartRegId).Error
+		err = d1.Find(&cartRegId).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
-		rcmdCart[idx].SrtSeq = seq
+		// 순서가 없을 경우
+		if maxSeq == 0 {
+			rcmdCart[idx].SrtSeq = int64(idx) + 1
+		}
+		// 순서가 있을 경우
+		rcmdCart[idx].SrtSeq = maxSeq + int64(idx) + 1
 	}
 
 	if err := tx.Create(&rcmdCart).Error; err != nil {
