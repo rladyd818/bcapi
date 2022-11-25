@@ -125,7 +125,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		rgAppApiNft.POST("/maficardstakgrewardlistinquiry", MafCrdStkRwrdListInqReq) // W-MNG-NFT-05-001 마피아 카드 스테이킹 보상 목록 조회
 
-		rgAppApiNft.POST("/unioncardmintg", StartMint) // 유니온카드 민팅
+		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
+		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
 
 	}
 

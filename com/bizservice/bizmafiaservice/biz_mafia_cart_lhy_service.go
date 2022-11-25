@@ -355,7 +355,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 // @Return bool, string, string
 func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq *bmlmafiacart.CartUndbosRegReq) (bool, string, string) {
 	var (
-		genCrdCnt int64 = 0 // 일반카드 장 수
+		//genCrdCnt int64 = 0 // 일반카드 장 수
 		//bosACrdCnt            int64                        = 0 // 보스 A카드 장 수
 		//undbosACrdCnt         int64                        = 0 // 언더보스 A카드 장 수
 		undbosCartAuthInfoCnt int64                        = 0 // 언더보스 회원 카르텔 권한 정보 카운트
@@ -366,17 +366,17 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 		cartBosInfo bmlmafiacart.CartBosInfo // 카르텔 보스 정보
 	)
 
-	// 대상 회원 일반카드 보유 카드 수 조회
-	// 일반카드 보유 카드 수가 4장 이하면 오류
-	dGenCrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
-	dGenCrdCnt = dGenCrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100003' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
-	dGenCrdCnt = dGenCrdCnt.Count(&genCrdCnt)
+	//// 대상 회원 일반카드 보유 카드 수 조회
+	//// 일반카드 보유 카드 수가 4장 이하면 오류
+	//dGenCrdCnt := db.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_no = ? and mmb_st_cd = 'MB00500005') mi", pCartUndbosRegReq.UndbosMmbNo)
+	//dGenCrdCnt = dGenCrdCnt.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100003' and nc.nft_crd_st_cd in ('NF00300004','NF00300005')")
+	//dGenCrdCnt = dGenCrdCnt.Count(&genCrdCnt)
 
-	if genCrdCnt < 4 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcnmafiacommon.E001200003+":"+bcnmafiacommon.E001200003Msg)
-		return false, bcnmafiacommon.E001200003, bcnmafiacommon.E001200003Msg
-	}
+	//if genCrdCnt < 4 {
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", genCrdCnt)
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "CartUndbosReg-->genCrdCnt", bcnmafiacommon.E001200003+":"+bcnmafiacommon.E001200003Msg)
+	//	return false, bcnmafiacommon.E001200003, bcnmafiacommon.E001200003Msg
+	//}
 
 	// 카르텔 설정 보스 회원 정보 조회
 	dCartBosInfo := db.Select(`

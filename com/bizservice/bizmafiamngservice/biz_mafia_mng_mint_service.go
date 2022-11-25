@@ -3,7 +3,6 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngnft "bcapi/com/bizmodels/mafiamng/mngnft"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
@@ -229,11 +228,16 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 // @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
-func MafCrdMing(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string) {
+func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (bool, string, string) {
 
-	var (
-		scrnBascInfoReply bmlmafiamngcommon.ScrnBascInfoReply // 회신정보
-	)
+	utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", utility.MakeBizNumber("N", 19))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", utility.MakeBizNumber("N", 19))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", utility.MakeBizNumber("N", 19))
+	utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", utility.MakeBizNumber("N", 19))
+
+	//var (
+	//	scrnBascInfoReply bmlmafiamngcommon.ScrnBascInfoReply // 회신정보
+	//)
 
 	// 민팅 현황 테이블 조회
 
@@ -267,5 +271,5 @@ func MafCrdMing(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bm
 
 	// 민팅 완료건수 업데이트
 
-	return scrnBascInfoReply, true, "", ""
+	return true, "", ""
 }
