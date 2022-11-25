@@ -314,7 +314,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 
 	//// 현재 회원으로 가입된 회원 중 일반카드 4장 포함 이상 가지고 있는 회원
 
-	// 회원등급이 시민(일반)
+	// 현재 카르텔에 가입된 회원 중 보스, 언더보스를 제외한 회원
 	d2 := db.Select(`
 		mi.mmb_no,
 		nci.img_logic_path as prof_nft_crd_img_url,
@@ -336,7 +336,7 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 	// 페이징
 	d2.Scopes(utility.MblePaginate(pCartUndbosTgtrInqReq.PageNo, pCartUndbosTgtrInqReq.Pagerecnum, "mi.nick"))
 
-	// 언더보스	대상자 목록 검색
+	// 언더보스 대상자 목록 검색
 	if err := d2.Find(&undbosTgtrList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartUndbosTgtrInq-->undbosTgtrList", err.Error())
 		return cartUndbosTgtrInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
