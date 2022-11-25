@@ -594,6 +594,7 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 			utility.PrintLog(bcncommon.SystemLogError, "CartUndbosReg-->Updates", err.Error())
 			tx.Rollback()
 			return false, "CM00000001", bcncommon.E000100001Msg
+
 		}
 
 		// 언더보스 카르텔 권한 정보 존재 여부 카운트
