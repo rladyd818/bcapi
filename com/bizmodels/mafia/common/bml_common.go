@@ -218,6 +218,7 @@ type PushMsgAL00100002 struct {
 	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
 	CartNo        string `json:"cartl_number"`           //카르텔번호
 	BrdNo         string `json:"board_number"`           //게시판번호
+	BrdTypCd      string `json:"board_type_code"`        //게시판유형코드
 	BltnNo        string `json:"bulletin_number"`        //게시번호
 }
 

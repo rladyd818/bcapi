@@ -4632,19 +4632,22 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	pushMsgData.BltnatclTitle = utility.ShortTaleString(cartPost.Ctt, 10)
 	pushMsgData.CartNo = cartNBrdNEnty.CartNo
 	pushMsgData.BrdNo = cartNBrdNEnty.BrdNo
+	pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
 	pushMsgData.BltnNo = cartPost.BltnNo
 
 	// 새글 등록자의 친구목록 조회
-	err = db.Select(`receiver_mi.mmb_reg_id MmbRegId
-							, sender_mi.mmb_reg_id SndgMmbRegId
-     						, (select push_id from mmb_dvic where mmb_reg_id = sender_mf.mmb_frnd_reg_id)    PushId
+	err = db.Select(`receiver_mi.mmb_reg_id 	MmbRegId
+							, sender_mi.mmb_reg_id 	SndgMmbRegId
+     						, receiver_md.push_id   PushId
 							`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
-		Joins(`inner join (select * from mmb_frnd where mmb_reg_id = ? and notc_yn = ?) sender_mf
-					on sender_mi.mmb_reg_id = sender_mf.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
-		// TODO : 알림 거부가 있다면 적용해야 함.
+		// 나를 친구로 등록하고 알림 받기를 설정한 회원조회
+		Joins(`inner join (select * from mmb_frnd where mmb_frnd_reg_id = ? and notc_yn = ?) receiver_mf
+					on sender_mi.mmb_reg_id = receiver_mf.mmb_frnd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
-					on receiver_mi.mmb_reg_id = sender_mf.mmb_frnd_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
+					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.Pinnumbersettupcompl).
+		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
+					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
 		enc = enc.NewErrNCode("PostReg -> Scan(&pushIds)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
