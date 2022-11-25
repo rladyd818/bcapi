@@ -62,31 +62,12 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 			var (
 				curSeq    string              // 카드발행번호
 				newNftCrd dbmlmafianft.NftCrd //NFT카드 정보 조회용
+				curImgUrl string              // 카드 이미지 url
 			)
 
 			curSeq = strconv.Itoa(i)                                           // 일련번호
 			curSeqString := utility.LeftPad2Len(curSeq, "0", 4)                // 일련번호 문자로 변환
 			curImgFileNm := uninCrdMingInfo.ImgFilePfx + curSeqString + ".png" // 이미지 파일명
-			//curImgUrl := useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile] + "/" + curImgFileNm // 이미지 파일 url
-
-			fImage, err := os.Open("./uploadfile/nftimage/mafia_ia.png")
-
-			// AWS S3 Client 생성
-			imageS3Client := utility.AwsS3Client()
-			imageUploader := manager.NewUploader(imageS3Client)
-
-			uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String("CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
-				Body:   fImage,
-			})
-			if err != nil {
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			curImgUrl := uploadOutput.Location
-
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 			// NFT 민팅 요청 정보 생성
 			mafCrdMing := bmlmafiamngnft.MafCrdMing{
@@ -94,7 +75,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				NftCrdGrdCd:     uninCrdMingInfo.NftCrdGrdCd,
 				NftCrdNm:        uninCrdMingInfo.NftNm,
 				NftCrdDestn:     uninCrdMingInfo.NftDestn,
-				NftCrdImgUrl:    curImgUrl,
+				NftCrdImgUrl:    "",
 				CertKy:          uninCrdMingInfo.CertKyPfx + curSeqString,
 				SaleNftCrdRegId: uninCrdMingInfo.SaleNftCrdRegId,
 				AdmnNo:          pAdmnInfo.AdmnNo,
@@ -122,6 +103,24 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 			// 민팅 성공하면 json 파일 생성하여 s3 이미지에 업로드
 			if resultFlag {
+
+				// 이미지 업로드
+				fImage, err := os.Open("./uploadfile/unioncardimage/" + curImgFileNm) // 업로드 이미지 생성
+				imageS3Client := utility.AwsS3Client()
+				imageUploader := manager.NewUploader(imageS3Client)
+
+				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
+					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Key:    aws.String("CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
+					Body:   fImage,
+				})
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				curImgUrl = uploadOutput.Location
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 				// NFT meta data json 파일 생성
 				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
@@ -178,6 +177,15 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				UPDATE cnft.unin_crd_ming_info SET
 				iss_cplt_qnt = iss_cplt_qnt + 1
 				WHERE unin_crd_ming_reg_id = ?`, uninCrdMingInfo.UninCrdMingRegId).Error
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				//  업로드 이미지 url 업데이트
+				err = db.Exec(`
+				UPDATE cnft.nft_crd_img SET
+				img_logic_path = ?
+				WHERE nft_crd_reg_id = ?`, curImgUrl, newNftCrd.NftCrdRegId).Error
 				if err != nil {
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
