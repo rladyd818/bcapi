@@ -637,58 +637,17 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 	dbSaleNftCrdInfo := db.Select(`
 		nft_sale_no,
 		nft_crd_dv_cd,
-		CASE nft_crd_dv_cd
-			WHEN 'NF00100001' THEN 'S카드'
-			WHEN 'NF00100002' THEN 'A카드'
-			WHEN 'NF00100003' THEN '일반 카드'
-			WHEN 'NF00100004' THEN '유틸리티 카드'
-			WHEN 'NF00100005' THEN '유니온 카드'
-			WHEN 'NF00100006' THEN 'NFT 카드'
-			ELSE ''
-		END as nft_crd_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,
 		nft_crd_grd_cd,
-		CASE nft_crd_grd_cd
-			WHEN 'NF00200001' THEN '등급없음'
-			WHEN 'NF00200002' THEN 'S등급 카드'
-			WHEN 'NF00200011' THEN 'A등급 카드'
-			WHEN 'NF00200021' THEN 'Music'
-			WHEN 'NF00200022' THEN 'Art'
-			WHEN 'NF00200023' THEN 'Fashion'
-			WHEN 'NF00200024' THEN 'Influence'
-			WHEN 'NF00200031' THEN '부스트 카드'
-			WHEN 'NF00200032' THEN '업그레이드 카드'
-			WHEN 'NF00200033' THEN '재조합 카드'
-			WHEN 'NF00200041' THEN '콘실리에르 카드'
-			WHEN 'NF00200042' THEN '회계사 카드'
-			WHEN 'NF00200043' THEN '마담 카드'
-			WHEN 'NF00200044' THEN '스파이 카드'
-			ELSE ''
-		END as nft_crd_grd_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
 		sale_qnt,
 		sale_cplt_qnt,
 		nft_nm,
 		nft_destn,
 		sale_st_cd,
-		CASE sale_st_cd
-			WHEN 'NF01500001' THEN '등록'
-			WHEN 'NF01500002' THEN '민팅중'
-			WHEN 'NF01500003' THEN '민팅완료'
-			WHEN 'NF01500004' THEN '판매중'
-			WHEN 'NF01500005' THEN '판매중단'
-			WHEN 'NF01500006' THEN '판매종료'
-			WHEN 'NF01500007' THEN '판매완료'
-			WHEN 'NF01500008' THEN '판매취소'
-			WHEN 'NF01500009' THEN '판매예약대기'
-			WHEN 'NF01500010' THEN '판매예약중'
-			ELSE ''
-		END as sale_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
 		sale_coin_tkn_cd,
-		CASE sale_coin_tkn_cd
-			WHEN 'BC00200001' THEN 'ETH'
-			WHEN 'BC00200002' THEN 'Klaytn'
-			WHEN 'BC00200003' THEN 'Mafi'
-			ELSE ''
-		END as sale_coin_tkn_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_coin_tkn_cd) as sale_coin_tkn_nm,
 		sale_coin_tkn_qnt,
 		sale_legt_dv_cd,
 		sale_legt_price,
@@ -727,58 +686,17 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 
 	dbSaleNftCrdInfo := db.Select(`
 		nft_crd_dv_cd,
-		CASE nft_crd_dv_cd
-			WHEN 'NF00100001' THEN 'S카드'
-			WHEN 'NF00100002' THEN 'A카드'
-			WHEN 'NF00100003' THEN '일반 카드'
-			WHEN 'NF00100004' THEN '유틸리티 카드'
-			WHEN 'NF00100005' THEN '유니온 카드'
-			WHEN 'NF00100006' THEN 'NFT 카드'
-			ELSE ''
-		END as nft_crd_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,
 		nft_crd_grd_cd,
-		CASE nft_crd_grd_cd
-			WHEN 'NF00200001' THEN '등급없음'
-			WHEN 'NF00200002' THEN 'S등급 카드'
-			WHEN 'NF00200011' THEN 'A등급 카드'
-			WHEN 'NF00200021' THEN 'Music'
-			WHEN 'NF00200022' THEN 'Art'
-			WHEN 'NF00200023' THEN 'Fashion'
-			WHEN 'NF00200024' THEN 'Influence'
-			WHEN 'NF00200031' THEN '부스트 카드'
-			WHEN 'NF00200032' THEN '업그레이드 카드'
-			WHEN 'NF00200033' THEN '재조합 카드'
-			WHEN 'NF00200041' THEN '콘실리에르 카드'
-			WHEN 'NF00200042' THEN '회계사 카드'
-			WHEN 'NF00200043' THEN '마담 카드'
-			WHEN 'NF00200044' THEN '스파이 카드'
-			ELSE ''
-		END as nft_crd_grd_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
 		sale_qnt,
 		sale_cplt_qnt,
 		nft_nm,
 		nft_destn,
 		sale_st_cd,
-		CASE sale_st_cd
-			WHEN 'NF01500001' THEN '등록'
-			WHEN 'NF01500002' THEN '민팅중'
-			WHEN 'NF01500003' THEN '민팅완료'
-			WHEN 'NF01500004' THEN '판매중'
-			WHEN 'NF01500005' THEN '판매중단'
-			WHEN 'NF01500006' THEN '판매종료'
-			WHEN 'NF01500007' THEN '판매완료'
-			WHEN 'NF01500008' THEN '판매취소'
-			WHEN 'NF01500009' THEN '판매예약대기'
-			WHEN 'NF01500010' THEN '판매예약중'
-			ELSE ''
-		END as sale_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
 		sale_coin_tkn_cd,
-		CASE sale_coin_tkn_cd
-			WHEN 'BC00200001' THEN 'ETH'
-			WHEN 'BC00200002' THEN 'Klaytn'
-			WHEN 'BC00200003' THEN 'Mafi'
-			ELSE ''
-		END as sale_coin_tkn_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_coin_tkn_cd) as sale_coin_tkn_nm,
 		sale_coin_tkn_qnt,
 		sale_legt_dv_cd,
 		sale_legt_price,
@@ -843,56 +761,15 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 	var SaleNftCrd bmlmafiadrp.KlytSaleNftCrdPchQuery
 	dbSaleNftCrdInfo := db.Select(`
 		nft_crd_dv_cd,
-		CASE nft_crd_dv_cd
-			WHEN 'NF00100001' THEN 'S카드'
-			WHEN 'NF00100002' THEN 'A카드'
-			WHEN 'NF00100003' THEN '일반 카드'
-			WHEN 'NF00100004' THEN '유틸리티 카드'
-			WHEN 'NF00100005' THEN '유니온 카드'
-			WHEN 'NF00100006' THEN 'NFT 카드'
-			ELSE ''
-		END as nft_crd_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,
 		nft_crd_grd_cd,
-		CASE nft_crd_grd_cd
-			WHEN 'NF00200001' THEN '등급없음'
-			WHEN 'NF00200002' THEN 'S등급 카드'
-			WHEN 'NF00200011' THEN 'A등급 카드'
-			WHEN 'NF00200021' THEN 'Music'
-			WHEN 'NF00200022' THEN 'Art'
-			WHEN 'NF00200023' THEN 'Fashion'
-			WHEN 'NF00200024' THEN 'Influence'
-			WHEN 'NF00200031' THEN '부스트 카드'
-			WHEN 'NF00200032' THEN '업그레이드 카드'
-			WHEN 'NF00200033' THEN '재조합 카드'
-			WHEN 'NF00200041' THEN '콘실리에르 카드'
-			WHEN 'NF00200042' THEN '회계사 카드'
-			WHEN 'NF00200043' THEN '마담 카드'
-			WHEN 'NF00200044' THEN '스파이 카드'
-			ELSE ''
-		END as nft_crd_grd_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
 		nft_nm,
 		nft_destn,
 		sale_st_cd,
-		CASE sale_st_cd
-			WHEN 'NF01500001' THEN '등록'
-			WHEN 'NF01500002' THEN '민팅중'
-			WHEN 'NF01500003' THEN '민팅완료'
-			WHEN 'NF01500004' THEN '판매중'
-			WHEN 'NF01500005' THEN '판매중단'
-			WHEN 'NF01500006' THEN '판매종료'
-			WHEN 'NF01500007' THEN '판매완료'
-			WHEN 'NF01500008' THEN '판매취소'
-			WHEN 'NF01500009' THEN '판매예약대기'
-			WHEN 'NF01500010' THEN '판매예약중'
-			ELSE ''
-		END as sale_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
 		sale_coin_tkn_cd,
-		CASE sale_coin_tkn_cd
-			WHEN 'BC00200001' THEN 'ETH'
-			WHEN 'BC00200002' THEN 'Klaytn'
-			WHEN 'BC00200003' THEN 'Mafi'
-			ELSE ''
-		END as sale_coin_tkn_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_coin_tkn_cd) as sale_coin_tkn_nm,
 		sale_qnt,
 		sale_cplt_qnt,
 		sale_blkchn_dv_cd,
