@@ -108,7 +108,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				fImage, err := os.Open("./uploadfile/unioncardimage/" + curImgFileNm) // 업로드 이미지 생성
 				imageS3Client := utility.AwsS3Client()
 				imageUploader := manager.NewUploader(imageS3Client)
-				제
+
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 					Key:    aws.String("CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
