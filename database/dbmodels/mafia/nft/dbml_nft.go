@@ -217,3 +217,41 @@ type SaleNftCrd struct {
 func (SaleNftCrd) TableName() string {
 	return "sale_nft_crd"
 }
+
+// MafCrdItemCmbn : 마피아카드아이템조합
+type MafCrdItemCmbn struct {
+	MafCrdItemCmbnRegId string `json:"mafi_card_item_combination_reg_id" gorm:"primary_key; column:maf_crd_item_cmbn_reg_id"` //마피아카드아이템조합등록ID
+	MafCrdItemCmbnNm    string `json:"mafi_card_item_combination_name" gorm:"column:maf_crd_item_cmbn_nm"`                    //마피아카드아이템조합명
+	MafCrdItemCmbnStCd  string `json:"mafi_card_item_combination_state_code" gorm:"column:maf_crd_item_cmbn_st_cd"`           //마피아카드아이템조합상태코드
+	MafCrdItemCmbnCd    string `json:"mafi_card_item_combination_code" gorm:"column:maf_crd_item_cmbn_cd"`                    //마피아카드아이템조합코드
+}
+
+// TableName : maf_crd_item_cmbn
+func (MafCrdItemCmbn) TableName() string {
+	return "maf_crd_item_cmbn"
+}
+
+// MafCrdItem : 마피아카드아이템
+type MafCrdItem struct {
+	MafCrdItemCmbnRegId string `json:"mafi_card_item_combination_reg_id" gorm:"primary_key; column:maf_crd_item_cmbn_reg_id"` //마피아카드아이템조합등록ID
+	Seq                 int64  `json:"seq" gorm:"primary_key; column:seq"`                                                    //SEQ
+	MafCrdItemCtgrCd    string `json:"mafi_card_item_catgy_code" gorm:"column:maf_crd_item_ctgr_cd"`                          //마피아카드아이템카테고리코드
+}
+
+// TableName : maf_crd_item
+func (MafCrdItem) TableName() string {
+	return "maf_crd_item"
+}
+
+// MafCrdItemImg : 마피아카드아이템이미지
+type MafCrdItemImg struct {
+	MafCrdItemCtgrCd string `json:"mafi_card_item_catgy_code" gorm:"primary_key; column:maf_crd_item_ctgr_cd"` //마피아카드아이템카테고리코드
+	MafCrdItemCd     string `json:"mafi_card_item_code" gorm:"primary_key; column:maf_crd_item_cd"`            //마피아카드아이템코드
+	ItemSeq          int64  `json:"item_seq" gorm:"primary_key; column:item_seq"`                              //아이템SEQ
+	ImgNm            string `json:"img_name" gorm:"column:img_nm"`                                             //이미지명
+}
+
+// TableName : maf_crd_item_img
+func (MafCrdItemImg) TableName() string {
+	return "maf_crd_item_img"
+}
