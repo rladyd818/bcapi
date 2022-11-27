@@ -38,6 +38,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 	// 민팅 현황 테이블 조회
 	d := db.Select("unin_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
 	d = d.Table("unin_crd_ming_info")
+	d = d.Where("nft_crd_dv_cd = 'NF00100005'")
 	rows, err := d.Scan(&uninCrdMingList).Rows()
 	defer rows.Close()
 	if err != nil {
@@ -104,7 +105,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 			if resultFlag {
 
 				// 이미지 업로드
-				fImage, err := os.Open("./uploadfile/unioncardimage/" + curImgFileNm) // 업로드 이미지 생성
+				fImage, err := os.Open(useConfig.LocalUploadFilePath + "/unioncardimage/" + curImgFileNm) // 업로드 이미지 생성
 				imageS3Client := utility.AwsS3Client()
 				imageUploader := manager.NewUploader(imageS3Client)
 
@@ -143,7 +144,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				var nft1155JsonFileUrl string
 				var nft1155JsonFileNm string
 				nft1155JsonFileNm = strconv.Itoa(int(newNftCrd.NftTknId)) + ".json"
-				nft1155JsonFileUrl = useConfig.LocalImageFilePath + "/" + nft1155JsonFileNm
+				nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/unioncardjson/" + nft1155JsonFileNm
 
 				err = ioutil.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
 				if err != nil {
@@ -249,6 +250,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 	// 마피아 카드 중복 민팅 체크
 
+	//useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + mafiaCardItemImage
 	//// 랜덤 이미지 생성
 	//// accepts *Grid instances, grid unit count x, grid unit count y
 	//// returns an *image.RGBA object
