@@ -58,6 +58,10 @@ type coinPriceInfo struct {
 var coinPriceKlayUsd coinPriceInfo
 
 func init() {
+	if strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 {
+		return
+	}
+
 	db, err := initDb(GetConfig().DataBaseTarget)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "init(coin_utility)->initDb", err)
