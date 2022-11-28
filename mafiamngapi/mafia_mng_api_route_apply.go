@@ -242,7 +242,8 @@ func Validator() gin.HandlerFunc {
 
 		reqBody, err := utility.PrettyString(string(ByteBody))
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
+			utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(ByteBody))
+			utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 
