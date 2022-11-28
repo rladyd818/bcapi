@@ -69,12 +69,13 @@ func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bm
 		crdValid *gorm.DB
 		testDB   *gorm.DB
 
+		sp  *utility.SimplyPageInfo
 		enc *utility.ErrNCode
 		err error
 	)
 
 	// 회원 목록 조회
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_info.Ntrydt desc`)).
+	crdValid = db.
 		Select(`mmb_info.mmb_no 					MmbNo,
 					mmb_info.nick 						MmbNick,
 					ccist.com_cd_nm 					MmbStNm,
@@ -126,16 +127,16 @@ func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bm
 		crdValid = crdValid.Where(`date_format(ntrydt, '%Y-%m-%d') >= ? and date_format(ntrydt, '%Y-%m-%d') <= ?
 										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
 	}
-	crdValid = crdValid.Scan(&mmbList)
-	err = crdValid.Error
+	crdValid = crdValid.Order(`mmb_info.Ntrydt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListInq --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
-		enc = enc.NewErrNCode("MmbMgntListInq --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
+		enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	crdValid = nil
 
 	reply.MmbList = mmbList
+	reply.PageInfo = sp
 
 	if len(reply.MmbList) < 1 || reply.MmbList == nil {
 		reply.MmbList = make([]bmlmafiamngmem.MmbListForMmbMgntListInq, 0)
@@ -587,6 +588,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCr
 		mmbInfo dbmlmafiamem.MmbInfo
 		nftCrd  dbmlmafianft.NftCrd
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -655,17 +657,16 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCr
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
 		Joins(`inner join com_cd_info ccist on ccist.com_cd = ncti.nft_trsc_st_cd`).
 		Joins(`left join mmb_info mit on mit.mmb_reg_id = ncti.tnsf_mmb_reg_id`).
-		Joins(`left join mmb_info miu on miu.mmb_reg_id = ncti.udtk_mmb_reg_id`).
-		Scan(&mmbMafCrdTrscList)
-	err = crdValid.Error
+		Joins(`left join mmb_info miu on miu.mmb_reg_id = ncti.udtk_mmb_reg_id`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbMafCrdTrscList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntMafCrdTrscListInq --> Scan(&mmbMafCrdTrscList)", bcnmafiamngcommon.ME000301014, bcnmafiamngcommon.ME000301014Caus, bcnmafiamngcommon.ME000301014Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMafCrdTrscListInq --> Scan(&mmbMafCrdTrscList)", mmbMafCrdTrscList)
 
 	reply.MmbMafCrdTrscList = mmbMafCrdTrscList
+	reply.PageInfo = sp
 
 	if len(reply.MmbMafCrdTrscList) < 1 || reply.MmbMafCrdTrscList == nil {
 		reply.MmbMafCrdTrscList = make([]bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq, 0)
@@ -690,6 +691,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGf
 
 		srvrTime time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -751,7 +753,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGf
 	}
 
 	// 선물 거래내역 조회
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `ncgti.gft_trddy desc`)).
+	crdValid = db.
 		Select(`ncgti.gft_trsc_reg_id
 					, ncgti.gft_trddy 		GftTrddy
 					, ncgti.gft_trsc_no 	GftTrscNo
@@ -768,16 +770,16 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGf
 		Joins(`left join com_cd_info ccist on ccist.com_cd = ncgti.gft_trsc_st_cd`).
 		Joins(`left join mmb_info mit on mit.mmb_reg_id = ncgti.tnsf_mmb_reg_id`).
 		Joins(`left join mmb_info miu on miu.mmb_reg_id = ncgti.udtk_mmb_reg_id`).
-		Scan(&mmbMafCrdGftTrscList)
-	err = crdValid.Error
+		Order(`ncgti.gft_trddy desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbMafCrdGftTrscList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntCrdGftTrscListInq --> Scan(&mmbMafCrdGftTrscList)", bcnmafiamngcommon.ME000301015, bcnmafiamngcommon.ME000301015Caus, bcnmafiamngcommon.ME000301015Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntCrdGftTrscListInq --> Scan(&mmbMafCrdGftTrscList)", mmbMafCrdGftTrscList)
 
 	reply.MmbMafCrdGftTrscList = mmbMafCrdGftTrscList
+	reply.PageInfo = sp
 
 	if len(reply.MmbMafCrdGftTrscList) < 1 || reply.MmbMafCrdGftTrscList == nil {
 		reply.MmbMafCrdGftTrscList = make([]bmlmafiamngmem.MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq, 0)
@@ -803,6 +805,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 		stCds    []string
 		srvrTime time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -926,7 +929,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 	}
 
 	// 스테이킹 이력 조회
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mncsh.regdt desc`)).
+	crdValid = db.
 		Select(`mncsh.stk_regdt 			Regdt
 					, mncsh.stk_reledt 			Reledt
 					, mncsh.nft_crd_stk_st_cd
@@ -938,16 +941,16 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 		Joins(`inner join (?) mncsh
 					on mncsh.nft_crd_reg_id = nc.nft_crd_reg_id`, subQry).
 		Joins(`left join com_cd_info ccist on ccist.com_cd = mncsh.nft_crd_stk_st_cd`).
-		Scan(&mmbMafCrdStkHistList)
-	err = crdValid.Error
+		Order(`mncsh.regdt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbMafCrdStkHistList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntCrdStkHistListInq --> Scan(&mmbMafCrdStkHistList)", bcnmafiamngcommon.ME000301016, bcnmafiamngcommon.ME000301016Caus, bcnmafiamngcommon.ME000301016Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntCrdStkHistListInq --> Scan(&mmbMafCrdStkHistList)", mmbMafCrdStkHistList)
 
 	reply.MmbMafCrdStkHistList = mmbMafCrdStkHistList
+	reply.PageInfo = sp
 
 	if len(reply.MmbMafCrdStkHistList) < 1 || reply.MmbMafCrdStkHistList == nil {
 		reply.MmbMafCrdStkHistList = make([]bmlmafiamngmem.MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq, 0)
@@ -971,6 +974,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 
 		//srvrTime time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -1033,7 +1037,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 	//}
 
 	// 스테이킹 보상 내역 조회
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mncsr.regdt desc`)).
+	crdValid = db.
 		Select(`mncsr.rwrd_coin_qnt RwrdQnt
 					`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
@@ -1041,16 +1045,16 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, pRequest.NftCrdNo, mmbInfo.MmbRegId).
 		Joins(`inner join (?) mncsr
 					on mncsr.nft_crd_reg_id = nc.nft_crd_reg_id`, subQry).
-		Scan(&stkRwrdHistList)
-	err = crdValid.Error
+		Order(`mncsr.regdt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &stkRwrdHistList)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntCrdStkRwrdListInq --> Scan(&stkRwrdHistList)", bcnmafiamngcommon.ME000301017, bcnmafiamngcommon.ME000301017Caus, bcnmafiamngcommon.ME000301017Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntCrdStkRwrdListInq --> Scan(&stkRwrdHistList)", stkRwrdHistList)
 
 	reply.StkRwrdHistList = stkRwrdHistList
+	reply.PageInfo = sp
 
 	if len(reply.StkRwrdHistList) < 1 || reply.StkRwrdHistList == nil {
 		reply.StkRwrdHistList = make([]bmlmafiamngmem.StkRwrdHistListForMmbMgntCrdStkRwrdListInq, 0)
@@ -1219,6 +1223,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 		srchw    string
 		srvrTime time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1250,7 +1255,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 					and if(? = '' or ? is null, 1=1, cb.brd_no = ?)`, pRequest.BrdNo, pRequest.BrdNo, pRequest.BrdNo).
 		Joins(`inner join cart_post cp
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
-					and cp.regr = mi.mmb_reg_id
+					and cp.mmb_reg_id = mi.mmb_reg_id
 					and if(? = '' or ? is null, 1=1, cp.bltn_no = ?)
 					and (cp.title like ? or cp.ctt like ?)`, pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo, srchw, srchw).
 		Joins(`inner join com_cd_info ccist
@@ -1270,13 +1275,16 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 			crdValid = crdValid.Where(`date_format(cp.moddt, '%Y-%m-%d') >= ? and date_format(cp.moddt, '%Y-%m-%d') <= ?`, pRequest.TrmSrchStrdt, pRequest.TrmSrchEnddt)
 		}
 	}
-	err = crdValid.Scan(&posts).Error
+	crdValid = crdValid.Order(`cp.regdt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &posts)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntBltnatclListInq --> Scan(&posts)", bcnmafiamngcommon.ME000301019, bcnmafiamngcommon.ME000301019Caus, bcnmafiamngcommon.ME000301019Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	reply.BltnList = posts
+	reply.PageInfo = sp
 
 	if len(reply.BltnList) < 1 || reply.BltnList == nil {
 		reply.BltnList = make([]bmlmafiamngmem.BltnForMmbMgntBltnatclListInq, 0)
@@ -1579,6 +1587,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntB
 		srchw    string
 		srvrTime time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1625,13 +1634,16 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntB
 			crdValid = crdValid.Where(`date_format(pc.moddt, '%Y-%m-%d') >= ? and date_format(pc.moddt, '%Y-%m-%d') <= ?`, pRequest.TrmSrchStrdt, pRequest.TrmSrchEnddt)
 		}
 	}
-	err = crdValid.Scan(&comments).Error
+	crdValid = crdValid.Order(`pc.regdt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &comments)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntBltnatclComentListInq --> Scan(&comments)", bcnmafiamngcommon.ME000301027, bcnmafiamngcommon.ME000301027Caus, bcnmafiamngcommon.ME000301027Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	reply.ComentList = comments
+	reply.PageInfo = sp
 
 	if len(reply.ComentList) < 1 || reply.ComentList == nil {
 		reply.ComentList = make([]bmlmafiamngmem.ComentForMmbMgntBltnatclComentListInq, 0)
@@ -1741,6 +1753,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCa
 		totScorInt int64
 		srvrTime   time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1774,13 +1787,16 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCa
 		}
 		crdValid = crdValid.Where(`date_format(mcsah.acqtdt, '%Y-%m-%d') >= ? and date_format(mcsah.acqtdt, '%Y-%m-%d') <= ?`, pRequest.AcqtdtSrchStrdt, pRequest.AcqtdtSrchEnddt)
 	}
-	err = crdValid.Scan(&scorAcqs).Error
+	crdValid = crdValid.Order(`mcsah.acqtdt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &scorAcqs)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&scorAcqs)", bcnmafiamngcommon.ME000301029, bcnmafiamngcommon.ME000301029Caus, bcnmafiamngcommon.ME000301029Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	reply.ScorAcqsHistList = scorAcqs
+	reply.PageInfo = sp
 
 	if len(reply.ScorAcqsHistList) < 1 || reply.ScorAcqsHistList == nil {
 		reply.ScorAcqsHistList = make([]bmlmafiamngmem.ScorAcqsHistForMmbMgntCartBltnatclScorHist, 0)
@@ -1958,6 +1974,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 		cds      []string
 		srvrTime time.Time
 
+		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -2064,13 +2081,16 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 			crdValid = crdValid.Where(`rmi.nick like ?`, srchw)
 		}
 	}
-	err = crdValid.Scan(&wltTrsc).Error
+	crdValid = crdValid.Order(`mwti.trms_reqdt desc`)
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &wltTrsc)
 	if err != nil {
 		enc = enc.NewErrNCode("MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	reply.WltTrscList = wltTrsc
+	reply.PageInfo = sp
 
 	if len(reply.WltTrscList) < 1 || reply.WltTrscList == nil {
 		reply.WltTrscList = make([]bmlmafiamngmem.WltTrscForMmbMgntWltTrscListInq, 0)
