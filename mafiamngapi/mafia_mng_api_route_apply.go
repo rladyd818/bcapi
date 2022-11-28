@@ -64,10 +64,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 회원관리
 	rgMngApiMem := r.Group("/mem").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
-		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                    // W-MNG-MEM-01-001	회원 관리 목록 조회
-		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)          // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
-		rgMngApiMem.POST("/membermangementmemberd제etilinfoinquiry", mmbMgntMmbDtlsInfoInq) // W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
-		rgMngApiMem.POST("/membermangementmemberinfosave", mmbMgntMmbInfoSave)             // W-MNG-MEM-01-004	회원 관리 회원 정보 저장
+		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                   // W-MNG-MEM-01-001	회원 관리 목록 조회
+		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)         // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
+		rgMngApiMem.POST("/membermangementmemberdetilinfoinquiry", mmbMgntMmbDtlsInfoInq) // W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
+		rgMngApiMem.POST("/membermangementmemberinfosave", mmbMgntMmbInfoSave)            // W-MNG-MEM-01-004	회원 관리 회원 정보 저장
 		// 마피아	카드
 		rgMngApiMem.POST("/membermangementmaficardlistinquiry", mmbMgntMafCrdListInq)                // W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
 		rgMngApiMem.POST("/membermangementmaficardtransactionlistinquiry", mmbMgntMafCrdTrscListInq) // W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
