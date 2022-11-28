@@ -114,6 +114,9 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 		nowAdmPwd             string // 현재 비밀번호
 	)
 
+	// 서버시간
+	srvrTime, _ := utility.GetSrvrTime(db)
+
 	// 현재 비밀번호
 	d1 := db.Select(`lgn_pwd`).Table(`admn_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.AdmnNo)
 	err := d1.Find(&nowAdmPwd).Error
@@ -141,8 +144,10 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 				// 현재 비밀번호와 같다면 비밀번호 변경
 				pwdChg := db.Table(`admn_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.AdmnNo)
 				err = pwdChg.Updates(map[string]interface{}{
-					`lgn_pwd`:    utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
-					`admn_st_cd`: "MG00100003",
+					"lgn_pwd":    utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
+					"admn_st_cd": "MG00100003",
+					"moddt":      srvrTime,
+					"modifr":     pMngTokenInfo.TokenAdmnRegId,
 				}).Error
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->Update", err.Error())

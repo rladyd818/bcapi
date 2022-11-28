@@ -670,7 +670,7 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 			return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdListInqReply{}
 		}
 
-		ret.NftCrdSaleList[idx].SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(saleInfo.SaleLegtPrice)).Ceil().String()
+		ret.NftCrdSaleList[idx].SaleCoinTknQnt = coinBasePrice.Ceil().Mul(decimal.NewFromInt(saleInfo.SaleLegtPrice)).String()
 	}
 
 	return true, "", "", ret
@@ -718,7 +718,7 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
 	}
 
-	ret.SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(ret.SaleLegtPrice)).Ceil().String()
+	ret.SaleCoinTknQnt = coinBasePrice.Ceil().Mul(decimal.NewFromInt(ret.SaleLegtPrice)).String()
 
 	return true, "", "", ret
 }
@@ -824,16 +824,17 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 
 	// 1달러당 코인개수 * 법정화폐가격 = 카드 1개의 가격
 	crdPrice := coinBasePrice.Ceil().Mul(SaleLegtPriceDecimal)
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->crdPrice", "1개당 가격", crdPrice.String())
 
 	// 카드 1개의 가격 * 구매개수 = 총 가격
 	totalPrice := crdPrice.Mul(pchQntDecimal)
+	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->totalPrice", "토탈 가격", totalPrice.String())
+
 	if strings.Compare(totalPrice.String(), pKlytSaleNftCrdPch.CoinTknQnt) != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytSaleNftCrdPchReqJob-->compare price", "client", pKlytSaleNftCrdPch.CoinTknQnt, "server", totalPrice.String())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001)
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytSaleNftCrdPchReply{}
 	}
-	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->crdPrice", "1개당 가격", crdPrice.String())
-	utility.PrintLog(bcncommon.SystemLogInfo, "KlytSaleNftCrdPchReqJob-->totalPrice", "토탈 가격", totalPrice.String())
 
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
