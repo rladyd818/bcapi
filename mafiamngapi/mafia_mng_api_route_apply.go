@@ -39,20 +39,20 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 로그인
-	rgMngApiLg := r.Group("/lg")
+	rgMngApiLg := r.Group("/lg").Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
 	}
 
 	// 로그인
-	rgMngApiLgn := r.Group("/lgn").Use(Validator())
+	rgMngApiLgn := r.Group("/lgn").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                // W-MNG-LGI-01-003	관리자 로그아웃 요청
 	}
 
 	// 공통
-	rgMngApiCom := r.Group("/com").Use(Validator())
+	rgMngApiCom := r.Group("/com").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 		rgMngApiCom.POST("/imgupload", ImgUpldReq)                             // W-MNG-COM-01-002 이미지 업로드 요청
@@ -106,7 +106,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(Validator())
+	rgAppApiNft := r.Group("/nft").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListInqReq)          // W-MNG-NFT-01-001	마피아 카드 목록 조회
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
@@ -124,10 +124,14 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/maficardstakglistinquiry", MafCrdStkListInqReq) // W-MNG-NFT-04-001 마피아 카드 스테이킹 목록 조회
 
 		rgAppApiNft.POST("/maficardstakgrewardlistinquiry", MafCrdStkRwrdListInqReq) // W-MNG-NFT-05-001 마피아 카드 스테이킹 보상 목록 조회
+
+		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
+		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
+
 	}
 
 	// WLT
-	rgAppApiWlt := r.Group("/wlt").Use(Validator())
+	rgAppApiWlt := r.Group("/wlt").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                         // W-MNG-WLT-01-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq)                // W-MNG-WLT-01-002 회원 지갑 상세 정보 조회

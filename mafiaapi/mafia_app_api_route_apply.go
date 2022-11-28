@@ -38,13 +38,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 앱 세션 토큰 발행
-	rgAppApib := r.Group("/b")
+	rgAppApib := r.Group("/b").Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
 	// 공통
-	rgAppApiCom := r.Group("/com").Use(Validator())
+	rgAppApiCom := r.Group("/com").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
 		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                // COM-02-002 회원 가입 카르텔 목록 조회
@@ -58,7 +58,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
 	}
 
-	rgAppApiComFile := r.Group("/com").Use(FileValidator())
+	rgAppApiComFile := r.Group("/com").Use(FileValidator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiComFile.POST("/appendixfileregurl", ApndFileRegUrlReq) // COM-05-003 첨부 파일 등록 URL 요청
 		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-003 첨부 파일 등록
@@ -141,7 +141,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 지갑
-	rgAppApiWlt := r.Group("/wlt").Use(Validator())
+	rgAppApiWlt := r.Group("/wlt").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 Klaytn 지갑 생성
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
@@ -150,7 +150,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(Validator())
+	rgAppApiNft := r.Group("/nft").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)             // NFT-01-001 Klaytn 주소 정보 조회
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
@@ -168,16 +168,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// Drops
-	rgAppApiDrp := r.Group("/drp").Use(Validator())
+	rgAppApiDrp := r.Group("/drp").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)     // DRP-02-001 마피아 NFT 카드 판매 정보 조회
 		rgAppApiDrp.POST("/mafinftcardpurchase", KlytMafNftCrdPchReq)              // DRP-02-001 마피아 NFT 카드 구매 요청
 		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq) // DRP-03-001 유틸리티 NFT 카드 판매 정보 조회
 		rgAppApiDrp.POST("/utiltynftcardpurchase", KlytUtltyNftCrdPchReq)          // DRP-04-001 유틸리티 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/slnftcardlistinquiry", SaleNftCrdListInqReq)            // DRP-05-001 판매 NFT 카드 목록 조회
+		rgAppApiDrp.POST("/slnftcardinfoinquiry", SaleNftCrdInfoInqReq)            // DRP-05-002 판매 NFT 카드 정보 조회
+		rgAppApiDrp.POST("/slnftcardpurchase", KlytSaleNftCrdPchReq)               // DRP-06-001 Klaytn 판매 NFT 카드 구매 요청
 	}
 
 	// Staking
-	rgAppApiStk := r.Group("/stk").Use(Validator())
+	rgAppApiStk := r.Group("/stk").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgAppApiStk.POST("stakgrequest", KlytStkReq)                   // STK-01-001 Klaytn 스테이킹 요청
 		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)                // STK-02-001 Klaytn 스테이킹 해제

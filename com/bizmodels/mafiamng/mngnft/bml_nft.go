@@ -77,18 +77,19 @@ type MafCrdImgDel struct {
 
 // 마피아카드민팅 요청
 type MafCrdMing struct {
-	AdmnNo         string `json:"admin_number" binding:"required"`            //관리자번호
-	NftCrdNo       string `json:"nft_card_number" binding:"omitempty"`        //NFT카드번호
-	NftCrdDvCd     string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
-	NftCrdGrdCd    string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
-	NftCrdAfltCd   string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
-	NftCrdNm       string `json:"nft_card_name" binding:"required"`           //NFT카드명
-	NftCrdDestn    string `json:"nft_card_desctn" binding:"omitempty"`        //NFT카드설명
-	NftCrdImgUrl   string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
-	CertKy         string `json:"certfc_key" binding:"omitempty"`             //인증키
-	UtltyCrdMontYn string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
-	BlkchnDvCd     string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
-	SmctrtAddr     string `json:"smartcontract_address" binding:"required"`   //스마트컨트랙트주소
+	AdmnNo          string `json:"admin_number" binding:"required"`            //관리자번호
+	NftCrdNo        string `json:"nft_card_number" binding:"omitempty"`        //NFT카드번호
+	NftCrdDvCd      string `json:"nft_card_div_code" binding:"required"`       //NFT카드구분코드
+	NftCrdGrdCd     string `json:"nft_card_grade_code" binding:"required"`     //NFT카드등급코드
+	NftCrdAfltCd    string `json:"nft_card_affiliate_code" binding:"required"` //NFT카드계열코드
+	NftCrdNm        string `json:"nft_card_name" binding:"required"`           //NFT카드명
+	NftCrdDestn     string `json:"nft_card_desctn" binding:"omitempty"`        //NFT카드설명
+	NftCrdImgUrl    string `json:"nft_card_img_url" binding:"omitempty"`       //NFT카드이미지URL
+	CertKy          string `json:"certfc_key" binding:"omitempty"`             //인증키
+	UtltyCrdMontYn  string `json:"utilty_card_mount_fg" binding:"required"`    //유틸리티카드장착여부
+	BlkchnDvCd      string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
+	SmctrtAddr      string `json:"smartcontract_address" binding:"required"`   //스마트컨트랙트주소
+	SaleNftCrdRegId string `json:"sl_nft_card_reg_id" binding:"omitempty"`     //판매NFT카드등록ID
 }
 
 // 마피아카드민팅 회신
@@ -236,4 +237,16 @@ type StkRwrd struct {
 // 마피아카드스테이킹보상목록조회 회신
 type MafCrdStkRwrdListInqReply struct {
 	StkRwrdList []StkRwrd `json:"stakg_reward_list"` //스테이킹보상목록
+}
+
+// NFT 1155 Type Json
+type Nft1155Json struct {
+	Name        string                `json:"name"`
+	Description string                `json:"description"`
+	Image       string                `json:"image"`
+	Properties  []Nft1155JsonProperty `json:"properties"`
+}
+
+type Nft1155JsonProperty struct {
+	Property string `json:"property"`
 }

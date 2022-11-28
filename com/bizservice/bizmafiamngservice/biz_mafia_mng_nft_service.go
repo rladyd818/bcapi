@@ -623,18 +623,19 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// NFT카드 생성
 		cart := dbmlmafianft.NftCrd{
-			NftCrdNo:       pMafCrdMing.NftCrdNo,       //NFT카드번호
-			NftCrdDvCd:     pMafCrdMing.NftCrdDvCd,     //NFT카드구분코드
-			NftCrdGrdCd:    pMafCrdMing.NftCrdGrdCd,    //NFT카드등급코드
-			NftCrdAfltCd:   pMafCrdMing.NftCrdAfltCd,   //NFT카드계열코드
-			NftCrdNm:       pMafCrdMing.NftCrdNm,       //NFT카드명
-			NftCrdDestn:    pMafCrdMing.NftCrdDestn,    //NFT카드설명
-			BlkchnDvCd:     pMafCrdMing.BlkchnDvCd,     //블록체인구분코드
-			SmctrtRegId:    smctrtInfo.SmctrtRegId,     //스마트컨트랙트등록ID
-			UtltyCrdMontYn: pMafCrdMing.UtltyCrdMontYn, //유틸리티카드장착여부
-			CertKy:         pMafCrdMing.CertKy,         //인증키
-			BizWltRegId:    bizWltRegID,                //업무지갑등록ID
-			Regr:           "",                         //등록자
+			NftCrdNo:        pMafCrdMing.NftCrdNo,        //NFT카드번호
+			NftCrdDvCd:      pMafCrdMing.NftCrdDvCd,      //NFT카드구분코드
+			NftCrdGrdCd:     pMafCrdMing.NftCrdGrdCd,     //NFT카드등급코드
+			NftCrdAfltCd:    pMafCrdMing.NftCrdAfltCd,    //NFT카드계열코드
+			NftCrdNm:        pMafCrdMing.NftCrdNm,        //NFT카드명
+			NftCrdDestn:     pMafCrdMing.NftCrdDestn,     //NFT카드설명
+			BlkchnDvCd:      pMafCrdMing.BlkchnDvCd,      //블록체인구분코드
+			SmctrtRegId:     smctrtInfo.SmctrtRegId,      //스마트컨트랙트등록ID
+			UtltyCrdMontYn:  pMafCrdMing.UtltyCrdMontYn,  //유틸리티카드장착여부
+			CertKy:          pMafCrdMing.CertKy,          //인증키
+			BizWltRegId:     bizWltRegID,                 //업무지갑등록ID
+			SaleNftCrdRegId: pMafCrdMing.SaleNftCrdRegId, //판매NFT카드등록ID
+			Regr:            "",                          //등록자
 		}
 
 		switch txStatus {
@@ -664,7 +665,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			if strings.Compare(pMafCrdMing.NftCrdDvCd, "NF00100005") == 0 {
 				// NFT 카드 발행 SEQ 조회
 				var issSeq int64
-				dbNftCrdInfo := db.Select("MAX(nft_crd_iss_seq) + 1").Table("nft_crd").Take(&issSeq)
+				dbNftCrdInfo := db.Select("IFNULL(MAX(nft_crd_iss_seq), 0) + 1").Table("nft_crd").Where("nft_crd_dv_cd = ? AND nft_crd_grd_cd = ?", pMafCrdMing.NftCrdDvCd, pMafCrdMing.NftCrdGrdCd).Take(&issSeq)
 				if err := dbNftCrdInfo.Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "KlytNftTrscReqJob->ParseInt(tokenId)")
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())

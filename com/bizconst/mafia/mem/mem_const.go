@@ -11,6 +11,8 @@ const (
 	UserAgent = "go-signin-with-apple"
 	// AcceptHeader is the content that we are willing to accept
 	AcceptHeader = "application/json"
+	// TokenTypeHint A hint about the type of the token submitted for revocation. Use refresh_token or access_token.
+	TokenTypeHint = "access_token"
 
 	// 소셜구분코드
 	Kko = "MB00400001"
