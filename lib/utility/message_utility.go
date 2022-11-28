@@ -73,18 +73,6 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 		return false, "MsgDataTrnf error", errMsg
 	}
 
-	// 앱 접속일 경우 처리
-	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
-
-		// Push 발송
-		resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
-		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
-			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
-			return false, "PushFirebase error", errMsg
-		}
-	}
-
 	msgData, err := json.Marshal(pushMsgData)
 	if err != nil {
 		PrintLog(bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errCd)
@@ -111,6 +99,18 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 	if err := db.Create(&mmbNotc).Error; err != nil {
 		PrintLog(bcncommon.SystemLogError, "MsgTrms->mmbNotc", err.Error())
 		return false, "PushFirebase error", err.Error()
+	}
+
+	// 앱 접속일 경우 처리
+	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
+
+		// Push 발송
+		resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
+		if !resultFlag {
+			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
+			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
+			return false, "PushFirebase error", errMsg
+		}
 	}
 
 	return true, "", ""
@@ -152,7 +152,10 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 	// DB 시간 조회
 	srvrTime, _ := GetSrvrTime(db)
 	for _, element := range pMsgTrmsList {
-		pushIdList = append(pushIdList, element.PushId)
+		// 웹 사용자의 경우 디바이스가 없어 pushId를 체크
+		if len(element.PushId) > 0 {
+			pushIdList = append(pushIdList, element.PushId)
+		}
 
 		msgData, err := json.Marshal(pushMsgData)
 		if err != nil {
@@ -280,11 +283,12 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100002 := bmlmafiacommon.PushMsgDataAL00100002{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100002.CartNo, //카르텔번호
-			BrdNo:     pushMsgAL00100002.BrdNo,  //게시판번호
-			BltnNo:    pushMsgAL00100002.BltnNo, //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
+			CartNo:    pushMsgAL00100002.CartNo,   //카르텔번호
+			BrdNo:     pushMsgAL00100002.BrdNo,    //게시판번호
+			BrdTypCd:  pushMsgAL00100002.BrdTypCd, //게시판유형코드
+			BltnNo:    pushMsgAL00100002.BltnNo,   //게시번호
 		}
 
 		// Push Data 생성
@@ -449,11 +453,12 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100006 := bmlmafiacommon.PushMsgDataAL00100006{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100006.CartNo, //카르텔번호
-			BrdNo:     pushMsgAL00100006.BrdNo,  //게시판번호
-			BltnNo:    pushMsgAL00100006.BltnNo, //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
+			CartNo:    pushMsgAL00100006.CartNo,   //카르텔번호
+			BrdNo:     pushMsgAL00100006.BrdNo,    //게시판번호
+			BrdTypCd:  pushMsgAL00100006.BrdTypCd, //게시판유형코드
+			BltnNo:    pushMsgAL00100006.BltnNo,   //게시번호
 		}
 
 		// Push Data 생성
@@ -502,11 +507,12 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100007 := bmlmafiacommon.PushMsgDataAL00100007{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100007.CartNo, //카르텔번호
-			BrdNo:     pushMsgAL00100007.BrdNo,  //게시판번호
-			BltnNo:    pushMsgAL00100007.BltnNo, //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
+			CartNo:    pushMsgAL00100007.CartNo,   //카르텔번호
+			BrdNo:     pushMsgAL00100007.BrdNo,    //게시판번호
+			BrdTypCd:  pushMsgAL00100007.BrdTypCd, //게시판유형코드
+			BltnNo:    pushMsgAL00100007.BltnNo,   //게시번호
 		}
 
 		// Push Data 생성
@@ -555,11 +561,12 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100008 := bmlmafiacommon.PushMsgDataAL00100008{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100008.CartNo, //카르텔번호
-			BrdNo:     pushMsgAL00100008.BrdNo,  //게시판번호
-			BltnNo:    pushMsgAL00100008.BltnNo, //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
+			CartNo:    pushMsgAL00100008.CartNo,   //카르텔번호
+			BrdNo:     pushMsgAL00100008.BrdNo,    //게시판번호
+			BrdTypCd:  pushMsgAL00100008.BrdTypCd, //게시판유형코드
+			BltnNo:    pushMsgAL00100008.BltnNo,   //게시번호
 		}
 
 		// Push Data 생성

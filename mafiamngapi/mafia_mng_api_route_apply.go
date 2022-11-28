@@ -52,7 +52,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 공통
-	rgMngApiCom := r.Group("/com").Use(Validator())
+	rgMngApiCom := r.Group("/com").Use(Validator()).Use(utility.GinBodyLogMiddleware())
 	{
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 		rgMngApiCom.POST("/imgupload", ImgUpldReq)                             // W-MNG-COM-01-002 이미지 업로드 요청

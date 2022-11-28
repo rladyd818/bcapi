@@ -21,7 +21,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	}
 
 	// 로그인, 인증
-	rgAthctnAPIs := r.Group("/mem")
+	rgAthctnAPIs := r.Group("/mem").Use(utility.GinBodyLogMiddleware())
 	{
 		// 통합 로그인 api 들 - 테스트용
 		rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
