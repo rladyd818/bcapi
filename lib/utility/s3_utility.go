@@ -80,6 +80,50 @@ func (s *S3Info) UploadFile(file io.Reader, filename, preFix string) (*manager.U
 	})
 }
 
+// AwsS3CopyFile : 업로드된 S3 Bucket에서 대상 S3 Bucket 으로 복사
+func AwsS3CopyFile(pBckNm string, pOrgUrl string, pTgtUrl string) (rslt bool, errCd string, errMsg string) {
+	var bckDmn string
+	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
+
+	imageS3Client := AwsS3Client()
+	_, err := imageS3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+		Bucket:     aws.String(pBckNm),
+		CopySource: aws.String(bckDmn + pOrgUrl),
+		Key:        aws.String(pTgtUrl),
+	})
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	return true, "", ""
+}
+
+// AwsS3CopyDeleteFile : 업로드된 S3 Bucket에서 대상 S3 Bucket 으로 복사후 원본 삭제
+func AwsS3CopyDeleteFile(pBckNm string, pOrgUrl string, pTgtUrl string) (rslt bool, errCd string, errMsg string) {
+	var bckDmn string
+	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
+	pOrgUrl = strings.ReplaceAll(pOrgUrl, bckDmn, "")
+
+	imageS3Client := AwsS3Client()
+	_, err := imageS3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+		Bucket:     aws.String(pBckNm),
+		CopySource: aws.String(bckDmn + pOrgUrl),
+		Key:        aws.String(pTgtUrl),
+	})
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	_, err = imageS3Client.DeleteObject(context.TODO(), &s3.DeleteObjectInput{
+		Bucket: aws.String(pBckNm),
+		Key:    aws.String(pOrgUrl),
+	})
+	if err != nil {
+		return false, "", err.Error()
+	}
+	return true, "", ""
+}
+
 // UploadFileByFileName 파일이름을 통해 파일을 불러와 서버에 업로드
 func (s *S3Info) UploadFileByFileName(originalFilename, fileName, preFix string) (*manager.UploadOutput, error) {
 	file, err := ioutil.ReadFile(originalFilename)

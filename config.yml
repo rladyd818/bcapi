@@ -17,23 +17,22 @@ real_service:
     port: "8081"
   data_base:
     target: "wbecureaip:euas1p!ae#ir@tcp(rds-cluster-mafia-prd.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-#    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
     server_ip:
-      - 3.36.128.195:6379
-      - 3.36.128.195:6379
+      - 43.201.67.19:6379
+      - 43.201.67.19:6379
     server_port:
       - 6379
       - 6379
     server_password: "rdstio#ngsgl9e"
   system_log:
-    local_directory: ""
+    local_directory: "./logs"
   image_file:
     local_directory: ""
     image_url: ""
   upload_file:
-    local_directory: "/tgleupload"
+    local_directory: "./uploadfile"
   stpl_file:
     stpl_url: ""
   gcloud_info:
@@ -128,7 +127,6 @@ dev_service:
     port: "8081"
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-#    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
     server_ip:
@@ -139,12 +137,12 @@ dev_service:
       - 6379
     server_password: "rdstio#ngsgl9e"
   system_log:
-    local_directory: ""
+    local_directory: "./logs"
   image_file:
     local_directory: ""
     image_url: ""
   upload_file:
-    local_directory: "/tgleupload"
+    local_directory: "./uploadfile"
   stpl_file:
     stpl_url: ""
   gcloud_info:
@@ -250,12 +248,12 @@ local_service:
       - 6379
     server_password: "rdstio#ngsgl9e"
   system_log:
-    local_directory: "D:/DevelopmentSource/Golang/application/go/src/log"
+    local_directory: "./logs"
   image_file:
-    local_directory: "./tempfile"
+    local_directory: ""
     image_url: ""
   upload_file:
-    local_directory: "D:/DevelopmentSource/Golang/application/go/src/file"
+    local_directory: "./uploadfile"
   stpl_file:
     stpl_url: ""
   gcloud_info:
