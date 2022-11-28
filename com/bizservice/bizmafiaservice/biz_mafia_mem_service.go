@@ -1746,7 +1746,7 @@ func LgnSocCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey strin
 		)
 
 		err = db.Table(`(select * from mmb_info where eml = ?) mi`, pRequest.SocialUserEmail).
-			Joins(`inner join mmb_soc_gear_info msgi on msgi.mmb_reg_id = mi.mmb_reg_id`).
+			Joins(`inner join mmb_soc_gear_info msgi on msgi.mmb_reg_id = mi.mmb_reg_id and msgi.mmb_soc_cert_cd = ?`, providerLoginDvCd[pRequest.SocialPrvd]).
 			Select(`msgi.soc_gear_ky`).
 			Find(&socUserID).Error
 		if enc != nil {
