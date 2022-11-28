@@ -6,6 +6,18 @@ import (
 	"time"
 )
 
+// SocCertFakeReq MEM-02-001 소셜 인증 요청
+type SocCertFakeReq struct {
+	SocialUserEmail string `json:"social_user_eml"`
+	SocialPrvd      string `json:"social_prvd"`
+}
+
+// LgnSocCertFakeReq MEM-05-001 로그인 소셜 인증 요청
+type LgnSocCertFakeReq struct {
+	SocialUserEmail string `json:"social_user_eml"`
+	SocialPrvd      string `json:"social_prvd"`
+}
+
 // DelMbrInfoReq 회원 hard 삭제
 type DelMbrInfoReq struct {
 	MmbRegID        string `json:"mmb_reg_id"`      // 회원등록아이디
