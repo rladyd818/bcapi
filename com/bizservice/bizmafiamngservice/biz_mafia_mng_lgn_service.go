@@ -123,10 +123,10 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 		return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200001, bcnmafiamngcommon.ME000200001Msg
 	}
 
-	// 현재 비밀번호화 같은지 체크
+	// 입력한 현재 비밀번호와 db상 비밀번호가 같은지 체크
 	if utility.MakeHash(pFstLgnPwdChgReqInfo.CurPwd) == nowAdmPwd {
 
-		// 변경 비밀번호화 현재 비밀번호가 같은지 체크
+		// 변경 비밀번호화 입력한 현재 비밀번호가 같은지 체크
 		if pFstLgnPwdChgReqInfo.CurPwd == pFstLgnPwdChgReqInfo.ChgPwd {
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd==ChgPwd-->Check ")
@@ -139,9 +139,10 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 			if pFstLgnPwdChgReqInfo.ChgPwd == pFstLgnPwdChgReqInfo.ChgCnfmPwd {
 
 				// 현재 비밀번호와 같다면 비밀번호 변경
-				pwdChg := db.Table(`admn_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.ChgPwd)
+				pwdChg := db.Table(`admn_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.AdmnNo)
 				err = pwdChg.Updates(map[string]interface{}{
-					`lgn_pwd`: utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
+					`lgn_pwd`:    utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
+					`admn_st_cd`: "MG00100003",
 				}).Error
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->Update", err.Error())
