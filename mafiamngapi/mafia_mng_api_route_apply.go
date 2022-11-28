@@ -39,20 +39,20 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 로그인
-	rgMngApiLg := r.Group("/lg").Use(utility.GinBodyLogMiddleware())
+	rgMngApiLg := r.Group("/lg").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
 	}
 
 	// 로그인
-	rgMngApiLgn := r.Group("/lgn").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgMngApiLgn := r.Group("/lgn").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                // W-MNG-LGI-01-003	관리자 로그아웃 요청
 	}
 
 	// 공통
-	rgMngApiCom := r.Group("/com").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgMngApiCom := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 		rgMngApiCom.POST("/imgupload", ImgUpldReq)                             // W-MNG-COM-01-002 이미지 업로드 요청
@@ -62,7 +62,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 회원관리
-	rgMngApiMem := r.Group("/mem").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgMngApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                   // W-MNG-MEM-01-001	회원 관리 목록 조회
 		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)         // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
@@ -106,7 +106,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiNft := r.Group("/nft").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListInqReq)          // W-MNG-NFT-01-001	마피아 카드 목록 조회
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
@@ -131,7 +131,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// WLT
-	rgAppApiWlt := r.Group("/wlt").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiWlt := r.Group("/wlt").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                         // W-MNG-WLT-01-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq)                // W-MNG-WLT-01-002 회원 지갑 상세 정보 조회
@@ -144,7 +144,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgMngApiCart := r.Group("/cart").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgMngApiCart := r.Group("/cart").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 보스 관리
 		rgMngApiCart.POST("/bosslistinquiry", BosListInqReq)                   // W-MNG-CART-01-001	보스 목록 조회 요청
@@ -240,13 +240,6 @@ func Validator() gin.HandlerFunc {
 		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-		reqBody, err := utility.PrettyString(string(ByteBody))
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(ByteBody))
-			utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
-
 		type D struct {
 			AdmnNo string `json:"admin_number"`
 		}
@@ -256,7 +249,7 @@ func Validator() gin.HandlerFunc {
 		}
 
 		var wrapedD WrapedD
-		err = json.Unmarshal(ByteBody, &wrapedD)
+		err := json.Unmarshal(ByteBody, &wrapedD)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 			c.AbortWithStatus(400)
