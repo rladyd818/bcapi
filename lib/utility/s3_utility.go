@@ -80,7 +80,7 @@ func (s *S3Info) UploadFile(file io.Reader, filename, preFix string) (*manager.U
 	})
 }
 
-// AwsS3CopyFile : 업로드된 S3 Bucket에서 대상 S3 Bucket 으로 복사후 원본 삭제
+// AwsS3CopyFile : 업로드된 S3 Bucket에서 대상 S3 Bucket 으로 복사
 func AwsS3CopyFile(pBckNm, pOrgUrl string, pTgtUrl string) (rslt bool, errCd string, errMsg string) {
 	var bckDmn string
 	bckDmn = " https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
