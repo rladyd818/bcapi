@@ -16,12 +16,9 @@ import (
 )
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
-		return
-	}
 
 	// 로그인, 인증
-	rgAthctnAPIs := r.Group("/mem").Use(utility.GinBodyLogMiddleware())
+	rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 통합 로그인 api 들 - 테스트용
 		rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
@@ -37,6 +34,11 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 		rgAthctnAPIs.POST("/revokeApple", revokeApple) // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
 	}
 
+	rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
+		rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
+	}
 }
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어
