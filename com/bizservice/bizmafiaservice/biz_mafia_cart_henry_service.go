@@ -3319,12 +3319,13 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNm = postNBlk.CartNm
 	pushMsgData.BrdNm = postNBlk.BrdNm
-	pushMsgData.BltnatclTitle = post.Title.String
+	pushMsgData.BltnatclTitle = getPushTitle(postNBlk.Title, postNBlk.Ctt)
 	pushMsgData.WrtrNick = pMmbInfo.Nick
 	pushMsgData.CartNo = pRequest.CartNo
 	pushMsgData.BrdNo = pRequest.BrdNo
 	pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
 	pushMsgData.BltnNo = pRequest.BltnNo
+	utility.SprintfLog(bcncommon.SystemLogDebug, "1-----------------PostComentReg --> pushMsgData", pushMsgData)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
@@ -3879,7 +3880,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 		// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 		pushMsgData.CartNm = postNBlk.CartNm
 		pushMsgData.BrdNm = postNBlk.BrdNm
-		pushMsgData.BltnatclTitle = postNBlk.Title
+		pushMsgData.BltnatclTitle = getPushTitle(postNBlk.Title, postNBlk.Ctt)
 		pushMsgData.WrtrNick = pMmbInfo.Nick
 		pushMsgData.CartNo = pRequest.CartNo
 		pushMsgData.BrdNo = pRequest.BrdNo
@@ -4631,7 +4632,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	pushMsgData.FrndNick = pMmbInfo.Nick
 	pushMsgData.CartNm = cartNBrdNEnty.CartNm
 	pushMsgData.BrdNm = cartNBrdNEnty.BrdNm
-	pushMsgData.BltnatclTitle = utility.ShortTaleString(cartPost.Ctt, 10)
+	pushMsgData.BltnatclTitle = getPushTitle("", cartPost.Ctt)
 	pushMsgData.CartNo = cartNBrdNEnty.CartNo
 	pushMsgData.BrdNo = cartNBrdNEnty.BrdNo
 	pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
@@ -6888,7 +6889,7 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	pushMsgData.FrndNick = pMmbInfo.Nick
 	pushMsgData.CartNm = cartNBrdNEnty.CartNm
 	pushMsgData.BrdNm = cartNBrdNEnty.BrdNm
-	pushMsgData.BltnatclTitle = utility.ShortTaleString(cartPost.Ctt, 10)
+	pushMsgData.BltnatclTitle = getPushTitle("", cartPost.Ctt)
 	pushMsgData.CartNo = cartNBrdNEnty.CartNo
 	pushMsgData.BrdNo = cartNBrdNEnty.BrdNo
 	pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
@@ -7239,4 +7240,16 @@ func ExistComCd(db *gorm.DB, targetGrpCd string, comCd string) (bool, error) {
 		return false, errors.New("not exist code")
 	}
 	return true, err
+}
+
+// getPushTitle 알림 제목 - 게시물 제목이 없는 경우 게시물 내용으로 대체
+func getPushTitle(pTitle, pCtt string) (rtnStr string) {
+	rtnStr = pTitle
+	if len(pTitle) < 1 {
+		rtnStr = pCtt
+	}
+	if len(rtnStr) > 10 {
+		rtnStr = utility.ShortTaleString(rtnStr, 10)
+	}
+	return
 }
