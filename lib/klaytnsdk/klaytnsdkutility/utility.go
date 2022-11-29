@@ -536,13 +536,13 @@ func SendNewTx(txData klaytn_model.TxData, gasPrice, gasLimit int64) (*web3.Tran
 // @Description :
 // @Param callMsgData klaytn_model.CallMsgData
 // @Return []byte, string
-func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
+func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string, error) {
 	var emptyRet []byte
 	gasPrice, errGas := callMsgData.Client.GetGasPrice(context.Background())
 	if errGas != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CallMsg-->GetGasPrice")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300006, errGas.Error())
-		return emptyRet, bcnmafiacommon.E000300006Msg
+		return emptyRet, bcnmafiacommon.E000300006Msg, errGas
 	}
 
 	msg := web3.CallMsg{From: &callMsgData.FromAddr, To: &callMsgData.ToAddr, Gas: GAS_LIMIT, GasPrice: gasPrice, Value: callMsgData.Value, Data: callMsgData.Input}
@@ -551,10 +551,10 @@ func CallMsg(callMsgData klaytn_model.CallMsgData) ([]byte, string) {
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CallMsg-->Call", err)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300010, err.Error())
-		return emptyRet, bcnmafiacommon.E000300010Msg
+		return emptyRet, bcnmafiacommon.E000300010Msg, err
 	}
 
-	return out, ""
+	return out, "", nil
 }
 
 // GetTxFee : Int64로 된 gasPrice와 gasUsed로 트랜잭션 수수료를 계산하여 decimal string로 반환하는 함수

@@ -452,14 +452,14 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 				To:      rslt.smctrt.Hex()[2:],
 			}
 
-			tknBal, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
+			_, tknBalDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
 			if strings.Compare(errMsg, "") != 0 {
 				return errors.New("failed to get token balance")
 			}
 
-			updBizStr["biz.hold_tkn_qnt"] = decimal.NewFromInt(tknBal)
+			updBizStr["biz.hold_tkn_qnt"] = tknBalDec
 
-			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, 0))
+			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, -mafiTokenDecimals))
 		} else {
 			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, -18))
 		}

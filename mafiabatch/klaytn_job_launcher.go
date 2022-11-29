@@ -813,7 +813,8 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 				return dbBizWlt.Error
 			}
 
-			trsnInfo, err = klaytnBachTransferFrom(client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId, bizWlt.WltPsw, bizWlt.SmctrtCd)
+			value := job.coinTknQnt.Mul(decimal.New(1, mafiTokenDecimals)).BigInt()
+			trsnInfo, err = klaytnBachTransferFrom(client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, value, job.nftTknId, bizWlt.WltPsw, bizWlt.SmctrtCd)
 			if err != nil {
 				return err
 			}
@@ -889,7 +890,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 				}
 
 				// get token balance
-				var tknBal int64
+				var tknBalDec decimal.Decimal
 				if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
 					balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
 						Account: job.bizWltAddr,
@@ -897,7 +898,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 					}
 
 					var errMsg string
-					tknBal, errMsg = klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
+					_, tknBalDec, errMsg = klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
 					if strings.Compare(errMsg, "") != 0 {
 						return errors.New("failed to get token balance")
 					}
@@ -921,7 +922,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 					return err
 				}
 
-				err = klaytnUpdateMmbBizWltBal(tx, job.mmbWltAddr, job.bizWltAddr, job.coinTknQnt, coinBal, job.trsnKindCd == trsnKindCdERC20, tknBal)
+				err = klaytnUpdateMmbBizWltBal(tx, job.mmbWltAddr, job.bizWltAddr, job.coinTknQnt, coinBal, job.trsnKindCd == trsnKindCdERC20, tknBalDec)
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->klaytnUpdateMmbBizWltBal", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					tx.Rollback()
@@ -1281,7 +1282,7 @@ func klaytnBachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee
 	}
 }
 
-func klaytnUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr string, coinTknQnt decimal.Decimal, coinBal *big.Int, bTkn bool, tknBal int64) error {
+func klaytnUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr string, coinTknQnt decimal.Decimal, coinBal *big.Int, bTkn bool, tknBalDec decimal.Decimal) error {
 	updStr := map[string]interface{}{
 		"mmb.hold_coin_qnt": gorm.Expr("mmb.hold_coin_qnt + ?", coinTknQnt),
 		"mmb.modifr":        "",
@@ -1293,7 +1294,7 @@ func klaytnUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr string, coinTk
 
 	var coinTknCd = coinTknCdKlaytn
 	if bTkn {
-		updStr["biz.hold_tkn_qnt"] = decimal.NewFromInt(tknBal)
+		updStr["biz.hold_tkn_qnt"] = tknBalDec
 		coinTknCd = coinTknCdMafi
 	}
 
