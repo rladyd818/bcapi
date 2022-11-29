@@ -19,6 +19,7 @@ import (
 	"time"
 
 	ethcommon "github.com/ethereum/go-ethereum/common"
+	"github.com/shopspring/decimal"
 
 	// "encoding/hex"
 	"math/big"
@@ -149,12 +150,12 @@ func CreateAccount(ingredients ...string) (bool, string, accounts.Account, strin
 // @Description :
 // @Param m klaytnmodel.BalanceOfForm, contractType string, client web3.Client
 // @Return int64, string
-func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, string) {
+func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, decimal.Decimal, string) {
 	fromAddr := common.HexToAddress(m.Account)
 	input, errMsg := klaytnsdkutility.GetInputData(abiMap[contractType], "balanceOf", fromAddr)
 	if strings.Compare(errMsg, "") != 0 {
 		var emptyRet int64
-		return emptyRet, errMsg
+		return emptyRet, decimal.Zero, errMsg
 	}
 	callMsgData := klaytnmodel.CallMsgData{
 		Client:   client,
@@ -167,7 +168,9 @@ func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Cli
 	out, errMsg, _ := klaytnsdkutility.CallMsg(callMsgData)
 	ret := big.NewInt(0).SetBytes(out).Int64()
 
-	return ret, errMsg
+	retDecimal := decimal.NewFromInt(ret).Mul(decimal.NewFromFloat(0.00000001))
+
+	return ret, retDecimal, errMsg
 }
 
 // func OwnerOf(m klaytnmodel.OwnerOfForm, client web3.Client) (string, string) {
