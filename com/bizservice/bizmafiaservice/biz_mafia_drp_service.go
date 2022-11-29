@@ -779,7 +779,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 		sale_img_url
 	`)
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Table("sale_nft_crd")
-	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004'")
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004' AND nft_sale_no = ?", pKlytSaleNftCrdPch.NftSaleNo)
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Take(&SaleNftCrd)
 	if err := dbSaleNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytSaleNftCrdPchReqJob-->GetCoinLegtPriceRatio")
