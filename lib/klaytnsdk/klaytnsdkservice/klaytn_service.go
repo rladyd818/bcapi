@@ -164,7 +164,7 @@ func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Cli
 		Value:    big.NewInt(0),
 	}
 
-	out, errMsg := klaytnsdkutility.CallMsg(callMsgData)
+	out, errMsg, _ := klaytnsdkutility.CallMsg(callMsgData)
 	ret := big.NewInt(0).SetBytes(out).Int64()
 
 	return ret, errMsg
@@ -184,7 +184,7 @@ func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Cli
 // 		Value:    big.NewInt(0),
 // 	}
 
-// 	out, errMsg := klaytnsdkutility.CallMsg(callMsgData)
+// 	out, errMsg, _ := klaytnsdkutility.CallMsg(callMsgData)
 // 	ret := common.Bytes2Hex(out)
 
 // 	return ret, errMsg
