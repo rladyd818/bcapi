@@ -220,8 +220,8 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		}
 		// 사용했을때는 회수 불가
 	} else if cartRegCrdCnt != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->cartRegCrdCnt : ", cartRegCrdCnt, err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700009, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->cartRegCrdCnt : ", cartRegCrdCnt)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700009)
 		return false, bcnmafiamngcommon.ME000700009, bcnmafiamngcommon.ME000700009Msg
 	}
 	return true, "", ""
