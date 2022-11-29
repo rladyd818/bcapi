@@ -320,7 +320,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		trmsVal = decimal.NewFromBigInt(amount, -18)
 		trsnKindCd = trsnKindCdCoin
 	} else {
-		trmsVal = decimal.NewFromBigInt(amount, 0)
+		trmsVal = decimal.NewFromBigInt(amount, -mafiTokenDecimals)
 		trsnKindCd = trsnKindCdERC20
 	}
 
