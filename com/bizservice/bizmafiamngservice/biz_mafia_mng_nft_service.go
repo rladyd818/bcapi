@@ -347,7 +347,10 @@ func MafCrdImgDelReqJob(db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel,
 // @Param db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing
 // @Return bool, string, string, string, bmlmafiamngnft.MafCrdMingReply
 func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmnInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string, bmlmafiamngnft.MafCrdMingReply) {
-	var ret bmlmafiamngnft.MafCrdMingReply
+	var (
+		ret    bmlmafiamngnft.MafCrdMingReply
+		imgURL string = ""
+	)
 
 	// NFT카드번호가 있을 때는 이미 민팅되었는지 확인
 	if strings.Compare(pMafCrdMing.NftCrdNo, "") != 0 {
@@ -454,24 +457,26 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			}
 		}
 
-		ext := path.Ext(pMafCrdMing.NftCrdImgUrl)
-		pTgtUrl := path.Join("CM00700001", cart.NftCrdNo, cart.NftCrdNo+ext)
-		rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
-		if !rslt {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
-			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
-		}
+		if len(pMafCrdMing.NftCrdImgUrl) > 0 {
+			ext := path.Ext(pMafCrdMing.NftCrdImgUrl)
+			pTgtUrl := path.Join("CM00700001", cart.NftCrdNo, cart.NftCrdNo+ext)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
+			if !rslt {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+			}
 
-		u, err := url.Parse(pMafCrdMing.NftCrdImgUrl)
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Parse")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
-			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+			u, err := url.Parse(pMafCrdMing.NftCrdImgUrl)
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Parse")
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+			}
+			imgURL = strings.Replace(pMafCrdMing.NftCrdImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 		}
-		imgURL := strings.Replace(pMafCrdMing.NftCrdImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 		// NFT카드 이미지 정보 생성
 		cartImg := dbmlmafianft.NftCrdImg{
@@ -811,24 +816,26 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			}
 		}
 
-		ext := path.Ext(pMafCrdMing.NftCrdImgUrl)
-		pTgtUrl := path.Join("CM00700001", cart.NftCrdNo, cart.NftCrdNo+ext)
-		rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
-		if !rslt {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->AwsS3CopyDeleteFile")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
-			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
-		}
+		if len(pMafCrdMing.NftCrdImgUrl) > 0 {
+			ext := path.Ext(pMafCrdMing.NftCrdImgUrl)
+			pTgtUrl := path.Join("CM00700001", cart.NftCrdNo, cart.NftCrdNo+ext)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
+			if !rslt {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->AwsS3CopyDeleteFile")
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+			}
 
-		u, err := url.Parse(pMafCrdMing.NftCrdImgUrl)
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->Parse")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
-			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+			u, err := url.Parse(pMafCrdMing.NftCrdImgUrl)
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->Parse")
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
+			}
+			imgURL = strings.Replace(pMafCrdMing.NftCrdImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 		}
-		imgURL := strings.Replace(pMafCrdMing.NftCrdImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 		// NFT카드 이미지 정보 생성
 		cartImg := dbmlmafianft.NftCrdImg{
