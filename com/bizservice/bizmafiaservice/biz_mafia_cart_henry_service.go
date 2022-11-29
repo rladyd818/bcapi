@@ -3870,7 +3870,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
 	sympty.CartPostRegId = postNBlk.CartPostRegId
-	sympty.MmbRegId = postNBlk.MmbRegId
+	sympty.MmbRegId = pMmbInfo.MmbRegId
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
 	crdValid = db.Find(&sympty)
 	err = crdValid.Error
