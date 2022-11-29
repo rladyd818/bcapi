@@ -117,7 +117,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-					Key:    aws.String("CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
+					Key:    aws.String("BC00100001" + "CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
 					Body:   fImage,
 				})
 				if err != nil {
