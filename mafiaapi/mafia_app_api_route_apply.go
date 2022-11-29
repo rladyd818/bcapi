@@ -38,13 +38,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 앱 세션 토큰 발행
-	rgAppApib := r.Group("/b").Use(utility.GinBodyLogMiddleware())
+	rgAppApib := r.Group("/b").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
 	// 공통
-	rgAppApiCom := r.Group("/com").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiCom := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
 		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                // COM-02-002 회원 가입 카르텔 목록 조회
@@ -58,14 +58,14 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
 	}
 
-	rgAppApiComFile := r.Group("/com").Use(FileValidator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiComFile.POST("/appendixfileregurl", ApndFileRegUrlReq) // COM-05-003 첨부 파일 등록 URL 요청
 		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-003 첨부 파일 등록
 	}
 
 	// 회원
-	rgAppApiMem := r.Group("/mem").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 회원가입
 		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)               // MEM-01-001 회원 약관 목록 조회
@@ -141,7 +141,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 지갑
-	rgAppApiWlt := r.Group("/wlt").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiWlt := r.Group("/wlt").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 Klaytn 지갑 생성
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
@@ -150,7 +150,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiNft := r.Group("/nft").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)             // NFT-01-001 Klaytn 주소 정보 조회
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
@@ -168,7 +168,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// Drops
-	rgAppApiDrp := r.Group("/drp").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiDrp := r.Group("/drp").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)     // DRP-02-001 마피아 NFT 카드 판매 정보 조회
 		rgAppApiDrp.POST("/mafinftcardpurchase", KlytMafNftCrdPchReq)              // DRP-02-001 마피아 NFT 카드 구매 요청
@@ -180,7 +180,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// Staking
-	rgAppApiStk := r.Group("/stk").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiStk := r.Group("/stk").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiStk.POST("stakgrequest", KlytStkReq)                   // STK-01-001 Klaytn 스테이킹 요청
 		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)                // STK-02-001 Klaytn 스테이킹 해제
@@ -190,7 +190,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgAppApiCart := r.Group("/cart").Use(Validator()).Use(utility.GinBodyLogMiddleware())
+	rgAppApiCart := r.Group("/cart").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 카르텔 개설
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
@@ -421,12 +421,6 @@ func Validator() gin.HandlerFunc {
 			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-			reqBody, err := utility.PrettyString(string(ByteBody))
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
-			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
-
 			type D struct {
 				MemberNumber string `json:"member_number"`
 			}
@@ -436,7 +430,7 @@ func Validator() gin.HandlerFunc {
 			}
 
 			var wrapedD WrapedD
-			err = json.Unmarshal(ByteBody, &wrapedD)
+			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 				c.AbortWithStatus(400)
@@ -469,16 +463,6 @@ func Validator() gin.HandlerFunc {
 				c.AbortWithStatus(400)
 				return
 			}
-
-			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
-
-			reqBody, err := utility.PrettyString(string(ByteBody))
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "PrettyString err"+err.Error())
-			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", utility.GetConfig().AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))

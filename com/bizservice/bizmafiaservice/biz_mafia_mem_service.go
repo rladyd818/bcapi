@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 	"google.golang.org/appengine"
-	"gorm.io/gorm/clause"
 	"image"
 	"image/png"
 	"io"
@@ -33,26 +32,20 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
-	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
-	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
-	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
-	"github.com/shopspring/decimal"
 	"github.com/tideland/gorest/jwt"
 	"gorm.io/gorm"
 )
@@ -849,10 +842,6 @@ func MmbStplList(db *gorm.DB) (bmlmafiamem.MmbStplListReply, bool, string, strin
 // @Description : 카카오, 구글은 엑세스토큰으로 사용자 조회를 하고, 애플은 인증코드로 id토큰을 받아서 디코딩하여 사용자정보를 획득함. 이 때 사용자의 소셜 유니크아이디를 DB에 저장 후 다른 서비스에서 소셜관련 연동시 키로 사용되어짐.
 // @Param c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq
 // @Return bmlmafiamem.SocCertReply, bool, string, string
-// TODO : 소셜 로그인을 생략하여 임의로 가입시 아래 파라미터들을 요청 파라미터에 추가하여 테스트한다.
-//"social_user_eml": "test3@gmail.com",
-//"social_prvd": "kakao"
-//"social_fake": "Y"
 func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq) (bmlmafiamem.SocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -911,121 +900,112 @@ func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, 
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 임의로 소셜인증을 건너뛸 때
-	// TODO : 개발용 소스코드. 로그모드가 디버그 일 때만
-	if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, "Y") == 0 {
-		user.Email = pRequest.SocialUserEmail
-		user.AccessToken = pRequest.SocCertCd
-		user.Provider = pRequest.SocialPrvd
-		user.UserID = uuid.New().String()
-	} else {
-		// 소셜인증
-		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
+	// 소셜인증
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(user.UserID) < 1 {
+		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(user.Email) < 1 {
+		enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 소셜키(소셜아이디)로 회원을 조회
+	enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial()", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 이미 회원인 경우
+	if len(mmbInfo.MmbRegId) > 0 {
+		// 소셜인증요청시에는 가입상태코드가 비어 있어야 가입이 가능하므로 타겟단계는 nothing
+		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
+		// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
 		if enc != nil {
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if len(user.UserID) < 1 {
-			enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if len(user.Email) < 1 {
-			enc = enc.NewErrNCode("SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
+			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep()", enc.Code(), enc.Msg())
 
-		// 소셜키(소셜아이디)로 회원을 조회
-		enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial()", enc.Error())
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 이미 회원인 경우
-		if len(mmbInfo.MmbRegId) > 0 {
-			// 소셜인증요청시에는 가입상태코드가 비어 있어야 가입이 가능하므로 타겟단계는 nothing
-			enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
-			// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
-			if enc != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep()", enc.Code(), enc.Msg())
-
-				// 회원의 상태에 따른 처리
-				switch mmbInfo.MmbStCd {
-				case bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt:
-					return reply, false, enc.Code(), enc.Msg()
-				case bcnmafiamem.Memberstatewithddt:
-					if strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0 { // E000400035 탈퇴 후 7일 경과
-						// 정상 회원가입 절차를 거치며, 세션토큰 및 회원상태에 대해 가입 이후의 값으로 응답하게 됨.
-					} else {
-						// E000400013 탈퇴 후 7일 경과되지 않은 회원
-						return reply, false, enc.Code(), enc.Msg()
-					}
-				case bcnmafiamem.Socialcertfccompl, bcnmafiamem.Otpcertfccompl, bcnmafiamem.Concernsphereregcompl, bcnmafiamem.Nicknameregcompl:
-					// 아이폰은 예외 - 닉네임까지만 진행된었다면, 핀번호를 설정할 수 있도록 Otp완료로 설정
-					if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0 {
-						switch mmbInfo.MmbStCd {
-						case bcnmafiamem.Nicknameregcompl:
-							// 회원정보 가입상태코드를 닉네임 완료로 변경
-							mmbInfo.MmbStCd = bcnmafiamem.Otpcertfccompl
-							mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-							mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
-							crdValid = tx.Updates(&mmbInfo)
-							err = crdValid.Error
-							if err != nil {
-								tx.Rollback()
-								utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Updates(&mmbInfo) mmbInfo", mmbDvic)
-								enc = enc.NewErrNCode("LgnSocCert --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
-								return reply, false, enc.Code(), enc.Msg()
-							}
-							if crdValid.RowsAffected < 1 {
-								tx.Rollback()
-								enc = enc.NewErrNCode("LgnSocCert --> Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
-								return reply, false, enc.Code(), enc.Msg()
-							}
-							crdValid = nil
-						}
-					}
-					// 상태코드 메시지
-					err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
-						Limit(1).Find(&comCdInfo).Error
-					if err != nil {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-						enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
-						return reply, false, enc.Code(), enc.Msg()
-					}
-
-					// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-					// -------------3-9. [Redis] 앱세션토큰 저장
-					sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
-					if enc != nil {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
-						return reply, false, enc.Code(), enc.Msg()
-					}
-
-					// 트랜잭션 COMMIT and 오류시 Rollback
-					txErr := tx.Commit().Error
-					if txErr != nil {
-						tx.Rollback()
-						enc = enc.NewErrNCode("SocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
-						return reply, false, enc.Code(), enc.Msg()
-					}
-
-					reply.SessTkn = sessTkn
-					reply.MmbStCd = mmbInfo.MmbStCd
-					reply.MmbNtryStMsg = comCdInfo.RefnValue1
-
-					return reply, true, "", ""
-				case bcnmafiamem.Pinnumbersettupcompl:
-					// 회원가입이 완료된 경우 로그인을 안내해야 함.
-					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
-					return reply, false, enc.Code(), enc.Msg()
-				default:
-					// 이 경우는 있을 수 없으므로 오류 처리
-					// bcnmafiamem.Nothing 포함
-					enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
+			// 회원의 상태에 따른 처리
+			switch mmbInfo.MmbStCd {
+			case bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt:
+				return reply, false, enc.Code(), enc.Msg()
+			case bcnmafiamem.Memberstatewithddt:
+				if strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0 { // E000400035 탈퇴 후 7일 경과
+					// 정상 회원가입 절차를 거치며, 세션토큰 및 회원상태에 대해 가입 이후의 값으로 응답하게 됨.
+				} else {
+					// E000400013 탈퇴 후 7일 경과되지 않은 회원
 					return reply, false, enc.Code(), enc.Msg()
 				}
+			case bcnmafiamem.Socialcertfccompl, bcnmafiamem.Otpcertfccompl, bcnmafiamem.Concernsphereregcompl, bcnmafiamem.Nicknameregcompl:
+				// 아이폰은 예외 - 닉네임까지만 진행된었다면, 핀번호를 설정할 수 있도록 Otp완료로 설정
+				if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0 {
+					switch mmbInfo.MmbStCd {
+					case bcnmafiamem.Nicknameregcompl:
+						// 회원정보 가입상태코드를 닉네임 완료로 변경
+						mmbInfo.MmbStCd = bcnmafiamem.Otpcertfccompl
+						mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+						mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
+						crdValid = tx.Updates(&mmbInfo)
+						err = crdValid.Error
+						if err != nil {
+							tx.Rollback()
+							utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Updates(&mmbInfo) mmbInfo", mmbDvic)
+							enc = enc.NewErrNCode("LgnSocCert --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
+							return reply, false, enc.Code(), enc.Msg()
+						}
+						if crdValid.RowsAffected < 1 {
+							tx.Rollback()
+							enc = enc.NewErrNCode("LgnSocCert --> Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
+							return reply, false, enc.Code(), enc.Msg()
+						}
+						crdValid = nil
+					}
+				}
+				// 상태코드 메시지
+				err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
+					Limit(1).Find(&comCdInfo).Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+					enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
+				// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+				// -------------3-9. [Redis] 앱세션토큰 저장
+				sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+				if enc != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
+				// 트랜잭션 COMMIT and 오류시 Rollback
+				txErr := tx.Commit().Error
+				if txErr != nil {
+					tx.Rollback()
+					enc = enc.NewErrNCode("SocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
+				reply.SessTkn = sessTkn
+				reply.MmbStCd = mmbInfo.MmbStCd
+				reply.MmbNtryStMsg = comCdInfo.RefnValue1
+
+				return reply, true, "", ""
+			case bcnmafiamem.Pinnumbersettupcompl:
+				// 회원가입이 완료된 경우 로그인을 안내해야 함.
+				enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			default:
+				// 이 경우는 있을 수 없으므로 오류 처리
+				// bcnmafiamem.Nothing 포함
+				enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
+				return reply, false, enc.Code(), enc.Msg()
 			}
 		}
 	}
@@ -1734,116 +1714,30 @@ func LgnSocCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey strin
 
 	tokenType = bcnmafiamem.TokenTypeB
 
-	// TODO : 개발용 소스코드. 로그모드가 디버그 일 때만
-	if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, bcnmafiacart.FlagY) == 0 {
-		tokenType = bcnmafiamem.TokenTypeP
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(user.UserID) < 1 {
+		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(user.Email) < 1 {
+		enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
-		var (
-			crdValid   *gorm.DB
-			pinHashStr string
-			key        *otp.Key
-			socUserID  string
-		)
+	// 소셜키(소셜아이디)로 회원을 조회
+	enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
-		err = db.Table(`(select * from mmb_info where eml = ?) mi`, pRequest.SocialUserEmail).
-			Joins(`inner join mmb_soc_gear_info msgi on msgi.mmb_reg_id = mi.mmb_reg_id and msgi.mmb_soc_cert_cd = ?`, providerLoginDvCd[pRequest.SocialPrvd]).
-			Select(`msgi.soc_gear_ky`).
-			Find(&socUserID).Error
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> Find(&socUserID)", enc.Error())
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		enc = getMmbInfoNSocial(db, socUserID, providerLoginDvCd[pRequest.SocialPrvd], &mmbInfo, &msgi, &mmbInfoNSocial)
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 회원조회 실패시
-		if len(mmbInfo.MmbRegId) < 1 {
-			enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial", bcnmafiacommon.E000400037, bcnmafiacommon.E000400037Caus, bcnmafiacommon.E000400037Msg, errors.New("회원정보 없음"))
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> mmbInfo.MmbStCd", mmbInfo.MmbStCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> strings.Compare", strings.Compare(mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl))
-
-		if strings.Compare(mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl) != 0 {
-
-			// DB 시간 조회
-			srvrTime, _ = utility.GetSrvrTime(db)
-
-			// 3. OTP 키 생성
-			key, err = totp.Generate(totp.GenerateOpts{
-				Issuer:      bcnmafiamem.MafiaDomain,
-				AccountName: pRequest.SocialUserEmail,
-				Algorithm:   otp.AlgorithmSHA512,
-			})
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> totp.Generate() mmbInfo.Eml", pRequest.SocialUserEmail)
-				enc = enc.NewErrNCode("totp.Generate", bcnmafiacommon.E000400041, bcnmafiacommon.E000400041Caus, bcnmafiacommon.E000400041Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> key", key.String())
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> code", key.Secret())
-
-			// 5. key를 해당 사용자의 데이터베이스에 저장
-			mmbInfo.GoglOtimpKy = key.Secret()
-
-			mmbInfo.Nick = strings.Split(pRequest.SocialUserEmail, "@")[0]
-
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> Nick", mmbInfo.Nick)
-
-			// -------------2. 핀번호 해시 변환
-			pinHashStr = utility.MakeHashForSignup(mmbInfo.MmbRegId, "1532")
-
-			// -------------3. 핀번호 저장
-			mmbInfo.PinNo = pinHashStr
-
-			// -------------4. 회원상태 변경 저장
-			mmbInfo.MmbStCd = bcnmafiamem.Pinnumbersettupcompl
-			mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-			mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
-			crdValid = db.Updates(&mmbInfo)
-			err = crdValid.Error
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> mmbInfo", mmbInfo)
-				enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-		}
-		crdValid = nil
-	} else {
-		enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
-		if enc != nil {
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if len(user.UserID) < 1 {
-			enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400003, bcnmafiacommon.E001400003Caus, bcnmafiacommon.E001400003Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if len(user.Email) < 1 {
-			enc = enc.NewErrNCode("LgnSocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E001400004, bcnmafiacommon.E001400004Caus, bcnmafiacommon.E001400004Msg, enc)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 소셜키(소셜아이디)로 회원을 조회
-		enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 회원조회 실패시
-		if len(mmbInfo.MmbRegId) < 1 {
-			enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial()", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, errors.New("회원정보 없음"))
-			return reply, false, enc.Code(), enc.Msg()
-		}
+	// 회원조회 실패시
+	if len(mmbInfo.MmbRegId) < 1 {
+		enc = enc.NewErrNCode("LgnSocCert --> getMmbInfoNSocial()", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, errors.New("회원정보 없음"))
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// DB 시간 조회
@@ -3174,928 +3068,4 @@ func NewWithURL(url string) *Client {
 
 func getKoreanDateString(tm time.Time) string {
 	return strconv.Itoa(tm.Year()) + "년 " + strconv.Itoa(int(tm.Month())) + "월 " + strconv.Itoa(tm.Day()) + "일"
-}
-
-// DelMbrReq : member hard delete
-// @Summary : 회원삭제시 DB delete
-// @Description :
-// @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
-// @Return gin.H
-// TODO: 개발 완료 후 서비스 오픈시 삭제 예정
-func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRequest *bmlmafiamem.DelMbrInfoReq) ([]bmlmafiamem.MmbInfoForDel, bool, string, string) {
-	var (
-		err, txErr        error
-		enc               *utility.ErrNCode
-		cartNEntyList     []bmlmafiacart.CartNEnty
-		mmbInfoForDels    []bmlmafiamem.MmbInfoForDel
-		rtnMmbInfoForDels []bmlmafiamem.MmbInfoForDel
-		cart              dbmlmafiacart.Cart
-		cai               dbmlmafiacart.CartAuthInfo
-		mmbNtryCart       dbmlmafiacart.MmbNtryCart
-		mmbInfo           dbmlmafiamem.MmbInfo
-		bosMmbInfo        dbmlmafiamem.MmbInfo
-		undbosMmbInfo     dbmlmafiamem.MmbInfo
-		msgi              dbmlmafiamem.MmbSocGearInfo
-		mmbDvic           dbmlmafiamem.MmbDvic
-		undBosNftCrd      dbmlmafianft.NftCrd         // 언더보스 NFT 카드 정보
-		bosMmbWlt         dbmlmafiawlt.MmbWlt         // 언더보스 회원 지갑 정보
-		undbosMmbWlt      dbmlmafiawlt.MmbWlt         // 언더보스 회원 지갑 정보
-		ncti              dbmlmafianft.NftCrdTrscInfo // nft카드 거래 내역
-		rClient           utility.RedisClient
-		testDb            *gorm.DB
-		srvrTime          time.Time
-		cleanYn           bool
-		errMsg            string
-	)
-	// redis client
-	rClient = *utility.RedisInit()
-	defer rClient.Close()
-
-	srvrTime, _ = utility.GetSrvrTime(db)
-
-	// 회원조회
-	testDb = db.Select(`mmb_info.mmb_reg_id, mmb_info.mmb_st_cd, mmb_info.eml, mmb_soc_gear_info.mmb_soc_cert_cd, mmb_soc_gear_info.soc_gear_ky, mmb_dvic.udid`).Model(&mmbInfo)
-	testDb = testDb.Joins(`left join mmb_soc_gear_info ON mmb_soc_gear_info.mmb_reg_id = mmb_info.mmb_reg_id`)
-	testDb = testDb.Joins(`left join mmb_dvic ON mmb_dvic.mmb_reg_id = mmb_info.mmb_reg_id`)
-	switch {
-	case len(pRequest.MmbRegID) > 0 && len(pRequest.SocialUserEmail) < 1 && len(pRequest.SocialPrvd) < 1:
-		// 조건1 회원등록아이디로만 삭제
-		testDb = testDb.Where("mmb_info.mmb_reg_id=?", pRequest.MmbRegID)
-	case len(pRequest.MmbRegID) > 0 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) > 0:
-		// 조건2 회원등록아이디, 이메일, 소셜공급자로 삭제
-		testDb = testDb.Where("mmb_info.mmb_reg_id=? and mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.MmbRegID, pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
-	case len(pRequest.MmbRegID) < 1 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) < 1:
-		// 조건3 이메일로만 삭제
-		testDb = testDb.Where("mmb_info.eml=?", pRequest.SocialUserEmail)
-	case len(pRequest.MmbRegID) < 1 && len(pRequest.SocialUserEmail) > 0 && len(pRequest.SocialPrvd) > 0:
-		// 조건4 이메일, 소셜공급자로만 삭제
-		testDb = testDb.Where("mmb_info.eml=? and mmb_soc_gear_info.mmb_soc_cert_cd=?", pRequest.SocialUserEmail, providerLoginDvCd[pRequest.SocialPrvd])
-	default:
-		return rtnMmbInfoForDels, false, "", "삭제조건 불충분으로 오류 발생"
-	}
-	testDb = testDb.Find(&mmbInfoForDels)
-	err = testDb.Error
-	if err != nil {
-		return rtnMmbInfoForDels, false, "", err.Error()
-	}
-	if testDb.RowsAffected < 1 {
-		return rtnMmbInfoForDels, false, "", "회원정보 조회 실패. 회원이 아닙니다."
-	}
-
-	tx := db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-		}
-	}()
-
-	if err = tx.Error; err != nil {
-
-		return rtnMmbInfoForDels, false, "", err.Error()
-	}
-
-	for _, v := range mmbInfoForDels {
-
-		if len(v.MmbRegId) > 0 {
-			// 카르텔 관련 정리
-			_, cleanYn, _, errMsg = CleanCartByMmbRegId(tx, v)
-			if !cleanYn {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error clean cartel", errMsg)
-			}
-
-			// 사용자의 디바이스 정보가 여러개 일 수 있으므로 모두 삭제
-			if len(v.Udid) > 0 {
-				mmbDvic.MmbRegId = v.MmbRegId
-				mmbDvic.Udid = v.Udid
-				// 디바이스정보 삭제
-				testDb = tx.Delete(&mmbDvic)
-				err = testDb.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
-					return rtnMmbInfoForDels, false, "", err.Error()
-				}
-				if testDb.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
-					return rtnMmbInfoForDels, false, "", err.Error()
-				}
-			}
-
-			// 가입된 카르텔 모두 조회
-			testDb = tx.Select(`cart.cart_reg_id
-							, cart.cart_no
-							, cart.cart_nm
-							, cart.cart_st_cd
-							, cart.cart_credt
-							, cart.cur_mmb_cnt
-							, cart.cart_destn
-							, cart.cncrn_sphr_cd
-							, cart.cart_lvl_cd
-							, cart.ntry_apv_yn
-							, mnc.mmb_reg_id
-							, mnc.cart_ntry_st_cd
-							, mnc.ntry_reqdt
-							, mnc.ntry_aprdt
-							, mnc.stop_strdt
-							, mnc.stop_enddt
-							, mnc.stop_reledt
-							, mnc.wtddt
-							, mnc.cart_acqs_scor
-							, mnc.noti_notc_yn
-							, mnc.coment_notc_yn
-							, mnc.cart_mmb_grd_cd
-							, mnc.undbos_appott_st_cd
-							, mnc.undbos_auth_regdt
-							, mnc.undbos_auth_dtdissl
-							, mnc.undbos_nft_crd_reg_id
-							, mnc.vist_tcnt
-							, mi.mmb_no
-							, mi.mmb_st_cd
-							, mi.wtddt MmbWtddt
-							`).
-				Model(&cart).
-				Joins(`inner join mmb_ntry_cart mnc on mnc.cart_reg_id = cart.cart_reg_id`).
-				Joins(`inner join mmb_info mi on mi.mmb_reg_id = mnc.mmb_reg_id and mi.mmb_reg_id = ?`, pRequest.MmbRegID).
-				Scan(&cartNEntyList)
-			err = testDb.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "Scan(&cartNEntyList)", err.Error())
-				return rtnMmbInfoForDels, false, "", err.Error()
-			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "Scan(&cartNEntyList)", cartNEntyList)
-			for _, w := range cartNEntyList {
-				// 마피아 탈퇴자가 언더보스인 경우 카르텔별 언더보스 nft카드 처리
-				if strings.Compare(w.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder) == 0 && strings.Compare(w.UndbosAppottStCd.String, bcnmafiacart.UndbosAppott) == 0 {
-					// 언더보스 nft카드 정보 조회
-					testDb = tx.Model(&undBosNftCrd).
-						Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi
-										on mi.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
-										and nc.nft_crd_dv_cd  = ?
-										and nc.nft_crd_st_cd in ('NF00300004','NF00300005') and nc.nft_crd_reg_id = ?`,
-							w.MmbRegId, bcnmafiamem.Pinnumbersettupcompl, bcnmafiacommon.CardA, w.UndbosNftCrdRegId).
-						Find(&undBosNftCrd)
-					err = testDb.Error
-					if err != nil {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undBosNftCrd)", err.Error())
-						return rtnMmbInfoForDels, false, "", err.Error()
-					}
-					if testDb.RowsAffected < 1 {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undBosNftCrd)", "failed select underboss's nft card")
-						return rtnMmbInfoForDels, false, "", err.Error()
-					}
-
-					// 카르텔의 보스 지갑 조회
-					testDb = tx.Model(&bosMmbInfo).
-						Joins(`inner join mmb_ntry_cart mnc
-										on mnc.mmb_reg_id = mmb_info.mmb_reg_id and mmb_info.mmb_st_cd = ? and mnc.cart_mmb_grd_cd = ?`,
-							bcnmafiamem.Pinnumbersettupcompl, bcnmafiacart.CartMmbLvBoss).
-						Joins(`inner join cart ct
-										on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = ? and ct.cart_no = ?`,
-							bcnmafiacart.CartUsing, w.CartNo).
-						Joins(`inner join mmb_wlt mw
-										on mw.mmb_reg_id = mmb_info.mmb_reg_id
-										and mw.blkchn_dv_cd  = ?
-										and mw.wlt_st_cd  = ?`,
-							undBosNftCrd.BlkchnDvCd, bcnmafiacommon.WltStatusUse).
-						Limit(1).Find(&bosMmbWlt)
-					err = testDb.Error
-					if err != nil {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&bosMmbInfo)", err.Error())
-						return rtnMmbInfoForDels, false, "", err.Error()
-					}
-					if testDb.RowsAffected < 1 {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&bosMmbInfo)", "failed select boss wallet")
-						return rtnMmbInfoForDels, false, "", err.Error()
-					}
-
-					// 언더보스 지갑 주소 조회
-					testDb = tx.Model(&undbosMmbInfo).
-						Joins(`inner join mmb_wlt mw
-										on mw.mmb_reg_id = mi.mmb_reg_id
-										and mw.blkchn_dv_cd = ?
-										and mw.wlt_st_cd  = ?
-										and mmb_info.mmb_reg_id = ?
-										and mmb_info.mmb_st_cd = ?`,
-							undBosNftCrd.BlkchnDvCd, bcnmafiacommon.WltStatusUse, w.MmbRegId, bcnmafiamem.Pinnumbersettupcompl).
-						Limit(1).Find(&undbosMmbWlt)
-					err = testDb.Error
-					if err != nil {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undbosMmbWlt)", err.Error())
-						return rtnMmbInfoForDels, false, "", err.Error()
-					}
-					if testDb.RowsAffected < 1 {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undbosMmbWlt)", "failed select underboss wallet")
-						return rtnMmbInfoForDels, false, "", err.Error()
-					}
-
-					// 언더보스 A카드가 임명으로 양도된 카드이면 보스에게 양도 처리
-					if strings.Compare(undBosNftCrd.NftCrdHoldDvCd, bcnmafiamem.NftOwnDvUndbossAppmt) == 0 {
-						// 언더보스가 소유하고 있던 nft 카드의 소유자를 보스로 변경
-						undBosNftCrd.CurOwnrMmbRegId = bosMmbInfo.MmbRegId
-						undBosNftCrd.NftCrdHoldDvCd = bcnmafiamem.NftOwnDvUndbossDismissalWithdraw
-						undBosNftCrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-						undBosNftCrd.Modifr = sql.NullString{String: w.MmbRegId, Valid: true}
-						testDb = tx.Updates(&undBosNftCrd)
-						err = testDb.Error
-						if err != nil {
-							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Updates(&undBosNftCrd)", err.Error())
-							return rtnMmbInfoForDels, false, "", err.Error()
-						}
-						if testDb.RowsAffected < 1 {
-							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Updates(&undBosNftCrd)", "failed update nft card owner : underboss --> boss")
-							return rtnMmbInfoForDels, false, "", err.Error()
-						}
-
-						// nft카드 거래 내역 생성
-						ncti.NftTrscRegId = utility.MakeBizID("N", 5)             //NFT거래등록ID
-						ncti.NftCrdRegId = undBosNftCrd.NftCrdRegId               //NFT카드등록ID
-						ncti.InoutDvCd = bcnmafiamem.TxIn                         //내외부구분코드
-						ncti.TrscDvCd = bcnmafiamem.TxDvUndbossDismissal          //거래구분코드
-						ncti.TnsfMmbRegId = w.MmbRegId                            //양도회원등록ID
-						ncti.TnsfWltAddr = undbosMmbWlt.WltAddr                   //양도지갑주소
-						ncti.UdtkMmbRegId = bosMmbInfo.MmbRegId                   //양수회원등록ID
-						ncti.UdtkWltAddr = bosMmbWlt.WltAddr                      //양수지갑주소
-						ncti.Trddy = srvrTime                                     //거래일
-						ncti.TrscCpldt = srvrTime                                 //거래완료일
-						ncti.NftTrscStCd = bcnmafiamem.NftTxStTransOwnerCompleted //NFT거래상태코드
-						ncti.TrscBlkchnDvCd = undBosNftCrd.BlkchnDvCd             //거래블록체인구분코드
-						ncti.TrscCoinTknCd = ""                                   //거래코인토큰코드
-						ncti.TrscCoinQnt = decimal.NewFromFloat(0.0)              //거래코인수량
-						ncti.TrscCommCoinQnt = decimal.NewFromFloat(0.0)          //거래수수료코인수량
-						ncti.TrscAmt = 0                                          //거래금액
-						ncti.NftTknId = undBosNftCrd.NftTknId                     //NFT토큰ID
-						ncti.PchTrsnId = ""                                       //구매트랜잭션ID
-						testDb = tx.Create(&ncti)
-						err = testDb.Error
-						if err != nil {
-							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
-							return rtnMmbInfoForDels, false, "", err.Error()
-						}
-						if testDb.RowsAffected < 1 {
-							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", "failed create nft card transaction information")
-							return rtnMmbInfoForDels, false, "", err.Error()
-						}
-					}
-				}
-
-				// cart_auth_info 삭제
-				cai.CartRegId = w.CartRegId
-				cai.MmbRegId = w.MmbRegId
-				testDb = tx.Delete(&cai)
-				err = testDb.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
-					return rtnMmbInfoForDels, false, "", err.Error()
-				}
-
-				// 카르텔 탈퇴처리
-				mmbNtryCart.CartRegId = w.CartRegId
-				mmbNtryCart.MmbRegId = w.MmbRegId
-				testDb = tx.Delete(&mmbNtryCart)
-				err = testDb.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
-					return rtnMmbInfoForDels, false, "", err.Error()
-				}
-
-				// 이미 탈퇴된 회원은 회원수를 줄이지 않음.
-				if strings.Compare(w.MmbStCd, bcnmafiamem.Memberstatewithddt) != 0 {
-					// 카르텔 회원 수 정보 업데이트
-					testDb = tx.Model(&cart).Where(`cart_reg_id = ?`, w.CartRegId).
-						Updates(dbmlmafiacart.Cart{
-							CurMmbCnt: w.CurMmbCnt - 1,
-							Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
-							Modifr:    sql.NullString{String: w.MmbRegId, Valid: true},
-						})
-					err = testDb.Error
-					if err != nil {
-						tx.Rollback()
-						enc = enc.NewErrNCode("CartNtryReq --> Create(&cart)", bcnmafiacommon.E001201039, bcnmafiacommon.E001201039Caus, bcnmafiacommon.E001201039Msg, err)
-						return rtnMmbInfoForDels, false, enc.Code(), enc.Msg()
-					}
-					if testDb.RowsAffected < 1 {
-						tx.Rollback()
-						enc = enc.NewErrNCode("CartNtryReq --> Create(&cart)", bcnmafiacommon.E001201040, bcnmafiacommon.E001201040Caus, bcnmafiacommon.E001201040Msg, errors.New("회원의 카르텔가입에 따른 회원수 업데이트 실패"))
-						return rtnMmbInfoForDels, false, enc.Code(), enc.Msg()
-					}
-				}
-			}
-
-			if len(v.MmbSocCertCd) > 0 {
-				msgi.MmbRegId = v.MmbRegId
-				msgi.MmbSocCertCd = v.MmbSocCertCd
-				// 소셜연동정보 삭제
-				testDb = tx.Delete(&msgi, &msgi)
-				err = testDb.Error
-				if err != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
-					return rtnMmbInfoForDels, false, "", err.Error()
-				}
-				if testDb.RowsAffected < 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
-					return rtnMmbInfoForDels, false, "", err.Error()
-				}
-			}
-
-			mmbInfo.MmbRegId = v.MmbRegId
-			// 회원정보 삭제
-			testDb = tx.Delete(&mmbInfo, &mmbInfo)
-			err = testDb.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
-				return rtnMmbInfoForDels, false, "", err.Error()
-			}
-			if testDb.RowsAffected < 1 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
-				return rtnMmbInfoForDels, false, "", err.Error()
-			}
-
-			// 로그아웃 및 세션토큰 삭제
-			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
-				return rtnMmbInfoForDels, false, "", err.Error()
-			}
-
-			rtnMmbInfoForDels = append(rtnMmbInfoForDels, v)
-
-		}
-	}
-
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr = tx.Commit().Error
-	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "DelMbrReq Commit", txErr.Error())
-		tx.Rollback()
-		return rtnMmbInfoForDels, false, "", txErr.Error()
-	}
-
-	return rtnMmbInfoForDels, true, "", ""
-}
-
-// CleanCartByMmbRegId 삭제된 회원에 대해 카르텔 정보를 클리닝
-func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlmafiamem.MmbCleanReply, bool, string, string) {
-	var (
-		reply        bmlmafiamem.MmbCleanReply
-		postNComents []bmlmafiamem.PostNComent
-
-		err      error
-		crdValid *gorm.DB
-		srvrTime time.Time
-
-		//cart              dbmlmafiacart.Cart
-		carts             []dbmlmafiacart.Cart
-		cartPost          dbmlmafiacart.CartPost
-		cartPosts         []dbmlmafiacart.CartPost
-		cartPostsByComent []dbmlmafiacart.CartPost
-		postComent        dbmlmafiacart.PostComent
-		//postComents       []dbmlmafiacart.PostComent
-	)
-
-	if len(pMmbInfo.MmbRegId) < 0 {
-		db.Rollback()
-		return reply, false, "", err.Error()
-	}
-
-	srvrTime, _ = utility.GetSrvrTime(db)
-
-	// 카르텔의 보스 조회
-	crdValid = db.Select(`c.cart_reg_id
-							, c.cart_no
-							, c.cart_nm
-							, c.cart_st_cd
-							, c.cart_credt
-							, c.cur_mmb_cnt
-							, c.cart_destn
-							, c.cncrn_sphr_cd
-							, c.cart_lvl_cd
-							, c.ntry_apv_yn
-							, c.nft_crd_reg_id
-							, c.regdt
-							, c.regr
-							, c.moddt
-							, c.modifr
-							`).
-		Table(`mmb_info mi`).
-		Joins(`inner join mmb_ntry_cart mnc on mi.mmb_reg_id = mnc.mmb_reg_id and mnc.mmb_reg_id = ? and mnc.cart_mmb_grd_cd = ?`, pMmbInfo.MmbRegId, bcnmafiacart.CartMmbLvBoss).
-		Joins(`inner join cart c on c.cart_reg_id = mnc.cart_reg_id`).
-		Find(&carts)
-	err = crdValid.Error
-	if err != nil {
-		db.Rollback()
-		return reply, false, "", err.Error()
-	}
-
-	for _, v := range carts {
-		// 카르텔 상태 폐쇄로 변경
-		v.CartStCd = bcnmafiacart.CartLockOut
-
-		// 카르텔 업데이트
-		crdValid = db.Model(&v).Clauses(clause.Returning{})
-		err = crdValid.Updates(&v).Error
-		if err != nil {
-			db.Rollback()
-			return reply, false, "", err.Error()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&v)", v)
-		if crdValid.RowsAffected < 0 {
-			db.Rollback()
-			return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
-		}
-
-		// 폐쇄된 카르텔 번호 회신
-		reply.CartsNo = append(reply.CartsNo, v.CartNo)
-	}
-
-	crdValid = nil
-
-	// 작성한 댓글과 그 댓글의 게시물 그리고 작성한 글을 조회
-	crdValid = db.Select(`pc.coment_reg_id
-								, pc.coment_no
-								, pc.prts_coment_reg_id
-								, pc.cart_post_reg_id
-								, pc.coment_lvl
-								, pc.mmb_reg_id			CMmbRegId
-								, pc.coment
-								, pc.coment_img_url
-								, pc.del_yn
-								, pc.regdt 				CRegdt
-								, pc.moddt 				CModdt
-								, cp.cart_brd_reg_id
-								, cp.prts_cart_post_reg_id
-								, cp.post_lvl
-								, cp.mmb_reg_id 		PMmbRegId
-								, cp.bltn_no
-								, cp.title
-								, cp.ctt
-								, cp.post_st_cd
-								, cp.file_apnd_yn
-								, cp.vot_yn
-								, cp.file_tot_cnt
-								, cp.coment_tot_cnt
-								, cp.coment_wrtg_yn
-								, cp.regdt 				PRegdt
-								, cp.regr 				PRegr
-								, cp.moddt 				PModdt
-								, cp.modifr 			PModifr
-								`).
-		Table(`mmb_info mi`).
-		Joins(`inner join post_coment pc on pc.mmb_reg_id = mi.mmb_reg_id and mi.mmb_reg_id = ?`, pMmbInfo.MmbRegId).
-		Joins(`inner join cart_post cp on cp.cart_post_reg_id = pc.cart_post_reg_id`).
-		Joins(`inner join cart_brd cb on cb.cart_brd_reg_id = cp.cart_brd_reg_id`).
-		Joins(`inner join cart ct on ct.cart_reg_id = cb.cart_reg_id`).
-		Find(&postNComents)
-	err = crdValid.Error
-	if err != nil {
-		db.Rollback()
-		return reply, false, "", err.Error()
-	}
-	// 작성한 댓글들의 삭제여부를 삭제로 변경
-	for _, v := range postNComents {
-		postComent.InitPostComment()
-		postComent.ComentRegId = v.ComentRegId
-		postComent.ComentNo = v.ComentNo
-		postComent.PrtsComentRegId = v.PrtsComentRegId
-		postComent.CartPostRegId = v.CartPostRegId
-		postComent.ComentLvl = v.ComentLvl
-		postComent.MmbRegId = v.CMmbRegId
-		postComent.Coment = v.Coment
-		postComent.ComentImgUrl = v.ComentImgUrl
-		postComent.DelYn = bcnmafiacart.FlagY
-		postComent.Regdt = v.CRegdt
-		postComent.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-
-		//postComents = append(postComents, postComent)
-
-		// 댓글 정보 업데이트
-		crdValid = db.Model(&postComent).Clauses(clause.Returning{})
-		err = crdValid.Updates(&postComent).Error
-		if err != nil {
-			db.Rollback()
-			return reply, false, "", err.Error()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
-		if crdValid.RowsAffected < 0 {
-			db.Rollback()
-			return reply, false, "", "카르텔 댓글 상태 업데이트 삭제 실패"
-		}
-
-		reply.PostComentsNo = append(reply.PostComentsNo, v.ComentNo)
-
-		cartPost.InitCartPost()
-		cartPost.CartPostRegId = v.CartPostRegId
-		cartPost.CartBrdRegId = v.CartBrdRegId
-		cartPost.PrtsCartPostRegId = v.PrtsCartPostRegId
-		cartPost.PostLvl = v.PostLvl
-		cartPost.MmbRegId = v.PMmbRegId
-		cartPost.BltnNo = v.BltnNo
-		cartPost.Title = &sql.NullString{String: v.Title, Valid: true}
-		cartPost.Ctt = v.Ctt
-		cartPost.PostStCd = v.PostStCd
-		cartPost.FileApndYn = v.FileApndYn
-		cartPost.VotYn = v.VotYn
-		cartPost.FileTotCnt = v.FileTotCnt
-		cartPost.ComentTotCnt = v.ComentTotCnt - 1
-		cartPost.ComentWrtgYn = v.ComentWrtgYn
-		cartPost.Regdt = v.PRegdt
-		cartPost.Regr = v.PRegr
-		cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-		cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-
-		// 이미 업데이트할 게시물목록이 있다면 댓글수를 업데이트
-		var isUpdate bool
-		if len(cartPostsByComent) > 0 {
-			for _, z := range cartPostsByComent {
-				if strings.Compare(z.CartPostRegId, cartPost.CartPostRegId) == 0 {
-					isUpdate = true
-					z.ComentTotCnt = cartPost.ComentTotCnt
-				}
-			}
-		}
-		// 게시물 목록에 게시물이 없다면 추가
-		if !isUpdate {
-			// 댓글에 해당하는 게시물 목록 만들기 - 아래에서 해당 게시물의 댓글 수 갱신
-			//cartPostsByComent = append(cartPostsByComent, cartPost)
-
-			// 게시글 정보 업데이트
-			crdValid = db.Model(&cartPost).Clauses(clause.Returning{})
-			err = crdValid.Updates(&cartPost).Error
-			if err != nil {
-				db.Rollback()
-				return reply, false, "", err.Error()
-			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
-			if crdValid.RowsAffected < 0 {
-				db.Rollback()
-				return reply, false, "", "카르텔 게시글 상태 업데이트 실패"
-			}
-		}
-	}
-
-	// 작성한 게시물 조회
-	crdValid = db.Select(`cp.cart_post_reg_id
-							, cp.cart_brd_reg_id
-							, cp.prts_cart_post_reg_id
-							, cp.post_lvl
-							, cp.mmb_reg_id
-							, cp.bltn_no
-							, cp.title
-							, cp.ctt
-							, cp.post_st_cd
-							, cp.file_apnd_yn
-							, cp.vot_yn
-							, cp.file_tot_cnt
-							, cp.coment_tot_cnt
-							, cp.coment_wrtg_yn
-							, cp.regdt
-							, cp.regr
-							, cp.moddt
-							, cp.modifr
-							`).
-		Table(`cart_post cp`).
-		Joins(`inner join mmb_info mi on mi.mmb_reg_id = cp.mmb_reg_id and mi.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
-	err = crdValid.Find(&cartPosts).Error
-	if err != nil {
-		db.Rollback()
-		return reply, false, "", err.Error()
-	}
-	for _, v := range cartPosts {
-		v.PostStCd = bcnmafiacart.CartPostDeleted
-
-		// 게시글 정보 업데이트
-		crdValid = db.Model(&v).Clauses(clause.Returning{})
-		err = crdValid.Updates(&v).Error
-		if err != nil {
-			db.Rollback()
-			return reply, false, "", err.Error()
-		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&v)", v)
-		if crdValid.RowsAffected < 0 {
-			db.Rollback()
-			return reply, false, "", "카르텔 게시글 상태 업데이트 실패"
-		}
-	}
-	//cartPosts = append(cartPosts, cartPostsByComent...)
-
-	return reply, true, "", ""
-}
-
-// CleanCart 삭제된 회원에 대해 카르텔의 모든 정보를 클리닝
-func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
-	var (
-		reply                 bmlmafiamem.MmbCleanReply
-		postSymptyMmbInfoList []bmlmafiamem.PostSymptyMmbInfo
-		postComents           []bmlmafiamem.PostComent
-		cartPosts             []bmlmafiamem.CartPost
-		carts                 []bmlmafiamem.Cart
-
-		socs       []string
-		delRegIds  []string
-		comentCnt  int64
-		err, txErr error
-		tx         *gorm.DB
-		crdValid   *gorm.DB
-
-		cart           dbmlmafiacart.Cart
-		cartPost       dbmlmafiacart.CartPost
-		postComent     dbmlmafiacart.PostComent
-		mmbPostSympty  dbmlmafiacart.MmbPostSympty
-		mmbNtryCart    dbmlmafiacart.MmbNtryCart
-		mmbSocGearInfo dbmlmafiamem.MmbSocGearInfo
-	)
-
-	// DB 트랜잭션 시작
-	tx = db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
-		}
-	}()
-
-	if err = tx.Error; err != nil {
-		return reply, false, "", err.Error()
-	}
-
-	// 소셜로그인 테이블 정리
-	crdValid = tx.Select(`msgi.mmb_reg_id`).Table(`mmb_soc_gear_info msgi`).Joins(`left join mmb_info mi on mi.mmb_reg_id = msgi.mmb_reg_id`).
-		Where(`mi.mmb_reg_id is null`)
-	err = crdValid.Find(&socs).Error
-	if err != nil {
-		tx.Rollback()
-		return reply, false, "", err.Error()
-	}
-	crdValid = nil
-	for _, t := range socs {
-		crdValid = tx.Where(`mmb_reg_id = ?`, t).Delete(&mmbSocGearInfo)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			return reply, false, "", err.Error()
-		}
-		if crdValid.RowsAffected == 1 {
-			reply.Soc = append(reply.Soc, t)
-		} else {
-			tx.Rollback()
-			return reply, false, "", "미피아 소셜 가입 정보 삭제 실패"
-		}
-	}
-
-	// 카르텔 가입정보 테이블 정리
-	crdValid = tx.Select(`mnc.mmb_reg_id`).Table(`cart c`).Joins(`inner join mmb_ntry_cart mnc on mnc.cart_reg_id = c.cart_reg_id`).
-		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id`).Where(`mi.mmb_reg_id is null`)
-	err = crdValid.Find(&delRegIds).Error
-	if err != nil {
-		tx.Rollback()
-		return reply, false, "", err.Error()
-	}
-	crdValid = nil
-	for _, u := range delRegIds {
-		crdValid = tx.Where(`mmb_reg_id = ?`, u).Delete(&mmbNtryCart)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			return reply, false, "", err.Error()
-		}
-		if crdValid.RowsAffected == 1 {
-			reply.NtryCart = append(reply.NtryCart, u)
-		} else {
-			tx.Rollback()
-			return reply, false, "", "카르텔 가입 정보 삭제 실패"
-		}
-	}
-
-	// 카르텔의 보스 조회
-	crdValid = tx.Select(`ct.cart_reg_id
-								, ct.cart_no
-								, ct.cart_nm
-								, ct.cart_st_cd
-								, ct.cart_credt
-								, ct.cur_mmb_cnt
-								, ct.cart_destn
-								, ct.cncrn_sphr_cd
-								, ct.cart_lvl_cd
-								, ct.ntry_apv_yn
-								, ct.nft_crd_reg_id
-								, ct.regdt
-								, ct.regr
-								, ct.moddt
-								, ct.modifr
-								, mi.mmb_reg_id
-								`).
-		Table(`cart ct`).
-		Joins(`inner join (select * from mmb_ntry_cart group by cart_reg_id) mnc on ct.cart_reg_id = mnc.cart_reg_id`).
-		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = ?`,
-			bcnmafiacart.CartMmbLvBoss).
-		Find(&carts)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		return reply, false, "", err.Error()
-	}
-	for _, v := range carts {
-		// 조회되지 않았다면 카르텔 폐쇄
-		if len(v.MiMmbRegId) < 1 && v.CartStCd != bcnmafiacart.CartLockOut {
-			crdValid = tx.Model(&cart).Where(`cart_reg_id`, v.CartRegId).Update(`cart_st_cd`, bcnmafiacart.CartLockOut)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				return reply, false, "", err.Error()
-			}
-			if crdValid.RowsAffected < 0 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cart)", cart)
-				return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
-			}
-			// 폐쇄된 카르텔 번호 회신
-			reply.CartsNo = append(reply.CartsNo, v.CartRegId)
-		}
-	}
-
-	// 댓글을 적용 후 아래 게시글에서 카운트 함
-	// 모든 댓글을 조회 후 회원정보가 있는지 확인하여 존재하지 않는 회원의 글을 모두 조회
-	crdValid = tx.Select(`pc.coment_reg_id ComentRegId
-								, pc.coment_no ComentNo
-								, pc.prts_coment_reg_id PrtsComentRegId
-								, pc.cart_post_reg_id CartPostRegId
-								, pc.coment_lvl ComentLvl
-								, pc.mmb_reg_id MmbRegId
-								, pc.coment Coment
-								, pc.coment_img_url ComentImgUrl
-								, pc.del_yn DelYn
-								, pc.regdt Regdt
-								, pc.moddt Moddt
-								, mi.mmb_reg_id MiMmbRegId
-								`).
-		Table(`post_coment pc`).
-		Joins(`left join mmb_info mi on mi.mmb_reg_id = pc.mmb_reg_id`).
-		Find(&postComents)
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		return reply, false, "", err.Error()
-	}
-	// 조회된 모든 댓글의 삭제여부를 삭제로 변경
-	for _, v := range postComents {
-		if len(v.MiMmbRegId) < 1 && v.DelYn != bcnmafiacart.FlagY {
-			crdValid = tx.Model(&postComent).Where(`coment_reg_id`, v.ComentRegId).Update(`del_yn`, bcnmafiacart.FlagY)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				return reply, false, "", err.Error()
-			}
-			if crdValid.RowsAffected < 0 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
-				return reply, false, "", "카르텔 댓글 상태 업데이트 삭제 실패"
-			}
-			reply.PostComentsNo = append(reply.PostComentsNo, v.ComentNo)
-		}
-	}
-
-	// 모든 게시물 조회 후 회원정보가 있는지 확인하여 존재하지 않는 회원의 글은 모두 삭제 처리
-	crdValid = tx.Select(`cp.cart_post_reg_id
-									, cp.cart_brd_reg_id
-									, cp.prts_cart_post_reg_id
-									, cp.post_lvl
-									, cp.mmb_reg_id MmbRegId
-									, cp.bltn_no
-									, cp.title
-									, cp.ctt
-									, cp.post_st_cd
-									, cp.file_apnd_yn
-									, cp.vot_yn
-									, cp.file_tot_cnt
-									, cp.coment_tot_cnt
-									, cp.coment_wrtg_yn
-									, cp.regdt
-									, cp.regr
-									, cp.moddt
-									, cp.modifr
-									, mi.mmb_reg_id MiMmbRegId
-									`).
-		Table(`cart_post cp`).
-		Joins(`left join mmb_info mi on mi.mmb_reg_id = cp.mmb_reg_id`).
-		Find(&cartPosts)
-	// 게시물을 등록한 회원정보가 없으면 조회수 0
-	err = crdValid.Error
-	if err != nil {
-		tx.Rollback()
-		return reply, false, "", err.Error()
-	}
-	for _, v := range cartPosts {
-		// 게시물의 댓글 수
-		comentCnt = 0
-		crdValid = tx.Table(`cart_post cp`).
-			Joins(`inner join post_coment pc
-						on pc.cart_post_reg_id = cp.cart_post_reg_id
-						and cp.cart_post_reg_id = ?
-						and pc.del_yn = ?`,
-				v.CartPostRegId, bcnmafiacart.FlagN).
-			Count(&comentCnt)
-		utility.PrintLog(bcncommon.SystemLogDebug, "Count(&comentCnt)", comentCnt)
-		err = crdValid.Error
-		if err != nil {
-			tx.Rollback()
-			return reply, false, "", err.Error()
-		}
-		crdValid = nil
-		utility.PrintLog(bcncommon.SystemLogDebug, "Find(&cartPost)", cartPost)
-		if v.ComentTotCnt != comentCnt {
-			crdValid = tx.Model(&cartPost).Where(`cart_post_reg_id`, v.CartPostRegId).Update(`coment_tot_cnt`, comentCnt)
-			if len(v.MiMmbRegId) < 1 && v.PostStCd != bcnmafiacart.CartPostDeleted {
-				crdValid = crdValid.Update(`post_st_cd`, bcnmafiacart.CartPostDeleted)
-				reply.CartPostsNo = append(reply.CartPostsNo, v.BltnNo)
-			}
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				return reply, false, "", err.Error()
-			}
-			if crdValid.RowsAffected < 0 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
-				return reply, false, "", "카르텔 게시물 상태 업데이트 삭제 실패"
-			}
-		}
-		crdValid = nil
-
-		// 공감의 삭제된 사용자의 공감을 삭제
-		crdValid = tx.Select(`mps.cart_post_reg_id	CartPostRegId
-								, mps.mmb_reg_id			MmbRegId
-								, mps.sympty_icon_cd		SymptyIconCd
-								, mps.regdt					Regdt
-								, mps.regr					Regr
-								, mi.mmb_st_cd				MmbStCd
-								, mi.mmb_no					MmbNo
-								, mi.nick					Nick
-								`).
-			Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mps`, v.CartPostRegId).
-			Joins(`left join mmb_info mi
-						on mi.mmb_reg_id = mps.mmb_reg_id`)
-		err = crdValid.Find(&postSymptyMmbInfoList).Error
-		if err != nil {
-			tx.Rollback()
-			return reply, false, "", err.Error()
-		}
-		crdValid = nil
-		if len(postSymptyMmbInfoList) > 0 {
-			for _, w := range postSymptyMmbInfoList {
-				// 게시자가 회원정보가 없다면 삭제
-				if len(w.MmbNo) < 1 {
-					mmbPostSympty.CartPostRegId = w.CartPostRegId
-					mmbPostSympty.MmbRegId = w.MmbRegId
-					crdValid = tx.Delete(&mmbPostSympty)
-					err = crdValid.Error
-					if err != nil {
-						tx.Rollback()
-						return reply, false, "", err.Error()
-					}
-					if crdValid.RowsAffected == 1 {
-						reply.Sympty = append(reply.Sympty, bmlmafiamem.SymptyInfo{
-							CartPostRegId: w.CartPostRegId,
-							MmbRegId:      w.MmbRegId,
-							SymptyIconCd:  w.SymptyIconCd,
-						})
-					} else {
-						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
-						return reply, false, "", "공감 삭제 실패"
-					}
-					crdValid = nil
-				}
-			}
-		}
-		crdValid = nil
-	}
-
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr = tx.Commit().Error
-	if txErr != nil {
-		tx.Rollback()
-		return reply, false, "", err.Error()
-	}
-
-	return reply, true, "", ""
 }

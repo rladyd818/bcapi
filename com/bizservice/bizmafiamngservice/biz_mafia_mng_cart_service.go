@@ -176,13 +176,20 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
 // @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
+// BosHoldCrdWthd : W-MNG-CART-01-005 보스 보유 카드 회수
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
+// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdWthdReq) (bool, string, string) {
 	var (
-		wthdTgtId string // 회수 대상 회원 ID
+		wthdTgtId     string // 회수 대상 회원 ID
+		cartRegCrdCnt int64  // 카르텔 등록 카드 ID
+
 	)
 
 	// 회수 대상 ID 조회
-	d1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pRequest.MmbNo)
+	d1 := db.Select(`mi.mmb_reg_id`).Table(`mmb_info mi`).Where(`mi.mmb_no = ?`, pRequest.MmbNo)
 	err := d1.Find(&wthdTgtId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->wthdTgtId-->Find", err.Error())
@@ -190,19 +197,32 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return false, bcnmafiamngcommon.ME000700006, bcnmafiamngcommon.ME000700006Msg
 	}
 
-	// 증여로 인한 카드상태 업데이트
-	srvrTime, _ := utility.GetSrvrTime(db)
-	dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ? AND cur_ownr_mmb_reg_id = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd, wthdTgtId)
-	err = dNftCrd.Updates(map[string]interface{}{
-		"cur_ownr_mmb_reg_id": "",
-		"nft_crd_st_cd":       "NF00300009",
-		"moddt":               srvrTime,
-		"modifr":              pAdmnInfo.AdmnRegId,
-	}).Error
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->Update", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
-		return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
+	// 해당 카드가 카르텔개설에 쓰였는지 확인(폐쇄제외)
+	d2 := db.Select(`nc.nft_crd_reg_id`).Table(`nft_crd nc`)
+	d2 = d2.Joins(`INNER JOIN cart c ON nc.nft_crd_reg_Id = c.nft_crd_reg_id AND c.cart_st_cd != 'CA00100004'`)
+	d2 = d2.Where(`nc.nft_crd_no = ?`, pRequest.NftCrdNo).Count(&cartRegCrdCnt)
+
+	// 사용되지 않을때 회수
+	if cartRegCrdCnt == 0 {
+		// 회수로 인한 카드상태 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ? AND cur_ownr_mmb_reg_id = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd, wthdTgtId)
+		err = dNftCrd.Updates(map[string]interface{}{
+			"cur_ownr_mmb_reg_id": "",
+			"nft_crd_st_cd":       "NF00300009",
+			"moddt":               srvrTime,
+			"modifr":              pAdmnInfo.AdmnRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->Update", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
+			return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
+		}
+		// 사용했을때는 회수 불가
+	} else if cartRegCrdCnt != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->cartRegCrdCnt : ", cartRegCrdCnt, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700009, err.Error())
+		return false, bcnmafiamngcommon.ME000700009, bcnmafiamngcommon.ME000700009Msg
 	}
 	return true, "", ""
 }

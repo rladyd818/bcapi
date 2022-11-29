@@ -568,19 +568,25 @@ func getErrorMsgForCartPostSt(pPostRegId string, pPostStCd string) (enc *utility
 func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.ErrNCode) {
 	var (
 		crdValid *gorm.DB
+		subQry   *gorm.DB
 		err      error
 	)
-	crdValid = db.Select(`if(count(nc.nft_crd_reg_id) > 0, ?, ?)`, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+
+	subQry = db.Select(`nc.nft_crd_reg_id, c.cart_reg_id`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbRegId).
 		Joins(`inner join (select * from nft_crd where nft_crd_st_cd IN (?, ?) AND nft_crd_dv_cd = ?) nc
                     on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking, bcnmafiamem.NftCrdGrdS).
-		Joins(`inner join (select * from cart where cart_st_cd <> ?) c
+		Joins(`left join (select * from cart where cart_st_cd <> ?) c
                     on c.nft_crd_reg_id = nc.nft_crd_reg_id`, bcnmafiacart.CartLockOut)
-	err = crdValid.Limit(1).Find(&yn).Error
+	crdValid = db.Select(`if(count(a.nft_crd_reg_id) > 0, ?, ?)`, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+		Table(`(?) a`, subQry).
+		Where(`a.cart_reg_id is null`)
+	err = crdValid.Find(&yn).Error
 	if err != nil {
 		db.Rollback()
 		enc = enc.NewErrNCode("getCartOpenPosbYN() -- > Find(&yn)", bcnmafiacommon.E001201002, bcnmafiacommon.E001201002Caus, bcnmafiacommon.E001201002Msg, err)
 	}
+
 	return
 }
 
