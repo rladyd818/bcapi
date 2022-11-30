@@ -416,7 +416,8 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	var (
 		reply bmlmafiamngmem.MmbMgntMmbInfoSaveReply
 
-		mmbInfo dbmlmafiamem.MmbInfo
+		mmbInfo   dbmlmafiamem.MmbInfo
+		dupMmbCnt int64
 
 		stCds []string
 
@@ -466,6 +467,25 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301999, bcnmafiamngcommon.ME000301999Caus, bcnmafiamngcommon.ME000301999Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	// 변경할 상태가 탈퇴 이외의 상태로 변경하려면
+	// 해당 소셜키로 활동중인 계정을 검색해서 오류처리 해야 함.
+	// 만약 하나의 소셜키로 여러 계정이 활동할 수 없기 때문
+	crdValid = db.Table(`(select * from mmb_soc_gear_info where mmb_reg_id = ?) msgi`, mmbInfo.MmbRegId).
+		// 소셜키가 동일한 것 조회
+		Joins(`inner join mmb_soc_gear_info dupmsgi on dupmsgi.soc_gear_ky = msgi.soc_gear_ky and dupmsgi.mmb_reg_id <> ?`, mmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_info where mmb_st_cd <> ?) mi on mi.mmb_reg_id = dupmsgi.mmb_reg_id`, bcnmafiamngmem.Memberstatewithddt)
+	err = crdValid.Count(&dupMmbCnt).Error
+	if err != nil {
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Find(&dupMmbRegIds)", bcnmafiamngcommon.ME000301041, bcnmafiamngcommon.ME000301041Caus, bcnmafiamngcommon.ME000301041Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 조회하는 계정 외에 이 계정이 사용하는 소셜키로 활동중인 계정이 존재한다면 상태를 변경할 수 없음
+	if dupMmbCnt > 0 {
+		enc = enc.NewErrNCode("MmbMgntMmbInfoSave --> Find(&dupMmbRegIds)", bcnmafiamngcommon.ME000301042, bcnmafiamngcommon.ME000301042Caus, bcnmafiamngcommon.ME000301042Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
