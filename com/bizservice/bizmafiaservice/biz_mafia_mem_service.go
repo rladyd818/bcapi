@@ -1043,6 +1043,7 @@ func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, 
 
 	// -------------3-6-2. [DB] 회원소셜정보등록 - 회원 소셜 연동 정보 저장(회원등록ID, 회원소셜인증코드 : MB00400001, 소셜연동키)
 	// 회원소셜연동정보
+	msgi.InitMmbSocGearInfo()
 	msgi.MmbRegId = mmbInfo.MmbRegId
 	msgi.MmbSocCertCd = providerLoginDvCd[user.Provider]
 	msgi.SocGearKy = user.UserID // 소셜연동키 = 소셜사용자아이디
