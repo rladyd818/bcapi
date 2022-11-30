@@ -898,7 +898,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 					}
 
 					var errMsg string
-					_, tknBalDec, errMsg = klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, client)
+					_, tknBalDec, errMsg = klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, mafiTokenDecimals, client)
 					if strings.Compare(errMsg, "") != 0 {
 						return errors.New("failed to get token balance")
 					}

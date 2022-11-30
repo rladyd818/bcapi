@@ -43,16 +43,6 @@ func init() {
 func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq) (bool, string, string, bmlmafiamngnft.MafCrdListInqReply) {
 	var ret bmlmafiamngnft.MafCrdListInqReply
 
-	// 닉네임으로 회원 정보 쿼리
-	var mmbRegId string
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("nick LIKE ?", "%"+pMafCrdListInq.OwnrNm+"%")
-	dbMmbInfo = dbMmbInfo.Limit(1).Find(&mmbRegId)
-	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
-		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
-	}
-
 	// 회원이 보유중인 nft카드 정보를 모두 가져옴
 	dbNftCrdInfo := db.Select(`
 		nft_crd_no, 
@@ -112,6 +102,20 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 		END as blkchn_nm
 		`)
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
+
+	// 닉네임으로 회원 정보 쿼리
+	var mmbRegId string
+	if strings.Compare(pMafCrdListInq.OwnrNm, "") != 0 {
+		dbMmbInfo := db.Select("mmb_reg_id")
+		dbMmbInfo = dbMmbInfo.Table("mmb_info")
+		dbMmbInfo = dbMmbInfo.Where("nick LIKE ?", "%"+pMafCrdListInq.OwnrNm+"%")
+		dbMmbInfo = dbMmbInfo.Limit(1).Find(&mmbRegId)
+		if err := dbMmbInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Find", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
+		}
+	}
 
 	// 소유자 확인
 	if strings.Compare(mmbRegId, "") != 0 {
