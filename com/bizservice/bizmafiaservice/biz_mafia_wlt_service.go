@@ -752,8 +752,10 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
 
+				trmsTkn := rcvCoinQnt.Mul(decimal.NewFromInt(100000000)).String()
+
 				// 토큰전송
-				tx, coin, sendCoinTknErrMsg = SendToken2(execTxInfo, pKlytWltWdrwReq.RcvWltAddr, pKlytWltWdrwReq.RcvCoinQnt, client)
+				tx, coin, sendCoinTknErrMsg = SendToken2(execTxInfo, pKlytWltWdrwReq.RcvWltAddr, trmsTkn, client)
 				if strings.Compare(sendCoinTknErrMsg, "") != 0 {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->SendToken", "execTxInfo: ", execTxInfo, "rcvWltAddr: ", pKlytWltWdrwReq.RcvWltAddr, "RcvCoinQnt: ", pKlytWltWdrwReq.RcvCoinQnt)
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
@@ -925,7 +927,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					To:      smctrtAddr,
 				}
 
-				holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "BC00300001", client)
+				_, holdTknDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "BC00300001", 8, client)
 				if strings.Compare(errMsg, "") != 0 {
 					utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", "balanceOfForm: ", balanceOfForm)
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, errMsg)
@@ -933,7 +935,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				}
 
 				// 보유 토큰
-				updateMap["hold_tkn_qnt"] = decimal.NewFromInt(holdTkn)
+				updateMap["hold_tkn_qnt"] = holdTknDec
 			}
 
 			// 업무 지갑에 보유코인수량 변경 반영
@@ -1091,18 +1093,18 @@ func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr str
 		To:      smctrtAddr,
 	}
 
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
+	holdTkn, _, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, 8, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
 		return false
 	}
 
 	// 보유 밸런스
-	holdBalance := new(big.Int)
-	holdBalance.SetInt64(holdTkn)
+	// holdBalance := new(big.Int)
+	// holdBalance.SetInt64(holdTkn)
 
 	// 전송자가 가진 금액보다 (전송하려는 금액 + 수수료)가 더 큰 경우
-	if sendBalance.Cmp(holdBalance) > 0 {
+	if sendBalance.Cmp(&holdTkn) > 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealBalance-->balance check", "가진 금액보다 전송하려는 금액이 더 많음")
 		return false
 	}
@@ -1145,6 +1147,7 @@ func SendToken2(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, to string, value strin
 	}
 
 	coin := decimal.NewFromInt(sendBalance)
+	coin = coin.Mul(decimal.NewFromFloat(0.00000001))
 
 	return sendTknTx, coin, ""
 }
@@ -1156,20 +1159,20 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, valu
 		To:      smctrtAddr,
 	}
 
-	holdTkn, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, client)
+	_, holdTknDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, 8, client)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->BalanceOf", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
 	}
 
-	sendBalance, err := strconv.ParseInt(value, 0, 64)
+	sendBalance, err := decimal.NewFromString(value)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->ParseInt", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->NewFromString", err.Error())
 		return &web3.Transaction{}, decimal.Decimal{}, err.Error()
 	}
 
 	// 전송자가 가진 금액보다 전송하려는 금액이 더 큰 경우
-	if sendBalance > holdTkn {
+	if sendBalance.Cmp(holdTknDec) > 0 {
 		errMsg := "가진 토큰보다 전송하려는 토큰이 더 많음"
 		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->balance check", errMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, errMsg
@@ -1188,11 +1191,11 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, valu
 	switch txType {
 	case 0:
 		// Legacy
-		sendTknTx, txErrMsg = klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), big.NewInt(sendBalance))
+		sendTknTx, txErrMsg = klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), sendBalance.BigInt())
 		utility.PrintLog(bcncommon.SystemLogInfo, "SendToken-->ExecTx")
 	case 1:
 		// EIP-1559
-		sendTknTx, txErrMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), big.NewInt(sendBalance))
+		sendTknTx, txErrMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(execTxInfo.To), sendBalance.BigInt())
 		utility.PrintLog(bcncommon.SystemLogInfo, "SendToken-->ExecTxNew")
 	}
 
@@ -1200,7 +1203,7 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, valu
 		utility.PrintLog(bcncommon.SystemLogError, "SendToken-->result", txErrMsg)
 		return &web3.Transaction{}, decimal.Decimal{}, txErrMsg
 	}
-	coin := decimal.NewFromInt(sendBalance)
+	// coin := decimal.NewFromInt(sendBalance)
 
-	return sendTknTx, coin, ""
+	return sendTknTx, sendBalance, ""
 }

@@ -974,6 +974,12 @@ func PrettyString(str string) (string, error) {
 // GinRequestLogMiddleware gin 요청 로깅 미들웨어
 func GinRequestLogMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		var (
+			byteBody []byte
+			reqBody  string
+			err      error
+		)
+
 		// 디버그 모드일 때만 동작
 		if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
 			return
@@ -983,13 +989,15 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		PrintLog(bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
 
 		// c.Request.Body 복사
-		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+		byteBody, _ = ioutil.ReadAll(c.Request.Body)
+		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(byteBody))
 
-		reqBody, err := PrettyString(string(ByteBody))
-		if err != nil {
-			PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(ByteBody))
-			PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+		if len(byteBody) > 0 {
+			reqBody, err = PrettyString(string(byteBody))
+			if err != nil {
+				PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+				PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+			}
 		}
 		PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 	}
@@ -998,20 +1006,27 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 // GinResponseBodyLogMiddleware gin 응답 본문 로깅 미들웨어
 func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		var (
+			res string
+			blw *bodyLogWriter
+			err error
+		)
+
 		// 디버그 모드일 때만 동작
 		if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
 			return
 		}
-		blw := &bodyLogWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
+		blw = &bodyLogWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
 		c.Writer = blw
 		c.Next()
 
-		res, err := PrettyString(blw.body.String())
-		if err != nil {
-			PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-			PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+		if blw.body.Len() > 0 {
+			res, err = PrettyString(blw.body.String())
+			if err != nil {
+				PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+				PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+			}
 		}
-
 		PrintLog(bcncommon.SystemLogDebug, "\nAPI Response ::::::::::::::", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", res, "\n")
 	}
 }
