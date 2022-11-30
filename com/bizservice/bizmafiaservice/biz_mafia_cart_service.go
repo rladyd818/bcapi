@@ -410,7 +410,7 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 			c.moddt = ?,
 			c.modifr = ?
 			WHERE c.cart_no = ?
-			`, pMmbCmplsWtddtInfoReq.CartNo, srvrTime, pMmbInfo.MmbRegId).Error
+			`, srvrTime, pMmbInfo.MmbRegId, pMmbCmplsWtddtInfoReq.CartNo).Error
 
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartMmbCmplsWtddt->CartMmbCnt-->Update", err.Error())

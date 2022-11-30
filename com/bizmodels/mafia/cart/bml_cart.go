@@ -515,6 +515,7 @@ type CartMenuBkmkRegReply struct {
 type CartIvtnMmbListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`  //카르텔번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }

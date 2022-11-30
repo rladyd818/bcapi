@@ -2244,7 +2244,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		// 초대자의 가장 최근 초대일에 7일을 더한 것이 오늘날짜보다 작으면 초대가 가능한 조건이 되며, 초대 대상자가 카르텔에 등록되어 있지 않으면 초대 가능한 조건이 됨.
 		Select(`mi.mmb_no MmbNo
 					, nci.img_logic_path ProfNftCrdImgUrl
-					, mi.Nick Nick
+					, mi.nick Nick
 					, if((select nrst_invdt
 						   from mmb_cart_frnd_ivtn
 						   where mmb_reg_id = ?
@@ -2267,6 +2267,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Joins(`left join mmb_ntry_cart mnc
                     on mnc.mmb_reg_id = mi.mmb_reg_id
 					and mnc.cart_reg_id = (select cart.cart_reg_id from cart where cart_no = ?)`, pRequest.CartNo).
+		Where(`mi.nick like ?`, utility.GetLikeSearchSrchw(pRequest.Srchw)).
 		Scan(&mmbList).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartIvtnMmbListInq --> Scan(&mmbList)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
@@ -3870,7 +3871,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
 	sympty.CartPostRegId = postNBlk.CartPostRegId
-	sympty.MmbRegId = postNBlk.MmbRegId
+	sympty.MmbRegId = pMmbInfo.MmbRegId
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
 	crdValid = db.Find(&sympty)
 	err = crdValid.Error
