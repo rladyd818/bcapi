@@ -86,31 +86,31 @@ func init() {
 // 	})
 // }
 
-// BalanceOf Price컨트랙트의 balanceOf함수 호출(erc721)
-func BalanceOf(c *gin.Context) {
-	var balanceOfForm klaytnmodel.BalanceOfForm
-	if err := c.BindJSON(&balanceOfForm); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
+// // BalanceOf Price컨트랙트의 balanceOf함수 호출(erc721)
+// func BalanceOf(c *gin.Context) {
+// 	var balanceOfForm klaytnmodel.BalanceOfForm
+// 	if err := c.BindJSON(&balanceOfForm); err != nil {
+// 		c.AbortWithStatus(400)
+// 		return
+// 	}
 
-	clients := c.MustGet("client").([]web3.Client)
-	client := clients[1]
+// 	clients := c.MustGet("client").([]web3.Client)
+// 	client := clients[1]
 
-	ret, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC721", client)
-	if errMsg != "" {
-		c.JSON(http.StatusOK, gin.H{
-			"result": errMsg,
-			"data":   ret,
-		})
-		return
-	}
+// 	ret, _, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "ERC721", client)
+// 	if errMsg != "" {
+// 		c.JSON(http.StatusOK, gin.H{
+// 			"result": errMsg,
+// 			"data":   ret,
+// 		})
+// 		return
+// 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"result": "ok",
-		"price":  ret,
-	})
-}
+// 	c.JSON(http.StatusOK, gin.H{
+// 		"result": "ok",
+// 		"price":  ret,
+// 	})
+// }
 
 // // OwnerOf Price컨트랙트의 ownerOf함수 호출(erc721)
 // func OwnerOf(c *gin.Context) {
