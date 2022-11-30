@@ -148,13 +148,13 @@ func CreateAccount(ingredients ...string) (bool, string, accounts.Account, strin
 // BalanceOf : 컨트랙트의 balanceOf를 호출하여 지갑에 해당하는 토큰밸런스를 반환하는 함수
 // @Summary :
 // @Description :
-// @Param m klaytnmodel.BalanceOfForm, contractType string, client web3.Client
+// @Param m klaytnmodel.BalanceOfForm, contractType string, decimals int32, client web3.Client
 // @Return int64, string
-func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Client) (int64, decimal.Decimal, string) {
+func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, decimals int32, client web3.Client) (big.Int, decimal.Decimal, string) {
 	fromAddr := common.HexToAddress(m.Account)
 	input, errMsg := klaytnsdkutility.GetInputData(abiMap[contractType], "balanceOf", fromAddr)
 	if strings.Compare(errMsg, "") != 0 {
-		var emptyRet int64
+		var emptyRet big.Int
 		return emptyRet, decimal.Zero, errMsg
 	}
 	callMsgData := klaytnmodel.CallMsgData{
@@ -166,11 +166,11 @@ func BalanceOf(m klaytnmodel.BalanceOfForm, contractType string, client web3.Cli
 	}
 
 	out, errMsg, _ := klaytnsdkutility.CallMsg(callMsgData)
-	ret := big.NewInt(0).SetBytes(out).Int64()
+	ret := big.NewInt(0).SetBytes(out)
 
-	retDecimal := decimal.NewFromInt(ret).Mul(decimal.NewFromFloat(0.00000001))
+	retDecimal := decimal.NewFromBigInt(ret, -decimals)
 
-	return ret, retDecimal, errMsg
+	return *ret, retDecimal, errMsg
 }
 
 // func OwnerOf(m klaytnmodel.OwnerOfForm, client web3.Client) (string, string) {
