@@ -41,6 +41,8 @@ const (
 	jobBachBlkGathTrsn = "BlkGathTrsn"
 )
 
+var maxUint256Buf = []byte{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}
+
 const (
 	jobStateRun = iota
 	jobStateUpdate
@@ -1366,15 +1368,10 @@ func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctr
 		input[2] = 0xa7
 		input[3] = 0xb3
 
-		// set amount - 24bytes-0x00 + 8bytes max int64
-		input[60] = 0x7F
-		input[61] = 0xFF
-		input[62] = 0xFF
-		input[63] = 0xFF
-		input[64] = 0xFF
-		input[65] = 0xFF
-		input[66] = 0xFF
-		input[67] = 0xFF
+		// set amount - 32bytes-0xFF (max uint256)
+		for idx := 36; idx < 68; idx++ {
+			input[idx] = 0xFF
+		}
 	} else { // trsnKindCdNft
 		// set setApprovalForAll function signature
 		input[0] = 0xa2
@@ -1453,7 +1450,7 @@ func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAdd
 
 	if strings.Compare(wltInfo.SmctrtCd, smctrtCdERC20) == 0 {
 		execTxInfo.FuncName = "approve"
-		trsn, errMsg = klaytnsdkservice.ExecNewTxWithFixedFee(execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), big.NewInt(0x7FFFFFFF))
+		trsn, errMsg = klaytnsdkservice.ExecNewTxWithFixedFee(execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
 	} else { // erc721, erc1155(nft, staking, union, ...)
 		execTxInfo.FuncName = "setApprovalForAll"
 		trsn, errMsg = klaytnsdkservice.ExecNewTxWithFixedFee(execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), true)

@@ -335,7 +335,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		WdrwWltAddr: wdrwWltAddr,
 		RcvMmbRegId: rcvMmbRegId,
 		RcvWltAddr:  rcvMmbWltAddr,
-		SmctrtAddr:  smctrtAddr,
+		SmctrtAddr:  "0x" + smctrtAddr,
 		TrmsCoin:    trmsVal,
 		//TrmsCoinComm: null (or 0),
 		TrsnId: string(trsnId),
@@ -356,7 +356,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		CoinTknQnt: trmsVal,
 		//NftTknId: null,
 		//CommCoinQnt: null (or 0),
-		SmctrtAddr: smctrtAddr,
+		SmctrtAddr: "0x" + smctrtAddr,
 	}
 
 	db := w.MustGet("db").(*gorm.DB)

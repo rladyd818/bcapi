@@ -228,6 +228,8 @@ func main() {
 			Handler: ginEngine,
 		}
 
+		printSystemInfo(config)
+
 		go func() {
 			// service connections
 			if err := srvWeb.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -280,6 +282,7 @@ func main() {
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
 		mafiaapi.ApplyRoutes(ginEngine)
+		printSystemInfo(config)
 		ginEngine.Run(":" + port)
 
 		// trust proxie off
@@ -343,6 +346,7 @@ func main() {
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(db))
 		mafiamngapi.ApplyRoutes(ginEngine)
+		printSystemInfo(config)
 		ginEngine.Run(":" + port)
 
 		// trust proxie off
@@ -419,6 +423,8 @@ func main() {
 			b.Use("klaytn", klaytnclient)
 		}
 
+		printSystemInfo(config)
+
 		if mafiabatch.SetWorks(b) != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "mafiabatch.SetWorks", err)
 			utility.PrintLog(bcncommon.SystemLogError, "mafiabatch.SetWorks", "Failed run batch... Exiting...")
@@ -429,6 +435,14 @@ func main() {
 
 	default:
 	}
+
+}
+
+// printSystemInfo :
+func printSystemInfo(config bmlcommon.APIConfig) {
+	log.Println("----------------------------------------------------------------------")
+	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", PrintLogs(" + config.SystemLogFlag + " : " + config.SystemLogMode + ")")
+	log.Println("----------------------------------------------------------------------")
 }
 
 // requestBodyLog :
