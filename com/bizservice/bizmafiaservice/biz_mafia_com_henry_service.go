@@ -61,7 +61,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 					, row_number() over (partition by cp.cart_post_reg_id order by cp.regdt) 	FileSeq
 					`).
 		// 회원의 상태는 상관없음
-		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.CartMmbNo).
+		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.InqMmbNo).
 		// 회원의 카르텔가입상태는 상관없음
 		Joins(`inner join (select * from mmb_ntry_cart where cart_reg_id = ?) mnc
 					on mnc.cart_reg_id = ?
