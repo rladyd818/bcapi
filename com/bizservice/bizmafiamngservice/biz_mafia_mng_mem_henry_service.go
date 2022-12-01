@@ -45,6 +45,26 @@ var (
 		"MB00500007": "회원상태탈퇴",
 		"MB00500008": "회원상태휴면",
 	}
+
+	// 상태변경규칙
+	stChgRul = map[string][]string{
+		// 가입전 진행 단계1 : 소셜인증 완료		MB00500001	변경불가능
+		bcnmafiamngmem.Socialcertfccompl: {},
+		// 가입전 진행 단계4 : 구글OTP 등록 완료	MB00500002	변경불가능
+		bcnmafiamngmem.Otpcertfccompl: {},
+		// 가입전 진행 단계2 : 관심분야 등록 완료	MB00500003	변경불가능
+		bcnmafiamngmem.Concernsphereregcompl: {},
+		// 가입전 진행 단계3 : 닉네임 등록 완료		MB00500004	변경불가능
+		bcnmafiamngmem.Nicknameregcompl: {},
+		// 가입완료 : 핀번호 설정 완료			MB00500005	정지, 탈퇴, 휴면
+		bcnmafiamngmem.Pinnumbersettupcompl: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		// 정지								MB00500006	가입완료 : 핀번호 설정 완료, 탈퇴, 휴면
+		bcnmafiamngmem.Memberstatestop: {bcnmafiamngmem.Pinnumbersettupcompl, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		// 탈퇴								MB00500007	가입완료 : 핀번호 설정 완료, 정지, 휴면
+		bcnmafiamngmem.Memberstatewithddt: {bcnmafiamngmem.Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstateinatvt},
+		// 휴면								MB00500008	가입완료 : 핀번호 설정 완료, 정지, 탈퇴
+		bcnmafiamngmem.Memberstateinatvt: {bcnmafiamngmem.Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt},
+	}
 )
 
 func init() {
@@ -465,6 +485,12 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	// 상태코드가 동일하면 업데이트 수행하지 않음
 	if strings.Compare(mmbInfo.MmbStCd, pRequest.MmbStCd) == 0 {
 		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301999, bcnmafiamngcommon.ME000301999Caus, bcnmafiamngcommon.ME000301999Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 상태변경규칙에 따른 오류
+	if !utility.ContainsStringInSlice(stChgRul[mmbInfo.MmbStCd], pRequest.MmbStCd) {
+		enc = enc.NewErrNCode("MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", bcnmafiamngcommon.ME000301043, bcnmafiamngcommon.ME000301043Caus, bcnmafiamngcommon.ME000301043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
