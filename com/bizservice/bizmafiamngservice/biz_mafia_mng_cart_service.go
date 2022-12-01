@@ -205,9 +205,18 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 	// 사용되지 않을때 회수
 	if cartRegCrdCnt == 0 {
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
 		// 회수로 인한 카드상태 업데이트
 		srvrTime, _ := utility.GetSrvrTime(db)
-		dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ? AND cur_ownr_mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd, pRequest.MmbNo)
+		dNftCrd := tx.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ? AND cur_ownr_mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pRequest.NftCrdNo, pRequest.BlkchnDvCd, pRequest.MmbNo)
 		err = dNftCrd.Updates(map[string]interface{}{
 			"cur_ownr_mmb_reg_id": "",
 			"nft_crd_st_cd":       "NF00300009",
@@ -217,12 +226,13 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->Update", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
 		}
 
 		// 회수 대상 카드가 프로필카드로 등록되어 있을경우 프로필카드해제
 		if strings.Compare(profNftCrdNo, pRequest.NftCrdNo) == 0 {
-			dProfNFTCrdDel := db.Table("mmb_info").Where("mmb_no = ?", pRequest.MmbNo)
+			dProfNFTCrdDel := tx.Table("mmb_info").Where("mmb_no = ?", pRequest.MmbNo)
 			err = dProfNFTCrdDel.Updates(map[string]interface{}{
 				"prof_nft_crd_reg_id": "",
 				"moddt":               srvrTime,
@@ -231,14 +241,24 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->ProfNftCrdDel", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
+				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
 			}
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 		// 사용했을때는 회수 불가
 	} else if cartRegCrdCnt != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdWthd-->cartRegCrdCnt : ", cartRegCrdCnt)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700009)
 		return false, bcnmafiamngcommon.ME000700009, bcnmafiamngcommon.ME000700009Msg
+
 	}
 	return true, "", ""
 }
