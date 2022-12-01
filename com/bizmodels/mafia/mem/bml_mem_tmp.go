@@ -14,6 +14,7 @@ type SocCertFakeReq struct {
 
 // LgnSocCertFakeReq MEM-05-001 로그인 소셜 인증 요청
 type LgnSocCertFakeReq struct {
+	MmbRegID        string `json:"mmb_reg_id"` // 회원등록아이디
 	SocialUserEmail string `json:"social_user_eml"`
 	SocialPrvd      string `json:"social_prvd"`
 }

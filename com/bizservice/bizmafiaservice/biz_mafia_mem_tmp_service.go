@@ -718,19 +718,22 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		//crdValid   *gorm.DB
 		pinHashStr string
 		key        *otp.Key
-		socUserID  string
 	)
 
-	err = db.Table(`(select * from mmb_info where eml = ?) mi`, pRequest.SocialUserEmail).
-		Joins(`inner join mmb_soc_gear_info msgi on msgi.mmb_reg_id = mi.mmb_reg_id and msgi.mmb_soc_cert_cd = ?`, providerLoginDvCd[pRequest.SocialPrvd]).
-		Select(`msgi.soc_gear_ky`).
-		Find(&socUserID).Error
+	// 회원등록아이디가 우선시됨.
+	err = db.Table(`(select * from mmb_info where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1 and if(? <> '' and ? is not null, eml = ?, 1=1))) mi`,
+		pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.SocialUserEmail, pRequest.SocialUserEmail, pRequest.SocialUserEmail).
+		Joins(`inner join (select * from mmb_soc_gear_info where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1)) msgi
+					on msgi.mmb_reg_id = mi.mmb_reg_id and if(? <> '' and ? is not null, 1=1, msgi.mmb_soc_cert_cd = ?)`,
+			pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, providerLoginDvCd[pRequest.SocialPrvd]).
+		Select(`msgi.soc_gear_ky, msgi.mmb_reg_id, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.moddt`).
+		Find(&msgi).Error
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> Find(&socUserID)", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	enc = getMmbInfoNSocial(db, socUserID, providerLoginDvCd[pRequest.SocialPrvd], &mmbInfo, &msgi, &mmbInfoNSocial)
+	enc = getMmbInfoNSocial(db, msgi.SocGearKy, msgi.MmbSocCertCd, &mmbInfo, &msgi, &mmbInfoNSocial)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
