@@ -316,12 +316,14 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	var trmsVal decimal.Decimal
 	var trsnKindCd string
 
+	smctrtAddr4Db := ""
 	if strings.Compare(trmsDvCd, trmsDvCdCoin) == 0 {
 		trmsVal = decimal.NewFromBigInt(amount, -18)
 		trsnKindCd = trsnKindCdCoin
 	} else {
 		trmsVal = decimal.NewFromBigInt(amount, -mafiTokenDecimals)
 		trsnKindCd = trsnKindCdERC20
+		smctrtAddr4Db = "0x" + smctrtAddr
 	}
 
 	wltTrsc := dbmlmafiawlt.MmbWltTrscInfo{
@@ -335,7 +337,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		WdrwWltAddr: wdrwWltAddr,
 		RcvMmbRegId: rcvMmbRegId,
 		RcvWltAddr:  rcvMmbWltAddr,
-		SmctrtAddr:  "0x" + smctrtAddr,
+		SmctrtAddr:  smctrtAddr4Db,
 		TrmsCoin:    trmsVal,
 		//TrmsCoinComm: null (or 0),
 		TrsnId: string(trsnId),
@@ -362,7 +364,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		CoinTknQnt: trmsVal,
 		//NftTknId: null,
 		//CommCoinQnt: null (or 0),
-		SmctrtAddr: "0x" + smctrtAddr,
+		SmctrtAddr: smctrtAddr4Db,
 	}
 
 	tx := db.Begin()
@@ -478,7 +480,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
 		NftTknId:   nftTknId,
 		//CommCoinQnt: null (or 0),
-		SmctrtAddr: smctrtAddr,
+		SmctrtAddr: "0x" + smctrtAddr,
 	}
 
 	tx := db.Begin()
