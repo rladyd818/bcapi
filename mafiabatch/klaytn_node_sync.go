@@ -346,7 +346,13 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		//WltRegSeq: null,
 	}
 
-	gathday := time.Now()
+	db := w.MustGet("db").(*gorm.DB)
+
+	gathday, errMsg := utility.GetSrvrTime(db)
+	if strings.Compare(errMsg, "") != 0 {
+		return errors.New(errMsg)
+	}
+
 	blkTrsn := dbmlmafiablk.BlkGathTrsn{
 		Gathday:    gathday,
 		MmbWltAddr: rcvMmbWltAddr,
@@ -358,8 +364,6 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		//CommCoinQnt: null (or 0),
 		SmctrtAddr: "0x" + smctrtAddr,
 	}
-
-	db := w.MustGet("db").(*gorm.DB)
 
 	tx := db.Begin()
 	defer func() {
