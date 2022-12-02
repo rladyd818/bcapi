@@ -127,6 +127,8 @@ type UsrSrchRsltForCartUnfySrch struct {
 type CartPostSrchRsltForCartUnfySrch struct {
 	ProfNftCrdImgUrl string                    `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string                    `json:"nickname"`                //닉네임
+	BrdNo            string                    `json:"board_number"`            //게시판번호
+	BrdTypCd         string                    `json:"board_type_code"`         //게시판유형코드
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string                    `json:"post_member_number"`      //게시회원번호
 	PostMmbStCd      string                    `json:"post_member_state_code"`  //게시회원상태코드
@@ -150,6 +152,8 @@ type CartPostNFileForCartUnfySrch struct {
 	CartPostRegId    string //게시물 등록아이디
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
+	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
 	PostMmbStCd      string `json:"post_member_state_code"`  //게시회원상태코드
@@ -396,6 +400,8 @@ type BltnAtclListInqReply struct {
 
 // PostForBltnAtclListInq 게시물목록
 type PostForBltnAtclListInq struct {
+	BrdNo        string                       `json:"board_number"`           //게시판번호
+	BrdTypCd     string                       `json:"board_type_code"`        //게시판유형코드
 	BltnNo       string                       `json:"bulletin_number"`        //게시번호
 	PostMmbNo    string                       `json:"post_member_number"`     //게시회원번호
 	PostMmbStCd  string                       `json:"post_member_state_code"` //게시회원상태코드
@@ -412,6 +418,8 @@ type PostForBltnAtclListInq struct {
 // PostNFileForBltnAtclListInq 게시물 목록
 type PostNFileForBltnAtclListInq struct {
 	PostRegId    string
+	BrdNo        string `json:"board_number"`           //게시판번호
+	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
 	BltnNo       string `json:"bulletin_number"`        //게시번호
 	PostMmbNo    string `json:"post_member_number"`     //게시회원번호
 	PostMmbStCd  string `json:"post_member_state_code"` //게시회원상태코드
@@ -488,16 +496,6 @@ type BrdAuthForCartMenuInq struct {
 	DelYn        string `json:"delete_fg"`               //삭제여부
 	MvgYn        string `json:"moving_fg"`               //이동여부
 	AdmnAuthYn   string `json:"admin_authority_fg"`      //관리자권한여부
-}
-
-// ProfileNBrdForCartMenuInq 프로필 및 카르텔 게시판 목록
-type ProfileNBrdForCartMenuInq struct {
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname"`                //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
-	BrdNo            string `json:"board_number"`            //게시판번호
-	BrdNm            string `json:"board_name"`              //게시판명
-	BrdBkmkYn        string `json:"board_bookmark_fg"`       //게시판즐겨찾기여부
 }
 
 // CartMenuBkmkRegReq "CART-04-004	카르텔 메뉴 즐겨찾기 등록/해제 요청"
@@ -674,6 +672,29 @@ type BrdAuthForBrdAuthPlcyInq struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      //관리자권한여부
 }
 
+// BrdListIdxChgReq "CART-10-006 게시판	목록	순번	수정	요청"
+type BrdListIdxChgReq struct {
+	MmbNo   string                       `json:"member_number" binding:"required"` //회원번호
+	CartNo  string                       `json:"cartl_number" binding:"required"`  //카르텔번호
+	BrdList []BrdListForBrdListIdxChgReq `json:"board_list" binding:"required"`    //게시판목록
+}
+type BrdListIdxChgReply struct {
+	CartNo  string                         `json:"cartl_number" binding:"required"` //카르텔번호
+	BrdList []BrdListForBrdListIdxChgReply `json:"board_list" binding:"required"`   //게시판목록
+}
+
+type BrdListForBrdListIdxChgReq struct {
+	BrdNo  string `json:"board_number" binding:"required"` //게시판번호
+	SrtSeq string `json:"sort_seqen" binding:"required"`   //정렬순서
+}
+
+type BrdListForBrdListIdxChgReply struct {
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdNm    string `json:"board_name"`      //게시판명
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	SrtSeq   string `json:"sort_seqen"`      //정렬순서
+}
+
 // PostComentListInqReq "CART-15-001	댓글 목록 조회"
 type PostComentListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
@@ -721,6 +742,8 @@ type PostNBlk struct {
 	CartPostRegId     string         `json:"cartl_post_reg_id"`                //카르텔게시물등록ID
 	CartBrdRegId      string         `json:"cartl_board_reg_id"`               //카르텔게시판등록ID
 	CartNm            string         `json:"cartl_name" gorm:"column:cart_nm"` //카르텔명
+	BrdNo             string         `json:"board_number"`                     //게시판번호
+	BrdTypCd          string         `json:"board_type_code"`                  //게시판유형코드
 	BrdNm             string         `json:"board_name" gorm:"column:brd_nm"`  //게시판명
 	PrtsCartPostRegId string         `json:"parents_cartl_post_reg_id"`        //부모카르텔게시물등록ID
 	PostLvl           int64          `json:"post_level"`                       //게시물레벨
@@ -865,6 +888,8 @@ type PostInfoInqReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type PostInfoInqReply struct {
+	BrdNo                   string                   `json:"board_number"`                        //게시판번호
+	BrdTypCd                string                   `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string                   `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string                   `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string                   `json:"post_member_number"`                  //게시물회원번호
@@ -887,6 +912,8 @@ type PostInfoInqReply struct {
 type PostInfoForPostInfoInq struct {
 	CartPostRegId           string
 	CartPostStCd            string
+	BrdNo                   string `json:"board_number"`                        //게시판번호
+	BrdTypCd                string `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
@@ -976,7 +1003,9 @@ type PostRegReq struct {
 	VotList      []VotForPostReg      `json:"vote_list" binding:"omitempty"`       //투표목록
 }
 type PostRegReply struct {
-	BltnNo string `json:"bulletin_number"` //게시번호
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
 }
 
 // PostFileForPostReg 게시물파일목록
@@ -1099,7 +1128,9 @@ type PostChgReq struct {
 	PostFileList []PostFileForPostChg `json:"post_file_list" binding:"omitempty"`  //게시물파일목록
 }
 type PostChgReply struct {
-	BltnNo string `json:"bulletin_number"` //게시번호
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
 }
 
 // PostFileForPostChg //게시물파일목록
@@ -1142,8 +1173,9 @@ type PostMvgReq struct {
 	MvgBrdNo string `json:"moving_board_number" binding:"required"` //이동게시판번호
 }
 type PostMvgReply struct {
-	MvgBrdNo string `json:"moving_board_number"` //이동게시판번호
-	BltnNo   string `json:"bulletin_number"`     //게시번호
+	MvgBrdNo    string `json:"moving_board_number"`    //이동게시판번호
+	MvgBrdTypCd string `json:"moving_board_type_code"` //이동게시판유형코드
+	BltnNo      string `json:"bulletin_number"`        //게시번호
 }
 
 // RegIdsForPostMvg 게시물 이동에 필요한 각종 등록아이디들
@@ -1153,12 +1185,6 @@ type RegIdsForPostMvg struct {
 	CartPostRegId string
 	CartPostStCd  string
 	MvgBrdRegId   string
-}
-
-// ReplyNosForPostMvg 응답할 게시판 및 게시물 번호
-type ReplyNosForPostMvg struct {
-	BrdNo  string
-	BltnNo string
 }
 
 // BrdInfoInqReq CART-17-007 게시판 정보 조회
@@ -1212,6 +1238,7 @@ type BrdPostListInqReply struct {
 // PostForBrdPostListInq 게시물목록
 type PostForBrdPostListInq struct {
 	BrdNo            string                      `json:"board_number"`            //게시판번호
+	BrdTypCd         string                      `json:"board_type_code"`         //게시판유형코드
 	BltnNo           string                      `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string                      `json:"post_member_number"`      //게시회원번호
 	PostMmbStCd      string                      `json:"post_member_state_code"`  //게시회원상태코드
@@ -1230,6 +1257,7 @@ type PostForBrdPostListInq struct {
 type PostNFileForBrdPostListInq struct {
 	PostRegId        string
 	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	BltnNo           string `json:"bulletin_number"`         //게시번호
 	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
 	PostMmbStCd      string `json:"post_member_state_code"`  //게시회원상태코드
@@ -1281,6 +1309,7 @@ type CartNotiMttrListInqReply struct {
 // PostForCartNotiMttrListInq 게시물목록
 type PostForCartNotiMttrListInq struct {
 	BrdNo        string                           `json:"board_number"`       //게시판번호
+	BrdTypCd     string                           `json:"board_type_code"`    //게시판유형코드
 	BltnNo       string                           `json:"bulletin_number"`    //게시번호
 	PostMmbNo    string                           `json:"post_member_number"` //게시회원번호
 	PostTitle    string                           `json:"post_title"`         //게시물제목
@@ -1300,6 +1329,7 @@ type PostFileForCartNotiMttrListInq struct {
 type PostNFileForCartNotiMttrListInq struct {
 	CartPostRegId string
 	BrdNo         string `json:"board_number"`           //게시판번호
+	BrdTypCd      string `json:"board_type_code"`        //게시판유형코드
 	BltnNo        string `json:"bulletin_number"`        //게시번호
 	PostMmbNo     string `json:"post_member_number"`     //게시회원번호
 	PostTitle     string `json:"post_title"`             //게시물제목
@@ -1321,6 +1351,8 @@ type CartNotiMttrInfoInqReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type CartNotiMttrInfoInqReply struct {
+	BrdNo                   string                           `json:"board_number"`                        //게시판번호
+	BrdTypCd                string                           `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string                           `json:"bulletin_number"`                     //게시번호
 	PostTitle               string                           `json:"post_title"`                          //게시물제목
 	PostCtt                 string                           `json:"post_contents"`                       //게시물내용
@@ -1343,6 +1375,8 @@ type CartNotiMttrInfoInqReply struct {
 type NoticemttrsInfoForCartNotiMttrInfoInq struct {
 	CartPostRegId           string
 	CartPostStCd            string
+	BrdNo                   string `json:"board_number"`                             //게시판번호
+	BrdTypCd                string `json:"board_type_code"`                          //게시판유형코드
 	BrdStCd                 string `json:"board_state_code" gorm:"column:brd_st_cd"` //게시판상태코드
 	BltnNo                  string `json:"bulletin_number"`                          //게시번호
 	PostTitle               string `json:"post_title"`                               //게시물제목
@@ -1467,7 +1501,9 @@ type CartNotiMttrChgReq struct {
 	PostFileList []PostFileForCartNotiMttrChg `json:"post_file_list" binding:"omitempty"`    //게시물파일목록
 }
 type CartNotiMttrChgReply struct {
-	BltnNo string `json:"bulletin_number"` //게시번호
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
 }
 
 // PostFileForCartNotiMttrChg 게시물파일목록
@@ -1516,6 +1552,7 @@ type OnlneCherListInqReply struct {
 // PostForOnlneCherListInq 게시물목록
 type PostForOnlneCherListInq struct {
 	BrdNo                   string `json:"board_number"`                        //게시판번호
+	BrdTypCd                string `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
 	PostMmbStCd             string `json:"post_member_state_code"`              //게시회원상태코드
@@ -1537,6 +1574,8 @@ type OnlneCherInfoInqReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type OnlneCherInfoInqReply struct {
+	BrdNo                   string                      `json:"board_number"`                        //게시판번호
+	BrdTypCd                string                      `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string                      `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string                      `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string                      `json:"post_member_number"`                  //게시물회원번호
@@ -1552,6 +1591,8 @@ type OnlneCherInfoInqReply struct {
 type OnlneCherInfoForOnlneCherInfoInq struct {
 	CartPostRegId           string //게시물 등록아이디
 	CartPostStCd            string
+	BrdNo                   string `json:"board_number"`                        //게시판번호
+	BrdTypCd                string `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string `json:"bulletin_number"`                     //게시번호
 	PostCtt                 string `json:"post_contents"`                       //게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
@@ -1594,7 +1635,9 @@ type OnlneCherRegReq struct {
 	PostCtt string `json:"post_contents" binding:"required"` //게시물내용
 }
 type OnlneCherRegReply struct {
-	BltnNo string `json:"bulletin_number"` //게시번호
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
 }
 
 // OnlneCherChgReq "CART-20-004	한줄응원 수정 요청"
@@ -1606,7 +1649,9 @@ type OnlneCherChgReq struct {
 	PostCtt string `json:"post_contents" binding:"required"`   //게시물내용
 }
 type OnlneCherChgReply struct {
-	BltnNo string `json:"bulletin_number"` //게시번호
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
 }
 
 // OnlneCherDelReq "CART-20-005	한줄응원 삭제 요청"
