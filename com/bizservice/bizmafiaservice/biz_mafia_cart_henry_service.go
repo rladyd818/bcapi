@@ -3601,7 +3601,7 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 
 	// 댓글 조회
 	err = db.Select(`pc.coment_reg_id
-						, pc.coment_notc_yn
+						, pc.coment_no
 						, pc.prts_coment_reg_id
 						, pc.cart_post_reg_id
 						, pc.coment_lvl
