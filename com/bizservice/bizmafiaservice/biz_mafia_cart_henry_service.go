@@ -628,12 +628,12 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 운영중인 카르텔만 조회
 	err = db.Select(`cart.cart_reg_id,
-						cart.cart_no                                     CartNo,
-						cart.cart_nm                                     CartNm,
-						cart_img.img_logic_path                          CartImgUrl,
-						count(distinct (cart_post.cart_post_reg_id))     AllAtclCnt,
-						count(distinct (cart_post_new.cart_post_reg_id)) NpotCnt,
-						mmb_ntry_cart.cart_ntry_st_cd					 CartNtryStCd
+						cart.cart_no                            CartNo,
+						cart.cart_nm                            CartNm,
+						cart_img.img_logic_path                 CartImgUrl,
+						count(cart_post.cart_post_reg_id)       AllAtclCnt,
+						count(cart_post_new.cart_post_reg_id)   NpotCnt,
+						mmb_ntry_cart.cart_ntry_st_cd		 	CartNtryStCd
 						`).
 		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ?) cart`, bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw)).
 		// 요청자의 각 카르텔의 가입상태코드
@@ -727,12 +727,12 @@ func AllCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 카르텔만 조회.
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart.cart_nm asc`)).
 		Select(`cart.cart_reg_id
-				, cart.cart_no										CartNo
-				, cart.cart_nm										CartNm
-				, cart_img.img_logic_path							CartImgUrl
-				, count(distinct(cart_post.cart_post_reg_id))		AllAtclCnt
-				, count(distinct(cart_post_new.cart_post_reg_id))	NpotCnt
-				, mmb_ntry_cart.cart_ntry_st_cd	 					CartNtryStCd
+				, cart.cart_no							CartNo
+				, cart.cart_nm							CartNm
+				, cart_img.img_logic_path				CartImgUrl
+				, count(cart_post.cart_post_reg_id)		AllAtclCnt
+				, count(cart_post_new.cart_post_reg_id)	NpotCnt
+				, mmb_ntry_cart.cart_ntry_st_cd	 		CartNtryStCd
 				`).
 		// 카르텔상태 : 운영중
 		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ?) cart`, bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw)).
@@ -1250,12 +1250,12 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListInqReq) (bm
 
 	// 추천카르텔.
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart.cart_nm asc`)).
-		Select(`cart.cart_no 										CartNo
-					, cart_img.img_logic_path 							CartImgUrl
-					, cart.cart_nm 										CartNm
-					, count(distinct (cart_post.cart_post_reg_id))     	AllAtclCnt
-					, count(distinct (cart_post_new.cart_post_reg_id)) 	NpotCnt
-					, cart.ntry_apv_yn 									NtryApvYn
+		Select(`cart.cart_no 						CartNo
+					, cart_img.img_logic_path 				CartImgUrl
+					, cart.cart_nm 							CartNm
+					, count(cart_post.cart_post_reg_id)     AllAtclCnt
+					, count(cart_post_new.cart_post_reg_id) NpotCnt
+					, cart.ntry_apv_yn 						NtryApvYn
 					`).
 		// 카르텔상태 : 운영중
 		Table(`(select * from cart where cart_st_cd = ?) cart`, bcnmafiacart.CartUsing).
