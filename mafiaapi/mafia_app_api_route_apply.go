@@ -233,11 +233,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
 
 		// 게시판 관리
-		rgAppApiCart.POST("/boardlistinquiry", brdListInqReq)                // CART-10-001	게시판  목록  조회
-		rgAppApiCart.POST("/boardreg", brdRegReq)                            // CART-10-002	게시판  등록  요청
-		rgAppApiCart.POST("/boardchange", brdChgReq)                         // CART-10-003	게시판  수정  요청
-		rgAppApiCart.POST("/boarddelete", brdDelReq)                         // CART-10-004	게시판  삭제  요청
-		rgAppApiCart.POST("/boardauthoritypolicyinquiry", brdAuthPlcyInqReq) // CART-10-005	게시판  권한  정책  조회
+		rgAppApiCart.POST("/boardlistinquiry", brdListInqReq)                     // CART-10-001	게시판  목록  조회
+		rgAppApiCart.POST("/boardreg", brdRegReq)                                 // CART-10-002	게시판  등록  요청
+		rgAppApiCart.POST("/boardchange", brdChgReq)                              // CART-10-003	게시판  수정  요청
+		rgAppApiCart.POST("/boarddelete", brdDelReq)                              // CART-10-004	게시판  삭제  요청
+		rgAppApiCart.POST("/boardauthoritypolicyinquiry", brdAuthPlcyInqReq)      // CART-10-005	게시판  권한  정책  조회
+		rgAppApiCart.POST("/boardlistindexnumberchangerequest", brdListIdxChgReq) // CART-10-006 게시판	목록	순번	수정	요청
 
 		//회원관리
 		// 회원 승인
