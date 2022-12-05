@@ -1886,7 +1886,7 @@ func LgnSocCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey strin
 		}
 
 		// 회원 디바이스 정보
-		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, DvicStCd: bcnmafiamem.DvicStUsing, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
@@ -2807,7 +2807,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		}
 
 		// 회원 디바이스 정보
-		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
+		crdValid = tx.Model(&mmbDvic).Updates(dbmlmafiamem.MmbDvic{MmbRegId: mmbInfo.MmbRegId, DvicStCd: bcnmafiamem.DvicStUsing, Moddt: sql.NullTime{Time: srvrTime, Valid: true}})
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()

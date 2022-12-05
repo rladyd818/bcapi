@@ -104,7 +104,6 @@ func PushTest(c *gin.Context) {
 // @Failure 400 {string}
 func PushModuleTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	var cntnDvCd string = "CM00500001"
 	var notcTypCd string = "AL00100002"
 	var mmbNo string = "M1748206799241988172"
 	var sndgMmbRegId string = "M20221011002643RAsgc"
@@ -181,7 +180,7 @@ func PushModuleTest(c *gin.Context) {
 	}
 
 	// Push 발송
-	resultFlag, errCd, errMsg := utility.MsgTrms(db, cntnDvCd, notcTypCd, sndgMmbRegId, mmbNo, mmbRegId, pushMsgReqInfo)
+	resultFlag, errCd, errMsg := utility.MsgTrms(db, notcTypCd, sndgMmbRegId, mmbNo, mmbRegId, pushMsgReqInfo)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", resultFlag)
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errCd)
@@ -202,7 +201,7 @@ func PushModuleTest(c *gin.Context) {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->MsgTrmsInfo scan", err)
 	}
 
-	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, cntnDvCd, notcTypCd, msgTrmsList, pushMsgReqInfo)
+	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, notcTypCd, msgTrmsList, pushMsgReqInfo)
 	if !resultFlag {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", resultFlag)
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errCd)

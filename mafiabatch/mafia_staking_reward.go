@@ -390,7 +390,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 
 	if mmbInfo.step == stepPushing && mmbInfo.StkNotc {
 		msg := bmlmafiacommon.PushMsgAL00100003{RwrdQnt: mmbInfo.pushMsg}
-		resultFlag, errCd, errMsg := utility.MsgTrms(db, "CM00500001", bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
+		resultFlag, errCd, errMsg := utility.MsgTrms(db, bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
 		if !resultFlag {
 			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
 			mmbInfo.pushErrCnt++
