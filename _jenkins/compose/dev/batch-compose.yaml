@@ -13,3 +13,5 @@ services:
     volumes:
       - /var/run:/host/var/run
       - /home/ubuntu/bcapi:/home/reappay/bcapi
+    environment:
+      - TZ=Asia/Seoul
