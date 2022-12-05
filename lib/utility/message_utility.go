@@ -47,9 +47,9 @@ import (
 // MsgTrms : 앱 메시지 전송
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCntnDvCd(접속구분코드) string, pNotcTypCd(알림유형코드) string, pSndgMmbRegId(발송회원등록ID) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
+// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pSndgMmbRegId(발송회원등록ID) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
 // @Return bool, string, string
-func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string, pMmbRegId string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
+func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string, pMmbRegId string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
@@ -101,16 +101,12 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 		return false, "PushFirebase error", err.Error()
 	}
 
-	// 앱 접속일 경우 처리
-	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
-
-		// Push 발송
-		resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
-		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
-			PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
-			return false, "PushFirebase error", errMsg
-		}
+	// Push 발송
+	resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
+	if !resultFlag {
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
+		PrintLog(bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
+		return false, "PushFirebase error", errMsg
 	}
 
 	return true, "", ""
@@ -120,9 +116,9 @@ func MsgTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pSndgMmbRegId str
 // MsgMassTrms : 앱 메시지 대량 전송
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCntnDvCd(접속구분코드) string, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
+// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
 // @Return bool, string, string
-func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.MsgTrmsInfo, pPushMsgReqInfo ...interface{}) (bool, string, string) {
+func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.MsgTrmsInfo, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 	var pushIdList []string // PUSH ID 목록
 
 	// struct to byte
@@ -185,16 +181,13 @@ func MsgMassTrms(db *gorm.DB, pCntnDvCd string, pNotcTypCd string, pMsgTrmsList 
 		return false, "MsgMassTrms error", err.Error()
 	}
 
-	// 앱 접속일 경우 처리
-	if strings.Compare(pCntnDvCd, "CM00500001") == 0 {
-		// Push 발송
-		resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pushIdList, msgTitle, msgCtt, pushMsgData)
-		if !resultFlag {
-			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
-			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
-			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
-			return false, "MsgMassTrms error", errMsg
-		}
+	// Push 발송
+	resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pushIdList, msgTitle, msgCtt, pushMsgData)
+	if !resultFlag {
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
+		PrintLog(bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
+		return false, "MsgMassTrms error", errMsg
 	}
 
 	return true, "", ""
