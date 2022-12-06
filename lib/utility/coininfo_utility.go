@@ -55,10 +55,10 @@ type coinPriceInfo struct {
 	legtPrice  decimal.Decimal
 }
 
-var coinPriceKlayUsd coinPriceInfo
+var coinPriceInUsd = make(map[string]coinPriceInfo)
 
 func init() {
-	if strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 {
+	if strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaWebAPI) != 0 && strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaMngWebAPI) != 0 {
 		return
 	}
 
@@ -300,10 +300,11 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 
 		// set coinPrice info
 		for _, info := range priceInfo {
-			if strings.Compare(info.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 && strings.Compare(info.LegtDvCd, bcnmafiacommon.LegtUsd) == 0 {
-				coinPriceKlayUsd.coinTknQnt = info.CoinTknQnt
-				coinPriceKlayUsd.legtPrice = info.LegtPrice
-			} else {
+			switch info.LegtDvCd {
+			case bcnmafiacommon.LegtUsd:
+				coinPriceInUsd[info.CoinTknCd] = coinPriceInfo{info.CoinTknQnt, info.LegtPrice}
+
+			default:
 				// not implemented
 			}
 		}
@@ -325,11 +326,12 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 
 func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	var currency string
-	if strings.Compare(legtDvCd, bcnmafiacommon.LegtKrw) == 0 {
-		currency = "krw"
-	} else if strings.Compare(legtDvCd, bcnmafiacommon.LegtUsd) == 0 {
+	switch legtDvCd {
+	case bcnmafiacommon.LegtUsd:
 		currency = "usd"
-	} else {
+	//case bcnmafiacommon.LegtKrw:
+	//	currency = "krw"
+	default:
 		return errors.New("unsupported legtDvCd")
 	}
 
@@ -361,9 +363,15 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	ctx.mu4Info.Lock()
 	defer ctx.mu4Info.Unlock()
 
-	// implemented klay-usd only
-	coinPriceKlayUsd.coinTknQnt = decimal.NewFromFloat(1 / coinInfo["klay-token"][currency])
-	coinPriceKlayUsd.legtPrice = decimal.NewFromFloat(coinInfo["klay-token"][currency])
+	switch legtDvCd {
+	case bcnmafiacommon.LegtUsd:
+		coinPriceInUsd[bcnmafiacommon.CoinTknKlay] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["klay-token"][currency]), decimal.NewFromFloat(coinInfo["klay-token"][currency])}
+		coinPriceInUsd[bcnmafiacommon.CoinTknEth] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["ethereum"][currency]), decimal.NewFromFloat(coinInfo["ethereum"][currency])}
+
+		//case bcnmafiacommon.LegtKrw:
+		//	coinPriceInKrw[bcnmafiacommon.CoinTknKlay] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["klay-token"][currency]), decimal.NewFromFloat(coinInfo["klay-token"][currency])}
+		//	coinPriceInKrw[bcnmafiacommon.CoinTknEth] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["ethereum"][currency]), decimal.NewFromFloat(coinInfo["ethereum"][currency])}
+	}
 
 	now := time.Now()
 	ctx.exprTm = now.Add(exprPeriod)
@@ -375,22 +383,29 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 }
 
 func GetCoinLegtPriceRatio(coinTknCd, legtDvCd string) (coinTknQnt, legtPrice decimal.Decimal, err error) {
-	var coin *coinPriceInfo
+	var coin map[string]coinPriceInfo
 
-	// find target coinInfo first
-	if strings.Compare(coinTknCd, bcnmafiacommon.CoinTknKlay) == 0 && strings.Compare(legtDvCd, bcnmafiacommon.LegtUsd) == 0 {
-		coin = &coinPriceKlayUsd
-	} else {
-		return decimal.Zero, decimal.Zero, errors.New("unsupported coinTknCd or legtDvCd... not implemented")
+	switch legtDvCd {
+	case bcnmafiacommon.LegtUsd:
+		coin = coinPriceInUsd
+	//case bcnmafiacommon.LegtKrw:
+	//	coin = coinPriceInKrw
+	default:
+		return decimal.Zero, decimal.Zero, errors.New("unsupported legtDvCd")
 	}
 
 	coinSyncCtx.mu4Info.Lock()
 	defer coinSyncCtx.mu4Info.Unlock()
 
-	// check whether it is expired and return
-	if time.Now().Before(coinSyncCtx.exprTm) {
-		return coin.coinTknQnt, coin.legtPrice, nil
+	if value, exist := coin[coinTknCd]; exist {
+		// check whether it is expired and return
+		if time.Now().Before(coinSyncCtx.exprTm) {
+			return value.coinTknQnt, value.legtPrice, nil
+		} else {
+			return decimal.Zero, decimal.Zero, errors.New("price info is expired")
+		}
 	} else {
-		return decimal.Zero, decimal.Zero, errors.New("price info is expired")
+		return decimal.Zero, decimal.Zero, errors.New("unsupported coinTknCd")
 	}
+
 }

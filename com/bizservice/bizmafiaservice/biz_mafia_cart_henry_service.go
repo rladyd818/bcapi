@@ -1245,6 +1245,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cart.cart_nm 																		CartNm
 						, mmb_ntry_cart.cart_ntry_st_cd 													CartNtryStCd
 						, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStNm
+						, sum(acqs_scor)																	scor
 						`).
 		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ?) mmb_ntry_cart`,
 			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoinReject, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
@@ -1255,7 +1256,12 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) cart_img
 					on cart_img.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.ImgSize1).
-		Order(`c.cart_nm asc`).
+		// 회원점수
+		Joins(`left join (select * from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) mcsah
+					on mcsah.cart_reg_id = mmb_ntry_cart.cart_reg_id
+					and mcsah.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
+		// 가입한 카르텔의 회원점수가 가장 높은 카르텔순 정렬
+		Order(`scor desc, cart.cart_nm asc`).
 		Scan(&mmbCartLists).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
