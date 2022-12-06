@@ -679,20 +679,20 @@ type BrdListIdxChgReq struct {
 	BrdList []BrdListForBrdListIdxChgReq `json:"board_list" binding:"required"`    //게시판목록
 }
 type BrdListIdxChgReply struct {
-	CartNo  string                         `json:"cartl_number" binding:"required"` //카르텔번호
-	BrdList []BrdListForBrdListIdxChgReply `json:"board_list" binding:"required"`   //게시판목록
+	CartNo  string                         `json:"cartl_number"` //카르텔번호
+	BrdList []BrdListForBrdListIdxChgReply `json:"board_list"`   //게시판목록
 }
 
 type BrdListForBrdListIdxChgReq struct {
 	BrdNo  string `json:"board_number" binding:"required"` //게시판번호
-	SrtSeq string `json:"sort_seqen" binding:"required"`   //정렬순서
+	SrtSeq int64  `json:"sort_seqen" binding:"required"`   //정렬순서
 }
 
 type BrdListForBrdListIdxChgReply struct {
 	BrdNo    string `json:"board_number"`    //게시판번호
 	BrdNm    string `json:"board_name"`      //게시판명
 	BrdTypCd string `json:"board_type_code"` //게시판유형코드
-	SrtSeq   string `json:"sort_seqen"`      //정렬순서
+	SrtSeq   int64  `json:"sort_seqen"`      //정렬순서
 }
 
 // PostComentListInqReq "CART-15-001	댓글 목록 조회"
