@@ -144,6 +144,7 @@ type MmbNotc struct {
 	RelayInfo    string    `json:"relay_info" gorm:"column:relay_info"`                 //전달정보
 	Sndgdt       time.Time `json:"sendiingdate" gorm:"column:sndgdt"`                   //발송일
 	SndgMmbRegId string    `json:"sending_member_reg_id" gorm:"column:sndg_mmb_reg_id"` //발송회원등록ID
+	RdYn         string    `json:"read_fg" gorm:"column:rd_yn"`                         //읽기여부
 }
 
 // TableName : mmb_notc
