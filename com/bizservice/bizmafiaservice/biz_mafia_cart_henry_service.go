@@ -3010,8 +3010,6 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 
 		crdValid *gorm.DB
 		tx       *gorm.DB
-
-		seq int
 	)
 
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
@@ -3060,14 +3058,8 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo b
 				cartBrd = w
 			}
 		}
-		// 순번 타입변경
-		seq, err = strconv.Atoi(v.SrtSeq)
-		if err != nil {
-			enc = enc.NewErrNCode("BrdListIdxChg --> Atoi(v.SrtSeq)", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
 		// 게시판에 변경된 순번 적용
-		cartBrd.SrtSeq = int64(seq)
+		cartBrd.SrtSeq = v.SrtSeq
 		// 업데이트
 		crdValid = tx.Updates(cartBrd)
 		err = crdValid.Error
