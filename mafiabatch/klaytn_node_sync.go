@@ -12,15 +12,16 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"math/big"
+	"strconv"
+	"strings"
+	"time"
+
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"math/big"
-	"strconv"
-	"strings"
-	"time"
 )
 
 const klaytnSyncPeriod = 5 * time.Second
@@ -460,7 +461,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		UdtkMmbRegId: udtkMmbRegId,
 		UdtkWltAddr:  udtkWltAddr,
 		Trddy:        trscCpldt,
-		TrscCpldt:    trscCpldt,
+		TrscCpldt:    sql.NullTime{Time: trscCpldt, Valid: true},
 		NftTrscStCd:  "NF00700007", // 소유권 이전 중
 		//TrscBlkchnDvCd: ,
 		//TrscCoinTknCd: ,

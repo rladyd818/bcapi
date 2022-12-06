@@ -1358,7 +1358,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 	if strings.Compare(nftCrdInfo.NftCrdDvCd, "NF00100004") == 0 {
 		// 카드상태 폐기로 변경
 		nftCrd.NftCrdStCd = "NF00300006"
-		crdTrscData.TrscCpldt = srvrTime // 거래완료일
+		crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 	} else {
 		// 스마트컨트랙트 정보 가져옴
 		var smctrtInfo dbmlmafianft.SmctrtInfo
@@ -1462,7 +1462,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 			}
 
 			crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
-			crdTrscData.TrscCpldt = srvrTime // 거래완료일
+			crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 
 		case bcnmafiacommon.TxStatusF:
 			// 실패일 때 처리

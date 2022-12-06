@@ -14,6 +14,7 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
+	"database/sql"
 	"fmt"
 	"math/big"
 	"path/filepath"
@@ -709,8 +710,8 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytNftTrscReq *bmlmafianft.KlytNftTrscReq,
 
 	if strings.Compare(targetRegId, "") != 0 {
 		// 내부 -> 내부
-		crdTrscData.NftTrscStCd = "NF00700006" // 보유중
-		crdTrscData.TrscCpldt = srvrTime       // 거래완료일
+		crdTrscData.NftTrscStCd = "NF00700006"                            // 보유중
+		crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 		crdTrscData.TnsfWltAddr = wltAddr[2:]
 	} else {
 		// 내부 -> 외부
@@ -886,8 +887,8 @@ func KlytNftTrscReqJob(db *gorm.DB, pKlytNftTrscReq *bmlmafianft.KlytNftTrscReq,
 			}
 
 			crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
-			crdTrscData.NftTrscStCd = "NF00700006" // 보유중 : 블록체인까지 처리 완료
-			crdTrscData.TrscCpldt = srvrTime       // 거래완료일
+			crdTrscData.NftTrscStCd = "NF00700006"                            // 보유중 : 블록체인까지 처리 완료
+			crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 
 		case bcnmafiacommon.TxStatusF:
 			crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
