@@ -5836,7 +5836,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 								, mmb_info.mmb_no 				PostMmbNo
 								, nft_crd_img.img_logic_path 	PostMmbProfNftCrdImgUrl
 								, mmb_info.nick 				PostMmbNick
-								, cart_post.regdt 				PostRegdt
+								, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		PostRegdt
 								, cart_post.file_apnd_yn 		FileApndYn
 								, cart_post.vot_yn 				VotYn
 								, cart_post.file_tot_cnt 		FileTotCnt
@@ -6738,7 +6738,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherListInq --> cartNEnty", cartNEnty)
 
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).
 		Select(`cart_brd.brd_no 													BrdNo
 					, cart_brd.brd_typ_cd 												BrdTypCd
 					, cart_post.bltn_no 												BltnNo
@@ -6751,7 +6751,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 					, nci.img_logic_path 												PostMmbProfNftCrdImgUrl
 					, mps.sympty_icon_cd 												SymptyIconCd
 					, mps_post.cnt														SymptyCnt
-					, cart_post.regdt 													Regdt
+					, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		Regdt
 					`).
 		// 게시물 상태 : 게시중
 		Table(`(select * from cart_post where post_st_cd = ?) cart_post`, bcnmafiacart.CartPosting).
@@ -6784,7 +6784,6 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
 					on nci.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
 		Where(`cart_post.ctt like ? or mmb_info.nick like ?`, utility.GetLikeSearchSrchw(pRequest.Srchw), utility.GetLikeSearchSrchw(pRequest.Srchw)).
-		Order(`cart_post.regdt desc`).
 		Scan(&posts).Error
 	if err != nil {
 		enc = enc.NewErrNCode("OnlneCherInfoInq --> Scan(&posts)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
@@ -6849,7 +6848,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
 								, mmb_info.mmb_st_cd 												PostMmbStCd
 								, nft_crd_img.img_logic_path 										PostMmbProfNftCrdImgUrl
 								, mmb_info.nick 													PostMmbNick
-								, cart_post.regdt 													PostRegdt
+								, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		PostRegdt
 								, cart_post.coment_tot_cnt 											ComentTotCnt
 								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') 			BlkMmbYn
 								`).
@@ -6874,7 +6873,6 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInf
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`left join nft_crd_img
 					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Order(`cart_post.regdt desc`).
 		Scan(&onlneCherInfo)
 	err = crdValid.Error
 	if err != nil {
