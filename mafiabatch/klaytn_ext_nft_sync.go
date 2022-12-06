@@ -248,66 +248,68 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 		//to = common.HexToAddress("A93eD5E9367497c6f221352955606db00beD6E3e")
 
 		if known, mmbRegId = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
-			if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
-				switch log.Topics[0] {
-				case topicERC721Transfer:
-					smctrtType = smctrtCdERC721
-					tknId = make([][]byte, 1, 1)
-					value = make([][]byte, 1, 1)
-					tknId[0] = log.Topics[3].Bytes()
-					value[0] = value1
+			if known, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
+				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
+					switch log.Topics[0] {
+					case topicERC721Transfer:
+						smctrtType = smctrtCdERC721
+						tknId = make([][]byte, 1, 1)
+						value = make([][]byte, 1, 1)
+						tknId[0] = log.Topics[3].Bytes()
+						value[0] = value1
 
-					msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
-					utility.PrintLog(bcncommon.SystemLogTrace, "Tx721", msg)
+						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
+						utility.PrintLog(bcncommon.SystemLogTrace, "Tx721", msg)
 
-				case topicERC1155TransferSingle:
-					smctrtType = smctrtCdERC1155
-					tknId = make([][]byte, 1, 1)
-					value = make([][]byte, 1, 1)
-					tknId[0] = log.Data[0:32]
-					value[0] = value1
+					case topicERC1155TransferSingle:
+						smctrtType = smctrtCdERC1155
+						tknId = make([][]byte, 1, 1)
+						value = make([][]byte, 1, 1)
+						tknId[0] = log.Data[0:32]
+						value[0] = value1
 
-					msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
-					utility.PrintLog(bcncommon.SystemLogTrace, "TxSgl", msg)
+						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
+						utility.PrintLog(bcncommon.SystemLogTrace, "TxSgl", msg)
 
-				case topicERC1155TransferBatch:
-					smctrtType = smctrtCdERC1155
+					case topicERC1155TransferBatch:
+						smctrtType = smctrtCdERC1155
 
-					idPtr := new(big.Int).SetBytes(log.Data[0:32]).Uint64()
-					valuePtr := new(big.Int).SetBytes(log.Data[32:64]).Uint64()
+						idPtr := new(big.Int).SetBytes(log.Data[0:32]).Uint64()
+						valuePtr := new(big.Int).SetBytes(log.Data[32:64]).Uint64()
 
-					idLen := new(big.Int).SetBytes(log.Data[idPtr : idPtr+32]).Uint64()
-					valLen := new(big.Int).SetBytes(log.Data[valuePtr : valuePtr+32]).Uint64()
+						idLen := new(big.Int).SetBytes(log.Data[idPtr : idPtr+32]).Uint64()
+						valLen := new(big.Int).SetBytes(log.Data[valuePtr : valuePtr+32]).Uint64()
 
-					if idLen > 20 || valLen > 20 {
-						utility.PrintLog(bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "TransferBatch: too many transfer from outside. why?? ignoring it... trsnId:", log.TxHash.String())
-						continue
-					}
-
-					if idLen == valLen {
-						tknId = make([][]byte, idLen, idLen)
-						value = make([][]byte, valLen, valLen)
-
-						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " batchNum:" + strconv.Itoa(int(idLen))
-						utility.PrintLog(bcncommon.SystemLogTrace, "TxBat", msg)
-
-						for idx := uint64(0); idx < idLen; idx++ {
-							idPtr += 32
-							valuePtr += 32
-
-							tknId[idx] = log.Data[idPtr : idPtr+32]
-							value[idx] = log.Data[valuePtr : valuePtr+32]
+						if idLen > 20 || valLen > 20 {
+							utility.PrintLog(bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "TransferBatch: too many transfer from outside. why?? ignoring it... trsnId:", log.TxHash.String())
+							continue
 						}
-					} else {
-						utility.PrintLog(bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "TransferBatch: ids-len and values-len are not the same... ignoring this event. trsnId:", log.TxHash.String())
+
+						if idLen == valLen {
+							tknId = make([][]byte, idLen, idLen)
+							value = make([][]byte, valLen, valLen)
+
+							msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " batchNum:" + strconv.Itoa(int(idLen))
+							utility.PrintLog(bcncommon.SystemLogTrace, "TxBat", msg)
+
+							for idx := uint64(0); idx < idLen; idx++ {
+								idPtr += 32
+								valuePtr += 32
+
+								tknId[idx] = log.Data[idPtr : idPtr+32]
+								value[idx] = log.Data[valuePtr : valuePtr+32]
+							}
+						} else {
+							utility.PrintLog(bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "TransferBatch: ids-len and values-len are not the same... ignoring this event. trsnId:", log.TxHash.String())
+							continue
+						}
+
+					default:
 						continue
 					}
 
-				default:
-					continue
+					nftList = append(nftList, extNftInfoType{log.TxHash, log.BlockHash, from, to, log.Address, tknId, value, nil, nil, smctrtType, mmbRegId})
 				}
-
-				nftList = append(nftList, extNftInfoType{log.TxHash, log.BlockHash, from, to, log.Address, tknId, value, nil, nil, smctrtType, mmbRegId})
 			}
 		}
 	}

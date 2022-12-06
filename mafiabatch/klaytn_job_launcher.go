@@ -1054,13 +1054,11 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 				trmsStCd := trmsStCdFail
 
 				var srchRslt struct {
-					NftCrdRegId     string
-					CurOwnrMmbRegId string
-					MmbRegId        string
-					BizWltRegId     string
+					NftCrdRegId string
+					MmbRegId    string
 				}
 
-				dbSrch := db.Table("nft_crd crd, mmb_wlt wlt").Select("crd.nft_crd_reg_id, crd.cur_ownr_mmb_reg_id, wlt.mmb_reg_id, wlt.biz_wlt_reg_id")
+				dbSrch := db.Table("nft_crd crd, mmb_wlt wlt").Select("crd.nft_crd_reg_id, wlt.mmb_reg_id")
 				dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt.smctrt_addr = ? AND smctrt.smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
 				dbSrch = dbSrch.Where("crd.smctrt_reg_id = smctrt.smctrt_reg_id AND nft_tkn_id = ?", job.nftTknId)
 				dbSrch = dbSrch.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = 'BC00200003'", job.mmbWltAddr)
@@ -1073,9 +1071,6 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 				} else if strings.Compare(srchRslt.MmbRegId, "") == 0 {
 					// need admin alarm
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobNftTransfer-->dbSrch", "failed to find mmbRegId by wltAddr:"+job.mmbWltAddr)
-				} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
-					// need admin alarm
-					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobNftTransfer-->dbSrch", "NFT card is already owned by:"+srchRslt.CurOwnrMmbRegId, "can't send it to mmbRegId:"+srchRslt.MmbRegId)
 				} else {
 					trmsStCd = result.trmsStCd
 				}
@@ -1091,7 +1086,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 					}
 				}()
 
-				if err = klaytnBachUpdateNftTrsnProcTx(tx, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], srchRslt.NftCrdRegId, srchRslt.MmbRegId, srchRslt.BizWltRegId, true); err != nil {
+				if err = klaytnBachUpdateNftTrsnProcTx(tx, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], srchRslt.NftCrdRegId, srchRslt.MmbRegId, true); err != nil {
 					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobNftTransfer-->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
@@ -1115,7 +1110,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 				job.execJobCd = bachExecJobCdClear
 				job.state = jobStateClear
 			} else {
-				if err = klaytnBachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], "", "", "", false); err != nil {
+				if err = klaytnBachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.key[klaytnJobBachTrackingRedisKeyPrefixLen:], "", "", false); err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "klaytnBachGathTrsnJobCoinTknTransfer-->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
@@ -1239,7 +1234,7 @@ func klaytnBachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee
 	}
 }
 
-func klaytnBachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decimal.Decimal, trsnId, nftCrdRegId, mmbRegId, bizWltRegId string, bTrsnDone bool) error {
+func klaytnBachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decimal.Decimal, trsnId, nftCrdRegId, mmbRegId string, bTrsnDone bool) error {
 	updStr := map[string]interface{}{
 		"proc.proc_enddt":    gorm.Expr("now()"),
 		"proc.comm_coin_qnt": fee,
@@ -1256,7 +1251,6 @@ func klaytnBachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee
 
 		updStr["crd.cur_ownr_mmb_reg_id"] = mmbRegId
 		updStr["crd.nft_crd_st_cd"] = "NF00300004"
-		updStr["crd.biz_wlt_reg_id"] = bizWltRegId
 		updStr["crd.moddt"] = gorm.Expr("now()")
 		updStr["crd.modifr"] = ""
 
