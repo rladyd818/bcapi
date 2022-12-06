@@ -17,20 +17,22 @@ import (
 	"compress/gzip"
 	"database/sql"
 	"errors"
-	"github.com/google/uuid"
-	"github.com/pquerna/otp"
-	"github.com/pquerna/otp/totp"
-	"github.com/shopspring/decimal"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 	"html/template"
 	"log"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+	"github.com/pquerna/otp"
+	"github.com/pquerna/otp/totp"
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/utility"
+
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -1272,24 +1274,24 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 						}
 
 						// nft카드 거래 내역 생성
-						ncti.NftTrscRegId = utility.MakeBizID("N", 5)             //NFT거래등록ID
-						ncti.NftCrdRegId = undBosNftCrd.NftCrdRegId               //NFT카드등록ID
-						ncti.InoutDvCd = bcnmafiamem.TxIn                         //내외부구분코드
-						ncti.TrscDvCd = bcnmafiamem.TxDvUndbossDismissal          //거래구분코드
-						ncti.TnsfMmbRegId = w.MmbRegId                            //양도회원등록ID
-						ncti.TnsfWltAddr = undbosMmbWlt.WltAddr                   //양도지갑주소
-						ncti.UdtkMmbRegId = bosMmbInfo.MmbRegId                   //양수회원등록ID
-						ncti.UdtkWltAddr = bosMmbWlt.WltAddr                      //양수지갑주소
-						ncti.Trddy = srvrTime                                     //거래일
-						ncti.TrscCpldt = srvrTime                                 //거래완료일
-						ncti.NftTrscStCd = bcnmafiamem.NftTxStTransOwnerCompleted //NFT거래상태코드
-						ncti.TrscBlkchnDvCd = undBosNftCrd.BlkchnDvCd             //거래블록체인구분코드
-						ncti.TrscCoinTknCd = ""                                   //거래코인토큰코드
-						ncti.TrscCoinQnt = decimal.NewFromFloat(0.0)              //거래코인수량
-						ncti.TrscCommCoinQnt = decimal.NewFromFloat(0.0)          //거래수수료코인수량
-						ncti.TrscAmt = 0                                          //거래금액
-						ncti.NftTknId = undBosNftCrd.NftTknId                     //NFT토큰ID
-						ncti.PchTrsnId = ""                                       //구매트랜잭션ID
+						ncti.NftTrscRegId = utility.MakeBizID("N", 5)              //NFT거래등록ID
+						ncti.NftCrdRegId = undBosNftCrd.NftCrdRegId                //NFT카드등록ID
+						ncti.InoutDvCd = bcnmafiamem.TxIn                          //내외부구분코드
+						ncti.TrscDvCd = bcnmafiamem.TxDvUndbossDismissal           //거래구분코드
+						ncti.TnsfMmbRegId = w.MmbRegId                             //양도회원등록ID
+						ncti.TnsfWltAddr = undbosMmbWlt.WltAddr                    //양도지갑주소
+						ncti.UdtkMmbRegId = bosMmbInfo.MmbRegId                    //양수회원등록ID
+						ncti.UdtkWltAddr = bosMmbWlt.WltAddr                       //양수지갑주소
+						ncti.Trddy = srvrTime                                      //거래일
+						ncti.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} //거래완료일
+						ncti.NftTrscStCd = bcnmafiamem.NftTxStTransOwnerCompleted  //NFT거래상태코드
+						ncti.TrscBlkchnDvCd = undBosNftCrd.BlkchnDvCd              //거래블록체인구분코드
+						ncti.TrscCoinTknCd = ""                                    //거래코인토큰코드
+						ncti.TrscCoinQnt = decimal.NewFromFloat(0.0)               //거래코인수량
+						ncti.TrscCommCoinQnt = decimal.NewFromFloat(0.0)           //거래수수료코인수량
+						ncti.TrscAmt = 0                                           //거래금액
+						ncti.NftTknId = undBosNftCrd.NftTknId                      //NFT토큰ID
+						ncti.PchTrsnId = ""                                        //구매트랜잭션ID
 						testDb = tx.Create(&ncti)
 						err = testDb.Error
 						if err != nil {

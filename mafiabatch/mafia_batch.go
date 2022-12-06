@@ -105,24 +105,51 @@ type workMgrCtx struct {
 var mgrWork *batch.Work
 var timeZone *time.Location
 
-//////////////////////////////////////////////////////////////////////////////////////
-// REGISTER WORKS HERE!!!
-var allWorkList = []workContext{
-	{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
-	{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
-	{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
-	{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
-	{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
-	{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
-	{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
-	{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
-	//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
-	//{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
-	//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
-	//{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
-}
-
 func SetWorks(b *batch.Batch) (err error) {
+	var workList []workContext
+
+	switch utility.GetConfig().SystemRunMode {
+	case bcncommon.SystemRunModeMafiaBatch:
+		workList = []workContext{
+			{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
+			{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
+			{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
+			{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
+			{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
+			{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
+			{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
+			{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
+			//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
+			//{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
+			//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
+			//{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
+		}
+
+	//case bcncommon.SystemRunModeMafiaBatchKlaytn:
+	//	workList = []workContext{
+	//		{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
+	//		{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
+	//		{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
+	//		{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
+	//		{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
+	//		{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
+	//		{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
+	//		{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
+	//	}
+	//
+	//case bcncommon.SystemRunModeMafiaBatchEth:
+	//	workList = []workContext{
+	//		{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
+	//		{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
+	//		{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
+	//		{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
+	//		{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
+	//	}
+
+	default:
+		return errors.New("[FATAL] unknown 'system run mode':" + utility.GetConfig().SystemRunMode)
+	}
+
 	if mgrWork != nil {
 		return errors.New("already launched")
 	}
@@ -137,7 +164,7 @@ func SetWorks(b *batch.Batch) (err error) {
 	// get time zone
 	timeZone = time.Now().Location()
 
-	workCtx := workMgrCtx{tm2DbQuery: time.Now(), workList: &allWorkList}
+	workCtx := workMgrCtx{tm2DbQuery: time.Now(), workList: &workList}
 
 	if len(*workCtx.workList) == 0 {
 		utility.PrintLog(bcncommon.SystemLogWarn, "workMgrTimerFunc", "batch job list is empty!")
