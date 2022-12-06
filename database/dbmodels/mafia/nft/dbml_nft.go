@@ -84,7 +84,7 @@ type NftCrdTrscInfo struct {
 	UdtkMmbRegId    string          `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`             //양수회원등록ID
 	UdtkWltAddr     string          `json:"undertake_wallet_address" gorm:"column:udtk_wlt_addr"`              //양수지갑주소
 	Trddy           time.Time       `json:"trdigday" gorm:"column:trddy"`                                      //거래일
-	TrscCpldt       time.Time       `json:"transaction_compdt" gorm:"column:trsc_cpldt"`                       //거래완료일
+	TrscCpldt       sql.NullTime    `json:"transaction_compdt" gorm:"column:trsc_cpldt"`                       //거래완료일
 	NftTrscStCd     string          `json:"nft_transaction_state_code" gorm:"column:nft_trsc_st_cd"`           //NFT거래상태코드
 	TrscBlkchnDvCd  string          `json:"transaction_blockchain_div_code" gorm:"column:trsc_blkchn_dv_cd"`   //거래블록체인구분코드
 	TrscCoinTknCd   string          `json:"transaction_coin_token_code" gorm:"column:trsc_coin_tkn_cd"`        //거래코인토큰코드

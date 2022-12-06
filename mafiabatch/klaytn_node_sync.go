@@ -12,15 +12,16 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"math/big"
+	"strconv"
+	"strings"
+	"time"
+
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	"math/big"
-	"strconv"
-	"strings"
-	"time"
 )
 
 const klaytnSyncPeriod = 5 * time.Second
@@ -456,13 +457,13 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		InoutDvCd:    "CM00600002", // 외부
 		TrscDvCd:     "NF00800002", // 소유권 이전
 		//TnsfMmbRegId:   "",
-		TnsfWltAddr:    tnsfWltAddr,
-		UdtkMmbRegId:   udtkMmbRegId,
-		UdtkWltAddr:    udtkWltAddr,
-		Trddy:          trscCpldt,
-		TrscCpldt:      trscCpldt,
-		NftTrscStCd:    "NF00700007", // 소유권 이전 중
-		TrscBlkchnDvCd: blkchnDvCd,
+		TnsfWltAddr:  tnsfWltAddr,
+		UdtkMmbRegId: udtkMmbRegId,
+		UdtkWltAddr:  udtkWltAddr,
+		Trddy:        trscCpldt,
+		TrscCpldt:    sql.NullTime{Time: trscCpldt, Valid: true},
+		NftTrscStCd:  "NF00700007", // 소유권 이전 중
+		//TrscBlkchnDvCd: ,
 		//TrscCoinTknCd: ,
 		//TrscCoinQnt: ,
 		//TrscCommCoinQnt: ,
@@ -492,7 +493,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 	}()
 
 	dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&nftTrsc)
-	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
+	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_blkchn_dv_cd, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
 	dbNftTrscInfo = dbNftTrscInfo.Create(&nftTrsc)
 	if dbNftTrscInfo.Error != nil {
 		tx.Rollback()

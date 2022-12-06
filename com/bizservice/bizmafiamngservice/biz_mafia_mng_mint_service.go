@@ -81,13 +81,13 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				NftCrdGrdCd:     uninCrdMingInfo.NftCrdGrdCd,
 				NftCrdNm:        uninCrdMingInfo.NftNm,
 				NftCrdDestn:     uninCrdMingInfo.NftDestn,
-				NftCrdImgUrl:    "",
+				NftCrdImgUrl:    "TEST",
 				CertKy:          uninCrdMingInfo.CertKyPfx + curSeqString,
 				SaleNftCrdRegId: uninCrdMingInfo.SaleNftCrdRegId,
 				AdmnNo:          pAdmnInfo.AdmnNo,
 				UtltyCrdMontYn:  "N",
 				BlkchnDvCd:      "BC00100001",
-				SmctrtAddr:      "0xBd048158C1D7469F82F91253BD02A50CDcB7BD99", //개발계 : 0x6a5256e09263cbf735fd66d5afbc72ad32f5e925   운영계 : 0xBd048158C1D7469F82F91253BD02A50CDcB7BD99
+				SmctrtAddr:      "0xe2d2f3c52b4db32525739d74f45ff74d47b55cef", //개발계 : 0x6a5256e09263cbf735fd66d5afbc72ad32f5e925   운영계 : 0xe2d2f3c52b4db32525739d74f45ff74d47b55cef
 			}
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMing", mafCrdMing)
@@ -117,7 +117,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-					Key:    aws.String("BC00100001" + "CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
+					Key:    aws.String("BC00100001/CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
 					Body:   fImage,
 				})
 				if err != nil {

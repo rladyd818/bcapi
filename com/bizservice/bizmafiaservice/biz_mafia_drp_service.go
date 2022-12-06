@@ -303,7 +303,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.K
 		TrscCoinTknCd:   pKlytMafNftCrdPchReq.CoinTknCd,
 		TrscCoinQnt:     crdPrice.SaleCoinQnt,    // 코인혹은 토큰
 		TrscCommCoinQnt: decimal.NewFromFloat(0), // 내부거래이므로 수수료 0으로 고정
-		TrscCpldt:       srvrTime,
+		TrscCpldt:       sql.NullTime{Time: srvrTime, Valid: true},
 		TrscDvCd:        "NF00800001",
 		NftTrscStCd:     "NF00700006",
 		TrscAmt:         0,
@@ -599,7 +599,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		TrscCoinTknCd:   pKlytMafNftCrdPchReq.CoinTknCd,
 		TrscCoinQnt:     crdPrice.SaleCoinQnt,    // 코인혹은 토큰
 		TrscCommCoinQnt: decimal.NewFromFloat(0), // 고정
-		TrscCpldt:       srvrTime,
+		TrscCpldt:       sql.NullTime{Time: srvrTime, Valid: true},
 		TrscDvCd:        "NF00800001",
 		NftTrscStCd:     "NF00700006",
 		TrscAmt:         0,
@@ -956,7 +956,7 @@ func KlytSaleNftCrdPchReqJob(db *gorm.DB, pKlytSaleNftCrdPch *bmlmafiadrp.KlytSa
 			TrscCoinTknCd:   SaleNftCrd.SaleCoinTknCd,
 			TrscCoinQnt:     crdPrice,                // 코인혹은 토큰
 			TrscCommCoinQnt: decimal.NewFromFloat(0), // 내부거래이므로 수수료 0으로 고정
-			TrscCpldt:       srvrTime,
+			TrscCpldt:       sql.NullTime{Time: srvrTime, Valid: true},
 			TrscDvCd:        "NF00800001",
 			NftTrscStCd:     "NF00700006",
 			TrscAmt:         0,

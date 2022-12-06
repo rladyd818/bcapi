@@ -16,8 +16,9 @@ import (
 	"time"
 )
 
-const accountSyncPeriod = 1 * time.Minute
-const contractSyncPeriod = 10 * time.Minute
+const mmbWltSyncPeriod = 5 * time.Minute
+const bizAddrSyncPeriod = 1 * time.Hour
+const safeGuardTime = 5 * time.Second
 
 const blkchnAddrLen = 20
 const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
@@ -28,36 +29,69 @@ type smctrtInfo struct {
 	smctrtCd    string
 }
 
-var ethAccountList map[blkchnAddr]string
-var ethBizAccountList map[blkchnAddr]string
+var ethAccountList = make(map[blkchnAddr]string)
+var ethBizAccountList = make(map[blkchnAddr]string)
 var ethMutex sync.RWMutex
 
-var klaytnAccountList map[blkchnAddr]string
-var klaytnBizAccountList map[blkchnAddr]string
+var klaytnAccountList = make(map[blkchnAddr]string)
+var klaytnBizAccountList = make(map[blkchnAddr]string)
 var klaytnMutex sync.RWMutex
 
-var ethSmctrtList map[blkchnAddr]smctrtInfo
+var ethSmctrtList = make(map[blkchnAddr]smctrtInfo)
 var ethSmctrtMutex sync.RWMutex
 
-var klaytnSmctrtList map[blkchnAddr]smctrtInfo
+var klaytnSmctrtList = make(map[blkchnAddr]smctrtInfo)
 var klaytnSmctrtMutex sync.RWMutex
 
 type accountWorkCtx struct {
-	lastSyncTime       time.Time
-	lastSmctrtSyncTime time.Time
+	lastMmbWltSyncTime  time.Time
+	lastBizAddrSyncTime time.Time
+	blkchnDvCdStr1      string
+	blkchnDvCdStr2      string
 }
 
 func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (*batch.Work, error) {
 	_ = bachExecCd
 	_ = workArg
 
-	ethAccountList = make(map[blkchnAddr]string)
-	ethBizAccountList = make(map[blkchnAddr]string)
-	ethSmctrtList = make(map[blkchnAddr]smctrtInfo)
+	var blkchnDvCds []string
+	switch utility.GetConfig().SystemRunMode {
+	case bcncommon.SystemRunModeMafiaBatch:
+		blkchnDvCds = []string{blkchnDvCdKlaytn, blkchnDvCdEth}
 
-	klaytnAccountList = make(map[blkchnAddr]string)
-	klaytnBizAccountList = make(map[blkchnAddr]string)
-	klaytnSmctrtList = make(map[blkchnAddr]smctrtInfo)
+	//case bcncommon.SystemRunModeMafiaBatchKlaytn:
+	//	blkchnDvCds = []string{blkchnDvCdKlaytn}
+	//
+	//case bcncommon.SystemRunModeMafiaBatchEth:
+	//	blkchnDvCds = []string{blkchnDvCdEth}
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "Unknown 'SystemRunMode'")
+		return nil, errors.New("unknown 'SystemRunMode'")
+	}
+
+	blkchnDvCdStr1 := ""
+	blkchnDvCdStr2 := ""
+
+	for idx, cd := range blkchnDvCds {
+		if idx != 0 {
+			blkchnDvCdStr1 += " OR "
+			blkchnDvCdStr2 += " OR "
+		}
+
+		switch cd {
+		case blkchnDvCdKlaytn:
+			blkchnDvCdStr1 += "(blkchn_dv_cd = '" + blkchnDvCdKlaytn + "' AND coin_tkn_cd = '" + coinTknCdKlaytn + "')"
+			blkchnDvCdStr2 += "blkchn_dv_cd = '" + blkchnDvCdKlaytn + "'"
+
+		case blkchnDvCdEth:
+			blkchnDvCdStr1 += "(blkchn_dv_cd = '" + blkchnDvCdEth + "' AND coin_tkn_cd = '" + coinTknCdEth + "')"
+			blkchnDvCdStr2 += "blkchn_dv_cd = '" + blkchnDvCdEth + "'"
+
+		default:
+			utility.PrintLog(bcncommon.SystemLogWarn, "setWork4AccountSync", "unknown blkchnDvCd:", cd)
+		}
+	}
 
 	db := b.MustGet("db").(*gorm.DB)
 
@@ -74,7 +108,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		var mmbWltList []dbmlmafiawlt.MmbWlt
 		dbMmbWlt := db.Model(&dbmlmafiawlt.MmbWlt{})
 		dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd, moddt")
-		dbMmbWlt = dbMmbWlt.Where("(blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchnDvCdEth, coinTknCdEth, blkchnDvCdKlaytn, coinTknCdKlaytn)
+		dbMmbWlt = dbMmbWlt.Where(blkchnDvCdStr1)
 		dbMmbWlt = dbMmbWlt.Where("regdt < ?", curdt)
 		dbMmbWlt = dbMmbWlt.Order("regdt ASC").Offset(offset).Limit(limit)
 		dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
@@ -100,6 +134,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	var bizWltList []dbmlmafiacommon.BizWlt
 	dbBizWlt := db.Model(&dbmlmafiacommon.BizWlt{})
 	dbBizWlt = dbBizWlt.Select("biz_wlt_reg_id, wlt_addr, blkchn_dv_cd")
+	dbBizWlt = dbBizWlt.Where(blkchnDvCdStr2)
 	dbBizWlt = dbBizWlt.Where("wlt_st_cd = 'WL00100001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbBizWlt = dbBizWlt.Find(&bizWltList)
 	if dbBizWlt.Error != nil {
@@ -115,6 +150,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	var smctrtList []dbmlmafianft.SmctrtInfo
 	dbSmctrt := db.Model(&dbmlmafianft.SmctrtInfo{})
 	dbSmctrt = dbSmctrt.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd")
+	dbSmctrt = dbSmctrt.Where(blkchnDvCdStr2)
 	dbSmctrt = dbSmctrt.Where("smctrt_st_cd = 'BC00400001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbSmctrt = dbSmctrt.Find(&smctrtList)
 	if dbSmctrt.Error != nil {
@@ -126,16 +162,13 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		insertSmctrt(smctrtList[idx].SmctrtRegId, smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd)
 	}
 
-	w, err := b.NewPeriodicWork(accountSyncPeriod, accountSyncFunc, nil, 1, workName, true)
+	w, err := b.NewPeriodicWork(mmbWltSyncPeriod, accountSyncFunc, nil, 1, workName, true)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
 		return nil, err
 	}
 
-	arg := accountWorkCtx{}
-	arg.lastSyncTime = curdt
-	arg.lastSmctrtSyncTime = curdt
-
+	arg := accountWorkCtx{curdt, curdt, blkchnDvCdStr1, blkchnDvCdStr2}
 	w.SetArg(&arg)
 
 	return w, nil
@@ -155,12 +188,14 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		return errors.New(errMsg)
 	}
 
+	lastdt := workCtx.lastMmbWltSyncTime.Add(-safeGuardTime)
+
 	// get member wallet/account list
 	var mmbWltList []dbmlmafiawlt.MmbWlt
 	dbMmbWlt := db.Model(&dbmlmafiawlt.MmbWlt{})
 	dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
-	dbMmbWlt = dbMmbWlt.Where("(blkchn_dv_cd = ? AND coin_tkn_cd = ?) OR (blkchn_dv_cd = ? AND coin_tkn_cd = ?)", blkchnDvCdEth, coinTknCdEth, blkchnDvCdKlaytn, coinTknCdKlaytn)
-	dbMmbWlt = dbMmbWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSyncTime, curdt, workCtx.lastSyncTime, curdt)
+	dbMmbWlt = dbMmbWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND wlt_st_cd != 'WL00100001')", lastdt, curdt, lastdt, curdt)
+	dbMmbWlt = dbMmbWlt.Where(workCtx.blkchnDvCdStr1)
 	dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 	if dbMmbWlt.Error != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
@@ -171,27 +206,31 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		updateAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, mmbWltList[idx].WltStCd, false)
 	}
 
-	// get biz wallet/account list
-	var bizWltList []dbmlmafiacommon.BizWlt
-	dbBizWlt := db.Model(&dbmlmafiacommon.BizWlt{})
-	dbBizWlt = dbBizWlt.Select("biz_wlt_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
-	dbBizWlt = dbBizWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSyncTime, curdt, workCtx.lastSyncTime, curdt)
-	dbBizWlt = dbBizWlt.Find(&bizWltList)
-	if dbBizWlt.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
-		return dbBizWlt.Error
-	}
+	if curdt.After(workCtx.lastBizAddrSyncTime.Add(bizAddrSyncPeriod)) {
+		lastdt = workCtx.lastBizAddrSyncTime.Add(-safeGuardTime)
 
-	for idx := 0; idx < len(bizWltList); idx++ {
-		updateAccount(bizWltList[idx].WltAddr, bizWltList[idx].BlkchnDvCd, bizWltList[idx].BizWltRegId, bizWltList[idx].WltStCd, true)
-	}
+		// get biz wallet/account list
+		var bizWltList []dbmlmafiacommon.BizWlt
+		dbBizWlt := db.Model(&dbmlmafiacommon.BizWlt{})
+		dbBizWlt = dbBizWlt.Select("biz_wlt_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
+		dbBizWlt = dbBizWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND wlt_st_cd != 'WL00100001')", lastdt, curdt, lastdt, curdt)
+		dbBizWlt = dbBizWlt.Where(workCtx.blkchnDvCdStr2)
+		dbBizWlt = dbBizWlt.Find(&bizWltList)
+		if dbBizWlt.Error != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
+			return dbBizWlt.Error
+		}
 
-	// get smart contract list
-	if curdt.After(workCtx.lastSmctrtSyncTime.Add(contractSyncPeriod)) {
+		for idx := 0; idx < len(bizWltList); idx++ {
+			updateAccount(bizWltList[idx].WltAddr, bizWltList[idx].BlkchnDvCd, bizWltList[idx].BizWltRegId, bizWltList[idx].WltStCd, true)
+		}
+
+		// get smart contract list
 		var smctrtList []dbmlmafianft.SmctrtInfo
 		dbSmctrt := db.Model(&dbmlmafianft.SmctrtInfo{})
 		dbSmctrt = dbSmctrt.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd, smctrt_st_cd")
-		dbSmctrt = dbSmctrt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ?)", workCtx.lastSmctrtSyncTime, curdt, workCtx.lastSmctrtSyncTime, curdt)
+		dbSmctrt = dbSmctrt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND smctrt_st_cd != 'BC00400001')", lastdt, curdt, lastdt, curdt)
+		dbSmctrt = dbSmctrt.Where(workCtx.blkchnDvCdStr2)
 		dbSmctrt = dbSmctrt.Find(&smctrtList)
 		if dbSmctrt.Error != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbSmctrt", "Failed to find smart contract info", dbSmctrt.Error)
@@ -202,10 +241,10 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 			updateSmctrt(smctrtList[idx].SmctrtRegId, smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd, smctrtList[idx].SmctrtStCd)
 		}
 
-		workCtx.lastSmctrtSyncTime = curdt
+		workCtx.lastBizAddrSyncTime = curdt
 	}
 
-	workCtx.lastSyncTime = curdt
+	workCtx.lastMmbWltSyncTime = curdt
 
 	return nil
 }
@@ -258,7 +297,7 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Wrong \"wltAddr\":"+wltAddr)
+		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Wrong wltAddr:"+wltAddr)
 		return
 	}
 
@@ -304,7 +343,7 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Wrong \"wltAddr\":"+wltAddr)
+		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Wrong wltAddr:"+wltAddr)
 		return
 	}
 
@@ -327,7 +366,6 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 		} else {
 			delete(ethAccountList, hexAddr)
 		}
-		delete(ethAccountList, hexAddr)
 		ethMutex.Unlock()
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
@@ -367,6 +405,17 @@ func haveKlaytnAccount(account *blkchnAddr) (result bool, mmbRegId string, isBiz
 	}
 }
 
+func haveEthMmbAccount(account *blkchnAddr) (result bool, mmbRegId string) {
+	ethMutex.RLock()
+	defer ethMutex.RUnlock()
+
+	if val, exist := ethAccountList[*account]; exist {
+		return true, val
+	} else {
+		return false, ""
+	}
+}
+
 func haveKlaytnMmbAccount(account *blkchnAddr) (result bool, mmbRegId string) {
 	klaytnMutex.RLock()
 	defer klaytnMutex.RUnlock()
@@ -382,7 +431,7 @@ func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "insertSmctrt", "Wrong \"smctrtAddr\":"+smctrtAddr)
+		utility.PrintLog(bcncommon.SystemLogError, "insertSmctrt", "Wrong smctrtAddr:"+smctrtAddr)
 		return
 	}
 
@@ -420,7 +469,7 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Wrong \"smctrtAddr\":"+smctrtAddr)
+		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Wrong smctrtAddr:"+smctrtAddr)
 		return
 	}
 
