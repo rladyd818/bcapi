@@ -73,21 +73,23 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 	db := w.MustGet("db").(*gorm.DB)
 
 	if err == nil && priceList != nil {
-		updStr := map[string]interface{}{
-			"coin_tkn_qnt": decimal.NewFromFloat(1 / priceList[coinTknCdKlaytn]),
-			"legt_price":   decimal.NewFromFloat(priceList[coinTknCdKlaytn]),
-			"moddt":        gorm.Expr("now()"),
-		}
+		for coinTknCd, value := range priceList {
+			updStr := map[string]interface{}{
+				"coin_tkn_qnt": decimal.NewFromFloat(1 / value),
+				"legt_price":   decimal.NewFromFloat(value),
+				"moddt":        gorm.Expr("now()"),
+			}
 
-		dbCoinMrkpInfo := db.Table("coin_mrkp_info")
-		dbCoinMrkpInfo = dbCoinMrkpInfo.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ? AND legt_dv_cd = ?", blkchnDvCdKlaytn, coinTknCdKlaytn, legtDvCdUsd)
-		dbCoinMrkpInfo = dbCoinMrkpInfo.Updates(updStr)
-		if dbCoinMrkpInfo.Error != nil {
-			delay = coinPriceSyncPeriodError
-			err = dbCoinMrkpInfo.Error
-		} else if dbCoinMrkpInfo.RowsAffected == 0 {
-			delay = coinPriceSyncPeriodError
-			err = errors.New("failed to update 'coin_mrkp_info' table")
+			dbCoinMrkpInfo := db.Table("coin_mrkp_info")
+			dbCoinMrkpInfo = dbCoinMrkpInfo.Where("coin_tkn_cd = ? AND legt_dv_cd = ?", coinTknCd, legtDvCdUsd)
+			dbCoinMrkpInfo = dbCoinMrkpInfo.Updates(updStr)
+			if dbCoinMrkpInfo.Error != nil {
+				delay = coinPriceSyncPeriodError
+				err = dbCoinMrkpInfo.Error
+			} else if dbCoinMrkpInfo.RowsAffected == 0 {
+				delay = coinPriceSyncPeriodError
+				err = errors.New("failed to update 'coin_mrkp_info' table")
+			}
 		}
 	} else {
 		delay = coinPriceSyncPeriodError
