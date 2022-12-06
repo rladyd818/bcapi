@@ -612,7 +612,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		}
 
 		var (
-			txStatus string
+			txStatus = bcnmafiacommon.TxStatusP
 			receipt  *klaytnsdkbmlcommon.ReceiptNew
 			err      error
 		)
