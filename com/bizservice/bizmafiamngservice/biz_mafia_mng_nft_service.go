@@ -1409,7 +1409,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		crdTrscData.PchTrsnId = txInfo.Hash.String()[2:]
 
 		var (
-			txStatus string
+			txStatus = bcnmafiacommon.TxStatusP
 			receipt  *klaytnsdkbmlcommon.ReceiptNew
 			err      error
 		)
