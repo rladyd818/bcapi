@@ -57,40 +57,20 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 
 	// 회원이 보유중인 지갑을 모두 가져옴
 	dbNftCrdInfo := db.Select(`
-		CASE blkchn_dv_cd
-			WHEN "BC00100001" THEN "Klaytn"
-			WHEN "BC00100002" THEN "Ethereum"
-			ELSE ""
-		END as blkchn_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = blkchn_dv_cd) as blkchn_dv_nm,
 		coin_tkn_cd,
 		blkchn_dv_cd,
 		wlt_nm,
 		hold_coin_qnt as hold_coin_tkn_qnt,
-		CASE wlt_st_cd
-			WHEN "WL00100001" THEN "사용"
-			WHEN "WL00100002" THEN "미사용"
-			WHEN "WL00100003" THEN "정지"
-			ELSE ""
-		END as wlt_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = wlt_st_cd) as wlt_st_nm,
 		wlt_addr,
 		DATE_FORMAT(regdt, '%Y.%m.%d %T') as wlt_regdt,
 		extn_wdrw_tcnt,
-		CASE extn_wdrw_proc_st_cd
-			WHEN "WL00500001" THEN "안전출금대상"
-			WHEN "WL00500002" THEN "바로출금가능"
-			WHEN "WL00500003" THEN "출금정지"
-			ELSE ""
-		END as extn_wdrw_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = extn_wdrw_proc_st_cd) as extn_wdrw_st_nm,
 		IFNULL(mmb_no, "") as mmb_no,
 		IFNULL(nick, "미존재") as nick,
-		CASE mmb_st_cd
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm
-		`)
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_st_cd) as mmb_st_nm
+	`)
 	dbNftCrdInfo = dbNftCrdInfo.Table("mmb_wlt")
 	dbNftCrdInfo = dbNftCrdInfo.Joins("LEFT OUTER JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 
