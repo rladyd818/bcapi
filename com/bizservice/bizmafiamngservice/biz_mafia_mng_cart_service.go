@@ -176,11 +176,6 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
 // @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
-// BosHoldCrdWthd : W-MNG-CART-01-005 보스 보유 카드 회수
-// @Summary :
-// @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
-// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdWthdReq) (bool, string, string) {
 	var (
 		cartRegCrdCnt int64  // 카르텔 등록 카드 ID
