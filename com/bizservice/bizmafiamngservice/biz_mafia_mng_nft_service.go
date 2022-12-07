@@ -47,59 +47,18 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 	dbNftCrdInfo := db.Select(`
 		nft_crd_no, 
 		nft_crd_dv_cd,
-		CASE nft_crd_dv_cd 
-			WHEN 'NF00100001' THEN 'S카드'
-			WHEN 'NF00100002' THEN 'A카드'
-			WHEN 'NF00100003' THEN '일반 카드'
-			WHEN 'NF00100004' THEN '유틸리티 카드'
-			WHEN 'NF00100005' THEN '유니온 카드'
-			WHEN 'NF00100006' THEN 'NFT 카드'
-		END as nft_crd_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,
 		nft_crd_grd_cd,
-		CASE nft_crd_grd_cd
-			WHEN 'NF00200001' THEN '등급없음'
-			WHEN 'NF00200002' THEN 'S등급'
-			WHEN 'NF00200011' THEN 'A등급'
-			WHEN nft_crd_grd_cd IN('NF00200021', 'NF00200024') THEN '일반'
-			WHEN nft_crd_grd_cd IN('NF00200031', 'NF00200033') THEN '유틸리티'
-			WHEN nft_crd_grd_cd IN('NF00200041', 'NF00200044') THEN '유니온'
-			ELSE ''
-		END as nft_crd_grd_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
 		nft_crd_aflt_cd,
-		CASE nft_crd_aflt_cd
-			WHEN 'CM00400001' THEN 'Music'
-			WHEN 'CM00400002' THEN 'Art'
-			WHEN 'CM00400003' THEN 'Fashion'
-			WHEN 'CM00400004' THEN 'Influence'
-			ELSE ''
-		END as nft_crd_aflt_nm,
+		IFNULL((SELECT com_cd_nm from com_cd_info WHERE com_cd = nft_crd_aflt_cd), "") as nft_crd_aflt_nm,
 		nft_crd_nm,
 		nft_crd_st_cd,
-		CASE nft_crd_st_cd
-			WHEN 'NF00300001' THEN '등록'
-			WHEN 'NF00300002' THEN '발행완료'
-			WHEN 'NF00300003' THEN '판매'
-			WHEN 'NF00300004' THEN '보유중'
-			WHEN 'NF00300005' THEN '스테이킹중'
-			WHEN 'NF00300006' THEN '폐기'
-			WHEN 'NF00300007' THEN '거래중지'
-			WHEN 'NF00300008' THEN '발행중'
-			ELSE ''
-		END as nft_crd_st_nm,
+		(SELECT com_cd_nm from com_cd_info WHERE com_cd = nft_crd_st_cd) as nft_crd_st_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cur_ownr_mmb_reg_id) as ownr_nm,
-		CASE nft_crd_hold_dv_cd
-			WHEN 'NF00900001' THEN 'NFT카드구매'
-			WHEN 'NF00900002' THEN '선물'
-			WHEN 'NF00900003' THEN '언더보스임명'
-			WHEN 'NF00900004' THEN '언더보스해임회수'
-			ELSE ''
-		END as nft_crd_hold_dv_nm,
+		IFNULL((select com_cd_nm from com_cd_info where com_cd = nft_crd_hold_dv_cd), "") as nft_crd_hold_dv_nm,
 		utlty_crd_mont_yn as utlty_mont_yn, 
-		CASE blkchn_dv_cd
-			WHEN 'BC00100001' THEN 'Klaytn'
-			WHEN 'BC00100002' THEN 'Ethereum'
-			ELSE ''
-		END as blkchn_nm
+		(select com_cd_nm from com_cd_info where com_cd = blkchn_dv_cd) as blkchn_nm
 		`)
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 
@@ -1560,17 +1519,7 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.Ma
 
 	dbCrdTrscInfo := db.Select(`
 		DATE_FORMAT(ncti.trddy, '%Y.%m.%d %T') as trddy,
-		CASE ncti.nft_trsc_st_cd 
-			WHEN "NF00700001" THEN "장바구니"
-			WHEN "NF00700002" THEN "결재중"
-			WHEN "NF00700003" THEN "결재완료"
-			WHEN "NF00700004" THEN "구매처리중"
-			WHEN "NF00700005" THEN "구매실패"
-			WHEN "NF00700006" THEN "보유중"
-			WHEN "NF00700007" THEN "소유권이전중"
-			WHEN "NF00700008" THEN "소유권이전완료"
-			ELSE ""
-		END as trsc_st_nm,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = ncti.nft_trsc_st_cd), "") as trsc_st_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncti.tnsf_mmb_reg_id) as tnsf_mmb_nick,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncti.udtk_mmb_reg_id) as udtk_mmb_nick,
 		ncti.trsc_coin_qnt,
@@ -1608,12 +1557,7 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pMafCrdGftListInq *bmlmafiamngnft.MafC
 	dbGftTrscInfo := db.Select(`
 		DATE_FORMAT(ncgti.gft_trddy, '%Y.%m.%d %T') as trddy,
 		ncgti.gft_trsc_no as trsc_no,
-		CASE ncgti.gft_trsc_st_cd 
-			WHEN "NF00600001" THEN "선물중"
-			WHEN "NF00600002" THEN "완료"
-			WHEN "NF00600003" THEN "실패"
-			ELSE ""
-		END as trsc_st_nm,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = ncgti.gft_trsc_st_cd), "") as trsc_st_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncgti.tnsf_mmb_reg_id) as tnsf_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncgti.udtk_mmb_reg_id) as udtk_nm
 		`)
@@ -1647,20 +1591,10 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafC
 	dbStkHistInfo := db.Select(`
 		DATE_FORMAT(mncsh.stk_regdt, '%Y.%m.%d %T') as stk_regdt,
 		DATE_FORMAT(mncsh.stk_reledt, '%Y.%m.%d %T') as stk_reledt,
-		CASE mncsh.nft_crd_stk_st_cd 
-			WHEN "NF00400001" THEN "스테이킹등록"
-			WHEN "NF00400002" THEN "스테이킹등록해제"
-			ELSE ""
-		END as stk_st_nm,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mncsh.nft_crd_stk_st_cd), "") as stk_st_nm
 		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as mmb_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as nick,
-		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id)
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id)) as mmb_st_nm
 		`)
 	dbStkHistInfo = dbStkHistInfo.Table("mmb_nft_crd_stk_hist mncsh")
 	dbStkHistInfo = dbStkHistInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsh.nft_crd_reg_id")
@@ -1706,13 +1640,7 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pMafCrdStkRwrdListInq *bmlmafiamng
 		DATE_FORMAT(mncsr.paym_cpldt, '%Y.%m.%d %T') as stk_rwrddt,
 		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id) as mmb_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id) as nick,
-		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id)
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id)) as mmb_st_nm,
 		mncsr.rwrd_coin_qnt as rwrd_qnt
 		`)
 	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_nft_crd_stk_rwrd mncsr")

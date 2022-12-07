@@ -4721,6 +4721,18 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
+		// 투표정보 검사
+		switch {
+		case len(pRequest.VotInfo.VotTitle) < 1:
+			tx.Rollback()
+			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
+			return reply, false, enc.Code(), enc.Msg()
+		case len(pRequest.VotList) < 1:
+			tx.Rollback()
+			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
 		var (
 			endDt           time.Time
 			postVot         dbmlmafiacart.PostVot
@@ -4770,6 +4782,13 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 
 		//-- 투표항목
 		for i, v := range pRequest.VotList {
+			// 투표정보 검사
+			switch {
+			case len(v.VotItemNm) < 1:
+				tx.Rollback()
+				enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 			// 투표항목 정보
 			postVotItem.InitPostVotItem()
 			postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
@@ -4794,29 +4813,31 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 			}
 			crdValid = nil
 
-			// 투표항목의 첨부파일
-			postVotItemFile.InitPostVotItemFile()
-			postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
-			postVotItemFile.RegSeq = int64(i)
-			postVotItemFile.FileNm = v.VotItemNm
-			postVotItemFile.FileLogicPath = v.VotImgUrl
-			postVotItemFile.Regdt = srvrTime
-			postVotItemFile.Regr = pMmbInfo.MmbRegId
-			// 투표항목의 첨부파일 등록
-			crdValid = tx.Create(&postVotItemFile)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItemFile)", postVotItemFile)
-				enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
+			if len(v.VotImgUrl) > 0 {
+				// 투표항목의 첨부파일
+				postVotItemFile.InitPostVotItemFile()
+				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
+				postVotItemFile.RegSeq = int64(i)
+				postVotItemFile.FileNm = v.VotItemNm
+				postVotItemFile.FileLogicPath = v.VotImgUrl
+				postVotItemFile.Regdt = srvrTime
+				postVotItemFile.Regr = pMmbInfo.MmbRegId
+				// 투표항목의 첨부파일 등록
+				crdValid = tx.Create(&postVotItemFile)
+				err = crdValid.Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItemFile)", postVotItemFile)
+					enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목의 첨부파일 등록 실패"))
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				crdValid = nil
 			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목의 첨부파일 등록 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			crdValid = nil
 		}
 	}
 
@@ -6245,6 +6266,18 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
+		// 투표정보 검사
+		switch {
+		case len(pRequest.VotInfo.VotTitle) < 1:
+			tx.Rollback()
+			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
+			return reply, false, enc.Code(), enc.Msg()
+		case len(pRequest.VotList) < 1:
+			tx.Rollback()
+			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
 		var (
 			endDt           time.Time
 			postVot         dbmlmafiacart.PostVot
@@ -6295,6 +6328,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 
 		//-- 투표항목
 		for i, v := range pRequest.VotList {
+			// 투표정보 검사
+			switch {
+			case len(v.VotItemNm) < 1:
+				tx.Rollback()
+				enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 			// 투표항목 정보
 			postVotItem.InitPostVotItem()
 			postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
@@ -6320,30 +6360,32 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 			}
 			crdValid = nil
 
-			// 투표항목의 첨부파일
-			postVotItemFile.InitPostVotItemFile()
-			postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
-			postVotItemFile.RegSeq = int64(i)
-			postVotItemFile.FileNm = v.VotItemNm
-			postVotItemFile.FileLogicPath = v.VotImgUrl
-			postVotItemFile.Regdt = srvrTime
-			postVotItemFile.Regr = pMmbInfo.MmbRegId
-			// 투표항목의 첨부파일 등록
-			crdValid = tx.Create(&postVotItemFile)
-			err = crdValid.Error
-			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
-				enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
+			if len(v.VotImgUrl) > 0 {
+				// 투표항목의 첨부파일
+				postVotItemFile.InitPostVotItemFile()
+				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
+				postVotItemFile.RegSeq = int64(i)
+				postVotItemFile.FileNm = v.VotItemNm
+				postVotItemFile.FileLogicPath = v.VotImgUrl
+				postVotItemFile.Regdt = srvrTime
+				postVotItemFile.Regr = pMmbInfo.MmbRegId
+				// 투표항목의 첨부파일 등록
+				crdValid = tx.Create(&postVotItemFile)
+				err = crdValid.Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
+					enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				if crdValid.RowsAffected < 1 {
+					tx.Rollback()
+					utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
+					enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시시 투표항목의 첨부파일 등록 실패"))
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				crdValid = nil
 			}
-			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
-				enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시시 투표항목의 첨부파일 등록 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			crdValid = nil
 		}
 	}
 
