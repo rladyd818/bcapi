@@ -275,25 +275,9 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 
 	dbWltTrscInfo := db.Distinct(`
 		DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
-		CASE mwti.coin_tkn_cd
-			WHEN "BC00200001" THEN "ETH"
-			WHEN "BC00200002" THEN "Klaytn"
-			WHEN "BC00200003" THEN "Mafi"
-			ELSE ""
-		END as coin_tkn_dv_nm,
-		CASE mwti.trms_dv_cd
-			WHEN "WL00200001" THEN "Coin"
-			WHEN "WL00200002" THEN "ERC20"
-			ELSE ""
-		END as trms_dv_nm,
-		CASE mwti.trms_st_cd
-			WHEN "WL00300001" THEN "전송중"
-			WHEN "WL00300002" THEN "전송완료"
-			WHEN "WL00300003" THEN "전송실패"
-			WHEN "WL00300004" THEN "전송요청"
-			WHEN "WL00300005" THEN "전송취소"
-			ELSE ""
-		END as trsc_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.coin_tkn_cd) as coin_tkn_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
 		mwti.trms_coin as trms_coin_qnt,
