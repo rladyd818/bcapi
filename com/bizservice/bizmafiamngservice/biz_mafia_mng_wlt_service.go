@@ -356,30 +356,10 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 		DATE_FORMAT(mwti.trms_reqdt, '%Y.%m.%d %T') as trms_reqdt,
 		DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
 		mw.extn_wdrw_tcnt,
-		CASE mw.extn_wdrw_proc_st_cd
-			WHEN "WL00500001" THEN "안전출금대상"
-			WHEN "WL00500002" THEN "바로출금가능"
-			WHEN "WL00500003" THEN "출금정지"
-			ELSE ""
-		END as extn_wdrw_st_nm,
-		CASE mw.blkchn_dv_cd
-			WHEN "BC00100001" THEN "Klaytn"
-			WHEN "BC00100002" THEN "Ethereum"
-			ELSE ""
-		END as blkchn_dv_nm,
-		CASE mwti.trms_dv_cd
-			WHEN "WL00200001" THEN "Coin"
-			WHEN "WL00200002" THEN "ERC20"
-			ELSE ""
-		END as trms_dv_nm,
-		CASE mwti.trms_st_cd
-			WHEN "WL00300001" THEN "전송중"
-			WHEN "WL00300002" THEN "전송완료"
-			WHEN "WL00300003" THEN "전송실패"
-			WHEN "WL00300004" THEN "전송요청"
-			WHEN "WL00300005" THEN "전송취소"
-			ELSE ""
-		END as trsc_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.extn_wdrw_proc_st_cd) as extn_wdrw_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.blkchn_dv_cd) as blkchn_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
 		mwti.trms_coin as trsc_coin_qnt,
