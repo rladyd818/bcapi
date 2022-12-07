@@ -1093,7 +1093,7 @@ func MmbLgoutReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		// 카테고리별FAQ정보조회
+		// 회원로그아웃
 		resultFlag, errCd, errMsg := bizmafiaservice.MmbLgout(db, mmbInfo, reqInfo.D.(*bmlmafiamem.LgoutReqInfo), httpReqNRes, tokenKey)
 
 		// 정상 처리 및 오류 정보 회신
@@ -1160,7 +1160,7 @@ func MmbWtddtReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		// 카테고리별FAQ정보조회
+		// 회원탈퇴
 		resultFlag, errCd, errMsg := bizmafiaservice.MmbWtddt(db, c, appTokenInfo, mmbInfo, reqInfo.D.(*bmlmafiamem.WtddtReqInfo), httpReqNRes, tokenKey)
 
 		// 정상 처리 및 오류 정보 회신
@@ -1210,7 +1210,7 @@ func MmbNotcListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 카테고리별FAQ정보조회
+		// 회원알림조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNotcListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.MmbNotcListReq))
 
 		// 정상 처리 및 오류 정보 회신
