@@ -1640,13 +1640,7 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pMafCrdStkRwrdListInq *bmlmafiamng
 		DATE_FORMAT(mncsr.paym_cpldt, '%Y.%m.%d %T') as stk_rwrddt,
 		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id) as mmb_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id) as nick,
-		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id)
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id)) as mmb_st_nm,
 		mncsr.rwrd_coin_qnt as rwrd_qnt
 		`)
 	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_nft_crd_stk_rwrd mncsr")
