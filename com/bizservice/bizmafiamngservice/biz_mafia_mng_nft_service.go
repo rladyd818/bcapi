@@ -47,59 +47,18 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 	dbNftCrdInfo := db.Select(`
 		nft_crd_no, 
 		nft_crd_dv_cd,
-		CASE nft_crd_dv_cd 
-			WHEN 'NF00100001' THEN 'S카드'
-			WHEN 'NF00100002' THEN 'A카드'
-			WHEN 'NF00100003' THEN '일반 카드'
-			WHEN 'NF00100004' THEN '유틸리티 카드'
-			WHEN 'NF00100005' THEN '유니온 카드'
-			WHEN 'NF00100006' THEN 'NFT 카드'
-		END as nft_crd_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,
 		nft_crd_grd_cd,
-		CASE nft_crd_grd_cd
-			WHEN 'NF00200001' THEN '등급없음'
-			WHEN 'NF00200002' THEN 'S등급'
-			WHEN 'NF00200011' THEN 'A등급'
-			WHEN nft_crd_grd_cd IN('NF00200021', 'NF00200024') THEN '일반'
-			WHEN nft_crd_grd_cd IN('NF00200031', 'NF00200033') THEN '유틸리티'
-			WHEN nft_crd_grd_cd IN('NF00200041', 'NF00200044') THEN '유니온'
-			ELSE ''
-		END as nft_crd_grd_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
 		nft_crd_aflt_cd,
-		CASE nft_crd_aflt_cd
-			WHEN 'CM00400001' THEN 'Music'
-			WHEN 'CM00400002' THEN 'Art'
-			WHEN 'CM00400003' THEN 'Fashion'
-			WHEN 'CM00400004' THEN 'Influence'
-			ELSE ''
-		END as nft_crd_aflt_nm,
+		IFNULL((SELECT com_cd_nm from com_cd_info WHERE com_cd = nft_crd_aflt_cd), "") as nft_crd_aflt_nm,
 		nft_crd_nm,
 		nft_crd_st_cd,
-		CASE nft_crd_st_cd
-			WHEN 'NF00300001' THEN '등록'
-			WHEN 'NF00300002' THEN '발행완료'
-			WHEN 'NF00300003' THEN '판매'
-			WHEN 'NF00300004' THEN '보유중'
-			WHEN 'NF00300005' THEN '스테이킹중'
-			WHEN 'NF00300006' THEN '폐기'
-			WHEN 'NF00300007' THEN '거래중지'
-			WHEN 'NF00300008' THEN '발행중'
-			ELSE ''
-		END as nft_crd_st_nm,
+		(SELECT com_cd_nm from com_cd_info WHERE com_cd = nft_crd_st_cd) as nft_crd_st_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cur_ownr_mmb_reg_id) as ownr_nm,
-		CASE nft_crd_hold_dv_cd
-			WHEN 'NF00900001' THEN 'NFT카드구매'
-			WHEN 'NF00900002' THEN '선물'
-			WHEN 'NF00900003' THEN '언더보스임명'
-			WHEN 'NF00900004' THEN '언더보스해임회수'
-			ELSE ''
-		END as nft_crd_hold_dv_nm,
+		IFNULL((select com_cd_nm from com_cd_info where com_cd = nft_crd_hold_dv_cd), "") as nft_crd_hold_dv_nm,
 		utlty_crd_mont_yn as utlty_mont_yn, 
-		CASE blkchn_dv_cd
-			WHEN 'BC00100001' THEN 'Klaytn'
-			WHEN 'BC00100002' THEN 'Ethereum'
-			ELSE ''
-		END as blkchn_nm
+		(select com_cd_nm from com_cd_info where com_cd = blkchn_dv_cd) as blkchn_nm
 		`)
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 
