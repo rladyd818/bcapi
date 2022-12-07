@@ -144,27 +144,12 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDtlsInfoInq *bmlmafiamngwlt.Mm
 	// 회원 지갑 조회
 	dbMmbWltInfo := db.Select(`
 		(SELECT nick FROM mmb_info WHERE mmb_no = mi.mmb_no) as nick,
-		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_no = mi.mmb_no)
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_no = mi.mmb_no)) as mmb_st_nm,
 		DATE_FORMAT((SELECT ntrydt FROM mmb_info WHERE mmb_no = mi.mmb_no), '%Y.%m.%d %T') as ntrydt,
-		CASE blkchn_dv_cd
-			WHEN "BC00100001" THEN "Klaytn"
-			WHEN "BC00100002" THEN "Ethereum"
-			ELSE ""
-		END as blkchn_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = blkchn_dv_cd) as blkchn_dv_nm,
 		blkchn_dv_cd,
 		coin_tkn_cd,
-		CASE coin_tkn_cd
-			WHEN "BC00200001" THEN "ETH"
-			WHEN "BC00200002" THEN "Klaytn"
-			WHEN "BC00200003" THEN "Mafi"
-			ELSE ""
-		END as coin_tkn_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = coin_tkn_cd) as coin_tkn_dv_nm,
 		wlt_nm,
 		wlt_st_cd,
 		wlt_addr,
