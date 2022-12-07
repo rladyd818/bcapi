@@ -1591,20 +1591,10 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafC
 	dbStkHistInfo := db.Select(`
 		DATE_FORMAT(mncsh.stk_regdt, '%Y.%m.%d %T') as stk_regdt,
 		DATE_FORMAT(mncsh.stk_reledt, '%Y.%m.%d %T') as stk_reledt,
-		CASE mncsh.nft_crd_stk_st_cd 
-			WHEN "NF00400001" THEN "스테이킹등록"
-			WHEN "NF00400002" THEN "스테이킹등록해제"
-			ELSE ""
-		END as stk_st_nm,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mncsh.nft_crd_stk_st_cd), "") as stk_st_nm
 		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as mmb_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as nick,
-		CASE (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id)
-			WHEN "MB00500005" THEN "가입완료"
-			WHEN "MB00500006" THEN "정지"
-			WHEN "MB00500007" THEN "탈퇴"
-			WHEN "MB00500008" THEN "휴면"
-			ELSE ""
-		END as mmb_st_nm
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id)) as mmb_st_nm
 		`)
 	dbStkHistInfo = dbStkHistInfo.Table("mmb_nft_crd_stk_hist mncsh")
 	dbStkHistInfo = dbStkHistInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsh.nft_crd_reg_id")
