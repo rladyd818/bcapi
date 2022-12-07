@@ -119,11 +119,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 		DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_trddy,
 		(?) as nick,
 		(?) as nick,
-		CASE gft_trsc_st_cd
-			WHEN 'NF00600001' THEN '선물중'
-			WHEN 'NF00600002' THEN '완료'
-			WHEN 'NF00600003' THEN '실패'
-		END as gft_trsc_st_cd`, giftTnsfNickSubQuery, giftUdtkNickSubQuery)
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = gft_trsc_st_cd) as gft_trsc_st_cd`, giftTnsfNickSubQuery, giftUdtkNickSubQuery)
 	giftTx = giftTx.Table("nft_crd_gft_trsc_info")
 	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id")
 	giftTx = giftTx.Where("nft_crd_no = ?", pKlytMafNftDtlsInfo.NftCrdNo)
