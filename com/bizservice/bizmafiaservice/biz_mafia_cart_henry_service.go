@@ -1213,6 +1213,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		err            error
 		enc            *utility.ErrNCode
 		cartOpenPosbYn string
+		crdValid, subQ *gorm.DB
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -1240,29 +1241,33 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	// 회원카르텔목록 - 내가 가입한 카르텔. 카르텔상태 : 운영중, 회원상태 : 회원등록완료, 상태정지, 상태휴면
-	err = db.Select(`cart.cart_no 																	CartNo
+	subQ = db.Select(`c.cart_reg_id
+                     , c.cart_no
+                     , c.cart_nm
+                     , mcsah.scor`).
+		Table(`(select * from cart where cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
+		// 각 카르텔의 회원점수
+		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) mcsah
+					on mcsah.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId)
+	crdValid = db.Select(`cart.cart_no 																	CartNo
 						, cart_img.img_logic_path 															CartImgUrl
 						, cart.cart_nm 																		CartNm
 						, mmb_ntry_cart.cart_ntry_st_cd 													CartNtryStCd
 						, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStNm
-						, sum(acqs_scor)																	scor
+						, cart.scor                                                                         scor
 						`).
 		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ?) mmb_ntry_cart`,
 			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoinReject, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		Joins(`inner join (SELECT * FROM mmb_info WHERE mmb_reg_id = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) and mmb_no = ?) mmb_info
 					on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`,
 			pMmbInfo.MmbRegId, bcnmafiamem.Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt, pRequest.MmbNo).
-		Joins(`inner join (select * from cart where cart_st_cd = ?) cart
-					on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.CartUsing).
+		Joins(`inner join (?) cart
+					on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, subQ).
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) cart_img
 					on cart_img.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.ImgSize1).
-		// 회원점수
-		Joins(`left join (select * from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) mcsah
-					on mcsah.cart_reg_id = mmb_ntry_cart.cart_reg_id
-					and mcsah.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 가입한 카르텔의 회원점수가 가장 높은 카르텔순 정렬
-		Order(`scor desc, cart.cart_nm asc`).
-		Scan(&mmbCartLists).Error
+		Order(`scor desc, cart.cart_nm asc`)
+	err = crdValid.Scan(&mmbCartLists).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -1412,7 +1417,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 		// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 n이면 가입상태는 자동으로 CartNtryStJoined(참여중)
 		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
-			mmbNtryCart.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
+			mmbNtryCart.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt)
 		} else {
 			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
@@ -1492,48 +1497,28 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 				}
 
 				// gorm 으로 시간에 null을 넣을 수 없어 raw 쿼리 작성
-				crdValid = tx.
-					Exec(`update mmb_ntry_cart
-						set cart_ntry_st_cd         = ?
-							, ntry_reqdt            = ?
-							, ntry_aprdt            = ?
-							, stop_strdt            = ?
-							, stop_enddt            = ?
-							, stop_reledt           = ?
-							, wtddt                 = ?
-							, cart_acqs_scor        = ?
-							, noti_notc_yn          = ?
-							, coment_notc_yn        = ?
-							, cart_mmb_grd_cd       = ?
-							, undbos_appott_st_cd   = ?
-							, undbos_auth_regdt     = ?
-							, undbos_auth_dtdissl   = ?
-							, undbos_nft_crd_reg_id = ?
-							, vist_tcnt             = ?
-							, nrst_vistdt           = ?
-							, moddt                 = ?
-							, modifr                = ?
-						where mmb_reg_id = ? and cart_reg_id = ?`,
-						cartNtryStCd,
-						srvrTime,
-						ntryAprdt,
-						nil,
-						nil,
-						nil,
-						nil,
-						0,
-						bcnmafiacart.FlagY,
-						bcnmafiacart.FlagY,
-						mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd],
-						nil,
-						nil,
-						nil,
-						nil,
-						0,
-						nil,
-						srvrTime,
-						pMmbInfo.MmbRegId,
-						pMmbInfo.MmbRegId, cartNEnty.CartRegId)
+				mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId
+				mmbNtryCart.CartRegId = cart.CartRegId
+				mmbNtryCart.CartNtryStCd = cartNtryStCd
+				mmbNtryCart.NtryReqdt = srvrTime
+				mmbNtryCart.NtryAprdt = &sql.NullTime{Time: ntryAprdt, Valid: true}
+				mmbNtryCart.StopStrdt = &sql.NullTime{}
+				mmbNtryCart.StopEnddt = &sql.NullTime{}
+				mmbNtryCart.StopReledt = &sql.NullTime{}
+				mmbNtryCart.Wtddt = &sql.NullTime{}
+				mmbNtryCart.CartAcqsScor = 0
+				mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY
+				mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY
+				mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd]
+				mmbNtryCart.UndbosAppottStCd = &sql.NullString{}
+				mmbNtryCart.UndbosAuthRegdt = &sql.NullTime{}
+				mmbNtryCart.UndbosAuthDtdissl = &sql.NullTime{}
+				mmbNtryCart.UndbosNftCrdRegId = &sql.NullString{}
+				mmbNtryCart.VistTcnt = 0
+				mmbNtryCart.NrstVistdt = &sql.NullTime{}
+				mmbNtryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+				mmbNtryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+				crdValid = tx.Updates(&mmbNtryCart)
 				err = crdValid.Error
 				if err != nil {
 					tx.Rollback()
@@ -1903,9 +1888,9 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		// 방문회수 증가
 		ntryCart.VistTcnt = ntryCart.VistTcnt + 1
 		// 최근방문일시는 사실상 방문카운팅한 시간임
-		ntryCart.NrstVistdt = sql.NullTime{Time: srvrTime, Valid: true}
-		ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-		ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+		ntryCart.NrstVistdt = &sql.NullTime{Time: srvrTime, Valid: true}
+		ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+		ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> Updates(&ntryCart)", ntryCart)
 		crdValid = tx.Updates(&ntryCart)
 		err = crdValid.Error
@@ -4852,8 +4837,8 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	ntryCart.MmbRegId = cartNBrdNEnty.MmbRegId
 	// 점수
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
-	ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
@@ -6400,8 +6385,8 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	ntryCart.MmbRegId = cartNBrdNEnty.MmbRegId
 	// 점수
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
-	ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
@@ -7178,8 +7163,8 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	ntryCart.MmbRegId = cartNBrdNEnty.MmbRegId
 	// 점수
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
-	ntryCart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	ntryCart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
