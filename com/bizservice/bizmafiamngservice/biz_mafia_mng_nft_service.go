@@ -1519,17 +1519,7 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.Ma
 
 	dbCrdTrscInfo := db.Select(`
 		DATE_FORMAT(ncti.trddy, '%Y.%m.%d %T') as trddy,
-		CASE ncti.nft_trsc_st_cd 
-			WHEN "NF00700001" THEN "장바구니"
-			WHEN "NF00700002" THEN "결재중"
-			WHEN "NF00700003" THEN "결재완료"
-			WHEN "NF00700004" THEN "구매처리중"
-			WHEN "NF00700005" THEN "구매실패"
-			WHEN "NF00700006" THEN "보유중"
-			WHEN "NF00700007" THEN "소유권이전중"
-			WHEN "NF00700008" THEN "소유권이전완료"
-			ELSE ""
-		END as trsc_st_nm,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = ncti.nft_trsc_st_cd), "") as trsc_st_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncti.tnsf_mmb_reg_id) as tnsf_mmb_nick,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncti.udtk_mmb_reg_id) as udtk_mmb_nick,
 		ncti.trsc_coin_qnt,
