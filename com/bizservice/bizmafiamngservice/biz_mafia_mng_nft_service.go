@@ -1557,12 +1557,7 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pMafCrdGftListInq *bmlmafiamngnft.MafC
 	dbGftTrscInfo := db.Select(`
 		DATE_FORMAT(ncgti.gft_trddy, '%Y.%m.%d %T') as trddy,
 		ncgti.gft_trsc_no as trsc_no,
-		CASE ncgti.gft_trsc_st_cd 
-			WHEN "NF00600001" THEN "선물중"
-			WHEN "NF00600002" THEN "완료"
-			WHEN "NF00600003" THEN "실패"
-			ELSE ""
-		END as trsc_st_nm,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = ncgti.gft_trsc_st_cd), "") as trsc_st_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncgti.tnsf_mmb_reg_id) as tnsf_nm,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = ncgti.udtk_mmb_reg_id) as udtk_nm
 		`)
