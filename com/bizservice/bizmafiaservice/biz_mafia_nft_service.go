@@ -119,11 +119,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 		DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_trddy,
 		(?) as nick,
 		(?) as nick,
-		CASE gft_trsc_st_cd
-			WHEN 'NF00600001' THEN '선물중'
-			WHEN 'NF00600002' THEN '완료'
-			WHEN 'NF00600003' THEN '실패'
-		END as gft_trsc_st_cd`, giftTnsfNickSubQuery, giftUdtkNickSubQuery)
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = gft_trsc_st_cd) as gft_trsc_st_cd`, giftTnsfNickSubQuery, giftUdtkNickSubQuery)
 	giftTx = giftTx.Table("nft_crd_gft_trsc_info")
 	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id")
 	giftTx = giftTx.Where("nft_crd_no = ?", pKlytMafNftDtlsInfo.NftCrdNo)
@@ -144,16 +140,7 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 	crdTrscTx = crdTrscTx.Select(`
 		DATE_FORMAT(trddy, '%Y.%m.%d %T') as trddy,
 		(?) as nick,
-		CASE nft_trsc_st_cd
-			WHEN 'NF00700001' THEN '장바구니'
-			WHEN 'NF00700002' THEN '결재중'
-			WHEN 'NF00700003' THEN '결재완료'
-			WHEN 'NF00700004' THEN '구매처리중'
-			WHEN 'NF00700005' THEN '구매실패'
-			WHEN 'NF00700006' THEN '보유중'
-			WHEN 'NF00700007' THEN '소유권이전중'
-			WHEN 'NF00700008' THEN '소유권이전완료'
-		END as nft_trsc_st_cd,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_trsc_st_cd), "") as nft_trsc_st_cd,
 		pch_trsn_id`, crdUdtkNickSubQuery)
 	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
 	crdTrscTx = crdTrscTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
