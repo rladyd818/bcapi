@@ -25,13 +25,13 @@ import (
 )
 
 const klaytnSyncPeriod = 5 * time.Second
-const klaytnSyncPeriodFast = 50 * time.Millisecond
+const klaytnSyncPeriodFast = time.Second
 const klaytnSyncPeriodError = 3 * time.Second
 
 const klaytnBlockNum2Process = 25
 const klaytnBlockNum2ProcessFast = 50
 const klaytnBufferBlockNum = 60 // 1 min
-const klaytnMaxNodeQueryNum = 8
+const klaytnNodeSyncRtnNum = 8
 const klaytnRetryThr = 3
 const klaytnReconThr = uint8(30)
 
@@ -42,7 +42,7 @@ type klaytnNodeSyncCtx struct {
 	dbErrFlag       bool
 }
 
-type klaytnQueryResult struct {
+type klaytnProcResult struct {
 	tx  *web3.Transaction
 	err error
 }
@@ -56,7 +56,7 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 		blkNum, err = klaytnsdkservice.GetLatestBlockNumber(client, nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->GetLatestBlockNumber", err)
-			return w, err
+			return nil, err
 		}
 
 		// make some buffer to prevent a timing issue between batch server and api server
@@ -65,14 +65,14 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 		blkNum, err = strconv.ParseUint(blkNumStr, 10, 64)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->ParseUint", err)
-			return w, err
+			return nil, err
 		}
 	}
 
 	w, err = b.NewTimerWork(klaytnSyncPeriodFast, klaytnNodeSyncTimerFunc, workName) // use short period at the beginning
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWork4KlaytnNodeSync->NewTimerWork", err)
-		return w, err
+		utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->NewTimerWork", err)
+		return nil, err
 	}
 
 	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, 0, false}
@@ -99,7 +99,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Connection RECOVERED!")
+			utility.PrintLog(bcncommon.SystemLogInfo, "klaytnNodeSyncTimerFunc", "Connection RECOVERED!")
 
 			workCtx.bcNodeCumErrNum = 0
 			w.Use("klaytn", newClient)
@@ -185,10 +185,10 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 
 	//*
 	var idx, doneNum, errNum int
-	chDone := make(chan klaytnQueryResult, klaytnMaxNodeQueryNum)
+	chDone := make(chan klaytnProcResult, klaytnNodeSyncRtnNum)
 
-	if txLen >= klaytnMaxNodeQueryNum {
-		for ; idx < klaytnMaxNodeQueryNum; idx++ {
+	if txLen >= klaytnNodeSyncRtnNum {
+		for ; idx < klaytnNodeSyncRtnNum; idx++ {
 			go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
 		}
 	} else {
@@ -210,7 +210,7 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 				}
 			} else {
 				if errNum > klaytnRetryThr {
-					return errors.New("klaytnMaxRetryNum exceeded")
+					return errors.New("klaytnRetryNum exceeded")
 				} else {
 					errNum++
 					time.Sleep(10 * time.Millisecond)
@@ -224,7 +224,7 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 		}
 	}
 	/*/ // for test purpose (no goroutine)
-	chDone := make(chan klaytnQueryResult, 256)
+	chDone := make(chan klaytnProcResult, 256)
 
 	for idx := 0; idx < txLen; idx++ {
 		klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
@@ -234,7 +234,7 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 	//*/
 }
 
-func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQueryResult, client web3.Client, tx *web3.Transaction, timestamp time.Time) {
+func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcResult, client web3.Client, tx *web3.Transaction, timestamp time.Time) {
 	hash := tx.Hash
 	to := tx.To
 	from := tx.From
@@ -290,16 +290,16 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnQuery
 
 	_ = errIgnr // for future use
 
-	chDone <- klaytnQueryResult{tx, err}
+	chDone <- klaytnProcResult{tx, err}
 }
 
-func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, error) { // (bSuc bool, gasUsed uint64, err error)
+func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.Hash) (bool, error) { // (bSuc bool, err error)
 	newCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
 	receipt, err := klaytnsdkservice.GetTransactionReceipt(client, txHash.Hex(), newCtx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "checkReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnCheckReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
 		return false, err
 	}
 

@@ -52,7 +52,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/frienddelete", FrndDelReq)                                   // COM-02-004 친구 삭제
 		rgAppApiCom.POST("/memberblok", MmbBlkReq)                                      // COM-02-005 회원 차단
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)               // COM-02-006 친구 새글 알림 설정
-		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007 회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/membernrtnoteinquiry", MmbNrstNotcInqReq)                    // COM-02-008 회원 최근 알림 조회
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                             // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)        // COM-05-002 트랜잭션 전송 수수료 조회
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
