@@ -85,6 +85,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 
+		appSessTknReplyInfo.AppExecCd = appVerInfo.AppExecCd
 		appSessTknReplyInfo.UpdateCd = appVerInfo.UpdateCd
 		appSessTknReplyInfo.LnkCd = appVerInfo.LnkCd
 		appSessTknReplyInfo.LnkScrnCd = appVerInfo.LnkScrnCd
