@@ -23,9 +23,10 @@ const (
 	blkchnDvCdKlaytn = "BC00100001"
 	blkchnDvCdEth    = "BC00100002"
 
-	coinTknCdEth    = "BC00200001"
-	coinTknCdKlaytn = "BC00200002"
-	coinTknCdMafi   = "BC00200003"
+	coinTknCdEth     = "BC00200001"
+	coinTknCdKlaytn  = "BC00200002"
+	coinTknCdMafi    = "BC00200003"
+	coinTknCdEthMafi = "BC00200004"
 
 	smctrtCdERC20   = "BC00300001"
 	smctrtCdERC721  = "BC00300002"
@@ -119,7 +120,7 @@ func SetWorks(b *batch.Batch) (err error) {
 			{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
 			{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
 			{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
-			//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
+			{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
 			//{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
 			//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
 			//{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},

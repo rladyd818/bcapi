@@ -10,7 +10,6 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"database/sql"
-	"encoding/hex"
 	"errors"
 	"math/big"
 	"strconv"
@@ -249,15 +248,15 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 			if isKnownSmctrt, smctrtRegId, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := klaytnParseInput4NodeSync(smctrtCd, tx.Input, &from); parsed == parsingSuc {
 					if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
-						if isKnownTo, toMemRegId := haveKlaytnMmbAccount((*blkchnAddr)(newTo)); isKnownTo { // when "to" is known member
+						if isKnownTo, toMmbRegId := haveKlaytnMmbAccount((*blkchnAddr)(newTo)); isKnownTo { // when "to" is known member
 							bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
 								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafi, trmsDvCdERC20, toMemRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], amount, hash, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafi, trmsDvCdERC20, toMmbRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
-									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.Hex()[2:], toMemRegId, newTo.Hex()[2:], smctrtRegId, to.Hex()[2:], tknId, amount, hash, timestamp)
+									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.Hex()[2:], toMmbRegId, newTo.Hex()[2:], smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
 								} else {
 									// should be failed on parsing... no chance to hit here
 								}
@@ -281,7 +280,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 					bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
-						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", tx.Value, hash, timestamp)
+						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", hash.Hex()[2:], tx.Value, timestamp)
 					}
 				}
 			}
@@ -310,10 +309,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 	}
 }
 
-func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr string, amount *big.Int, txHash common.Hash, timestamp time.Time) (err error) {
-	trsnId := make([]byte, len(txHash)*2)
-	hex.Encode(trsnId, txHash[:])
-
+func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
 	var trmsVal decimal.Decimal
 	var trsnKindCd string
 
@@ -341,7 +337,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		SmctrtAddr:  smctrtAddr4Db,
 		TrmsCoin:    trmsVal,
 		//TrmsCoinComm: null (or 0),
-		TrsnId: string(trsnId),
+		TrsnId: trsnId,
 		//TrmsReqdt: null,
 		Trmsdt:    sql.NullTime{Time: timestamp, Valid: true},
 		WltTrscNo: utility.MakeBizNumber("W", 19),
@@ -359,7 +355,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	blkTrsn := dbmlmafiablk.BlkGathTrsn{
 		Gathday:    gathday,
 		MmbWltAddr: rcvMmbWltAddr,
-		TrsnId:     string(trsnId),
+		TrsnId:     trsnId,
 		BlkchnDvCd: blkchnDvCd,
 		TrsnKindCd: trsnKindCd,
 		CoinTknQnt: trmsVal,
@@ -388,7 +384,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		return dbBlkGathTrsn.Error
 	} else if dbBlkGathTrsn.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogWarn, "insertCoinTknTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+string(trsnId)+" mmbWltAddr:"+rcvMmbWltAddr)
+		utility.PrintLog(bcncommon.SystemLogWarn, "insertCoinTknTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
 		return nil // nothing to do since it's duplicate
 	}
 
@@ -407,7 +403,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		TrsnKindCd: trsnKindCd,
 		CoinTknQnt: trmsVal,
 	}
-	err = rClient.SetKey(klaytnJobBachRedisKeyPrefix+string(trsnId), &jobCtx, 0)
+	err = rClient.SetKey(klaytnJobBachRedisKeyPrefix+trsnId, &jobCtx, 0)
 	if err != nil {
 		tx.Rollback()
 		return err
@@ -422,10 +418,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	return nil
 }
 
-func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr string, tknId, amount *big.Int, txHash common.Hash, trscCpldt time.Time) (err error) {
-	trsnId := make([]byte, len(txHash)*2)
-	hex.Encode(trsnId, txHash[:])
-
+func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
 	nftTknId := tknId.Int64()
 
 	db := w.MustGet("db").(*gorm.DB)
@@ -443,11 +436,11 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		return dbNftSrch.Error
 	}
 	if strings.Compare(srchRslt.NftCrdRegId, "") == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+string(trsnId))
+		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+string(trsnId))
+		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
 		return errors.New("received NFT card is already in use")
 	}
 
@@ -469,13 +462,13 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		//TrscCommCoinQnt: ,
 		//TrscAmt: ,
 		NftTknId:  nftTknId,
-		PchTrsnId: string(trsnId),
+		PchTrsnId: trsnId,
 	}
 
 	blkTrsn := dbmlmafiablk.BlkGathTrsn{
 		Gathday:    srchRslt.SrvrTime,
 		MmbWltAddr: udtkWltAddr,
-		TrsnId:     string(trsnId),
+		TrsnId:     trsnId,
 		BlkchnDvCd: blkchnDvCd,
 		TrsnKindCd: trsnKindCdNft,
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
@@ -506,7 +499,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		return dbBlkGathTrsn.Error
 	} else if dbBlkGathTrsn.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogWarn, "insertNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+string(trsnId)+" mmbWltAddr:"+udtkWltAddr)
+		utility.PrintLog(bcncommon.SystemLogWarn, "insertNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
 		return nil // nothing to do since it's duplicate
 	}
 
@@ -526,7 +519,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
 		NftTknId:   nftTknId,
 	}
-	err = rClient.SetKey(klaytnJobBachRedisKeyPrefix+string(trsnId), &jobCtx, 0)
+	err = rClient.SetKey(klaytnJobBachRedisKeyPrefix+trsnId, &jobCtx, 0)
 	if err != nil {
 		tx.Rollback()
 		return err
