@@ -16,7 +16,8 @@ type MyNormalInfo struct {
 
 // 마이페이지메인정보회신 - 관심분야목록
 type MyCncrnSphrList struct {
-	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"` //관심분야이미지URL
+	CncrnSphrCd     string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
+	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지URL
 }
 
 // MpagMainInfoReply : 마이페이지메인정보회신
