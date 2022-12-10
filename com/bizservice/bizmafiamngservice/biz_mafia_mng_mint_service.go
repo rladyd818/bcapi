@@ -247,7 +247,9 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 		// 완료된 수량 이어서 민팅
 		for i := mafCrdMingInfo.IssCpltQnt + 1; i <= mafCrdMingInfo.IssQnt; i++ {
 
-			var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn // 마피아카드아이템조합 정보
+			var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn     // 마피아카드아이템조합 정보
+			var mafCrdItemList []dbmlmafianft.MafCrdItem       // 마피아카드아이템 정보
+			var mafCrdItemImgList []dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
 
 			// 마피아 카드 아이템 조합 정보 랜덤 조회
 			dmcic := db.Select("mcic.maf_crd_item_cmbn_reg_id,mcic.maf_crd_item_cmbn_nm, mcic.maf_crd_item_cmbn_st_cd, mcic.maf_crd_item_cmbn_cd")
@@ -258,10 +260,36 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemCmbn", mafCrdItemCmbn)
 
 			// 마피아카드아이템 목록 조회
+			dmci := db.Select("maf_crd_item_cmbn_reg_id, seq, maf_crd_item_ctgr_cd")
+			dmci = dmci.Table("maf_crd_item")
+			dmci = dmci.Where("maf_crd_item_cmbn_reg_id = ?", mafCrdItemCmbn.MafCrdItemCmbnRegId)
+			dmci = dmci.Order("seq").Scan(&mafCrdItemList)
 
-			// 마피아카드아이템이미지 랜덤 조회 : 마피아카드아이템 랜덤 목록에 추가
+			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemList", mafCrdItemList)
+
+			for _, val := range mafCrdItemList {
+
+				var mafCrdItemImg dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
+
+				// 마피아카드아이템이미지 랜덤 조회 : 마피아카드아이템 랜덤 목록에 추가
+				dmci := db.Select("maf_crd_item_ctgr_cd, maf_crd_item_cd, item_seq, img_nm")
+				dmci = dmci.Table("maf_crd_item_img")
+				dmci = dmci.Where("maf_crd_item_ctgr_cd = ?", val.MafCrdItemCtgrCd)
+				dmci = dmci.Order("RAND()").Limit(1).Take(&mafCrdItemImg)
+
+				mafCrdItemImgList = append(mafCrdItemImgList, mafCrdItemImg)
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImg", mafCrdItemImg)
+			}
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
 
 			// 마피아카드아이템 랜덤 목록 이미지 병합 loop
+			for _, val := range mafCrdItemImgList {
+				if len(val.ImgNm) > 0 {
+
+				}
+			}
 
 			// 병합 이미지 Hash 생성
 
