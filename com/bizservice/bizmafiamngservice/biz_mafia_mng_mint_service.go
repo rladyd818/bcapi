@@ -16,7 +16,6 @@ import (
 	"github.com/gochain/web3"
 	gim "github.com/ozankasikci/go-image-merge"
 	"gorm.io/gorm"
-	"image/jpeg"
 	"image/png"
 	"io/ioutil"
 	"os"
@@ -252,7 +251,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 			var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn     // 마피아카드아이템조합 정보
 			var mafCrdItemList []dbmlmafianft.MafCrdItem       // 마피아카드아이템 정보
 			var mafCrdItemImgList []dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
-			var gridList []*gim.Grid                           // 랜덤 이미지 병합용 목록
+			//var gridList []*gim.Grid                           // 랜덤 이미지 병합용 목록
 
 			// 마피아 카드 아이템 조합 정보 랜덤 조회
 			dmcic := db.Select("mcic.maf_crd_item_cmbn_reg_id,mcic.maf_crd_item_cmbn_nm, mcic.maf_crd_item_cmbn_st_cd, mcic.maf_crd_item_cmbn_cd")
@@ -287,36 +286,86 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
 
-			// 마피아카드아이템 랜덤 목록 이미지 병합 loop
-			for _, val := range mafCrdItemImgList {
-				if len(val.ImgNm) > 0 {
-					curFile := useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + val.ImgNm
+			//// 마피아카드아이템 랜덤 목록 이미지 병합 loop
+			//var iCnt int = 0
+			//for _, val := range mafCrdItemImgList {
+			//	iCnt++
+			//	if len(val.ImgNm) > 0 {
+			//		//curFile := useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + val.ImgNm
+			//		curFile := useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + strconv.Itoa(iCnt) + ".png"
+			//
+			//		// 랜덤 이미지 병합용 목록 생성
+			//		// accepts *Grid instances, grid unit count x, grid unit count y
+			//		// returns an *image.RGBA object
+			//		grid := gim.Grid{
+			//			ImageFilePath: curFile,
+			//		}
+			//
+			//		gridList = append(gridList, &grid)
+			//	}
+			//}
+			//
+			//// 랜덤 이미지 병합 파일 생성
+			//rgba, err := gim.New(gridList, 2, 1).Merge()
+			//if err != nil {
+			//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim", err.Error())
+			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			//}
+			//
+			//// save the output to jpg or png
+			//file, err := os.Create("file/path.jpg|png")
+			//
+			//err = jpeg.Encode(file, rgba, &jpeg.Options{Quality: 100})
+			//if err != nil {
+			//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim->jpeg.Encode", err.Error())
+			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			//}
+			//
+			//err = png.Encode(file, rgba)
+			//if err != nil {
+			//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim->png.Encode", err.Error())
+			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			//}
 
-					// 랜덤 이미지 병합용 목록 생성
-					// accepts *Grid instances, grid unit count x, grid unit count y
-					// returns an *image.RGBA object
-					grid := gim.Grid{
-						ImageFilePath: curFile,
-					}
-					gridList = append(gridList, &grid)
-				}
+			baseImage := []*gim.Grid{
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/3.png",
+				},
 			}
 
-			// 랜덤 이미지 병합 파일 생성
-			rgba, err := gim.New(gridList, 2, 1).Merge()
+			mergeImages := []*gim.Grid{
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/1.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/2.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/7.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/11.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+			}
+
+			baseImage[0].Grids = mergeImages
+
+			rgba, err := gim.New(baseImage, 1, 1).Merge()
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// save the output to jpg or png
-			file, err := os.Create("file/path.jpg|png")
-
-			err = jpeg.Encode(file, rgba, &jpeg.Options{Quality: 100})
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim->jpeg.Encode", err.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
+			file, err := os.Create(useConfig.LocalUploadFilePath + "/mafiacarditemimage/test.png")
 
 			err = png.Encode(file, rgba)
 			if err != nil {
