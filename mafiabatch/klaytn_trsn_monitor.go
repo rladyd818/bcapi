@@ -54,7 +54,7 @@ const (
 	statusError
 )
 
-type trackResult struct {
+type klaytnTrackResult struct {
 	method     uint32
 	from       *common.Address
 	to         *common.Address
@@ -67,10 +67,10 @@ type trackResult struct {
 	trmsStCd   string
 }
 
-type trsnItem struct {
+type klaytnTrsnItem struct {
 	key      string
 	value    klaytnsdkbmlcommon.ValuesForBatch
-	trsnInfo *trackResult
+	trsnInfo *klaytnTrackResult
 	step     int
 	trialCnt uint
 	nextTm   time.Time
@@ -107,7 +107,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 	if err == nil {
 		firstTm := time.Now().Add(klaytnRetryTime1)
 		for _, key := range keys {
-			newTrsn := trsnItem{key: key, step: stepTracking, nextTm: firstTm}
+			newTrsn := klaytnTrsnItem{key: key, step: stepTracking, nextTm: firstTm}
 			err = rClient.GetKey(key, &newTrsn.value)
 			if err != nil {
 				return nil, err
@@ -157,9 +157,9 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.trsnList) && len(argList) < availNum; idx++ {
-		item := workCtx.trsnList[idx].(*trsnItem)
+		item := workCtx.trsnList[idx].(*klaytnTrsnItem)
 		if item.step > stepTracking || item.nextTm.Before(now) {
-			// move this trsnItem from workCtx.trsnList to argList... NOT COPYING!
+			// move this klaytnTrsnItem from workCtx.trsnList to argList... NOT COPYING!
 			argList = append(argList, workCtx.trsnList[idx])
 			workCtx.trsnList = append(workCtx.trsnList[0:idx], workCtx.trsnList[idx+1:]...)
 		}
@@ -170,7 +170,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 	if workCtx.cycCnt == klaytnMoniCyc4Redis {
 		workCtx.cycCnt = 0
 
-		if len(argList) < availNum { // if there is room to add new trsnItem from redis
+		if len(argList) < availNum { // if there is room to add new klaytnTrsnItem from redis
 			rClient := utility.RedisInit()
 			if rClient == nil {
 				if len(argList) > 0 {
@@ -188,7 +188,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 				}
 
 				for _, key := range keys {
-					newTrsn := trsnItem{step: stepTracking, nextTm: now}
+					newTrsn := klaytnTrsnItem{step: stepTracking, nextTm: now}
 					rErr = rClient.GetKey(key, &newTrsn.value)
 					if rErr == nil {
 						trackingKey := klaytnMoniTrackingRedisKeyPrefix + key[klaytnMoniRedisKeyPrefixLen:]
@@ -227,11 +227,11 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		}
 	}()
 
-	trsn := arg.(*trsnItem)
+	trsn := arg.(*klaytnTrsnItem)
 	trsnId := trsn.key[klaytnMoniTrackingRedisKeyPrefixLen:]
 
 	var status int
-	var result *trackResult
+	var result *klaytnTrackResult
 
 	if trsn.trialCnt < klaytnTrialMax {
 		trsn.trialCnt++
@@ -286,7 +286,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	return err
 }
 
-func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string, need2Parse bool) (status int, rslt *trackResult, err error) {
+func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string, need2Parse bool) (status int, rslt *klaytnTrackResult, err error) {
 	txHash := common.HexToHash(trsnId)
 	tx, err := client.GetTransactionByHash(ctx, txHash)
 	if err == nil {
@@ -307,7 +307,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 
 			receipt, err := klaytnsdkservice.GetTransactionReceiptNew(txHash)
 			if err == nil {
-				rslt = &trackResult{}
+				rslt = &klaytnTrackResult{}
 
 				if tx.To == nil { // smart contract creation
 					rslt.from = &receipt.From
@@ -382,7 +382,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 	}
 }
 
-func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, redisVal klaytnsdkbmlcommon.ValuesForBatch, rslt *trackResult) error {
+func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, redisVal klaytnsdkbmlcommon.ValuesForBatch, rslt *klaytnTrackResult) error {
 	switch rslt.trsnKindCd {
 	case trsnKindCdCoin:
 		if strings.Compare(redisVal.Function, "coinTransfer") != 0 {
@@ -418,7 +418,7 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 	return errors.New("[FATAL] unknown trsnKindCd - method. should not be happened")
 }
 
-func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trackResult) (err error) {
+func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *klaytnTrackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	// assume this transaction is withdrawal to an external account
@@ -524,7 +524,7 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 	return nil
 }
 
-func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
+func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *klaytnTrackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	// assume this transaction is withdrawal to an external account
@@ -613,7 +613,7 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	return nil
 }
 
-func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
+func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *klaytnTrackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	bizWltAddr := rslt.from.Hex()[2:]
@@ -698,7 +698,7 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	return nil
 }
 
-func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trackResult) (err error) {
+func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *klaytnTrackResult) (err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
 	bizWltAddr := rslt.from.Hex()[2:]
