@@ -627,6 +627,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 		TokenMmbCntnIP:    pTokenInfo.TokenMmbCntnIP, // pMmbCntnIP(회원접속IP)
 		TokenUDID:         pTokenInfo.TokenUDID,      // pUDID(앱UDID)
 		TokenMbleOsCd:     pTokenInfo.TokenMbleOsCd,
+		TokenCphoneNo:     pTokenInfo.TokenCphoneNo,
 		TokenTimeStamp:    pTokenInfo.TokenTimeStamp,
 		TokenTimeGap:      pTokenInfo.TokenTimeGap,
 	}
@@ -641,6 +642,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 		newWebAppTokenInfo.TokenMmbCntnIP,
 		newWebAppTokenInfo.TokenUDID,
 		newWebAppTokenInfo.TokenMbleOsCd,
+		newWebAppTokenInfo.TokenCphoneNo,
 	)
 	if success != true {
 		utility.PrintLog(bcncommon.SystemLogDebug, `newWebAppTokenInfo TokenType=%s TokenCntnDvCd=%s TokenMmbSocCertCd=%s TokenMmbSocCertCd=%s TokenMmbNo=%s
@@ -654,6 +656,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, db *gorm.DB, rClient *utilit
 			newWebAppTokenInfo.TokenMmbCntnIP,
 			newWebAppTokenInfo.TokenUDID,
 			newWebAppTokenInfo.TokenMbleOsCd,
+			newWebAppTokenInfo.TokenCphoneNo,
 			newWebAppTokenInfo.TokenTimeStamp,
 			newWebAppTokenInfo.TokenTimeGap,
 		)

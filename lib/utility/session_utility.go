@@ -14,7 +14,7 @@ import (
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 )
 
-// MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드)
+// MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
 func MakeToken(
 	db *gorm.DB,
 	pTknType string,
@@ -24,7 +24,8 @@ func MakeToken(
 	pMmbRegID string,
 	pMmbCntnIP string,
 	pUDID string,
-	pMbleOsCd string) (string, string, bool, string, string) {
+	pMbleOsCd string,
+	pCphoneNo string) (string, string, bool, string, string) {
 
 	var (
 		tokenSource string = ""
@@ -58,7 +59,9 @@ func MakeToken(
 	byteBuff.WriteString("||")
 	byteBuff.WriteString(pMbleOsCd) //모바일OS코드[7]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[8]
+	byteBuff.WriteString(pCphoneNo) //휴대폰번호[8]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[9]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
@@ -131,7 +134,8 @@ func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string
 	tokenInfo.TokenMmbCntnIP = strings.TrimSpace(spltVal[5])
 	tokenInfo.TokenUDID = strings.TrimSpace(spltVal[6])
 	tokenInfo.TokenMbleOsCd = strings.TrimSpace(spltVal[7])
-	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[8])
+	tokenInfo.TokenCphoneNo = strings.TrimSpace(spltVal[8])
+	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[9])
 	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
 	if err != nil {
 		return tokenInfo, false, "", err.Error()
