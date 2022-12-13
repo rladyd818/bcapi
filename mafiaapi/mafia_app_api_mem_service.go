@@ -846,6 +846,8 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglPtimpChgPinNoCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
@@ -866,7 +868,8 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglPtimpChgPinNoCnfm(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglPtimpChgPinNoCnfmReq))
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglPtimpChgPinNoCnfm(tokenKey, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglPtimpChgPinNoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -904,6 +907,8 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgKyInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
@@ -924,7 +929,7 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgKyInq(appTokenInfo, db)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgKyInq(appTokenInfo, db, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -962,6 +967,8 @@ func goglOtimpChgCertReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
@@ -982,7 +989,7 @@ func goglOtimpChgCertReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgCert(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgCert(appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglOtimpChgCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
