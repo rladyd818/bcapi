@@ -130,6 +130,24 @@ type GoglOtimpCertReq struct {
 type GoglOtimpCertReply struct {
 }
 
+// CphoneCertNoReq MEM-04-006	휴대폰SMS 인증번호 요청
+type CphoneCertNoReq struct {
+	CphoneNo string `json:"mphone_number" binding:"required"` //휴대폰번호
+}
+type CphoneCertNoReply struct {
+	CertReqKy string `json:"certfc_request_key"` //인증요청키
+}
+
+// CphoneCertNoCnfmReq MEM-04-007	휴대폰SMS 인증번호 확인
+type CphoneCertNoCnfmReq struct {
+	CphoneNo  string `json:"mphone_number" binding:"required"`      //휴대폰번호
+	CertReqKy string `json:"certfc_request_key" binding:"required"` //인증요청키
+	CertNo    string `json:"certfc_number" binding:"required"`      //인증번호
+}
+type CphoneCertNoCnfmReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
 // LgnSocCertReq MEM-05-001 로그인 소셜 인증 요청
 type LgnSocCertReq struct {
 	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
