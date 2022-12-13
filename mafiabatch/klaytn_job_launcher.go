@@ -156,7 +156,8 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 					workCtx.jobList = append(workCtx.jobList, &newJob)
 					utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
 
-					fErr := loadJobItemDump(&newJob)
+					dumpKey := klaytnContextDumpPrefix + newJob.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+					fErr := loadJobItemDump(&newJob, dumpKey)
 					if fErr == nil {
 						newJob.saved = true
 						utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
@@ -335,7 +336,8 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 
 	if err != nil && (job.state == jobStateUpdate || job.state == jobStateUpdateRedis) {
 		if !job.saved {
-			if writeJobItemDump(job) == nil {
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			if writeJobItemDump(job, dumpKey) == nil {
 				job.saved = true
 			}
 		}
@@ -343,7 +345,8 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 
 	if job.state == jobStateClear {
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 		}
 
 		err = delRedisKey(job.key)
@@ -555,7 +558,8 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -572,7 +576,8 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -674,7 +679,8 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -691,7 +697,8 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -857,7 +864,8 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -874,7 +882,8 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -1023,7 +1032,8 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -1040,7 +1050,8 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 		}
 
 		if job.saved {
-			removeJobItemDump(job)
+			dumpKey := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
+			removeJobItemDump(dumpKey)
 			job.saved = false
 		}
 
@@ -1492,9 +1503,8 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 	return err
 }
 
-func writeJobItemDump(job *jobItem) (err error) {
+func writeJobItemDump(job *jobItem, key string) (err error) {
 	done := false
-	key := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
 
 	file, fErr := os.Create(key)
 	if fErr != nil {
@@ -1541,14 +1551,12 @@ func writeJobItemDump(job *jobItem) (err error) {
 	return nil
 }
 
-func loadJobItemDump(job *jobItem) (err error) {
+func loadJobItemDump(job *jobItem, key string) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = errors.New("panic recovered")
 		}
 	}()
-
-	key := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
 
 	file, fErr := os.Open(key)
 	if fErr != nil {
@@ -1615,9 +1623,7 @@ func loadJobItemDump(job *jobItem) (err error) {
 	return nil
 }
 
-func removeJobItemDump(job *jobItem) {
-	key := klaytnContextDumpPrefix + job.key[klaytnJobBachTrackingRedisKeyPrefixLen:]
-
+func removeJobItemDump(key string) {
 	err := os.Remove(key)
 	if err != nil {
 		// need admin alarm
