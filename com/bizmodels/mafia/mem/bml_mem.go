@@ -138,6 +138,20 @@ type CphoneCertNoReply struct {
 	CertReqKy string `json:"certfc_request_key"` //인증요청키
 }
 
+// SmsReq sms api - request form
+type SmsReq struct {
+	From    string `json:"from"`
+	To      string `json:"to"`
+	Message string `json:"message"`
+}
+
+// SmsRes sms api - response
+type SmsRes struct {
+	Success  bool     `json:"success"`
+	Code     string   `json:"code"`
+	Messages []string `json:"messages"`
+}
+
 // CphoneCertNoCnfmReq MEM-04-007	휴대폰SMS 인증번호 확인
 type CphoneCertNoCnfmReq struct {
 	CphoneNo  string `json:"mphone_number" binding:"required"`      //휴대폰번호

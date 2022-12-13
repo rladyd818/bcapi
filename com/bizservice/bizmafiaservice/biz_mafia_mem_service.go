@@ -1650,10 +1650,20 @@ func GoglOtimpCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
 // @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
-func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq) (bmlmafiamem.CphoneCertNoReply, bool, string, string) {
+func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, c *gin.Context, pRequest *bmlmafiamem.CphoneCertNoReq) (bmlmafiamem.CphoneCertNoReply, bool, string, string) {
 	var (
 		authNumStr, authKey, authHashKeyStr string // 생성되는 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호+인증번호)
 		authHash                            [64]byte
+
+		smsReq   bmlmafiamem.SmsReq
+		smsRes   bmlmafiamem.SmsRes
+		data     url.Values
+		request  *http.Request
+		res      *http.Response
+		ctx      context.Context
+		dump     []byte
+		srvrTime time.Time
+		timeStr  string
 
 		err error
 
@@ -1675,6 +1685,7 @@ func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 
 	// 인증번호
 	authNumStr = utility.MakeNumRandom(6)
+	utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNo --> 인증번호 : ", authNumStr)
 	// 인증키 조합
 	authKey = pRequest.CphoneNo + mmbInfo.MmbRegId + authNumStr
 	// 인증키 해시
@@ -1685,8 +1696,104 @@ func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
-	// Redis 저장 = 인증키 : 인증번호
-	err = rClient.SetKey(authHashKeyStr, authNumStr, 0) //time.Minute*1
+
+	// 여러번 요청할 경우 요청과 즉시 이전의 인증키를 삭제
+	err = rClient.DelKey(authHashKeyStr) //time.Minute*1
+	if err != nil {
+		enc = enc.NewErrNCode("CphoneCertNo --> DelKey(authHashKeyStr)", bcnmafiacommon.E000400060, bcnmafiacommon.E000400060Caus, bcnmafiacommon.E000400060Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// SMS 요청정보 구성
+	smsReq = bmlmafiamem.SmsReq{
+		From:    bcnmafiamem.SmsSendCPoNo,
+		To:      bcnmafiamem.SmsSendCPhoCountry + pRequest.CphoneNo[1:],
+		Message: bcnmafiamem.SmsSendMsg + authNumStr,
+	}
+
+	data = url.Values{}
+	data.Set("from", smsReq.From)
+	data.Set("to", smsReq.To)
+	data.Set("message", smsReq.Message)
+
+	ctx = appengine.NewContext(c.Request)
+	request, err = http.NewRequestWithContext(ctx, http.MethodPost, authCnfgrn.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	if err != nil {
+		enc = enc.NewErrNCode("CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	client := NewWithURL(authCnfgrn.SmsSimpleInfo.Api)
+
+	request.Header.Add("Authorization", authCnfgrn.SmsSimpleInfo.Key.App)
+	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
+
+	// 연동 요청
+	res, err = client.client.Do(request)
+	if err != nil {
+		enc = enc.NewErrNCode("CphoneCertNo() --> client.Do(request)", bcnmafiacommon.E000400069, bcnmafiacommon.E000400069Caus, bcnmafiacommon.E000400069Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			enc = enc.NewErrNCode("CphoneCertNo() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
+			return
+		}
+	}(res.Body)
+
+	// 요청정보
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.Form:", request.Form)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.Body:", request.Body)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.PostFormValue(from):", request.PostFormValue("from"))
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.PostFormValue(to):", request.PostFormValue("to"))
+	//dump, err = httputil.DumpRequestOut(request, true)
+	//if err != nil {
+	//	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
+	//}
+	//utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
+
+	// 응답정보
+	dump, err = httputil.DumpResponse(res, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
+	// 연동 결과 코드 200이면 정상 처리.
+	if res.StatusCode != 200 {
+		enc = enc.NewErrNCode("CphoneCertNo() --> client.Do(request) res.StatusCode", bcnmafiacommon.E000400067, bcnmafiacommon.E000400067Caus, bcnmafiacommon.E000400067Msg, errors.New(strconv.Itoa(res.StatusCode)))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	body, err := ioutil.ReadAll(res.Body)
+
+	// !!!!!!!!!! 응답의 메시지가 성공여부의 경우에 따라 데이터 타입이 다르게 들어오는 문제가 있어서 성공했을 경우는 구조체에 매핑이 되지 않아 결과메시지는 알 수 없음
+	// {"success":true,"code":"0000","messages":{"success":true,"message":""}}
+	// {"success":false,"code":"0001","messages":["Authorization Failed!"]}
+	// {"success":false,"code":"0002","messages":["The from field is required.","The to field is required.","The message field is required."]}
+	// {"success":false,"code":"0004","messages":["laravel-sms-kor::sms.unknown_error 0004"]}
+	if err := json.Unmarshal(body, &smsRes); err != nil { // Parse []byte to go struct pointer
+		enc = enc.NewErrNCode("CphoneCertNo --> json.Unmarshal(body, &smsRes)", bcnmafiacommon.E000400068, bcnmafiacommon.E000400068Caus, bcnmafiacommon.E000400068Msg, err)
+		// 그러므로 언마샬링이 실패하더라도 건너띔
+		//return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// SMS 성공여부 확인
+	if !smsRes.Success {
+		enc = enc.NewErrNCode("CphoneCertNo --> smsRes.Success", bcnmafiacommon.E000400066, bcnmafiacommon.E000400066Caus+" : "+strings.Join(smsRes.Messages, ", "), bcnmafiacommon.E000400066Msg, errors.New("ERR_CODE["+smsRes.Code+"]"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+	// 3분 후의 시간
+	timeStr = srvrTime.Add(time.Minute * 3).Format(bcncommon.TimeFormatHHMMSECNOH)
+
+	// Redis 저장 = 인증키 : 3분 후의 시간 + 인증번호
+	err = rClient.SetKey(authHashKeyStr, timeStr+authNumStr, 0) //time.Minute*1
 	if err != nil {
 		enc = enc.NewErrNCode("CphoneCertNo --> SetKey(authHashKeyStr, authNumStr, 0)", bcnmafiacommon.E000400060, bcnmafiacommon.E000400060Caus, bcnmafiacommon.E000400060Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -1705,6 +1812,9 @@ func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq) (bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string) {
 	var (
 		authNumStr, authKey, authHashKeyStr string // 생성된 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호+인증번호)
+		authNum                             string // authNumStr = 3분 후의 시간 + 인증번호 에서 인증번호만 추출한 값
+		authExpireTimeStr                   string // authNumStr = 3분 후의 시간 + 인증번호 에서 3분 후의 시간만 추출한 값
+		curTime, limitTime                  time.Time
 		authHash                            [64]byte
 
 		sessTkn   string // 반환할 세션 토큰
@@ -1723,6 +1833,8 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		enc     *utility.ErrNCode
 	)
 
+	tokenType = bcnmafiamem.TokenTypeB
+
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, pWebAppTokenInfo, bcnmafiamem.Step3Nicknameregcompl)
 	if enc != nil {
@@ -1730,14 +1842,14 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 인증키 조합
-	authKey = pRequest.CphoneNo + mmbInfo.MmbRegId + pRequest.CertReqKy
+	// 인증키 조합(전화번호 + 회원등록아이디 + 인증번호)
+	authKey = pRequest.CphoneNo + mmbInfo.MmbRegId + pRequest.CertNo
 	// 인증키 해시
 	authHash = sha512.Sum512([]byte(authKey))
 	// 인증키 스트링
 	authHashKeyStr = hexutil.Encode(authHash[:])
 
-	// 요청정보(전화번호, 회원등록아이디, 인증키)와 인증키의 일치여부 확인
+	// 요청정보(전화번호, 회원등록아이디, 인증번호)와 인증키의 일치여부 확인
 	if strings.Compare(pRequest.CertReqKy, authHashKeyStr) != 0 {
 		enc = enc.NewErrNCode("CphoneCertNoCnfm --> Compare(pRequest.CertReqKy, authHashKeyStr)", bcnmafiacommon.E000400063, bcnmafiacommon.E000400063Caus, bcnmafiacommon.E000400063Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -1746,16 +1858,35 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
-	// 인증키로 인증번호 가져오기
-	err = rClient.GetKey(authKey, &authNumStr)
+	// 인증키로 인증번호 가져오기 = 3분 후의 시간 + 인증번호
+	err = rClient.GetKey(authHashKeyStr, &authNumStr)
 	if err != nil {
 		enc = enc.NewErrNCode("CphoneCertNoCnfm --> GetKey(authKey, &authNumStr)", bcnmafiacommon.E000400061, bcnmafiacommon.E000400061Caus, bcnmafiacommon.E000400061Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	authNum = authNumStr[len(bcncommon.TimeFormatHHMMSECNOH):]
+	authExpireTimeStr = authNumStr[:len(bcncommon.TimeFormatHHMMSECNOH)]
+	utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> authNum", authNum)
+	utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> authExpireTimeStr", authExpireTimeStr)
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+	// 유효시간 내인지 확인
+	curTime, _ = time.Parse(bcncommon.TimeFormatHHMMSECNOH, srvrTime.Format(bcncommon.TimeFormatHHMMSECNOH))
+	limitTime, _ = time.Parse(bcncommon.TimeFormatHHMMSECNOH, authExpireTimeStr)
+	utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> curTime", curTime)
+	utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> limitTime", limitTime)
+	utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> curTime.After(limitTime)", curTime.After(limitTime))
+	// 현재 시간이 제한 시간보다 크면 시간제한 종료되어 오류
+	if curTime.After(limitTime) {
+		enc = enc.NewErrNCode("CphoneCertNoCnfm --> curTime.After(limitTime)", bcnmafiacommon.E000400070, bcnmafiacommon.E000400070Caus, bcnmafiacommon.E000400070Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 요청정보의 인증번호 확인
-	if strings.Compare(pRequest.CertNo, authNumStr) != 0 {
-		enc = enc.NewErrNCode("CphoneCertNoCnfm --> Compare(pRequest.CertNo, authNumStr)", bcnmafiacommon.E000400062, bcnmafiacommon.E000400062Caus, bcnmafiacommon.E000400062Msg, err)
+	if strings.Compare(pRequest.CertNo, authNum) != 0 {
+		enc = enc.NewErrNCode("CphoneCertNoCnfm --> Compare(pRequest.CertNo, authNum)", bcnmafiacommon.E000400062, bcnmafiacommon.E000400062Caus, bcnmafiacommon.E000400062Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1773,9 +1904,6 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(tx)
-
 	// 회원정보 저장
 	// -------------4. 회원상태 변경 저장
 	mmbInfo.MmbStCd = bcnmafiamem.Step4Smscompl
@@ -1789,11 +1917,11 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
+		enc = enc.NewErrNCode("CphoneCertNoCnfm --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
+		enc = enc.NewErrNCode("CphoneCertNoCnfm --> crdValid.RowsAffected", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1808,13 +1936,22 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 인증키를 삭제하는 시점은 모든 처리가 정상적으로 처리된 후 삭제함. 처리도중 오류발생시 다시 인증하도록 함.
+	// 인증키를 삭제할 때 오류가 발생하는 경우 보안상 오류로 처리하여 재인증하도록 유도
+	err = rClient.DelKey(authHashKeyStr) //time.Minute*1
+	if err != nil {
+		tx.Rollback()
+		enc = enc.NewErrNCode("CphoneCertNoCnfm --> DelKey(authHashKeyStr)", bcnmafiacommon.E000400060, bcnmafiacommon.E000400060Caus, bcnmafiacommon.E000400060Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	reply.SessTkn = sessTkn
 
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		enc = enc.NewErrNCode("LgnSocCert --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+		enc = enc.NewErrNCode("CphoneCertNoCnfm --> Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
