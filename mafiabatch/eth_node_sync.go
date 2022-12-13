@@ -33,7 +33,6 @@ type ethNodeSyncCtx struct {
 	blockNum        uint64
 	bcNodeCumErrNum uint8
 	dbErrFlag       bool
-	signer          types.Signer
 }
 
 type ethProcResult struct {
@@ -66,24 +65,13 @@ func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		}
 	}
 
-	client := b.MustGet("eth").(*ethclient.Client)
-
-	newCtx, cancel := context.WithTimeout(context.TODO(), 30*time.Second)
-	defer cancel()
-
-	chainID, nodeErr := client.ChainID(newCtx)
-	if nodeErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4EthNodeSync->ChainID", nodeErr)
-		return nil, nodeErr
-	}
-
 	w, err = b.NewTimerWork(ethSyncPeriodFast, ethNodeSyncTimerFunc, workName) // use short period at the beginning
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4EthNodeSync->NewTimerWork", err)
 		return nil, err
 	}
 
-	arg := ethNodeSyncCtx{bachExecCd, blkNum, 0, false, types.LatestSignerForChainID(chainID)}
+	arg := ethNodeSyncCtx{bachExecCd, blkNum, 0, false}
 	w.SetArg(&arg)
 
 	return w, err
@@ -112,9 +100,9 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 				utility.PrintLog(bcncommon.SystemLogInfo, "ethNodeSyncTimerFunc", "Connection RECOVERED!")
 
 				workCtx.bcNodeCumErrNum = 0
-				workCtx.signer = types.LatestSignerForChainID(chainID)
 
 				w.Use("eth", newClient)
+				w.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
 				utility.PrintLog(bcncommon.SystemLogError, "ethNodeSyncTimerFunc->ChainID", nodeErr)
 				return 5 * ethSyncPeriodError, nodeErr
@@ -126,6 +114,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 	}
 
 	client := w.MustGet("eth").(*ethclient.Client)
+	signer := w.MustGet("eth_signer").(types.Signer)
 
 	latestBlockNum, err := client.BlockNumber(ctx)
 	if err != nil {
@@ -164,7 +153,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		if err == nil {
 			//utility.PrintLog(bcncommon.SystemLogTrace, "ethNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.Transactions().Len())
 
-			err = ethProcessTransactions(w, ctx, client, pBlock.Transactions(), time.Unix(int64(pBlock.Time()), 0), workCtx.signer)
+			err = ethProcessTransactions(w, ctx, client, pBlock.Transactions(), time.Unix(int64(pBlock.Time()), 0), signer)
 			if err == nil {
 				workCtx.blockNum++
 				workCtx.bcNodeCumErrNum = 0
