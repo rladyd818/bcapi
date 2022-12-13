@@ -3,6 +3,7 @@ package main
 import (
 	"bcapi/mafiamngapi"
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -19,6 +20,7 @@ import (
 	"github.com/vasiliyaltunin/gorobots"
 	"gopkg.in/yaml.v2"
 
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/web3"
 
@@ -400,6 +402,13 @@ func main() {
 
 			b.Use("eth_url", useConfig.EthServer[1])
 			b.Use("eth", ethclientList[1])
+
+			chainID, nodeErr := ethclientList[1].ChainID(context.TODO())
+			if nodeErr == nil {
+				b.Use("eth_signer", types.LatestSignerForChainID(chainID))
+			} else {
+				utility.PrintLog(bcncommon.SystemLogError, "ChainID", nodeErr)
+			}
 		}
 
 		// klaytn sdk list 생성
