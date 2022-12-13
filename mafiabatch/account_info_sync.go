@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
+	"golang.org/x/crypto/sha3"
 	"gorm.io/gorm"
 	"strings"
 	"sync"
@@ -41,6 +42,33 @@ type accountWorkCtx struct {
 	lastBizAddrSyncTime time.Time
 	blkchnDvCdStr1      string
 	blkchnDvCdStr2      string
+}
+
+// String function returns an EIP55-compliant hex string representation of the address without '0x'.
+func (a blkchnAddr) String() string {
+	unchecked := hex.EncodeToString(a[:])
+	sha := sha3.NewLegacyKeccak256()
+	sha.Write([]byte(unchecked))
+	hash := sha.Sum(nil)
+
+	result := []byte(unchecked)
+	for i := 0; i < len(result); i++ {
+		hashByte := hash[i/2]
+		if i%2 == 0 {
+			hashByte = hashByte >> 4
+		} else {
+			hashByte &= 0xf
+		}
+		if result[i] > '9' && hashByte > 7 {
+			result[i] -= 32
+		}
+	}
+
+	return string(result)
+}
+
+func (a blkchnAddr) String0x() string {
+	return "0x" + a.String()
 }
 
 func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (*batch.Work, error) {
