@@ -1,8 +1,8 @@
 # system_run_mode : WEB, IOTAPI, MAFIAAPPAPI, MAFIAMNGAPI, MAFIABATCH
-system_run_mode: "MAFIAMNGAPI"
+system_run_mode: "${system_run_mode}"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
-system_mode: "REL"
+system_mode: "${system_mode}"
 # system_log_flag : Y,N
 system_log_flag: "Y"
 system_log_mode: "I,D,T,W,E"
@@ -71,6 +71,11 @@ real_service:
     sms_lib_directory: "./extlib/CPClient"
     sms_svc_site_code: "BS891"
     sms_svc_site_pwd: "zDjFu2OVZNAE"
+  sms_simple_info:
+    api: https://service.theapi.co/api/sms
+    key:
+      app: "Basic appapi.mafinft.com:ZUtotj5303"
+      mng: "Basic mngapi.mafinft.com:JVdljr4261"
   hlf:
     hlf_use_yn: "N"
     hlf_config_file_path: "./lib/hyperledgersdk/config/hlfconfig-real"
@@ -181,6 +186,11 @@ dev_service:
     sms_lib_directory: ""
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
+  sms_simple_info:
+    api: https://service.theapi.co/api/sms
+    key:
+      app: "Basic devappapi.mafinft.com:DPkius0553"
+      mng: "Basic devmngapi.mafinft.com:EYohvp3701"
   hlf:
     hlf_use_yn: "N"
     hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
@@ -292,6 +302,11 @@ local_service:
     sms_lib_directory: ""
     sms_svc_site_code: ""
     sms_svc_site_pwd: ""
+  sms_simple_info:
+    api: https://service.theapi.co/api/sms
+    key:
+      app: "Basic reappay_local1:SNxaex5573"
+      mng: "Basic reappay_local1:SNxaex5573"
   hlf:
     hlf_use_yn: "N"
     hlf_config_file_path: "D:/developmentsource/golang/application/go/src/bcapi/lib/hyperledgersdk/config/hlfconfig-local"
