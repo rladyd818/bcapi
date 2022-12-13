@@ -9,12 +9,14 @@ import (
 	"errors"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 )
 
+const coinPriceSyncUseExtTimer = true
 const coinPriceSyncPeriod = 10 * time.Minute
 const coinPriceSyncPeriodError = time.Minute
 
@@ -26,7 +28,7 @@ type coinPriceSyncCtx struct {
 func setWork4CoinPriceSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	_ = workArg
 
-	w, err = b.NewTimerWork(time.Second, coinPriceSyncTimerFunc, workName)
+	w, err = b.NewTimerWork(100*time.Millisecond, coinPriceSyncTimerFunc, workName)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "setWork4CoinPriceSync->NewPeriodicWork", err)
 		return w, err
@@ -41,7 +43,7 @@ func setWork4CoinPriceSync(b *batch.Batch, workName, bachExecCd string, workArg 
 func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
 	workCtx := w.GetArg().(*coinPriceSyncCtx)
 	if workCtx == nil {
-		return time.Second, errors.New("WorkCtx is not ready")
+		return 100 * time.Millisecond, errors.New("WorkCtx is not ready")
 	}
 
 	_ = ctx
@@ -86,16 +88,25 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 			if dbCoinMrkpInfo.Error != nil {
 				delay = coinPriceSyncPeriodError
 				err = dbCoinMrkpInfo.Error
+				break
 			} else if dbCoinMrkpInfo.RowsAffected == 0 {
 				delay = coinPriceSyncPeriodError
 				err = errors.New("failed to update 'coin_mrkp_info' table")
+				break
 			}
+		}
+
+		if coinPriceSyncUseExtTimer && err == nil {
+			delay = 0
+			err = io.EOF
 		}
 	} else {
 		delay = coinPriceSyncPeriodError
 	}
 
-	_ = updateBachValue(db, workCtx.bachExecCd, status)
+	if !coinPriceSyncUseExtTimer {
+		_ = updateBachValue(db, workCtx.bachExecCd, status)
+	}
 
 	return delay, err
 }
