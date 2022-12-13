@@ -42,6 +42,12 @@ const (
 	TokenTypeB = "b"
 	TokenTypeP = "p"
 
+	// OTP 등록 및 변경을 위한 redis 키 구분자
+	OtpModStepKySuffix = "_OTP_MODIFY"
+	// OTP 등록 및 변경 단계 확인용
+	OtpModStepChgPinNoCnfm = "OTPPINNOCNFMED"
+	OtpModStepKyInq        = "OTPKYCRTED"
+
 	// 회원상태코드
 	Nothing                    = ""           //Nothing 비회원
 	Step1Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
