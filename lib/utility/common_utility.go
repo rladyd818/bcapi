@@ -179,6 +179,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.RealService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
+		useConfig.SmsSimpleInfo.Api = config.LocalService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.LocalService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.LocalService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.RealService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.RealService.Hlf.HlfEnvrFilePath
@@ -242,6 +245,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.DevService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
+		useConfig.SmsSimpleInfo.Api = config.LocalService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.LocalService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.LocalService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.DevService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.DevService.Hlf.HlfEnvrFilePath
@@ -307,6 +313,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.LocalService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.LocalService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.LocalService.SmsInfo.SmsSvcSitePwd
+		useConfig.SmsSimpleInfo.Api = config.LocalService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.LocalService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.LocalService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.LocalService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.LocalService.Hlf.HlfEnvrFilePath

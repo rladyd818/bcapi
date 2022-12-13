@@ -69,6 +69,13 @@ type APIConfig struct {
 			SmsSvcSiteCode  string `yaml:"sms_svc_site_code"`
 			SmsSvcSitePwd   string `yaml:"sms_svc_site_pwd"`
 		} `yaml:"sms_info"`
+		SmsSimpleInfo struct {
+			Api string `yaml:"api"`
+			Key struct {
+				App string `yaml:"app"`
+				Mng string `yaml:"mng"`
+			} `yaml:"key"`
+		} `yaml:"sms_simple_info"`
 		Hlf struct {
 			HlfUseYn        string   `yaml:"hlf_use_yn"`
 			HlfEnvrFilePath string   `yaml:"hlf_config_file_path"`
@@ -148,6 +155,13 @@ type APIConfig struct {
 			SmsSvcSiteCode  string `yaml:"sms_svc_site_code"`
 			SmsSvcSitePwd   string `yaml:"sms_svc_site_pwd"`
 		} `yaml:"sms_info"`
+		SmsSimpleInfo struct {
+			Api string `yaml:"api"`
+			Key struct {
+				App string `yaml:"app"`
+				Mng string `yaml:"mng"`
+			} `yaml:"key"`
+		} `yaml:"sms_simple_info"`
 		Hlf struct {
 			HlfUseYn        string   `yaml:"hlf_use_yn"`
 			HlfEnvrFilePath string   `yaml:"hlf_config_file_path"`
@@ -227,6 +241,13 @@ type APIConfig struct {
 			SmsSvcSiteCode  string `yaml:"sms_svc_site_code"`
 			SmsSvcSitePwd   string `yaml:"sms_svc_site_pwd"`
 		} `yaml:"sms_info"`
+		SmsSimpleInfo struct {
+			Api string `yaml:"api"`
+			Key struct {
+				App string `yaml:"app"`
+				Mng string `yaml:"mng"`
+			} `yaml:"key"`
+		} `yaml:"sms_simple_info"`
 		Hlf struct {
 			HlfUseYn        string   `yaml:"hlf_use_yn"`
 			HlfEnvrFilePath string   `yaml:"hlf_config_file_path"`
@@ -290,6 +311,7 @@ type SysUseConfig struct {
 	SmsLibDirectory                string
 	SmsSvcSiteCode                 string
 	SmsSvcSitePwd                  string
+	SmsSimpleInfo                  smsSimpleInfo
 	HlfUseYn                       string
 	HlfEnvrFilePath                string
 	HlfChnlNm                      []string
@@ -324,4 +346,16 @@ type prvd struct {
 	Tid      string `yaml:"tid"`     //apple team id (=apple id prefix, appId)
 	BidApp   string `yaml:"bid_app"` //apple app bundle id (=client_id)
 	BidWeb   string `yaml:"bid_web"` //apple web bundle id (=client_id)
+}
+
+// sms simple info
+type smsSimpleInfo struct {
+	Api string `yaml:"api"`
+	Key key
+}
+
+// sms keys
+type key struct {
+	App string `yaml:"app"`
+	Mng string `yaml:"mng"`
 }

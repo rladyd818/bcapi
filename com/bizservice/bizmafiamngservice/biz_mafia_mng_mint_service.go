@@ -14,11 +14,12 @@ import (
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gochain/web3"
+	gim "github.com/ozankasikci/go-image-merge"
 	"gorm.io/gorm"
+	"image/png"
 	"io/ioutil"
 	"os"
 	"strconv"
-	//gim "github.com/ozankasikci/go-image-merge"
 )
 
 func init() {
@@ -247,7 +248,10 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 		// 완료된 수량 이어서 민팅
 		for i := mafCrdMingInfo.IssCpltQnt + 1; i <= mafCrdMingInfo.IssQnt; i++ {
 
-			var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn // 마피아카드아이템조합 정보
+			var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn     // 마피아카드아이템조합 정보
+			var mafCrdItemList []dbmlmafianft.MafCrdItem       // 마피아카드아이템 정보
+			var mafCrdItemImgList []dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
+			//var gridList []*gim.Grid                           // 랜덤 이미지 병합용 목록
 
 			// 마피아 카드 아이템 조합 정보 랜덤 조회
 			dmcic := db.Select("mcic.maf_crd_item_cmbn_reg_id,mcic.maf_crd_item_cmbn_nm, mcic.maf_crd_item_cmbn_st_cd, mcic.maf_crd_item_cmbn_cd")
@@ -258,10 +262,116 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemCmbn", mafCrdItemCmbn)
 
 			// 마피아카드아이템 목록 조회
+			dmci := db.Select("maf_crd_item_cmbn_reg_id, seq, maf_crd_item_ctgr_cd")
+			dmci = dmci.Table("maf_crd_item")
+			dmci = dmci.Where("maf_crd_item_cmbn_reg_id = ?", mafCrdItemCmbn.MafCrdItemCmbnRegId)
+			dmci = dmci.Order("seq").Scan(&mafCrdItemList)
 
-			// 마피아카드아이템이미지 랜덤 조회 : 마피아카드아이템 랜덤 목록에 추가
+			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemList", mafCrdItemList)
 
-			// 마피아카드아이템 랜덤 목록 이미지 병합 loop
+			for _, val := range mafCrdItemList {
+
+				var mafCrdItemImg dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
+
+				// 마피아카드아이템이미지 랜덤 조회 : 마피아카드아이템 랜덤 목록에 추가
+				dmci := db.Select("maf_crd_item_ctgr_cd, maf_crd_item_cd, item_seq, img_nm")
+				dmci = dmci.Table("maf_crd_item_img")
+				dmci = dmci.Where("maf_crd_item_ctgr_cd = ?", val.MafCrdItemCtgrCd)
+				dmci = dmci.Order("RAND()").Limit(1).Take(&mafCrdItemImg)
+
+				mafCrdItemImgList = append(mafCrdItemImgList, mafCrdItemImg)
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImg", mafCrdItemImg)
+			}
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
+
+			//// 마피아카드아이템 랜덤 목록 이미지 병합 loop
+			//var iCnt int = 0
+			//for _, val := range mafCrdItemImgList {
+			//	iCnt++
+			//	if len(val.ImgNm) > 0 {
+			//		//curFile := useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + val.ImgNm
+			//		curFile := useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + strconv.Itoa(iCnt) + ".png"
+			//
+			//		// 랜덤 이미지 병합용 목록 생성
+			//		// accepts *Grid instances, grid unit count x, grid unit count y
+			//		// returns an *image.RGBA object
+			//		grid := gim.Grid{
+			//			ImageFilePath: curFile,
+			//		}
+			//
+			//		gridList = append(gridList, &grid)
+			//	}
+			//}
+			//
+			//// 랜덤 이미지 병합 파일 생성
+			//rgba, err := gim.New(gridList, 2, 1).Merge()
+			//if err != nil {
+			//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim", err.Error())
+			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			//}
+			//
+			//// save the output to jpg or png
+			//file, err := os.Create("file/path.jpg|png")
+			//
+			//err = jpeg.Encode(file, rgba, &jpeg.Options{Quality: 100})
+			//if err != nil {
+			//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim->jpeg.Encode", err.Error())
+			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			//}
+			//
+			//err = png.Encode(file, rgba)
+			//if err != nil {
+			//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim->png.Encode", err.Error())
+			//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			//}
+
+			baseImage := []*gim.Grid{
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/3.png",
+				},
+			}
+
+			mergeImages := []*gim.Grid{
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/1.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/2.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/7.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+				{
+					ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/11.png",
+					OffsetX:       0,
+					OffsetY:       0,
+				},
+			}
+
+			baseImage[0].Grids = mergeImages
+
+			rgba, err := gim.New(baseImage, 1, 1).Merge()
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// save the output to jpg or png
+			file, err := os.Create(useConfig.LocalUploadFilePath + "/mafiacarditemimage/test.png")
+
+			err = png.Encode(file, rgba)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->mafCrdItemImgList->gim->png.Encode", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 			// 병합 이미지 Hash 생성
 
@@ -320,31 +430,6 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 		}
 
 	}
-
-	// 민팅 현황 테이블 조회
-
-	// 마피아 카드 조합 정책 랜덤 선택
-
-	// 마피아 카드 아이템 별 카테고리 랜덤 선택
-
-	// 랜덤 이미지 코드 해시 생성
-
-	// 마피아 카드 중복 민팅 체크
-
-	//useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + mafiaCardItemImage
-	//// 랜덤 이미지 생성
-	//// accepts *Grid instances, grid unit count x, grid unit count y
-	//// returns an *image.RGBA object
-	//grids := []*gim.Grid{
-	//	{ImageFilePath: "file.jpg"},
-	//	{ImageFilePath: "file.png"},
-	//}
-	//rgba, err := gim.New(grids, 2, 1).Merge()
-	//
-	//// save the output to jpg or png
-	//file, err := os.Create("file/path.jpg|png")
-	//err = jpeg.Encode(file, rgba, &jpeg.Options{Quality: 80})
-	//err = png.Encode(file, rgba)
 
 	// NFT meta data json 파일 생성
 

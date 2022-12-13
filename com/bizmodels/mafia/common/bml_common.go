@@ -73,6 +73,7 @@ type WebAppTokenInfo struct {
 	TokenMmbCntnIP    string        //회원접속IP
 	TokenUDID         string        //앱UDID
 	TokenMbleOsCd     string        //모바일OS코드
+	TokenCphoneNo     string        //휴대폰번호
 	TokenTimeStamp    string        //timestamp
 	TokenTimeGap      time.Duration //time gap
 }

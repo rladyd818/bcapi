@@ -69,15 +69,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 회원가입
-		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)               // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/socialcertfc", socCertReq)                     // MEM-02-001 소셜 인증 요청
-		rgAppApiMem.POST("/concernspheresave", cncrnSphrSaveReq)          // MEM-04-001 관심분야 저장 요청
-		rgAppApiMem.POST("/nicknamesave", nickSaveReq)                    // MEM-04-002 닉네임 저장 요청
-		rgAppApiMem.POST("/pinnumbersave", pin_NoSaveReq)                 // MEM-04-003 핀번호 저장 요청
-		rgAppApiMem.POST("/gogleotpkeyinquiry", goglOtimpKyInqReq)        // MEM-04-004 Google OTP 키 조회
-		rgAppApiMem.POST("/gogleotpcertfc", goglOtimpCertReq)             // MEM-04-005 Google OTP 인증
-		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)             // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq) // MEM-05-002 로그인 핀번호 확인 요청
+		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)                      // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/socialcertfc", socCertReq)                            // MEM-02-001 소셜 인증 요청
+		rgAppApiMem.POST("/concernspheresave", cncrnSphrSaveReq)                 // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/nicknamesave", nickSaveReq)                           // MEM-04-002 닉네임 저장 요청
+		rgAppApiMem.POST("/pinnumbersave", pin_NoSaveReq)                        // MEM-04-003 핀번호 저장 요청
+		rgAppApiMem.POST("/gogleotpkeyinquiry", goglOtimpKyInqReq)               // MEM-04-004 Google OTP 키 조회
+		rgAppApiMem.POST("/gogleotpcertfc", goglOtimpCertReq)                    // MEM-04-005 Google OTP 인증
+		rgAppApiMem.POST("/mphonecertfcnumberrequest", cphoneCertNoReq)          // MEM-04-006	휴대폰SMS 인증번호 요청
+		rgAppApiMem.POST("/mphonecertfcnumberconfirmation", cphoneCertNoCnfmReq) // MEM-04-007	휴대폰SMS 인증번호 확인
+		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)                    // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq)        // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
