@@ -23,10 +23,10 @@ const (
 	blkchnDvCdKlaytn = "BC00100001"
 	blkchnDvCdEth    = "BC00100002"
 
-	coinTknCdEth     = "BC00200001"
-	coinTknCdKlaytn  = "BC00200002"
-	coinTknCdMafi    = "BC00200003"
-	coinTknCdEthMafi = "BC00200004"
+	coinTknCdEth        = "BC00200001"
+	coinTknCdKlaytn     = "BC00200002"
+	coinTknCdMafiKlaytn = "BC00200003"
+	coinTknCdMafiEth    = "BC00200004"
 
 	smctrtCdERC20   = "BC00300001"
 	smctrtCdERC721  = "BC00300002"
