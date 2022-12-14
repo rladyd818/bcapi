@@ -306,11 +306,11 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 					if len(tx.Input) > 0 { // smart contract
 						if need2Parse {
 							if known, _, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
-								parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := klaytnParseInput4NodeSync(smctrtCd, tx.Input, &receipt.From)
+								parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&receipt.From))
 								if parsed == parsingSuc {
 									rslt.method = method
-									rslt.from = (*blkchnAddr)(newFrom)
-									rslt.to = (*blkchnAddr)(newTo)
+									rslt.from = newFrom
+									rslt.to = newTo
 									rslt.smctrt = (*blkchnAddr)(tx.To)
 									rslt.amount = newAmount
 									rslt.nftTknId = tknId
@@ -319,8 +319,8 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 									newFrom, newTo, tknId, newAmount, err = klaytnParseReceipt(method, receipt, smctrtCd)
 									if err == nil {
 										rslt.method = method
-										rslt.from = (*blkchnAddr)(newFrom)
-										rslt.to = (*blkchnAddr)(newTo)
+										rslt.from = newFrom
+										rslt.to = newTo
 										rslt.smctrt = (*blkchnAddr)(tx.To)
 										rslt.amount = newAmount
 										rslt.nftTknId = tknId
@@ -748,7 +748,7 @@ func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	return nil
 }
 
-func klaytnParseReceipt(method uint32, receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string) (parsedFrom *common.Address, parsedTo *common.Address, parsedId *big.Int, parsedAmount *big.Int, err error) {
+func klaytnParseReceipt(method uint32, receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string) (parsedFrom *blkchnAddr, parsedTo *blkchnAddr, parsedId *big.Int, parsedAmount *big.Int, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = errors.New("panic recovered")
@@ -762,11 +762,10 @@ func klaytnParseReceipt(method uint32, receipt *klaytnsdkbmlcommon.ReceiptNew, s
 			return parsedFrom, parsedTo, parsedId, parsedAmount, err2
 		}
 
-		from := common.BytesToAddress(eventArgs["operator"].(common.Hash).Bytes()) // 'from' in mint function should be 0... so, assigning operator address to from (operator should be biz wallet address)
-		to := common.BytesToAddress(eventArgs["to"].(common.Hash).Bytes())
-
-		parsedFrom = &from
-		parsedFrom = &to
+		parsedFrom = new(blkchnAddr)
+		parsedFrom.SetBytes(eventArgs["operator"].(common.Hash).Bytes()) // 'from' in mint function should be 0... assigning operator address to 'from' (operator should be biz wallet address)
+		parsedTo = new(blkchnAddr)
+		parsedTo.SetBytes(eventArgs["to"].(common.Hash).Bytes())
 		parsedId = eventArgs["id"].(*big.Int)
 		parsedAmount = eventArgs["value"].(*big.Int)
 
