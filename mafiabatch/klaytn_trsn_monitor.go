@@ -54,19 +54,6 @@ const (
 	statusError
 )
 
-type trsnInfo struct {
-	method     uint32
-	from       *blkchnAddr
-	to         *blkchnAddr
-	smctrt     *blkchnAddr
-	amount     *big.Int
-	fee        *big.Int
-	nftTknId   *big.Int
-	timestamp  time.Time
-	trsnKindCd string
-	trmsStCd   string
-}
-
 type klaytnTrsnItem struct {
 	key      string
 	value    klaytnsdkbmlcommon.ValuesForBatch
@@ -308,7 +295,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 
 			receipt, errRcpt := klaytnsdkservice.GetTransactionReceiptNew(txHash)
 			if errRcpt == nil {
-				rslt = &trsnInfo{}
+				rslt = &trsnInfo{blkchnDvCd: blkchnDvCdKlaytn}
 
 				if tx.To == nil { // smart contract creation
 					rslt.from = (*blkchnAddr)(&receipt.From)

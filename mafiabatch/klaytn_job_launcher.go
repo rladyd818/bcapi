@@ -431,7 +431,7 @@ func klaytnBachGathTrsnJobInit(w *batch.Work, job *jobItem) (err error) {
 
 		dbSrch := db.Table("mmb_wlt_cntz_info cntz")
 		dbSrch = dbSrch.Select("cntz_apv_yn, biz.wlt_addr AS biz_wlt_addr")
-		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdMafi)
+		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdMafiKlaytn)
 		dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt_addr = ?", "0x"+job.smctrtAddr)
 		if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
 			dbSrch = dbSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
@@ -727,7 +727,7 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 			}
 
 			txCntz := tx.Table("mmb_wlt_cntz_info cntz, mmb_wlt wlt, smctrt_info smctrt")
-			txCntz = txCntz.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdMafi)
+			txCntz = txCntz.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdMafiKlaytn)
 			txCntz = txCntz.Where("smctrt_addr = ?", "0x"+job.smctrtAddr)
 			txCntz = txCntz.Where("cntz.wlt_reg_seq = wlt.wlt_reg_seq AND cntz.smctrt_reg_id = smctrt.smctrt_reg_id")
 			txCntz = txCntz.Update("cntz_apv_yn", "Y")
@@ -829,7 +829,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 			}
 
 			srvrTime = bizWlt.SrvrTime
-			coinTknCd2Send = coinTknCdMafi
+			coinTknCd2Send = coinTknCdMafiKlaytn
 			trmsDvCd2Send = trmsDvCdERC20
 		}
 
@@ -1302,7 +1302,7 @@ func klaytnUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr string, coinTk
 	var coinTknCd = coinTknCdKlaytn
 	if bTkn {
 		updStr["biz.hold_tkn_qnt"] = tknBalDec
-		coinTknCd = coinTknCdMafi
+		coinTknCd = coinTknCdMafiKlaytn
 	}
 
 	txUpdWlt := tx.Table("mmb_wlt mmb, biz_wlt biz")
@@ -1426,7 +1426,7 @@ func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAdd
 
 	dbMmbWlt := db.Table("mmb_wlt wlt").Select("mmb_reg_id, wlt_psw, smctrt_cd, now() AS srvr_time")
 	dbMmbWlt = dbMmbWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = 'BC00100001' AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr)
-	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", mmbWltAddr, coinTknCdMafi)
+	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", mmbWltAddr, coinTknCdMafiKlaytn)
 	dbMmbWlt = dbMmbWlt.Limit(1).Find(&wltInfo)
 	if dbMmbWlt.Error != nil {
 		return nil, srvrTime, dbMmbWlt.Error

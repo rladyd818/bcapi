@@ -265,7 +265,7 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 								utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCdEthMafi, trmsDvCdERC20, toMmbRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCdMafiEth, trmsDvCdERC20, toMmbRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
 									errIgnr = insertNftTrscInfo(w, blkchnDvCdEth, newFrom.Hex()[2:], toMmbRegId, newTo.Hex()[2:], smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
 								} else {
