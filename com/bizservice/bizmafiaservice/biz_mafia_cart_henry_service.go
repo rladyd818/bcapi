@@ -1841,7 +1841,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	ntryCart.CartRegId = cart.CartRegId
 	ntryCart.MmbRegId = pMmbInfo.MmbRegId
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> Find(&ntryCart)", ntryCart)
-	err = db.Limit(1).Find(&ntryCart, &ntryCart).Error
+	err = db.Limit(1).Find(&ntryCart).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CartInfoInq --> Find(&ntryCart) ntryCart.CartRegId, ntryCart.MmbRegId", ntryCart.CartRegId, pMmbInfo.MmbRegId)
 		enc = enc.NewErrNCode("CartInfoInq --> Find(&ntryCart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
@@ -1851,7 +1851,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 참여중 일 때 방문수 기록되므로 참여중인지 확인
 	if strings.Compare(ntryCart.CartNtryStCd, bcnmafiacart.CartNtryStJoined) == 0 {
 		// 최근방문일 검사
-		if ntryCart.NrstVistdt.Valid {
+		if ntryCart.NrstVistdt != nil && ntryCart.NrstVistdt.Valid {
 			// 당일방문 기록이 없다면 방문 증가 처리 하기 위함.
 			// 당일 방문기록이 있다면 프로세스 종료 : 최근방문일+1일이 오늘과 크거나 같지 않다면 방문회수를 갱신하지 않고 응답 반환
 			if !nowIsAfterDays(db, ntryCart.NrstVistdt.Time, 1) {
