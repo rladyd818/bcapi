@@ -1726,6 +1726,7 @@ func CphoneCertNo(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, 
 
 	client := NewWithURL(authCnfgrn.SmsSimpleInfo.Api)
 
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> authCnfgrn.SmsSimpleInfo.Key.App", authCnfgrn.SmsSimpleInfo.Key.App)
 	request.Header.Add("Authorization", authCnfgrn.SmsSimpleInfo.Key.App)
 	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
 
