@@ -51,7 +51,7 @@ const (
 	// 회원상태코드
 	Nothing                    = ""           //Nothing 비회원
 	Step1Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
-	Step4Smscompl              = "MB00500002" //otpcertfccompl	otp인증완료
+	Step4Smscompl              = "MB00500002" //otpcertfccompl	휴대폰인증완료
 	Step2Concernsphereregcompl = "MB00500003" //concernsphereregcompl	관심분야등록완료
 	Step3Nicknameregcompl      = "MB00500004" //nicknameregcompl	닉네임등록완료
 	Step5Pinnumbersettupcompl  = "MB00500005" //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
