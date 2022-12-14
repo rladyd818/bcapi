@@ -1646,15 +1646,18 @@ func GoglOtimpCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	return reply, true, "", ""
 }
 
-// SendSms sms 발송
-func SendSms(cphoneNo string, authKey string, authNumStr string) (enc *utility.ErrNCode) {
+// sendSmsForJoin 마피아 회원가입시의 sms 발송
+// @Param
+// cphoneNo string 수신자 폰번호
+// authKey string SMS 발송서버에서 발급받은 인증키
+// authNumStr string SMS 인증번호
+func sendSmsForJoin(cphoneNo string, authKey string, authNumStr string) (enc *utility.ErrNCode) {
 	var (
-		smsReq  bmlmafiamem.SmsReq
-		smsRes  bmlmafiamem.SmsRes
-		data    url.Values
-		request *http.Request
-		res     *http.Response
-		//ctx      context.Context
+		smsReq     bmlmafiamem.SmsReq
+		smsRes     bmlmafiamem.SmsRes
+		data       url.Values
+		request    *http.Request
+		res        *http.Response
 		dump, body []byte
 
 		err error
@@ -1667,19 +1670,23 @@ func SendSms(cphoneNo string, authKey string, authNumStr string) (enc *utility.E
 		Message: bcnmafiamem.SmsSendMsg + authNumStr,
 	}
 
+	// 요청데이터
 	data = url.Values{}
 	data.Set("from", smsReq.From)
 	data.Set("to", smsReq.To)
 	data.Set("message", smsReq.Message)
 
-	//ctx = appengine.NewContext(c.Request)
+	// 요청생성
 	request, err = http.NewRequest(http.MethodPost, authCnfgrn.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
 		return enc.NewErrNCode("CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
 	}
 
+	// 요청경로
 	client := NewWithURL(authCnfgrn.SmsSimpleInfo.Api)
 
+	// 요청정보
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> authCnfgrn.SmsSimpleInfo.Key.App", authCnfgrn.SmsSimpleInfo.Key.App)
 	request.Header.Add("Authorization", authKey)
 	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
@@ -1698,18 +1705,6 @@ func SendSms(cphoneNo string, authKey string, authNumStr string) (enc *utility.E
 		}
 	}(res.Body)
 
-	// 요청정보
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.Form:", request.Form)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.Body:", request.Body)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.PostFormValue(from):", request.PostFormValue("from"))
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.PostFormValue(to):", request.PostFormValue("to"))
-	//dump, err = httputil.DumpRequestOut(request, true)
-	//if err != nil {
-	//	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
-	//}
-	//utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
-
 	// 응답정보
 	dump, err = httputil.DumpResponse(res, true)
 	if err != nil {
@@ -1719,6 +1714,7 @@ func SendSms(cphoneNo string, authKey string, authNumStr string) (enc *utility.E
 
 	// 연동 결과 코드 200이면 정상 처리.
 	if res.StatusCode != 200 {
+		// 연동 에러
 		return enc.NewErrNCode("CphoneCertNo() --> client.Do(request) res.StatusCode", bcnmafiacommon.E000400067, bcnmafiacommon.E000400067Caus, bcnmafiacommon.E000400067Msg, errors.New(strconv.Itoa(res.StatusCode)))
 	}
 
@@ -1729,16 +1725,17 @@ func SendSms(cphoneNo string, authKey string, authNumStr string) (enc *utility.E
 	// {"success":false,"code":"0001","messages":["Authorization Failed!"]}
 	// {"success":false,"code":"0002","messages":["The from field is required.","The to field is required.","The message field is required."]}
 	// {"success":false,"code":"0004","messages":["laravel-sms-kor::sms.unknown_error 0004"]}
-	if err := json.Unmarshal(body, &smsRes); err != nil { // Parse []byte to go struct pointer
+	// 위 사유로 인해 언마샬은 성공일 때 실패하지만 smsRes.Success 는 값이 넣어지므로 smsRes.Success 만 체크하는 방향으로 정상처리 시킴
+	err = json.Unmarshal(body, &smsRes)
+	if err != nil { // Parse []byte to go struct pointer
 		enc = enc.NewErrNCode("CphoneCertNo --> json.Unmarshal(body, &smsRes)", bcnmafiacommon.E000400068, bcnmafiacommon.E000400068Caus, bcnmafiacommon.E000400068Msg, err)
 		// 정상처리 되어야 하기 때문에 위 로그만 출력하고 nil 로 반환
 		enc = nil
-		// 그러므로 언마샬링이 실패하더라도 건너띔
-		//return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// SMS 성공여부 확인
 	if !smsRes.Success {
+		// 실패 오류
 		return enc.NewErrNCode("CphoneCertNo --> smsRes.Success", bcnmafiacommon.E000400066, bcnmafiacommon.E000400066Caus+" : "+strings.Join(smsRes.Messages, ", "), bcnmafiacommon.E000400066Msg, errors.New("ERR_CODE["+smsRes.Code+"]"))
 	}
 
@@ -1798,9 +1795,9 @@ func CphoneCertNo(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, 
 	}
 
 	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
-	enc = SendSms(pRequest.CphoneNo, authCnfgrn.SmsSimpleInfo.Key.App, authNumStr)
+	enc = sendSmsForJoin(pRequest.CphoneNo, authCnfgrn.SmsSimpleInfo.Key.App, authNumStr)
 	if enc != nil {
-		enc = SendSms(pRequest.CphoneNo, authCnfgrn.SmsSimpleInfo.Key.Mng, authNumStr)
+		enc = sendSmsForJoin(pRequest.CphoneNo, authCnfgrn.SmsSimpleInfo.Key.Mng, authNumStr)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
