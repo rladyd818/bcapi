@@ -407,13 +407,11 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 }
 
 func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trsnInfo) (err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
 
 	// get coin balance
-	coinBal, errBal := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
+	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
 	if errBal != nil {
 		return errBal
 	}
@@ -435,12 +433,7 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		if strings.Compare(rslt.trsnKindCd, trsnKindCdERC20) == 0 {
 			// get token balance
-			balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
-				Account: bizWltAddr,
-				To:      rslt.smctrt.String(),
-			}
-
-			_, tknBalDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, mafiTokenDecimals, client)
+			_, tknBalDec, errMsg := bachTokenBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, rslt.smctrt.String(), mafiTokenDecimals)
 			if strings.Compare(errMsg, "") != 0 {
 				return errors.New("failed to get token balance")
 			}
@@ -470,7 +463,7 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
 		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
-		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", wltRegSeq)
 		txUpdAll = txUpdAll.Updates(updTrscStr)
 		if txUpdAll.Error != nil {
@@ -482,7 +475,7 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 		}
 	} else {
 		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc")
-		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpdAll = txUpdAll.Updates(updTrscStr)
 		if txUpdAll.Error != nil {
 			tx.Rollback()
@@ -513,13 +506,11 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 }
 
 func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trsnInfo) (err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
 
 	// get coin balance
-	coinBal, errBal := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
+	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
 	if errBal != nil {
 		return errBal
 	}
@@ -551,7 +542,7 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		updTrscStr["nft.moddt"] = gorm.Expr("now()")
 
 		txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
-		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ?", nftCrdRegId)
 		txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 		if txUpdTrsc.Error != nil {
@@ -565,7 +556,7 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700005"
 
 		txUpdTrsc := tx.Table("nft_crd_trsc_info trsc")
-		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+		txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 		if txUpdTrsc.Error != nil {
 			tx.Rollback()
@@ -602,12 +593,10 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 }
 
 func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trsnInfo) (err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-
 	bizWltAddr := rslt.from.String()
 
 	// get coin balance
-	coinBal, errBal := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
+	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
 	if errBal != nil {
 		return errBal
 	}
@@ -687,12 +676,10 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 }
 
 func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trsnInfo) (err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-
 	bizWltAddr := rslt.from.String()
 
 	// get coin balance
-	coinBal, errBal := client.GetBalance(ctx, "0x"+bizWltAddr, nil)
+	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
 	if errBal != nil {
 		return errBal
 	}
@@ -732,7 +719,7 @@ func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	}()
 
 	txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
-	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700010' AND trsc.trsc_blkchn_dv_cd = 'BC00100001'", trsnId)
+	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.nft_trsc_st_cd = 'NF00700010' AND trsc.trsc_blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 	txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300013'", nftCrdRegId)
 	txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 	if txUpdTrsc.Error != nil {

@@ -53,6 +53,7 @@ const (
 
 type jobItem struct {
 	key        string
+	blkchnDvCd string
 	bachJobNm  string
 	gathday    time.Time
 	mmbWltAddr string
@@ -137,6 +138,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 				if err == nil {
 					newJob := jobItem{
 						key:        key,
+						blkchnDvCd: blkchnDvCdKlaytn,
 						bachJobNm:  jobCtx.BachJobNm,
 						gathday:    jobCtx.Gathday,
 						mmbWltAddr: jobCtx.MmbWltAddr,
@@ -251,6 +253,7 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 						if rErr = rClient.Rename(key, trackingKey); rErr == nil {
 							newTrsn := jobItem{
 								key:        trackingKey,
+								blkchnDvCd: blkchnDvCdKlaytn,
 								bachJobNm:  jobCtx.BachJobNm,
 								gathday:    jobCtx.Gathday,
 								mmbWltAddr: jobCtx.MmbWltAddr,
@@ -484,7 +487,7 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		var trsnInfo *web3.Transaction
+		var trsn *web3.Transaction
 
 		var srchRslt struct {
 			WltPsw      string
@@ -520,14 +523,14 @@ func klaytnBachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *j
 		job.gasUsed = gasUsed
 
 		path := filepath.Join(blkchnDvCdKlaytn, "0x"+job.bizWltAddr, "0x"+job.bizWltAddr+".json")
-		trsnInfo, err = klaytnBachSendCoin(client, job.bizWltAddr, job.mmbWltAddr, feeBig, srchRslt.WltPsw, bcnmafiacommon.Wk, path, bcnmafiacommon.MafiaBucketBwKeyFile, 0, 0)
+		trsn, err = klaytnBachSendCoin(client, job.bizWltAddr, job.mmbWltAddr, feeBig, srchRslt.WltPsw, bcnmafiacommon.Wk, path, bcnmafiacommon.MafiaBucketBwKeyFile, 0, 0)
 		if err != nil {
 			return err
 		}
 
 		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnBachGathTrsnJobFeeCharging-->SendCoin", "sending coin (From:"+job.bizWltAddr+", To:"+job.mmbWltAddr+") to approve execution")
 
-		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
+		job.procTrsnId = trsn.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
 			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
@@ -643,12 +646,12 @@ func klaytnBachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobIt
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		trsnInfo, srvrTime, err := klaytnSendApproveReq(db, client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.gasPrice, job.gasUsed)
+		trsn, srvrTime, err := klaytnSendApproveReq(db, client, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.gasPrice, job.gasUsed)
 		if err != nil {
 			return nil
 		}
 
-		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
+		job.procTrsnId = trsn.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
 			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
@@ -777,7 +780,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		var trsnInfo *web3.Transaction
+		var trsn *web3.Transaction
 		var srvrTime time.Time
 		var coinTknCd2Send, trmsDvCd2Send string
 
@@ -799,7 +802,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 
 			path := filepath.Join(blkchnDvCdKlaytn, srchRslt.MmbRegId, "0x"+job.mmbWltAddr+".json")
 			value := job.coinTknQnt.Mul(decimal.New(1, 18)).BigInt()
-			trsnInfo, err = klaytnBachSendCoin(client, job.mmbWltAddr, job.bizWltAddr, value, srchRslt.MmbWltPsw, bcnmafiacommon.MWk, path, bcnmafiacommon.MafiaBucketMmKeyFile, job.gasPrice, job.gasUsed)
+			trsn, err = klaytnBachSendCoin(client, job.mmbWltAddr, job.bizWltAddr, value, srchRslt.MmbWltPsw, bcnmafiacommon.MWk, path, bcnmafiacommon.MafiaBucketMmKeyFile, job.gasPrice, job.gasUsed)
 			if err != nil {
 				return err
 			}
@@ -815,15 +818,15 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 			}
 
 			dbBizWlt := db.Table("biz_wlt biz").Select("wlt_psw, smctrt_cd, now() AS srvr_time")
-			dbBizWlt = dbBizWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = 'BC00100001' AND smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
-			dbBizWlt = dbBizWlt.Where("wlt_addr = ? AND biz.blkchn_dv_cd = 'BC00100001' AND wlt_st_cd = 'WL00100001'", job.bizWltAddr)
+			dbBizWlt = dbBizWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr, job.blkchnDvCd)
+			dbBizWlt = dbBizWlt.Where("wlt_addr = ? AND biz.blkchn_dv_cd = ? AND wlt_st_cd = 'WL00100001'", job.bizWltAddr, job.blkchnDvCd)
 			dbBizWlt = dbBizWlt.Limit(1).Find(&bizWlt)
 			if dbBizWlt.Error != nil {
 				return dbBizWlt.Error
 			}
 
 			value := job.coinTknQnt.Mul(decimal.New(1, mafiTokenDecimals)).BigInt()
-			trsnInfo, err = klaytnBachTransferFrom(client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, value, job.nftTknId, bizWlt.WltPsw, bizWlt.SmctrtCd)
+			trsn, err = klaytnBachTransferFrom(client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, value, job.nftTknId, bizWlt.WltPsw, bizWlt.SmctrtCd)
 			if err != nil {
 				return err
 			}
@@ -833,7 +836,7 @@ func klaytnBachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, jo
 			trmsDvCd2Send = trmsDvCdERC20
 		}
 
-		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
+		job.procTrsnId = trsn.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
 			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
@@ -991,19 +994,19 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 		}
 
 		dbBizWlt := db.Table("biz_wlt biz").Select("wlt_psw, smctrt_cd, now() AS srvr_time")
-		dbBizWlt = dbBizWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = 'BC00100001' AND smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
-		dbBizWlt = dbBizWlt.Where("wlt_addr = ? AND biz.blkchn_dv_cd = 'BC00100001' AND wlt_st_cd = 'WL00100001'", job.bizWltAddr)
+		dbBizWlt = dbBizWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr, job.blkchnDvCd)
+		dbBizWlt = dbBizWlt.Where("wlt_addr = ? AND biz.blkchn_dv_cd = ? AND wlt_st_cd = 'WL00100001'", job.bizWltAddr, job.blkchnDvCd)
 		dbBizWlt = dbBizWlt.Limit(1).Find(&bizWlt)
 		if dbBizWlt.Error != nil {
 			return dbBizWlt.Error
 		}
 
-		trsnInfo, err := klaytnBachTransferFrom(client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId, bizWlt.WltPsw, bizWlt.SmctrtCd)
+		trsn, err := klaytnBachTransferFrom(client, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId, bizWlt.WltPsw, bizWlt.SmctrtCd)
 		if err != nil {
 			return err
 		}
 
-		job.procTrsnId = trsnInfo.Hash.Hex()[2:]
+		job.procTrsnId = trsn.Hash.Hex()[2:]
 		job.updateCtx = &dbmlmafiablk.BlkGathNftTrsnProc{
 			//Gathday:       job.gathday,
 			MmbWltAddr:    job.mmbWltAddr,
@@ -1072,7 +1075,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 				dbSrch := db.Table("nft_crd crd, mmb_wlt wlt").Select("crd.nft_crd_reg_id, wlt.mmb_reg_id")
 				dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt.smctrt_addr = ? AND smctrt.smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
 				dbSrch = dbSrch.Where("crd.smctrt_reg_id = smctrt.smctrt_reg_id AND nft_tkn_id = ?", job.nftTknId)
-				dbSrch = dbSrch.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = 'BC00200003'", job.mmbWltAddr)
+				dbSrch = dbSrch.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, coinTknCdMafiKlaytn)
 				dbSrch = dbSrch.Limit(1).Find(&srchRslt)
 				if dbSrch.Error != nil {
 					return dbSrch.Error
@@ -1142,7 +1145,7 @@ func klaytnBachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *j
 	return nil
 }
 
-func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasUsed int64) (trsnInfo *web3.Transaction, err error) {
+func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasUsed int64) (trsn *web3.Transaction, err error) {
 	password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachSendCoin-->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
@@ -1158,19 +1161,19 @@ func klaytnBachSendCoin(client web3.Client, fromAddr, toAddr string, value *big.
 	}
 
 	if gasUsed == 0 {
-		trsnInfo, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, value, client)
+		trsn, errMsg = klaytnsdkservice.SendCoinNew(sendCoinInfo, value, client)
 	} else {
-		trsnInfo, errMsg = klaytnsdkservice.SendCoinWithFixedFee(sendCoinInfo, value, client, gasPrice, gasUsed)
+		trsn, errMsg = klaytnsdkservice.SendCoinWithFixedFee(sendCoinInfo, value, client, gasPrice, gasUsed)
 	}
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachSendCoin-->SendCoinNew", errMsg)
 		return nil, errors.New(errMsg)
 	}
 
-	return trsnInfo, err
+	return trsn, err
 }
 
-func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt *big.Int, nftTknId int64, passwd, smctrtCd string) (trsnInfo *web3.Transaction, err error) {
+func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt *big.Int, nftTknId int64, passwd, smctrtCd string) (trsn *web3.Transaction, err error) {
 	password, errMsg := klaytnsdkutility.GetPassword(passwd, bcnmafiacommon.Wk)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachTransferFrom-->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
@@ -1189,10 +1192,10 @@ func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAd
 	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
 		execTxInfo.FuncName = "transferFrom"
 		tknQnt := coinTknQnt
-		trsnInfo, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), tknQnt)
+		trsn, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), tknQnt)
 	} else { // erc721, erc1155(nft, staking, union, ...)
 		execTxInfo.FuncName = "safeTransferFrom"
-		trsnInfo, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
+		trsn, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
 	}
 
 	if strings.Compare(errMsg, "") != 0 {
@@ -1200,7 +1203,7 @@ func klaytnBachTransferFrom(client web3.Client, mmbWltAddr, bizWltAddr, smctrtAd
 		return nil, errors.New(errMsg)
 	}
 
-	return trsnInfo, nil
+	return trsn, nil
 }
 
 func klaytnBachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decimal.Decimal, trsnId string, bTrsnDone bool) error {
@@ -1416,7 +1419,7 @@ func klaytnCalcTrsnFee2Approve(client web3.Client, bizWltAddr, mmbWltAddr, smctr
 	return feeDec, feeBig, gasPrice, gasUsed, nil
 }
 
-func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAddr, smctrtAddr string, gasPrice, gasLimit int64) (trsn *web3.Transaction, srvrTime time.Time, err error) {
+func klaytnSendApproveReq(db *gorm.DB, client web3.Client, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr string, gasPrice, gasLimit int64) (trsn *web3.Transaction, srvrTime time.Time, err error) {
 	var wltInfo struct {
 		MmbRegId string
 		WltPsw   string
@@ -1425,7 +1428,7 @@ func klaytnSendApproveReq(db *gorm.DB, client web3.Client, mmbWltAddr, bizWltAdd
 	}
 
 	dbMmbWlt := db.Table("mmb_wlt wlt").Select("mmb_reg_id, wlt_psw, smctrt_cd, now() AS srvr_time")
-	dbMmbWlt = dbMmbWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = 'BC00100001' AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr)
+	dbMmbWlt = dbMmbWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr, blkchnDvCd)
 	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", mmbWltAddr, coinTknCdMafiKlaytn)
 	dbMmbWlt = dbMmbWlt.Limit(1).Find(&wltInfo)
 	if dbMmbWlt.Error != nil {
