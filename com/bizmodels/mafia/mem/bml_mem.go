@@ -178,8 +178,9 @@ type LgnPin_NoCnfmReq struct {
 	Pin_No string `json:"pinnumber" binding:"required"` //핀번호
 }
 type LgnPin_NoCnfmReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
-	MmbNo   string `json:"member_number"` //회원번호
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
+	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
 }
 
 // PinNoChgPinCertReq MEM-17-001 핀 번호 변경 핀 인증
@@ -255,9 +256,12 @@ type PinNoLostRegGoglOtimpCertReply struct {
 
 // PinNoLostSaveReq MEM-22-003 핀번호 분실 저장
 type PinNoLostSaveReq struct {
-	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
-	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
+	CnfmPin_No   string `json:"confirmation_pinnumber" binding:"required"`    //확인핀번호
 }
 type PinNoLostSaveReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
+	SessTkn        string `json:"session_token"`    //세션토큰
 }
