@@ -18,7 +18,6 @@ import (
 	"gorm.io/gorm"
 	"image/png"
 	"io/ioutil"
-	"net/http"
 	"os"
 	"strconv"
 )
@@ -220,24 +219,24 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 		mafCrdMingList []dbmlmafianft.MafCrdMingInfo // 마피아카드민팅정보
 	)
 
-	// Request 객체 생성
-	req, err := http.NewRequest("GET", "http://csharp.tips/feed/rss", nil)
-	if err != nil {
-		panic(err)
-	}
-
-	//필요시 헤더 추가 가능
-	req.Header.Add("User-Agent", "Crawler")
-
-	// Client객체에서 Request 실행
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		panic(err)
-	} else {
-		return
-	}
-	defer resp.Body.Close()
+	//// Request 객체 생성
+	//req, err := http.NewRequest("GET", "http://csharp.tips/feed/rss", nil)
+	//if err != nil {
+	//	panic(err)
+	//}
+	//
+	////필요시 헤더 추가 가능
+	//req.Header.Add("User-Agent", "Crawler")
+	//
+	//// Client객체에서 Request 실행
+	//client := &http.Client{}
+	//resp, err := client.Do(req)
+	//if err != nil {
+	//	panic(err)
+	//} else {
+	//	return
+	//}
+	//defer resp.Body.Close()
 
 	// 민팅 현황 테이블 조회
 	d := db.Select("maf_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
