@@ -1656,12 +1656,12 @@ func CphoneCertNo(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, 
 		authNumStr, authKey, authHashKeyStr string // 생성되는 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호+인증번호)
 		authHash                            [64]byte
 
-		smsReq   bmlmafiamem.SmsReq
-		smsRes   bmlmafiamem.SmsRes
-		data     url.Values
-		request  *http.Request
-		res      *http.Response
-		ctx      context.Context
+		smsReq  bmlmafiamem.SmsReq
+		smsRes  bmlmafiamem.SmsRes
+		data    url.Values
+		request *http.Request
+		res     *http.Response
+		//ctx      context.Context
 		dump     []byte
 		srvrTime time.Time
 		timeStr  string
@@ -1717,8 +1717,8 @@ func CphoneCertNo(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, 
 	data.Set("to", smsReq.To)
 	data.Set("message", smsReq.Message)
 
-	ctx = appengine.NewContext(c.Request)
-	request, err = http.NewRequestWithContext(ctx, http.MethodPost, authCnfgrn.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	//ctx = appengine.NewContext(c.Request)
+	request, err = http.NewRequest(http.MethodPost, authCnfgrn.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
 		enc = enc.NewErrNCode("CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
