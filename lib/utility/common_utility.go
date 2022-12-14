@@ -179,9 +179,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.RealService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
-		useConfig.SmsSimpleInfo.Api = config.LocalService.SmsSimpleInfo.Api
-		useConfig.SmsSimpleInfo.Key.App = config.LocalService.SmsSimpleInfo.Key.App
-		useConfig.SmsSimpleInfo.Key.Mng = config.LocalService.SmsSimpleInfo.Key.Mng
+		useConfig.SmsSimpleInfo.Api = config.RealService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.RealService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.RealService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.RealService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.RealService.Hlf.HlfEnvrFilePath
@@ -245,9 +245,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.DevService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
-		useConfig.SmsSimpleInfo.Api = config.LocalService.SmsSimpleInfo.Api
-		useConfig.SmsSimpleInfo.Key.App = config.LocalService.SmsSimpleInfo.Key.App
-		useConfig.SmsSimpleInfo.Key.Mng = config.LocalService.SmsSimpleInfo.Key.Mng
+		useConfig.SmsSimpleInfo.Api = config.DevService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.DevService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.DevService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.DevService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.DevService.Hlf.HlfEnvrFilePath
@@ -271,9 +271,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.DevService.AuthConfig.AuthPrvds.Apple.Ky
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.DevService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.DevService.AuthConfig.AuthPrvds.Apple.RdrtPath
-		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
-		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
+		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.DevService.AuthConfig.AuthPrvds.Apple.Tid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.DevService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.DevService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 	case bcncommon.SystemModeLocal:
 
@@ -339,9 +339,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.LocalService.AuthConfig.AuthPrvds.Apple.Ky
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.LocalService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.LocalService.AuthConfig.AuthPrvds.Apple.RdrtPath
-		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
-		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
+		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.LocalService.AuthConfig.AuthPrvds.Apple.Tid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.LocalService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.LocalService.AuthConfig.AuthPrvds.Apple.BidWeb
 	default:
 	}
 	return useConfig
