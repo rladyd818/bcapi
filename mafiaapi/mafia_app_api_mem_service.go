@@ -442,7 +442,7 @@ func cphoneCertNoReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(appTokenInfo, db, c, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
