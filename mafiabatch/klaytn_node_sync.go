@@ -254,7 +254,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+newFrom.Hex(), "-> To:"+newTo.Hex(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafi, trmsDvCdERC20, toMmbRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafiKlaytn, trmsDvCdERC20, toMmbRegId, newFrom.Hex()[2:], newTo.Hex()[2:], to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
 									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.Hex()[2:], toMmbRegId, newTo.Hex()[2:], smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
 								} else {
