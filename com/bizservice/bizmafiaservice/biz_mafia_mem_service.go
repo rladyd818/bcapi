@@ -1000,6 +1000,7 @@ func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, 
 	mmbInfo.MmbGrdCd = bcnmafiamem.MmbGrdCommon
 	mmbInfo.ActInfoRlseYn = bcnmafiacart.FlagY
 	mmbInfo.SysNotiNotcYn = bcnmafiacart.FlagY
+	mmbInfo.GoglOtimpRegYn = bcnmafiacart.FlagN
 	mmbInfo.StkNotcYn = bcnmafiacart.FlagY
 	mmbInfo.Ntrydt = srvrTime
 
