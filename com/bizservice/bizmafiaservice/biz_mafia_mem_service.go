@@ -2653,8 +2653,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.W
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
+func GoglPtimpChgPinNoCnfm(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
 	var (
 		enc        *utility.ErrNCode
 		err        error
@@ -2696,7 +2695,7 @@ func GoglPtimpChgPinNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bmlmafiamem.GoglOtimpChgKyInqReply, bool, string, string) {
+func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.GoglOtimpChgKyInqReply, bool, string, string) {
 	var (
 		enc      *utility.ErrNCode
 		err      error
@@ -2759,7 +2758,7 @@ func GoglOtimpChgKyInq(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func GoglOtimpChgCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.GoglOtimpChgCertReq) (bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
+func GoglOtimpChgCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpChgCertReq) (bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
 	var (
 		srvrTime time.Time
 		crdValid *gorm.DB
