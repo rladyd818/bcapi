@@ -95,7 +95,8 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			mi.sys_noti_notc_yn,
 			mi.stk_notc_yn,
 			mi.act_info_rlse_yn,
-			(SELECT COUNT(mb.blk_mmb_reg_id) FROM mmb_blk mb INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.blk_mmb_reg_id AND mi.mmb_st_cd != 'MB00500007' WHERE mb.mmb_reg_id = ?) as blk_cnt
+			(SELECT COUNT(mb.blk_mmb_reg_id) FROM mmb_blk mb INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.blk_mmb_reg_id AND mi.mmb_st_cd != 'MB00500007' WHERE mb.mmb_reg_id = ?) as blk_cnt,
+			mi.gogl_otimp_reg_yn
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
