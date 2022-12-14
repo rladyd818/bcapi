@@ -256,8 +256,10 @@ type PinNoLostRegGoglOtimpCertReply struct {
 
 // PinNoLostSaveReq MEM-22-003 핀번호 분실 저장
 type PinNoLostSaveReq struct {
-	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
-	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
+	CnfmPin_No   string `json:"confirmation_pinnumber" binding:"required"`    //확인핀번호
 }
 type PinNoLostSaveReply struct {
 	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
