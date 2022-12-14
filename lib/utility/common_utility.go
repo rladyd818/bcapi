@@ -941,11 +941,10 @@ func (e *ErrNCode) WrapCode(code string) {
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
 	if len(code) > 0 || len(name) > 0 {
-		PrintLog(bcncommon.SystemLogError, tag, code, msg)
 		if err != nil {
-			PrintLog(bcncommon.SystemLogDebug, tag, code, name, msg, err.Error())
+			PrintLog(bcncommon.SystemLogError, tag, code, name, msg, err.Error())
 		} else {
-			PrintLog(bcncommon.SystemLogDebug, tag, code, name, msg)
+			PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
 		}
 	}
 	return &ErrNCode{code: code, msg: msg, err: err}
