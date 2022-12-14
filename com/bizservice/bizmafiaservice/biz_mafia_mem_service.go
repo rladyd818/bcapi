@@ -1486,13 +1486,14 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	}
 	crdValid = nil
 
+	// 핀번호 저장 후 다시 로그인화면으로 넘어가기 때문에 로그인 이력 저장하지 않음
 	// -------------5. 로그인 이력 저장
-	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
-	if enc != nil {
-		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> saveMmbLgnHist", enc.Error(), "pWebAppTokenInfo", pWebAppTokenInfo)
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	//enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
+	//if enc != nil {
+	//	tx.Rollback()
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> saveMmbLgnHist", enc.Error(), "pWebAppTokenInfo", pWebAppTokenInfo)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
@@ -2280,8 +2281,9 @@ func LgnPin_NoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	}
 
 	reply = bmlmafiamem.LgnPin_NoCnfmReply{
-		SessTkn: sessTkn,
-		MmbNo:   mmbInfo.MmbNo,
+		GoglOtimpRegYn: mmbInfo.GoglOtimpRegYn,
+		SessTkn:        sessTkn,
+		MmbNo:          mmbInfo.MmbNo,
 	}
 	return reply, true, "", ""
 }
@@ -3111,6 +3113,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	reply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
 	reply.SessTkn = sessTkn
 
 	return reply, true, "", ""
