@@ -42,6 +42,7 @@ type BasicInfo struct {
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
 	CartOpenPosbYn   string `json:"cartl_open_possible_fg" gorm:""`                          //카르텔개설가능여부
 	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg"`                                        //구글OTP등록여부
+	CphoneNo         string `json:"mphone_number"`                                           //휴대폰번호
 }
 
 // 마이페이지회원정보회신 - 관심분야목록
