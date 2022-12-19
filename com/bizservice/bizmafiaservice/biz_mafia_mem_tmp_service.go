@@ -428,10 +428,10 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//	// 이미 회원인 경우
 	//	if len(mmbInfo.MmbRegId) > 0 {
 	//		// 소셜인증요청시에는 가입상태코드가 비어 있어야 가입이 가능하므로 타겟단계는 nothing
-	//		enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
+	//		enc = checkSignUpStep(db, mmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
 	//		// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
 	//		if enc != nil {
-	//			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpProcessStep()", enc.Code(), enc.Msg())
+	//			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpStep()", enc.Code(), enc.Msg())
 	//
 	//			// 회원의 상태에 따른 처리
 	//			switch mmbInfo.MmbStCd {
@@ -503,12 +503,12 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//				return reply, true, "", ""
 	//			case bcnmafiamem.Step5Pinnumbersettupcompl:
 	//				// 회원가입이 완료된 경우 로그인을 안내해야 함.
-	//				enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
+	//				enc = enc.NewErrNCode("SocCert --> checkSignUpStep()", bcnmafiacommon.E000400045, bcnmafiacommon.E000400045Caus, bcnmafiacommon.E000400045Msg, err)
 	//				return reply, false, enc.Code(), enc.Msg()
 	//			default:
 	//				// 이 경우는 있을 수 없으므로 오류 처리
 	//				// bcnmafiamem.Nothing 포함
-	//				enc = enc.NewErrNCode("SocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
+	//				enc = enc.NewErrNCode("SocCert --> checkSignUpStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, errors.New(enc.Code()))
 	//				return reply, false, enc.Code(), enc.Msg()
 	//			}
 	//		}
@@ -838,22 +838,22 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	defer rClient.Close()
 
 	// 가입 단계를 체크
-	enc = checkSignUpProcessStep(db, mmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
+	enc = checkSignUpStep(db, mmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpProcessStep", enc.Code(), enc.Msg())
+		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {
 		case bcnmafiamem.Nothing:
 			// 회원조회는 실패하지 않았는데, 회원상태코드가 없는 경우로 오류임.
-			enc = enc.NewErrNCode("LgnSocCert --> checkSignUpProcessStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+			enc = enc.NewErrNCode("LgnSocCert --> checkSignUpStep()", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		case bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt:
 			return reply, false, enc.Code(), enc.Msg()
 		case bcnmafiamem.Memberstatewithddt:
 			if strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0 { // E000400035 탈퇴 후 7일 경과
 				// 정상 회원가입 절차를 거치며, 세션토큰 및 회원상태에 대해 가입 이후의 값으로 응답하게 됨.
-				enc = enc.NewErrNCode("LgnSocCert --> checkSignUpProcessStep()", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, err)
+				enc = enc.NewErrNCode("LgnSocCert --> checkSignUpStep()", bcnmafiacommon.E000500001, bcnmafiacommon.E000500001Caus, bcnmafiacommon.E000500001Msg, err)
 			}
 			// E000400013 탈퇴 후 7일 경과되지 않은 회원
 			return reply, false, enc.Code(), enc.Msg()
