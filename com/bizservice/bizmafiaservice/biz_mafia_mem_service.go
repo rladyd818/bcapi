@@ -2729,6 +2729,7 @@ func GoglOtimpChgCert(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.
 
 	// OTP 키 조회시 임시컬럼에 저장 후 인증완료되면 본래의 컬럼에 복제
 	mmbInfo.GoglOtimpKy = mmbInfo.ChgGoglOtimpKy
+	mmbInfo.GoglOtimpRegYn = bcnmafiacart.FlagY
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = db.Updates(&mmbInfo)
