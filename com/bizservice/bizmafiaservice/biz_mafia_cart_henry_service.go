@@ -3129,22 +3129,15 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		crdValid = tx.Updates(cartBrd)
 		err = crdValid.Error
 		if err != nil {
+			tx.Rollback()
 			enc = enc.NewErrNCode("BrdListIdxChg --> Updates(cartBrd)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Caus, bcnmafiacommon.E001201111Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
 	}
 
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr = tx.Commit().Error
-	if txErr != nil {
-		tx.Rollback()
-		enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
 	// 게시판 목록 다시 조회하여 응답메시지 생성
-	crdValid = db.Select(`cart_brd.brd_no	BrdNo
+	crdValid = tx.Select(`cart_brd.brd_no	BrdNo
 							, cart_brd.brd_nm		BrdNm
 							, cart_brd.brd_typ_cd	BrdTypCd
 							, cart_brd.srt_seq		SrtSeq
@@ -3154,10 +3147,19 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		Order(`cart_brd.srt_seq`)
 	err = crdValid.Find(&reply.BrdList).Error
 	if err != nil {
+		tx.Rollback()
 		enc = enc.NewErrNCode("BrdListIdxChg --> Compare()", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, errors.New("카르텔의 게시판 목록 조회 오류"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	// 트랜잭션 COMMIT and 오류시 Rollback
+	txErr = tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	reply.CartNo = pRequest.CartNo
 

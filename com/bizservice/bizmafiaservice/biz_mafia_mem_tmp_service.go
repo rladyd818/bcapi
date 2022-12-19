@@ -1109,7 +1109,6 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 	}()
 
 	if err = tx.Error; err != nil {
-
 		return rtnMmbInfoForDels, false, "", err.Error()
 	}
 
@@ -1121,6 +1120,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			if !cleanYn {
 				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "Error clean cartel", errMsg)
+				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 
 			// 사용자의 디바이스 정보가 여러개 일 수 있으므로 모두 삭제
