@@ -853,7 +853,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg, err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg)
 			return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
 		}
 	} else {
