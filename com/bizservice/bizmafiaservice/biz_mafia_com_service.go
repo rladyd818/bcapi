@@ -858,7 +858,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 		}
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->inqStCd : ", inqStCd)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg)
 		return false, bcnmafiacommon.E000700034, bcnmafiacommon.E000700034Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
