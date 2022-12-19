@@ -38,9 +38,9 @@ var (
 // regedMmb 가입된 회원의 필터링
 func regedMmb(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time) (enc *utility.ErrNCode) {
 	// 회원의 가입상태 확인
-	enc = checkSignUpProcessStep(db, pMmbStCd, pTargetStep, pWithdrawalDt)
+	enc = checkSignUpStep(db, pMmbStCd, pTargetStep, pWithdrawalDt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> checkSignUpProcessStep()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> checkSignUpStep()", enc.Error())
 		switch enc.Code() {
 		case bcnmafiacommon.E000400054:
 			// 정상 가입 회원
