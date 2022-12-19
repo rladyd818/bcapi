@@ -1035,6 +1035,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 
 					if err != nil {
 						utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+						tx.Rollback()
 						return false, "", ""
 					}
 
@@ -1087,6 +1088,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 				} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400001") == 0 {
 					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd : ", wtddtMmbNtryCartInfo.CartMmbGrdCd)
 					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700040Msg)
+					tx.Rollback()
 					return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
 				}
 			}
@@ -1095,6 +1097,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
@@ -1110,6 +1113,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			}).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "UndbosMmbWtddt-->MmbInfo-->Updates", err.Error())
+				tx.Rollback()
 				return false, "CM00000001", bcncommon.E000100001Msg
 			}
 
@@ -1129,6 +1133,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			}).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt-->MmbInfo-->Updates", err.Error())
+				tx.Rollback()
 				return false, "CM00000001", bcncommon.E000100001Msg
 			}
 
@@ -1137,6 +1142,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 		}
@@ -1145,14 +1151,13 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700032Msg)
 		return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700032Msg
-
-		// 트랜잭션 COMMIT or 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->Commit Error", txErr.Error())
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		}
+	}
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->Commit Error", txErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	return true, "", ""
 }

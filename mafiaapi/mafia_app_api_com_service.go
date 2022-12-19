@@ -176,7 +176,6 @@ func MmbInfoInqReq(c *gin.Context) {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		}
@@ -226,7 +225,6 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-				bcncommon.CommonResultD:   "",
 			})
 			return
 		}
