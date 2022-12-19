@@ -1933,11 +1933,13 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNoCnfm --> Updates(&mmbInfo) mmbInfo", mmbInfo)
 		enc = enc.NewErrNCode("CphoneCertNoCnfm --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
 		enc = enc.NewErrNCode("CphoneCertNoCnfm --> crdValid.RowsAffected", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
