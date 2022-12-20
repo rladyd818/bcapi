@@ -1597,6 +1597,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		enc                *utility.ErrNCode
 		crdValid, tx, subQ *gorm.DB
 		srvrTime           time.Time
+		rlseYn             = "" // 공개게시판만 조회할지의 여부 - 회원이 아닌 경우 공개게시판만 조회 가능
 	)
 
 	// 카르텔 조회
@@ -1650,8 +1651,15 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	reply.CartInfoForCartInfoInq = cartInfo
 
+	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음
+	if strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined) != 0 {
+		rlseYn = bcnmafiacart.FlagY
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)", strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined))
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> rlseYn", rlseYn)
+
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
-	err = db.Select(`cb.brd_typ_cd 												BrdTypCd
+	crdValid = db.Select(`cb.brd_typ_cd 												BrdTypCd
 						, cb.brd_no 													BrdNo
 						, cp.bltn_no 													BltnNo
 						, mi.mmb_no 													PostMmbNo
@@ -1662,9 +1670,9 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cart.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
-		// 게시판 종류 공지사항
+		// 게시판 종류 공지사항 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ?) cb
-					on cb.cart_reg_id = c.cart_reg_id`, cart.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing).
+					on cb.cart_reg_id = c.cart_reg_id and rlse_yn like ?`, cart.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn)).
 		// 게시물 상태 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -1678,8 +1686,8 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		// 게시물의 게시자가 요청자의 차단된 사용자인지 조회
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
 					on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Order(`NotiMttrRegdt desc`).
-		Scan(&notiMttrs).Error
+		Order(`NotiMttrRegdt desc`)
+	err = crdValid.Scan(&notiMttrs).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartInfoInq --> Scan(&notiMttrs)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -1727,9 +1735,9 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cart.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
-		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
+		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd != ? and brd_st_cd = ?) cb
-					on cb.cart_reg_id = c.cart_reg_id`, cart.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing).
+					on cb.cart_reg_id = c.cart_reg_id and rlse_yn like ?`, cart.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn)).
 		// 게시물 상태 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
