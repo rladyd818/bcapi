@@ -844,7 +844,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					, mps.sympty_icon_cd																	SymptyIconCd
 					, mps_post.cnt																			SymptyCnt
 					, cart_post.coment_tot_cnt																ComentCnt
-					, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)							Regdt
+					, cart_post.regdt																		Regdt
 					, cart_post.file_apnd_yn																FileApndYn
 					, mmb_blk.blkfrddt																		BlockDate
 					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.CartBrdTypeNoticemttrs).
@@ -1073,7 +1073,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				, mps.sympty_icon_cd                                                                   SymptyIconCd
 				, mps_post.cnt                                                                         SymptyCnt
 				, cart_post.coment_tot_cnt                                                             ComentCnt
-				, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)                        Regdt
+				, cart_post.regdt												                       Regdt
 				, cart_post.file_apnd_yn                                                               FileApndYn
 				, mmb_blk.blkfrddt                                                                     BlockDate
 					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.CartBrdTypeNoticemttrs).
@@ -1658,7 +1658,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, mi.nick 														PostMmbNick
 						, cp.title 														PostTitle
 						, if (date_format(cp.regdt, '%Y-%m-%d') >= curdate(), 'Y', 'N')	NewPostYn
-						, if(cp.moddt is null, cp.regdt, cp.moddt)						NotiMttrRegdt
+						, cp.regdt														NotiMttrRegdt
 						`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cart.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1722,7 +1722,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, cp.coment_tot_cnt                                                                ComentCnt
-						, if(cp.moddt is null, cp.regdt, cp.moddt)                                         Regdt
+						, cp.regdt								                                           Regdt
 						, cp.file_apnd_yn                                                                  FileApndYn
 						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		// 카르텔 상태 운영중
@@ -1957,7 +1957,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					, mps.sympty_icon_cd 											SymptyIconCd
 					, mps_post.cnt													SymptyCnt
 					, cp.coment_tot_cnt 											ComentCnt
-					, if(cp.moddt is null, cp.regdt, cp.moddt)						Regdt
+					, cp.regdt														Regdt
 					, cp.file_apnd_yn 												FileApndYn
 					`).
 		// 카르텔 상태 운영중
@@ -4289,7 +4289,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, mmb_info.mmb_st_cd 												PostMmbStCd
 						, nft_crd_img.img_logic_path 										PostMmbProfNftCrdImgUrl
 						, mmb_info.nick 													PostMmbNick
-						, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		PostRegdt
+						, cart_post.regdt													PostRegdt
 						, cart_post.file_apnd_yn 											FileApndYn
 						, cart_post.vot_yn 													VotYn
 						, cart_post.file_tot_cnt 											FileTotCnt
@@ -5435,7 +5435,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					, mps_post.cnt													SymptyCnt
 					, cp.coment_tot_cnt 											ComentCnt
 					, cp.file_apnd_yn 												FileApndYn
-					, if(cp.moddt is null, cp.regdt, cp.moddt)						Regdt
+					, cp.regdt														Regdt
 					`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -5673,7 +5673,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 					, cp.ctt 																			PostCtt
 					, cp.file_apnd_yn 																	FileApndYn
 					, cp.coment_tot_cnt 																ComentCnt
-					, if(cp.moddt is null, cp.regdt, cp.moddt)											Regdt
+					, cp.regdt																			Regdt
 					`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -5823,7 +5823,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 								, mmb_info.mmb_no 				PostMmbNo
 								, nft_crd_img.img_logic_path 	PostMmbProfNftCrdImgUrl
 								, mmb_info.nick 				PostMmbNick
-								, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		PostRegdt
+								, cart_post.regdt				PostRegdt
 								, cart_post.file_apnd_yn 		FileApndYn
 								, cart_post.vot_yn 				VotYn
 								, cart_post.file_tot_cnt 		FileTotCnt
@@ -6755,7 +6755,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 					, nci.img_logic_path 												PostMmbProfNftCrdImgUrl
 					, mps.sympty_icon_cd 												SymptyIconCd
 					, mps_post.cnt														SymptyCnt
-					, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		Regdt
+					, cart_post.regdt													Regdt
 					`).
 		// 게시물 상태 : 게시중
 		Table(`(select * from cart_post where post_st_cd = ?) cart_post`, bcnmafiacart.CartPosting).
@@ -6851,7 +6851,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 								, mmb_info.mmb_st_cd 												PostMmbStCd
 								, nft_crd_img.img_logic_path 										PostMmbProfNftCrdImgUrl
 								, mmb_info.nick 													PostMmbNick
-								, if(cart_post.moddt is null, cart_post.regdt, cart_post.moddt)		PostRegdt
+								, cart_post.regdt													PostRegdt
 								, cart_post.coment_tot_cnt 											ComentTotCnt
 								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') 			BlkMmbYn
 								`).
