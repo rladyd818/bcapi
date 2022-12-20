@@ -1736,11 +1736,8 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 			tx.Rollback()
 			return reply, false, "", err.Error()
 		}
-		if crdValid.RowsAffected == 1 {
+		if crdValid.RowsAffected < 0 {
 			reply.NtryCart = append(reply.NtryCart, u)
-		} else {
-			tx.Rollback()
-			return reply, false, "", "카르텔 가입 정보 삭제 실패"
 		}
 	}
 
@@ -1763,9 +1760,9 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 								, mi.mmb_reg_id
 								`).
 		Table(`cart ct`).
-		Joins(`inner join (select * from mmb_ntry_cart group by cart_reg_id) mnc on ct.cart_reg_id = mnc.cart_reg_id`).
-		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_mmb_grd_cd = ?`,
-			bcnmafiacart.CartMmbLvBoss).
+		Joins(`inner join (select * from mmb_ntry_cart where cart_mmb_grd_cd = ? and cart_ntry_st_cd = ?) mnc on ct.cart_reg_id = mnc.cart_reg_id`,
+			bcnmafiacart.CartMmbLvBoss, bcnmafiacart.CartNtryStJoined).
+		Joins(`left join mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id`).
 		Find(&carts)
 	err = crdValid.Error
 	if err != nil {
@@ -1787,7 +1784,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 				return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
 			}
 			// 폐쇄된 카르텔 번호 회신
-			reply.CartsNo = append(reply.CartsNo, v.CartRegId)
+			reply.CartsNo = append(reply.CartsNo, v.CartNo)
 		}
 	}
 
@@ -1863,6 +1860,20 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 		return reply, false, "", err.Error()
 	}
 	for _, v := range cartPosts {
+		if len(v.MiMmbRegId) < 1 {
+			crdValid = tx.Model(&cartPost).Where(`cart_post_reg_id`, v.CartPostRegId).Update(`post_st_cd`, bcnmafiacart.CartPostDeleted)
+			err = crdValid.Error
+			if err != nil {
+				tx.Rollback()
+				return reply, false, "", err.Error()
+			}
+			if crdValid.RowsAffected < 0 {
+				tx.Rollback()
+				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+				return reply, false, "", "카르텔 게시물 상태를 삭제로 변경 실패"
+			}
+			reply.CartPostDelNo = append(reply.CartPostDelNo, v.BltnNo)
+		}
 		// 게시물의 댓글 수
 		comentCnt = 0
 		crdValid = tx.Table(`cart_post cp`).
