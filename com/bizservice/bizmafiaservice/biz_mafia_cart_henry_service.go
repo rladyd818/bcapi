@@ -444,6 +444,31 @@ func getCartNEntry(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string)
 		}
 	}
 
+	// 카르텔 상태에 따른 오류 확인
+	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> getErrorMsgForCartSt()", enc.Error())
+		return cartNEnty, enc
+	}
+
+	// 카르텔 가입상태코드가 가입줄가이거나, 강제탈퇴된 경우는 오류처리되어야 함.
+	switch cartNEnty.CartStCd {
+	case bcnmafiacart.CartNtryStJoinReject:
+		return cartNEnty, enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201009, bcnmafiacommon.E001201009Caus, bcnmafiacommon.E001201009Msg, nil)
+	case bcnmafiacart.CartNtryStBanned:
+		return cartNEnty, enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201012, bcnmafiacommon.E001201012Caus, bcnmafiacommon.E001201012Msg, nil)
+	}
+
+	return cartNEnty, enc
+}
+
+// GetCartNEntryAfterCheckMember
+// @Summary : 회원의 가입상태 확인, 카르텔 상태에 따른 오류 확인, 카르텔 회원가입 정보의 상태에 따른 오류 확인 후 카르텔정보+카르텔가입정보를 반환. 가입되어 있지 않다면 카르텔 정보도 조회되지 않음에 유의
+// @Description : 게시판 번호가 없기 때문에 게시판조회가 필요 없는 곳에서 사용
+// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string
+// @Return bmlmafiacart.CartNEnty, error
+func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string) (cartNEnty bmlmafiacart.CartNEnty, enc *utility.ErrNCode) {
+	cartNEnty, enc = getCartNEntry(db, pMmbRegId, pMmbNo, pCartNo)
+
 	// 회원의 가입상태 확인
 	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
@@ -1701,13 +1726,6 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	reply.CartInfoForCartInfoInq = cartInfo
-
-	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음
-	if strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined) != 0 {
-		rlseYn = bcnmafiacart.FlagY
-	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)", strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined))
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> rlseYn", rlseYn)
 
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
 	crdValid = db.Select(`cb.brd_typ_cd 												BrdTypCd
