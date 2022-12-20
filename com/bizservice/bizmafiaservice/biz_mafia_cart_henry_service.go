@@ -1702,6 +1702,13 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	reply.CartInfoForCartInfoInq = cartInfo
 
+	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음
+	if strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined) != 0 {
+		rlseYn = bcnmafiacart.FlagY
+	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)", strings.Compare(cartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined))
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartInfoInq --> rlseYn", rlseYn)
+
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
 	crdValid = db.Select(`cb.brd_typ_cd 												BrdTypCd
 						, cb.brd_no 													BrdNo
