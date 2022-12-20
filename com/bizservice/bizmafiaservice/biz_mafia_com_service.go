@@ -101,7 +101,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -853,12 +853,12 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg, err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg)
 			return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
 		}
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->inqStCd : ", inqStCd)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg)
 		return false, bcnmafiacommon.E000700034, bcnmafiacommon.E000700034Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 

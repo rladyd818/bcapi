@@ -14,6 +14,11 @@ const (
 	// TokenTypeHint A hint about the type of the token submitted for revocation. Use refresh_token or access_token.
 	TokenTypeHint = "access_token"
 
+	// sms api
+	SmsSendCPhoCountry = "+82"
+	SmsSendCPoNo       = "+8216610447"
+	SmsSendMsg         = "[마피아] 회원가입시 휴대폰 인증번호입니다. 유효시간은 3분입니다. 인증번호 : "
+
 	// 소셜구분코드
 	Kko = "MB00400001"
 	Apl = "MB00400002"
@@ -38,15 +43,15 @@ const (
 	TokenTypeP = "p"
 
 	// 회원상태코드
-	Nothing               = ""           //Nothing 비회원
-	Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
-	Otpcertfccompl        = "MB00500002" //otpcertfccompl	otp인증완료
-	Concernsphereregcompl = "MB00500003" //concernsphereregcompl	관심분야등록완료
-	Nicknameregcompl      = "MB00500004" //nicknameregcompl	닉네임등록완료
-	Pinnumbersettupcompl  = "MB00500005" //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
-	Memberstatestop       = "MB00500006" //memberstatestop	회원상태정지
-	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
-	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
+	Nothing                    = ""           //Nothing 비회원
+	Step1Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
+	Step4Smscompl              = "MB00500002" //otpcertfccompl	휴대폰인증완료
+	Step2Concernsphereregcompl = "MB00500003" //concernsphereregcompl	관심분야등록완료
+	Step3Nicknameregcompl      = "MB00500004" //nicknameregcompl	닉네임등록완료
+	Step5Pinnumbersettupcompl  = "MB00500005" //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
+	Memberstatestop            = "MB00500006" //memberstatestop	회원상태정지
+	Memberstatewithddt         = "MB00500007" //memberstatewithddt	회원상태탈퇴
+	Memberstateinatvt          = "MB00500008" //memberstateinatvt	회원상태휴면
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 

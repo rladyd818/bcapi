@@ -407,6 +407,126 @@ func pin_NoSaveReq(c *gin.Context) {
 	}
 }
 
+// lgnSocCertReq MEM-04-006	휴대폰SMS 인증번호 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func cphoneCertNoReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CphoneCertNoReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// lgnSocCertReq MEM-04-007	휴대폰SMS 인증번호 확인
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func cphoneCertNoCnfmReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CphoneCertNoCnfmReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNoCnfm(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoCnfmReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // lgnSocCertReq MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description 기가입회원의 로그인. 소셜 인증 요청.

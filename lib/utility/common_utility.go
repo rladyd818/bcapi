@@ -179,6 +179,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.RealService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.RealService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.RealService.SmsInfo.SmsSvcSitePwd
+		useConfig.SmsSimpleInfo.Api = config.RealService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.RealService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.RealService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.RealService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.RealService.Hlf.HlfEnvrFilePath
@@ -242,6 +245,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.DevService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.DevService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.DevService.SmsInfo.SmsSvcSitePwd
+		useConfig.SmsSimpleInfo.Api = config.DevService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.DevService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.DevService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.DevService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.DevService.Hlf.HlfEnvrFilePath
@@ -265,9 +271,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.DevService.AuthConfig.AuthPrvds.Apple.Ky
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.DevService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.DevService.AuthConfig.AuthPrvds.Apple.RdrtPath
-		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
-		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
+		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.DevService.AuthConfig.AuthPrvds.Apple.Tid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.DevService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.DevService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 	case bcncommon.SystemModeLocal:
 
@@ -307,6 +313,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SmsLibDirectory = config.LocalService.SmsInfo.SmsLibDirectory
 		useConfig.SmsSvcSiteCode = config.LocalService.SmsInfo.SmsSvcSiteCode
 		useConfig.SmsSvcSitePwd = config.LocalService.SmsInfo.SmsSvcSitePwd
+		useConfig.SmsSimpleInfo.Api = config.LocalService.SmsSimpleInfo.Api
+		useConfig.SmsSimpleInfo.Key.App = config.LocalService.SmsSimpleInfo.Key.App
+		useConfig.SmsSimpleInfo.Key.Mng = config.LocalService.SmsSimpleInfo.Key.Mng
 
 		useConfig.HlfUseYn = config.LocalService.Hlf.HlfUseYn
 		useConfig.HlfEnvrFilePath = config.LocalService.Hlf.HlfEnvrFilePath
@@ -330,9 +339,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Ky = config.LocalService.AuthConfig.AuthPrvds.Apple.Ky
 		useConfig.AuthConfig.AuthPrvds.Apple.Secrt = config.LocalService.AuthConfig.AuthPrvds.Apple.Secrt
 		useConfig.AuthConfig.AuthPrvds.Apple.RdrtPath = config.LocalService.AuthConfig.AuthPrvds.Apple.RdrtPath
-		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
-		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
-		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
+		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.LocalService.AuthConfig.AuthPrvds.Apple.Tid
+		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.LocalService.AuthConfig.AuthPrvds.Apple.BidApp
+		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.LocalService.AuthConfig.AuthPrvds.Apple.BidWeb
 	default:
 	}
 	return useConfig
@@ -932,11 +941,10 @@ func (e *ErrNCode) WrapCode(code string) {
 
 func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string, err error) *ErrNCode {
 	if len(code) > 0 || len(name) > 0 {
-		PrintLog(bcncommon.SystemLogError, tag, code, msg)
 		if err != nil {
-			PrintLog(bcncommon.SystemLogDebug, tag, code, name, msg, err.Error())
+			PrintLog(bcncommon.SystemLogError, tag, code, name, msg, err.Error())
 		} else {
-			PrintLog(bcncommon.SystemLogDebug, tag, code, name, msg)
+			PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
 		}
 	}
 	return &ErrNCode{code: code, msg: msg, err: err}

@@ -95,7 +95,9 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			mi.sys_noti_notc_yn,
 			mi.stk_notc_yn,
 			mi.act_info_rlse_yn,
-			(SELECT COUNT(blk_mmb_reg_id) FROM mmb_blk WHERE mmb_reg_id = ?) as blk_cnt
+			(SELECT COUNT(mb.blk_mmb_reg_id) FROM mmb_blk mb INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.blk_mmb_reg_id AND mi.mmb_st_cd != 'MB00500007' WHERE mb.mmb_reg_id = ?) as blk_cnt,
+			mi.gogl_otimp_reg_yn,
+			mi.cphone_no
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
@@ -640,7 +642,7 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 	dbNotiMttrList := db.Scopes(utility.MblePaginate(int(pNotiMttrListReq.PageNo), int(pNotiMttrListReq.Pagerecnum), "nm.regdt DESC"))
-	dbNotiMttrList = dbNotiMttrList.Select("nm.noti_no, nm.noti_title, nm.regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm")
+	dbNotiMttrList = dbNotiMttrList.Select("nm.noti_no, nm.noti_title, DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm")
 	if err := dbNotiMttrList.Scan(&notiMttrListReply.NotiMttrList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList", dbNotiMttrList.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700011, err.Error())
@@ -1033,6 +1035,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 
 					if err != nil {
 						utility.PrintLog(bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+						tx.Rollback()
 						return false, "", ""
 					}
 
@@ -1085,6 +1088,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 				} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400001") == 0 {
 					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd : ", wtddtMmbNtryCartInfo.CartMmbGrdCd)
 					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700040Msg)
+					tx.Rollback()
 					return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
 				}
 			}
@@ -1093,6 +1097,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
@@ -1108,6 +1113,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			}).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "UndbosMmbWtddt-->MmbInfo-->Updates", err.Error())
+				tx.Rollback()
 				return false, "CM00000001", bcncommon.E000100001Msg
 			}
 
@@ -1127,6 +1133,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			}).Error
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt-->MmbInfo-->Updates", err.Error())
+				tx.Rollback()
 				return false, "CM00000001", bcncommon.E000100001Msg
 			}
 
@@ -1135,6 +1142,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 		}
@@ -1143,14 +1151,13 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700032Msg)
 		return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700032Msg
-
-		// 트랜잭션 COMMIT or 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->Commit Error", txErr.Error())
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		}
+	}
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt->Commit Error", txErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	return true, "", ""
 }

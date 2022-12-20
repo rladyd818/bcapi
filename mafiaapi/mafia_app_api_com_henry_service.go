@@ -40,17 +40,7 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 			return
 		}
 
-		// tokenInfo 존재 유무 확인
-		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
-		val, ok := c.Get("tokenInfo")
-		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
-		} else {
-			// tokenInfo 가져오기
-			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
-		}
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
