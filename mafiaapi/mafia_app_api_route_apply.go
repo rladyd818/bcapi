@@ -404,6 +404,12 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
 
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
+			c.AbortWithStatus(400)
+			return
+		}
+
 		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
@@ -471,10 +477,6 @@ func Validator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
 
-		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
-			c.AbortWithStatus(400)
-			return
 		} else {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 기타 오류")
 			c.AbortWithStatus(400)
