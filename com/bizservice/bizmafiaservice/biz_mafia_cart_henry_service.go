@@ -4358,8 +4358,8 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		enc = enc.NewErrNCode("PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	// 게시판의 공개 여부 확인
-	if strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -5455,8 +5455,8 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 		enc = enc.NewErrNCode("PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	// 게시판의 공개 여부 확인
-	if strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -5987,8 +5987,8 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	// 게시판의 공개 여부 확인
-	if strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -7051,8 +7051,8 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		enc = enc.NewErrNCode("OnlneCherInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	// 게시판의 공개 여부 확인
-	if strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("OnlneCherInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
