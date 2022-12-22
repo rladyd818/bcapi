@@ -2754,9 +2754,14 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 			} else {
 				// 공개설정이 공개로 되어 있다면 모든 회원의 읽기 권한이 무조건 Y여야 함을 검사
 				if strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 {
-					if strings.Compare(brdAuth.InqYn, bcnmafiacart.FlagN) == 0 {
-						enc = enc.NewErrNCode("BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
-						return reply, false, enc.Code(), enc.Msg()
+					// 카르텔 등급체계 변경으로 인하여 "갱스터, 카포"의 경우 권한 검사를 제외함.
+					// TODO : 갱스터, 카포 등급 부활시 이 부분 해결되어야 함.
+					if !(strings.Compare(brdAuth.CartMmbGrdCd, bcnmafiacart.CartMmbLvGangster) == 0 ||
+						strings.Compare(brdAuth.CartMmbGrdCd, bcnmafiacart.CartMmbLvCapo) == 0) {
+						if strings.Compare(brdAuth.InqYn, bcnmafiacart.FlagN) == 0 {
+							enc = enc.NewErrNCode("BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
+							return reply, false, enc.Code(), enc.Msg()
+						}
 					}
 				}
 				cartBrdAuth.Reg = strings.ToUpper(brdAuth.RegYn)             //등록
@@ -2920,9 +2925,14 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 			} else {
 				// 공개설정이 공개로 되어 있다면 모든 회원의 읽기 권한이 무조건 Y여야 함을 검사
 				if strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 {
-					if strings.Compare(v.InqYn, bcnmafiacart.FlagN) == 0 {
-						enc = enc.NewErrNCode("BrdReg --> v.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
-						return reply, false, enc.Code(), enc.Msg()
+					// 카르텔 등급체계 변경으로 인하여 "갱스터, 카포"의 경우 권한 검사를 제외함.
+					// TODO : 갱스터, 카포 등급 부활시 이 부분 해결되어야 함.
+					if !(strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvGangster) == 0 ||
+						strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvCapo) == 0) {
+						if strings.Compare(v.InqYn, bcnmafiacart.FlagN) == 0 {
+							enc = enc.NewErrNCode("BrdReg --> v.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
+							return reply, false, enc.Code(), enc.Msg()
+						}
 					}
 				}
 				cartBrdAuth.Reg = strings.ToUpper(v.RegYn) //등록
