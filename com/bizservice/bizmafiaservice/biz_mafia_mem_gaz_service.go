@@ -185,7 +185,7 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		}
 	}()
 
-	// 회원의 nft카드
+	// 회원의 선택한 프로필 nft카드
 	err := tx.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd IN('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005') AND nft_crd_st_cd = 'NF00300004'", pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId).Find(&profCrdId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "ProfInfoSave-->nftCrdId MmbRegId : ", pMmbInfo.MmbRegId, err.Error())
@@ -230,20 +230,29 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
 	}
 
-	// 관심분야 재설정
-	var mmbCncrnSphr []dbmlmafiamem.MmbCncrnSphr
-	mmbCncrnSphr = make([]dbmlmafiamem.MmbCncrnSphr, len(pProfInfoSaveReq.PrCncrnSphrList))
-	for idx, value := range pProfInfoSaveReq.PrCncrnSphrList {
-		mmbCncrnSphr[idx].MmbRegId = pMmbInfo.MmbRegId
-		mmbCncrnSphr[idx].CncrnSphrCd = value.CncrnSphrCd
-		mmbCncrnSphr[idx].Regdt = srvrTime
-	}
+	if len(pProfInfoSaveReq.PrCncrnSphrList) > 0 {
 
-	if err = tx.Create(&mmbCncrnSphr).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+		// 관심분야 재설정
+		var mmbCncrnSphr []dbmlmafiamem.MmbCncrnSphr
+		mmbCncrnSphr = make([]dbmlmafiamem.MmbCncrnSphr, len(pProfInfoSaveReq.PrCncrnSphrList))
+		for idx, value := range pProfInfoSaveReq.PrCncrnSphrList {
+			mmbCncrnSphr[idx].MmbRegId = pMmbInfo.MmbRegId
+			mmbCncrnSphr[idx].CncrnSphrCd = value.CncrnSphrCd
+			mmbCncrnSphr[idx].Regdt = srvrTime
+		}
+
+		if err = tx.Create(&mmbCncrnSphr).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		}
+
+	} else {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave->CncrnCre-->none Cncrncre")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700042)
+		return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
