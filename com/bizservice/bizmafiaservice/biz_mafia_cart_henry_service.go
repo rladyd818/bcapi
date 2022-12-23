@@ -35,9 +35,9 @@ var (
 	}
 )
 
-// regedMmb 가입된 회원의 필터링
+// regedMmb 마피아 가입된 회원의 필터링
 func regedMmb(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time) (enc *utility.ErrNCode) {
-	// 회원의 가입상태 확인
+	// 회원의 마피아 가입상태 확인
 	enc = checkSignUpStep(db, pMmbStCd, pTargetStep, pWithdrawalDt)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> checkSignUpStep()", enc.Error())
@@ -360,7 +360,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 }
 
 // getJoinedCart
-// @Summary : 카르텔 가입상태 코드로 검사하여 공개된 글만 볼 수 있는지 여부를 반환
+// @Summary : 공개 게시판 조회가 가능한지 여부를 카르텔 가입상태 코드로 검사하여 반환.
 // @Description : 카르텔 가입상태가 활동중이 아닌 모든 상태는 비회원으로 치부함.
 // @Param pCartNtryStCd string
 // @Return bool
@@ -438,6 +438,13 @@ func getCartNEntry(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string)
 			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 			return cartNEnty, enc
 		}
+	}
+
+	// 회원의 가입상태 확인
+	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> regedMmb()", enc.Error())
+		return cartNEnty, enc
 	}
 
 	// 카르텔 상태에 따른 오류 확인
@@ -5504,18 +5511,8 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	reply.BrdStNm = brdInfo.BrdStNm
 	reply.RlseYn = brdInfo.RlseYn
 
-	// 공개 게시판이라면 일반 등급에서 조회 권한만 Y로 전달
-	// TODO : 강제 임의 설정
-	if strings.Compare(brdInfo.RlseYn, bcnmafiacart.FlagY) == 0 {
-		reply.BrdAuth.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon
-		reply.BrdAuth.RegYn = bcnmafiacart.FlagN
-		reply.BrdAuth.InqYn = bcnmafiacart.FlagY
-		reply.BrdAuth.ChgYn = bcnmafiacart.FlagN
-		reply.BrdAuth.DelYn = bcnmafiacart.FlagN
-		reply.BrdAuth.MvgYn = bcnmafiacart.FlagN
-		reply.BrdAuth.AdmnAuthYn = bcnmafiacart.FlagN
-	} else {
-		// 공개 게시판이 아니라면 회원의 등급을 조회 후 권한정보를 전달
+	// 카르텔 가입자이면 공개여부와 관계 없이 권한 조회
+	if getJoinedCart(cartNEnty.CartNtryStCd) {
 		//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 		cartNBrdNEnty, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 		if enc != nil {
@@ -5550,6 +5547,17 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
 
 		reply.BrdAuth = brdAuth
+	} else {
+		// 카르텔 미가입자이면 공개일 때 시민권한 반환하고, 비공개일 때는 접근 불가
+		// 공개 게시판이라면 일반 등급에서 조회 권한만 Y로 전달
+		// TODO : 강제 임의 설정
+		reply.BrdAuth.CartMmbGrdCd = bcnmafiacart.CartMmbLvCommon
+		reply.BrdAuth.RegYn = bcnmafiacart.FlagN
+		reply.BrdAuth.InqYn = bcnmafiacart.FlagY
+		reply.BrdAuth.ChgYn = bcnmafiacart.FlagN
+		reply.BrdAuth.DelYn = bcnmafiacart.FlagN
+		reply.BrdAuth.MvgYn = bcnmafiacart.FlagN
+		reply.BrdAuth.AdmnAuthYn = bcnmafiacart.FlagN
 	}
 
 	return reply, true, "", ""
