@@ -3621,6 +3621,8 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		if !resultFlag {
 			enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
 		}
+	} else {
+		utility.PrintLog(bcncommon.SystemLogError, "PostComentReg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "해당 게시물의 작성자가 참여중인 카르텔 회원이 아니므로 알림 발송하지 않음")
 	}
 
 	return reply, true, "", ""
@@ -4181,7 +4183,11 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 				if !resultFlag {
 					enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
 				}
+			} else {
+				utility.PrintLog(bcncommon.SystemLogError, "PostSymptyRegChg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "해당 게시물의 작성자가 참여중인 카르텔 회원이 아니므로 알림 발송하지 않음")
 			}
+		} else {
+			utility.PrintLog(bcncommon.SystemLogError, "PostSymptyRegChg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "자신의 글에는 알림 발송하지 않음")
 		}
 	}
 	crdValid = nil
