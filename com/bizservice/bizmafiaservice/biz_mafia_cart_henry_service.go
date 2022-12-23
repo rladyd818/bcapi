@@ -444,6 +444,13 @@ func getCartNEntry(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string)
 		}
 	}
 
+	// 회원의 가입상태 확인
+	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> regedMmb()", enc.Error())
+		return cartNEnty, enc
+	}
+
 	// 카르텔 상태에 따른 오류 확인
 	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> getErrorMsgForCartSt()", enc.Error())
