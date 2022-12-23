@@ -35,8 +35,12 @@ var (
 	}
 )
 
-// regedMmb 마피아 가입된 회원의 필터링
-func regedMmb(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time) (enc *utility.ErrNCode) {
+// getRegedYNMmb
+// @Summary : 마피아 가입된 회원의 필터링
+// @Description :
+// @Param db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time
+// @Return enc *utility.ErrNCode
+func getRegedYNMmb(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time) (enc *utility.ErrNCode) {
 	// 회원의 마피아 가입상태 확인
 	enc = checkSignUpStep(db, pMmbStCd, pTargetStep, pWithdrawalDt)
 	if enc != nil {
@@ -48,6 +52,15 @@ func regedMmb(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt ti
 		}
 	}
 	return enc
+}
+
+// getJoinedYNCart
+// @Summary : 공개 게시판 조회가 가능한지 여부를 카르텔 가입상태 코드로 검사하여 반환.
+// @Description : 카르텔 가입상태가 활동중이 아닌 모든 상태는 비회원으로 치부함.
+// @Param pCartNtryStCd string
+// @Return bool
+func getJoinedYNCart(pCartNtryStCd string) bool {
+	return strings.Compare(pCartNtryStCd, bcnmafiacart.CartNtryStJoined) == 0
 }
 
 // getCartNBrdNEntryAfterCheckAuth
@@ -177,9 +190,9 @@ func getCartNBrdNEntryAfterCheckAuth(db *gorm.DB, pMmbRegId string, pMmbNo strin
 	}
 
 	// 회원의 가입상태 확인
-	enc = regedMmb(db, cartNBrdNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNBrdNEnty.MmbWtddt)
+	enc = getRegedYNMmb(db, cartNBrdNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNBrdNEnty.MmbWtddt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> getRegedYNMmb()", enc.Error())
 		return cartNBrdNEnty, enc
 	}
 
@@ -329,9 +342,9 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 	}
 
 	// 회원의 가입상태 확인
-	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> getRegedYNMmb()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -357,15 +370,6 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbRegId string, pMmbNo string, 
 	}
 
 	return cartNEnty, enc
-}
-
-// getJoinedCart
-// @Summary : 공개 게시판 조회가 가능한지 여부를 카르텔 가입상태 코드로 검사하여 반환.
-// @Description : 카르텔 가입상태가 활동중이 아닌 모든 상태는 비회원으로 치부함.
-// @Param pCartNtryStCd string
-// @Return bool
-func getJoinedCart(pCartNtryStCd string) bool {
-	return strings.Compare(pCartNtryStCd, bcnmafiacart.CartNtryStJoined) == 0
 }
 
 // getCartNEntry
@@ -441,9 +445,9 @@ func getCartNEntry(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string)
 	}
 
 	// 회원의 가입상태 확인
-	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> getRegedYNMmb()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -473,9 +477,9 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 	cartNEnty, enc = getCartNEntry(db, pMmbRegId, pMmbNo, pCartNo)
 
 	// 회원의 가입상태 확인
-	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCartNEntryAfterCheckMember --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GetCartNEntryAfterCheckMember --> getRegedYNMmb()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -827,7 +831,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartUnfySrch --> cartNEnty", cartNEnty)
@@ -911,7 +915,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -1094,7 +1098,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartPostSrch --> cartNEnty", cartNEnty)
@@ -1147,7 +1151,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -1658,7 +1662,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 
@@ -1990,7 +1994,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty", cartNEnty)
@@ -2034,7 +2038,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -2179,9 +2183,9 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&profile)", profile)
 
 	// 회원의 가입상태 확인
-	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartMenuInq --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CartMenuInq --> getRegedYNMmb()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2463,9 +2467,9 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = regedMmb(db, frndMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, frndMmbInfo.Wtddt.Time)
+	enc = getRegedYNMmb(db, frndMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, frndMmbInfo.Wtddt.Time)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CartIvtnReq --> getRegedYNMmb()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3429,11 +3433,12 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 						, cp.cart_brd_reg_id 		CartBrdRegId
 						, c.cart_nm 				CartNm
 						, cb.brd_no 				BrdNo
-						, cb.brd_typ_cd 				BrdTypCd
+						, cb.brd_typ_cd 			BrdTypCd
 						, cb.brd_nm 				BrdNm
 						, cp.prts_cart_post_reg_id 	PrtsCartPostRegId
 						, cp.post_lvl 				PostLvl
 						, cp.mmb_reg_id 			MmbRegId
+						, mnc.cart_ntry_st_cd		CartNtryStCd
 						, cp.bltn_no 				BltnNo
 						, cp.title 					Title
 						, cp.ctt 					Ctt
@@ -3455,7 +3460,9 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, pRequest.BrdNo).
 		Joins(`inner join (select * from cart where cart_no = ?) c
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
-		// 차단된 회원은 조회
+		Joins(`inner join mmb_info mi on mi.mmb_reg_id = cp.mmb_reg_id`).
+		Joins(`inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_reg_id = c.cart_reg_id`).
+		// 차단된 회원을 조회
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
 					on mb.blk_mmb_reg_id = cp.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Limit(1).Find(&postNBlk).Error
@@ -3592,25 +3599,28 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		return reply, true, "", ""
 	}
 
-	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
-	pushMsgData.CartNm = postNBlk.CartNm
-	pushMsgData.BrdNm = postNBlk.BrdNm
-	pushMsgData.BltnatclTitle = getPushTitle(post.Title.String, post.Ctt)
-	pushMsgData.WrtrNick = pMmbInfo.Nick
-	pushMsgData.CartNo = pRequest.CartNo
-	pushMsgData.BrdNo = pRequest.BrdNo
-	pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
-	pushMsgData.BltnNo = post.BltnNo
+	// 게시물의 게시자가 카르텔 회원인 경우에만 알림
+	if getJoinedYNCart(postNBlk.CartNtryStCd) {
+		// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+		pushMsgData.CartNm = postNBlk.CartNm
+		pushMsgData.BrdNm = postNBlk.BrdNm
+		pushMsgData.BltnatclTitle = getPushTitle(post.Title.String, post.Ctt)
+		pushMsgData.WrtrNick = pMmbInfo.Nick
+		pushMsgData.CartNo = pRequest.CartNo
+		pushMsgData.BrdNo = pRequest.BrdNo
+		pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
+		pushMsgData.BltnNo = post.BltnNo
 
-	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
-	if !resultFlag {
-		enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
-	}
+		resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+		if !resultFlag {
+			enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
+		}
 
-	// Push 발송
-	resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartNewComent, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
-	if !resultFlag {
-		enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
+		// Push 발송
+		resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartNewComent, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
+		if !resultFlag {
+			enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
+		}
 	}
 
 	return reply, true, "", ""
@@ -4149,25 +4159,28 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 자신의 글에 대한 알림은 제외하므로 자신의 글이 아닌 경우에만 알림
 		if strings.Compare(postNBlk.MmbRegId, pMmbInfo.MmbRegId) != 0 {
 			// 공감 등록자가 게시물 작성자에게 알림
-			// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
-			pushMsgData.CartNm = postNBlk.CartNm
-			pushMsgData.BrdNm = postNBlk.BrdNm
-			pushMsgData.BltnatclTitle = getPushTitle(postNBlk.Title, postNBlk.Ctt)
-			pushMsgData.WrtrNick = pMmbInfo.Nick
-			pushMsgData.CartNo = pRequest.CartNo
-			pushMsgData.BrdNo = pRequest.BrdNo
-			pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
-			pushMsgData.BltnNo = pRequest.BltnNo
+			// 게시물의 게시자가 카르텔 회원인 경우에만 알림
+			if getJoinedYNCart(postNBlk.CartNtryStCd) {
+				// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+				pushMsgData.CartNm = postNBlk.CartNm
+				pushMsgData.BrdNm = postNBlk.BrdNm
+				pushMsgData.BltnatclTitle = getPushTitle(postNBlk.Title, postNBlk.Ctt)
+				pushMsgData.WrtrNick = pMmbInfo.Nick
+				pushMsgData.CartNo = pRequest.CartNo
+				pushMsgData.BrdNo = pRequest.BrdNo
+				pushMsgData.BrdTypCd = cartNBrdNEnty.BrdTypCd
+				pushMsgData.BltnNo = pRequest.BltnNo
 
-			resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
-			if !resultFlag {
-				enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
-			}
+				resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+				if !resultFlag {
+					enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
+				}
 
-			// Push 발송
-			resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartNewSympty, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
-			if !resultFlag {
-				enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
+				// Push 발송
+				resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartNewSympty, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
+				if !resultFlag {
+					enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
+				}
 			}
 		}
 	}
@@ -4361,7 +4374,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "PostInfoInq --> cartNEnty", cartNEnty)
@@ -4376,7 +4389,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
-	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -4417,7 +4430,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Joins(`left join post_vot
 					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -5458,7 +5471,7 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdInfoInq --> cartNEnty", cartNEnty)
@@ -5473,7 +5486,7 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
-	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -5512,7 +5525,7 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	reply.RlseYn = brdInfo.RlseYn
 
 	// 카르텔 가입자이면 공개여부와 관계 없이 권한 조회
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 		cartNBrdNEnty, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckAuth(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 		if enc != nil {
@@ -5586,7 +5599,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdPostListInq --> cartNEnty", cartNEnty)
@@ -5633,7 +5646,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
 					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -5837,7 +5850,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrListInq --> cartNEnty", cartNEnty)
@@ -5867,7 +5880,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		Joins(`inner join (select * from mmb_info) mmb_info
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -5991,7 +6004,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> cartNEnty", cartNEnty)
@@ -6006,7 +6019,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
-	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -6052,7 +6065,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		Joins(`left join post_vot
 					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -6953,7 +6966,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherListInq --> cartNEnty", cartNEnty)
@@ -6997,7 +7010,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
 					on nci.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -7055,7 +7068,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedCart(cartNEnty.CartNtryStCd) {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "OnlneCherInfoInq --> cartNEnty", cartNEnty)
@@ -7070,7 +7083,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
-	if !getJoinedCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewErrNCode("OnlneCherInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -7111,7 +7124,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`left join nft_crd_img
 					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-	if getJoinedCart(cartNEnty.CartNtryStCd) {
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnc
 					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
