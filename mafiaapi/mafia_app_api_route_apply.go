@@ -43,6 +43,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
+	// 외부 오픈 API
+	rgExApib := r.Group("/exapi").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgExApib.GET("/union/:certfctoken/:membernumber/:mphonenumber/:nftcardgradecode", AppSessTknCreReq) // 마피아 회원 유니온카드 전송 이벤트
+	}
+
 	// 공통
 	rgAppApiCom := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{

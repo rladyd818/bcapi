@@ -473,17 +473,17 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 	}
 
 	// 정책에 잡혀있는 최대 전송 가능 수량
-	maxWdrwQnt := strconv.FormatInt(extnWdrwPlcy.MaxWdrwPosbQnt, 10)
-	maxWdrwQntFloat, err := decimal.NewFromString(maxWdrwQnt)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", "max_wdrw_qnt", maxWdrwQnt)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
-		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-	}
+	//maxWdrwQnt := strconv.FormatInt(extnWdrwPlcy.MaxWdrwPosbQnt, 10)
+	//maxWdrwQntFloat, err := decimal.NewFromString(maxWdrwQnt)
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", "max_wdrw_qnt", maxWdrwQnt)
+	//	utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+	//	return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	//}
 
 	// 전송하려는 금액이 정책상 최대 전송 가능 금액보다 큰 경우
 	originExtnStCd := extnStCd
-	if rcvCoinQnt.Cmp(maxWdrwQntFloat) > 0 {
+	if rcvCoinQnt.Cmp(extnWdrwPlcy.MaxWdrwPosbQnt) > 0 {
 		extnStCd = "WL00500001" // 안전출금 대상으로 전환
 	}
 
