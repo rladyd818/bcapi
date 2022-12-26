@@ -3527,7 +3527,10 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// insert할 댓글 초기화
 	comment.InitPostComment()
 	comment.CartPostRegId = postNBlk.CartPostRegId
-	comment.Coment = pRequest.Coment
+	comment.Coment, enc = getValidTrimComment(pRequest.Coment)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	comment.ComentImgUrl = pRequest.ComentImgUrl
 	comment.ComentNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 	comment.ComentRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdComment, bcnmafiacart.SuffixRegIdComment)
@@ -3700,7 +3703,10 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	comment.Coment = pRequest.Coment
+	comment.Coment, enc = getValidTrimComment(pRequest.Coment)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	comment.ComentImgUrl = pRequest.ComentImgUrl
 	comment.PrtsComentRegId = prtsComentRegId
 	comment.Regdt = srvrTime
@@ -7788,6 +7794,19 @@ func getPushTitle(pTitle, pCtt string) (rtnStr string) {
 	}
 	if len(rtnStr) > 10 {
 		rtnStr = utility.ShortTaleString(rtnStr, 10)
+	}
+	return
+}
+
+// getValidTrimComment 댓글의 유효한 문자열 확인
+// @Summary :
+// @Description : 앞뒤 공백을 제거한 후 댓글로 허용되지 않는 문자열을 검사
+// @Param pComment string
+// @Return comment string, enc utility.ErrNCode
+func getValidTrimComment(pComment string) (comment string, enc *utility.ErrNCode) {
+	comment = strings.TrimSpace(pComment)
+	if len(comment) < 1 {
+		enc = enc.NewErrNCode("getValidTrimComment --> TrimSpace(pComment)", bcnmafiacommon.E001201121, bcnmafiacommon.E001201121Caus, bcnmafiacommon.E001201121Msg, nil)
 	}
 	return
 }
