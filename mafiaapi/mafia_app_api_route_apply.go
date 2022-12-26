@@ -44,9 +44,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 외부 오픈 API
-	rgExApib := r.Group("/exapi").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	rgExApib := r.Group("/exapi")
 	{
-		rgExApib.GET("/union/:certfctoken/:membernumber/:mphonenumber/:nftcardgradecode", AppSessTknCreReq) // 마피아 회원 유니온카드 전송 이벤트
+		rgExApib.GET("/union/:certfctoken/:membernumber/:mphonenumber/:nftcardgradecode", UninCrdMmbTrmsReq) // 마피아 회원 유니온카드 전송
 	}
 
 	// 공통
