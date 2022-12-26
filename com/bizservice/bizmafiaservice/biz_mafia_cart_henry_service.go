@@ -445,9 +445,9 @@ func getCartNEntry(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string)
 	}
 
 	// 회원의 가입상태 확인
-	enc = regedMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
+	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> regedMmb()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckAuth --> getRegedYNMmb()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -495,36 +495,6 @@ func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string,
 		return cartNEnty, enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201009, bcnmafiacommon.E001201009Caus, bcnmafiacommon.E001201009Msg, nil)
 	case bcnmafiacart.CartNtryStBanned:
 		return cartNEnty, enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201012, bcnmafiacommon.E001201012Caus, bcnmafiacommon.E001201012Msg, nil)
-	}
-
-	return cartNEnty, enc
-}
-
-// GetCartNEntryAfterCheckMember
-// @Summary : 회원의 가입상태 확인, 카르텔 상태에 따른 오류 확인, 카르텔 회원가입 정보의 상태에 따른 오류 확인 후 카르텔정보+카르텔가입정보를 반환. 가입되어 있지 않다면 카르텔 정보도 조회되지 않음에 유의
-// @Description : 게시판 번호가 없기 때문에 게시판조회가 필요 없는 곳에서 사용
-// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string
-// @Return bmlmafiacart.CartNEnty, error
-func GetCartNEntryAfterCheckMember(db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string) (cartNEnty bmlmafiacart.CartNEnty, enc *utility.ErrNCode) {
-	cartNEnty, enc = getCartNEntry(db, pMmbRegId, pMmbNo, pCartNo)
-
-	// 회원의 가입상태 확인
-	enc = getRegedYNMmb(db, cartNEnty.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, cartNEnty.MmbWtddt)
-	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCartNEntryAfterCheckMember --> getRegedYNMmb()", enc.Error())
-		return cartNEnty, enc
-	}
-
-	// 카르텔 가입상태코드 확인
-	if len(cartNEnty.CartNtryStCd) < 1 {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckAuth --> Find(&cartNEnty)", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-		return cartNEnty, enc
-	}
-
-	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	if enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd); enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCartNEntryAfterCheckMember --> getErrorMsgForCartNtrySt()", enc.Error())
-		return cartNEnty, enc
 	}
 
 	return cartNEnty, enc
