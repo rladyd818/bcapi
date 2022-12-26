@@ -263,7 +263,9 @@ type PinNoLostSaveReq struct {
 	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
 }
 type PinNoLostSaveReply struct {
-	SessTkn string `json:"session_token"` //세션토큰
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
+	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
 }
 
 // PinNoLostCphoneCertNoReq MEM-22-004	핀번호 분실 휴대폰 인증번호 요청

@@ -2960,7 +2960,9 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	reply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
 	reply.SessTkn = sessTkn
+	reply.MmbNo = mmbInfo.MmbNo
 
 	return reply, true, "", ""
 }
