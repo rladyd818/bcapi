@@ -23,6 +23,7 @@ require (
 	github.com/imdario/mergo v0.3.13
 	github.com/markbates/goth v1.72.0
 	github.com/morkid/paginate v1.1.4
+	github.com/ozankasikci/go-image-merge v0.2.2
 	github.com/pquerna/otp v1.3.0
 	github.com/shopspring/decimal v1.3.1
 	github.com/sirupsen/logrus v1.8.1
@@ -31,6 +32,7 @@ require (
 	github.com/vasiliyaltunin/gorobots v0.0.0-20190109064117-26fdf0017bd8
 	github.com/xuri/excelize/v2 v2.6.1
 	github.com/xuri/nfp v0.0.0-20220409054826-5e722a1d9e22
+	golang.org/x/crypto v0.0.0-20220817201139-bc19a97f63c8
 	google.golang.org/api v0.81.0
 	google.golang.org/appengine v1.6.7
 	google.golang.org/protobuf v1.28.0
@@ -125,7 +127,6 @@ require (
 	github.com/modern-go/reflect2 v1.0.1 // indirect
 	github.com/mohae/deepcopy v0.0.0-20170929034955-c48cc78d4826 // indirect
 	github.com/morkid/gocache v1.0.0 // indirect
-	github.com/ozankasikci/go-image-merge v0.2.2 // indirect
 	github.com/pelletier/go-toml v1.8.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
@@ -155,7 +156,6 @@ require (
 	github.com/zmap/zcrypto v0.0.0-20190729165852-9051775e6a2e // indirect
 	github.com/zmap/zlint v0.0.0-20190806154020-fd021b4cfbeb // indirect
 	go.opencensus.io v0.23.0 // indirect
-	golang.org/x/crypto v0.0.0-20220817201139-bc19a97f63c8 // indirect
 	golang.org/x/net v0.0.0-20220906165146-f3363e06e74c // indirect
 	golang.org/x/oauth2 v0.0.0-20220411215720-9780585627b5 // indirect
 	golang.org/x/sync v0.0.0-20220513210516-0976fa681c29 // indirect
