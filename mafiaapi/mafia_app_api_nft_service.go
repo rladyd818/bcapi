@@ -111,6 +111,54 @@ func KlytAddrInfoInqReq(c *gin.Context) {
 	}
 }
 
+// function name : AddrInfoInqReq
+// @Summary : 주소 정보 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func AddrInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.AddrInfoInq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, addr := bizmafiaservice.AddrInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.AddrInfoInq), mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   addr,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // function name : KlytMafNftDtlsInfoInqReq
 // @Summary : Klaytn 마피아 NFT 상세 정보 조회
 // @Description
@@ -136,6 +184,54 @@ func KlytMafNftDtlsInfoInqReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytMafNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytMafNftDtlsInfo), mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : MafNftDtlsInfoInqReq
+// @Summary : 마피아 NFT 상세 정보 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MafNftDtlsInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.MafNftDtlsInfo)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.MafNftDtlsInfo), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -485,22 +581,22 @@ func KlytGftReq(c *gin.Context) {
 	}
 }
 
-// function name : KlytNftTrscReq
-// @Summary : klaytn NFT 거래 요청
+// function name : NftTrscReq
+// @Summary : NFT 거래 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlytNftTrscReq(c *gin.Context) {
+func NftTrscReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.KlytNftTrscReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.NftTrscReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -510,7 +606,7 @@ func KlytNftTrscReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytNftTrscReqJob(db, reqInfo.D.(*bmlmafianft.KlytNftTrscReq), mmbInfo, client)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscReqJob(db, reqInfo.D.(*bmlmafianft.NftTrscReq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

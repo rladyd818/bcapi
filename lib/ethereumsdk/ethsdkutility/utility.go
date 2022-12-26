@@ -7,13 +7,6 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"fmt"
-	"github.com/ethereum/go-ethereum/accounts/abi/bind"
-	"github.com/ethereum/go-ethereum/accounts/keystore"
-	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/common/hexutil"
-	"github.com/ethereum/go-ethereum/core/types"
-	"github.com/ethereum/go-ethereum/ethclient"
-	"github.com/shopspring/decimal"
 	"io/ioutil"
 	"math"
 	"math/big"
@@ -22,6 +15,14 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"github.com/ethereum/go-ethereum/accounts/keystore"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/shopspring/decimal"
 )
 
 // ChgHex : change hex, dec
@@ -97,7 +98,7 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
-		return rtnVal, bcncommon.E000200004, bcncommon.E000200004Msg
+		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance>balance", balance)
 
@@ -111,7 +112,7 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
-		return rtnVal, bcncommon.E000200004, bcncommon.E000200004Msg
+		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->balanceAt", balanceAt)
 
@@ -124,7 +125,7 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->PendingBalanceAt", err)
-		return rtnVal, bcncommon.E000200004, bcncommon.E000200004Msg
+		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->PendingBalanceAt", pendingBalance)
 
@@ -141,21 +142,21 @@ func KyStoreKeyDcrpt(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd s
 	// 배포 account keystore 체크
 	if !filepath.IsAbs(pKeyStoreFilePath) {
 		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->IsAbs", "")
-		return nil, bcncommon.E000200002, bcncommon.E000200002Msg
+		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 배포 account keystore 파일 읽기
 	data, err := ioutil.ReadFile(pKeyStoreFilePath)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->ReadFile", err)
-		return nil, bcncommon.E000200002, bcncommon.E000200002Msg
+		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// key 복호화
 	key, err := keystore.DecryptKey(data, pPwd)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->DecryptKey", err)
-		return nil, bcncommon.E000200002, bcncommon.E000200002Msg
+		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 개발 완료 시 주석 처리 : 민감정보

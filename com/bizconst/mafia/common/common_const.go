@@ -51,9 +51,10 @@ const (
 	SendTypeToken = "WL00200002" // Token
 
 	// 코인토큰
-	CoinTknEth  = "BC00200001" // Eth
-	CoinTknKlay = "BC00200002" // Klaytn
-	CoinTknMafi = "BC00200003" // Mafi
+	CoinTknEth      = "BC00200001" // Eth
+	CoinTknKlay     = "BC00200002" // Klaytn
+	CoinTknKlayMafi = "BC00200003" // Mafi
+	CoinTknEthMafi  = "BC00200004" // Mafi
 
 	// 지갑상태
 	WltStatusUse     = "WL00100001" // 사용

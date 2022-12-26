@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/ethereum/go-ethereum/ethclient"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -582,10 +583,11 @@ func TrsnTrmsCommInqReq(c *gin.Context) {
 		}
 
 		client := c.MustGet("client").(web3.Client)
+		ethsdk := c.MustGet("ethsdk").([]*ethclient.Client)[0]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.TrsnTrmsCommInqReqInfo(db, reqInfo.D.(*bmlmafiacommon.TrsnTrmsCommInq), mmbInfo, client)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.TrsnTrmsCommInqReqInfo(db, reqInfo.D.(*bmlmafiacommon.TrsnTrmsCommInq), mmbInfo, client, ethsdk)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -246,7 +246,7 @@ local_service:
     tls_server_key: ""
     port: "8081"
   data_base:
-    target: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    target: "root:admin@tcp(localhost:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
 #    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
@@ -329,12 +329,12 @@ local_service:
   eth:
     eth_use_yn: "Y"
     eth_server:
-      - "http://3.37.125.54:8545"
+      - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:
-      - "https://api.baobab.klaytn.net:8651"
+      - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://3.35.71.210:8551"
   auth_config:
     svc_url: "http://localhost:8081"

@@ -2,11 +2,17 @@ package bizmafiaservice
 
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"context"
 	"database/sql"
+	"errors"
 	"math/big"
+	"strconv"
 	"strings"
 
+	"github.com/ethereum/go-ethereum"
+	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
@@ -486,12 +492,88 @@ func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFile
 	return apndFileRegUrlReplyInfo, true, "", ""
 }
 
+// function name : EthTrsnTrmsCommInq
+// @Summary : 이더리움 가스수수료를 예측한다
+// @Description :
+// @Param db *gorm.DB, client web3.Client
+// @Return bool, string, string, string
+func EthFeeHistory(out uint64, client ethclient.Client) (bool, string, string, string) {
+	feeHistory, err := client.FeeHistory(context.TODO(), 1, nil, make([]float64, 0))
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthFeeHistory-->FeeHistory")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, ""
+	}
+
+	if feeHistory.BaseFee == nil || len(feeHistory.BaseFee) == 0 {
+		err := errors.New("length error")
+		utility.PrintLog(bcncommon.SystemLogError, "EthFeeHistory->length check")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, ""
+	}
+
+	gasInt64, err := strconv.ParseInt(feeHistory.BaseFee[0].String(), 0, 64)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, ""
+	}
+
+	gasUsed := strconv.FormatUint(out, 10)
+	gasUsedInt64, err := strconv.ParseInt(gasUsed, 0, 64)
+
+	ret := klaytnsdkutility.GetTxFee(gasInt64, gasUsedInt64)
+
+	return true, "", "", ret
+}
+
+// function name : EthTrsnTrmsCommInq
+// @Summary : 이더리움 가스수수료를 예측한다
+// @Description :
+// @Param db *gorm.DB, client web3.Client
+// @Return bool, string, string, string
+func EthTrsnTrmsCommInq(from string, to string, value *big.Int, data []byte, client *ethclient.Client) (bool, string, string, uint64) {
+	toAddr := ethcommon.HexToAddress(from)
+
+	gasFeeCap, err := client.SuggestGasPrice(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->SuggestGasPrice")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	gasTipCap, err := client.SuggestGasTipCap(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->SuggestGasTipCap")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	out, err := client.EstimateGas(context.TODO(), ethereum.CallMsg{
+		From:      ethcommon.HexToAddress(from),
+		To:        &toAddr,
+		Gas:       uint64(8500000),
+		GasPrice:  gasFeeCap,
+		GasFeeCap: gasFeeCap,
+		GasTipCap: gasTipCap,
+		Value:     value,
+		Data:      data,
+	})
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->EstimateGas")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	return true, "", "", out
+}
+
 // function name : TrsnTrmsCommInqReqInfo
 // @Summary : 가스수수료를 예측한다
 // @Description :
 // @Param db *gorm.DB, client web3.Client
 // @Return bool, string, string, string
-func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
+func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
 
 	var (
 		value   = hexutil.EncodeUint64(0)
@@ -542,15 +624,30 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	}
 
 	switch pTrsnTrmsCommInq.CoinTknCd {
+	case "BC00200001":
+		ok, errCd, errMsg, out := EthTrsnTrmsCommInq(wltAddr, prefixedAddr, big.NewInt(1), make([]byte, 0), ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ok, errCd, errMsg, gasFee := EthFeeHistory(out, *ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ret.TrmsComm = gasFee
+
+		return ok, errCd, errMsg, ret
+
 	case "BC00200002":
-		// 코인전송
+		// 코인전송 klay
 		value = hexutil.EncodeBig(big.NewInt(1))
 
 		// 코인 전송시 to
 		to = receiveAddr
 
 	case "BC00200003":
-		// 토큰전송
+		// 토큰전송 klaymafi
 
 		var smctrtInfo map[string]interface{}
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
@@ -603,6 +700,70 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
 		to = common.HexToAddress(smctrtAddr)
+
+	case "BC00200004":
+		// 토큰전송 ethmafi
+
+		var smctrtInfo map[string]interface{}
+		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
+		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
+		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
+		if err := dbSmctrtInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		smctrtAddr, ok := smctrtInfo["smctrt_addr"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->smctrtAddr", "'smctrt_addr' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		smctrtType, ok := smctrtInfo["refn_value_1"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->com_cd_nm", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		var funcName string
+		switch smctrtType {
+		case "metaMafia":
+			funcName = "transfer"
+			// transferFrom을 사용할 경우 아래쪽의 GetInputData호출시 파라미터를 transferFrom에 맞게 바꿔줘야함
+			// funcName = "transferFrom"
+		case "mafiaNft":
+			funcName = "safeTransferFrom"
+		case "unionCard":
+			funcName = "safeTransferFrom"
+		}
+
+		abiMap := klaytnsdkservice.GetAbiMap()
+
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300001"], funcName, receiveAddr, big.NewInt(1))
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ok, errCd, errMsg, out := EthTrsnTrmsCommInq(wltAddr, smctrtAddr, big.NewInt(1), input, ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ok, errCd, errMsg, gasFee := EthFeeHistory(out, *ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ret.TrmsComm = gasFee
+
+		return ok, errCd, errMsg, ret
 	}
 
 	msg := map[string]interface{}{
