@@ -2805,7 +2805,7 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon
 }
 
 // PinNoLostSave MEM-22-003 핀번호 분실 저장
-// @Summary : 로그인시 핀번호를 분실하였을 때, 인증을 통해 핀번호를 변경하는 절차 중 마지막 단계임
+// @Summary : 로그인시 핀번호를 분실하였을 때, 인증을 통해 핀번호를 변경하는 절차 중 마지막 단계임 - MEM-05-001 로그인 소셜 인증 요청 의 세션토큰으로만 이용할 수 있는 API임에 유의
 // @Description : 최종 간편인증으로 구현되었으며, MEM-22-004	핀번호 분실 휴대폰는 인증번호 요청 으로 인증번호 요청하여 최종 핀번호 저장함.
 // 인증 변경이력
 // 1. SMS 본인인증
@@ -2837,6 +2837,13 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	)
 
 	tokenType = bcnmafiamem.TokenTypeP
+
+	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
+	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step5Pinnumbersettupcompl)
+	if enc != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PinNoLostCphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 인증번호 검증 - 토큰에는 이미 MEM-05-001 로그인 소셜 인증 요청 에서 회원정보가 들어 있음
 	verifySuc, enc = verifySMSSimpleCert(db, pTokenKey, pWebAppTokenInfo.TokenMmbRegID, pRequest.CphoneNo, pRequest.CertReqKy, pRequest.CertNo)
@@ -2874,7 +2881,7 @@ func PinNoLostSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppToken
 	mmbInfo.PinNo = pinHashStr
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: mmbInfo.MmbRegId, Valid: true}
-	crdValid = tx.Model(&mmbInfo).Updates(mmbInfo)
+	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
