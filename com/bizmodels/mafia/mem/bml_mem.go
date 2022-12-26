@@ -256,12 +256,20 @@ type PinNoLostRegGoglOtimpCertReply struct {
 
 // PinNoLostSaveReq MEM-22-003 핀번호 분실 저장
 type PinNoLostSaveReq struct {
-	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
-	Pin_No       string `json:"pinnumber" binding:"required"`                 //핀번호
-	CnfmPin_No   string `json:"confirmation_pinnumber" binding:"required"`    //확인핀번호
+	CphoneNo   string `json:"mphone_number" binding:"required"`          //휴대폰번호
+	CertReqKy  string `json:"certfc_request_key" binding:"required"`     //인증요청키
+	CertNo     string `json:"certfc_number" binding:"required"`          //인증번호
+	Pin_No     string `json:"pinnumber" binding:"required"`              //핀번호
+	CnfmPin_No string `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
 }
 type PinNoLostSaveReply struct {
-	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
-	SessTkn        string `json:"session_token"`    //세션토큰
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// PinNoLostCphoneCertNoReq MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
+type PinNoLostCphoneCertNoReq struct {
+	CphoneNo string `json:"mphone_number" binding:"required"` //휴대폰번호
+}
+type PinNoLostCphoneCertNoReply struct {
+	CertReqKy string `json:"certfc_request_key"` //인증요청키
 }

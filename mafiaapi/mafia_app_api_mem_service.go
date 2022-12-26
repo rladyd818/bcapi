@@ -441,8 +441,9 @@ func cphoneCertNoReq(c *gin.Context) {
 			})
 			return
 		}
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1168,6 +1169,67 @@ func pinNoLostSaveReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// lgnSocCertReq MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func pinNoLostCphoneCertNoReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostCphoneCertNoReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostCphoneCertNo(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostCphoneCertNoReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
 				bcncommon.CommonResultD:   reply,
 			})
 			return
