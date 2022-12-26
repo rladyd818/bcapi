@@ -1438,7 +1438,7 @@ func Pin_NoSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInf
 	// 핀번호 일치 여부 확인
 	if strings.Compare(pRequest.Pin_No, pRequest.CnfmPin_No) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "Pin_NoSave --> Compare pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
-		enc = enc.NewErrNCode("Pin_NoSave Compare", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, err)
+		enc = enc.NewErrNCode("Pin_NoSave Compare", bcnmafiacommon.E000400071, bcnmafiacommon.E000400071Caus, bcnmafiacommon.E000400071Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2330,7 +2330,7 @@ func PinNoChgSave(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 	// 핀번호 일치 여부 확인
 	if strings.Compare(pRequest.ChgPin_No, pRequest.ChgPin_NoCnfm) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "PinNoLostSave --> Compare() pRequest.Pin_No", pRequest.ChgPin_No, "pRequest.CnfmPin_No", pRequest.ChgPin_NoCnfm)
-		enc = enc.NewErrNCode("PinNoChgSave --> Compare()", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
+		enc = enc.NewErrNCode("PinNoChgSave --> Compare()", bcnmafiacommon.E000400071, bcnmafiacommon.E000400071Caus, bcnmafiacommon.E000400071Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2533,7 +2533,7 @@ func GoglPtimpChgPinNoCnfm(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *
 
 	if strings.Compare(mmbInfo.PinNo, pinHashStr) != 0 {
 		utility.PrintLog(bcncommon.SystemLogDebug, "GoglPtimpChgPinNoCnfm --> Compare() mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> Compare()", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
+		enc = enc.NewErrNCode("GoglPtimpChgPinNoCnfm --> Compare()", bcnmafiacommon.E000400071, bcnmafiacommon.E000400071Caus, bcnmafiacommon.E000400071Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
