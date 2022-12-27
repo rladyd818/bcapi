@@ -254,8 +254,8 @@ type PostNFileForCartPostSrch struct {
 type CartMainInfoInqReq struct {
 	MmbNo        string   `json:"member_number" binding:"required"`          //회원번호
 	CartStCdList []string `json:"cartl_state_code_list" binding:"omitempty"` //카르텔상태코드목록
-	PageNo       int64    `json:"page_number" binding:"required"`            //페이지번호
-	Pagerecnum   int64    `json:"pagerecnum" binding:"required"`             //페이지당출력레코드수
+	PageNo       int64    `json:"page_number" binding:"omitempty"`           //페이지번호
+	Pagerecnum   int64    `json:"pagerecnum" binding:"omitempty"`            //페이지당출력레코드수
 }
 type CartMainInfoInqReply struct {
 	RcmdCartList   []RcmdCartForCartMainInfoInq `json:"recom_cartl_list"`       //추천카르텔목록
