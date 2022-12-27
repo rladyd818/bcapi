@@ -689,7 +689,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 				subQuery2 := db.Select("COUNT(cp.cart_post_reg_id)").Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) as c", pMmbInfoReq.CartNo)
 				subQuery2 = subQuery2.Joins("INNER JOIN cart_brd cb ON c.cart_reg_id = cb.cart_reg_id")
 				subQuery2 = subQuery2.Joins("INNER JOIN cart_post cp ON cb.cart_brd_reg_id = cp.cart_brd_reg_id AND cp.mmb_reg_id = (?)", subQuery1)
-				dbMmbInfo := db.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg, IFNULL(mnc.vist_tcnt, 0) as vist_tcnt, (?) AS cart_post_cnt", subQuery2).Table("mmb_info mi")
+				dbMmbInfo := db.Select("IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg, IFNULL(mnc.vist_tcnt, 0) as vist_tcnt, (?) AS cart_post_cnt", subQuery2).Table("mmb_info mi")
 				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
 				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
 				dbMmbInfo = dbMmbInfo.Joins("INNER JOIN mmb_ntry_cart mnc ON mi.mmb_reg_id = mnc.mmb_reg_id and mnc.cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)", pMmbInfoReq.CartNo)
@@ -745,8 +745,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 			} else if strings.Compare(pMmbInfoReq.CartNo, "") == 0 {
 				//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
 				subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
-				dbMmbInfo := db.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
-				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id AND mi.mmb_reg_id = (?)", subQuery1)
+				dbMmbInfo := db.Select("IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
+				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
 				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
 				dbMmbInfo = dbMmbInfo.Where("mi.mmb_reg_id = (?)", subQuery1)
 
@@ -800,7 +800,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 		case "N":
 			//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
 			subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
-			dbMmbInfo := db.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
+			dbMmbInfo := db.Select("IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
 			dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
 			dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id")
 			dbMmbInfo = dbMmbInfo.Where("mi.mmb_reg_id = (?)", subQuery1)
