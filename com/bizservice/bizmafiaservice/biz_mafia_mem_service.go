@@ -1756,16 +1756,31 @@ func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 
 		reply bmlmafiamem.CphoneCertNoReply
 
-		mmbInfo dbmlmafiamem.MmbInfo
-		msgi    dbmlmafiamem.MmbSocGearInfo
+		mmbInfo    dbmlmafiamem.MmbInfo
+		mmbInfoTmp dbmlmafiamem.MmbInfo
+		msgi       dbmlmafiamem.MmbSocGearInfo
 
-		enc *utility.ErrNCode
+		crdValid *gorm.DB
+		enc      *utility.ErrNCode
 	)
 
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step3Nicknameregcompl)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "CphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 휴대폰번호 중복 가입 불가
+	mmbInfoTmp.CphoneNo = pRequest.CphoneNo
+	crdValid = db.Find(&mmbInfoTmp, &mmbInfoTmp)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("CphoneCertNo --> Find(&mmbInfoTmp, &mmbInfoTmp)", bcnmafiacommon.E000400065, bcnmafiacommon.E000400065Caus, bcnmafiacommon.E000400065Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected > 0 {
+		enc = enc.NewErrNCode("CphoneCertNo --> Find(&mmbInfoTmp, &mmbInfoTmp)", bcnmafiacommon.E000400064, bcnmafiacommon.E000400064Caus, bcnmafiacommon.E000400064Msg, errors.New("휴대폰번호의 기 회원등록아이디 : "+mmbInfoTmp.MmbRegId+", nick : "+mmbInfoTmp.Nick))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1858,6 +1873,10 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	// redis client
+	rClient = *utility.RedisInit()
+	defer rClient.Close()
 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
@@ -3326,6 +3345,7 @@ func verifySMSSimpleCert(tx *gorm.DB, pTokenKey, pMmbRegId, pCphoneNo, pCertReqK
 		enc = enc.NewErrNCode("verifySMSSimpleCert --> GetKey(authKey, &authNumStr)", bcnmafiacommon.E000400061, bcnmafiacommon.E000400061Caus, bcnmafiacommon.E000400061Msg, err)
 		return
 	}
+	utility.PrintLog(bcncommon.SystemLogError, "verifySMSSimpleCert --> authNumStr", authNumStr)
 
 	// 3분 후의 시간, 인증번호 추출
 	verifyCertNum = authNumStr[len(bcncommon.TimeFormatHHMMSECNOH):]
