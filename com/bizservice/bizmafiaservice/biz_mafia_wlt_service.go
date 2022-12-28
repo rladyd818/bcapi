@@ -5,7 +5,10 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
+	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	"bcapi/lib/ethereumsdk/ethsdkservice"
+	"bcapi/lib/ethereumsdk/smartcontract/metamafia"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"context"
 	"database/sql"
@@ -23,6 +26,9 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 
+	ethcommon "github.com/ethereum/go-ethereum/common"
+	ethTypes "github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/pquerna/otp/totp"
@@ -54,9 +60,9 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 // @Return bool, string, string, string
 func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
-	// 회원에 해당하는 지갑이 이미 생성되어있는지 확인
+	// 회원에 블록체인구분코드에 해당하는 지갑이 이미 생성되어있는지 확인
 	var mmbWlts []dbmlmafiawlt.MmbWlt
-	dbExistsWlt := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.ChainKlaytn).Scan(&mmbWlts)
+	dbExistsWlt := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, pKlytWltCre.BlkchnDvCd).Scan(&mmbWlts)
 	if err := dbExistsWlt.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900003, err.Error())
@@ -85,7 +91,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 	seqStr := strconv.FormatInt(wltRegSeq[0], 10)
 	// 회원등록ID로 지갑 생성(현재 ci없음)
-	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pMmbInfo.MmbRegId, seqStr, bcnmafiacommon.ChainKlaytn, pMmbInfo.Ci)
+	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pMmbInfo.MmbRegId, seqStr, pKlytWltCre.BlkchnDvCd, pMmbInfo.Ci)
 	if !isOk {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
@@ -111,7 +117,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	defer klaytnsdkutility.DeleteLocalKeyFile(LocalRemoveTarget)
 
 	// Presigned업로드 URL가져옴
-	keyPath := filepath.Join(bcnmafiacommon.ChainKlaytn, pMmbInfo.MmbRegId, address+".json")
+	keyPath := filepath.Join(pKlytWltCre.BlkchnDvCd, pMmbInfo.MmbRegId, address+".json")
 	isOkURL, err, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyPath, bcnmafiacommon.MafiaBucketMmKeyFile)
 	if !isOkURL {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetKeyUploadURL", "keyPath", keyPath, "bucket", bcnmafiacommon.MafiaBucketMmKeyFile)
@@ -167,18 +173,21 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		}
 	}()
 
+	var comCdInfo []dbmlcommon.ComCdInfo
+	dbComCdInfo := dbTxInfo.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = ?", pKlytWltCre.BlkchnDvCd).Scan(&comCdInfo)
+	if err := dbComCdInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbComCdInfo.Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
 	// mmb_wlt 테이블에 쓸 데이터 작성
 	var mmbWltData []dbmlmafiawlt.MmbWlt
-	for i := 0; i < 2; i++ {
+	for _, comCd := range comCdInfo {
 
-		var wltNm, coinTknCd string
-		switch i {
-		case 0:
-			wltNm = "Klaytn"
-			coinTknCd = bcnmafiacommon.CoinTknKlay
-		case 1:
-			wltNm = "Mafi"
-			coinTknCd = bcnmafiacommon.CoinTknMafi
+		// 코인토큰코드가 eth mafi일 때 작업 건너뜀
+		if strings.Compare(comCd.ComCd, bcnmafiacommon.CoinTknEthMafi) == 0 {
+			continue
 		}
 
 		srvrTime, errMsg := utility.GetSrvrTime(db)
@@ -195,10 +204,10 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
 			MmbRegId:         pMmbInfo.MmbRegId,
-			WltRegSeq:        wltRegSeq[i],
-			BlkchnDvCd:       bcnmafiacommon.ChainKlaytn,
-			CoinTknCd:        coinTknCd,
-			WltNm:            wltNm,
+			WltRegSeq:        wltRegSeq[idx],
+			BlkchnDvCd:       pKlytWltCre.BlkchnDvCd,
+			CoinTknCd:        comCd.ComCd,
+			WltNm:            comCd.ComCdNm,
 			WltStCd:          bcnmafiacommon.WltStatusUse,
 			WltAddr:          address[2:],
 			WltPsw:           password,
@@ -228,7 +237,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 	// 회원 지갑 중앙화 정보 작성
 	var smctrtInfos []dbmlmafianft.SmctrtInfo
-	dbSmctrtInfo := db.Table("smctrt_info").Where("blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", bcnmafiacommon.ChainKlaytn).Scan(&smctrtInfos)
+	dbSmctrtInfo := db.Table("smctrt_info").Where("blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", bcnmafiacommon.ChainEthereum).Scan(&smctrtInfos)
 	if err := dbSmctrtInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbSmctrtInfo.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
@@ -280,35 +289,39 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 // @Param db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MmbWltListInqReply
 func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.MmbWltListInqReply) {
+	var ret bmlmafiawlt.MmbWltListInqReply
 
 	// 회원이 가진 지갑을 모두 가져옴
-	var mmbWltInfo []dbmlmafiawlt.MmbWlt
 	dbWltInfo := db.Model(dbmlmafiawlt.MmbWlt{})
-	dbWltInfo = dbWltInfo.Select("coin_tkn_cd, wlt_addr, prvkey_file_path, wlt_psw, hold_coin_qnt")
+	dbWltInfo = dbWltInfo.Select(`
+		blkchn_dv_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = blkchn_dv_cd) as blkchn_dv_nm,
+		coin_tkn_cd,
+		hold_coin_qnt
+	`)
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	if tx := dbWltInfo.Scan(&mmbWltInfo); tx.Error != nil {
+	rows, err := dbWltInfo.Rows()
+	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan", "mmb_reg_id", pMmbInfo.MmbRegId)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
-	} else if tx.RowsAffected == 0 {
-		// 지갑이 존재하지 않는게 에러는 아니므로 로그를 남기고 true반환
-		utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltListInqReqInfo-->Scan", "회원이 가진 지갑이 없음")
-		return true, "", "", bmlmafiawlt.MmbWltListInqReply{WltList: make([]bmlmafiawlt.WltList, 0)}
 	}
 
-	var ret bmlmafiawlt.MmbWltListInqReply
-	for _, mmbWlt := range mmbWltInfo {
+	for rows.Next() {
+		var wlt bmlmafiawlt.WltList
 
-		var (
-			coinTknNm, imgUrl, prtsComCd string
-			wlt                          bmlmafiawlt.WltList
-		)
+		scanErr := db.ScanRows(rows, &wlt)
+		if scanErr != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->ScanRows")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
+		}
 
-		dbComCdInfo := db.Select("com_cd_info.com_cd_nm as coin_tkn_nm, refn_value_1 as coin_tkn_img_url, prts_com_cd")
+		dbComCdInfo := db.Select("com_cd_info.com_cd_nm as coin_tkn_nm, refn_value_1 as coin_tkn_img_url")
 		dbComCdInfo = dbComCdInfo.Table("com_cd_info")
 		dbComCdInfo = dbComCdInfo.Joins("JOIN com_cd_grp ON com_cd_grp.com_cd_grp_id = com_cd_info.com_cd_grp_id")
-		dbComCdInfo = dbComCdInfo.Where("com_cd_info.use_yn = 'y' AND com_cd_grp.use_yn = 'y' AND com_cd_info.com_cd_grp_id = 'BC002' AND com_cd = ?", mmbWlt.CoinTknCd)
+		dbComCdInfo = dbComCdInfo.Where("com_cd_info.use_yn = 'y' AND com_cd_grp.use_yn = 'y' AND com_cd_info.com_cd_grp_id = 'BC002' AND com_cd = ?", wlt.CoinTknCd)
 		row := dbComCdInfo.Row()
 		if err := row.Err(); err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Row")
@@ -316,19 +329,19 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
 		}
 
-		err := row.Scan(&coinTknNm, &imgUrl, &prtsComCd)
+		err = row.Scan(&wlt.CoinTknNm, &wlt.CoinTknImgUrl)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Scan")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.MmbWltListInqReply{}
 		}
 
-		wlt.CoinTknCd = mmbWlt.CoinTknCd
-		wlt.CoinTknImgUrl = imgUrl
-		wlt.CoinTknNm = coinTknNm
-		wlt.HoldCoinQnt = mmbWlt.HoldCoinQnt.String()
-
 		ret.WltList = append(ret.WltList, wlt)
+	}
+
+	// null 방지 코드
+	if ret.WltList == nil {
+		ret.WltList = make([]bmlmafiawlt.WltList, 0)
 	}
 
 	return true, "", "", ret
@@ -365,7 +378,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiawlt.M
 // @Description :
 // @Param db *gorm.DB, mKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.KlytWltWdrwReqReply
-func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.KlytWltWdrwReqReply) {
+func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiawlt.KlytWltWdrwReqReply) {
 	var ret bmlmafiawlt.KlytWltWdrwReqReply
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytWltWdrwReq.Pin_No)
@@ -382,8 +395,8 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		pKlytWltWdrwReq.RcvWltAddr = "0x" + pKlytWltWdrwReq.RcvWltAddr
 	}
 
-	targetSubQuery := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], bcnmafiacommon.ChainKlaytn, pKlytWltWdrwReq.CoinTknCd)
-	targetSubQuery2 := db.Select("hold_coin_qnt").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], bcnmafiacommon.ChainKlaytn, pKlytWltWdrwReq.CoinTknCd)
+	targetSubQuery := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], pKlytWltWdrwReq.CoinTknCd)
+	targetSubQuery2 := db.Select("hold_coin_qnt").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], pKlytWltWdrwReq.CoinTknCd)
 	dbWltInfo := db.Select("wlt_addr, smctrt_addr, mmb_wlt.blkchn_dv_cd, hold_coin_qnt, biz_wlt_reg_id, wlt_reg_seq, IFNULL((?), ''), IFNULL((?), 0), extn_wdrw_proc_st_cd, extn_wdrw_tcnt", targetSubQuery, targetSubQuery2)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
@@ -494,9 +507,9 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		afterReceiveQnt := targetCoinQnt.Add(rcvCoinQnt)
 
 		var trmsDvCd string
-		if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 {
+		if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 || strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknEth) == 0 {
 			trmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
-		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknMafi) == 0 {
+		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlayMafi) == 0 {
 			trmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
 		}
 
@@ -581,10 +594,10 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
 			}
 
-			if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 {
+			if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 || strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknEth) == 0 {
 				wltTrscInfo.TrmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
 				wltTrscInfo.SmctrtAddr = ""
-			} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknMafi) == 0 {
+			} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlayMafi) == 0 {
 				wltTrscInfo.TrmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
 				wltTrscInfo.SmctrtAddr = smctrtAddr
 			}
@@ -623,7 +636,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 			// 업무지갑 가져옴 (현재는 임의로 첫 번째 업무지갑 가져옴)
 			var bizWlt dbmlmafiacommon.BizWlt
-			dbBizWltInfo := db.Select("biz_wlt_reg_id, wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = ?", bcnmafiacommon.ChainKlaytn, bizWltRegId).Scan(&bizWlt)
+			dbBizWltInfo := db.Select("biz_wlt_reg_id, wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = ?", blkchnDvCd, bizWltRegId).Scan(&bizWlt)
 			if err := dbBizWltInfo.Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbBizWltInfo.Scan")
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
@@ -659,18 +672,119 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 			}
 
-			var tx *web3.Transaction
+			// var tx *web3.Transaction
+			var tx interface{}
 			var coin decimal.Decimal
 			var trmsDvCd, sendCoinTknErrMsg, funcName string
 			// 코인인지 토큰인지에 따라서 작업 분기
 			switch pKlytWltWdrwReq.CoinTknCd {
+			case bcnmafiacommon.CoinTknEth:
+				funcName = "coinTransfer"
+				smctrtAddr = ""
+				trmsDvCd = bcnmafiacommon.SendTypeCoin
+
+				// 트랜잭션 수수료 + 전송 금액
+				sendBalance := rcvCoinQnt.Add(transferFee)
+
+				// 체인에 실제 밸런스 확인
+				isOkReal := IsEnoughRealCoins(bizWltAddr, sendBalance.BigFloat(), ethsdk)
+				if !isOkReal {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughRealCoins", "bizWltAddr: ", bizWltAddr, "sendBalance: ", sendBalance.String())
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkReal)
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				// 업무 지갑 테이블에 밸런스 확인
+				isOkTable := IsEnoughCoinTkn(BizHoldCoinQntFloat, sendBalance.BigFloat())
+				if !isOkTable {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughCoins", "BizHoldCoinQntFloat: ", BizHoldCoinQntFloat.String(), "sendBalance: ", sendBalance.String())
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkTable)
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				chainID, err := ethsdk.ChainID(context.TODO())
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->chainID")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				nonce, err := ethsdk.PendingNonceAt(context.Background(), ethcommon.HexToAddress(bizWltAddr))
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->PendingNonceAt")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				gasFeeCap, err := ethsdk.SuggestGasPrice(context.TODO())
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SuggestGasPrice")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				gasTipCap, err := ethsdk.SuggestGasTipCap(context.TODO())
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SuggestGasTipCap")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				toAddress := ethcommon.HexToAddress(pKlytWltWdrwReq.RcvWltAddr)
+
+				ethTx := ethTypes.NewTx(&ethTypes.DynamicFeeTx{
+					ChainID:   chainID,
+					Nonce:     nonce,
+					GasTipCap: gasTipCap,
+					GasFeeCap: gasFeeCap,
+					Gas:       uint64(21000),
+					To:        &toAddress,
+					Value:     utility.FloatStrToBigInt(pKlytWltWdrwReq.RcvCoinQnt),
+					Data:      nil,
+				})
+
+				keyStore, err := klaytnsdkutility.GetKey(keyPath, bcnmafiacommon.MafiaBucketBwKeyFile, password)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetKey")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				pk, err := klaytnsdkutility.GetPrivateKeyEth(keyStore)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->GetPrivateKeyEth")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				signedTx, _ := ethTypes.SignTx(ethTx, ethTypes.NewLondonSigner(chainID), pk)
+
+				sendTxErr := ethsdk.SendTransaction(context.TODO(), signedTx)
+				if sendTxErr != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SendTransaction")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, sendTxErr.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				tx = signedTx
+
+				// // 트랜잭션 포맷을 맞춰주기위해 변환
+				// tx = klaytnsdkutility.ConvertTxEth(signedTx, common.HexToAddress(wltAddr))
+
+				coin, err = decimal.NewFromString(pKlytWltWdrwReq.RcvCoinQnt)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString")
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
 			case bcnmafiacommon.CoinTknKlay:
 
 				funcName = "coinTransfer"
 				smctrtAddr = ""
 				trmsDvCd = bcnmafiacommon.SendTypeCoin
 				sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{
-					Account:  wltAddr,
+					Account:  bizWltAddr,
 					To:       pKlytWltWdrwReq.RcvWltAddr,
 					RegID:    pMmbInfo.MmbRegId,
 					Path:     keyPath,
@@ -691,7 +805,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				}
 
 				// 업무 지갑 테이블에 밸런스 확인
-				isOkTable := IsEnoughCoinTkn(BizHoldCoinQntFloat, sendBalance.BigFloat(), client)
+				isOkTable := IsEnoughCoinTkn(BizHoldCoinQntFloat, sendBalance.BigFloat())
 				if !isOkTable {
 					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughCoins", "BizHoldCoinQntFloat: ", BizHoldCoinQntFloat.String(), "sendBalance: ", sendBalance.String())
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkTable)
@@ -706,7 +820,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
 
-			case bcnmafiacommon.CoinTknMafi:
+			case bcnmafiacommon.CoinTknKlayMafi:
 
 				// Mafi
 				funcName = "transfer"
@@ -745,7 +859,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				}
 
 				// 업무 지갑 테이블에 밸런스 확인
-				isOkTable := IsEnoughCoinTkn(BizHoldTknQntFloat, rcvCoinQnt.BigFloat(), client)
+				isOkTable := IsEnoughCoinTkn(BizHoldTknQntFloat, rcvCoinQnt.BigFloat())
 				if !isOkTable {
 					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughCoins", "BizHoldTknQntFloat: ", BizHoldTknQntFloat.String(), "rcvCoinQntFloat: ", rcvCoinQnt.String())
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkTable)
@@ -761,25 +875,170 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
 					return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
+				// case bcnmafiacommon.CoinTknEthMafi:
+
+				// 	funcName = "transfer"
+				// 	trmsDvCd = bcnmafiacommon.SendTypeToken
+				// 	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+				// 		Account:      bizWltAddr,
+				// 		To:           smctrtAddr,
+				// 		RegID:        pMmbInfo.MmbRegId,
+				// 		FuncName:     "transfer",
+				// 		Path:         keyPath,
+				// 		ContractType: "BC00300001",
+				// 		Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+				// 		Password:     password,
+				// 	}
+
+				// 	// 업무지갑에서 보유한 토큰 밸런스
+				// 	BizHoldTknQntFloat := bizWlt.HoldTknQnt.BigFloat()
+
+				// 	// 체인에 트랜잭션 수수료로 지불할 실제 밸런스 보유 확인
+				// 	isOkRealBalance := IsEnoughRealCoins(bizWltAddr, transferFee.BigFloat(), ethsdk)
+				// 	if !isOkRealBalance {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughRealCoins", "bizWltAddr: ", bizWltAddr, "transferFee: ", transferFee)
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkRealBalance)
+				// 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	rcvCoinQntInt := new(big.Int)
+				// 	rcvCoinQntInt.SetString(pKlytWltWdrwReq.RcvCoinQnt, 0)
+
+				// 	// 컨트랙트에 실제 밸런스 확인
+				// 	isOkReal := IsEnoughRealTokens(execTxInfo, smctrtAddr, rcvCoinQntInt, client)
+				// 	if !isOkReal {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughRealTokens", "execTxInfo: ", execTxInfo, "smctrtAddr: ", smctrtAddr, "rcvCoinQntInt: ", rcvCoinQntInt.String())
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkReal)
+				// 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	// 업무 지갑 테이블에 밸런스 확인
+				// 	isOkTable := IsEnoughCoinTkn(BizHoldTknQntFloat, rcvCoinQnt.BigFloat())
+				// 	if !isOkTable {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->IsEnoughCoins", "BizHoldTknQntFloat: ", BizHoldTknQntFloat.String(), "rcvCoinQntFloat: ", rcvCoinQnt.String())
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, isOkTable)
+				// 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	resultFlag, err, keyFilePath := klaytnsdkutility.GetKeyDownLoadURL(keyPath, bcnmafiacommon.MafiaBucketBwKeyFile)
+				// 	if !resultFlag {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->GetKeyDownLoadURL")
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err)
+				// 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	resp, err := http.Get(keyFilePath)
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->Get")
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err)
+				// 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+				// 	defer resp.Body.Close()
+
+				// 	// 결과 출력
+				// 	keyData, err := ioutil.ReadAll(resp.Body)
+				// 	utility.PrintLog(bcncommon.SystemLogInfo, "MmbWltListInqReqInfo-->ReadAll KeyData", string(keyData))
+
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->ReadAll")
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err)
+				// 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	metaMafiaClient, err := metamafia.NewMetamafia(ethcommon.HexToAddress(smctrtAddr), ethsdk)
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->NewMetamafia")
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+				// 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	auth, err := bind.NewTransactor(strings.NewReader(string(keyData)), password)
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltListInqReqInfo-->NewTransactor")
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+				// 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	gasFeeCap, err := ethsdk.SuggestGasPrice(context.TODO())
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SuggestGasPrice")
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+				// 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	// https://geth.ethereum.org/docs/dapp/native-bindings의 Accessing an Ethereum contract쪽 내용대로 따라했으나
+				// 	// 아래처럼 gasPrice를 별도로 지정해주지 않으면 "transaction type not supported" 에러를 받음
+				// 	// 해결법 https://stackoverflow.com/questions/69934685/transaction-type-not-supported-when-trying-to-deploy-a-simple-contract-using-g
+				// 	auth.GasPrice = gasFeeCap
+
+				// 	trmsTkn := rcvCoinQnt.Mul(decimal.NewFromInt(100000000)).BigInt()
+
+				// 	tx, err = metaMafiaClient.Transfer(auth, ethcommon.HexToAddress(pKlytWltWdrwReq.RcvWltAddr), trmsTkn)
+				// if err != nil {
+				// 	utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Transfer")
+				// 	utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+				// 	return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// }
+
 			}
 
 			// 트랜잭션 상태 확인
 			var (
 				txStatus = "WL00300003"
 				receipt  *klaytnsdkbmlcommon.ReceiptNew
+				hashStr  string
 			)
 
 			for i := 0; i < 3; i++ {
 				time.Sleep(1 * time.Second)
 
-				if klaytnsdkservice.CheckTxHash(tx, client) {
-					receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
-					txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
-
-					// 성공 혹은 실패일 때는 루프 탈출
-					if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
-						break
+				switch blkchnDvCd {
+				case bcnmafiacommon.ChainEthereum:
+					ethTx, ok := tx.(*ethTypes.Transaction)
+					if !ok {
+						utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->convert tx interface{} to *ethTypes.Transaction")
+						utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013)
+						return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 					}
+
+					hashStr = ethTx.Hash().Hex()
+
+					isChecked, txByHash := ethsdkservice.CheckTxHash(ethTx, ethsdk, context.TODO())
+					if isChecked {
+						receipt, _ = ethsdkservice.GetTransactionReceiptNew(ethTx.Hash(), ethsdk, context.TODO())
+						receipt.From = common.HexToAddress(pKlytWltWdrwReq.RcvWltAddr)
+						receipt.To = (*common.Address)(txByHash.To())
+						effectiveGasPrice, err := txByHash.EffectiveGasTip(nil)
+						if err != nil {
+							utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->EffectiveGasTip")
+							utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+							return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+						}
+						receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
+
+						txStatus = klaytnsdkservice.CheckReceiptStatus(ethTx.Hash().String(), receipt, err)
+					}
+
+				case bcnmafiacommon.ChainKlaytn:
+					klayTx, ok := tx.(*web3.Transaction)
+					if !ok {
+						utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->convert tx interface{} to *ethTypes.Transaction")
+						utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013)
+						return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+					}
+
+					hashStr = klayTx.Hash.Hex()
+
+					if klaytnsdkservice.CheckTxHash(klayTx, client) {
+						receipt, err = klaytnsdkservice.GetTransactionReceiptNew(klayTx.Hash)
+						txStatus = klaytnsdkservice.CheckReceiptStatus(klayTx.Hash.String(), receipt, err)
+					}
+
+				}
+
+				// 성공 혹은 실패일 때는 루프 탈출
+				if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
+					break
 				}
 			}
 
@@ -796,7 +1055,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				SmctrtAddr:   smctrtAddr,
 				TrmsCoin:     coin,
 				TrmsCoinComm: transferFee,
-				TrsnId:       tx.Hash.Hex()[2:],
+				TrsnId:       hashStr[2:],
 				MmbRegId:     pMmbInfo.MmbRegId,
 				WltTrscNo:    utility.MakeBizNumber("W", 19),
 				WltRegSeq:    wltRegSeq,
@@ -807,7 +1066,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 			switch txStatus {
 			case bcnmafiacommon.TxStatusP:
-				hashString := tx.Hash.Hex()
+				hashString := hashStr
 				utility.PrintLog(bcncommon.SystemLogInfo, "KlytWltWdrwReqJob-->pending job", hashString+" is pending")
 
 				rClient := utility.RedisInit()
@@ -891,6 +1150,35 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			}
 
 			switch pKlytWltWdrwReq.CoinTknCd {
+			case bcnmafiacommon.CoinTknEth:
+				// 체인상 코인 가져옴
+				balance, err := ethsdk.BalanceAt(context.TODO(), ethcommon.HexToAddress(bizWltAddr), nil)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->BalanceAt", "bizWltAddr: ", bizWltAddr)
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				var coinTknBalance string
+
+				balanceStr := balance.String()
+				if strings.Compare(balanceStr, "0") == 0 {
+					coinTknBalance = "0.0"
+				} else {
+					base := balanceStr[:len(balanceStr)-18]
+					back := balanceStr[len(base):]
+
+					coinTknBalance = base + "." + back
+				}
+
+				holdBalance, err := decimal.NewFromString(coinTknBalance)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", "coinTknBalance: ", coinTknBalance)
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+				updateMap["hold_coin_qnt"] = holdBalance
+
 			case bcnmafiacommon.CoinTknKlay:
 				// 체인상 코인 가져옴
 				balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
@@ -920,7 +1208,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				}
 				updateMap["hold_coin_qnt"] = holdBalance
 
-			case bcnmafiacommon.CoinTknMafi:
+			case bcnmafiacommon.CoinTknKlayMafi:
 				// 체인상 토큰 가져옴
 				balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
 					Account: bizWltAddr,
@@ -936,6 +1224,26 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 				// 보유 토큰
 				updateMap["hold_tkn_qnt"] = holdTknDec
+
+				// case bcnmafiacommon.CoinTknEthMafi:
+				// 	// 체인상 토큰 가져옴
+				// 	from := ethcommon.HexToAddress(bizWltAddr)
+				// 	metaMafiaClient, err := metamafia.NewMetamafia(from, ethsdk)
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->NewMetamafia", "from: ", from.String())
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+				// 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	holdTkn, err := metaMafiaClient.BalanceOf(nil, from)
+				// 	if err != nil {
+				// 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", "from: ", from.String())
+				// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, errMsg)
+				// 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				// 	}
+
+				// 	// 보유 토큰
+				// 	updateMap["hold_tkn_qnt"] = decimal.NewFromBigInt(holdTkn, -8)
 			}
 
 			// 업무 지갑에 보유코인수량 변경 반영
@@ -975,11 +1283,28 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 }
 
 // 실제 체인상에 보유중인 코인 확인
-func IsEnoughRealCoins(account string, sendBalance *big.Float, client web3.Client) bool {
-	balance, err := client.GetBalance(context.Background(), account, nil)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealBalance-->GetBalance", err.Error())
-		return false
+func IsEnoughRealCoins(account string, sendBalance *big.Float, client interface{}) bool {
+	var (
+		balance *big.Int
+		err     error
+	)
+
+	switch client.(type) {
+	case web3.Client:
+		client := client.(web3.Client)
+		balance, err = client.GetBalance(context.TODO(), account, nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealBalance-->GetBalance", err.Error())
+			return false
+		}
+
+	case *ethclient.Client:
+		client := client.(*ethclient.Client)
+		balance, err = client.BalanceAt(context.TODO(), ethcommon.HexToAddress(account), nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealBalance-->GetBalance", err.Error())
+			return false
+		}
 	}
 
 	// 보유 밸런스
@@ -996,7 +1321,7 @@ func IsEnoughRealCoins(account string, sendBalance *big.Float, client web3.Clien
 }
 
 // 업무지갑에 충분한 코인 혹은 토큰이 있는지 확인
-func IsEnoughCoinTkn(holdBalance *big.Float, sendBalance *big.Float, client web3.Client) bool {
+func IsEnoughCoinTkn(holdBalance *big.Float, sendBalance *big.Float) bool {
 
 	if sendBalance.Cmp(holdBalance) > 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughCoins-->balance check", "가진 금액보다 전송하려는 금액이 더 많음")
@@ -1087,16 +1412,40 @@ func SendCoin(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) 
 }
 
 // 실제 체인상에 보유중인 코인 확인
-func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, sendBalance *big.Int, client web3.Client) bool {
-	balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
-		Account: execTxInfo.Account,
-		To:      smctrtAddr,
-	}
+func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, sendBalance *big.Int, client interface{}) bool {
+	var holdTkn *big.Int
 
-	holdTkn, _, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, 8, client)
-	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
-		return false
+	switch client.(type) {
+	case web3.Client:
+		client := client.(web3.Client)
+		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
+			Account: execTxInfo.Account,
+			To:      smctrtAddr,
+		}
+
+		holdTknKlay, _, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, execTxInfo.ContractType, 8, client)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", errMsg)
+			return false
+		}
+
+		holdTkn = &holdTknKlay
+
+	case *ethclient.Client:
+		client := client.(*ethclient.Client)
+
+		from := ethcommon.HexToAddress(execTxInfo.Account)
+		metaMafiaClient, err := metamafia.NewMetamafia(ethcommon.HexToAddress(execTxInfo.To), client)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->NewMetamafia", err.Error())
+			return false
+		}
+
+		holdTkn, err = metaMafiaClient.BalanceOf(nil, from)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", err.Error())
+			return false
+		}
 	}
 
 	// 보유 밸런스
@@ -1104,7 +1453,7 @@ func IsEnoughRealTokens(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr str
 	// holdBalance.SetInt64(holdTkn)
 
 	// 전송자가 가진 금액보다 (전송하려는 금액 + 수수료)가 더 큰 경우
-	if sendBalance.Cmp(&holdTkn) > 0 {
+	if sendBalance.Cmp(holdTkn) > 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealBalance-->balance check", "가진 금액보다 전송하려는 금액이 더 많음")
 		return false
 	}
@@ -1207,3 +1556,44 @@ func SendToken(execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, valu
 
 	return sendTknTx, sendBalance, ""
 }
+
+// // CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
+// // @Summary :
+// // @Description :
+// // @Param tx interface{}, client interface{}
+// // @Return bool
+// func CheckTxHash(tx interface{}, client interface{}, ctx context.Context) bool {
+
+// 	var ret bool
+// 	switch tx.(type) {
+// 	case *ethTypes.Transaction:
+// 		clientEth, ok := client.(*ethclient.Client)
+// 		if !ok {
+// 			return false
+// 		}
+
+// 		transaction, ok := tx.(*ethTypes.Transaction)
+// 		if !ok {
+// 			return false
+// 		}
+
+// 		ret = ethsdkservice.CheckTxHash(transaction, clientEth, ctx)
+// 	case *web3.Transaction:
+// 		clientKlay, ok := client.(web3.Client)
+// 		if !ok {
+// 			return false
+// 		}
+
+// 		transaction, ok := tx.(*web3.Transaction)
+// 		if !ok {
+// 			return false
+// 		}
+
+// 		ret = klaytnsdkservice.CheckTxHash(transaction, clientKlay)
+// 	default:
+// 		//
+// 		return false
+// 	}
+
+// 	return ret
+// }

@@ -2,27 +2,50 @@ package ethsdkutility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bmlethcommon "bcapi/lib/ethereumsdk/bizmodels/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/utility"
+	"bytes"
 	"context"
 	"crypto/ecdsa"
+	"crypto/sha512"
+	"encoding/hex"
+	"errors"
 	"fmt"
-	"github.com/ethereum/go-ethereum/accounts/abi/bind"
-	"github.com/ethereum/go-ethereum/accounts/keystore"
-	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/common/hexutil"
-	"github.com/ethereum/go-ethereum/core/types"
-	"github.com/ethereum/go-ethereum/ethclient"
-	"github.com/shopspring/decimal"
 	"io/ioutil"
 	"math"
 	"math/big"
+	"net/http"
 	"path/filepath"
 	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
+
+	bmlcommon "bcapi/com/bizmodels/common"
+
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
+	"github.com/ethereum/go-ethereum/accounts/keystore"
+	ethcommon "github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
+	ethtypes "github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/crypto"
+	ethcrypto "github.com/ethereum/go-ethereum/crypto"
+	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/gochain/v3/core/types"
+	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 )
+
+var (
+	GAS_LIMIT = uint64(21000)
+	useConfig bmlcommon.SysUseConfig // 환경설정
+)
+
+func init() {
+	useConfig = utility.GetConfig()
+}
 
 // ChgHex : change hex, dec
 func ChgHex(pVal int64, pBase int) string {
@@ -37,8 +60,8 @@ func ChgHexOxAdd(pVal int64, pBase int) string {
 }
 
 // CalcTrsnExps : 전송비용 계산
-func CalcTrsnExps(pClient *ethclient.Client) bmlethcommon.TransactionFeeInfo {
-	var rtnInfo bmlethcommon.TransactionFeeInfo
+func CalcTrsnExps(pClient *ethclient.Client) ethmodel.TransactionFeeInfo {
+	var rtnInfo ethmodel.TransactionFeeInfo
 	var gasPrice *big.Int
 	var gasLimit *big.Int
 	var transactionFee *big.Int
@@ -93,11 +116,11 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 
 	var rtnVal decimal.Decimal
 
-	account := common.HexToAddress(pAddress)
+	account := ethcommon.HexToAddress(pAddress)
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
-		return rtnVal, bcncommon.E000200004, bcncommon.E000200004Msg
+		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance>balance", balance)
 
@@ -111,7 +134,7 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
-		return rtnVal, bcncommon.E000200004, bcncommon.E000200004Msg
+		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->balanceAt", balanceAt)
 
@@ -124,7 +147,7 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->PendingBalanceAt", err)
-		return rtnVal, bcncommon.E000200004, bcncommon.E000200004Msg
+		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->PendingBalanceAt", pendingBalance)
 
@@ -141,21 +164,21 @@ func KyStoreKeyDcrpt(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd s
 	// 배포 account keystore 체크
 	if !filepath.IsAbs(pKeyStoreFilePath) {
 		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->IsAbs", "")
-		return nil, bcncommon.E000200002, bcncommon.E000200002Msg
+		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 배포 account keystore 파일 읽기
 	data, err := ioutil.ReadFile(pKeyStoreFilePath)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->ReadFile", err)
-		return nil, bcncommon.E000200002, bcncommon.E000200002Msg
+		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// key 복호화
 	key, err := keystore.DecryptKey(data, pPwd)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->DecryptKey", err)
-		return nil, bcncommon.E000200002, bcncommon.E000200002Msg
+		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 개발 완료 시 주석 처리 : 민감정보
@@ -227,7 +250,7 @@ func CreKeyStoreTransactOpts(pClient *ethclient.Client, pKeyStoreFilePath string
 }
 
 // GetLatestBlock from blockchain
-func GetLatestBlock(pClient *ethclient.Client) *bmlethcommon.Block {
+func GetLatestBlock(pClient *ethclient.Client) *ethmodel.Block {
 	// We add a recover function from panics to prevent our API from crashing due to an unexpected error
 	defer func() {
 		if err := recover(); err != nil {
@@ -245,17 +268,17 @@ func GetLatestBlock(pClient *ethclient.Client) *bmlethcommon.Block {
 	}
 
 	// Build the response to our model
-	_block := &bmlethcommon.Block{
+	_block := &ethmodel.Block{
 		BlockNumber:       block.Number().Int64(),
 		Timestamp:         block.Time(),
 		Difficulty:        block.Difficulty().Uint64(),
 		Hash:              block.Hash().String(),
 		TransactionsCount: len(block.Transactions()),
-		Transactions:      []bmlethcommon.Transaction{},
+		Transactions:      []ethmodel.Transaction{},
 	}
 
 	for _, tx := range block.Transactions() {
-		_block.Transactions = append(_block.Transactions, bmlethcommon.Transaction{
+		_block.Transactions = append(_block.Transactions, ethmodel.Transaction{
 			Hash:     tx.Hash().String(),
 			Value:    tx.Value().String(),
 			Gas:      tx.Gas(),
@@ -269,7 +292,7 @@ func GetLatestBlock(pClient *ethclient.Client) *bmlethcommon.Block {
 }
 
 // GetTxByHash by a given hash
-func GetTxByHash(pClient *ethclient.Client, pHash common.Hash) *bmlethcommon.Transaction {
+func GetTxByHash(pClient *ethclient.Client, pHash ethcommon.Hash) *ethmodel.Transaction {
 
 	defer func() {
 		if err := recover(); err != nil {
@@ -283,7 +306,7 @@ func GetTxByHash(pClient *ethclient.Client, pHash common.Hash) *bmlethcommon.Tra
 		return nil
 	}
 
-	return &bmlethcommon.Transaction{
+	return &ethmodel.Transaction{
 		Hash:     tx.Hash().String(),
 		Value:    tx.Value().String(),
 		Gas:      tx.Gas(),
@@ -296,7 +319,7 @@ func GetTxByHash(pClient *ethclient.Client, pHash common.Hash) *bmlethcommon.Tra
 
 // GetAddressBalance returns the given address balance =P
 func GetAddressBalance(client ethclient.Client, address string) (string, error) {
-	account := common.HexToAddress(address)
+	account := ethcommon.HexToAddress(address)
 	balance, err := client.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		return "0", err
@@ -306,9 +329,9 @@ func GetAddressBalance(client ethclient.Client, address string) (string, error) 
 }
 
 // TransferEth : 코인전송
-func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrmsAddr string, pRecvAddr string, pSendCoin string, pGasPrice string, pGas string) (common.Hash, error) {
+func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrmsAddr string, pRecvAddr string, pSendCoin string, pGasPrice string, pGas string) (ethcommon.Hash, error) {
 
-	var rtnVal common.Hash
+	var rtnVal ethcommon.Hash
 
 	// 체인ID 조회
 	chainID, err := pClient.ChainID(context.Background())
@@ -318,11 +341,11 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 	}
 
 	//fetch the last use nonce of account
-	trmsAddr := common.HexToAddress(pTrmsAddr)
+	trmsAddr := ethcommon.HexToAddress(pTrmsAddr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->trmsAddr", trmsAddr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->trmsAddr.Hex()", trmsAddr.Hex())
 
-	recvAddr := common.HexToAddress(pRecvAddr)
+	recvAddr := ethcommon.HexToAddress(pRecvAddr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->recvAddr", recvAddr)
 	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->recvAddr.Hex()", recvAddr.Hex())
 	nonce, err := pClient.PendingNonceAt(context.Background(), trmsAddr)
@@ -381,7 +404,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		return rtnVal, err
 	}
 
-	newLegacyTx := types.NewTx(&types.LegacyTx{
+	newLegacyTx := ethtypes.NewTx(&ethtypes.LegacyTx{
 		Nonce:    nonce,
 		GasPrice: gasPrice,
 		Gas:      gas,
@@ -393,7 +416,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		S:        s,
 	})
 
-	signedTx, err := types.SignTx(newLegacyTx, types.NewEIP155Signer(chainID), pPrivateKey)
+	signedTx, err := ethtypes.SignTx(newLegacyTx, ethtypes.NewEIP155Signer(chainID), pPrivateKey)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->SignTx", err)
 		return rtnVal, err
@@ -432,7 +455,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Data()", signedTx.Data())
 		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.To().Hex()", signedTx.To().Hex())
 
-		if msg, err := signedTx.AsMessage(types.NewEIP155Signer(chainID), big.NewInt(1)); err == nil {
+		if msg, err := signedTx.AsMessage(ethtypes.NewEIP155Signer(chainID), big.NewInt(1)); err == nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
 			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->msg.From().Hex()", msg.From().Hex())
 			return rtnVal, err
@@ -447,7 +470,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
 	}
 
-	signer := types.NewEIP155Signer(signedTx.ChainId())
+	signer := ethtypes.NewEIP155Signer(signedTx.ChainId())
 	sender, err := signer.Sender(signedTx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
@@ -604,3 +627,338 @@ func SigRSV(isig interface{}) ([32]byte, [32]byte, uint8) {
 //hash := sha3.NewLegacyKeccak256()
 //hash.Write(publicKeyBytes[1:])
 //fmt.Printf("Public address (Hash of public key):\t%s\n",hexutil.Encode(hash.Sum(nil)[12:]))
+
+// ConvertTx : *types.Transaction의 트랜젝션 데이터들을 web3.Transaction으로 변환하여 반환함
+// @Summary :
+// @Description :
+// @Param tx *types.Transaction, from common.Address
+// @Return *web3.Transaction
+func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
+	rtx := &web3.Transaction{}
+	rtx.Nonce = tx.Nonce()
+	rtx.GasPrice = tx.GasPrice()
+	rtx.GasLimit = tx.Gas()
+	rtx.To = tx.To()
+	rtx.Value = tx.Value()
+	rtx.Input = tx.Data()
+	rtx.Hash = tx.Hash()
+	rtx.From = from
+	rtx.V, rtx.R, rtx.S = tx.RawSignatureValues()
+
+	return rtx
+}
+
+// ConvertTxEth : *ethtypes.Transaction의 트랜젝션 데이터들을 web3.Transaction으로 변환하여 반환함
+// @Summary :
+// @Description :
+// @Param tx *ethtypes.Transaction, from common.Address
+// @Return *web3.Transaction
+func ConvertTxEth(tx *ethtypes.Transaction, from common.Address) *web3.Transaction {
+	rtx := &web3.Transaction{}
+	rtx.Nonce = tx.Nonce()
+	rtx.GasPrice = tx.GasPrice()
+	rtx.GasLimit = tx.Gas()
+	rtx.To = (*common.Address)(tx.To())
+	rtx.Value = tx.Value()
+	rtx.Input = tx.Data()
+	rtx.Hash = common.Hash(tx.Hash())
+	rtx.From = from
+	rtx.V, rtx.R, rtx.S = tx.RawSignatureValues()
+
+	return rtx
+}
+
+// MakeHash : ingredients로 들어온 메시지(string)들을 순서대로 버퍼에 담아서 sha512로 암호화 하여 반환하는 함수
+// @Summary :
+// @Description :
+// @Param ingredients ...string
+// @Return string, string
+func MakeHash(ingredients ...string) (string, string) {
+	if ingredients == nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MakePassword-->parameter", ingredients)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300001)
+		return "", bcnmafiacommon.E000300001Msg
+	}
+
+	targetString := bytes.NewBuffer(make([]byte, 0))
+	for _, data := range ingredients {
+		targetString.WriteString(data)
+	}
+
+	// 평문을 해쉬로 만듬
+	hashedByte := sha512.Sum512(targetString.Bytes())
+
+	return hexutil.Encode(hashedByte[:])[2:], ""
+}
+
+// GetPrivateKey : 지갑키에서 개인키를 추출하여 반환함
+// @Summary :
+// @Description :
+// @Param key *keystore.Key
+// @Return *ecdsa.PrivateKey, error
+func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
+	privateKeyByte := crypto.FromECDSA(key.PrivateKey)
+	privateKeyHex := hex.EncodeToString(privateKeyByte)
+	privateKey, err := crypto.HexToECDSA(privateKeyHex)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKey-->HexToECDSA", err.Error())
+		return &ecdsa.PrivateKey{}, err
+	}
+
+	return privateKey, nil
+}
+
+// GetPrivateKeyEth : 지갑키에서 개인키를 ethereum암호방식으로 추출하여 반환함
+// @Summary :
+// @Description :
+// @Param key *keystore.Key
+// @Return *ecdsa.PrivateKey, error
+func GetPrivateKeyEth(key *keystore.Key) (*ecdsa.PrivateKey, error) {
+	privateKeyByte := ethcrypto.FromECDSA(key.PrivateKey)
+	privateKeyHex := hex.EncodeToString(privateKeyByte)
+	privateKey, err := ethcrypto.HexToECDSA(privateKeyHex)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKeyEth-->HexToECDSA", err.Error())
+		return &ecdsa.PrivateKey{}, err
+	}
+
+	return privateKey, nil
+}
+
+// GetCommonTxData : 지갑키, 개인키, 체인ID를 담은 구조체를 반환하는 함수
+// @Summary :
+// @Description :
+// @Param keyPath string, bucket int, password string, client *ethclient.Client
+// @Return ethmodel.CommonTxData, string
+func GetCommonTxData(keyPath string, bucket int, password string, client *ethclient.Client) (ethmodel.CommonTxData, string) {
+	key, err := GetKey(keyPath, bucket, password)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetKey")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300011Msg
+	}
+
+	privateKey, err := GetPrivateKey(key)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300014Msg
+	}
+
+	chainID, err := client.ChainID(context.Background())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300008Msg
+	}
+
+	return ethmodel.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
+}
+
+// GetKeyDownLoadURL : 지갑 개인키를 보관중인 경로와 저장소 버킷으로 presigned download url을 생성하여 반환하는 함수
+// @Summary :
+// @Description :
+// @Param keyFilePath string, bucket int
+// @Return bool, error, string
+func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
+	var err error
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
+	if !resultFlag {
+		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
+		utility.PrintLog(bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
+		return false, err, ""
+	}
+
+	return true, err, downloadUrl
+}
+
+// GetKey : 지갑키가 위치한 경로와 저장된 버킷, 복호화된 비밀번호를 넣으면 지갑키를 반환하는 함수
+// @Summary :
+// @Description :
+// @Param keyPath string, bucket int, password string
+// @Return *keystore.Key, error
+func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
+	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
+	if !resultFlag {
+		return &keystore.Key{}, err
+	}
+
+	resp, err := http.Get(keyFilePath)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->Get", err.Error())
+		return &keystore.Key{}, err
+	}
+	defer resp.Body.Close()
+
+	// 결과 출력
+	keyData, err := ioutil.ReadAll(resp.Body)
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetKey-->ReadAll KeyData", string(keyData))
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->ReadAll", err.Error())
+		return &keystore.Key{}, err
+	}
+
+	key, err := keystore.DecryptKey(keyData, password)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->DecryptKey", err.Error())
+		return &keystore.Key{}, err
+	}
+
+	return key, nil
+}
+
+// GetCommonTxDataNew : 지갑키, 개인키(ethereum), 체인ID를 담은 구조체를 반환하는 함수(EIP-1559 트랜잭션 사용)
+// @Summary :
+// @Description :
+// @Param keyPath string, bucket int, password string, client *ethclient.Client
+// @Return klaytn_model.CommonTxData, string
+func GetCommonTxDataNew(keyPath string, bucket int, password string, client *ethclient.Client) (ethmodel.CommonTxData, string) {
+	key, err := GetKey(keyPath, bucket, password)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetKey")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300011Msg
+	}
+
+	privateKey, err := GetPrivateKeyEth(key)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetPrivateKey")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300014Msg
+	}
+
+	chainID, err := client.ChainID(context.Background())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->ChainID")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300008Msg
+	}
+
+	return ethmodel.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
+}
+
+// CreateTx : 트랜잭션을 생성하여 반환하는 함수
+// @Summary :
+// @Description :
+// @Param privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string, input []byte, value *big.Int
+// @Return *types.Transaction, string
+func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string, input []byte, value *big.Int) (*ethtypes.Transaction, string) {
+	publicKey := privateKey.Public()
+	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
+	if !ok {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->publicKey.(*ecdsa.PublicKey)", ok)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300005)
+		return nil, bcnmafiacommon.E000300005Msg
+	}
+
+	gasPrice, err := client.SuggestGasPrice(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->SuggestGasPrice")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300006, err.Error())
+		return nil, bcnmafiacommon.E000300006Msg
+	}
+
+	fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
+	toAddress := ethcommon.HexToAddress(to)
+
+	nonce, err := client.PendingNonceAt(context.Background(), fromAddress)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->PendingNonceAt")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300007, err.Error())
+		return nil, bcnmafiacommon.E000300007Msg
+	}
+
+	tx := ethtypes.NewTransaction(nonce, toAddress, value, GAS_LIMIT, gasPrice, input)
+
+	return tx, ""
+}
+
+// SendTx : Legacy 트랜잭션을 전송하고, *web3.Transaction을 반환하는 함수
+// @Summary :
+// @Description :
+// @Param txData ethmodel.TxData
+// @Return *web3.Transaction, string
+func SendTx(txData ethmodel.TxData) (*web3.Transaction, string) {
+	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
+	if strings.Compare(creaTxErr, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->CreateTx")
+		return nil, creaTxErr
+	}
+
+	signedTx, err := ethtypes.SignTx(tx, ethtypes.NewEIP155Signer(txData.ChainID), txData.PrivateKey)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SignTx")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
+		return nil, bcnmafiacommon.E000300012Msg
+	}
+
+	err = txData.Client.SendTransaction(context.TODO(), signedTx)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SendTransaction")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
+		return nil, bcnmafiacommon.E000300009Msg
+	}
+
+	rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
+
+	return rtx, ""
+}
+
+// SendNewTx : EIP-1559 트랜잭션을 전송하고, *web3.Transaction을 반환하는 함수
+// @Summary :
+// @Description :
+// @Param txData ethmodel.TxData, gasPrice, gasLimit int64
+// @Return *web3.Transaction, string
+func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*web3.Transaction, string) {
+	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
+	if strings.Compare(creaTxErr, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->CreateTx")
+		return nil, creaTxErr
+	}
+
+	// override gasPrice
+	var gasPriceTemp *big.Int
+	if gasPrice == 0 {
+		gasPriceTemp = tx.GasPrice()
+	} else {
+		gasPriceTemp = big.NewInt(gasPrice)
+	}
+
+	// override gasLimit
+	var gasLimitTemp uint64
+	if gasLimit == 0 {
+		gasLimitTemp = GAS_LIMIT
+	} else {
+		gasLimitTemp = uint64(gasLimit)
+	}
+
+	ethTx := ethtypes.NewTx(&ethtypes.DynamicFeeTx{
+		ChainID:   txData.ChainID,
+		Nonce:     tx.Nonce(),
+		GasTipCap: gasPriceTemp,
+		GasFeeCap: gasPriceTemp,
+		Gas:       gasLimitTemp,
+		To:        (*ethcommon.Address)(tx.To()),
+		Value:     txData.Value,
+		Data:      txData.Input,
+	})
+
+	signedTx, err := ethtypes.SignTx(ethTx, ethtypes.LatestSignerForChainID(txData.ChainID), txData.PrivateKey)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->SignTx")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
+		return nil, bcnmafiacommon.E000300012Msg
+	}
+
+	err = txData.Client.SendTransaction(context.TODO(), signedTx)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->SendRawTransactino")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
+		return nil, bcnmafiacommon.E000300009Msg
+	}
+
+	rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
+
+	return rtx, ""
+}

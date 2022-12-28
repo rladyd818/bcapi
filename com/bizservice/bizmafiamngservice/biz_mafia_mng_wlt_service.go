@@ -5,6 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"context"
 	"database/sql"
+	"fmt"
 	"math/big"
 	"math/rand"
 	"path/filepath"
@@ -605,6 +606,46 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 	// 코인인지 토큰인지에 따라서 작업 분기
 	switch trscInfo.CoinTknCd {
+	case "BC00200001":
+		// Coin
+		funcName = "coinTransfer"
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{
+			Account:  wltAddr,
+			To:       trscInfo.RcvWltAddr,
+			RegID:    trscInfo.WdrwMmbRegId,
+			Path:     keyPath,
+			Value:    trscInfo.TrmsCoin.String(),
+			Bucket:   bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password: password,
+		}
+
+		// 트랜잭션 수수료 + 전송 금액
+		sendBalance := trscInfo.TrmsCoin.Add(trscInfo.TrmsCoinComm)
+
+		// 체인에 실제 밸런스 확인
+		isOkReal := IsEnoughRealCoins(bizWltAddr, sendBalance.BigFloat(), client)
+		if !isOkReal {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->IsEnoughRealCoins", "bizWltAddr: ", bizWltAddr, "sendBalance: ", sendBalance.String())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, isOkReal)
+			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+		}
+
+		// 업무 지갑 테이블에 밸런스 확인
+		isOkTable := IsEnoughCoinTkn(BizHoldCoinQntFloat, sendBalance.BigFloat(), client)
+		if !isOkTable {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->IsEnoughCoinTkn", "BizHoldCoinQntFloat: ", BizHoldCoinQntFloat.String(), "sendBalance: ", sendBalance.String())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, isOkTable)
+			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+		}
+
+		// 코인전송
+		tx, _, sendCoinTknErrMsg = SendCoin2(sendCoinInfo, client)
+		if strings.Compare(sendCoinTknErrMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->SendCoin2", sendCoinInfo)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, sendCoinTknErrMsg)
+			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+		}
+
 	case "BC00200002":
 		// Coin
 		funcName = "coinTransfer"
@@ -703,8 +744,12 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		receipt  *klaytnsdkbmlcommon.ReceiptNew
 	)
 
-	for i := 0; i < 3; i++ {
+	for i := 0; i < 60; i++ {
 		time.Sleep(1 * time.Second)
+
+		if i == 50 {
+			fmt.Println("")
+		}
 
 		if klaytnsdkservice.CheckTxHash(tx, client) {
 			var err error

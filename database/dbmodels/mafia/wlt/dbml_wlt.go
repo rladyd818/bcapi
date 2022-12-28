@@ -93,3 +93,35 @@ type ExtnWdrwPlcy struct {
 func (ExtnWdrwPlcy) TableName() string {
 	return "extn_wdrw_plcy"
 }
+
+// UnfyCoinTknCnntInfo : 통합코인토큰연결정보
+type UnfyCoinTknCnntInfo struct {
+	CoinTknUnfyCd string `json:"coin_token_unify_code" gorm:"column:coin_tkn_unfy_cd"` //코인토큰통합코드
+	CoinTknCd     string `json:"coin_token_code" gorm:"column:coin_tkn_cd"`            //코인토큰코드
+	BlkchnDvCd    string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`       //블록체인구분코드
+	UseYn         string `json:"use_fg" gorm:"column:use_yn"`                          //사용여부
+	Regdt         string `json:"registdate" gorm:"column:regdt"`                       //등록일
+	Regr          string `json:"regusr" gorm:"column:regr"`                            //등록자
+	Moddt         string `json:"moddate" gorm:"column:moddt"`                          //수정일
+	Modifr        string `json:"modusr" gorm:"column:modifr"`                          //수정자
+}
+
+// TableName : unfy_coin_tkn_info
+func (UnfyCoinTknCnntInfo) TableName() string {
+	return "unfy_coin_tkn_info"
+}
+
+// UnfyCoinTknCnntInfo : 통합코인토큰정보
+type UnfyCoinTknInfo struct {
+	CoinTknUnfyCd string `json:"coin_token_unify_code" gorm:"column:coin_tkn_unfy_cd"` //코인토큰통합코드
+	UseYn         string `json:"use_fg" gorm:"column:use_yn"`                          //사용여부
+	Regdt         string `json:"registdate" gorm:"column:regdt"`                       //등록일
+	Regr          string `json:"regusr" gorm:"column:regr"`                            //등록자
+	Moddt         string `json:"moddate" gorm:"column:moddt"`                          //수정일
+	Modifr        string `json:"modusr" gorm:"column:modifr"`                          //수정자          //수정자
+}
+
+// TableName : unfy_coin_tkn_info
+func (UnfyCoinTknInfo) TableName() string {
+	return "unfy_coin_tkn_info"
+}
