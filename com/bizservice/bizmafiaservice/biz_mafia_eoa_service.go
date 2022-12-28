@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiaeoa "bcapi/com/bizmodels/mafia/eoa"
+	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 	"strings"
@@ -16,6 +17,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
 // @Return bool, string, string
+// http://localhost:8081/mafiaa/exapi/union/tokenvalue/M0140165690774975989/01084972201/NF00200041
 func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo) (bool, string, string) {
 
 	var (
@@ -31,13 +33,12 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 
 	// Redis 제휴사회원nft전송로그저장키 생성
 	coopcoMmbNftTrmsHash = utility.MakeHash(uninCrdMmbTrmsReqInfoMmbNo + pUninCrdMmbTrmsReqInfo.NftCrdGrdCd)
-
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	curTime := time.Now()
-	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->curTime : ", curTime)
-
 	// 인증 토큰 검증
+	// 제휴사 조회 : 제휴사번호, 제휴사토큰 존재
+	// 제휴사 토큰 복호화
+	// 제휴사 토큰 유효기간 체크
 
 	// Redis 회원 접속 로그 조회 : 회원번호 등록된 정보 조회, 접속시간을 가져와서 전송 시간 차이 계산하여 10분 이내에 전송된 요청이면 오류 발생, 저장된 정보가 없으면 정상 처리
 	err := rClient.GetKey(uninCrdMmbTrmsReqInfoMmbNo, &newCoopcoMmbCntnHr)
@@ -53,12 +54,18 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTime-->err : ", err)
 		}
 
-		test := srvrTime.UTC().Add(time.Hour * 9)
-		test1 := coopcoMmbCntnHrCntnHrTime.UTC()
+		curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
+		coopcoMmbCntnHrCntnHrTimeUTC := coopcoMmbCntnHrCntnHrTime.UTC()
 
-		coopcoMmbCntnHrCntnHrTimeGap := test1.Sub(test) * -1
+		coopcoMmbCntnHrCntnHrTimeGap := coopcoMmbCntnHrCntnHrTimeUTC.Sub(curTimeUTC) * -1
 		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->time.Since(coopcoMmbCntnHrCntnHrTime) : ", time.Since(coopcoMmbCntnHrCntnHrTime))
 		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap : ", coopcoMmbCntnHrCntnHrTimeGap)
+
+		// 10분 내에 접속한 요청은 비정상 요청으로 간주하고 오류 발생
+		//if coopcoMmbCntnHrCntnHrTimeGap.Minutes() <= 10 {
+		//	utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap err : ", coopcoMmbCntnHrCntnHrTimeGap)
+		//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		//}
 	}
 
 	// Redis nft 전송 로그 조회 : sha512(회원번호+nft카드등급코드) 등록된 정보 조회하여 중복된 요청인지 체크, 중복 시 오류 발생, 저장된 정보가 없으면 정상 처리
@@ -93,8 +100,18 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	//// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
-	//
+	// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
+	var nftCrd dbmlmafianft.NftCrd
+	dNftcrd := db.Select("nft_crd_reg_id, nft_crd_no, nft_crd_iss_no, nft_crd_iss_seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_crd_nm, nft_crd_destn, nft_crd_st_cd, blkchn_dv_cd, smctrt_reg_id, trsn_id, nft_tkn_id, cur_ownr_mmb_reg_id, nft_crd_hold_dv_cd, utlty_crd_mont_yn, utlty_crd_istdt, utlty_crd_mont_reledt, biz_wlt_reg_id, cmbn_rcgn_value, cert_ky, sale_nft_crd_reg_id")
+	dNftcrd = dNftcrd.Table("nft_crd")
+	dNftcrd = dNftcrd.Where("nft_crd_st_cd = 'NF00300003'")
+	dNftcrd = dNftcrd.Where("nft_crd_dv_cd = 'NF00100005'")
+	dNftcrd = dNftcrd.Where("nft_crd_grd_cd = ?", pUninCrdMmbTrmsReqInfo.NftCrdGrdCd)
+	if err := dNftcrd.Order("RAND()").Limit(1).Take(&nftCrd).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nftCrd", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	//// nft카드에 소유자 설정, nft 거래 정보 생성
 	//tx := db.Begin()
 	//defer func() {
@@ -104,7 +121,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	//	}
 	//}()
 	//
-	//srvrTime, _ := utility.GetSrvrTime(db)
+	//srvrTime, _ = utility.GetSrvrTime(db)
 	//
 	//// nft카드 정보 변경
 	//dNftCrd := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", "")
@@ -179,15 +196,17 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	}
 
 	// Redis nft 전송 로그 없을 시 생성
-	srvrTime, _ = utility.GetSrvrTime(db)
-	newCoopcoMmbNftTrmsLog.MmbNo = uninCrdMmbTrmsReqInfoMmbNo
-	newCoopcoMmbNftTrmsLog.NftCrdGrdCd = pUninCrdMmbTrmsReqInfo.NftCrdGrdCd
-	newCoopcoMmbNftTrmsLog.TrmsLogHr = srvrTime.Format("2006-01-02 15:04:05.000000000")
+	if len(newCoopcoMmbNftTrmsLog.TrmsLogHr) > 0 {
+		srvrTime, _ = utility.GetSrvrTime(db)
+		newCoopcoMmbNftTrmsLog.MmbNo = uninCrdMmbTrmsReqInfoMmbNo
+		newCoopcoMmbNftTrmsLog.NftCrdGrdCd = pUninCrdMmbTrmsReqInfo.NftCrdGrdCd
+		newCoopcoMmbNftTrmsLog.TrmsLogHr = srvrTime.Format("2006-01-02 15:04:05.000000000")
 
-	err = rClient.SetKey(coopcoMmbNftTrmsHash, &newCoopcoMmbNftTrmsLog, 0) //time.Minute*1
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoMmbNftTrmsHash", coopcoMmbNftTrmsHash)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		err = rClient.SetKey(coopcoMmbNftTrmsHash, &newCoopcoMmbNftTrmsLog, 0) //time.Minute*1
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoMmbNftTrmsHash", coopcoMmbNftTrmsHash)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 	}
 
 	return true, "", ""
