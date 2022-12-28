@@ -9,6 +9,7 @@ import (
 	"bcapi/lib/utility"
 	"net/http"
 
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gin-gonic/gin"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
@@ -229,10 +230,11 @@ func KlytWltWdrwReq(c *gin.Context) {
 		}
 
 		client := c.MustGet("client").(web3.Client)
+		ethsdk := c.MustGet("ethsdk").([]*ethclient.Client)[0]
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client, ethsdk)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

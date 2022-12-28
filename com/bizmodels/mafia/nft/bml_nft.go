@@ -22,6 +22,17 @@ type KlytAddrInfoInqReply struct {
 	WltAddr string `json:"wallet_address"` //지갑주소
 }
 
+// 클레이튼주소정보조회 요청
+type AddrInfoInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+}
+
+// 클레이튼주소정보조회 응답
+type AddrInfoInqReply struct {
+	WltAddr string `json:"wallet_address"` //지갑주소
+}
+
 // 선물목록조회 겹치는 부분
 type NftCrdGftTrscList struct {
 	GftDtm   string `json:"gift_daytime" gorm:"column:gft_trddy"`    //선물일시
@@ -72,6 +83,7 @@ type KlytMafNftDtlsInfo struct {
 
 // 클레이튼마피아NFT상세정보조회의 카드정보부분
 type KlytMafNftCrdInfo struct {
+	NftCrdIssNo  string `json:"nft_card_issue_number"`   //NFT카드발행번호
 	NftCrdNm     string `json:"nft_card_name"`           //NFT카드명
 	NftCrdDestn  string `json:"nft_card_desctn"`         //NFT카드설명
 	NftCrdImgUrl string `json:"nft_card_img_url"`        //NFT카드이미지URL
@@ -83,11 +95,42 @@ type KlytMafNftCrdInfo struct {
 	SmctrtAddr   string `json:"smartcontract_address"`   //스마트컨트랙트주소
 	NftTknId     string `json:"nft_token_id"`            //NFT토큰ID
 	StkYn        string `json:"stakg_fg"`                //스테이킹여부
+	CertKy       string `json:"certfc_key"`              //인증키
 }
 
 // 클레이튼마피아NFT상세정보조회 응답
 type KlytMafNftDtlsInfoInqReply struct {
 	KlytMafNftCrdInfo
+	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
+	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
+}
+
+// 마피아NFT상세정보조회 요청
+type MafNftDtlsInfo struct {
+	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
+}
+
+// 마피아NFT상세정보조회의 카드정보부분
+type MafNftCrdInfo struct {
+	NftCrdIssNo  string `json:"nft_card_issue_number"`   //NFT카드발행번호
+	NftCrdNm     string `json:"nft_card_name"`           //NFT카드명
+	NftCrdDestn  string `json:"nft_card_desctn"`         //NFT카드설명
+	NftCrdImgUrl string `json:"nft_card_img_url"`        //NFT카드이미지URL
+	NftCrdDvCd   string `json:"nft_card_div_code"`       //NFT카드구분코드
+	NftCrdGrdCd  string `json:"nft_card_grade_code"`     //NFT카드등급코드
+	NftCrdAfltCd string `json:"nft_card_affiliate_code"` //NFT카드계열코드
+	MainCrdYn    string `json:"main_card_fg"`            //메인카드여부
+	OwnrNick     string `json:"owner_nickname"`          //소유자닉네임
+	SmctrtAddr   string `json:"smartcontract_address"`   //스마트컨트랙트주소
+	NftTknId     string `json:"nft_token_id"`            //NFT토큰ID
+	StkYn        string `json:"stakg_fg"`                //스테이킹여부
+	CertKy       string `json:"certfc_key"`              //인증키
+}
+
+// 마피아NFT상세정보조회 응답
+type MafNftDtlsInfoInqReply struct {
+	MafNftCrdInfo
 	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
 	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
 }
@@ -187,17 +230,18 @@ type KlytGftReq struct {
 	NftCrdNo string `json:"nft_card_number" binding:"required"`    //NFT카드번호
 }
 
-// KlaytnNFT거래요청 요청
-type KlytNftTrscReq struct {
+// NFT거래요청 요청
+type NftTrscReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
 	NftCrdNo        string `json:"nft_card_number" binding:"required"`         //NFT카드번호
 	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
 	WltAddr         string `json:"wallet_address" binding:"required"`          //지갑주소
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+	BlkchnDvCd      string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
 }
 
 // KlaytnNFT거래요청 응답
-type KlytNftTrscReqReply struct {
+type NftTrscReqReply struct {
 	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
 	TrsnId   string `json:"transaction_id"`  //트랜잭션ID
 	NftTknId string `json:"nft_token_id"`    //NFT토큰ID

@@ -518,7 +518,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// 스마트컨트랙트 정보 가져옴
 		var smctrtInfo dbmlmafianft.SmctrtInfo
-		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001'", pMafCrdMing.SmctrtAddr).Order("regdt DESC").Take(&smctrtInfo)
+		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", pMafCrdMing.SmctrtAddr, pMafCrdMing.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
@@ -773,6 +773,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			// 사전에 등록되어있는 NFT카드 등록 ID를 가져옴
 			dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Scan(&nftCrdRegId)
 			if err := dbNftCrdInfo.Error; err != nil {
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}

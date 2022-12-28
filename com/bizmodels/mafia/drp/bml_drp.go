@@ -20,7 +20,7 @@ type MafNftCrdSaleInfoInqReply struct {
 }
 
 // 마피아NFT카드구매요청 요청
-type KlytMafNftCrdPchReq struct {
+type MafNftCrdPchReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`                    //회원번호
 	Pin_No          string `json:"pinnumber" binding:"required"`                        //핀번호
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
@@ -30,7 +30,7 @@ type KlytMafNftCrdPchReq struct {
 }
 
 // 마피아NFT카드구매요청 회신
-type KlytMafNftCrdPchReqReply struct {
+type MafNftCrdPchReqReply struct {
 	MafNftCrdNo     string `json:"mafi_nft_card_number"`         //마피아NFT카드번호
 	MafNftCrdNm     string `json:"mafi_nft_card_name"`           //마피아NFT카드명
 	MafNftCrdDestn  string `json:"mafi_nft_card_desctn"`         //마피아NFT카드설명
@@ -73,7 +73,9 @@ type KlytUtltyNftCrdPchReqReply struct {
 
 // 판매NFT카드목록조회 요청
 type SaleNftCrdListInq struct {
-	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	MmbNo          string `json:"member_number" binding:"required"`          //회원번호
+	SaleBlkchnDvCd string `json:"sl_blockchain_div_code" binding:"required"` //판매블록체인구분코드
+	SaleCoinTknCd  string `json:"sl_coin_token_code" binding:"required"`     //판매코인토큰코드
 }
 
 type NftCrdSaleInfo struct {
@@ -127,8 +129,8 @@ type SaleNftCrdInfoInqReply struct {
 	SaleImgUrl     string `json:"sl_img_url"`             //판매이미지URL
 }
 
-// Klaytn판매NFT카드구매
-type KlytSaleNftCrdPch struct {
+// 판매NFT카드구매
+type SaleNftCrdPch struct {
 	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
 	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
@@ -138,7 +140,7 @@ type KlytSaleNftCrdPch struct {
 	CoinTknQnt      string `json:"coin_token_quantity" binding:"required"`     //코인토큰수량
 }
 
-type KlytSaleNftCrdPchQuery struct {
+type SaleNftCrdPchQuery struct {
 	NftCrdDvCd     string `json:"nft_card_div_code"`   //NFT카드구분코드
 	NftCrdDvNm     string `json:"nft_card_div_name"`   //NFT카드구분명
 	NftCrdGrdCd    string `json:"nft_card_grade_code"` //NFT카드등급코드
@@ -160,8 +162,8 @@ type KlytSaleNftCrdPchQuery struct {
 	CoinTknQnt     string `json:"coin_token_quantity"`    //코인토큰수량
 }
 
-// Klaytn판매NFT카드구매
-type KlytSaleNftCrdPchReply struct {
+// 판매NFT카드구매
+type SaleNftCrdPchReply struct {
 	NftCrdDvCd     string `json:"nft_card_div_code"`      //NFT카드구분코드
 	NftCrdDvNm     string `json:"nft_card_div_name"`      //NFT카드구분명
 	NftCrdGrdCd    string `json:"nft_card_grade_code"`    //NFT카드등급코드

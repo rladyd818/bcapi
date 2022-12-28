@@ -3,6 +3,7 @@ package ethsdkservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
 	Test1155 "bcapi/lib/ethereumsdk/test1155"
@@ -12,11 +13,17 @@ import (
 	"math/big"
 	"strings"
 
+	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
+
+	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
-	"github.com/ethereum/go-ethereum/common"
+	ethcommon "github.com/ethereum/go-ethereum/common"
+	ethTypes "github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/web3"
 )
 
 // 환경설정
@@ -55,9 +62,9 @@ func EthBalance(pClient *ethclient.Client, pAddr string) (string, bool, string, 
 }
 
 // EthCoinSend : 코인전송
-func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsAddr string, pRecvAddr string, pTrmsCoin int64, pGasPrice int64, pGas int64) (common.Hash, bool, string, string) {
+func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsAddr string, pRecvAddr string, pTrmsCoin int64, pGasPrice int64, pGas int64) (ethcommon.Hash, bool, string, string) {
 
-	var rtnInfo common.Hash
+	var rtnInfo ethcommon.Hash
 	var txErr error
 	var key *keystore.Key
 	var errCd string
@@ -80,7 +87,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		balance, err := pClient.BalanceAt(context.Background(), key.Address, nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->BalanceAt", err)
-			return rtnInfo, false, bcncommon.E000200004, bcncommon.E000200004Msg
+			return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->balance", balance)
 
@@ -90,11 +97,11 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, key.PrivateKey, key.Address.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pTrmsCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->TransferEth", txErr)
-				return rtnInfo, false, bcncommon.E000200001, bcncommon.E000200001Msg
+				return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 			utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->retInfo", rtnInfo)
 		} else {
-			return rtnInfo, false, bcncommon.E000200005, bcncommon.E000200005Msg
+			return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	} else {
 
@@ -102,7 +109,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		privateKey, err := crypto.HexToECDSA(pPrvtKy)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->HexToECDSA", err)
-			return rtnInfo, false, bcncommon.E000200003, bcncommon.E000200003Msg
+			return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
 		// Function requires the public address of the account we're sending from -- which we can derive from the private key.
@@ -110,7 +117,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
 		if !ok {
 			utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->publicKeyECDSA", ok)
-			return rtnInfo, false, bcncommon.E000200003, bcncommon.E000200003Msg
+			return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
 		fromAddress := crypto.PubkeyToAddress(*publicKeyECDSA)
@@ -119,7 +126,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 		balance, err := pClient.BalanceAt(context.Background(), fromAddress, nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->BalanceAt", err)
-			return rtnInfo, false, bcncommon.E000200004, bcncommon.E000200004Msg
+			return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->balance", balance)
 
@@ -129,7 +136,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 			rtnInfo, txErr = ethsdkutility.TransferEth(pClient, privateKey, fromAddress.Hex(), pRecvAddr, ethsdkutility.ChgHexOxAdd(pTrmsCoin, 16), ethsdkutility.ChgHexOxAdd(pGasPrice, 16), ethsdkutility.ChgHexOxAdd(pGas, 16))
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "EthCoinSend->TransferEth", err)
-				return rtnInfo, false, bcncommon.E000200001, bcncommon.E000200001Msg
+				return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 			utility.PrintLog(bcncommon.SystemLogDebug, "EthCoinSend->retInfo", rtnInfo)
 		}
@@ -203,7 +210,7 @@ func EthSmctrtTest1155Deploy(pClient *ethclient.Client, pAddr string) (string, s
 // EthSmctrtPriceLoad : Price smart contract load
 func EthSmctrtTest1155Load(pClient *ethclient.Client, pAddr string) (bool, string, string) {
 
-	addr := common.HexToAddress(pAddr)
+	addr := ethcommon.HexToAddress(pAddr)
 	instance, err := Test1155.NewTest1155(addr, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtTest1155Load->NewPrice", err)
@@ -220,7 +227,7 @@ func EthSmctrtTest1155Load(pClient *ethclient.Client, pAddr string) (bool, strin
 // EthSmctrtPriceLoad : Price smart contract load
 func EthSmctrtPriceLoad(pClient *ethclient.Client, pAddr string) (bool, string, string) {
 
-	addr := common.HexToAddress(pAddr)
+	addr := ethcommon.HexToAddress(pAddr)
 	instance, err := Price.NewPrice(addr, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcLoad->NewPrice", err)
@@ -237,11 +244,11 @@ func EthSmctrtPriceLoad(pClient *ethclient.Client, pAddr string) (bool, string, 
 // EthSmctrtPriceInq : 현재  값 조회
 func EthSmctrtTest1155Inq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, pAddr string, pPrvtKy string) (string, bool, string, string) {
 
-	var rtnVal common.Address
+	var rtnVal ethcommon.Address
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
 
-	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+	smctrtPrcaddr := ethcommon.HexToAddress(pSmctrtAddr)
 	instance, err := Test1155.NewTest1155(smctrtPrcaddr, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
@@ -283,7 +290,7 @@ func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr stri
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
 
-	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+	smctrtPrcaddr := ethcommon.HexToAddress(pSmctrtAddr)
 	instance, err := Price.NewPrice(smctrtPrcaddr, pClient)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EthSmartcontractQueryTest", err)
@@ -325,7 +332,7 @@ func EthSmctrtMint(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, 
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
 
-	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+	smctrtPrcaddr := ethcommon.HexToAddress(pSmctrtAddr)
 
 	instance, err := Test1155.NewTest1155(smctrtPrcaddr, pClient)
 	if err != nil {
@@ -346,7 +353,7 @@ func EthSmctrtMint(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, 
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errCd", errCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errMsg", errMsg)
 
-		to := common.HexToAddress(pAddr)
+		to := ethcommon.HexToAddress(pAddr)
 		tx, err := instance.Mint(transactOpts, to, big.NewInt(1), big.NewInt(1))
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "EthSmctrtPrcSave->SetPrice", err)
@@ -369,7 +376,7 @@ func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
 
-	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+	smctrtPrcaddr := ethcommon.HexToAddress(pSmctrtAddr)
 
 	instance, err := Price.NewPrice(smctrtPrcaddr, pClient)
 	if err != nil {
@@ -412,7 +419,7 @@ func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->pPrvtKy", pPrvtKy)
 
-	smctrtPrcaddr := common.HexToAddress(pSmctrtAddr)
+	smctrtPrcaddr := ethcommon.HexToAddress(pSmctrtAddr)
 
 	instance, err := Test1155.NewTest1155(smctrtPrcaddr, pClient)
 	if err != nil {
@@ -433,7 +440,7 @@ func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errCd", errCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "EthSmctrtPrcSave->errMsg", errMsg)
 
-		account := common.HexToAddress(pAddr)
+		account := ethcommon.HexToAddress(pAddr)
 		// callOptions := &bind.CallOpts{From: key.Address}
 		rtnVal, err := instance.BalanceOf(nil, account, big.NewInt(0))
 		if err != nil {
@@ -447,4 +454,180 @@ func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 	}
 
 	return rtnVal, true, "", ""
+}
+
+// GetLatestBlockNumber : *ethclient.Client에 연결된 체인의 마지막 블록번호를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client, ctx context.Context
+// @Return uint64, error
+func GetLatestBlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	block, err := client.BlockByNumber(ctx, nil)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlockNumber->BlockByNumber", err.Error())
+		return 0, err
+	}
+
+	return block.NumberU64(), nil
+}
+
+// GetBlockByNumber : *ethclient.Client에 연결된 체인에서 블록번호에 해당하는 블록을 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client, bNumber uint64, ctx context.Context
+// @Return *web3.Block
+func GetBlockByNumber(client *ethclient.Client, bNumber uint64, ctx context.Context) (*ethTypes.Block, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	blockNumber := new(big.Int).SetUint64(bNumber)
+	block, err := client.BlockByNumber(ctx, blockNumber)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err.Error())
+		return &ethTypes.Block{}, err
+	}
+
+	return block, nil
+}
+
+// CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
+// @Summary :
+// @Description :
+// @Param tx interface{}, client *ethclient.Client
+// @Return bool
+func CheckTxHash(tx *ethTypes.Transaction, client *ethclient.Client, ctx context.Context) (bool, *ethTypes.Transaction) {
+
+	var ret bool
+	txByHash, isPending, err := client.TransactionByHash(ctx, tx.Hash())
+	switch err {
+	case ethereum.NotFound:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxHash-->TransactionByHash", "block not created yet")
+
+	case nil:
+		if txByHash == nil {
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxHash-->TransactionByHash", "receipt is nil")
+		} else if isPending {
+			/*
+				** 이더리움 클라이언트의 TransactionByHash로 받는 *ethTypes.Transaction구조체에는 BlockNumber필드가 존재하지 않음 **
+				https://github.com/ethereum/go-ethereum/issues/15210
+			*/
+			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxHash-->TransactionByHash", "transaction '"+tx.Hash().String()+"' is pending")
+		} else {
+			// 성공
+			ret = true
+		}
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxHash-->TransactionReceipt", err.Error())
+	}
+
+	return ret, txByHash
+}
+
+// GetTransactionReceipt : *ethclient.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client, hashHex string, ctx context.Context
+// @Return *ethTypes.Receipt, error
+func GetTransactionReceipt(client *ethclient.Client, hashHex string, ctx context.Context) (*ethTypes.Receipt, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	comHash := ethcommon.HexToHash(hashHex)
+	receipt, err := client.TransactionReceipt(ctx, comHash)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceipt->TransactionReceipt", err.Error())
+		return &ethTypes.Receipt{}, err
+	}
+
+	// 동작상의 에러는 없지만 아직 receipt이 생성되지 않은 경우를 처리하기 위함
+	if err == nil {
+		if receipt == nil {
+			return nil, ethereum.NotFound
+		}
+	}
+
+	return receipt, nil
+}
+
+// GetTransactionReceiptNew : web3.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수(effectiveGasPrice포함)
+// @Summary :
+// @Description :
+// @Param txHash ethcommon.Hash, client *ethclient.Client
+// @Return *klaytnmodel.ReceiptNew, error
+func GetTransactionReceiptNew(txHash ethcommon.Hash, client *ethclient.Client, ctx context.Context) (*klaytnmodel.ReceiptNew, error) {
+
+	// var receipt *klaytnmodel.ReceiptNew
+	ethReceipt, err := client.TransactionReceipt(ctx, txHash)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceiptNew->TransactionReceipt", err.Error())
+		return &klaytnmodel.ReceiptNew{}, err
+	}
+
+	// 동작상의 에러는 없지만 아직 receipt이 생성되지 않은 경우를 처리하기 위함
+	if err == nil {
+		if ethReceipt == nil {
+			return nil, ethereum.NotFound
+		}
+	}
+
+	receipt := &klaytnmodel.ReceiptNew{
+		PostState:         ethReceipt.PostState,
+		Status:            ethReceipt.Status,
+		CumulativeGasUsed: ethReceipt.CumulativeGasUsed,
+		Bloom:             ethReceipt.Bloom,
+		Logs:              ethReceipt.Logs,
+		TxHash:            common.Hash(ethReceipt.TxHash),
+		TxIndex:           uint64(ethReceipt.TransactionIndex),
+		ContractAddress:   common.BytesToAddress(ethReceipt.ContractAddress.Bytes()),
+		GasUsed:           ethReceipt.GasUsed,
+		BlockHash:         common.Hash(ethReceipt.BlockHash),
+		BlockNumber:       ethReceipt.BlockNumber.Uint64(),
+	}
+
+	return receipt, err
+}
+
+// BlockNumber : client *ethclient.Client에 연결된 체인에서 블록번호를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client
+// @Return uint64, error
+func BlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) {
+	ret, err := client.BlockNumber(ctx)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->BlockNumber", err.Error())
+		return uint64(0), err
+	}
+
+	return ret, nil
+}
+
+// SendCoin : 코인을 전송하는 함수
+// @Summary :
+// @Description :
+// @Param sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client
+// @Return *web3.Transaction, string
+func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*web3.Transaction, string) {
+	commonTxData, errMsg := ethsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := ethmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       sendCoinInfo.To,
+		FromAddr:     sendCoinInfo.Account,
+		Input:        make([]byte, 0),
+		Value:        value,
+	}
+
+	return ethsdkutility.SendTx(txData)
 }

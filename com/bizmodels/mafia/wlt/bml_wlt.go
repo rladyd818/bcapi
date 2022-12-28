@@ -2,11 +2,14 @@ package wlt
 
 // 클레이튼지갑생성 요청
 type KlytWltCre struct {
-	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 }
 
 // 회원지갑목록조회 지갑목록
 type WltList struct {
+	BlkchnDvCd    string `json:"blockchain_div_code"`   //블록체인구분코드
+	BlkchnDvNm    string `json:"blockchain_div_name"`   //블록체인구분명
 	CoinTknCd     string `json:"coin_token_code"`       //코인토큰코드
 	CoinTknNm     string `json:"coin_token_name"`       //코인토큰명
 	CoinTknImgUrl string `json:"coin_token_img_url"`    //코인토큰이미지url
@@ -47,6 +50,7 @@ type MmbWltDptwdlListInqReply struct {
 // 클레이튼지갑출금요청 요청
 type KlytWltWdrwReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	BlkchnDvCd      string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`         //코인토큰코드
 	RcvWltAddr      string `json:"receive_wallet_address" binding:"required"`  //입금지갑주소
 	RcvCoinQnt      string `json:"receive_coin_quantity" binding:"required"`   //입금코인수량
@@ -57,6 +61,31 @@ type KlytWltWdrwReq struct {
 
 // 클레이튼지갑출금요청 응답
 type KlytWltWdrwReqReply struct {
+	TrmsStCd string `json:"tranmsn_state_code"` //전송상태코드
+	TrmsStNm string `json:"tranmsn_state_name"` //전송상태명
+}
+
+type WdrwWltQnt struct {
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"`       //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`           //코인토큰코드
+	WdrwTknQnt string `json:"withdrawal_token_quantity" binding:"required"` //출금토큰수량
+}
+
+// 지갑토큰출금요청 요청
+type WltTknWdrwReq struct {
+	MmbNo           string       `json:"member_number" binding:"required"`                   //회원번호
+	CoinTknCd       string       `json:"coin_token_code" binding:"required"`                 //코인토큰코드
+	RcvBlkchnDvCd   string       `json:"receive_blockchain_div_code" binding:"required"`     //입금블록체인구분코드
+	RcvWltAddr      string       `json:"receive_wallet_address" binding:"required"`          //입금지갑주소
+	RcvCoinQnt      string       `json:"receive_coin_quantity" binding:"required"`           //입금코인수량
+	TrmsComm        string       `json:"tranmsn_commis" binding:"required"`                  //전송수수료
+	Pin_No          string       `json:"pinnumber" binding:"required"`                       //핀번호
+	GoglOtimpCertNo string       `json:"gogle_otp_certfc_number" binding:"required"`         //구글OTP인증번호
+	WdrwWltQntList  []WdrwWltQnt `json:"withdrawal_wallet_quantity_list" binding:"required"` //출금지갑수량목록
+}
+
+// 지갑토큰출금요청 회신
+type WltTknWdrwReqReply struct {
 	TrmsStCd string `json:"tranmsn_state_code"` //전송상태코드
 	TrmsStNm string `json:"tranmsn_state_name"` //전송상태명
 }

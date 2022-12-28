@@ -122,22 +122,22 @@ func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 	}
 }
 
-// function name : KlytMafNftCrdPchReq
-// @Summary : Klaytn 마피아 NFT 카드 구매 요청
+// function name : MafNftCrdPchReq
+// @Summary : 마피아 NFT 카드 구매 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlytMafNftCrdPchReq(c *gin.Context) {
+func MafNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.KlytMafNftCrdPchReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.MafNftCrdPchReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -148,7 +148,7 @@ func KlytMafNftCrdPchReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob(db, reqInfo.D.(*bmlmafiadrp.KlytMafNftCrdPchReq), mmbInfo, client)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdPchReq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -337,7 +337,7 @@ func KlytSaleNftCrdPchReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.KlytSaleNftCrdPch)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.SaleNftCrdPch)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -348,7 +348,7 @@ func KlytSaleNftCrdPchReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytSaleNftCrdPchReqJob(db, reqInfo.D.(*bmlmafiadrp.KlytSaleNftCrdPch), mmbInfo, client)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.SaleNftCrdPchReqJob(db, reqInfo.D.(*bmlmafiadrp.SaleNftCrdPch), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
