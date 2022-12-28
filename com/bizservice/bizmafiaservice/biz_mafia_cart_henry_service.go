@@ -1375,13 +1375,13 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq) (bmlmafiacart.CartMainInfoInqReply, bool, string, string) {
 
 	var (
-		reply                 bmlmafiacart.CartMainInfoInqReply
-		mmbCartLists          []bmlmafiacart.MmbCartForCartMainInfoInq
-		rcmdCarts             []bmlmafiacart.RcmdCartForCartMainInfoInq
-		err                   error
-		enc                   *utility.ErrNCode
-		cartOpenPosbYn        string
-		crdValid, baseQ, subQ *gorm.DB
+		reply          bmlmafiacart.CartMainInfoInqReply
+		mmbCartLists   []bmlmafiacart.MmbCartForCartMainInfoInq
+		rcmdCarts      []bmlmafiacart.RcmdCartForCartMainInfoInq
+		err            error
+		enc            *utility.ErrNCode
+		cartOpenPosbYn string
+		crdValid, subQ *gorm.DB
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -1408,20 +1408,12 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		reply.RcmdCartList = make([]bmlmafiacart.RcmdCartForCartMainInfoInq, 0)
 	}
 
-	// 카르텔 상태를 요청정보에 따라 조회 하도록 서브쿼리 작성
-	if len(pRequest.CartStCdList) > 0 {
-		baseQ = db.Table(`cart`).
-			Where(`cart_st_cd in ?`, pRequest.CartStCdList)
-	} else {
-		baseQ = db.Table(`cart`).
-			Where(`cart_st_cd <> ? and cart_st_cd <> ?`, bcnmafiacart.CartSuspend, bcnmafiacart.CartLockOut)
-	}
 	// 나의 카르텔의 점수를 위한 서브쿼리
 	subQ = db.Select(`cart.cart_reg_id
 							, sah.mmb_reg_id
 							, sah.scor`).
 		// 중단, 폐쇄가 아닌 카르텔
-		Table(`(select * from cart where cart_st_cd <> ? and cart_st_cd <> ?) cart`, bcnmafiacart.CartSuspend, bcnmafiacart.CartLockOut).
+		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) cart`, bcnmafiacart.CartUsing).
 		// 각 카르텔의 회원점수
 		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) sah
 					on sah.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId)
@@ -1436,7 +1428,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					, mcsah.scor                                                                        scor
 					`).
 		// 중단, 폐쇄가 아닌 카르텔
-		Table(`(?) c`, baseQ).
+		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
 					on ci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc
