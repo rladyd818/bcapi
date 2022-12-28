@@ -3,6 +3,7 @@ package ethsdkservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
 	Test1155 "bcapi/lib/ethereumsdk/test1155"
@@ -22,6 +23,7 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/web3"
 )
 
 // 환경설정
@@ -454,6 +456,45 @@ func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 	return rtnVal, true, "", ""
 }
 
+// GetLatestBlockNumber : *ethclient.Client에 연결된 체인의 마지막 블록번호를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client, ctx context.Context
+// @Return uint64, error
+func GetLatestBlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	block, err := client.BlockByNumber(ctx, nil)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlockNumber->BlockByNumber", err.Error())
+		return 0, err
+	}
+
+	return block.NumberU64(), nil
+}
+
+// GetBlockByNumber : *ethclient.Client에 연결된 체인에서 블록번호에 해당하는 블록을 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client, bNumber uint64, ctx context.Context
+// @Return *web3.Block
+func GetBlockByNumber(client *ethclient.Client, bNumber uint64, ctx context.Context) (*ethTypes.Block, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	blockNumber := new(big.Int).SetUint64(bNumber)
+	block, err := client.BlockByNumber(ctx, blockNumber)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err.Error())
+		return &ethTypes.Block{}, err
+	}
+
+	return block, nil
+}
+
 // CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
 // @Summary :
 // @Description :
@@ -488,10 +529,37 @@ func CheckTxHash(tx *ethTypes.Transaction, client *ethclient.Client, ctx context
 	return ret, txByHash
 }
 
+// GetTransactionReceipt : *ethclient.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client, hashHex string, ctx context.Context
+// @Return *ethTypes.Receipt, error
+func GetTransactionReceipt(client *ethclient.Client, hashHex string, ctx context.Context) (*ethTypes.Receipt, error) {
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	comHash := ethcommon.HexToHash(hashHex)
+	receipt, err := client.TransactionReceipt(ctx, comHash)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetTransactionReceipt->TransactionReceipt", err.Error())
+		return &ethTypes.Receipt{}, err
+	}
+
+	// 동작상의 에러는 없지만 아직 receipt이 생성되지 않은 경우를 처리하기 위함
+	if err == nil {
+		if receipt == nil {
+			return nil, ethereum.NotFound
+		}
+	}
+
+	return receipt, nil
+}
+
 // GetTransactionReceiptNew : web3.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수(effectiveGasPrice포함)
 // @Summary :
 // @Description :
-// @Param txHash ethcommon.Hash
+// @Param txHash ethcommon.Hash, client *ethclient.Client
 // @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash ethcommon.Hash, client *ethclient.Client, ctx context.Context) (*klaytnmodel.ReceiptNew, error) {
 
@@ -524,4 +592,42 @@ func GetTransactionReceiptNew(txHash ethcommon.Hash, client *ethclient.Client, c
 	}
 
 	return receipt, err
+}
+
+// BlockNumber : client *ethclient.Client에 연결된 체인에서 블록번호를 가져오는 함수
+// @Summary :
+// @Description :
+// @Param client *ethclient.Client
+// @Return uint64, error
+func BlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) {
+	ret, err := client.BlockNumber(ctx)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BlockNumber->BlockNumber", err.Error())
+		return uint64(0), err
+	}
+
+	return ret, nil
+}
+
+// SendCoin : 코인을 전송하는 함수
+// @Summary :
+// @Description :
+// @Param sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client
+// @Return *web3.Transaction, string
+func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*web3.Transaction, string) {
+	commonTxData, errMsg := ethsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := ethmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       sendCoinInfo.To,
+		FromAddr:     sendCoinInfo.Account,
+		Input:        make([]byte, 0),
+		Value:        value,
+	}
+
+	return ethsdkutility.SendTx(txData)
 }

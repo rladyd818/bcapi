@@ -21,15 +21,9 @@ type MmbWltListInq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-type UnfyCoinTknInfo struct {
-	CoinTknUnfyCd string `json:"coin_token_unify_code"` //코인토큰통합코드
-	HoldCoinQnt   string `json:"holding_coin_quantity"` //보유코인수량
-}
-
 // 회원지갑목록조회 응답
 type MmbWltListInqReply struct {
-	UnfyCoinTknInfo UnfyCoinTknInfo `json:"unify_coin_token_info"` //통합코인토큰정보
-	WltList         []WltList       `json:"wallet_list"`           //지갑목록
+	WltList []WltList `json:"wallet_list"` //지갑목록
 }
 
 // 입출금목록

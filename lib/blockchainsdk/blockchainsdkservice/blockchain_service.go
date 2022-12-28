@@ -94,3 +94,63 @@ func GetTransactionReceiptNew(txHash interface{}, client interface{}, ctx contex
 
 	return receipt, err
 }
+
+// // GetCommonTxData : 지갑키, 개인키, 체인ID를 담은 구조체를 반환하는 함수
+// // @Summary :
+// // @Description :
+// // @Param keyPath string, bucket int, password string, client web3.Client
+// // @Return klaytn_model.CommonTxData, string
+// func GetCommonTxData(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
+// 	key, err := GetKey(keyPath, bucket, password)
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetKey")
+// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+// 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
+// 	}
+
+// 	privateKey, err := GetPrivateKey(key)
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey")
+// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+// 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
+// 	}
+
+// 	chainID, err := client.GetChainID(context.Background())
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID")
+// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+// 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
+// 	}
+
+// 	return klaytn_model.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
+// }
+
+// // GetCommonTxDataNew : 지갑키, 개인키(ethereum), 체인ID를 담은 구조체를 반환하는 함수(EIP-1559 트랜잭션 사용)
+// // @Summary :
+// // @Description :
+// // @Param keyPath string, bucket int, password string, client web3.Client
+// // @Return klaytn_model.CommonTxData, string
+// func GetCommonTxDataNew(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
+// 	key, err := GetKey(keyPath, bucket, password)
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetKey")
+// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+// 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
+// 	}
+
+// 	privateKey, err := GetPrivateKeyEth(key)
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetPrivateKey")
+// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+// 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
+// 	}
+
+// 	chainID, err := client.GetChainID(context.Background())
+// 	if err != nil {
+// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetChainID")
+// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+// 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
+// 	}
+
+// 	return klaytn_model.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
+// }
