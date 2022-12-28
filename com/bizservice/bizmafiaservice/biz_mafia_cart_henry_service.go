@@ -1375,13 +1375,13 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq) (bmlmafiacart.CartMainInfoInqReply, bool, string, string) {
 
 	var (
-		reply          bmlmafiacart.CartMainInfoInqReply
-		mmbCartLists   []bmlmafiacart.MmbCartForCartMainInfoInq
-		rcmdCarts      []bmlmafiacart.RcmdCartForCartMainInfoInq
-		err            error
-		enc            *utility.ErrNCode
-		cartOpenPosbYn string
-		crdValid, subQ *gorm.DB
+		reply                 bmlmafiacart.CartMainInfoInqReply
+		mmbCartLists          []bmlmafiacart.MmbCartForCartMainInfoInq
+		rcmdCarts             []bmlmafiacart.RcmdCartForCartMainInfoInq
+		err                   error
+		enc                   *utility.ErrNCode
+		cartOpenPosbYn        string
+		crdValid, baseQ, subQ *gorm.DB
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -1408,33 +1408,42 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		reply.RcmdCartList = make([]bmlmafiacart.RcmdCartForCartMainInfoInq, 0)
 	}
 
-	// 회원카르텔목록 - 내가 가입한 카르텔. 카르텔상태 : 운영중, 회원상태 : 회원등록완료, 상태정지, 상태휴면
-	subQ = db.Select(`c.cart_reg_id
-                     , c.cart_no
-                     , c.cart_nm
-                     , mcsah.scor`).
-		Table(`(select * from cart where cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
+	// 카르텔 상태를 요청정보에 따라 조회 하도록 서브쿼리 작성
+	if len(pRequest.CartStCdList) > 0 {
+		baseQ = db.Table(`cart`).
+			Where(`cart_st_cd in ?`, pRequest.CartStCdList)
+	} else {
+		baseQ = db.Table(`cart`).
+			Where(`cart_st_cd <> ? and cart_st_cd <> ?`, bcnmafiacart.CartSuspend, bcnmafiacart.CartLockOut)
+	}
+	// 나의 카르텔의 점수를 위한 서브쿼리
+	subQ = db.Select(`cart.cart_reg_id
+							, sah.mmb_reg_id
+							, sah.scor`).
+		// 중단, 폐쇄가 아닌 카르텔
+		Table(`(select * from cart where cart_st_cd <> ? and cart_st_cd <> ?) cart`, bcnmafiacart.CartSuspend, bcnmafiacart.CartLockOut).
 		// 각 카르텔의 회원점수
-		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) mcsah
-					on mcsah.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId)
-	crdValid = db.Select(`cart.cart_no 																	CartNo
-						, cart_img.img_logic_path 															CartImgUrl
-						, cart.cart_nm 																		CartNm
-						, mmb_ntry_cart.cart_ntry_st_cd 													CartNtryStCd
-						, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStNm
-						, cart.scor                                                                         scor
-						`).
-		Table(`(select * from mmb_ntry_cart where mmb_reg_id = ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ? and cart_ntry_st_cd <> ?) mmb_ntry_cart`,
-			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoinReject, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
-		Joins(`inner join (SELECT * FROM mmb_info WHERE mmb_reg_id = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) and mmb_no = ?) mmb_info
-					on mmb_info.mmb_reg_id = mmb_ntry_cart.mmb_reg_id`,
-			pMmbInfo.MmbRegId, bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt, pRequest.MmbNo).
-		Joins(`inner join (?) cart
-					on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, subQ).
-		Joins(`left join (select * from cart_img where img_resol_cd = ?) cart_img
-					on cart_img.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.ImgSize1).
-		// 가입한 카르텔의 회원점수가 가장 높은 카르텔순 정렬
-		Order(`scor desc, cart.cart_nm asc`)
+		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) sah
+					on sah.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId)
+	// 카르텔 목록 및 나의 카르텔과 점수
+	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mcsah.scor desc, mnc.vist_tcnt desc, mnc.ntry_reqdt desc, c.cart_nm asc`)).
+		Select(`c.cart_no 																		CartNo
+					, ci.img_logic_path 																CartImgUrl
+					, c.cart_nm 																		CartNm
+					, mnc.cart_ntry_st_cd			 													CartNtryStCd
+					, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mnc.cart_ntry_st_cd) 			CartNtryStNm
+					, mcsah.scor                                                                        scor
+					`).
+		// 중단, 폐쇄가 아닌 카르텔
+		Table(`(?) c`, baseQ).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
+					on ci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc
+					on mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (?) mcsah
+					on mcsah.cart_reg_id = c.cart_reg_id
+					  and mcsah.mmb_reg_id = mnc.mmb_reg_id`, subQ)
 	err = crdValid.Scan(&mmbCartLists).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
