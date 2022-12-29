@@ -2469,12 +2469,13 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 }
 
 // CartIvtnMmbListInq : CART-05-001	카르텔  초대  회원  목록  조회
-// @Summary :
-// @Description : 가입대기 인원은 목록 조회되지 않음.
+// @Summary : 친구 기준이 아닌 모든 회원을 기준으로 미가입자 + 탈퇴 및 강제탈퇴 회원이 목록으로 회신됨.
+// @Description :
 // @Paramdb *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnMmbListInqReq
 // @Return bmlmafiacart.CartIvtnMmbListInqReply, bool, string, string
 func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnMmbListInqReq) (bmlmafiacart.CartIvtnMmbListInqReply, bool, string, string) {
 	var (
+		crdValid  *gorm.DB
 		err       error
 		enc       *utility.ErrNCode
 		mmbList   []bmlmafiacart.MmbForCartIvtnMmbListInq
@@ -2490,36 +2491,41 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnMmbListInq --> cartNEnty", cartNEnty)
 
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mf.regdt desc`)).
-		// 초대자의 가장 최근 초대일에 7일을 더한 것이 오늘날짜보다 작으면 초대가 가능한 조건이 되며, 초대 대상자가 카르텔에 등록되어 있지 않으면 초대 가능한 조건이 됨.
-		Select(`mi.mmb_no MmbNo
-					, nci.img_logic_path ProfNftCrdImgUrl
-					, mi.nick Nick
-					, if((select nrst_invdt
-						   from mmb_cart_frnd_ivtn
-						   where mmb_reg_id = ?
-						   order by nrst_invdt desc
-						   limit 1) is null, if(mnc.cart_reg_id is not null, 'N', 'Y'), if((if(now() >= date_add((select nrst_invdt
-																												  from mmb_cart_frnd_ivtn
-																												  where mmb_reg_id = ?
-																												  order by nrst_invdt desc
-																												  limit 1), interval 7
-																												 day), 'Y', 'N') = 'N'),
-																						   'N',
-																			   				if(mnc.cart_reg_id is not null, 'N', 'Y'))) IvtnPosbYn
-					`, pMmbInfo.MmbRegId, pMmbInfo.MmbRegId). // 초대자의회원등록번호
-		Table(`(select * from mmb_frnd where mmb_reg_id = ?) mf`, pMmbInfo.MmbRegId).
-		Joins(`inner join mmb_info mi
-					on mi.mmb_reg_id = mf.mmb_frnd_reg_id
-					and mmb_st_cd = ?`, bcnmafiamem.Step5Pinnumbersettupcompl).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
-		Joins(`left join mmb_ntry_cart mnc
-                    on mnc.mmb_reg_id = mi.mmb_reg_id
-					and mnc.cart_reg_id = (select cart.cart_reg_id from cart where cart_no = ?)`, pRequest.CartNo).
-		Where(`mi.nick like ?`, utility.GetLikeSearchSrchw(pRequest.Srchw)).
-		Order(`mi.nick asc`).
-		Scan(&mmbList).Error
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `FrndYn desc, Nick asc`)).
+		Raw(`? union ?`,
+			// 카르텔 비회원 조회
+			db.Select(`mi.mmb_no 							MmbNo
+								, nci.img_logic_path 				ProfNftCrdImgUrl
+								, mi.nick 							Nick
+								, if(mf.regdt is not null, ?, ?) 	FrndYn`, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+				// 회원상태 정상, 정지, 휴면인 회원
+				Table(`(select * from mmb_info where mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) mi`,
+					bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+				Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
+                		on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+				Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ?) mnc
+						on mnc.mmb_reg_id = mi.mmb_reg_id`, cartNEnty.CartRegId).
+				Joins(`left join (select * from mmb_frnd where mmb_reg_id = ?) mf
+						on mf.mmb_frnd_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+				Where(`cart_reg_id is null and Nick like ?`, utility.GetLikeSearchSrchw(pRequest.Srchw)),
+			// 카르텔 탈퇴 및 강제탈퇴회원 조회 - 탈퇴 7일 체크는 가입초대시 하게됨.
+			db.Select(`mi.mmb_no 							MmbNo
+								, nci.img_logic_path 				ProfNftCrdImgUrl
+								, mi.nick 							Nick
+								, if(mf.regdt is not null, ?, ?) 	FrndYn`, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+				// 회원상태 정상, 정지, 휴면인 회원
+				Table(`(select * from mmb_info where mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) mi`,
+					bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+				Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
+                		on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+				// 카르텔 탈퇴, 강제탉퇴
+				Joins(`inner join (select * from mmb_ntry_cart where cart_reg_id = ? and (cart_ntry_st_cd = ? or cart_ntry_st_cd = ?)) mnc
+						on mnc.mmb_reg_id = mi.mmb_reg_id`, cartNEnty.CartRegId, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
+				Joins(`left join (select * from mmb_frnd where mmb_reg_id = ?) mf
+						on mf.mmb_frnd_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+				Where(`Nick like ?`, utility.GetLikeSearchSrchw(pRequest.Srchw)),
+		)
+	err = crdValid.Scan(&mmbList).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartIvtnMmbListInq --> Scan(&mmbList)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
