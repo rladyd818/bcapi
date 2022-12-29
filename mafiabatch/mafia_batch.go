@@ -61,8 +61,9 @@ const (
 	bachExecRsltCdDone        = "BT00800003"
 
 	// internal use
-	bachExecJobCdInit  = ""
-	bachExecJobCdClear = "clear"
+	bachExecJobCdInit         = ""
+	bachExecJobCdClear        = "clear"
+	bachExecJobCdClearOnError = "clear on error"
 
 	mafiTokenDecimals = 8
 )
@@ -120,8 +121,8 @@ func SetWorks(b *batch.Batch) (err error) {
 			{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
 			{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
 			{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
-			{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
-			{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
+			//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
+			//{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
 			//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
 			//{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
 		}
