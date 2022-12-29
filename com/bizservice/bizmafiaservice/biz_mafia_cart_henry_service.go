@@ -4658,7 +4658,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, post.CartPostRegId).
 			Joins(`inner join post_vot_item
 					on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
-			Joins(`inner join post_vot_item_file
+			Joins(`left join post_vot_item_file
 					on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
 			Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ?) mpv
 					on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`, cartNEnty.CartRegId, pMmbInfo.MmbRegId).
@@ -6345,7 +6345,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, noticemttr.CartPostRegId).
 		Joins(`inner join post_vot_item
 					on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
-		Joins(`inner join post_vot_item_file
+		Joins(`left join post_vot_item_file
 					on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
 		Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ?) mpv
 					on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`, cartNEnty.CartRegId, pMmbInfo.MmbRegId).
