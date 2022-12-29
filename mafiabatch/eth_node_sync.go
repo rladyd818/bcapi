@@ -24,7 +24,7 @@ const ethSyncPeriodError = 3 * time.Second
 const ethBlockNum2Process = 2
 const ethBlockNum2ProcessFast = 4
 const ethBufferBlockNum = 5 // 60 secs
-const ethNodeSyncRtnNum = 16
+const ethNodeSyncRtnNum = 64
 const ethRetryThr = 3
 const ethReconThr = uint8(30)
 

@@ -1361,6 +1361,25 @@ func removeJobItemDump(key string) {
 	}
 }
 
+func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasUsed int64) (trsnId string, err error) {
+	client := w.MustGet("klaytn").(web3.Client)
+	var trsn *web3.Transaction
+	var errMsg string
+
+	if gasUsed == 0 {
+		trsn, errMsg = klaytnsdkservice.SendCoinNew(*sendCoinInfo, value, client)
+	} else {
+		trsn, errMsg = klaytnsdkservice.SendCoinWithFixedFee(*sendCoinInfo, value, client, gasPrice, gasUsed)
+	}
+
+	if strings.Compare(errMsg, "") == 0 {
+		return trsn.Hash.Hex()[2:], err
+	} else {
+		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachSendCoin->SendCoinNew", errMsg)
+		return "", errors.New(errMsg)
+	}
+}
+
 func klaytnSendApproveReq(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, bizWltAddr, smctrtCd string, gasPrice, gasLimit int64) (trsnId string, err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 
@@ -1378,25 +1397,6 @@ func klaytnSendApproveReq(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxIn
 		return trsn.Hash.Hex()[2:], nil
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "klaytnSendApproveReq->ExecNewTx", errMsg)
-		return "", errors.New(errMsg)
-	}
-}
-
-func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasUsed int64) (trsnId string, err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-	var trsn *web3.Transaction
-	var errMsg string
-
-	if gasUsed == 0 {
-		trsn, errMsg = klaytnsdkservice.SendCoinNew(*sendCoinInfo, value, client)
-	} else {
-		trsn, errMsg = klaytnsdkservice.SendCoinWithFixedFee(*sendCoinInfo, value, client, gasPrice, gasUsed)
-	}
-
-	if strings.Compare(errMsg, "") == 0 {
-		return trsn.Hash.Hex()[2:], err
-	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnBachSendCoin->SendCoinNew", errMsg)
 		return "", errors.New(errMsg)
 	}
 }

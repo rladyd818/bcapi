@@ -400,10 +400,10 @@ func main() {
 
 			ginEngine.Use(ethSdk(ethclientList))
 
-			b.Use("eth_url", useConfig.EthServer[1])
-			b.Use("eth", ethclientList[1])
+			b.Use("eth_url", useConfig.EthServer[0])
+			b.Use("eth", ethclientList[0])
 
-			chainID, nodeErr := ethclientList[1].ChainID(context.TODO())
+			chainID, nodeErr := ethclientList[0].ChainID(context.TODO())
 			if nodeErr == nil {
 				b.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
