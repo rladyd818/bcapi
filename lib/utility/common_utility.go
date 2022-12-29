@@ -951,8 +951,8 @@ func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string,
 }
 
 // GetLikeSearchSrchw : like 검색어 만들기
-func GetLikeSearchSrchw(pSrchw string) string {
-	return "%" + pSrchw + "%"
+func GetLikeSearchSrchw(pSrchw string, escStr string) string {
+	return "%" + escStr + pSrchw + "%"
 }
 
 // gin 응답 본문 로그 객체

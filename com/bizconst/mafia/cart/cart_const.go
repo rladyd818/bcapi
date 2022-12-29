@@ -2,6 +2,9 @@ package cart
 
 // 공통코드
 const (
+	// 검색 escape 문자열
+	EscStr = "#"
+
 	// YN flag
 	FlagY = "Y"
 	FlagN = "N"
