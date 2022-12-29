@@ -646,17 +646,13 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 		nft_destn,
 		sale_st_cd,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
-		sale_coin_tkn_cd,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_coin_tkn_cd) as sale_coin_tkn_nm,
-		sale_coin_tkn_qnt,
 		sale_legt_dv_cd,
 		sale_legt_price,
 		sale_img_url
 	`)
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Table("sale_nft_crd")
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004'")
-	//dbSaleNftCrdInfo = dbSaleNftCrdInfo.Order("")
-	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Scan(&ret.NftCrdSaleList)
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Find(&ret.NftCrdSaleList)
 	if err := dbSaleNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
@@ -664,13 +660,22 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 	}
 
 	for idx, saleInfo := range ret.NftCrdSaleList {
-		coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(saleInfo.SaleCoinTknCd, saleInfo.SaleLegtDvCd)
-		utility.PrintLog(bcncommon.SystemLogInfo, "SaleNftCrdListInqReqJob-->GetCoinLegtPriceRatio", "coinBasePrice", coinBasePrice.String())
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->GetCoinLegtPriceRatio")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
-			return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdListInqReply{}
+
+		// klaytn 판매정보
+		ok, errCd, errMsg, klayInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay, saleInfo.SaleLegtDvCd, saleInfo.SaleLegtPrice)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiadrp.SaleNftCrdListInqReply{}
 		}
+		ret.NftCrdSaleList[idx].SaleCoinTknList = append(ret.NftCrdSaleList[idx].SaleCoinTknList, klayInfo)
+
+		// eth 판매정보
+		ok, errCd, errMsg, ethInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainEthereum, bcnmafiacommon.CoinTknEth, saleInfo.SaleLegtDvCd, saleInfo.SaleLegtPrice)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiadrp.SaleNftCrdListInqReply{}
+		}
+		ret.NftCrdSaleList[idx].SaleCoinTknList = append(ret.NftCrdSaleList[idx].SaleCoinTknList, ethInfo)
+
+		// eth price
 
 		// coinBasePriceStr := coinBasePrice.String()
 		// startIdx := strings.Index(coinBasePriceStr, ".")
@@ -703,8 +708,6 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 
 		// 	ret.NftCrdSaleList[idx].SaleCoinTknQnt = coinBasePriceMul.Mul(decimal.NewFromInt(saleInfo.SaleLegtPrice)).Div(decimal.NewFromInt(mulTarget)).String()
 		// }
-		ret.NftCrdSaleList[idx].SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(saleInfo.SaleLegtPrice)).RoundCeil(3).String()
-		utility.PrintLog(bcncommon.SystemLogInfo, "SaleNftCrdListInqReqJob-->saleInfo", "SaleCoinTknQnt", ret.NftCrdSaleList[idx].SaleCoinTknQnt)
 	}
 
 	return true, "", "", ret
@@ -730,9 +733,6 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 		sale_st_cd,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
 		sale_blkchn_dv_cd as blkchn_dv_cd,
-		sale_coin_tkn_cd,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_coin_tkn_cd) as sale_coin_tkn_nm,
-		sale_coin_tkn_qnt,
 		sale_legt_dv_cd,
 		sale_legt_price,
 		sale_img_url
@@ -746,15 +746,15 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
 	}
 
-	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(ret.SaleCoinTknCd, ret.SaleLegtDvCd)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdInfoInqReqJob-->GetCoinLegtPriceRatio")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
-		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
+	// 코인 토큰 코드에 따른 판매정보
+	ok, errCd, errMsg, saleInfo := GetCoinTknSlInfo(db, pSaleNftCrdInfoInq.BlkchnDvCd, pSaleNftCrdInfoInq.SaleCoinTknCd, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafiadrp.SaleNftCrdInfoInqReply{}
 	}
-
-	utility.PrintLog(bcncommon.SystemLogInfo, "SaleNftCrdListInqReqJob-->saleInfo", "SaleCoinTknQnt", ret.SaleCoinTknQnt)
-	ret.SaleCoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(ret.SaleLegtPrice)).RoundCeil(3).String()
+	ret.BlkchnDvCd = saleInfo.BlkchnDvCd
+	ret.SaleCoinTknCd = saleInfo.SaleCoinTknCd
+	ret.SaleCoinTknNm = saleInfo.SaleCoinTknNm
+	ret.SaleCoinTknQnt = saleInfo.SaleCoinTknQnt
 
 	return true, "", "", ret
 }
@@ -824,7 +824,7 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 	}
 
 	// 가격 계산
-	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(SaleNftCrd.SaleCoinTknCd, SaleNftCrd.SaleLegtDvCd)
+	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(pSaleNftCrdPch.CoinTknCd, SaleNftCrd.SaleLegtDvCd)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdPchReqJob-->GetCoinLegtPriceRatio")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -874,7 +874,7 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
-	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, wlt_reg_seq").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, SaleNftCrd.SaleBlkchnDvCd, SaleNftCrd.SaleCoinTknCd).Take(&wltInfo)
+	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, wlt_reg_seq, blkchn_dv_cd").Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pSaleNftCrdPch.CoinTknCd).Take(&wltInfo)
 	if err := dbMmbWltInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdPchReqJob-->dbMmbWltInfo.Take")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -948,8 +948,8 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 
 		wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
 			TrscRegId:    utility.MakeBizID("T", 5),
-			BlkchnDvCd:   SaleNftCrd.SaleBlkchnDvCd,
-			CoinTknCd:    SaleNftCrd.SaleCoinTknCd,
+			BlkchnDvCd:   wltInfo.BlkchnDvCd,
+			CoinTknCd:    pSaleNftCrdPch.CoinTknCd,
 			TrmsDvCd:     trmsStCd,
 			TrmsStCd:     bcnmafiacommon.TxStatusS,
 			WdrwMmbRegId: pMmbInfo.MmbRegId,
@@ -991,8 +991,8 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 			UdtkMmbRegId:    pMmbInfo.MmbRegId,
 			UdtkWltAddr:     wltInfo.WltAddr,
 			Trddy:           srvrTime,
-			TrscBlkchnDvCd:  SaleNftCrd.SaleBlkchnDvCd,
-			TrscCoinTknCd:   SaleNftCrd.SaleCoinTknCd,
+			TrscBlkchnDvCd:  wltInfo.BlkchnDvCd,
+			TrscCoinTknCd:   pSaleNftCrdPch.CoinTknCd,
 			TrscCoinQnt:     crdPrice,                // 코인혹은 토큰
 			TrscCommCoinQnt: decimal.NewFromFloat(0), // 내부거래이므로 수수료 0으로 고정
 			TrscCpldt:       sql.NullTime{Time: srvrTime, Valid: true},
@@ -1042,14 +1042,14 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 	// 구매후 갱신되어야할 회원 밸런스값 (보유밸런스 - 판매가격)
 	afterBuyQnt := wltInfo.HoldCoinQnt.Sub(totalPrice)
 
-	dbWltInfoUpdate := tx.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, SaleNftCrd.SaleCoinTknCd).UpdateColumns(map[string]interface{}{
+	dbWltInfoUpdate := tx.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pSaleNftCrdPch.CoinTknCd).UpdateColumns(map[string]interface{}{
 		"hold_coin_qnt": afterBuyQnt,
 		"moddt":         srvrTime,
 	})
 
 	if err := dbWltInfoUpdate.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdPchReqJob-->dbWltInfoUpdate.UpdateColumns", "mmb_reg_id", pMmbInfo.MmbRegId, "coin_token_code", SaleNftCrd.SaleCoinTknCd, "afterBuyQnt", afterBuyQnt.String())
+		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdPchReqJob-->dbWltInfoUpdate.UpdateColumns", "mmb_reg_id", pMmbInfo.MmbRegId, "coin_token_code", pSaleNftCrdPch.CoinTknCd, "afterBuyQnt", afterBuyQnt.String())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.SaleNftCrdPchReply{}
 	}
@@ -1089,4 +1089,34 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 	ret.SaleStNm = SaleNftCrd.SaleStNm
 
 	return true, "", "", ret
+}
+
+func GetCoinTknSlInfo(db *gorm.DB, blkchnDvCd string, coinTknCd string, saleLegtDvCd string, SaleLegtPrice int64) (bool, string, string, bmlmafiadrp.SaleCoinTknInfo) {
+	// 판매정보
+	saleCoinTkn := bmlmafiadrp.SaleCoinTknInfo{
+		BlkchnDvCd:    blkchnDvCd,
+		SaleCoinTknCd: coinTknCd,
+	}
+
+	// 코인토큰이름 구함
+	dbCoinTknInfo := db.Select("com_cd_nm").Table("com_cd_info").Where("com_cd = ?", coinTknCd).Take(&saleCoinTkn.SaleCoinTknNm)
+	if err := dbCoinTknInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbKlayCoinInfo.Take")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleCoinTknInfo{}
+	}
+
+	// klay price
+	klayCoinBasePrice, _, err := utility.GetCoinLegtPriceRatio(coinTknCd, saleLegtDvCd)
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetCoinTknSlInfo-->GetCoinLegtPriceRatio", "klayCoinBasePrice", klayCoinBasePrice.String())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetCoinTknSlInfo-->GetCoinLegtPriceRatio")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
+		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleCoinTknInfo{}
+	}
+
+	saleCoinTkn.SaleCoinTknQnt = klayCoinBasePrice.Mul(decimal.NewFromInt(SaleLegtPrice)).RoundCeil(3).String()
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetCoinTknSlInfo-->saleInfo", "SaleCoinTknQnt", saleCoinTkn.SaleCoinTknQnt)
+
+	return true, "", "", saleCoinTkn
 }
