@@ -64,10 +64,10 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap : ", coopcoMmbCntnHrCntnHrTimeGap)
 
 		// 10분 내에 접속한 요청은 비정상 요청으로 간주하고 오류 발생
-		//if coopcoMmbCntnHrCntnHrTimeGap.Minutes() <= 10 {
-		//	utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap err : ", coopcoMmbCntnHrCntnHrTimeGap)
-		//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//}
+		if coopcoMmbCntnHrCntnHrTimeGap.Minutes() <= 10 {
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap err : ", coopcoMmbCntnHrCntnHrTimeGap)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 	}
 
 	// Redis nft 전송 로그 조회 : sha512(회원번호+nft카드등급코드) 등록된 정보 조회하여 중복된 요청인지 체크, 중복 시 오류 발생, 저장된 정보가 없으면 정상 처리
