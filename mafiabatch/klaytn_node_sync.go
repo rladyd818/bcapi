@@ -311,16 +311,25 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 
 func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
 	var trmsVal decimal.Decimal
-	var trsnKindCd string
+	var trsnKindCd, smctrtAddr4Db string
 
-	smctrtAddr4Db := ""
-	if strings.Compare(trmsDvCd, trmsDvCdCoin) == 0 {
+	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
+	if strings.Compare(redisPrefix, "") == 0 {
+		return errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+
+	switch trmsDvCd {
+	case trmsDvCdCoin:
 		trmsVal = decimal.NewFromBigInt(amount, -18)
 		trsnKindCd = trsnKindCdCoin
-	} else {
+
+	case trmsDvCdERC20:
 		trmsVal = decimal.NewFromBigInt(amount, -mafiTokenDecimals)
 		trsnKindCd = trsnKindCdERC20
 		smctrtAddr4Db = "0x" + smctrtAddr
+
+	default:
+		return errors.New("unsupported trmsDvCd:" + trmsDvCd)
 	}
 
 	wltTrsc := dbmlmafiawlt.MmbWltTrscInfo{
@@ -347,13 +356,26 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 
 	db := w.MustGet("db").(*gorm.DB)
 
-	gathday, errMsg := utility.GetSrvrTime(db)
-	if strings.Compare(errMsg, "") != 0 {
-		return errors.New(errMsg)
+	var srchRslt struct {
+		BizWltAddr string    `gorm:"column:wlt_addr"`
+		SrvrTime   time.Time `gorm:"column:srvr_time"`
+	}
+
+	dbSrch := db.Table("biz_wlt biz")
+	dbSrch = dbSrch.Select("biz.wlt_addr, now() AS srvr_time")
+	dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001'", rcvMmbWltAddr, coinTknCd)
+	dbSrch = dbSrch.Where("biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
+	dbSrch = dbSrch.Limit(1).Find(&srchRslt)
+	if dbSrch.Error != nil {
+		return dbSrch.Error
+	} else if strings.Compare(srchRslt.BizWltAddr, "") == 0 {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "insertCoinTknTrscInfo->dbSrch", "[FATAL] Failed to find biz wallet... ignoring trsnId:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
+		return errors.New("failed to find biz wallet")
 	}
 
 	blkTrsn := dbmlmafiablk.BlkGathTrsn{
-		Gathday:    gathday,
+		Gathday:    srchRslt.SrvrTime,
 		MmbWltAddr: rcvMmbWltAddr,
 		TrsnId:     trsnId,
 		BlkchnDvCd: blkchnDvCd,
@@ -397,13 +419,15 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 
 	jobCtx := jobItemCtx{
 		BachJobNm:  jobBachBlkGathTrsn,
-		Gathday:    gathday,
+		Gathday:    srchRslt.SrvrTime,
 		MmbWltAddr: rcvMmbWltAddr,
+		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
 		TrsnKindCd: trsnKindCd,
 		CoinTknQnt: trmsVal,
 	}
-	err = rClient.SetKey(klaytnJobBachRedisKeyPrefix+trsnId, &jobCtx, 0)
+
+	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
 	if err != nil {
 		tx.Rollback()
 		return err
@@ -419,17 +443,24 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 }
 
 func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
+	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
+	if strings.Compare(redisPrefix, "") == 0 {
+		return errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+
 	nftTknId := tknId.Int64()
+
+	var srchRslt struct {
+		NftCrdRegId     string    `gorm:"column:nft_crd_reg_id"`
+		CurOwnrMmbRegId string    `gorm:"column:cur_ownr_mmb_reg_id"`
+		BizWltAddr      string    `gorm:"column:wlt_addr"`
+		SrvrTime        time.Time `gorm:"column:srvr_time"`
+	}
 
 	db := w.MustGet("db").(*gorm.DB)
 
-	var srchRslt struct {
-		NftCrdRegId     string
-		CurOwnrMmbRegId string
-		SrvrTime        time.Time
-	}
-
-	dbNftSrch := db.Table("nft_crd").Select("nft_crd_reg_id, cur_ownr_mmb_reg_id, now() AS srvr_time")
+	dbNftSrch := db.Table("nft_crd nft").Select("nft.nft_crd_reg_id, nft.cur_ownr_mmb_reg_id, biz.wlt_addr, now() AS srvr_time")
+	dbNftSrch = dbNftSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = nft.biz_wlt_reg_id")
 	dbNftSrch = dbNftSrch.Where("smctrt_reg_id = ? AND nft_tkn_id = ?", smctrtRegId, nftTknId)
 	dbNftSrch = dbNftSrch.Limit(1).Find(&srchRslt)
 	if dbNftSrch.Error != nil {
@@ -514,12 +545,13 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		BachJobNm:  jobBachBlkGathTrsn,
 		Gathday:    srchRslt.SrvrTime,
 		MmbWltAddr: udtkWltAddr,
+		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
 		TrsnKindCd: trsnKindCdNft,
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
 		NftTknId:   nftTknId,
 	}
-	err = rClient.SetKey(klaytnJobBachRedisKeyPrefix+trsnId, &jobCtx, 0)
+	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
 	if err != nil {
 		tx.Rollback()
 		return err
@@ -532,4 +564,17 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 	}
 
 	return nil
+}
+
+func getBachRedisKeyPrefix(blkchnDvCd string) string {
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		return klaytnBachRedisKeyPrefix
+
+	case blkchnDvCdEth:
+		return ethBachRedisKeyPrefix
+
+	default:
+		return ""
+	}
 }
