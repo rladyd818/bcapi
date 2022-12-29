@@ -1420,13 +1420,14 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	// 카르텔 목록 및 나의 카르텔과 점수
 	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명
 	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mcsah.scor desc, mnc.vist_tcnt desc, mnc.ntry_reqdt desc, c.cart_nm asc`)).
+		// 가입상태가 탈퇴, 강제탈퇴인 경우는 가입을 할 수 있도록 상태코드를 빈값으로 반환하도록 예외처리함
 		Select(`c.cart_no 																		CartNo
 					, ci.img_logic_path 																CartImgUrl
 					, c.cart_nm 																		CartNm
-					, mnc.cart_ntry_st_cd			 													CartNtryStCd
-					, (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mnc.cart_ntry_st_cd) 			CartNtryStNm
+					, if(mnc.cart_ntry_st_cd = ? || mnc.cart_ntry_st_cd = ?, "", mnc.cart_ntry_st_cd)	CartNtryStCd
+					, if(mnc.cart_ntry_st_cd = ? || mnc.cart_ntry_st_cd = ?, "", (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mnc.cart_ntry_st_cd)) 			CartNtryStNm
 					, mcsah.scor                                                                        scor
-					`).
+					`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 중단, 폐쇄가 아닌 카르텔
 		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
@@ -1782,17 +1783,18 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	// 카르텔의 정보
+	// 가입상태가 탈퇴, 강제탈퇴인 경우는 가입을 할 수 있도록 상태코드를 빈값으로 반환하도록 예외처리함
 	err = db.Select(`c.cart_nm 			CartNm
 						, c.cart_destn 			CartDestn
-						, mnc.cart_ntry_st_cd 	CartNtryStCd
-						, ccicnsc.com_cd_nm 	CartNtryStNm
+						, if(mnc.cart_ntry_st_cd = ? || mnc.cart_ntry_st_cd = ?, "", mnc.cart_ntry_st_cd) 	CartNtryStCd
+						, if(mnc.cart_ntry_st_cd = ? || mnc.cart_ntry_st_cd = ?, "", ccicnsc.com_cd_nm) 	CartNtryStNm
 						, c.cart_lvl_cd
 						, ccilvl.com_cd_nm 		CartLvlNm
 						, c.cur_mmb_cnt 		CurMmbCnt
 						, c.cncrn_sphr_cd 		CartCncrnSphrCd
 						, ci.img_logic_path 	CartImgUrl
 						, c.ntry_apv_yn 		NtryApvYn
-						`).
+						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ? and mmb_reg_id = ?) mnc
