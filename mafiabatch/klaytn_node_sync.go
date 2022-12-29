@@ -30,7 +30,7 @@ const klaytnSyncPeriodError = 3 * time.Second
 const klaytnBlockNum2Process = 25
 const klaytnBlockNum2ProcessFast = 50
 const klaytnBufferBlockNum = 60 // 1 min
-const klaytnNodeSyncRtnNum = 8
+const klaytnNodeSyncRtnNum = 16
 const klaytnRetryThr = 3
 const klaytnReconThr = uint8(30)
 
