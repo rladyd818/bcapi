@@ -1,20 +1,30 @@
 package mafiabatch
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"bcapi/lib/batch"
-	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
+	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/klaytnsdk/klaytnsdkutility"
+	"bcapi/lib/utility"
 	"context"
 	"encoding/hex"
 	"errors"
-	ethcommon "github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/ethclient"
-	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"golang.org/x/crypto/sha3"
+	"gorm.io/gorm"
 	"math/big"
+	"path/filepath"
 	"strings"
 	"time"
+
+	ethcommon "github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/ethclient"
+
+	klaytncommon "github.com/gochain/gochain/v3/common"
+	"github.com/gochain/web3"
 )
 
 const blkchnAddrLen = 20
@@ -37,6 +47,16 @@ type trsnInfo struct {
 	timestamp  time.Time
 	trsnKindCd string
 	trmsStCd   string
+}
+
+var blkchnCoinCd = map[string]string{
+	blkchnDvCdKlaytn: coinTknCdKlaytn,
+	blkchnDvCdEth:    coinTknCdEth,
+}
+
+var blkchnTknCd = map[string]string{
+	blkchnDvCdKlaytn: coinTknCdMafiKlaytn,
+	blkchnDvCdEth:    coinTknCdMafiEth,
 }
 
 // String function returns an EIP55-compliant hex string representation of the address without '0x'.
@@ -69,13 +89,36 @@ func (a blkchnAddr) String0x() string {
 
 // SetBytes sets the address to the value of b.
 // If b is larger than len(a) it will panic.
-func (a blkchnAddr) SetBytes(b []byte) {
+func (a *blkchnAddr) SetBytes(b []byte) {
 	if len(b) > len(a) {
 		b = b[len(b)-blkchnAddrLen:]
 	}
 
 	copy(a[blkchnAddrLen-len(b):], b)
 }
+
+//func getCoinTknCd(blkchnDvCd string, bCoin bool, smctrt string) (coinTknCd string) {
+//	_ = smctrt // for future use... currently, we have mafi token only
+//
+//	switch blkchnDvCd {
+//	case blkchnDvCdKlaytn:
+//		if bCoin {
+//			return coinTknCdKlaytn
+//		}
+//
+//		return coinTknCdMafiKlaytn
+//
+//	case blkchnDvCdEth:
+//		if bCoin {
+//			return coinTknCdEth
+//		}
+//
+//		return coinTknCdMafiEth
+//
+//	default:
+//		return ""
+//	}
+//}
 
 func bachCoinBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account string, blockNumber *big.Int) (*big.Int, error) {
 	switch blkchnDvCd {
@@ -98,7 +141,7 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 	case blkchnDvCdKlaytn:
 		client := w.MustGet("klaytn").(web3.Client)
 
-		balanceOfForm := klaytnmodel.BalanceOfForm{
+		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
 			Account: account,
 			To:      smctrt,
 		}
@@ -110,6 +153,270 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 
 	default:
 		return big.Int{}, decimal.Zero, "unsupported blkchnDvCd:" + blkchnDvCd
+	}
+}
+
+func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fromAddr, toAddr string, value *big.Int) (decimal.Decimal, *big.Int, int64, int64, error) {
+	msg := map[string]interface{}{
+		"Value": hexutil.EncodeBig(value),
+		"Data":  "",
+	}
+
+	var feeString string
+	var gasPrice, gasUsed int64
+	var err error
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		msg["From"] = klaytncommon.HexToAddress(toAddr) // switching 'from' and 'to' address to avoid insufficient balance
+		msg["To"] = klaytncommon.HexToAddress(fromAddr) // switching 'from' and 'to' address to avoid insufficient balance
+
+		feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+
+	case blkchnDvCdEth:
+		msg["From"] = ethcommon.HexToAddress(toAddr) // switching 'from' and 'to' address to avoid insufficient balance
+		msg["To"] = ethcommon.HexToAddress(fromAddr) // switching 'from' and 'to' address to avoid insufficient balance
+
+		//feeString, gasPrice, gasUsed, err = ethsdkservice.GetEstimateGas(msg, w.MustGet("eth").(*ethclient.Client))
+
+	default:
+		return decimal.Zero, nil, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin-->GetEstimateGas", err)
+		return decimal.Zero, nil, 0, 0, err
+	}
+
+	feeDec, err := decimal.NewFromString(feeString)
+	if err != nil {
+		return decimal.Zero, nil, 0, 0, err
+	}
+
+	feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
+	return feeDec, feeBig, gasPrice, gasUsed, nil
+}
+
+func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, bizWltAddr, mmbWltAddr, smctrtAddr string, trsnKindCd string) (decimal.Decimal, *big.Int, int64, int64, error) {
+	input := make([]byte, 68, 68)
+
+	if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
+		// set approve function signature
+		input[0] = 0x09
+		input[1] = 0x5e
+		input[2] = 0xa7
+		input[3] = 0xb3
+
+		// set amount - 32bytes-0xFF (max uint256)
+		for idx := 36; idx < 68; idx++ {
+			input[idx] = 0xFF
+		}
+	} else { // trsnKindCdNft
+		// set setApprovalForAll function signature
+		input[0] = 0xa2
+		input[1] = 0x2c
+		input[2] = 0xb4
+		input[3] = 0x65
+
+		// set approved - true (bool)
+		input[67] = 0x01
+	}
+
+	var feeString string
+	var gasPrice, gasUsed int64
+	var err error
+
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		// set address - 12bytes 0x00 + 20bytes address
+		operatorWlt := klaytncommon.HexToAddress("0x" + mmbWltAddr) // switching 'biz' and 'mmb' address to avoid insufficient balance
+		for i := 0; i < 20; i++ {
+			input[16+i] = operatorWlt[i]
+		}
+
+		msg := map[string]interface{}{
+			"From":  klaytncommon.HexToAddress(bizWltAddr), // switching 'biz' and 'mmb' address to avoid insufficient balance
+			"To":    klaytncommon.HexToAddress(smctrtAddr),
+			"Value": hexutil.EncodeUint64(0),
+			"Data":  hexutil.Encode(input),
+		}
+
+		feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+
+	case blkchnDvCdEth:
+		// set address - 12bytes 0x00 + 20bytes address
+		operatorWlt := ethcommon.HexToAddress("0x" + mmbWltAddr) // switching 'biz' and 'mmb' address to avoid insufficient balance
+		for i := 0; i < 20; i++ {
+			input[16+i] = operatorWlt[i]
+		}
+
+		//msg := map[string]interface{}{
+		//	"From":  ethcommon.HexToAddress(bizWltAddr), // switching 'biz' and 'mmb' address to avoid insufficient balance
+		//	"To":    ethcommon.HexToAddress(smctrtAddr),
+		//	"Value": ethhexutil.EncodeUint64(0),
+		//	"Data":  ethhexutil.Encode(input),
+		//}
+		//
+		//feeString, gasPrice, gasUsed, err = ethsdkservice.GetEstimateGas(msg, w.MustGet("eth").(*ethclient.Client))
+
+	default:
+		return decimal.Zero, nil, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "bachCalcTrsnFee2Approve-->GetEstimateGas", err)
+		return decimal.Zero, nil, 0, 0, err
+	}
+
+	feeDec, err := decimal.NewFromString(feeString)
+	if err != nil {
+		return decimal.Zero, nil, 0, 0, err
+	}
+
+	feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
+	return feeDec, feeBig, gasPrice, gasUsed, nil
+}
+
+func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasUsed int64) (trsnId string, err error) {
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "bachSendCoin->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
+			return "", errors.New(errMsg)
+		}
+
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{
+			Account:  fromAddr,
+			To:       toAddr,
+			Path:     path,
+			Bucket:   bucket,
+			Password: password,
+		}
+
+		return klaytnBachSendCoin(w, &sendCoinInfo, value, gasPrice, gasUsed)
+
+	//case blkchnDvCdEth:
+	//	return ethBachSendCoin(w.MustGet("eth").(*ethclient.Client), fromAddr, toAddr, value, passwd, key, path, bucket, gasPrice, gasUsed)
+
+	default:
+		return "", errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+}
+
+func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr string, gasPrice, gasLimit int64) (trsnId string, strdt time.Time, err error) {
+	db := w.MustGet("db").(*gorm.DB)
+
+	var wltInfo struct {
+		MmbRegId string
+		WltPsw   string
+		SmctrtCd string
+		SrvrTime time.Time
+	}
+
+	dbMmbWlt := db.Table("mmb_wlt wlt").Select("mmb_reg_id, wlt_psw, smctrt_cd, now() AS srvr_time")
+	dbMmbWlt = dbMmbWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr, blkchnDvCd)
+	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", mmbWltAddr, blkchnTknCd[blkchnDvCd])
+	dbMmbWlt = dbMmbWlt.Limit(1).Find(&wltInfo)
+	if dbMmbWlt.Error != nil {
+		return "", strdt, dbMmbWlt.Error
+	} else if strings.Compare(wltInfo.WltPsw, "") == 0 {
+		return "", strdt, errors.New("failed to find member wallet passwd")
+	} else if strings.Compare(wltInfo.SmctrtCd, "") == 0 {
+		return "", strdt, errors.New("failed to find smart contract info")
+	}
+
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		password, errMsg := klaytnsdkutility.GetPassword(wltInfo.WltPsw, bcnmafiacommon.MWk)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "bachSendApproveReq->GetPassword", errMsg)
+			return "", strdt, errors.New(errMsg)
+		}
+
+		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+			Account:      mmbWltAddr,
+			To:           smctrtAddr,
+			Path:         filepath.Join(blkchnDvCd, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
+			ContractType: wltInfo.SmctrtCd,
+			Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
+			Password:     password,
+			//RegID:,
+		}
+
+		trsnId, err = klaytnSendApproveReq(w, &execTxInfo, bizWltAddr, wltInfo.SmctrtCd, gasPrice, gasLimit)
+		if err == nil {
+			return trsnId, wltInfo.SrvrTime, err
+		} else {
+			return "", strdt, err
+		}
+
+	//case blkchnDvCdEth:
+	//	return
+
+	default:
+		return "", strdt, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+}
+
+func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, strdt time.Time, err error) {
+	db := w.MustGet("db").(*gorm.DB)
+
+	var bizWlt struct {
+		WltPsw   string
+		SmctrtCd string
+		SrvrTime time.Time
+	}
+
+	dbBizWlt := db.Table("biz_wlt biz").Select("wlt_psw, smctrt_cd, now() AS srvr_time")
+	dbBizWlt = dbBizWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr, blkchnDvCd)
+	dbBizWlt = dbBizWlt.Where("wlt_addr = ? AND biz.blkchn_dv_cd = ? AND wlt_st_cd = 'WL00100001'", bizWltAddr, blkchnDvCd)
+	dbBizWlt = dbBizWlt.Limit(1).Find(&bizWlt)
+	if dbBizWlt.Error != nil {
+		return "", strdt, dbBizWlt.Error
+	}
+
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "bachTransferFrom->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
+			return "", strdt, errors.New(errMsg)
+		}
+
+		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+			Account:      bizWltAddr,
+			To:           smctrtAddr,
+			Path:         filepath.Join(blkchnDvCd, "0x"+bizWltAddr, "0x"+bizWltAddr+".json"),
+			ContractType: bizWlt.SmctrtCd,
+			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password:     password,
+		}
+
+		trsnId, err = klaytnBachTransferFrom(w, &execTxInfo, mmbWltAddr, bizWltAddr, bizWlt.SmctrtCd, coinTknQnt, nftTknId)
+		if err == nil {
+			return trsnId, bizWlt.SrvrTime, err
+		} else {
+			return "", strdt, err
+		}
+
+	//case blkchnDvCdEth:
+	//	return
+
+	default:
+		return "", strdt, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+}
+
+func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId string, need2Parse bool) (int, *trsnInfo, error) {
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		return klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId, need2Parse)
+
+	//case blkchnDvCdEth:
+	//	return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), trsnId, need2Parse)
+
+	default:
+		return statusError, nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 	}
 }
 
@@ -222,4 +529,14 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 	}
 
 	return
+}
+
+func renameRedisKey(key, newKey string) error {
+	rClient := utility.RedisInit()
+	if rClient == nil {
+		return errors.New("failed to initialize redis")
+	}
+	defer rClient.Close()
+
+	return rClient.Rename(key, newKey)
 }
