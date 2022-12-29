@@ -73,9 +73,7 @@ type KlytUtltyNftCrdPchReqReply struct {
 
 // 판매NFT카드목록조회 요청
 type SaleNftCrdListInq struct {
-	MmbNo          string `json:"member_number" binding:"required"`          //회원번호
-	SaleBlkchnDvCd string `json:"sl_blockchain_div_code" binding:"required"` //판매블록체인구분코드
-	SaleCoinTknCd  string `json:"sl_coin_token_code" binding:"required"`     //판매코인토큰코드
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
 type NftCrdSaleInfo struct {
@@ -121,6 +119,7 @@ type SaleNftCrdInfoInqReply struct {
 	NftDestn       string `json:"nft_desctn"`             //NFT설명
 	SaleStCd       string `json:"sl_state_code"`          //판매상태코드
 	SaleStNm       string `json:"sl_state_name"`          //판매상태명
+	BlkchnDvCd     string `json:"blockchain_div_code"`    //블록체인구분코드
 	SaleCoinTknCd  string `json:"sl_coin_token_code"`     //판매코인토큰코드
 	SaleCoinTknNm  string `json:"sl_coin_token_name"`     //판매코인토큰명
 	SaleCoinTknQnt string `json:"sl_coin_token_quantity"` //판매코인토큰수량
