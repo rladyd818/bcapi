@@ -120,6 +120,19 @@ func (a *blkchnAddr) SetBytes(b []byte) {
 //	}
 //}
 
+func getBachRedisKeyPrefix(blkchnDvCd string) string {
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		return klaytnBachRedisKeyPrefix
+
+	//case blkchnDvCdEth:
+	//	return ethBachRedisKeyPrefix
+
+	default:
+		return ""
+	}
+}
+
 func bachCoinBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account string, blockNumber *big.Int) (*big.Int, error) {
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
