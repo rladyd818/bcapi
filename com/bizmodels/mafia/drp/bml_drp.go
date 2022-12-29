@@ -77,23 +77,28 @@ type SaleNftCrdListInq struct {
 }
 
 type NftCrdSaleInfo struct {
-	NftSaleNo      string `json:"nft_sl_number"`          //NFT판매번호
-	NftCrdDvCd     string `json:"nft_card_div_code"`      //NFT카드구분코드
-	NftCrdDvNm     string `json:"nft_card_div_name"`      //NFT카드구분명
-	NftCrdGrdCd    string `json:"nft_card_grade_code"`    //NFT카드등급코드
-	NftCrdGrdNm    string `json:"nft_card_grade_name"`    //NFT카드등급명
-	SaleQnt        int64  `json:"sl_quantity"`            //판매수량
-	SaleCpltQnt    int64  `json:"sl_compl_quantity"`      //판매완료수량
-	NftNm          string `json:"nft_name"`               //NFT명
-	NftDestn       string `json:"nft_desctn"`             //NFT설명
-	SaleStCd       string `json:"sl_state_code"`          //판매상태코드
-	SaleStNm       string `json:"sl_state_name"`          //판매상태명
+	NftSaleNo       string            `json:"nft_sl_number"`               //NFT판매번호
+	NftCrdDvCd      string            `json:"nft_card_div_code"`           //NFT카드구분코드
+	NftCrdDvNm      string            `json:"nft_card_div_name"`           //NFT카드구분명
+	NftCrdGrdCd     string            `json:"nft_card_grade_code"`         //NFT카드등급코드
+	NftCrdGrdNm     string            `json:"nft_card_grade_name"`         //NFT카드등급명
+	SaleQnt         int64             `json:"sl_quantity"`                 //판매수량
+	SaleCpltQnt     int64             `json:"sl_compl_quantity"`           //판매완료수량
+	NftNm           string            `json:"nft_name"`                    //NFT명
+	NftDestn        string            `json:"nft_desctn"`                  //NFT설명
+	SaleStCd        string            `json:"sl_state_code"`               //판매상태코드
+	SaleStNm        string            `json:"sl_state_name"`               //판매상태명
+	SaleLegtDvCd    string            `json:"sl_leglter_div_code"`         //판매법정화폐구분코드
+	SaleLegtPrice   int64             `json:"sl_leglter_price"`            //판매법정화폐가격
+	SaleImgUrl      string            `json:"sl_img_url"`                  //판매이미지URL
+	SaleCoinTknList []SaleCoinTknInfo `json:"sl_coin_token_list" gorm:"-"` //판매코인토큰목록
+}
+
+type SaleCoinTknInfo struct {
+	BlkchnDvCd     string `json:"blockchain_div_code"`    //블록체인구분코드
 	SaleCoinTknCd  string `json:"sl_coin_token_code"`     //판매코인토큰코드
 	SaleCoinTknNm  string `json:"sl_coin_token_name"`     //판매코인토큰명
 	SaleCoinTknQnt string `json:"sl_coin_token_quantity"` //판매코인토큰수량
-	SaleLegtDvCd   string `json:"sl_leglter_div_code"`    //판매법정화폐구분코드
-	SaleLegtPrice  int64  `json:"sl_leglter_price"`       //판매법정화폐가격
-	SaleImgUrl     string `json:"sl_img_url"`             //판매이미지URL
 }
 
 // 판매NFT카드목록조회 회신
@@ -103,8 +108,10 @@ type SaleNftCrdListInqReply struct {
 
 // 판매NFT카드정보조회 요청
 type SaleNftCrdInfoInq struct {
-	MmbNo     string `json:"member_number" binding:"required"` //회원번호
-	NftSaleNo string `json:"nft_sl_number" binding:"required"` //NFT판매번호
+	MmbNo         string `json:"member_number" binding:"required"`       //회원번호
+	NftSaleNo     string `json:"nft_sl_number" binding:"required"`       //NFT판매번호
+	BlkchnDvCd    string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	SaleCoinTknCd string `json:"sl_coin_token_code" binding:"required"`  //판매코인토큰코드
 }
 
 // 판매NFT카드정보조회 회신
