@@ -528,7 +528,7 @@ type MmbForCartIvtnMmbListInq struct {
 	MmbNo            string `json:"member_number"`           //회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
-	IvtnPosbYn       string `json:"invitation_possible_fg"`  //초대가능여부
+	FrndYn           string `json:"friend_fg"`               //친구여부
 }
 
 // CartIvtnReqReq "CART-05-002	 카르텔 초대 요청"
