@@ -565,16 +565,3 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 
 	return nil
 }
-
-func getBachRedisKeyPrefix(blkchnDvCd string) string {
-	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
-		return klaytnBachRedisKeyPrefix
-
-	case blkchnDvCdEth:
-		return ethBachRedisKeyPrefix
-
-	default:
-		return ""
-	}
-}
