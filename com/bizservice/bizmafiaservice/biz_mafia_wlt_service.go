@@ -20,7 +20,6 @@ import (
 	"strings"
 	"time"
 
-	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -234,31 +233,6 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		dbTxInfo.Rollback()
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, pMmbInfo.MmbRegId, address, bcnmafiacommon.MafiaBucketMmKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-	}
-
-	// 회원 지갑 중앙화 정보 작성
-	var smctrtInfos []dbmlmafianft.SmctrtInfo
-	dbSmctrtInfo := db.Table("smctrt_info").Where("blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", bcnmafiacommon.ChainEthereum).Scan(&smctrtInfos)
-	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbSmctrtInfo.Scan")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-	}
-
-	for _, smctrtInfo := range smctrtInfos {
-		wltCntzInfo := dbmlmafiawlt.MmbWltCntzInfo{
-			MmbRegId:    pMmbInfo.MmbRegId,
-			WltRegSeq:   wltRegSeq[1],
-			SmctrtRegId: smctrtInfo.SmctrtRegId,
-			CntzApvYn:   "N",
-		}
-		dbWltCntzInfo := db.Table("mmb_wlt_cntz_info").Create(&wltCntzInfo)
-		if err := dbWltCntzInfo.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltCntzInfo.Create")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-		}
-
 	}
 
 	// 다음 업무지갑을 가져올 수 있도록 idx를 1만큼 증가
