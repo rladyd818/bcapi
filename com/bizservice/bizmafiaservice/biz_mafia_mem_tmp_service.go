@@ -789,9 +789,10 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 			return reply, true, "", ""
 		case bcnmafiamem.Step5Pinnumbersettupcompl:
 			// 정상회원이면 로그인 진행
-			tokenType = bcnmafiamem.TokenTypeP
 		}
 	}
+
+	tokenType = bcnmafiamem.TokenTypeP
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()

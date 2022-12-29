@@ -115,11 +115,14 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 
 // MsgMassTrms : 앱 메시지 대량 전송
 // @Summary :
-// @Description :
+// @Description : 메시지목록에 웹 사용자까지 모두 받아야 메시지 히스토리가 저장됨에 유의. 웹 사용자의 경우 디바이스 정보가 없기 때문에 메시지 전송 전 조회쿼리에서 디바이스 조인시 left join 으로 디바이스 없이 알림목록에 포함되어야 히스토리 저장함. 물론 push id가 없는 것을 필터링하여 최종 메시지를 전달함.
 // @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
 // @Return bool, string, string
 func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.MsgTrmsInfo, pPushMsgReqInfo ...interface{}) (bool, string, string) {
-	var pushIdList []string // PUSH ID 목록
+	var (
+		pushIdList   []string                               // PUSH ID 목록
+		pushNotcPool = map[string]dbmlmafiacommon.MmbNotc{} // 푸시 알림목록 중복 방지를 위한 풀
+	)
 
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
@@ -153,27 +156,32 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 			pushIdList = append(pushIdList, element.PushId)
 		}
 
-		msgData, err := json.Marshal(pushMsgData)
-		if err != nil {
-			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
-			PrintLog(bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
-			return false, "PushFirebase error", errMsg
-		}
+		// 받는 회원에게 중복 메시지가 전달되지 않도록 map에 받는 회원등록아이디를 키로 하여 메시지는 저장
+		if _, present := pushNotcPool[element.MmbRegId]; !present {
+			msgData, err := json.Marshal(pushMsgData)
+			if err != nil {
+				PrintLog(bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
+				PrintLog(bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
+				return false, "PushFirebase error", errMsg
+			}
 
-		notcRegId := MakeBizID("NT", 4)
+			notcRegId := MakeBizID("NT", 4)
 
-		// 알림 메시지 데이터 등록
-		mmbNotc := dbmlmafiacommon.MmbNotc{
-			MmbRegId:     element.MmbRegId,     //회원등록ID
-			NotcRegId:    notcRegId,            //알림등록ID
-			NotcTypCd:    pNotcTypCd,           //알림유형코드
-			NotcTitle:    msgTitle,             //알림제목
-			NotcCtt:      msgCtt,               //알림내용
-			RelayInfo:    string(msgData),      //전달정보
-			Sndgdt:       srvrTime,             //발송일
-			SndgMmbRegId: element.SndgMmbRegId, //발송회원등록ID
+			// 알림 메시지 데이터 등록
+			mmbNotc := dbmlmafiacommon.MmbNotc{
+				MmbRegId:     element.MmbRegId,     //회원등록ID
+				NotcRegId:    notcRegId,            //알림등록ID
+				NotcTypCd:    pNotcTypCd,           //알림유형코드
+				NotcTitle:    msgTitle,             //알림제목
+				NotcCtt:      msgCtt,               //알림내용
+				RelayInfo:    string(msgData),      //전달정보
+				Sndgdt:       srvrTime,             //발송일
+				SndgMmbRegId: element.SndgMmbRegId, //발송회원등록ID
+			}
+
+			pushNotcPool[mmbNotc.MmbRegId] = mmbNotc
+			mmbNotcs = append(mmbNotcs, mmbNotc)
 		}
-		mmbNotcs = append(mmbNotcs, mmbNotc)
 	}
 
 	if err := db.Create(&mmbNotcs).Error; err != nil {
