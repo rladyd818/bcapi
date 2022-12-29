@@ -183,7 +183,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 	// mmb_wlt 테이블에 쓸 데이터 작성
 	var mmbWltData []dbmlmafiawlt.MmbWlt
-	for _, comCd := range comCdInfo {
+	for i, comCd := range comCdInfo {
 
 		// 코인토큰코드가 eth mafi일 때 작업 건너뜀
 		if strings.Compare(comCd.ComCd, bcnmafiacommon.CoinTknEthMafi) == 0 {
@@ -204,7 +204,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
 			MmbRegId:         pMmbInfo.MmbRegId,
-			WltRegSeq:        wltRegSeq[idx],
+			WltRegSeq:        wltRegSeq[i],
 			BlkchnDvCd:       pKlytWltCre.BlkchnDvCd,
 			CoinTknCd:        comCd.ComCd,
 			WltNm:            comCd.ComCdNm,
