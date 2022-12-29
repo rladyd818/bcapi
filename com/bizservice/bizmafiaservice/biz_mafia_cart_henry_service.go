@@ -1002,6 +1002,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					, mps_post.cnt																			SymptyCnt
 					, cart_post.coment_tot_cnt																ComentCnt
 					, cart_post.regdt																		Regdt
+					, cart_post.vot_yn																		VotYn
 					, cart_post.file_apnd_yn																FileApndYn
 					, mmb_blk.blkfrddt																		BlockDate
 					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.CartBrdTypeNoticemttrs).
@@ -1053,6 +1054,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					, a.SymptyCnt					SymptyCnt
 					, a.ComentCnt					ComentCnt
 					, a.Regdt						Regdt
+					, a.VotYn						VotYn
 					, a.FileApndYn					FileApndYn
 					, a.BlockDate					BlockDate
 					, post_file.apnd_file_dv_cd		ApndFileDvCd
@@ -1099,6 +1101,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				SymptyCnt:        v.SymptyCnt,
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
+				VotYn:            v.VotYn,
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
@@ -1239,6 +1242,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				, mps_post.cnt                                                                         SymptyCnt
 				, cart_post.coment_tot_cnt                                                             ComentCnt
 				, cart_post.regdt												                       Regdt
+				, cart_post.vot_yn																	   VotYn
 				, cart_post.file_apnd_yn                                                               FileApndYn
 				, mmb_blk.blkfrddt                                                                     BlockDate
 					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.CartBrdTypeNoticemttrs).
@@ -1288,6 +1292,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 						, a.SymptyCnt				SymptyCnt
 						, a.ComentCnt				ComentCnt
 						, a.Regdt					Regdt
+						, a.VotYn					VotYn
 						, a.FileApndYn				FileApndYn
 						, a.BlockDate				BlockDate
 						, post_file.apnd_file_dv_cd ApndFileDvCd
@@ -1335,6 +1340,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 				SymptyCnt:        v.SymptyCnt,
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
+				VotYn:            v.VotYn,
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
@@ -1828,6 +1834,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, cp.title 														PostTitle
 						, if (date_format(cp.regdt, '%Y-%m-%d') >= curdate(), 'Y', 'N')	NewPostYn
 						, cp.regdt														NotiMttrRegdt
+						, cp.vot_yn														VotYn
 						`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1867,6 +1874,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				PostTitle:     v.PostTitle,
 				NewPostYn:     v.NewPostYn,
 				NotiMttrRegdt: v.NotiMttrRegdt,
+				VotYn:         v.VotYn,
 			})
 		}
 	}
@@ -1892,6 +1900,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, mps_post.cnt                                                                     SymptyCnt
 						, cp.coment_tot_cnt                                                                ComentCnt
 						, cp.regdt								                                           Regdt
+						, cp.vot_yn								                                           VotYn
 						, cp.file_apnd_yn                                                                  FileApndYn
 						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		// 카르텔 상태 운영중
@@ -1935,6 +1944,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 						, a.SymptyCnt			SymptyCnt
 						, a.ComentCnt			ComentCnt
 						, a.Regdt				Regdt
+						, a.VotYn				VotYn
 						, a.FileApndYn			FileApndYn
 						, post_file.apnd_file_dv_cd                                                        	ApndFileDvCd
 						, if(isnull(nullif(a.blk_mmb_reg_id, '')), post_file.file_logic_path, '')    		FileUrl
@@ -1977,6 +1987,7 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				SymptyCnt:        v.SymptyCnt,
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
+				VotYn:            v.VotYn,
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
@@ -2132,6 +2143,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					, mps_post.cnt													SymptyCnt
 					, cp.coment_tot_cnt 											ComentCnt
 					, cp.regdt														Regdt
+					, cp.vot_yn														VotYn
 					, cp.file_apnd_yn 												FileApndYn
 					`).
 		// 카르텔 상태 운영중
@@ -2178,6 +2190,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 							, a.SymptyCnt                                                                      SymptyCnt
 							, a.ComentCnt                                                                      ComentCnt
 							, a.Regdt                                                                          Regdt
+							, a.VotYn                                                                          VotYn
 							, a.FileApndYn                                                                     FileApndYn
 							, post_file.apnd_file_dv_cd                                                        ApndFileDvCd
 							, if(isnull(nullif(a.blk_mmb_reg_id, '')), post_file.file_logic_path, '')          FileUrl
@@ -2218,6 +2231,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 				SymptyCnt:    v.SymptyCnt,
 				ComentCnt:    v.ComentCnt,
 				Regdt:        v.Regdt,
+				VotYn:        v.VotYn,
 				PostFileList: postFileList,
 			})
 			bltnNo = v.BltnNo
@@ -5750,6 +5764,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					, cp.coment_tot_cnt 											ComentCnt
 					, cp.file_apnd_yn 												FileApndYn
 					, cp.regdt														Regdt
+					, cp.vot_yn														VotYn
 					`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -5800,6 +5815,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 							, a.ComentCnt                                                                      ComentCnt
 							, a.FileApndYn                                                                     FileApndYn
 							, a.Regdt                                                                          Regdt
+							, a.VotYn                                                                          VotYn
 							, post_file.apnd_file_dv_cd                                                        ApndFileDvCd
 							, post_file.file_logic_path                                                        FileUrl
 							, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
@@ -5839,6 +5855,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				SymptyCnt:        v.SymptyCnt,
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
+				VotYn:            v.VotYn,
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
@@ -5986,17 +6003,6 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 공지사항 목록 조회
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).
-		Select(`cp.cart_post_reg_id 																CartPostRegId
-					, cb.brd_no 																		BrdNo
-					, cb.brd_typ_cd 																	BrdTypCd
-					, cp.bltn_no 																		BltnNo
-					, mmb_info.mmb_no 																	PostMmbNo
-					, cp.title 																			PostTitle
-					, cp.ctt 																			PostCtt
-					, cp.file_apnd_yn 																	FileApndYn
-					, cp.coment_tot_cnt 																ComentCnt
-					, cp.regdt																			Regdt
-					`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
@@ -6016,12 +6022,53 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 			// 요청자의 게시판 읽기 권한
 			Joins(`inner join (select * from cart_brd_auth where inq = ?) cba
 					on cba.cart_brd_reg_id = cb.cart_brd_reg_id
-					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY)
+					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
+			Select(`cp.cart_post_reg_id 	CartPostRegId
+					, cb.brd_no 			BrdNo
+					, cb.brd_typ_cd 		BrdTypCd
+					, cp.bltn_no 			BltnNo
+					, mmb_info.mmb_no 		PostMmbNo
+					, cp.title 				PostTitle
+					, cp.ctt 				PostCtt
+					, cp.file_apnd_yn 		FileApndYn
+					, cp.coment_tot_cnt 	ComentCnt
+					, cp.regdt				Regdt
+					, cp.vot_yn				VotYn
+					, cba.cart_mmb_grd_cd 	CartMmbGrdCd
+					, cba.reg				RegYn
+					, cba.inq		 		InqYn
+					, cba.chg		 		ChgYn
+					, cba.del	 			DelYn
+					, cba.mvg	 			MvgYn
+					, cba.admn_auth_yn	 	AdmnAuthYn
+					`)
+	} else {
+		// 회원이 아닌 경우 권한 정보가 없음
+		subQ = subQ.Select(`cp.cart_post_reg_id 	CartPostRegId
+					, cb.brd_no 			BrdNo
+					, cb.brd_typ_cd 		BrdTypCd
+					, cp.bltn_no 			BltnNo
+					, mmb_info.mmb_no 		PostMmbNo
+					, cp.title 				PostTitle
+					, cp.ctt 				PostCtt
+					, cp.file_apnd_yn 		FileApndYn
+					, cp.coment_tot_cnt 	ComentCnt
+					, cp.regdt				Regdt
+					, cp.vot_yn				VotYn
+					`)
 	}
 	subQ = subQ.Where(`cp.title like ? or cp.ctt like ? or mmb_info.nick like ?`,
 		utility.GetLikeSearchSrchw(pRequest.Srchw), utility.GetLikeSearchSrchw(pRequest.Srchw), utility.GetLikeSearchSrchw(pRequest.Srchw))
 
-	crdValid = db.Select(`a.CartPostRegId                                                                  CartPostRegId
+	crdValid = db.
+		Table(`(?) a`, subQ).
+		// 첨부파일
+		Joins(`left join post_file
+					on post_file.cart_post_reg_id = a.CartPostRegId`).
+		Order(`a.Regdt desc, post_file.reg_seq desc`)
+	// 가입회원이면 권한 정보를 포함
+	if getJoinedYNCart(cartNEnty.CartNtryStCd) {
+		crdValid = crdValid.Select(`a.CartPostRegId                                                     CartPostRegId
 							, a.BrdNo                                                                          BrdNo
 							, a.BrdTypCd                                                                       BrdTypCd
 							, a.BltnNo                                                                         BltnNo
@@ -6031,15 +6078,38 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 							, a.FileApndYn                                                                     FileApndYn
 							, a.ComentCnt                                                                      ComentCnt
 							, a.Regdt                                                                          Regdt
+							, a.VotYn                                                                          VotYn
 							, post_file.apnd_file_dv_cd                                                        ApndFileDvCd
 							, post_file.file_logic_path                                                        FileUrl
 							, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
-							, row_number() over (partition by a.CartPostRegId order by a.Regdt)                FileSeq`).
-		Table(`(?) a`, subQ).
-		// 첨부파일
-		Joins(`left join post_file
-					on post_file.cart_post_reg_id = a.CartPostRegId`).
-		Order(`a.Regdt desc, post_file.reg_seq desc`)
+							, row_number() over (partition by a.CartPostRegId order by a.Regdt)                FileSeq
+							, a.CartMmbGrdCd
+							, a.RegYn
+							, a.InqYn
+							, a.ChgYn
+							, a.DelYn
+							, a.MvgYn
+							, a.AdmnAuthYn
+							`)
+	} else {
+		// 회원이 아닌 경우 권한 정보가 없음
+		crdValid = crdValid.Select(`a.CartPostRegId                                                     CartPostRegId
+							, a.BrdNo                                                                          BrdNo
+							, a.BrdTypCd                                                                       BrdTypCd
+							, a.BltnNo                                                                         BltnNo
+							, a.PostMmbNo                                                                      PostMmbNo
+							, a.PostTitle                                                                      PostTitle
+							, a.PostCtt                                                                        PostCtt
+							, a.FileApndYn                                                                     FileApndYn
+							, a.ComentCnt                                                                      ComentCnt
+							, a.Regdt                                                                          Regdt
+							, a.VotYn                                                                          VotYn
+							, post_file.apnd_file_dv_cd                                                        ApndFileDvCd
+							, post_file.file_logic_path                                                        FileUrl
+							, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
+							, row_number() over (partition by a.CartPostRegId order by a.Regdt)                FileSeq
+							`)
+	}
 
 	err = crdValid.Scan(&postsNFiles).Error
 	if err != nil {
@@ -6066,6 +6136,16 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 				PostCtt:   v.PostCtt,
 				ComentCnt: v.ComentCnt,
 				Regdt:     v.Regdt,
+				VotYn:     v.VotYn,
+				BrdAuth: bmlmafiacart.BrdAuthForCartNotiMttrListInq{
+					CartMmbGrdCd: v.CartMmbGrdCd,
+					RegYn:        v.RegYn,
+					InqYn:        v.InqYn,
+					ChgYn:        v.ChgYn,
+					DelYn:        v.DelYn,
+					MvgYn:        v.MvgYn,
+					AdmnAuthYn:   v.AdmnAuthYn,
+				},
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
