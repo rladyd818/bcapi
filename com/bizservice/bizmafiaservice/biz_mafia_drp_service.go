@@ -664,7 +664,7 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 	}
 
 	for idx, saleInfo := range ret.NftCrdSaleList {
-		coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(pSaleNftCrdListInq.SaleCoinTknCd, saleInfo.SaleLegtDvCd)
+		coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(saleInfo.SaleCoinTknCd, saleInfo.SaleLegtDvCd)
 		utility.PrintLog(bcncommon.SystemLogInfo, "SaleNftCrdListInqReqJob-->GetCoinLegtPriceRatio", "coinBasePrice", coinBasePrice.String())
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->GetCoinLegtPriceRatio")
@@ -729,6 +729,7 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 		nft_destn,
 		sale_st_cd,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
+		sale_blkchn_dv_cd as blkchn_dv_cd,
 		sale_coin_tkn_cd,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_coin_tkn_cd) as sale_coin_tkn_nm,
 		sale_coin_tkn_qnt,
@@ -904,7 +905,10 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 
 	// 판매가능한 카드 갯수가 충분한지 확인
 	var crdCnt int64
-	dbCrdCheck := db.Select("nft_crd_reg_id, nft_crd_no, nft_tkn_id").Table("nft_crd").Where("nft_crd_st_cd = 'NF00300009' AND nft_crd_dv_cd = ? AND nft_crd_grd_cd = ?", SaleNftCrd.NftCrdDvCd, SaleNftCrd.NftCrdGrdCd).Count(&crdCnt)
+	dbCrdCheck := db.Select("nft_crd_reg_id, nft_crd_no, nft_tkn_id")
+	dbCrdCheck = dbCrdCheck.Table("nft_crd")
+	dbCrdCheck = dbCrdCheck.Where("nft_crd_st_cd = 'NF00300003' AND nft_crd_dv_cd = ? AND nft_crd_grd_cd = ? AND blkchn_dv_cd = ?", SaleNftCrd.NftCrdDvCd, SaleNftCrd.NftCrdGrdCd, bcnmafiacommon.ChainKlaytn)
+	dbCrdCheck = dbCrdCheck.Count(&crdCnt)
 	if err := dbCrdCheck.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdPchReqJob-->dbCrdCheck.Count")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001)
@@ -922,7 +926,7 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 	var nftTknId int64
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_crd_no, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_st_cd = 'NF00300009' AND nft_crd_dv_cd = ? AND nft_crd_grd_cd = ?", SaleNftCrd.NftCrdDvCd, SaleNftCrd.NftCrdGrdCd)
+	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_st_cd = 'NF00300003' AND nft_crd_dv_cd = ? AND nft_crd_grd_cd = ? AND blkchn_dv_cd = ?", SaleNftCrd.NftCrdDvCd, SaleNftCrd.NftCrdGrdCd, bcnmafiacommon.ChainKlaytn)
 	dbNftCrdInfo = dbNftCrdInfo.Order("RAND()").Limit(int(pchQnt))
 	rows, err := dbNftCrdInfo.Rows()
 	if err != nil {

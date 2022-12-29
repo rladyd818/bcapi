@@ -20,7 +20,6 @@ import (
 	"strings"
 	"time"
 
-	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -137,7 +136,8 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	defer rClient.Close()
 
 	var idx int
-	getKeyErr := rClient.GetKey("BWMWBC00100001BC00700004", &idx) // 업무 지갑 회원 지갑 생성용 라우팅키
+	bizWltRedisKey := "BWMW" + pKlytWltCre.BlkchnDvCd + "BC00700004"
+	getKeyErr := rClient.GetKey(bizWltRedisKey, &idx) // 업무 지갑 회원 지갑 생성용 라우팅키
 	if getKeyErr != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->rClient.GetKey")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, getKeyErr.Error())
@@ -145,7 +145,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	var bizWlts []dbmlmafiacommon.BizWlt
-	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700004'").Order("regdt").Scan(&bizWlts)
+	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700004' AND blkchn_dv_cd = ?", pKlytWltCre.BlkchnDvCd).Order("regdt").Scan(&bizWlts)
 	if err := dbBizWlts.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbBizWlts.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
@@ -174,7 +174,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}()
 
 	var comCdInfo []dbmlcommon.ComCdInfo
-	dbComCdInfo := dbTxInfo.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = ?", pKlytWltCre.BlkchnDvCd).Scan(&comCdInfo)
+	dbComCdInfo := dbTxInfo.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = ? AND use_yn = 'y'", pKlytWltCre.BlkchnDvCd).Scan(&comCdInfo)
 	if err := dbComCdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbComCdInfo.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
@@ -183,7 +183,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 
 	// mmb_wlt 테이블에 쓸 데이터 작성
 	var mmbWltData []dbmlmafiawlt.MmbWlt
-	for _, comCd := range comCdInfo {
+	for i, comCd := range comCdInfo {
 
 		// 코인토큰코드가 eth mafi일 때 작업 건너뜀
 		if strings.Compare(comCd.ComCd, bcnmafiacommon.CoinTknEthMafi) == 0 {
@@ -204,7 +204,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
 			MmbRegId:         pMmbInfo.MmbRegId,
-			WltRegSeq:        wltRegSeq[idx],
+			WltRegSeq:        wltRegSeq[i],
 			BlkchnDvCd:       pKlytWltCre.BlkchnDvCd,
 			CoinTknCd:        comCd.ComCd,
 			WltNm:            comCd.ComCdNm,
@@ -235,34 +235,9 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
-	// 회원 지갑 중앙화 정보 작성
-	var smctrtInfos []dbmlmafianft.SmctrtInfo
-	dbSmctrtInfo := db.Table("smctrt_info").Where("blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", bcnmafiacommon.ChainEthereum).Scan(&smctrtInfos)
-	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbSmctrtInfo.Scan")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-	}
-
-	for _, smctrtInfo := range smctrtInfos {
-		wltCntzInfo := dbmlmafiawlt.MmbWltCntzInfo{
-			MmbRegId:    pMmbInfo.MmbRegId,
-			WltRegSeq:   wltRegSeq[1],
-			SmctrtRegId: smctrtInfo.SmctrtRegId,
-			CntzApvYn:   "N",
-		}
-		dbWltCntzInfo := db.Table("mmb_wlt_cntz_info").Create(&wltCntzInfo)
-		if err := dbWltCntzInfo.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltCntzInfo.Create")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-		}
-
-	}
-
 	// 다음 업무지갑을 가져올 수 있도록 idx를 1만큼 증가
 	idx += 1
-	setKeyErr := rClient.SetKey("BWMWBC00100001", idx, 0)
+	setKeyErr := rClient.SetKey(bizWltRedisKey, idx, 0)
 	if setKeyErr != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->rClient.SetKey")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, setKeyErr.Error())

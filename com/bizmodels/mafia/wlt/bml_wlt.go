@@ -50,7 +50,6 @@ type MmbWltDptwdlListInqReply struct {
 // 클레이튼지갑출금요청 요청
 type KlytWltWdrwReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
-	BlkchnDvCd      string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
 	CoinTknCd       string `json:"coin_token_code" binding:"required"`         //코인토큰코드
 	RcvWltAddr      string `json:"receive_wallet_address" binding:"required"`  //입금지갑주소
 	RcvCoinQnt      string `json:"receive_coin_quantity" binding:"required"`   //입금코인수량

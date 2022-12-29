@@ -213,7 +213,7 @@ dev_service:
   eth:
     eth_use_yn: "Y"
     eth_server:
-      - "http://3.37.125.54:8545"
+      - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
   klaytn:
     klaytn_use_yn: "Y"
@@ -329,7 +329,7 @@ local_service:
   eth:
     eth_use_yn: "Y"
     eth_server:
-      - "http://3.37.125.54:8545"
+      - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
   klaytn:
     klaytn_use_yn: "Y"
