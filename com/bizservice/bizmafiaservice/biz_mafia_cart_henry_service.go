@@ -1265,7 +1265,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	// !!! 퀀한 체크 없이 권한에 따른 게시물을 조회해야 함. 각종 게시물 조회시 권한 테이블로 필터링
 
 	// 게시물 검색. 게시판상태 : 사용중, 게시물상태 : 게시중
-	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).
+	subQ = db.
 		Select(`cart_post.cart_post_reg_id                                                           CartPostRegId
 				, cart_brd.brd_typ_cd                                                                  BrdTypCd
 				, cart_brd.brd_no                                                                      BrdNo
@@ -1320,7 +1320,8 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY)
 	}
-	crdValid = db.Select(`a.CartPostRegId	CartPostRegId
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).
+		Select(`a.CartPostRegId	CartPostRegId
 						, a.BrdTypCd				BrdTypCd
 						, a.BrdNo					BrdNo
 						, a.BltnNo					BltnNo
@@ -2174,7 +2175,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdChg --> cartNEnty", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "Regdt desc")).
+	subQ = db.
 		Select(`cp.cart_post_reg_id 											PostRegId
 					, cb.brd_no 													BrdNo
 					, cb.brd_typ_cd 												BrdTypCd
@@ -2224,7 +2225,8 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY)
 	}
 	subQ = subQ.Order(`Regdt desc`)
-	crdValid = db.Select(`a.PostRegId                                                                      PostRegId
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "Regdt desc")).
+		Select(`a.PostRegId                                                                      PostRegId
 							, a.BrdNo                                                                          BrdNo
 							, a.BrdTypCd                                                                       BrdTypCd
 							, a.BltnNo                                                                         BltnNo
@@ -5809,7 +5811,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	utility.PrintLog(bcncommon.SystemLogDebug, "BrdPostListInq --> cartNEnty", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "Regdt desc")).
+	subQ = db.
 		Select(`cp.cart_post_reg_id 											PostRegId
 					, cb.brd_no 													BrdNo
 					, cb.brd_typ_cd 												BrdTypCd
@@ -5864,7 +5866,8 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	subQ = subQ.Where(`cp.ctt like ? escape ? or mi.nick like ? escape ?`,
 		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
 		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
-	crdValid = db.Select(`a.PostRegId                                                                      PostRegId
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "Regdt desc")).
+		Select(`a.PostRegId                                                                      PostRegId
 							, a.BrdNo                                                                          BrdNo
 							, a.BrdTypCd                                                                       BrdTypCd
 							, a.BltnNo                                                                         BltnNo
@@ -6072,7 +6075,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrListInq --> cartNEnty", cartNEnty)
 
 	// 공지사항 목록 조회
-	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).
+	subQ = db.
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
@@ -6184,7 +6187,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 							`)
 	}
 
-	err = crdValid.Scan(&postsNFiles).Error
+	err = crdValid.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).Scan(&postsNFiles).Error
 	if err != nil {
 		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&postsNFiles)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
