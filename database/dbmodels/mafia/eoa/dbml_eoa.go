@@ -10,6 +10,7 @@ type CoopcoInfo struct {
 	CoopcoRegId string         `json:"copncom_reg_id" gorm:"column:coopco_reg_id"`    //제휴사등록ID
 	CoopcoNo    string         `json:"copncom_number" gorm:"column:coopco_no"`        //제휴사번호
 	CoopcoStCd  string         `json:"copncom_state_code" gorm:"column:coopco_st_cd"` //제휴사상태코드
+	CertEdcKy   string         `json:"certfc_encdc_key" gorm:"column:cert_edc_ky"`    //인증암복호화키
 	CertTkn     string         `json:"certfc_token" gorm:"column:cert_tkn"`           //인증토큰
 	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                //등록일
 	Regr        string         `json:"regusr" gorm:"column:regr"`                     //등록자
