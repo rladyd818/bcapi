@@ -52,7 +52,7 @@ pipeline {
     stage ("Revision") {
       steps {
         sh '''
-          tar -cf revision.tar --exclude=./revision.tar ./
+          tar -cvf revision.tar -C ./_codedeploy/backoffice appspec.yml
           aws s3 mv revision.tar s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bof-dev/${BUILD_ID}/revision.tar
         '''
       }
