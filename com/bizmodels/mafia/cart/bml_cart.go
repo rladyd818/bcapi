@@ -294,12 +294,14 @@ type RcmdCartListInqReply struct {
 
 // RcmdCartForRcmdCartListInq 추천카르텔목록
 type RcmdCartForRcmdCartListInq struct {
-	CartNo     string `json:"cartl_number"`       //카르텔번호
-	CartImgUrl string `json:"cartl_img_url"`      //카르텔이미지URL
-	CartNm     string `json:"cartl_name"`         //카르텔명
-	AllAtclCnt int64  `json:"all_articles_count"` //전체글수
-	NpotCnt    int64  `json:"nwpost_count"`       //새글수
-	NtryApvYn  string `json:"entry_approval_fg"`  //가입승인여부
+	CartNo       string `json:"cartl_number"`           //카르텔번호
+	CartImgUrl   string `json:"cartl_img_url"`          //카르텔이미지URL
+	CartNm       string `json:"cartl_name"`             //카르텔명
+	CartNtryStCd string `json:"cartl_entry_state_code"` //카르텔가입상태코드
+	CartNtryStNm string `json:"cartl_entry_state_name"` //카르텔가입상태명
+	AllAtclCnt   int64  `json:"all_articles_count"`     //전체글수
+	NpotCnt      int64  `json:"nwpost_count"`           //새글수
+	NtryApvYn    string `json:"entry_approval_fg"`      //가입승인여부
 }
 
 // CartNtryReqReq "CART-03-003	카르텔 가입 요청"
