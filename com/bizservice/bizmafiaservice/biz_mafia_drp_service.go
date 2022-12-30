@@ -41,7 +41,7 @@ func drpfunctionname(db *gorm.DB) (bool, string, string) {
 func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp.MafNftCrdSaleInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.MafNftCrdSaleInfoInqReply
 
-	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
 	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, hold_coin_qnt, (?)", smctrtSubQuery)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
@@ -138,7 +138,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		wltAddr, smctrtAddr, blkchnDvCd string
 		holdCoinQnt                     decimal.Decimal
 	)
-	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
 	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
@@ -338,7 +338,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.UtltyNftCrdSaleInfoInqReply
 
-	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
 	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, hold_coin_qnt, (?)", smctrtSubQuery)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
@@ -434,7 +434,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		wltAddr, smctrtAddr, blkchnDvCd string
 		holdCoinQnt                     decimal.Decimal
 	)
-	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
 	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")

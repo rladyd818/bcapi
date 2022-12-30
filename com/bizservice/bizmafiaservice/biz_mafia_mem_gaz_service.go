@@ -251,8 +251,8 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 	} else {
 		tx.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave->CncrnCre-->none Cncrncre")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700042)
-		return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700024)
+		return false, bcnmafiacommon.E000700024, bcnmafiacommon.E000700024Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
