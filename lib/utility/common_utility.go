@@ -950,9 +950,14 @@ func (e *ErrNCode) NewErrNCode(tag string, code string, name string, msg string,
 	return &ErrNCode{code: code, msg: msg, err: err}
 }
 
-// GetLikeSearchSrchw : like 검색어 만들기
+// GetLikeSearchSrchw : like 검색어 만들기 - escape 포함
 func GetLikeSearchSrchw(pSrchw string, escStr string) string {
-	return "%" + escStr + pSrchw + "%"
+	var rtnStr = "%" + escStr + pSrchw + "%"
+	// escape 문자열이 없는 경우
+	if len(escStr) < 1 {
+		rtnStr = "%" + pSrchw + "%"
+	}
+	return rtnStr
 }
 
 // gin 응답 본문 로그 객체
