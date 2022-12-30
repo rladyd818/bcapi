@@ -82,7 +82,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				NftCrdGrdCd:     uninCrdMingInfo.NftCrdGrdCd,
 				NftCrdNm:        uninCrdMingInfo.NftNm,
 				NftCrdDestn:     uninCrdMingInfo.NftDestn,
-				NftCrdImgUrl:    "TEST",
+				NftCrdImgUrl:    "",
 				CertKy:          uninCrdMingInfo.CertKyPfx + curSeqString,
 				SaleNftCrdRegId: uninCrdMingInfo.SaleNftCrdRegId,
 				AdmnNo:          pAdmnInfo.AdmnNo,

@@ -2,6 +2,7 @@ package eoa
 
 // UninCrdMmbTrmsReqInfo : 유니온카드회원전송 요청 정보
 type UninCrdMmbTrmsReqInfo struct {
+	CoopcoNo    string `json:"copncom_number"`      //제휴사번호
 	CertTkn     string `json:"certfc_token"`        //인증토큰
 	MmbNo       string `json:"member_number"`       //회원번호
 	CphoneNo    string `json:"mphone_number"`       //휴대폰번호

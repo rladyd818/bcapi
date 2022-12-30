@@ -19,7 +19,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
 // @Return bool, string, string
-// http://localhost:8081/mafiaa/exapi/union/tokenvalue/M0140165690774975989/01084972201/NF00200041
+// http://localhost:8081/mafiaa/exapi/union/CO514897658423548951/tokenvalue/M0140165690774975989/01084972201/NF00200041
 func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo) (bool, string, string) {
 
 	var (
