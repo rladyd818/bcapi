@@ -749,12 +749,18 @@ func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.E
 // @Return bmlmafiacart.CartMainUnfySrchReply, bool, string, string
 func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainUnfySrchReq) (bmlmafiacart.CartMainUnfySrchReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartMainUnfySrchReply
-		users []bmlmafiacart.UsrSrchRsltForCartMainUnfySrch
-		carts []bmlmafiacart.CartSrchRsltForCartMainUnfySrch
-		err   error
-		enc   *utility.ErrNCode
+		reply  bmlmafiacart.CartMainUnfySrchReply
+		users  []bmlmafiacart.UsrSrchRsltForCartMainUnfySrch
+		carts  []bmlmafiacart.CartSrchRsltForCartMainUnfySrch
+		err    error
+		enc    *utility.ErrNCode
+		escStr = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 핀번호설정완료된 회원만 조회
 	err = db.Select(`mmb_info.mmb_no				MmbNo
@@ -762,7 +768,7 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 						, nft_crd_img.img_logic_path	ProfNftCrdImgUrl
 						`).
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mmb_info`,
-			bcnmafiamem.Step5Pinnumbersettupcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+			bcnmafiamem.Step5Pinnumbersettupcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
                 	on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mmb_info.nick asc`).
@@ -790,7 +796,7 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 						mmb_ntry_cart.cart_ntry_st_cd		 	CartNtryStCd
 						`).
 		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ? escape ?) cart`,
-			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		// 요청자의 각 카르텔의 가입상태코드
 		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
 					on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
@@ -832,11 +838,17 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // TODO: 차단 회원도 검색되어야 하는가?
 func AllMmbListSrch(db *gorm.DB, pRequest *bmlmafiacart.AllMmbListSrchReq) (bmlmafiacart.AllMmbListSrchReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.AllMmbListSrchReply
-		mmbs  []bmlmafiacart.MmbForAllMmbListSrch
-		err   error
-		enc   *utility.ErrNCode
+		reply  bmlmafiacart.AllMmbListSrchReply
+		mmbs   []bmlmafiacart.MmbForAllMmbListSrch
+		err    error
+		enc    *utility.ErrNCode
+		escStr = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_info.nick asc`)).
 		Select(`mmb_info.mmb_no				MmbNo
@@ -846,7 +858,7 @@ func AllMmbListSrch(db *gorm.DB, pRequest *bmlmafiacart.AllMmbListSrchReq) (bmlm
 		// 핀번호설정까지 완료된 정상가입회원 조건
 		// TODO: 정지, 휴면인 회원도 조회되어야 하는지?
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mmb_info`,
-			bcnmafiamem.Step5Pinnumbersettupcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+			bcnmafiamem.Step5Pinnumbersettupcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
                 	on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
 		// 차단한 회원
@@ -874,11 +886,17 @@ func AllMmbListSrch(db *gorm.DB, pRequest *bmlmafiacart.AllMmbListSrchReq) (bmlm
 // @Return bmlmafiacart.AllCartListInqReply, bool, string, string
 func AllCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.AllCartListInqReq) (bmlmafiacart.AllCartListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiacart.AllCartListInqReply
-		carts []bmlmafiacart.CartForAllCartListInq
-		err   error
-		enc   *utility.ErrNCode
+		reply  bmlmafiacart.AllCartListInqReply
+		carts  []bmlmafiacart.CartForAllCartListInq
+		err    error
+		enc    *utility.ErrNCode
+		escStr = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔만 조회.
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `NpotCnt desc, AllAtclCnt desc, cart.cur_mmb_cnt desc, cart.regdt desc`)).
@@ -892,7 +910,7 @@ func AllCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				`).
 		// 카르텔상태 : 운영중
 		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ? escape ?) cart`,
-			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		// 요청자의 카르텔 가입상태
 		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mmb_ntry_cart
 					on mmb_ntry_cart.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
@@ -940,7 +958,13 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		enc            *utility.ErrNCode
 		crdVaild, subQ *gorm.DB
 		rlseYn         = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
+		escStr         = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
@@ -968,7 +992,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					on mnc.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartNtryStJoined).
 		// TODO: 정지, 휴면 회원도 조회되어야 하는지?
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mi
-					on mnc.mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.Step5Pinnumbersettupcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+					on mnc.mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.Step5Pinnumbersettupcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		// 회원 프로필 이미지
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
 					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
@@ -1072,9 +1096,9 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Joins(`left join post_file
                    on post_file.cart_post_reg_id = a.CartPostRegId`).
 		Where(`a.title like ? escape ? or a.ctt like ? escape ? or a.nick like ? escape ?`,
-			utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-			utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-			utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Order(`a.Regdt desc, post_file.reg_seq desc`)
 	err = crdVaild.Scan(&postsNFiles).Error
 	if err != nil {
@@ -1152,7 +1176,13 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		cartMmbs  []bmlmafiacart.MmbForCartMmbSrch
 		err       error
 		enc       *utility.ErrNCode
+		escStr    = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
@@ -1180,7 +1210,7 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	    			on cart.cart_reg_id = mmb_ntry_cart.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
                 	on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
-		Where(`mmb_info.nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+		Where(`mmb_info.nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Scan(&cartMmbs).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartMmbSrch --> Scan(&cartMmbs) pRequest.Srchw", pRequest.Srchw)
@@ -1212,7 +1242,13 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		enc            *utility.ErrNCode
 		crdValid, subQ *gorm.DB
 		rlseYn         = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
+		escStr         = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
@@ -1313,9 +1349,9 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Joins(`left join post_file
 					on post_file.cart_post_reg_id = a.CartPostRegId`).
 		Where(`a.title like ? escape ? or a.Ctt like ? escape ? or a.Nick like ? escape ?`,
-			utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-			utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-			utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr).
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Order(`a.Regdt desc, post_file.reg_seq desc`)
 	err = crdValid.Scan(&postsNFiles).Error
 	if err != nil {
@@ -2506,7 +2542,13 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		mmbList   []bmlmafiacart.MmbForCartIvtnMmbListInq
 		reply     bmlmafiacart.CartIvtnMmbListInqReply
 		cartNEnty bmlmafiacart.CartNEnty
+		escStr    = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
@@ -2532,7 +2574,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						on mnc.mmb_reg_id = mi.mmb_reg_id`, cartNEnty.CartRegId).
 				Joins(`left join (select * from mmb_frnd where mmb_reg_id = ?) mf
 						on mf.mmb_frnd_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-				Where(`cart_reg_id is null and Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr),
+				Where(`cart_reg_id is null and Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr),
 			// 카르텔 탈퇴 및 강제탈퇴회원 조회 - 탈퇴 7일 체크는 가입초대시 하게됨.
 			db.Select(`mi.mmb_no 							MmbNo
 								, nci.img_logic_path 				ProfNftCrdImgUrl
@@ -2548,7 +2590,7 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						on mnc.mmb_reg_id = mi.mmb_reg_id`, cartNEnty.CartRegId, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 				Joins(`left join (select * from mmb_frnd where mmb_reg_id = ?) mf
 						on mf.mmb_frnd_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-				Where(`Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr),
+				Where(`Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr),
 		)
 	err = crdValid.Scan(&mmbList).Error
 	if err != nil {
@@ -5746,7 +5788,13 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		enc            *utility.ErrNCode
 		crdValid, subQ *gorm.DB
 		rlseYn         = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
+		escStr         = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
@@ -5814,8 +5862,8 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY)
 	}
 	subQ = subQ.Where(`cp.ctt like ? escape ? or mi.nick like ? escape ?`,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr)
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 	crdValid = db.Select(`a.PostRegId                                                                      PostRegId
 							, a.BrdNo                                                                          BrdNo
 							, a.BrdTypCd                                                                       BrdTypCd
@@ -6003,7 +6051,13 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		enc            *utility.ErrNCode
 		crdValid, subQ *gorm.DB
 		rlseYn         = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
+		escStr         = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
@@ -6075,9 +6129,9 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 					`)
 	}
 	subQ = subQ.Where(`cp.title like ? escape ? or cp.ctt like ? escape ? or mmb_info.nick like ? escape ?`,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr)
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 
 	crdValid = db.
 		Table(`(?) a`, subQ).
@@ -7187,7 +7241,13 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		enc       *utility.ErrNCode
 		crdValid  *gorm.DB
 		rlseYn    = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
+		escStr    = bcnmafiacart.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
@@ -7251,8 +7311,8 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY)
 	}
 	crdValid = crdValid.Where(`cart_post.ctt like ? escape ? or mmb_info.nick like ? escape ?`,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr,
-		utility.GetLikeSearchSrchw(pRequest.Srchw, bcnmafiacart.EscStr), bcnmafiacart.EscStr)
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 	err = crdValid.Scan(&posts).Error
 	if err != nil {
 		enc = enc.NewErrNCode("OnlneCherInfoInq --> Scan(&posts)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
