@@ -1361,15 +1361,15 @@ func removeJobItemDump(key string) {
 	}
 }
 
-func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasUsed int64) (trsnId string, err error) {
+func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 	var trsn *web3.Transaction
 	var errMsg string
 
-	if gasUsed == 0 {
+	if gasLimit == 0 {
 		trsn, errMsg = klaytnsdkservice.SendCoinNew(*sendCoinInfo, value, client)
 	} else {
-		trsn, errMsg = klaytnsdkservice.SendCoinWithFixedFee(*sendCoinInfo, value, client, gasPrice, gasUsed)
+		trsn, errMsg = klaytnsdkservice.SendCoinWithFixedFee(*sendCoinInfo, value, client, gasPrice, gasLimit)
 	}
 
 	if strings.Compare(errMsg, "") == 0 {

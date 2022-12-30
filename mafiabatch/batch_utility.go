@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"bcapi/lib/batch"
+	ethsdkbmlcommon "bcapi/lib/ethereumsdk/bizmodels/common"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -21,6 +22,7 @@ import (
 
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 
 	klaytncommon "github.com/gochain/gochain/v3/common"
@@ -125,8 +127,8 @@ func getBachRedisKeyPrefix(blkchnDvCd string) string {
 	case blkchnDvCdKlaytn:
 		return klaytnBachRedisKeyPrefix
 
-	//case blkchnDvCdEth:
-	//	return ethBachRedisKeyPrefix
+	case blkchnDvCdEth:
+		return ethBachRedisKeyPrefix
 
 	default:
 		return ""
@@ -150,6 +152,8 @@ func bachCoinBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account str
 }
 
 func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, smctrt string, decimals int32) (big.Int, decimal.Decimal, string) {
+	_ = ctx
+
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
 		client := w.MustGet("klaytn").(web3.Client)
@@ -170,46 +174,42 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 }
 
 func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fromAddr, toAddr string, value *big.Int) (decimal.Decimal, *big.Int, int64, int64, error) {
-	msg := map[string]interface{}{
-		"Value": hexutil.EncodeBig(value),
-		"Data":  "",
-	}
-
-	var feeString string
-	var gasPrice, gasUsed int64
-	var err error
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
-		msg["From"] = klaytncommon.HexToAddress(toAddr) // switching 'from' and 'to' address to avoid insufficient balance
-		msg["To"] = klaytncommon.HexToAddress(fromAddr) // switching 'from' and 'to' address to avoid insufficient balance
+		msg := map[string]interface{}{
+			"From":  klaytncommon.HexToAddress(toAddr),   // switching 'from' and 'to' address to avoid insufficient balance
+			"To":    klaytncommon.HexToAddress(fromAddr), // switching 'from' and 'to' address to avoid insufficient balance
+			"Value": hexutil.EncodeBig(value),
+			"Data":  "",
+		}
 
-		feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+		feeString, gasPrice, gasUsed, err := klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin->GetEstimateGas", err)
+			return decimal.Zero, nil, 0, 0, err
+		}
+
+		var feeDec decimal.Decimal
+		feeDec, err = decimal.NewFromString(feeString)
+		if err != nil {
+			return decimal.Zero, nil, 0, 0, err
+		}
+
+		feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
+		return feeDec, feeBig, gasPrice, gasUsed, nil
 
 	case blkchnDvCdEth:
-		msg["From"] = ethcommon.HexToAddress(toAddr) // switching 'from' and 'to' address to avoid insufficient balance
-		msg["To"] = ethcommon.HexToAddress(fromAddr) // switching 'from' and 'to' address to avoid insufficient balance
-
-		//feeString, gasPrice, gasUsed, err = ethsdkservice.GetEstimateGas(msg, w.MustGet("eth").(*ethclient.Client))
+		// switching 'from' and 'to' address to avoid insufficient balance
+		return ethEstimateGas(w, ctx, toAddr, fromAddr, value)
 
 	default:
 		return decimal.Zero, nil, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 	}
-
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin-->GetEstimateGas", err)
-		return decimal.Zero, nil, 0, 0, err
-	}
-
-	feeDec, err := decimal.NewFromString(feeString)
-	if err != nil {
-		return decimal.Zero, nil, 0, 0, err
-	}
-
-	feeBig := feeDec.Mul(decimal.New(1, 18)).BigInt()
-	return feeDec, feeBig, gasPrice, gasUsed, nil
 }
 
 func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, bizWltAddr, mmbWltAddr, smctrtAddr string, trsnKindCd string) (decimal.Decimal, *big.Int, int64, int64, error) {
+	_ = ctx
+
 	input := make([]byte, 68, 68)
 
 	if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
@@ -255,21 +255,21 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, biz
 
 		feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
 
-	case blkchnDvCdEth:
-		// set address - 12bytes 0x00 + 20bytes address
-		operatorWlt := ethcommon.HexToAddress("0x" + mmbWltAddr) // switching 'biz' and 'mmb' address to avoid insufficient balance
-		for i := 0; i < 20; i++ {
-			input[16+i] = operatorWlt[i]
-		}
-
-		//msg := map[string]interface{}{
-		//	"From":  ethcommon.HexToAddress(bizWltAddr), // switching 'biz' and 'mmb' address to avoid insufficient balance
-		//	"To":    ethcommon.HexToAddress(smctrtAddr),
-		//	"Value": ethhexutil.EncodeUint64(0),
-		//	"Data":  ethhexutil.Encode(input),
-		//}
-		//
-		//feeString, gasPrice, gasUsed, err = ethsdkservice.GetEstimateGas(msg, w.MustGet("eth").(*ethclient.Client))
+	//case blkchnDvCdEth:
+	//	// set address - 12bytes 0x00 + 20bytes address
+	//	operatorWlt := ethcommon.HexToAddress("0x" + mmbWltAddr) // switching 'biz' and 'mmb' address to avoid insufficient balance
+	//	for i := 0; i < 20; i++ {
+	//		input[16+i] = operatorWlt[i]
+	//	}
+	//
+	//	msg := map[string]interface{}{
+	//		"From":  ethcommon.HexToAddress(bizWltAddr), // switching 'biz' and 'mmb' address to avoid insufficient balance
+	//		"To":    ethcommon.HexToAddress(smctrtAddr),
+	//		"Value": ethhexutil.EncodeUint64(0),
+	//		"Data":  ethhexutil.Encode(input),
+	//	}
+	//
+	//	feeString, gasPrice, gasUsed, err = ethsdkservice.GetEstimateGas(msg, w.MustGet("eth").(*ethclient.Client))
 
 	default:
 		return decimal.Zero, nil, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -289,12 +289,12 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, biz
 	return feeDec, feeBig, gasPrice, gasUsed, nil
 }
 
-func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasUsed int64) (trsnId string, err error) {
+func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasLimit int64) (trsnId string, err error) {
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
 		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "bachSendCoin->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, "bachSendCoin->klaytn.GetPassword", errMsg)
 			return "", errors.New(errMsg)
 		}
 
@@ -306,10 +306,24 @@ func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big
 			Password: password,
 		}
 
-		return klaytnBachSendCoin(w, &sendCoinInfo, value, gasPrice, gasUsed)
+		return klaytnBachSendCoin(w, &sendCoinInfo, value, gasPrice, gasLimit)
 
-	//case blkchnDvCdEth:
-	//	return ethBachSendCoin(w.MustGet("eth").(*ethclient.Client), fromAddr, toAddr, value, passwd, key, path, bucket, gasPrice, gasUsed)
+	case blkchnDvCdEth:
+		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "bachSendCoin->eth.GetPassword", errMsg)
+			return "", errors.New(errMsg)
+		}
+
+		sendCoinInfo := ethsdkbmlcommon.SendCoinInfo{
+			Account:  fromAddr,
+			To:       toAddr,
+			Path:     path,
+			Bucket:   bucket,
+			Password: password,
+		}
+
+		return ethBachSendCoin(w, &sendCoinInfo, value, gasPrice, gasLimit)
 
 	default:
 		return "", errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -392,7 +406,7 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 	case blkchnDvCdKlaytn:
 		password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "bachTransferFrom->GetPassword", bcnmafiacommon.E000900013+": "+errMsg)
+			utility.PrintLog(bcncommon.SystemLogError, "bachTransferFrom->GetPassword", errMsg)
 			return "", strdt, errors.New(errMsg)
 		}
 
@@ -425,8 +439,8 @@ func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId 
 	case blkchnDvCdKlaytn:
 		return klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId, need2Parse)
 
-	//case blkchnDvCdEth:
-	//	return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), trsnId, need2Parse)
+	case blkchnDvCdEth:
+		return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsnId, need2Parse)
 
 	default:
 		return statusError, nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
