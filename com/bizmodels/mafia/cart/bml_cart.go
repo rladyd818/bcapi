@@ -190,6 +190,7 @@ type MmbForCartMmbSrch struct {
 	MmbNo            string `json:"member_number"`           //회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
+	CartMmbGrdCd     string `json:"cartl_member_grade_code"` //카르텔회원등급코드
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"` //카르텔회원등급명
 }
 
@@ -464,6 +465,7 @@ type CartMenuInqReq struct {
 type CartMenuInqReply struct {
 	ProfNftCrdImgUrl string                   `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string                   `json:"nickname"`                //닉네임
+	CartMmbGrdCd     string                   `json:"cartl_member_grade_code"` //카르텔회원등급코드
 	CartMmbGrdNm     string                   `json:"cartl_member_grade_name"` //카르텔회원등급명
 	BrdList          []BrdNAuthForCartMenuInq `json:"board_list"`              //게시판목록
 }
@@ -473,6 +475,7 @@ type ProfileForCartMenuInq struct {
 	CartNtryStCd     string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"`                              //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                                             //닉네임
+	CartMmbGrdCd     string `json:"cartl_member_grade_code"`                              //카르텔회원등급코드
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`                              //카르텔회원등급명
 }
 

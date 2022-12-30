@@ -1198,6 +1198,7 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Select(`mmb_info.mmb_no 				MmbNo
 					, mmb_info.nick 				Nick
 					, nft_crd_img.img_logic_path 	ProfNftCrdImgUrl
+					, mmb_ntry_cart.cart_mmb_grd_cd	CartMmbGrdCd
 					, com_cd_info.com_cd_nm 		CartMmbGrdNm
 					`).
 		Table(`(select * from mmb_info where mmb_st_cd in (?, ?, ?)) mmb_info`, bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
@@ -2347,6 +2348,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	err = db.Select(`mmb_ntry_cart.cart_ntry_st_cd 	CartNtryStCd
 						, nft_crd_img.img_logic_path 		ProfNftCrdImgUrl
 						, mmb_info.nick 					Nick
+						, mmb_ntry_cart.cart_mmb_grd_cd		CartMmbGrdCd
 						, com_cd_info.com_cd_nm 			CartMmbGrdNm
 						`).
 		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mmb_info`, pRequest.MmbNo, bcnmafiamem.Step5Pinnumbersettupcompl).
@@ -2370,6 +2372,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	reply.ProfNftCrdImgUrl = profile.ProfNftCrdImgUrl
 	reply.Nick = profile.Nick
+	reply.CartMmbGrdCd = profile.CartMmbGrdCd
 	reply.CartMmbGrdNm = profile.CartMmbGrdNm
 
 	// 카르텔의 게시판 목록
