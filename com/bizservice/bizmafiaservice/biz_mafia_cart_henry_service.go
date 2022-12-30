@@ -787,14 +787,14 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	}
 
 	// 운영중인 카르텔만 조회
-	err = db.Select(`cart.cart_reg_id,
-						cart.cart_no                            CartNo,
-						cart.cart_nm                            CartNm,
-						cart_img.img_logic_path                 CartImgUrl,
-						count(cart_post.cart_post_reg_id)       AllAtclCnt,
-						count(cart_post_new.cart_post_reg_id)   NpotCnt,
-						mmb_ntry_cart.cart_ntry_st_cd		 	CartNtryStCd
-						`).
+	err = db.Select(`cart.cart_reg_id
+						, cart.cart_no                            CartNo
+						, cart.cart_nm                            CartNm
+						, cart_img.img_logic_path                 CartImgUrl
+						, count(cart_post.cart_post_reg_id)       AllAtclCnt
+						, count(cart_post_new.cart_post_reg_id)   NpotCnt
+						, if(mmb_ntry_cart.cart_ntry_st_cd = ? || mmb_ntry_cart.cart_ntry_st_cd = ?, "", mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStCd
+						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ? escape ?) cart`,
 			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		// 요청자의 각 카르텔의 가입상태코드
@@ -906,8 +906,8 @@ func AllCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				, cart_img.img_logic_path				CartImgUrl
 				, count(cart_post.cart_post_reg_id)		AllAtclCnt
 				, count(cart_post_new.cart_post_reg_id)	NpotCnt
-				, mmb_ntry_cart.cart_ntry_st_cd	 		CartNtryStCd
-				`).
+				, if(mmb_ntry_cart.cart_ntry_st_cd = ? || mmb_ntry_cart.cart_ntry_st_cd = ?, "", mmb_ntry_cart.cart_ntry_st_cd) 	CartNtryStCd
+				`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 카르텔상태 : 운영중
 		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ? escape ?) cart`,
 			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
@@ -1516,7 +1516,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description : rcmd_cart 테이블 조회 - 관리자가 지정한 카르텔
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RcmdCartListInqReq
 // @Return bmlmafiacart.RcmdCartListInqReply, bool, string, string
-func RcmdCartListInq(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListInqReq) (bmlmafiacart.RcmdCartListInqReply, bool, string, string) {
+func RcmdCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RcmdCartListInqReq) (bmlmafiacart.RcmdCartListInqReply, bool, string, string) {
 	var (
 		reply     bmlmafiacart.RcmdCartListInqReply
 		rcmdCarts []bmlmafiacart.RcmdCartForRcmdCartListInq
@@ -1529,10 +1529,12 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListInqReq) (bm
 		Select(`cart.cart_no 						CartNo
 					, cart_img.img_logic_path 				CartImgUrl
 					, cart.cart_nm 							CartNm
+					, if(mnc.cart_ntry_st_cd = ? || mnc.cart_ntry_st_cd = ?, "", mnc.cart_ntry_st_cd) 	CartNtryStCd
+					, if(mnc.cart_ntry_st_cd = ? || mnc.cart_ntry_st_cd = ?, "", cci.com_cd_nm) 	CartNtryStNm
 					, count(cart_post.cart_post_reg_id)     AllAtclCnt
 					, count(cart_post_new.cart_post_reg_id) NpotCnt
 					, cart.ntry_apv_yn 						NtryApvYn
-					`).
+					`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 카르텔상태 : 운영중
 		Table(`(select * from cart where cart_st_cd = ?) cart`, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) cart_img
@@ -1547,6 +1549,9 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListInqReq) (bm
 					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).
 		Joins(`left join (select * from cart_post where post_st_cd = ? and date_format(regdt, '%Y-%m-%d') = curdate()) cart_post_new
 					on cart_post_new.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		Joins(`left join (select * from mmb_ntry_cart where mmb_reg_id = ?) mnc
+					on mnc.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join com_cd_info cci on cci.com_cd = mnc.cart_ntry_st_cd`).
 		Group(`cart.cart_no, cart_img.img_logic_path, cart.cart_nm, cart.ntry_apv_yn`).
 		Order(`rcmd_cart.srt_seq asc`).
 		Scan(&rcmdCarts).Error
