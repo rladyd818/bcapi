@@ -28,9 +28,12 @@ const (
 	coinTknCdMafiKlaytn = "BC00200003"
 	coinTknCdMafiEth    = "BC00200004"
 
-	smctrtCdERC20   = "BC00300001"
-	smctrtCdERC721  = "BC00300002"
-	smctrtCdERC1155 = "BC00300003"
+	smctrtCdERC20  = "BC00300001"
+	smctrtCdERC721 = "BC00300002"
+	//smctrtCdERC1155MafiaNft = "BC00300003"
+	//smctrtCdStaking         = "BC00300004"
+	//smctrtCdERC1155Union    = "BC00300005"
+	smctrtCdKIP7 = "BC00300006"
 
 	trmsDvCdCoin  = "WL00200001"
 	trmsDvCdERC20 = "WL00200002"
@@ -64,6 +67,9 @@ const (
 	bachExecJobCdInit         = ""
 	bachExecJobCdClear        = "clear"
 	bachExecJobCdClearOnError = "clear on error"
+
+	smctrtTpERC721  = "ERC721"
+	smctrtTpERC1155 = "ERC1155"
 
 	mafiTokenDecimals = 8
 )
