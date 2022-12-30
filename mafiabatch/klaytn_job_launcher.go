@@ -1385,7 +1385,7 @@ func klaytnSendApproveReq(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxIn
 
 	var errMsg string
 	var trsn *web3.Transaction
-	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
+	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 || strings.Compare(smctrtCd, smctrtCdKIP7) == 0 {
 		execTxInfo.FuncName = "approve"
 		trsn, errMsg = klaytnsdkservice.ExecNewTxWithFixedFee(*execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
 	} else { // erc721, erc1155(nft, staking, union, ...)
@@ -1406,7 +1406,7 @@ func klaytnBachTransferFrom(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTx
 
 	var trsn *web3.Transaction
 	var errMsg string
-	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
+	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 || strings.Compare(smctrtCd, smctrtCdKIP7) == 0 {
 		execTxInfo.FuncName = "transferFrom"
 		tknQnt := coinTknQnt
 		trsn, errMsg = klaytnsdkservice.ExecNewTx(*execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), tknQnt)

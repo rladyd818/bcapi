@@ -163,7 +163,7 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 			To:      smctrt,
 		}
 
-		return klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdERC20, decimals, client)
+		return klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdKIP7, decimals, client)
 
 	//case blkchnDvCdEth:
 	//	client := w.MustGet("eth").(*ethclient.Client)
@@ -489,7 +489,7 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 
 		parsedFrom.SetBytes(input[4:36])
 		parsedTo.SetBytes(input[36:68])
-		if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
+		if strings.Compare(smctrtCd, smctrtCdERC20) == 0 || strings.Compare(smctrtCd, smctrtCdKIP7) == 0 {
 			parsedAmount = new(big.Int).SetBytes(input[68:100])
 			trsnKindCd = trsnKindCdERC20
 		} else { // smctrtCdERC721

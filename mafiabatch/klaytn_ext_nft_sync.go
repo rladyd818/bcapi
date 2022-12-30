@@ -252,7 +252,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
 					case topicERC721Transfer:
-						smctrtType = smctrtCdERC721
+						smctrtType = smctrtTpERC721
 						tknId = make([][]byte, 1, 1)
 						value = make([][]byte, 1, 1)
 						tknId[0] = log.Topics[3].Bytes()
@@ -262,7 +262,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 						utility.PrintLog(bcncommon.SystemLogTrace, "Tx721", msg)
 
 					case topicERC1155TransferSingle:
-						smctrtType = smctrtCdERC1155
+						smctrtType = smctrtTpERC1155
 						tknId = make([][]byte, 1, 1)
 						value = make([][]byte, 1, 1)
 						tknId[0] = log.Data[0:32]
@@ -272,7 +272,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 						utility.PrintLog(bcncommon.SystemLogTrace, "TxSgl", msg)
 
 					case topicERC1155TransferBatch:
-						smctrtType = smctrtCdERC1155
+						smctrtType = smctrtTpERC1155
 
 						idPtr := new(big.Int).SetBytes(log.Data[0:32]).Uint64()
 						valuePtr := new(big.Int).SetBytes(log.Data[32:64]).Uint64()
@@ -458,7 +458,7 @@ func klaytnGetTokenUri(w *batch.Work, mmbWlt, smctrt common.Address, smctrtType 
 	}
 
 	switch smctrtType {
-	case smctrtCdERC721:
+	case smctrtTpERC721:
 		if len(tknIds) != 1 {
 			return nil, errors.New("ERC721 should have 1 token id per 1 log")
 		}
@@ -467,7 +467,7 @@ func klaytnGetTokenUri(w *batch.Work, mmbWlt, smctrt common.Address, smctrtType 
 			return nil, errors.New("wrong tknId format")
 		}
 
-	case smctrtCdERC1155:
+	case smctrtTpERC1155:
 		if makeInput(callMsgData.Input, funcSig4Erc1155, tknIds[0]) != nil {
 			return nil, errors.New("wrong tknId format")
 		}
@@ -503,11 +503,11 @@ func klaytnGetTokenUri(w *batch.Work, mmbWlt, smctrt common.Address, smctrtType 
 	}
 
 	switch smctrtType {
-	case smctrtCdERC721:
+	case smctrtTpERC721:
 		tokenUris = make([]string, 1, 1)
 		tokenUris[0] = tokenUriBase
 
-	case smctrtCdERC1155:
+	case smctrtTpERC1155:
 		num := len(tknIds)
 		tokenUris = make([]string, num, num)
 
