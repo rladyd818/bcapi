@@ -813,7 +813,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// upsert
 		dbNftCrdImgInfo := tx.Clauses(clause.OnConflict{
-			Columns: []clause.Column{{Name: cart.NftCrdNo}},
+			Columns: []clause.Column{{Name: nftCrdRegId}},
 			DoUpdates: clause.Assignments(map[string]interface{}{
 				"img_logic_path": imgURL,
 				"moddt":          sql.NullTime{Time: srvrTime, Valid: true},
