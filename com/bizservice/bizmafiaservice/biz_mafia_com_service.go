@@ -15,6 +15,7 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -526,6 +527,24 @@ func EthFeeHistory(out uint64, client ethclient.Client) (bool, string, string, s
 	return true, "", "", ret
 }
 
+// function name : EthCoinTrsnTrmsCommInq
+// @Summary : 이더리움 가스수수료를 예측한다
+// @Description :
+// @Param exponent int32, client *ethclient.Client
+// @Return bool, string, string, string
+func EthCoinTrsnTrmsCommInq(exponent int32, client *ethclient.Client) (bool, string, string, uint64) {
+	gasFeeCap, err := client.SuggestGasPrice(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->SuggestGasPrice")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	out := decimal.NewFromBigInt(gasFeeCap, exponent).Mul(decimal.NewFromInt(21000)).BigInt().Uint64()
+
+	return true, "", "", out
+}
+
 // function name : EthTrsnTrmsCommInq
 // @Summary : 이더리움 가스수수료를 예측한다
 // @Description :
@@ -625,17 +644,20 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 	switch pTrsnTrmsCommInq.CoinTknCd {
 	case "BC00200001":
-		ok, errCd, errMsg, out := EthTrsnTrmsCommInq(wltAddr, prefixedAddr, big.NewInt(1), make([]byte, 0), ethsdk)
+		ok, errCd, errMsg, out := EthCoinTrsnTrmsCommInq(0, ethsdk)
 		if !ok {
 			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 		}
 
-		ok, errCd, errMsg, gasFee := EthFeeHistory(out, *ethsdk)
-		if !ok {
-			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
+		// ok, errCd, errMsg, gasFee := EthFeeHistory(out, *ethsdk)
+		// if !ok {
+		// 	return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		// }
 
-		ret.TrmsComm = gasFee
+		gasUsed := strconv.FormatUint(out, 10)
+		gasUsedInt64, _ := strconv.ParseInt(gasUsed, 0, 64)
+
+		ret.TrmsComm = decimal.NewFromBigInt(big.NewInt(gasUsedInt64), -18).String()
 
 		return ok, errCd, errMsg, ret
 
