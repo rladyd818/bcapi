@@ -27,6 +27,7 @@ func UninCrdMmbTrmsReq(c *gin.Context) {
 
 	// 요청정보
 	var uninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
+	uninCrdMmbTrmsReqInfo.CoopcoNo = c.Param("copncomnumber")
 	uninCrdMmbTrmsReqInfo.CertTkn = c.Param("certfctoken")
 	uninCrdMmbTrmsReqInfo.MmbNo = c.Param("membernumber")
 	uninCrdMmbTrmsReqInfo.CphoneNo = c.Param("mphonenumber")

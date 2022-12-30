@@ -2,7 +2,9 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiaeoa "bcapi/com/bizmodels/mafia/eoa"
+	dbmlmafiaeoa "bcapi/database/dbmodels/mafia/eoa"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
@@ -23,8 +25,11 @@ func init() {
 func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo) (bool, string, string) {
 
 	var (
+		coopcoInfo                 dbmlmafiaeoa.CoopcoInfo                                                            // 제휴사 정보
 		newCoopcoMmbCntnHr         bmlmafiaeoa.CoopcoMmbCntnHr                                                        // 제휴사회원접속정보
 		newCoopcoMmbNftTrmsLog     bmlmafiaeoa.CoopcoMmbNftTrmsLog                                                    // 제휴사회원nft전송로그
+		nftCrd                     dbmlmafianft.NftCrd                                                                // NFT 카드 정보
+		mmbWlt                     dbmlmafiawlt.MmbWlt                                                                // 회원지갑 정보
 		uninCrdMmbTrmsReqInfoMmbNo string                          = "EOA_UNINCRD_MEM" + pUninCrdMmbTrmsReqInfo.MmbNo // 제휴사유니온카드회원번호
 		coopcoMmbNftTrmsHash       string                          = ""                                               // Redis 제휴사회원nft전송로그저장키
 	)
@@ -39,8 +44,24 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 
 	// 인증 토큰 검증
 	// 제휴사 조회 : 제휴사번호, 제휴사토큰 존재
+	dCoopcoInfo := db.Select("coopco_reg_id, coopco_no, coopco_nm, coopco_st_cd, cert_edc_ky, cert_tkn, cert_tkn_expdat")
+	dCoopcoInfo = dCoopcoInfo.Table("coopco_info")
+	dCoopcoInfo = dCoopcoInfo.Where("coopco_st_cd = 'CC00100002'")
+	dCoopcoInfo = dCoopcoInfo.Where("coopco_no = ?", pUninCrdMmbTrmsReqInfo.CoopcoNo)
+	//dCoopcoInfo = dCoopcoInfo.Where("cert_tkn = ?", pUninCrdMmbTrmsReqInfo.CertTkn)
+	if err := dCoopcoInfo.First(&coopcoInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	// 제휴사 토큰 복호화
 	// 제휴사 토큰 유효기간 체크
+	aesEncVal := utility.Ase256cbcEnc(coopcoInfo.CoopcoRegId+"||"+coopcoInfo.CertTknExpdat, bcnmafiacommon.AesKey)
+	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->aesEncVal", aesEncVal)
+
+	if len(aesEncVal) > 0 {
+		return false, bcncommon.E000100001, aesEncVal
+	}
 
 	// Redis 회원 접속 로그 조회 : 회원번호 등록된 정보 조회, 접속시간을 가져와서 전송 시간 차이 계산하여 10분 이내에 전송된 요청이면 오류 발생, 저장된 정보가 없으면 정상 처리
 	err := rClient.GetKey(uninCrdMmbTrmsReqInfoMmbNo, &newCoopcoMmbCntnHr)
@@ -103,7 +124,6 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	}
 
 	// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
-	var nftCrd dbmlmafianft.NftCrd
 	dNftcrd := db.Select("nft_crd_reg_id, nft_crd_no, nft_crd_iss_no, nft_crd_iss_seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_crd_nm, nft_crd_destn, nft_crd_st_cd, blkchn_dv_cd, smctrt_reg_id, trsn_id, nft_tkn_id, cur_ownr_mmb_reg_id, nft_crd_hold_dv_cd, utlty_crd_mont_yn, utlty_crd_istdt, utlty_crd_mont_reledt, biz_wlt_reg_id, cmbn_rcgn_value, cert_ky, sale_nft_crd_reg_id")
 	dNftcrd = dNftcrd.Table("nft_crd")
 	dNftcrd = dNftcrd.Where("nft_crd_st_cd = 'NF00300003'")
@@ -115,7 +135,6 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	}
 
 	// 회원 지갑 정보 조회
-	var mmbWlt dbmlmafiawlt.MmbWlt
 	dMmbWlt := db.Select("mmb_reg_id, wlt_reg_seq, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, extn_wdrw_tcnt, extn_wdrw_proc_st_cd, extn_wdrw_proc_st_chgday")
 	dMmbWlt = dMmbWlt.Table("mmb_wlt")
 	dMmbWlt = dMmbWlt.Where("blkchn_dv_cd = 'BC00100001'")
