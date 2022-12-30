@@ -726,6 +726,7 @@ func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.E
 
 	subQry = db.Select(`nc.nft_crd_reg_id, c.cart_reg_id`).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbRegId).
+		// nft 카드가 홀딩,스테이킹 중인 S카드를 보유하고 있어야 함.
 		Joins(`inner join (select * from nft_crd where nft_crd_st_cd IN (?, ?) AND nft_crd_dv_cd = ?) nc
                     on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking, bcnmafiamem.NftCrdGrdS).
 		Joins(`left join (select * from cart where cart_st_cd <> ?) c
