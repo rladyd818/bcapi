@@ -695,7 +695,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			RegID:        trscInfo.WdrwMmbRegId,
 			FuncName:     "transfer",
 			Path:         keyPath,
-			ContractType: "BC00300001",
+			ContractType: "BC00300006",
 			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
 			Password:     password,
 		}
@@ -894,7 +894,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			To:      trscInfo.SmctrtAddr,
 		}
 
-		_, holdTknDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "BC00300001", 8, client)
+		_, holdTknDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, "BC00300006", 8, client)
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "IsEnoughRealTokens-->BalanceOf", "balanceOfForm: ", balanceOfForm)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, errMsg)

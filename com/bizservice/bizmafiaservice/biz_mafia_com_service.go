@@ -653,7 +653,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
@@ -689,7 +689,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		abiMap := klaytnsdkservice.GetAbiMap()
 
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300001"], funcName, receiveAddr, big.NewInt(1))
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300006"], funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
@@ -708,7 +708,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
@@ -744,7 +744,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		abiMap := klaytnsdkservice.GetAbiMap()
 
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300001"], funcName, receiveAddr, big.NewInt(1))
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300006"], funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
