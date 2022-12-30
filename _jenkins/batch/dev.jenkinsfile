@@ -1,6 +1,8 @@
 pipeline {
   agent any
   environment {
+    IMAGE_REGISTRY="086849521175.dkr.ecr.ap-northeast-2.amazonaws.com"
+    IMAGE_REPO="ecr-mafia-batch-mgr"
     IMAGE_TAG="develop"
   }
 
@@ -14,8 +16,8 @@ pipeline {
     stage("Build") {
       steps {
         sh '''
-            docker build -t ecr-mafia-batch-mgr:${IMAGE_TAG} -f ./Dockerfile .
-            docker tag ecr-mafia-batch-mgr:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:${IMAGE_TAG}
+            docker build -t ${IMAGE_REPO}:${IMAGE_TAG} -f ./Dockerfile .
+            docker tag ${IMAGE_REPO}:${IMAGE_TAG} ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG}
         '''
       }
     }
@@ -23,7 +25,7 @@ pipeline {
     stage("ECR login") {
       steps {
         sh '''
-            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin ${IMAGE_REGISTRY}
         '''
       }
     }
@@ -31,7 +33,7 @@ pipeline {
     stage("Container Image Push") {
       steps {
         sh '''
-          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:${IMAGE_TAG}
+          docker push ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG}
         '''
       }
     }
@@ -47,7 +49,7 @@ pipeline {
                 remote.identityFile = identity
                 remote.allowAnyHosts = true
                 sshCommand(remote: remote, command: "docker-compose -f batch-compose.yaml down")
-                sshCommand(remote: remote, command: "docker rmi 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:develop || true") // Image can be empty already.
+                sshCommand(remote: remote, command: "docker rmi ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG} || true") // Image can be empty already.
                 sshRemove(remote: remote, path: '/home/ec2-user/batch-compose.yaml')
             }
         }
@@ -65,7 +67,7 @@ pipeline {
                 remote.identityFile = identity
                 remote.allowAnyHosts = true
                 sshPut(remote: remote, from: '_jenkins/compose/dev/batch-compose.yaml', into: '/home/ec2-user')
-                sshCommand(remote: remote, command: "aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com")
+                sshCommand(remote: remote, command: "aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin ${IMAGE_REGISTRY}")
                 sshCommand(remote: remote, command: "docker-compose -f batch-compose.yaml up -d")
             }
         }
