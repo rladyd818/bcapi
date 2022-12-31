@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"
+	"strings"
 
 	bmlmafiaeoa "bcapi/com/bizmodels/mafia/eoa"
 )
@@ -27,11 +28,11 @@ func UninCrdMmbTrmsReq(c *gin.Context) {
 
 	// 요청정보
 	var uninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
-	uninCrdMmbTrmsReqInfo.CoopcoNo = c.Param("copncomnumber")
-	uninCrdMmbTrmsReqInfo.CertTkn = c.Param("certfctoken")
-	uninCrdMmbTrmsReqInfo.MmbNo = c.Param("membernumber")
-	uninCrdMmbTrmsReqInfo.CphoneNo = c.Param("mphonenumber")
-	uninCrdMmbTrmsReqInfo.NftCrdGrdCd = c.Param("nftcardgradecode")
+	uninCrdMmbTrmsReqInfo.CoopcoNo = strings.TrimSpace(c.Param("copncomnumber"))
+	uninCrdMmbTrmsReqInfo.CertTkn = strings.TrimSpace(c.Param("certfctoken"))
+	uninCrdMmbTrmsReqInfo.MmbNo = strings.TrimSpace(c.Param("membernumber"))
+	uninCrdMmbTrmsReqInfo.CphoneNo = strings.TrimSpace(c.Param("mphonenumber"))
+	uninCrdMmbTrmsReqInfo.NftCrdGrdCd = strings.TrimSpace(c.Param("nftcardgradecode"))
 
 	// 앱세션토큰 생성
 	resultFlag, errCd, errMsg := bizmafiaservice.UninCrdMmbTrms(db, uninCrdMmbTrmsReqInfo)

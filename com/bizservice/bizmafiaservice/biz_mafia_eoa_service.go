@@ -21,7 +21,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
 // @Return bool, string, string
-// http://localhost:8081/mafiaa/exapi/union/CO514897658423548951/tokenvalue/M0140165690774975989/01084972201/NF00200041
+// http://localhost:8081//mafiaa/exapi/union/CO514897658423548951/M0140165690774975989/01084972201/NF00200041/885aee0e771cc28bdf68e095cdda95b3fd3a94dc799dd0a27f4e55fde3d513d3df1480a5f046c727dafdff37d2f95d0aa9f8c19f972fa77b36c8e05138752de08bb671f17cf8e53b2ef4f1a737c5564204a76d30b1a97ae339f1eb6a1085ba50
 func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo) (bool, string, string) {
 
 	var (
@@ -41,26 +41,71 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	// Redis 제휴사회원nft전송로그저장키 생성
 	coopcoMmbNftTrmsHash = utility.MakeHash(uninCrdMmbTrmsReqInfoMmbNo + pUninCrdMmbTrmsReqInfo.NftCrdGrdCd)
 	srvrTime, _ := utility.GetSrvrTime(db)
+	curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
 
 	// 인증 토큰 검증
 	// 제휴사 조회 : 제휴사번호, 제휴사토큰 존재
-	dCoopcoInfo := db.Select("coopco_reg_id, coopco_no, coopco_nm, coopco_st_cd, cert_edc_ky, cert_tkn, cert_tkn_expdat")
+	dCoopcoInfo := db.Select("coopco_reg_id, coopco_no, coopco_nm, coopco_st_cd, cert_edc_ky, cert_tkn, DATE_FORMAT(cert_tkn_expdat,'%Y-%m-%d %H:%i:%s.%f000') as cert_tkn_expdat")
 	dCoopcoInfo = dCoopcoInfo.Table("coopco_info")
 	dCoopcoInfo = dCoopcoInfo.Where("coopco_st_cd = 'CC00100002'")
+	dCoopcoInfo = dCoopcoInfo.Where("cert_tkn_expdat >= now()")
 	dCoopcoInfo = dCoopcoInfo.Where("coopco_no = ?", pUninCrdMmbTrmsReqInfo.CoopcoNo)
-	//dCoopcoInfo = dCoopcoInfo.Where("cert_tkn = ?", pUninCrdMmbTrmsReqInfo.CertTkn)
-	if err := dCoopcoInfo.First(&coopcoInfo).Error; err != nil {
+	dCoopcoInfo = dCoopcoInfo.Where("cert_tkn = ?", pUninCrdMmbTrmsReqInfo.CertTkn)
+	if err := dCoopcoInfo.Take(&coopcoInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 제휴사 토큰 복호화
 	// 제휴사 토큰 유효기간 체크
-	aesEncVal := utility.Ase256cbcEnc(coopcoInfo.CoopcoRegId+"||"+coopcoInfo.CertTknExpdat, bcnmafiacommon.AesKey)
-	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->aesEncVal", aesEncVal)
+	//aesEncVal := utility.Ase256cbcEnc("52458439517648152397892564382152", certEncKy)
+	certEdcKyDec, aesErr := utility.Ase256cbcDec(coopcoInfo.CertEdcKy, bcnmafiacommon.AesKey)
+	if strings.Compare(aesErr, "err") == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->certEdcKyDec", aesErr)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
 
-	if len(aesEncVal) > 0 {
-		return false, bcncommon.E000100001, aesEncVal
+	//aesEncVal := utility.Ase256cbcEnc(coopcoInfo.CoopcoRegId+"||"+coopcoInfo.CertTknExpdat, certEdcKyDec)
+	//utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->aesEncVal", aesEncVal)
+
+	certTknDec, aesErr1 := utility.Ase256cbcDec(coopcoInfo.CertTkn, certEdcKyDec)
+	if strings.Compare(aesErr1, "err") == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->certTknDec", aesErr1)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->certTknDec", certTknDec)
+
+	spltCertTknDecVal := strings.Split(certTknDec, "||")
+	coopcoRegId := strings.TrimSpace(spltCertTknDecVal[0])
+	certTknExpdat := strings.TrimSpace(spltCertTknDecVal[1])
+
+	if strings.Compare(coopcoRegId, coopcoInfo.CoopcoRegId) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoRegId Compare", coopcoRegId)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	if len(certTknExpdat) <= 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoRegId Compare", coopcoRegId)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	} else {
+		certTknExpdatTime, err := time.Parse(bcncommon.TimeFormatMili, certTknExpdat) //"2006-01-02 15:04:05.000000000"
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->certTknExpdatTime : ", certTknExpdatTime)
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->certTknExpdatTime-->err : ", err)
+		}
+
+		certTknExpdatTimeUTC := certTknExpdatTime.UTC()
+
+		coopcoMmbCntnHrCntnHrTimeGap := certTknExpdatTimeUTC.Sub(curTimeUTC)
+		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->time.Since(certTknExpdatTimeUTC) : ", time.Since(certTknExpdatTimeUTC))
+		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap : ", coopcoMmbCntnHrCntnHrTimeGap)
+
+		// 10분 내에 접속한 요청은 비정상 요청으로 간주하고 오류 발생
+		if coopcoMmbCntnHrCntnHrTimeGap.Minutes() <= 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTimeGap err : ", coopcoMmbCntnHrCntnHrTimeGap)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 	}
 
 	// Redis 회원 접속 로그 조회 : 회원번호 등록된 정보 조회, 접속시간을 가져와서 전송 시간 차이 계산하여 10분 이내에 전송된 요청이면 오류 발생, 저장된 정보가 없으면 정상 처리
@@ -77,7 +122,6 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbCntnHrCntnHrTime-->err : ", err)
 		}
 
-		curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
 		coopcoMmbCntnHrCntnHrTimeUTC := coopcoMmbCntnHrCntnHrTime.UTC()
 
 		coopcoMmbCntnHrCntnHrTimeGap := coopcoMmbCntnHrCntnHrTimeUTC.Sub(curTimeUTC) * -1
@@ -162,6 +206,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	err = dNftCrd.Updates(map[string]interface{}{
 		"cur_ownr_mmb_reg_id": mmbInfo.MmbRegId,    // 현재 보유 회원 등록 id
 		"nft_crd_hold_dv_cd":  "NF00900006",        // NFT카드보유구분코드
+		"nft_crd_st_cd":       "NF00300004",        // NFT카드상태코드
 		"moddt":               srvrTime,            // 수정일
 		"modifr":              bcncommon.SystemUsr, // 수정자
 	}).Error
