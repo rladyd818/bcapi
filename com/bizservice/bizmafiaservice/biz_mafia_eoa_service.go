@@ -142,16 +142,17 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->newCoopcoMmbNftTrmsLog-->err : ", err)
 	}
 
-	if len(newCoopcoMmbNftTrmsLog.TrmsLogHr) > 0 {
-		coopcoMmbNftTrmsLogTime, err := time.Parse(bcncommon.TimeFormatMili, newCoopcoMmbNftTrmsLog.TrmsLogHr)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbNftTrmsLogTime : ", coopcoMmbNftTrmsLogTime)
-			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbNftTrmsLogTime-->err : ", err)
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		}
-		coopcoMmbNftTrmsLogTimeGap := coopcoMmbNftTrmsLogTime.Sub(srvrTime)
-		utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->coopcoMmbNftTrmsLogTimeGap : ", coopcoMmbNftTrmsLogTimeGap)
-	}
+	// 중복 유니온카드 지급에 대한 정책이 없어서 주석처리함
+	//if len(newCoopcoMmbNftTrmsLog.TrmsLogHr) > 0 {
+	//	coopcoMmbNftTrmsLogTime, err := time.Parse(bcncommon.TimeFormatMili, newCoopcoMmbNftTrmsLog.TrmsLogHr)
+	//	if err != nil {
+	//		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbNftTrmsLogTime : ", coopcoMmbNftTrmsLogTime)
+	//		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms->coopcoMmbNftTrmsLogTime-->err : ", err)
+	//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//	}
+	//	coopcoMmbNftTrmsLogTimeGap := coopcoMmbNftTrmsLogTime.Sub(srvrTime)
+	//	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms->coopcoMmbNftTrmsLogTimeGap : ", coopcoMmbNftTrmsLogTimeGap)
+	//}
 
 	// 회원 정보 조회
 	resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pUninCrdMmbTrmsReqInfo.MmbNo)
@@ -237,7 +238,6 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		NftTknId:        nftCrd.NftTknId,           //NFT토큰ID
 		PchTrsnId:       "",                        //구매트랜잭션ID
 	}
-
 	if err := tx.Create(&crdTrscData).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->crdTrscData", err.Error())
 		tx.Rollback()
