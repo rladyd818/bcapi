@@ -46,7 +46,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 외부 오픈 API
 	rgExApib := r.Group("/exapi")
 	{
-		rgExApib.GET("/union/:copncomnumber/:certfctoken/:membernumber/:mphonenumber/:nftcardgradecode", UninCrdMmbTrmsReq) // 마피아 회원 유니온카드 전송
+		rgExApib.GET("/union/:copncomnumber/:membernumber/:mphonenumber/:nftcardgradecode/:certfctoken", UninCrdMmbTrmsReq) // 마피아 회원 유니온카드 전송
 	}
 
 	// 공통
