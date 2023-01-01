@@ -30,10 +30,6 @@ const klaytnJobLauncherMaxTxErrNum = 3
 
 const klaytnBachRedisKeyPrefix = "Bach_K0x"
 const klaytnBachRedisKeyPrefixLen = len(klaytnBachRedisKeyPrefix)
-
-const bachTrackingRedisKeyPrefix = "Trk_"
-const bachTrackingRedisKeyPrefixLen = len(bachTrackingRedisKeyPrefix)
-const bachFailedRedisKeyPrefix = "ERR_"
 const contextDumpPrefix = "CtxDump_"
 
 const (
