@@ -648,7 +648,6 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 			}
 
-			// var tx *web3.Transaction
 			var tx interface{}
 			var coin decimal.Decimal
 			var trmsDvCd, sendCoinTknErrMsg, funcName string
