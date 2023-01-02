@@ -5294,7 +5294,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
 	if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 && strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 && cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
-		enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201046, bcnmafiacommon.E001201046Caus, bcnmafiacommon.E001201046Msg, nil)
+		enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

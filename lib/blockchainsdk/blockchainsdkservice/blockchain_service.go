@@ -49,7 +49,7 @@ func CheckTxHash(tx interface{}, client interface{}, ctx context.Context) (bool,
 			return false, &ethTypes.Transaction{}
 		}
 
-		ret = klaytnsdkservice.CheckTxHash(transaction, clientKlay)
+		ret, _ = klaytnsdkservice.CheckTxHash(transaction, clientKlay)
 	default:
 		//
 		return false, &ethTypes.Transaction{}
