@@ -874,12 +874,12 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string,
 	return tx, ""
 }
 
-// SendTx : Legacy 트랜잭션을 전송하고, *web3.Transaction을 반환하는 함수
+// SendTx : Legacy 트랜잭션을 전송하고, *ethtypes.Transaction을 반환하는 함수
 // @Summary :
 // @Description :
 // @Param txData ethmodel.TxData
-// @Return *web3.Transaction, string
-func SendTx(txData ethmodel.TxData) (*web3.Transaction, string) {
+// @Return *ethtypes.Transaction, string
+func SendTx(txData ethmodel.TxData) (*ethtypes.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->CreateTx")
@@ -900,17 +900,17 @@ func SendTx(txData ethmodel.TxData) (*web3.Transaction, string) {
 		return nil, bcnmafiacommon.E000300009Msg
 	}
 
-	rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
+	// rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
 
-	return rtx, ""
+	return signedTx, ""
 }
 
-// SendNewTx : EIP-1559 트랜잭션을 전송하고, *web3.Transaction을 반환하는 함수
+// SendNewTx : EIP-1559 트랜잭션을 전송하고, *ethtypes.Transaction을 반환하는 함수
 // @Summary :
 // @Description :
 // @Param txData ethmodel.TxData, gasPrice, gasLimit int64
-// @Return *web3.Transaction, string
-func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*web3.Transaction, string) {
+// @Return *ethtypes.Transaction, string
+func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*ethtypes.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->CreateTx")
@@ -958,7 +958,7 @@ func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*web3.Transact
 		return nil, bcnmafiacommon.E000300009Msg
 	}
 
-	rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
+	// rtx := ConvertTxEth(signedTx, common.HexToAddress(txData.FromAddr))
 
-	return rtx, ""
+	return signedTx, ""
 }

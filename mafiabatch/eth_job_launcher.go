@@ -8,19 +8,20 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
-	"github.com/ethereum/go-ethereum"
-	ethcommon "github.com/ethereum/go-ethereum/common"
-	"github.com/shopspring/decimal"
 	"math/big"
 	"os"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/ethereum/go-ethereum"
+	ethcommon "github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/shopspring/decimal"
+
 	"github.com/ethereum/go-ethereum/ethclient"
 	//"github.com/ethereum/go-ethereum/common"
 	//"github.com/ethereum/go-ethereum/core/types"
-	"github.com/gochain/web3"
 )
 
 const ethJobLauncherPeriod = 1 * time.Second
@@ -377,10 +378,10 @@ func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, 
 		Value:        value,
 	}
 
-	var trsn *web3.Transaction
+	var trsn *types.Transaction
 	trsn, errMsg = ethsdkutility.SendNewTx(txData, gasPrice, gasLimit)
 	if strings.Compare(errMsg, "") == 0 {
-		return trsn.Hash.Hex()[2:], err
+		return trsn.Hash().Hex()[2:], err
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "ethBachSendCoin->SendNewTx", errMsg)
 		return "", errors.New(errMsg)
