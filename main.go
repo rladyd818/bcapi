@@ -255,30 +255,28 @@ func main() {
 		}
 
 		// ethereum sdk list 생성
+		var ethsdk *ethclient.Client
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
-			var ethclientList []*ethclient.Client
-
-			for _, elm := range useConfig.EthServer {
-				ethSdkclient, err := ethclient.Dial(elm)
-				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
-				}
-
-				ethclientList = append(ethclientList, ethSdkclient)
+			switch SystemMode {
+			case bcncommon.SystemModeReal:
+				ethsdk, err = ethclient.Dial(useConfig.EthServer[1])
+			default:
+				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
 			}
-
-			ginEngine.Use(ethSdk(ethclientList))
+			ginEngine.Use(ethSdk(ethsdk))
 		}
 
+		// klaytn sdk list 생성
 		var klaytnclient web3.Client
-
-		switch SystemMode {
-		case bcncommon.SystemModeReal:
-			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
-		default:
-			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[0])
+		if strings.Compare(useConfig.KlaytnUseYn, "Y") == 0 {
+			switch SystemMode {
+			case bcncommon.SystemModeReal:
+				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
+			default:
+				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[0])
+			}
+			ginEngine.Use(klaytnClient(klaytnclient))
 		}
-		ginEngine.Use(klaytnClient(klaytnclient))
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
@@ -319,19 +317,15 @@ func main() {
 		}
 
 		// ethereum sdk list 생성
+		var ethsdk *ethclient.Client
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
-			var ethclientList []*ethclient.Client
-
-			for _, elm := range useConfig.EthServer {
-				ethSdkclient, err := ethclient.Dial(elm)
-				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
-				}
-
-				ethclientList = append(ethclientList, ethSdkclient)
+			switch SystemMode {
+			case bcncommon.SystemModeReal:
+				ethsdk, err = ethclient.Dial(useConfig.EthServer[1])
+			default:
+				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
 			}
-
-			ginEngine.Use(ethSdk(ethclientList))
+			ginEngine.Use(ethSdk(ethsdk))
 		}
 
 		var klaytnclient web3.Client
@@ -387,23 +381,30 @@ func main() {
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
-			var ethclientList []*ethclient.Client
+			var (
+				ethsdk      *ethclient.Client
+				ethereumUrl string
+			)
 
-			for _, elm := range useConfig.EthServer {
-				ethSdkclient, err := ethclient.Dial(elm)
+			switch SystemMode {
+			case bcncommon.SystemModeReal:
+				ethsdk, err = ethclient.Dial(useConfig.EthServer[1])
 				if err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
 				}
-
-				ethclientList = append(ethclientList, ethSdkclient)
+				ethereumUrl = useConfig.EthServer[1]
+			default:
+				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
+				}
+				ethereumUrl = useConfig.EthServer[0]
 			}
 
-			ginEngine.Use(ethSdk(ethclientList))
+			b.Use("eth_url", ethereumUrl)
+			b.Use("eth", ethsdk)
 
-			b.Use("eth_url", useConfig.EthServer[0])
-			b.Use("eth", ethclientList[0])
-
-			chainID, nodeErr := ethclientList[0].ChainID(context.TODO())
+			chainID, nodeErr := ethsdk.ChainID(context.TODO())
 			if nodeErr == nil {
 				b.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
@@ -489,9 +490,9 @@ func responseBodyLog(c *gin.Context) {
 }
 
 // ethSdk :
-func ethSdk(pEthsdkList []*ethclient.Client) gin.HandlerFunc {
+func ethSdk(pEthsdk *ethclient.Client) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		c.Set("ethsdk", pEthsdkList)
+		c.Set("ethsdk", pEthsdk)
 		c.Next()
 	}
 }
