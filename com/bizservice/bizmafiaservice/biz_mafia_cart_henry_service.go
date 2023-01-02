@@ -739,9 +739,17 @@ func getErrorMsgForCartNtrySt(db *gorm.DB, wtddt sql.NullTime, pCartNtryStCd str
 			}
 		}
 		// 탈퇴 7일 경과 후 재가입 가능 안내
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E000400035, bcnmafiacommon.E000400035Caus, bcnmafiacommon.E000400035Msg, nil)
+		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, errors.New("카르텔 탈퇴 7일 이후 회원"))
 	case bcnmafiacart.CartNtryStBanned:
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201012, bcnmafiacommon.E001201012Caus, bcnmafiacommon.E001201012Msg, nil)
+		// 탈퇴 7일 경과하지 않았을 때
+		if wtddt.Valid {
+			if !nowIsAfterDays(db, wtddt.Time, 7) {
+				return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201011, bcnmafiacommon.E001201011Caus,
+					bcnmafiacommon.E001201011Msg, errors.New("탈퇴일 : "+wtddt.Time.String()+", "+getKoreanDateString(wtddt.Time)))
+			}
+		}
+		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, errors.New("카르텔 강제탈퇴 7일 이후 회원"))
+	case bcnmafiacart.CartNtryStJoined:
 	}
 
 	return enc
@@ -1666,8 +1674,8 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		enc = enc.NewErrNCode("CartNtryReq --> getCartNEntry()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	} else {
-		// 가입하지 않았거나, 탈퇴 후 7일이 경과하지 않았다면 오류
-		if !(strings.Compare(enc.Code(), bcnmafiacommon.E001201006) == 0 || strings.Compare(enc.Code(), bcnmafiacommon.E000400035) == 0) {
+		// 가입하지 않았거나, 탈퇴 후 7일이 경과해야 가입이 가능하므로, 미가입과 탈퇴, 강제탈퇴 7일 이후가 아니라면 오류
+		if strings.Compare(enc.Code(), bcnmafiacommon.E001201006) != 0 {
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -1770,7 +1778,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			tx.Rollback()
 			enc = enc.NewErrNCode("CartNtryReq", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
-		case bcnmafiacart.CartNtryStWithdrawal:
+		case bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned:
 			// 7일 미만이라면 7일 경과 후 이용 가능하다는 메시지 반환
 			if !nowIsAfterDays(tx, cartNEnty.Wtddt.Time, 7) {
 				tx.Rollback()
