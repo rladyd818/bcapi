@@ -583,7 +583,7 @@ func TrsnTrmsCommInqReq(c *gin.Context) {
 		}
 
 		client := c.MustGet("client").(web3.Client)
-		ethsdk := c.MustGet("ethsdk").([]*ethclient.Client)[0]
+		ethsdk := c.MustGet("ethsdk").(*ethclient.Client)
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
