@@ -16,7 +16,7 @@ import (
 
 	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
-	ethtypes "github.com/ethereum/go-ethereum/core/types"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/shopspring/decimal"
 
 	"github.com/ethereum/go-ethereum/ethclient"
@@ -378,7 +378,7 @@ func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, 
 		Value:        value,
 	}
 
-	var trsn *ethtypes.Transaction
+	var trsn *types.Transaction
 	trsn, errMsg = ethsdkutility.SendNewTx(txData, gasPrice, gasLimit)
 	if strings.Compare(errMsg, "") == 0 {
 		return trsn.Hash().Hex()[2:], err
