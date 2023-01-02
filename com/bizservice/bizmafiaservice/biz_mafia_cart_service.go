@@ -398,10 +398,11 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 			UPDATE mmb_ntry_cart mnc
 			SET
 			mnc.cart_ntry_st_cd = 'CA00300007',
+			mnc.wtddt = ?,
 			mnc.moddt = ?,
 			mnc.modifr = ?
 			WHERE mnc.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
-			`, srvrTime, pMmbInfo.MmbRegId, pMmbCmplsWtddtInfoReq.WtddtMmbNo, pMmbCmplsWtddtInfoReq.CartNo).Error
+			`, srvrTime, srvrTime, pMmbInfo.MmbRegId, pMmbCmplsWtddtInfoReq.WtddtMmbNo, pMmbCmplsWtddtInfoReq.CartNo).Error
 
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartMmbCmplsWtddt-->Updates", err.Error())
