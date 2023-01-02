@@ -23,7 +23,6 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/gochain/v3/common"
-	"github.com/gochain/web3"
 )
 
 // 환경설정
@@ -613,8 +612,8 @@ func BlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) 
 // @Summary :
 // @Description :
 // @Param sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client
-// @Return *web3.Transaction, string
-func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*web3.Transaction, string) {
+// @Return *ethTypes.Transaction, string
+func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*ethTypes.Transaction, string) {
 	commonTxData, errMsg := ethsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
 	if strings.Compare(errMsg, "") != 0 {
 		return nil, errMsg
@@ -630,4 +629,27 @@ func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethcli
 	}
 
 	return ethsdkutility.SendTx(txData)
+}
+
+// SendCoinNew : 코인을 전송하는 함수(EIP-1559)
+// @Summary :
+// @Description :
+// @Param sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client
+// @Return *ethTypes.Transaction
+func SendCoinNew(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*ethTypes.Transaction, string) {
+	commonTxData, errMsg := ethsdkutility.GetCommonTxDataNew(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	txData := ethmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       sendCoinInfo.To,
+		FromAddr:     sendCoinInfo.Account,
+		Input:        make([]byte, 0),
+		Value:        value,
+	}
+
+	return ethsdkutility.SendNewTx(txData, 0, 0)
 }
