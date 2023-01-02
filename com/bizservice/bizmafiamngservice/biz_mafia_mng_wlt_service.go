@@ -5,7 +5,6 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"context"
 	"database/sql"
-	"fmt"
 	"math/big"
 	"math/rand"
 	"path/filepath"
@@ -740,18 +739,15 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 	// 트랜잭션 상태 확인
 	var (
-		txStatus = "WL00300003" // 전송상태 실패로 초기화
+		txStatus = bcnmafiacommon.TxStatusP // 전송상태 실패로 초기화
 		receipt  *klaytnsdkbmlcommon.ReceiptNew
 	)
 
-	for i := 0; i < 60; i++ {
+	for i := 0; i < 3; i++ {
 		time.Sleep(1 * time.Second)
 
-		if i == 50 {
-			fmt.Println("")
-		}
-
-		if klaytnsdkservice.CheckTxHash(tx, client) {
+		isChecked, _ := klaytnsdkservice.CheckTxHash(tx, client)
+		if isChecked {
 			var err error
 			receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
 			txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)

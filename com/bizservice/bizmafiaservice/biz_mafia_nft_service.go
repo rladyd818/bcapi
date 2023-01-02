@@ -951,14 +951,15 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 
 		// 트랜잭션 상태 확인
 		var (
-			txStatus string
+			txStatus = bcnmafiacommon.TxStatusP
 			receipt  *klaytnsdkbmlcommon.ReceiptNew
 		)
 
 		for i := 0; i < 60; i++ {
 			time.Sleep(1 * time.Second)
 
-			if klaytnsdkservice.CheckTxHash(tx, client) {
+			isChecked, _ := klaytnsdkservice.CheckTxHash(tx, client)
+			if isChecked {
 				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
 				txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
 
@@ -1287,7 +1288,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 		}
 
 		var (
-			txStatus string
+			txStatus = bcnmafiacommon.TxStatusP
 			receipt  *klaytnsdkbmlcommon.ReceiptNew
 			err      error
 		)
@@ -1295,7 +1296,8 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 		for i := 0; i < 3; i++ {
 			time.Sleep(1 * time.Second)
 
-			if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, client)
+			if isChecked {
 				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
 				txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 

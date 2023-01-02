@@ -960,7 +960,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 			// 트랜잭션 상태 확인
 			var (
-				txStatus = "WL00300003"
+				txStatus = bcnmafiacommon.TxStatusP
 				receipt  *klaytnsdkbmlcommon.ReceiptNew
 				hashStr  string
 			)
@@ -1005,11 +1005,11 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 					hashStr = klayTx.Hash.Hex()
 
-					if klaytnsdkservice.CheckTxHash(klayTx, client) {
+					isChecked, _ := klaytnsdkservice.CheckTxHash(klayTx, client)
+					if isChecked {
 						receipt, err = klaytnsdkservice.GetTransactionReceiptNew(klayTx.Hash)
 						txStatus = klaytnsdkservice.CheckReceiptStatus(klayTx.Hash.String(), receipt, err)
 					}
-
 				}
 
 				// 성공 혹은 실패일 때는 루프 탈출

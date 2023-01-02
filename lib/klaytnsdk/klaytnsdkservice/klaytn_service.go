@@ -666,7 +666,7 @@ func GetEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []kl
 // @Description :
 // @Param tx *web3.Transaction, client web3.Client
 // @Return bool
-func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
+func CheckTxHash(tx *web3.Transaction, client web3.Client) (bool, *web3.Transaction) {
 
 	/*
 		** 트랜잭션 해시에 있는 input data decode **
@@ -678,7 +678,7 @@ func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
 	switch err {
 	case web3.NotFoundErr:
 		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "block not created yet")
-
+		return ret, txByHash
 	case nil:
 		if txByHash == nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", "txByHash is nil")
@@ -692,7 +692,7 @@ func CheckTxHash(tx *web3.Transaction, client web3.Client) bool {
 		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxStatus-->GetTransactionByHash", err.Error())
 	}
 
-	return ret
+	return ret, txByHash
 }
 
 // CheckReceiptStatus : klaytn_service의 GetTransactionReceiptNew의 반환값들을 넣고, receipt상태를 확인하여 반환하는 함수

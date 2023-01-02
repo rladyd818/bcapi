@@ -507,7 +507,7 @@ func CheckTxHash(tx *ethTypes.Transaction, client *ethclient.Client, ctx context
 	switch err {
 	case ethereum.NotFound:
 		utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxHash-->TransactionByHash", "block not created yet")
-
+		return ret, txByHash
 	case nil:
 		if txByHash == nil {
 			utility.PrintLog(bcncommon.SystemLogInfo, "CheckTxHash-->TransactionByHash", "receipt is nil")

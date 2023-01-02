@@ -579,7 +579,8 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		for i := 0; i < 3; i++ {
 			time.Sleep(1 * time.Second)
 
-			if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, client)
+			if isChecked {
 				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
 				txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 
@@ -1377,7 +1378,8 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		for i := 0; i < 3; i++ {
 			time.Sleep(1 * time.Second)
 
-			if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, client)
+			if isChecked {
 				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
 				txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 
