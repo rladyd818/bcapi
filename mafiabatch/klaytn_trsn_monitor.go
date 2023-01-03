@@ -421,6 +421,8 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 }
 
 func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trsnInfo) (err error) {
+	_ = wltRegSeq
+
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
 
@@ -454,13 +456,13 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 
 			updBizStr["biz.hold_tkn_qnt"] = tknBalDec
 
-			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, -mafiTokenDecimals))
+			//updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, -mafiTokenDecimals))
 		} else {
-			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, -18))
+			//updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.amount, -18))
 		}
 
-		updTrscStr["mmb.modifr"] = ""
-		updTrscStr["mmb.moddt"] = gorm.Expr("now()")
+		//updTrscStr["mmb.modifr"] = ""
+		//updTrscStr["mmb.moddt"] = gorm.Expr("now()")
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
@@ -476,9 +478,10 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
+		//txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
+		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc")
 		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", wltRegSeq)
+		//txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", wltRegSeq)
 		txUpdAll = txUpdAll.Updates(updTrscStr)
 		if txUpdAll.Error != nil {
 			tx.Rollback()
