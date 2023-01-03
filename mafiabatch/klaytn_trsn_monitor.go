@@ -486,7 +486,8 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 		if txUpdAll.Error != nil {
 			tx.Rollback()
 			return txUpdAll.Error
-		} else if txUpdAll.RowsAffected != 2 {
+			//} else if txUpdAll.RowsAffected != 2 {
+		} else if txUpdAll.RowsAffected != 1 {
 			tx.Rollback()
 			return errors.New("failed to update")
 		}
