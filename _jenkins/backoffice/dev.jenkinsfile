@@ -52,7 +52,9 @@ pipeline {
     stage ("Revision") {
       steps {
         sh '''
-          tar -cvf revision.tar -C ./_codedeploy/backoffice appspec.yml
+          echo "tar \""_codedeploy\"" directory to use codedeploy. It must contain appspec.yml at 1st depth and binaries for each deployment step."
+          cp ./_codedeploy/api/appspec.yml ./_codedeploy/
+          tar -cvf revision.tar _codedeploy
           aws s3 mv revision.tar s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bof-dev/${BUILD_ID}/revision.tar
         '''
       }
