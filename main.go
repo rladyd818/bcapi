@@ -22,6 +22,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	ethrpc "github.com/ethereum/go-ethereum/rpc"
 	"github.com/gochain/web3"
 
 	"bcapi/database"
@@ -54,6 +55,7 @@ func main() {
 	var port string = ""                 // 서버 포트
 	var logPath string = ""              // 로그 경로
 	var dbTarget string = ""             // db 접속 경로
+	const ethNodeSrvrOrigin = "3.36.143.70"
 
 	// 환경설정 로드 : 미사용
 	//err := godotenv.Load()
@@ -259,7 +261,11 @@ func main() {
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			switch SystemMode {
 			case bcncommon.SystemModeReal:
-				ethsdk, err = ethclient.Dial(useConfig.EthServer[1])
+				rpc, rErr := ethrpc.Dial(useConfig.EthServer[1])
+				if rErr == nil {
+					rpc.SetHeader("Origin", ethNodeSrvrOrigin)
+					ethsdk = ethclient.NewClient(rpc)
+				}
 			default:
 				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
 			}
@@ -321,7 +327,11 @@ func main() {
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			switch SystemMode {
 			case bcncommon.SystemModeReal:
-				ethsdk, err = ethclient.Dial(useConfig.EthServer[1])
+				rpc, rErr := ethrpc.Dial(useConfig.EthServer[1])
+				if rErr == nil {
+					rpc.SetHeader("Origin", ethNodeSrvrOrigin)
+					ethsdk = ethclient.NewClient(rpc)
+				}
 			default:
 				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
 			}
@@ -381,27 +391,21 @@ func main() {
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
-			var (
-				ethsdk      *ethclient.Client
-				ethereumUrl string
-			)
-
+			var ethsdk *ethclient.Client
 			switch SystemMode {
 			case bcncommon.SystemModeReal:
-				ethsdk, err = ethclient.Dial(useConfig.EthServer[1])
-				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
+				b.Use("eth_url", useConfig.EthServer[1])
+				rpc, rErr := ethrpc.Dial(useConfig.EthServer[1])
+				if rErr == nil {
+					rpc.SetHeader("Origin", ethNodeSrvrOrigin)
+					ethsdk = ethclient.NewClient(rpc)
 				}
-				ethereumUrl = useConfig.EthServer[1]
+
 			default:
+				b.Use("eth_url", useConfig.EthServer[0])
 				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
-				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogError, "ginEngine.Use(ethSdk(index, ethSdkclient))", err)
-				}
-				ethereumUrl = useConfig.EthServer[0]
 			}
 
-			b.Use("eth_url", ethereumUrl)
 			b.Use("eth", ethsdk)
 
 			chainID, nodeErr := ethsdk.ChainID(context.TODO())
