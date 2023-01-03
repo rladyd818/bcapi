@@ -1051,7 +1051,16 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					WltRegSeq: wltRegSeq,
 					Function:  funcName,
 				}
-				if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
+
+				var keyName string
+				switch blkchnDvCd {
+				case bcnmafiacommon.ChainKlaytn:
+					keyName = "K" + hashString
+				case bcnmafiacommon.ChainEthereum:
+					keyName = "E" + hashString
+				}
+
+				if err := rClient.SetKey(keyName, redisValue, 0); err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
 					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->SetKey", err.Error())
 				}
