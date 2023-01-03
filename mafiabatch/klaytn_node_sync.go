@@ -340,16 +340,16 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		TrmsDvCd:   trmsDvCd,
 		TrmsStCd:   trmsStCdTransmitting,
 		//WdrwMmbRegId: null,
-		WdrwWltAddr: wdrwWltAddr,
-		RcvMmbRegId: rcvMmbRegId,
-		RcvWltAddr:  rcvMmbWltAddr,
-		SmctrtAddr:  smctrtAddr4Db,
-		TrmsCoin:    trmsVal,
-		//TrmsCoinComm: null (or 0),
-		TrsnId: trsnId,
-		//TrmsReqdt: null,
-		Trmsdt:    sql.NullTime{Time: timestamp, Valid: true},
-		WltTrscNo: utility.MakeBizNumber("W", 19),
+		WdrwWltAddr:  wdrwWltAddr,
+		RcvMmbRegId:  rcvMmbRegId,
+		RcvWltAddr:   rcvMmbWltAddr,
+		SmctrtAddr:   smctrtAddr4Db,
+		TrmsCoin:     trmsVal,
+		TrmsCoinComm: decimal.Zero,
+		TrsnId:       trsnId,
+		TrmsReqdt:    sql.NullTime{Time: timestamp, Valid: true},
+		Trmsdt:       sql.NullTime{Time: timestamp, Valid: true},
+		WltTrscNo:    utility.MakeBizNumber("W", 19),
 		//MmbRegId: null,
 		//WltRegSeq: null,
 	}
@@ -394,7 +394,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		}
 	}()
 
-	dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, trms_coin_comm, trms_reqdt, mmb_reg_id, wlt_reg_seq").Create(&wltTrsc)
+	dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, mmb_reg_id, wlt_reg_seq").Create(&wltTrsc)
 	if dbMmbWltTrscInfo.Error != nil {
 		tx.Rollback()
 		return dbMmbWltTrscInfo.Error
@@ -481,13 +481,13 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		InoutDvCd:    "CM00600002", // 외부
 		TrscDvCd:     "NF00800002", // 소유권 이전
 		//TnsfMmbRegId:   "",
-		TnsfWltAddr:  tnsfWltAddr,
-		UdtkMmbRegId: udtkMmbRegId,
-		UdtkWltAddr:  udtkWltAddr,
-		Trddy:        trscCpldt,
-		TrscCpldt:    sql.NullTime{Time: trscCpldt, Valid: true},
-		NftTrscStCd:  "NF00700007", // 소유권 이전 중
-		//TrscBlkchnDvCd: ,
+		TnsfWltAddr:    tnsfWltAddr,
+		UdtkMmbRegId:   udtkMmbRegId,
+		UdtkWltAddr:    udtkWltAddr,
+		Trddy:          trscCpldt,
+		TrscCpldt:      sql.NullTime{Time: trscCpldt, Valid: true},
+		NftTrscStCd:    "NF00700007", // 소유권 이전 중
+		TrscBlkchnDvCd: blkchnDvCd,
 		//TrscCoinTknCd: ,
 		//TrscCoinQnt: ,
 		//TrscCommCoinQnt: ,
@@ -517,7 +517,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 	}()
 
 	dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&nftTrsc)
-	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_blkchn_dv_cd, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
+	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
 	dbNftTrscInfo = dbNftTrscInfo.Create(&nftTrsc)
 	if dbNftTrscInfo.Error != nil {
 		tx.Rollback()
