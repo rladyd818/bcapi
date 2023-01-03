@@ -49,21 +49,21 @@ var (
 	// 상태변경규칙
 	stChgRul = map[string][]string{
 		// 가입전 진행 단계1 : 소셜인증 완료		MB00500001	변경불가능
-		bcnmafiamngmem.Socialcertfccompl: {},
+		bcnmafiamngmem.Step1Socialcertfccompl: {},
 		// 가입전 진행 단계4 : 구글OTP 등록 완료	MB00500002	변경불가능
-		bcnmafiamngmem.Otpcertfccompl: {},
+		bcnmafiamngmem.Step4Smscompl: {},
 		// 가입전 진행 단계2 : 관심분야 등록 완료	MB00500003	변경불가능
-		bcnmafiamngmem.Concernsphereregcompl: {},
+		bcnmafiamngmem.Step2Concernsphereregcompl: {},
 		// 가입전 진행 단계3 : 닉네임 등록 완료		MB00500004	변경불가능
-		bcnmafiamngmem.Nicknameregcompl: {},
+		bcnmafiamngmem.Step3Nicknameregcompl: {},
 		// 가입완료 : 핀번호 설정 완료			MB00500005	정지, 탈퇴, 휴면
-		bcnmafiamngmem.Pinnumbersettupcompl: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		bcnmafiamngmem.Step5Pinnumbersettupcompl: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
 		// 정지								MB00500006	가입완료 : 핀번호 설정 완료, 탈퇴, 휴면
-		bcnmafiamngmem.Memberstatestop: {bcnmafiamngmem.Pinnumbersettupcompl, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		bcnmafiamngmem.Memberstatestop: {bcnmafiamngmem.Step5Pinnumbersettupcompl, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
 		// 탈퇴								MB00500007	가입완료 : 핀번호 설정 완료, 정지, 휴면
-		bcnmafiamngmem.Memberstatewithddt: {bcnmafiamngmem.Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstateinatvt},
+		bcnmafiamngmem.Memberstatewithddt: {bcnmafiamngmem.Step5Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstateinatvt},
 		// 휴면								MB00500008	가입완료 : 핀번호 설정 완료, 정지, 탈퇴
-		bcnmafiamngmem.Memberstateinatvt: {bcnmafiamngmem.Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt},
+		bcnmafiamngmem.Memberstateinatvt: {bcnmafiamngmem.Step5Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt},
 	}
 )
 

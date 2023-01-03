@@ -20,14 +20,7 @@ const mmbWltSyncPeriod = 5 * time.Minute
 const bizAddrSyncPeriod = 1 * time.Hour
 const safeGuardTime = 5 * time.Second
 
-const blkchnAddrLen = 20
 const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
-
-type blkchnAddr [20]byte
-type smctrtInfo struct {
-	smctrtRegId string
-	smctrtCd    string
-}
 
 var ethAccountList = make(map[blkchnAddr]string)
 var ethBizAccountList = make(map[blkchnAddr]string)

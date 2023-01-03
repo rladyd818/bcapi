@@ -73,6 +73,7 @@ type WebAppTokenInfo struct {
 	TokenMmbCntnIP    string        //회원접속IP
 	TokenUDID         string        //앱UDID
 	TokenMbleOsCd     string        //모바일OS코드
+	TokenCphoneNo     string        //휴대폰번호
 	TokenTimeStamp    string        //timestamp
 	TokenTimeGap      time.Duration //time gap
 }
@@ -115,7 +116,7 @@ type TrsnTrmsCommInqReply struct {
 	TrmsComm string `json:"tranmsn_commis"` //전송수수료
 }
 
-//	MmbInfoReq :  회원 정보 요청
+// MmbInfoReq :  회원 정보 요청
 type MmbInfoReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`         //회원번호
 	InqMmbNo string `json:"inquiry_member_number" binding:"required"` //조회회원번호
@@ -419,4 +420,16 @@ type NewNoInfo struct {
 // BizWltCre : 업무지갑생성
 type BizWltCre struct {
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+}
+
+// MmbNrstNotcReq : 회원최근알림요청
+type MmbNrstNotcReq struct {
+	Ctt       string `json:"nrt_note_receive_fg"`    //최근알림수신여부
+	SymptyCnt int64  `json:"nrt_note_receive_count"` //최근알림수신수
+}
+
+// MmbNrstNotcInfoReply : 회원최근알림정보회신
+type MmbNrstNotcInfoReply struct {
+	Ctt       string `json:"nrt_note_receive_fg"`    //최근알림수신여부
+	SymptyCnt int64  `json:"nrt_note_receive_count"` //최근알림수신수
 }

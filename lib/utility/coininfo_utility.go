@@ -37,9 +37,10 @@ type coinReciveInfo struct {
 	coinDate         string `json:"date"`
 }
 
-const defSyncPeriod = 11 * time.Minute
-const exprPeriod = 20 * time.Minute
-const selfLoadThr = 15 * time.Minute // db에서 가격 정보 획득 실패 또는 만료된 경우, 직접 정보 취득을 위한 대기 시간
+const coinPriceSyncPeriod = 24 * time.Hour                       //11 * time.Minute
+const coinPriceExprPeriod = coinPriceSyncPeriod + 5*time.Minute  //20 * time.Minute
+const coinPriceSelfLoadThr = coinPriceSyncPeriod + 3*time.Minute //15 * time.Minute // db에서 가격 정보 획득 실패 또는 만료된 경우, 직접 정보 취득을 위한 대기 시간
+const coinPriceRetryPeriod = 15 * time.Second
 
 type coinSyncCtxType struct {
 	db         *gorm.DB
@@ -289,10 +290,10 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 		// assume that moddt for all rows are the same
 		elapsed := priceInfo[0].Curdt.Sub(priceInfo[0].Moddt)
 
-		if elapsed >= exprPeriod {
+		if elapsed >= coinPriceSyncPeriod {
 			errMsg := "coinPrice info from db is expired"
 			PrintLog(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", errMsg)
-			return 30 * time.Second, errors.New(errMsg)
+			return coinPriceRetryPeriod, errors.New(errMsg)
 		}
 
 		coinSyncCtx.mu4Info.Lock()
@@ -310,14 +311,10 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 		}
 
 		now := time.Now()
-		ctx.exprTm = now.Add(exprPeriod - elapsed)
-		ctx.selfLoadTm = now.Add(selfLoadThr - elapsed)
+		ctx.exprTm = now.Add(coinPriceExprPeriod - elapsed)
+		ctx.selfLoadTm = now.Add(coinPriceSelfLoadThr - elapsed)
 
-		if defSyncPeriod > elapsed {
-			return defSyncPeriod - elapsed, nil
-		} else {
-			return time.Minute, nil
-		}
+		return coinPriceSyncPeriod - elapsed + coinPriceRetryPeriod, nil
 	} else {
 		PrintLog(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", "failed to read coinPrice info from db. err:", dbPrice.Error)
 		return 10 * time.Second, dbPrice.Error // moddtInLocal is not set... so default time
@@ -374,8 +371,8 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	}
 
 	now := time.Now()
-	ctx.exprTm = now.Add(exprPeriod)
-	ctx.selfLoadTm = now.Add(selfLoadThr)
+	ctx.exprTm = now.Add(coinPriceExprPeriod)
+	ctx.selfLoadTm = now.Add(coinPriceSelfLoadThr)
 
 	//PrintLog(bcncommon.SystemLogError, "getPriceDirect", "synced priceInfo directly.", coinPriceKlayUsd.coinTknQnt, coinPriceKlayUsd.legtPrice)
 

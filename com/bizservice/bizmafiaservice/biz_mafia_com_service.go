@@ -85,6 +85,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 
+		appSessTknReplyInfo.AppExecCd = appVerInfo.AppExecCd
 		appSessTknReplyInfo.UpdateCd = appVerInfo.UpdateCd
 		appSessTknReplyInfo.LnkCd = appVerInfo.LnkCd
 		appSessTknReplyInfo.LnkScrnCd = appVerInfo.LnkScrnCd
@@ -100,7 +101,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -852,12 +853,12 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg, err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg)
 			return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
 		}
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->inqStCd : ", inqStCd)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg)
 		return false, bcnmafiacommon.E000700034, bcnmafiacommon.E000700034Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
@@ -1122,4 +1123,32 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 		return true, "", "", res
 	}
 	return true, "", "", bmlmafiacommon.AppVerInfoReply{}
+}
+
+// MmbNrstNotcInq : 회원최근알림조회
+// @Summary : Mafia_030 종모양
+// @Description : 받은 알림 중 읽지 않은 알림 개수
+// @Param db *gorm.DB, pMmbInfo bmlmafiacommon.MmbInfo, pMmbNrstNotcReq *bmlmafiamem.MmbNrstNotcReq
+// @Return bool, string, string, bmlmafiacommon.MmbNrstNotcInfoReply
+func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *bmlmafiacommon.MmbNrstNotcReq) (bool, string, string, bmlmafiacommon.MmbNrstNotcInfoReply) {
+
+	var mmbNrstNotcInfoReply bmlmafiacommon.MmbNrstNotcInfoReply //회신정보
+
+	//토큰에서 꺼낸 멤버정보에 대해 ry_yn = 'N'인 알림 카운트
+	d1 := db.Table(`mmb_notc`).Where(`mmb_reg_id = ? AND rd_yn = 'N'`, pMmbInfo.MmbRegId)
+	err := d1.Count(&mmbNrstNotcInfoReply.SymptyCnt).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbNrstNotcInq-->Count", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
+		return false, bcnmafiacommon.E000700041, bcnmafiacommon.E000700041Msg, bmlmafiacommon.MmbNrstNotcInfoReply{}
+	}
+
+	//rd_yn = 'N'인 알림 존재 확인
+	if mmbNrstNotcInfoReply.SymptyCnt > 0 {
+		mmbNrstNotcInfoReply.Ctt = "Y"
+	} else if mmbNrstNotcInfoReply.SymptyCnt == 0 {
+		mmbNrstNotcInfoReply.Ctt = "N"
+	}
+
+	return true, "", "", mmbNrstNotcInfoReply
 }

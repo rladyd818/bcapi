@@ -16,7 +16,8 @@ type MyNormalInfo struct {
 
 // 마이페이지메인정보회신 - 관심분야목록
 type MyCncrnSphrList struct {
-	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"` //관심분야이미지URL
+	CncrnSphrCd     string `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"` //관심분야코드
+	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지URL
 }
 
 // MpagMainInfoReply : 마이페이지메인정보회신
@@ -40,6 +41,8 @@ type BasicInfo struct {
 	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
 	CartOpenPosbYn   string `json:"cartl_open_possible_fg" gorm:""`                          //카르텔개설가능여부
+	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg"`                                        //구글OTP등록여부
+	CphoneNo         string `json:"mphone_number"`                                           //휴대폰번호
 }
 
 // 마이페이지회원정보회신 - 관심분야목록

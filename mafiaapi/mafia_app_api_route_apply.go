@@ -52,7 +52,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/frienddelete", FrndDelReq)                                   // COM-02-004 친구 삭제
 		rgAppApiCom.POST("/memberblok", MmbBlkReq)                                      // COM-02-005 회원 차단
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)               // COM-02-006 친구 새글 알림 설정
-		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007 회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/membernrtnoteinquiry", MmbNrstNotcInqReq)                    // COM-02-008 회원 최근 알림 조회
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                             // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)        // COM-05-002 트랜잭션 전송 수수료 조회
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
@@ -68,15 +69,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 회원가입
-		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)               // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/socialcertfc", socCertReq)                     // MEM-02-001 소셜 인증 요청
-		rgAppApiMem.POST("/concernspheresave", cncrnSphrSaveReq)          // MEM-04-001 관심분야 저장 요청
-		rgAppApiMem.POST("/nicknamesave", nickSaveReq)                    // MEM-04-002 닉네임 저장 요청
-		rgAppApiMem.POST("/pinnumbersave", pin_NoSaveReq)                 // MEM-04-003 핀번호 저장 요청
-		rgAppApiMem.POST("/gogleotpkeyinquiry", goglOtimpKyInqReq)        // MEM-04-004 Google OTP 키 조회
-		rgAppApiMem.POST("/gogleotpcertfc", goglOtimpCertReq)             // MEM-04-005 Google OTP 인증
-		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)             // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq) // MEM-05-002 로그인 핀번호 확인 요청
+		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)                      // MEM-01-001 회원 약관 목록 조회
+		rgAppApiMem.POST("/socialcertfc", socCertReq)                            // MEM-02-001 소셜 인증 요청
+		rgAppApiMem.POST("/concernspheresave", cncrnSphrSaveReq)                 // MEM-04-001 관심분야 저장 요청
+		rgAppApiMem.POST("/nicknamesave", nickSaveReq)                           // MEM-04-002 닉네임 저장 요청
+		rgAppApiMem.POST("/pinnumbersave", pin_NoSaveReq)                        // MEM-04-003 핀번호 저장 요청
+		rgAppApiMem.POST("/gogleotpkeyinquiry", goglOtimpKyInqReq)               // MEM-04-004 Google OTP 키 조회
+		rgAppApiMem.POST("/gogleotpcertfc", goglOtimpCertReq)                    // MEM-04-005 Google OTP 인증
+		rgAppApiMem.POST("/mphonecertfcnumberrequest", cphoneCertNoReq)          // MEM-04-006	휴대폰SMS 인증번호 요청
+		rgAppApiMem.POST("/mphonecertfcnumberconfirmation", cphoneCertNoCnfmReq) // MEM-04-007	휴대폰SMS 인증번호 확인
+		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)                    // MEM-05-001 로그인 소셜 인증 요청
+		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq)        // MEM-05-002 로그인 핀번호 확인 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
