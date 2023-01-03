@@ -237,7 +237,6 @@ type NftTrscReq struct {
 	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
 	WltAddr         string `json:"wallet_address" binding:"required"`          //지갑주소
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
-	BlkchnDvCd      string `json:"blockchain_div_code" binding:"required"`     //블록체인구분코드
 }
 
 // KlaytnNFT거래요청 응답
