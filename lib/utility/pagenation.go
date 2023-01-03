@@ -115,7 +115,7 @@ func MblePaginate(pPage int, pPageSize int, pOrderString string) func(db *gorm.D
 
 type SimplyPageInfo struct {
 	Page       int64 `json:"page_number"`               // 페이지	번호 - 현재 페이지의 번호
-	Size       int64 `json:"page_per_record_count"`     // 페이지	당	레코드	수 - 페이지당 목록 수
+	Size       int64 `json:"page_record_count"`         // 페이지	당	레코드	수 - 페이지당 목록 수
 	TotalPages int64 `json:"page_tot_count"`            // 페이지	총	수 - 페이지 총 수
 	Total      int64 `json:"record_tot_count"`          // 레코드	총	수 - 레코드 총 수
 	Last       bool  `json:"last_page_fg"`              // 최종	페이지	여부 - 마지막 페이지 여부
