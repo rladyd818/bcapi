@@ -2,14 +2,14 @@ version: 0.0
 os: linux
 hooks:
   ApplicationStop:
-    - location: /_codedeploy/bin/application_stop.sh
+    - location: /bin/application_stop.sh
       timeout: 300
       runas: root
   ApplicationStart:
-    - location: /_codedeploy/bin/application_start.sh
+    - location: /bin/application_start.sh
       timeout: 300
       runas: root
   ValidateService:
-    - location: /_codedeploy/bin/validate_service.sh
+    - location: /bin/validate_service.sh
       timeout: 300
       runas: root
