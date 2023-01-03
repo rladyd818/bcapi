@@ -518,7 +518,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// 스마트컨트랙트 정보 가져옴
 		var smctrtInfo dbmlmafianft.SmctrtInfo
-		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001'", pMafCrdMing.SmctrtAddr).Order("regdt DESC").Take(&smctrtInfo)
+		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", pMafCrdMing.SmctrtAddr, pMafCrdMing.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
@@ -579,7 +579,8 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		for i := 0; i < 3; i++ {
 			time.Sleep(1 * time.Second)
 
-			if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, client)
+			if isChecked {
 				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
 				txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 
@@ -773,6 +774,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 			// 사전에 등록되어있는 NFT카드 등록 ID를 가져옴
 			dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Scan(&nftCrdRegId)
 			if err := dbNftCrdInfo.Error; err != nil {
+				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
@@ -812,7 +814,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 
 		// upsert
 		dbNftCrdImgInfo := tx.Clauses(clause.OnConflict{
-			Columns: []clause.Column{{Name: cart.NftCrdNo}},
+			Columns: []clause.Column{{Name: nftCrdRegId}},
 			DoUpdates: clause.Assignments(map[string]interface{}{
 				"img_logic_path": imgURL,
 				"moddt":          sql.NullTime{Time: srvrTime, Valid: true},
@@ -1376,7 +1378,8 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		for i := 0; i < 3; i++ {
 			time.Sleep(1 * time.Second)
 
-			if klaytnsdkservice.CheckTxHash(txInfo, client) {
+			isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, client)
+			if isChecked {
 				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
 				txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 

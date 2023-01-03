@@ -3,7 +3,6 @@ package mafiabatch
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/batch"
-	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
@@ -26,8 +25,6 @@ const ethMoniMaxRoutineNum = 64
 
 const ethMoniRedisKeyPrefix = "E0x"
 const ethMoniRedisKeyPrefixLen = len(ethMoniRedisKeyPrefix)
-const ethMoniTrackingRedisKeyPrefix = "Trk_" + ethMoniRedisKeyPrefix
-const ethMoniTrackingRedisKeyPrefixLen = len(ethMoniTrackingRedisKeyPrefix)
 
 const ethRetryTime1 = 5 * time.Second
 const ethRetryTime2 = 30 * time.Second
@@ -40,15 +37,6 @@ const ethTrialMax4 = ethTrialMax3 + 46 // 1hour + (30min x 46) = 1hour + 23hour 
 
 const ethTrialMax4NotFound = ethTrialMax3
 const ethTrialMax = ethTrialMax4
-
-type ethTrsnItem struct {
-	key      string
-	value    klaytnsdkbmlcommon.ValuesForBatch
-	info     *trsnInfo
-	step     int
-	trialCnt uint
-	nextTm   time.Time
-}
 
 type ethTrsnMoniCtx struct {
 	trsnList  []interface{}
@@ -77,17 +65,26 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 	defer rClient.Close()
 
 	// recovery from unexpected stop/crash (if happened) - load tracking status keys
-	keys, err := rClient.Keys(ethMoniTrackingRedisKeyPrefix + "*") // adding * as wildcard
+	trackingKeys, err := rClient.Keys(bachTrackingRedisKeyPrefix + ethMoniRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
-		firstTm := time.Now().Add(ethRetryTime1)
-		for _, key := range keys {
-			newTrsn := ethTrsnItem{key: key, step: stepTracking, nextTm: firstTm}
-			err = rClient.GetKey(key, &newTrsn.value)
-			if err != nil {
-				return nil, err
+		if len(trackingKeys) > 0 {
+			utility.PrintLog(bcncommon.SystemLogInfo, "setWork4EthTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
+
+			firstTm := time.Now().Add(ethRetryTime1)
+			for _, trackingKey := range trackingKeys {
+				newTrsn := trsnMoniItem{
+					key:    trackingKey[bachTrackingRedisKeyPrefixLen:],
+					trsnId: trackingKey[bachTrackingRedisKeyPrefixLen+ethMoniRedisKeyPrefixLen:],
+					step:   moniStateTrack,
+					nextTm: firstTm,
+				}
+				err = rClient.GetKey(trackingKey, &newTrsn.value)
+				if err != nil {
+					return nil, err
+				}
+				workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
+				utility.PrintLog(bcncommon.SystemLogError, "setWork4EthTrsnMoni", "recovering... loaded previous tracking transaction key: "+newTrsn.key)
 			}
-			workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4EthTrsnMoni", "recovering... loaded previous tracking transaction key: "+newTrsn.key)
 		}
 	} else {
 		return nil, err
@@ -131,9 +128,9 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.trsnList) && len(argList) < availNum; idx++ {
-		item := workCtx.trsnList[idx].(*ethTrsnItem)
-		if item.step > stepTracking || item.nextTm.Before(now) {
-			// move this ethTrsnItem from workCtx.trsnList to argList... NOT COPYING!
+		item := workCtx.trsnList[idx].(*trsnMoniItem)
+		if item.step > moniStateTrack || item.nextTm.Before(now) {
+			// move this trsnMoniItem from workCtx.trsnList to argList... NOT COPYING!
 			argList = append(argList, workCtx.trsnList[idx])
 			workCtx.trsnList = append(workCtx.trsnList[0:idx], workCtx.trsnList[idx+1:]...)
 		}
@@ -162,12 +159,12 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 				}
 
 				for _, key := range keys {
-					newTrsn := ethTrsnItem{step: stepTracking, nextTm: now}
-					rErr = rClient.GetKey(key, &newTrsn.value)
-					if rErr == nil {
-						trackingKey := ethMoniTrackingRedisKeyPrefix + key[ethMoniRedisKeyPrefixLen:]
-						if rErr = rClient.Rename(key, trackingKey); rErr == nil {
-							newTrsn.key = trackingKey
+					newTrsn := trsnMoniItem{step: moniStateTrack, nextTm: now}
+					if rErr = rClient.GetKey(key, &newTrsn.value); rErr == nil {
+						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+							newTrsn.key = key
+							newTrsn.trsnId = key[ethMoniRedisKeyPrefixLen:]
+
 							argList = append(argList, &newTrsn)
 							if len(argList) >= availNum {
 								break
@@ -201,8 +198,7 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 		}
 	}()
 
-	trsn := arg.(*ethTrsnItem)
-	trsnId := trsn.key[ethMoniTrackingRedisKeyPrefixLen:]
+	trsn := arg.(*trsnMoniItem)
 
 	var status int
 	var result *trsnInfo
@@ -211,39 +207,45 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 		trsn.trialCnt++
 	}
 
-	if trsn.step == stepTracking {
-		status, result, err = ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsnId, true)
+	if trsn.step == moniStateTrack {
+		status, result, err = ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsn.trsnId, true)
 		if status == statusDone {
 			trsn.info = result
-			trsn.step = stepUpdating
+			trsn.step = moniStateUpdate
 		} else if status == statusNotFound && trsn.trialCnt >= ethTrialMax4NotFound {
 			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
-			trsn.step = stepClearing
+			trsn.step = moniStateClearOnError
 		} else if trsn.trialCnt >= ethTrialMax {
 			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+trsn.key)
-			trsn.step = stepClearing
+			trsn.step = moniStateClearOnError
 		}
 	}
 
-	if trsn.step == stepUpdating {
-		err = updateDBWithTrackResult(w, ctx, trsnId, trsn.value, trsn.info)
+	if trsn.step == moniStateUpdate {
+		err = updateDBWithTrackResult(w, ctx, trsn.trsnId, trsn.value, trsn.info)
 		if err == nil {
-			trsn.step = stepClearing
+			trsn.step = moniStateClear
 		} else if trsn.trialCnt >= ethTrialMax {
 			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
-			trsn.step = stepClearing
+			trsn.step = moniStateClearOnError
 		}
 	}
 
-	if trsn.step == stepClearing {
-		err = delRedisKey(trsn.key)
+	if trsn.step == moniStateClear {
+		err = delRedisKey(bachTrackingRedisKeyPrefix + trsn.key)
+		if err == nil {
+			done = true
+			return err
+		}
+	} else if trsn.step == moniStateClearOnError {
+		err = renameRedisKey(bachTrackingRedisKeyPrefix+trsn.key, bachFailedRedisKeyPrefix+trsn.key)
 		if err == nil {
 			done = true
 			return err
 		}
 	}
 
-	if trsn.step == stepTracking {
+	if trsn.step == moniStateTrack {
 		if trsn.trialCnt < ethTrialMax1 {
 			trsn.nextTm = trsn.nextTm.Add(ethRetryTime1)
 		} else if trsn.trialCnt < ethTrialMax2 {

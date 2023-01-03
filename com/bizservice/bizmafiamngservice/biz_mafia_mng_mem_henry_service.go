@@ -92,7 +92,14 @@ func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bm
 		sp  *utility.SimplyPageInfo
 		enc *utility.ErrNCode
 		err error
+
+		escStr = bcnmafiamngmem.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Nick) < 1 {
+		escStr = ""
+	}
 
 	// 회원 목록 조회
 	crdValid = db.
@@ -109,7 +116,7 @@ func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bm
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.Nick))
+		Where(`nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr)
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
@@ -191,7 +198,14 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 
 		enc *utility.ErrNCode
 		err error
+
+		escStr = bcnmafiamngmem.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Nick) < 1 {
+		escStr = ""
+	}
 
 	// 회원 목록 조회
 	crdValid = db.
@@ -208,7 +222,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
                     on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ?`, utility.GetLikeSearchSrchw(pRequest.Nick)).
+		Where(`nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr).
 		Order(`mmb_info.Ntrydt desc`)
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
@@ -1266,16 +1280,20 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 		reply bmlmafiamngmem.MmbMgntBltnatclListInqReply
 		posts []bmlmafiamngmem.BltnForMmbMgntBltnatclListInq
 
-		srchw    string
 		srvrTime time.Time
 
 		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
+
+		escStr = bcnmafiamngmem.EscStr
 	)
 
-	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	crdValid = db.Select(`cb.brd_no 							BrdNo
 								, cb.brd_nm 						BrdNm
@@ -1292,7 +1310,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 		Joins(`inner join mmb_ntry_cart mnc
 					on mi.mmb_reg_id = mnc.mmb_reg_id
 					and mi.mmb_no = ?
-					and mi.nick like ?`, pRequest.MmbNo, srchw).
+					and mi.nick like ? escape ?`, pRequest.MmbNo, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`inner join cart c
 					on c.cart_reg_id = mnc.cart_reg_id
 					and c.cart_no = ?`, pRequest.CartNo).
@@ -1303,7 +1321,10 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id
 					and cp.mmb_reg_id = mi.mmb_reg_id
 					and if(? = '' or ? is null, 1=1, cp.bltn_no = ?)
-					and (cp.title like ? or cp.ctt like ?)`, pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo, srchw, srchw).
+					and (cp.title like ? escape ? or cp.ctt like ? escape ?)`,
+			pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo,
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`inner join com_cd_info ccist
 					on ccist.com_cd = cp.post_st_cd`)
 	//기간 검색조건
@@ -1630,16 +1651,20 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntB
 		reply    bmlmafiamngmem.MmbMgntBltnatclComentListInqReply
 		comments []bmlmafiamngmem.ComentForMmbMgntBltnatclComentListInq
 
-		srchw    string
 		srvrTime time.Time
 
 		sp       *utility.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
+
+		escStr = bcnmafiamngmem.EscStr
 	)
 
-	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	crdValid = db.Select(`pc.coment_reg_id
 								, pc.coment_no 				ComentNo
@@ -1665,7 +1690,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntB
 					and mi.mmb_no = ?`, pRequest.MmbNo).
 		Joins(`inner join post_coment pc
     				on cp.cart_post_reg_id = pc.cart_post_reg_id
-					and pc.coment like ?`, srchw)
+					and pc.coment like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 	//기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
 	if len(pRequest.TrmSrchDvCd) > 0 {
 		if len(pRequest.TrmSrchEnddt) < 1 {
@@ -2016,7 +2041,6 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 		reply   bmlmafiamngmem.MmbMgntWltTrscListInqReply
 		wltTrsc []bmlmafiamngmem.WltTrscForMmbMgntWltTrscListInq
 
-		srchw    string
 		cds      []string
 		srvrTime time.Time
 
@@ -2024,7 +2048,14 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
+
+		escStr = bcnmafiamngmem.EscStr
 	)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
 
 	// 각종 코드(내외부구분코드, 전송구분코드, 전송상태코드) 유효성 검사. 3가지 코드그룹들을 모두 조회 후 존재여부를 확인.
 	crdValid = db.Select(`cci.com_cd`).
@@ -2062,8 +2093,6 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301036, bcnmafiamngcommon.ME000301036Caus, bcnmafiamngcommon.ME000301036Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-
-	srchw = utility.GetLikeSearchSrchw(pRequest.Srchw)
 
 	crdValid = db.Select(`date_format(mwti.trmsdt, '%Y-%m-%d') Trmsdt
 								, mwti.coin_tkn_cd 
@@ -2122,9 +2151,9 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 	// 출금자, 입금자 조건
 	if len(pRequest.TrmsdtSrchStrdt) > 0 {
 		if strings.Compare(pRequest.WltTrscSrchDvCd, bcnmafiamngmem.SrchDvWltTrscWdrwMmb) == 0 {
-			crdValid = crdValid.Where(`wmi.nick like ?`, srchw)
+			crdValid = crdValid.Where(`wmi.nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 		} else if strings.Compare(pRequest.WltTrscSrchDvCd, bcnmafiamngmem.SrchDvWltTrscRcvMmb) == 0 {
-			crdValid = crdValid.Where(`rmi.nick like ?`, srchw)
+			crdValid = crdValid.Where(`rmi.nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 		}
 	}
 	crdValid = crdValid.Order(`mwti.trms_reqdt desc`)

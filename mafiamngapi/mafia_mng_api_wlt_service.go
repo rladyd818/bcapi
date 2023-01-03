@@ -3,6 +3,7 @@ package mafiamngapi
 import (
 	"net/http"
 
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gin-gonic/gin"
 	"github.com/gochain/web3"
 
@@ -332,10 +333,11 @@ func MmbWltDptwdlWdrwProcReq(c *gin.Context) {
 			return
 		}
 		client := c.MustGet("client").(web3.Client)
+		ethsdk := c.MustGet("ethsdk").(*ethclient.Client)
 
 		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwProcReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwProc), adminInfo, client)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwProcReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwProc), adminInfo, client, ethsdk)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

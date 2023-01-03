@@ -1,6 +1,13 @@
 package common
 
-import "math/big"
+import (
+	"crypto/ecdsa"
+	"math/big"
+
+	"github.com/ethereum/go-ethereum/accounts/keystore"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/ethclient"
+)
 
 // 트랜젝션 비용 정보
 type TransactionFeeInfo struct {
@@ -54,4 +61,38 @@ type BalanceResponse struct {
 type Error struct {
 	Code    uint64 `json:"code"`
 	Message string `json:"message"`
+}
+
+// 코인전송에 사용
+type SendCoinInfo struct {
+	Account  string // 함소 호출자 계정(from)
+	To       string // 코인을 전송할 대상자 계정(to)
+	RegID    string // 호출자 회원등록ID
+	Path     string // 키 경로
+	Value    string // 전송할 밸런스 값
+	Bucket   int    // 사용할 버킷
+	Password string // 키를 가져올 때 사용할 암호
+}
+
+type CommonTxData struct {
+	Key        *keystore.Key     `json:"key"`
+	PrivateKey *ecdsa.PrivateKey `json:"privateKey"`
+	ChainID    *big.Int          `json:"chainID"`
+}
+
+type TxData struct {
+	CommonTxData
+	Client   *ethclient.Client `json:"client"`
+	Input    []byte            `json:"input"`
+	FromAddr string            `json:"fromAddr"`
+	ToAddr   string            `json:"toAddr"`
+	Value    *big.Int          `json:"value"`
+}
+
+type CallMsgData struct {
+	Client   *ethclient.Client `json:"client"`
+	FromAddr common.Address    `json:"fromAddr"`
+	ToAddr   common.Address    `json:"toAddr"`
+	Input    []byte            `json:"input"`
+	Value    *big.Int          `json:"value"`
 }

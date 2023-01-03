@@ -77,19 +77,51 @@ func (MmbWltCntzInfo) TableName() string {
 
 // ExtnWdrwPlcy : 외부출금정책
 type ExtnWdrwPlcy struct {
-	BlkchnDvCd       string `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`               //블록체인구분코드
-	CoinTknCd        string `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`                    //코인토큰코드
-	ExtnWdrwStrTcnt  int64  `json:"external_withdrawal_start_times_count" gorm:"column:extn_wdrw_str_tcnt"`    //외부출금시작횟수
-	ExtnWdrwEndTcnt  int64  `json:"external_withdrawal_end_times_count" gorm:"column:extn_wdrw_end_tcnt"`      //외부출금종료횟수
-	MaxWdrwPosbQnt   int64  `json:"maximum_withdrawal_possible_quantity" gorm:"column:max_wdrw_posb_qnt"`      //최대출금가능수량
-	Regdt            string `json:"registdate" gorm:"column:regdt"`                                            //등록일
-	Regr             string `json:"regusr" gorm:"column:regr"`                                                 //등록자
-	Moddt            string `json:"moddate" gorm:"column:moddt"`                                               //수정일
-	Modifr           string `json:"modusr" gorm:"column:modifr"`                                               //수정자
-	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
+	BlkchnDvCd       string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`               //블록체인구분코드
+	CoinTknCd        string          `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`                    //코인토큰코드
+	ExtnWdrwStrTcnt  int64           `json:"external_withdrawal_start_times_count" gorm:"column:extn_wdrw_str_tcnt"`    //외부출금시작횟수
+	ExtnWdrwEndTcnt  int64           `json:"external_withdrawal_end_times_count" gorm:"column:extn_wdrw_end_tcnt"`      //외부출금종료횟수
+	MaxWdrwPosbQnt   decimal.Decimal `json:"maximum_withdrawal_possible_quantity" gorm:"column:max_wdrw_posb_qnt"`      //최대출금가능수량
+	Regdt            string          `json:"registdate" gorm:"column:regdt"`                                            //등록일
+	Regr             string          `json:"regusr" gorm:"column:regr"`                                                 //등록자
+	Moddt            string          `json:"moddate" gorm:"column:moddt"`                                               //수정일
+	Modifr           string          `json:"modusr" gorm:"column:modifr"`                                               //수정자
+	ExtnWdrwProcStCd string          `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
 }
 
 // TableName : extn_wdrw_plcy
 func (ExtnWdrwPlcy) TableName() string {
 	return "extn_wdrw_plcy"
+}
+
+// UnfyCoinTknCnntInfo : 통합코인토큰연결정보
+type UnfyCoinTknCnntInfo struct {
+	CoinTknUnfyCd string `json:"coin_token_unify_code" gorm:"column:coin_tkn_unfy_cd"` //코인토큰통합코드
+	CoinTknCd     string `json:"coin_token_code" gorm:"column:coin_tkn_cd"`            //코인토큰코드
+	BlkchnDvCd    string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`       //블록체인구분코드
+	UseYn         string `json:"use_fg" gorm:"column:use_yn"`                          //사용여부
+	Regdt         string `json:"registdate" gorm:"column:regdt"`                       //등록일
+	Regr          string `json:"regusr" gorm:"column:regr"`                            //등록자
+	Moddt         string `json:"moddate" gorm:"column:moddt"`                          //수정일
+	Modifr        string `json:"modusr" gorm:"column:modifr"`                          //수정자
+}
+
+// TableName : unfy_coin_tkn_info
+func (UnfyCoinTknCnntInfo) TableName() string {
+	return "unfy_coin_tkn_info"
+}
+
+// UnfyCoinTknCnntInfo : 통합코인토큰정보
+type UnfyCoinTknInfo struct {
+	CoinTknUnfyCd string `json:"coin_token_unify_code" gorm:"column:coin_tkn_unfy_cd"` //코인토큰통합코드
+	UseYn         string `json:"use_fg" gorm:"column:use_yn"`                          //사용여부
+	Regdt         string `json:"registdate" gorm:"column:regdt"`                       //등록일
+	Regr          string `json:"regusr" gorm:"column:regr"`                            //등록자
+	Moddt         string `json:"moddate" gorm:"column:moddt"`                          //수정일
+	Modifr        string `json:"modusr" gorm:"column:modifr"`                          //수정자          //수정자
+}
+
+// TableName : unfy_coin_tkn_info
+func (UnfyCoinTknInfo) TableName() string {
+	return "unfy_coin_tkn_info"
 }

@@ -31,6 +31,8 @@ const (
 	PageLimit = 10
 
 	SystemEthKeyStorePwd = "5uper53cr3t"
+
+	SystemUsr = "SYS00000001"
 )
 
 // API 버전

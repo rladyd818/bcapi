@@ -32,15 +32,15 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	// 카르텔 맴버 여부 확인
-	cartNEnty, enc = GetCartNEntryAfterCheckMember(db, pMmbInfo.MmbRegId, pRequest.MmbNo, pRequest.CartNo)
+	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CartUnfySrch --> GetCartNEntryAfterCheckMember()", enc.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CartUnfySrch --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "CartUnfySrch --> GetCartNEntryAfterCheckMember()", cartNEnty)
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartUnfySrch --> getCartNEntry()", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt, pf.reg_seq desc`)).
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt desc, pf.reg_seq desc`)).
 		Select(`cb.brd_typ_cd 						BrdTypCd
 					, c.cart_no
 					, cb.brd_no 								BrdNo
@@ -72,7 +72,9 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cb
 					on cb.cart_reg_id = c.cart_reg_id`, cartNEnty.CartRegId, bcnmafiacart.CartBrdUsing).
 		// 게시물 상태 : 게시중
-		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
+					on cp.cart_brd_reg_id = cb.cart_brd_reg_id
+						and cp.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.CartPosting).
 		// 게시물에 대한 나의 공감
 		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mps
 					on mps.cart_post_reg_id = cp.cart_post_reg_id`, pMmbInfo.MmbRegId).

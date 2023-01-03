@@ -2,13 +2,20 @@ package bizmafiaservice
 
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"context"
 	"database/sql"
+	"errors"
 	"math/big"
+	"strconv"
 	"strings"
 
+	"github.com/ethereum/go-ethereum"
+	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -486,12 +493,106 @@ func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFile
 	return apndFileRegUrlReplyInfo, true, "", ""
 }
 
+// function name : EthTrsnTrmsCommInq
+// @Summary : 이더리움 가스수수료를 예측한다
+// @Description :
+// @Param db *gorm.DB, client web3.Client
+// @Return bool, string, string, string
+func EthFeeHistory(out uint64, client ethclient.Client) (bool, string, string, string) {
+	feeHistory, err := client.FeeHistory(context.TODO(), 1, nil, make([]float64, 0))
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthFeeHistory-->FeeHistory")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, ""
+	}
+
+	if feeHistory.BaseFee == nil || len(feeHistory.BaseFee) == 0 {
+		err := errors.New("length error")
+		utility.PrintLog(bcncommon.SystemLogError, "EthFeeHistory->length check")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, ""
+	}
+
+	gasInt64, err := strconv.ParseInt(feeHistory.BaseFee[0].String(), 0, 64)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, ""
+	}
+
+	gasUsed := strconv.FormatUint(out, 10)
+	gasUsedInt64, err := strconv.ParseInt(gasUsed, 0, 64)
+
+	ret := klaytnsdkutility.GetTxFee(gasInt64, gasUsedInt64)
+
+	return true, "", "", ret
+}
+
+// function name : EthCoinTrsnTrmsCommInq
+// @Summary : 이더리움 가스수수료를 예측한다
+// @Description :
+// @Param exponent int32, client *ethclient.Client
+// @Return bool, string, string, string
+func EthCoinTrsnTrmsCommInq(exponent int32, client *ethclient.Client) (bool, string, string, uint64) {
+	gasFeeCap, err := client.SuggestGasPrice(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->SuggestGasPrice")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	out := decimal.NewFromBigInt(gasFeeCap, exponent).Mul(decimal.NewFromInt(21000)).BigInt().Uint64()
+
+	return true, "", "", out
+}
+
+// function name : EthTrsnTrmsCommInq
+// @Summary : 이더리움 가스수수료를 예측한다
+// @Description :
+// @Param db *gorm.DB, client web3.Client
+// @Return bool, string, string, string
+func EthTrsnTrmsCommInq(from string, to string, value *big.Int, data []byte, client *ethclient.Client) (bool, string, string, uint64) {
+	toAddr := ethcommon.HexToAddress(from)
+
+	gasFeeCap, err := client.SuggestGasPrice(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->SuggestGasPrice")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	gasTipCap, err := client.SuggestGasTipCap(context.TODO())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->SuggestGasTipCap")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	out, err := client.EstimateGas(context.TODO(), ethereum.CallMsg{
+		From:      ethcommon.HexToAddress(from),
+		To:        &toAddr,
+		Gas:       uint64(8500000),
+		GasPrice:  gasFeeCap,
+		GasFeeCap: gasFeeCap,
+		GasTipCap: gasTipCap,
+		Value:     value,
+		Data:      data,
+	})
+
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EthTrsnTrmsCommInq-->EstimateGas")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, uint64(0)
+	}
+
+	return true, "", "", out
+}
+
 // function name : TrsnTrmsCommInqReqInfo
 // @Summary : 가스수수료를 예측한다
 // @Description :
 // @Param db *gorm.DB, client web3.Client
 // @Return bool, string, string, string
-func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
+func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
 
 	var (
 		value   = hexutil.EncodeUint64(0)
@@ -542,21 +643,39 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	}
 
 	switch pTrsnTrmsCommInq.CoinTknCd {
+	case "BC00200001":
+		ok, errCd, errMsg, out := EthCoinTrsnTrmsCommInq(0, ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		// ok, errCd, errMsg, gasFee := EthFeeHistory(out, *ethsdk)
+		// if !ok {
+		// 	return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		// }
+
+		gasUsed := strconv.FormatUint(out, 10)
+		gasUsedInt64, _ := strconv.ParseInt(gasUsed, 0, 64)
+
+		ret.TrmsComm = decimal.NewFromBigInt(big.NewInt(gasUsedInt64), -18).String()
+
+		return ok, errCd, errMsg, ret
+
 	case "BC00200002":
-		// 코인전송
+		// 코인전송 klay
 		value = hexutil.EncodeBig(big.NewInt(1))
 
 		// 코인 전송시 to
 		to = receiveAddr
 
 	case "BC00200003":
-		// 토큰전송
+		// 토큰전송 klaymafi
 
 		var smctrtInfo map[string]interface{}
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300001' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
@@ -592,7 +711,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		abiMap := klaytnsdkservice.GetAbiMap()
 
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300001"], funcName, receiveAddr, big.NewInt(1))
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300006"], funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
@@ -603,6 +722,70 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
 		to = common.HexToAddress(smctrtAddr)
+
+	case "BC00200004":
+		// 토큰전송 ethmafi
+
+		var smctrtInfo map[string]interface{}
+		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
+		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
+		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
+		if err := dbSmctrtInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		smctrtAddr, ok := smctrtInfo["smctrt_addr"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->smctrtAddr", "'smctrt_addr' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		smctrtType, ok := smctrtInfo["refn_value_1"].(string)
+		if !ok {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->com_cd_nm", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, ok)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		var funcName string
+		switch smctrtType {
+		case "metaMafia":
+			funcName = "transfer"
+			// transferFrom을 사용할 경우 아래쪽의 GetInputData호출시 파라미터를 transferFrom에 맞게 바꿔줘야함
+			// funcName = "transferFrom"
+		case "mafiaNft":
+			funcName = "safeTransferFrom"
+		case "unionCard":
+			funcName = "safeTransferFrom"
+		}
+
+		abiMap := klaytnsdkservice.GetAbiMap()
+
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300006"], funcName, receiveAddr, big.NewInt(1))
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ok, errCd, errMsg, out := EthTrsnTrmsCommInq(wltAddr, smctrtAddr, big.NewInt(1), input, ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ok, errCd, errMsg, gasFee := EthFeeHistory(out, *ethsdk)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+
+		ret.TrmsComm = gasFee
+
+		return ok, errCd, errMsg, ret
 	}
 
 	msg := map[string]interface{}{
@@ -641,39 +824,39 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 	err := db.Select("act_info_rlse_yn").Table("mmb_info").Where("mmb_no = ?", pMmbInfoReq.InqMmbNo).Find(&actInfoRlseYn).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->actInfoRlseYn InqMmbNo : ", pMmbInfoReq.InqMmbNo, err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700025, err.Error())
-		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600001, err.Error())
+		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
 	// 조회하는 회원 ID
 	err = db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pMmbInfoReq.InqMmbNo).Find(&inqId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->inqRegId InqMmbNo : ", pMmbInfoReq.InqMmbNo, err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700026, err.Error())
-		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600002, err.Error())
+		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
 	// 조회하는 회원 상태코드
 	err = db.Select("mmb_st_cd").Table("mmb_info").Where("mmb_no = ?", pMmbInfoReq.InqMmbNo).Find(&inqStCd).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->inqStCd InqMmbNo : ", pMmbInfoReq.InqMmbNo, err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
-		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600010, err.Error())
+		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 	// 본인 친구들 ID
 	err = db.Select("mmb_frnd_reg_id").Table("mmb_frnd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Scan(&frndId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->frndId SlfMmbNo : ", pMmbInfo.MmbNo, err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700027, err.Error())
-		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600003, err.Error())
+		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
 	// 본인 기준 차단한 회원ID
 	err = db.Select("blk_mmb_reg_id").Table("mmb_blk").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Scan(&blkId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "MmbInfoInq-->frndId SlfMmbNo : ", pMmbInfo.MmbNo, err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700030, err.Error())
-		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600006, err.Error())
+		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
 	// 탈퇴회원을 제외한 회원정보조회
@@ -696,8 +879,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 				dbMmbInfo = dbMmbInfo.Where("mi.mmb_reg_id = (?)", subQuery1)
 				if err = dbMmbInfo.Find(&mmbInfoReply.MmbBasicInfo).Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(Y)-->CartNo(Y)-->Find", dbMmbInfo.Error.Error())
-					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700029, err.Error())
-					return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600005, err.Error())
+					return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 				}
 
 				// 관심분야 조회
@@ -709,8 +892,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 				dbCncrnSphr = dbCncrnSphr.Joins("INNER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = (?)", subQuery1)
 				if err = dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList).Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(Y)-->CartNo(Y)-->CncrnSphr-->Scan", dbCncrnSphr.Error.Error())
-					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700031, err.Error())
-					return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600007, err.Error())
+					return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 				}
 
 				// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -752,8 +935,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 				if err = dbMmbInfo.Find(&mmbInfoReply.MmbBasicInfo).Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(Y)-->CartNo(N)-->Find", dbMmbInfo.Error.Error())
-					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700029, err.Error())
-					return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600005, err.Error())
+					return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 				}
 				// 관심분야 조회
 				subQuery3 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
@@ -764,8 +947,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 				dbCncrnSphr = dbCncrnSphr.Joins("INNER JOIN mmb_cncrn_sphr mcs ON mcs.cncrn_sphr_cd = cc.com_cd AND mcs.mmb_reg_id = (?)", subQuery1)
 				if err = dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList).Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(Y)-->CartNo(N)-->CncrnSphr-->Scan", dbCncrnSphr.Error.Error())
-					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700031, err.Error())
-					return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600007, err.Error())
+					return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 				}
 				// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 				if mmbInfoReply.CncrnSphrList == nil {
@@ -807,8 +990,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 			if err = dbMmbInfo.Find(&mmbInfoReply.MmbBasicInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(N)-->Find", dbMmbInfo.Error.Error())
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700029, err.Error())
-				return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600005, err.Error())
+				return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 			}
 			// 관심분야 조회
 			subQuery3 := db.Select("com_cd, com_cd_nm, refn_value_1, refn_value_2").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CM004' AND cci.use_yn = 'Y'")
@@ -820,8 +1003,8 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 			dbCncrnSphr = dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList)
 			if err = dbCncrnSphr.Scan(&mmbInfoReply.CncrnSphrList).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfo(N)-->CncrnSphr-->Scan", dbCncrnSphr.Error.Error())
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700031, err.Error())
-				return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600007, err.Error())
+				return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 			}
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 			if mmbInfoReply.CncrnSphrList == nil {
@@ -853,13 +1036,13 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 		default:
 			utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035Msg)
-			return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg, bmlmafiacommon.MmbInfoReply{}
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600009Msg)
+			return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000600004Msg, bmlmafiacommon.MmbInfoReply{}
 		}
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->inqStCd : ", inqStCd)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700034Msg)
-		return false, bcnmafiacommon.E000700034, bcnmafiacommon.E000700034Msg, bmlmafiacommon.MmbInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600008Msg)
+		return false, bcnmafiacommon.E000600008, bcnmafiacommon.E000600008Msg, bmlmafiacommon.MmbInfoReply{}
 	}
 
 	return true, "", "", mmbInfoReply
@@ -906,7 +1089,7 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 
 	} else {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700035)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000600009)
 		return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
@@ -927,8 +1110,8 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 	// 본인 친구 추가 불가
 	if pMmbInfo.MmbNo == pFrndAddInfoReq.FrndMmbNo {
 		utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->FrndNo == MyNo")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700036)
-		return false, bcnmafiacommon.E000700036, bcnmafiacommon.E000700036Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700027)
+		return false, bcnmafiacommon.E000700027, bcnmafiacommon.E000700027Msg
 	}
 
 	// 친구의 회원등록ID
@@ -1003,8 +1186,8 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 	// 본인 차단 불가
 	if pMmbInfo.MmbNo == pMmbBlkInfoReq.BlkMmbNo {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbBlk-->blkMmbRegNo == MyNo")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700037)
-		return false, bcnmafiacommon.E000700037, bcnmafiacommon.E000700037Msg
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700028)
+		return false, bcnmafiacommon.E000700028, bcnmafiacommon.E000700028Msg
 	}
 
 	// 차단할 회원의 등록ID
@@ -1139,8 +1322,8 @@ func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *
 	err := d1.Count(&mmbNrstNotcInfoReply.SymptyCnt).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbNrstNotcInq-->Count", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
-		return false, bcnmafiacommon.E000700041, bcnmafiacommon.E000700041Msg, bmlmafiacommon.MmbNrstNotcInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700029, err.Error())
+		return false, bcnmafiacommon.E000700029, bcnmafiacommon.E000700029Msg, bmlmafiacommon.MmbNrstNotcInfoReply{}
 	}
 
 	//rd_yn = 'N'인 알림 존재 확인

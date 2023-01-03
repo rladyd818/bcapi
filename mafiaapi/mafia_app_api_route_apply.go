@@ -43,6 +43,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
 
+	// 외부 오픈 API
+	rgExApib := r.Group("/exapi")
+	{
+		rgExApib.GET("/union/:copncomnumber/:membernumber/:mphonenumber/:nftcardgradecode/:certfctoken", UninCrdMmbTrmsReq) // 마피아 회원 유니온카드 전송
+	}
+
 	// 공통
 	rgAppApiCom := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
@@ -136,9 +142,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/gogleotpchgkeyinquiry", goglOtimpChgKyInqReq)                     // MEM-21-003 구글 OTP 변경 키 조회
 		rgAppApiMem.POST("/gogleotpchgcertfc", goglOtimpChgCertReq)                          // MEM-21-004 구글 OTP 변경 인증
 
-		rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq)         // MEM-22-001 핀 번호 분실 등록 소셜 인증
-		rgAppApiMem.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq) // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
-		rgAppApiMem.POST("/pinnumberlostsave", pinNoLostSaveReq)                          // MEM-22-003 핀번호 분실 저장
+		rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq)             // MEM-22-001 핀 번호 분실 등록 소셜 인증
+		rgAppApiMem.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq)     // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
+		rgAppApiMem.POST("/pinnumberlostsave", pinNoLostSaveReq)                              // MEM-22-003 핀번호 분실 저장
+		rgAppApiMem.POST("/pinnumberlostmphonecertfcnumberrequest", pinNoLostCphoneCertNoReq) // MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
 
 		rgAppApiMem.POST("/membernotelistinquiry", MmbNotcListInqReq) // MEM-23-001 회원 알림 목록 조회 요청
 	}
@@ -146,17 +153,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 지갑
 	rgAppApiWlt := r.Group("/wlt").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 Klaytn 지갑 생성
+		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 지갑 생성
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq) // WLT-02-002 회원 지갑 입출금 목록 조회
-		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)                  // WLT-03-001 Klaytn 지갑 출금 요청
+		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)                  // WLT-03-001 지갑 출금 요청
 	}
 
 	// NFT
 	rgAppApiNft := r.Group("/nft").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)             // NFT-01-001 Klaytn 주소 정보 조회
+		rgAppApiNft.POST("/addressinfoinquiry", AddrInfoInqReq)                       // NFT-01-002 주소 정보 조회
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
+		rgAppApiNft.POST("/mafinftdetilinfoinquiry", MafNftDtlsInfoInqReq)            // NFT-02-001 마피아 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
 		rgAppApiNft.POST("/utiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)         // NFT-03-001 유틸리티 NFT 상세 정보 조회
@@ -164,7 +173,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq) // NFT-05-002 회원 유틸리티 NFT 카드 목록 조회
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)             // NFT-05-004 회원 유틸리티 NFT 카드 등록
 		rgAppApiNft.POST("/giftrequest", KlytGftReq)                                  // NFT-06-001 Klaytn 선물 요청
-		rgAppApiNft.POST("/nfttransactionrequest", KlytNftTrscReq)                    // NFT-07-001 Klaytn NFT 거래 요청
+		rgAppApiNft.POST("/nfttransactionrequest", NftTrscReq)                        // NFT-07-001 NFT 거래 요청
 		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                     // NFT-09-001 프로필 NFT 카드 저장
 		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                              // NFT-08-001  NFT 카드 민팅 요청
 
@@ -174,12 +183,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiDrp := r.Group("/drp").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)     // DRP-02-001 마피아 NFT 카드 판매 정보 조회
-		rgAppApiDrp.POST("/mafinftcardpurchase", KlytMafNftCrdPchReq)              // DRP-02-001 마피아 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/mafinftcardpurchase", MafNftCrdPchReq)                  // DRP-02-001 마피아 NFT 카드 구매 요청
 		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq) // DRP-03-001 유틸리티 NFT 카드 판매 정보 조회
 		rgAppApiDrp.POST("/utiltynftcardpurchase", KlytUtltyNftCrdPchReq)          // DRP-04-001 유틸리티 NFT 카드 구매 요청
 		rgAppApiDrp.POST("/slnftcardlistinquiry", SaleNftCrdListInqReq)            // DRP-05-001 판매 NFT 카드 목록 조회
 		rgAppApiDrp.POST("/slnftcardinfoinquiry", SaleNftCrdInfoInqReq)            // DRP-05-002 판매 NFT 카드 정보 조회
-		rgAppApiDrp.POST("/slnftcardpurchase", KlytSaleNftCrdPchReq)               // DRP-06-001 Klaytn 판매 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/slnftcardpurchase", KlytSaleNftCrdPchReq)               // DRP-06-001 판매 NFT 카드 구매 요청
 	}
 
 	// Staking
@@ -404,6 +413,12 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
 
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
+			c.AbortWithStatus(400)
+			return
+		}
+
 		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
@@ -471,10 +486,6 @@ func Validator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
 
-		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
-			c.AbortWithStatus(400)
-			return
 		} else {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 기타 오류")
 			c.AbortWithStatus(400)

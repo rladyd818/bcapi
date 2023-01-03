@@ -447,7 +447,7 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	// biz_wlt 테이블에 생성될 데이터셋
 	bizWltData := dbmlmafiacommon.BizWlt{
 		BizWltRegId: bizWltRegID,
-		BlkchnDvCd:  "BC00100001",
+		BlkchnDvCd:  pBizWltCre.BlkchnDvCd,
 		WltNm:       wltNm,
 		WltStCd:     "WL00100001",
 		WltAddr:     address[2:],

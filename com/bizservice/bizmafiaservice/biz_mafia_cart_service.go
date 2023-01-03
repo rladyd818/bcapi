@@ -67,7 +67,10 @@ func ApvWatgMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbLis
 	if strings.Compare(resp.CartMmbGrdCd, "CA00400001") == 0 || (strings.Compare(resp.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(resp.MmbMgntYn, "Y") == 0 && strings.Compare(resp.UndbosAppottStCd, "CA00500001") == 0) {
 
 		// 가입대기인원 Cnt
-		err = db.Select("mnc.mmb_reg_id").Table("cart c").Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300001'", pApvWatgMmbListReq.CartNo).Count(&apvWatgMmbListReply.TotMmbCnt).Error
+		d1 := db.Select("mnc.mmb_reg_id").Table("cart c")
+		d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300001'", pApvWatgMmbListReq.CartNo)
+		d1 = d1.Joins("INNER JOIN mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+		err = d1.Count(&apvWatgMmbListReply.TotMmbCnt).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "ApvWatgMmbListInq-->apvWatgMmbCnt", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
@@ -124,7 +127,10 @@ func CartMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *
 	if strings.Compare(resp.CartMmbGrdCd, "CA00400001") == 0 || (strings.Compare(resp.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(resp.MmbMgntYn, "Y") == 0 && strings.Compare(resp.UndbosAppottStCd, "CA00500001") == 0) {
 
 		// 활동중 회원 Cnt
-		err = db.Select("mnc.mmb_reg_id").Table("cart c").Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pCartMmbListReq.CartNo).Count(&cartMmbListReply.TotMmbCnt).Error
+		d1 := db.Select("mnc.mmb_reg_id").Table("cart c")
+		d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300004'", pCartMmbListReq.CartNo)
+		d1 = d1.Joins("INNER JOIN mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+		err = d1.Count(&cartMmbListReply.TotMmbCnt).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartMmbListInq-->CartMmbCnt", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
@@ -392,10 +398,11 @@ func CartMmbCmplsWtddt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddt
 			UPDATE mmb_ntry_cart mnc
 			SET
 			mnc.cart_ntry_st_cd = 'CA00300007',
+			mnc.wtddt = ?,
 			mnc.moddt = ?,
 			mnc.modifr = ?
 			WHERE mnc.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
-			`, srvrTime, pMmbInfo.MmbRegId, pMmbCmplsWtddtInfoReq.WtddtMmbNo, pMmbCmplsWtddtInfoReq.CartNo).Error
+			`, srvrTime, srvrTime, pMmbInfo.MmbRegId, pMmbCmplsWtddtInfoReq.WtddtMmbNo, pMmbCmplsWtddtInfoReq.CartNo).Error
 
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartMmbCmplsWtddt-->Updates", err.Error())
@@ -450,7 +457,10 @@ func CartStopMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbL
 	if strings.Compare(resp.CartMmbGrdCd, "CA00400001") == 0 || (strings.Compare(resp.CartMmbGrdCd, "CA00400002") == 0 && strings.Compare(resp.MmbMgntYn, "Y") == 0 && strings.Compare(resp.UndbosAppottStCd, "CA00500001") == 0) {
 
 		// 정지회원 Cnt
-		err = db.Select("mnc.mmb_reg_id").Table("cart c").Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300005'", pCartStopMmbListReq.CartNo).Count(&cartStopMmbListReply.TotMmbCnt).Error
+		d1 := db.Select("mnc.mmb_reg_id").Table("cart c")
+		d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300005'", pCartStopMmbListReq.CartNo)
+		d1 = d1.Joins("INNER JOIN mmb_info mi on mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+		err = d1.Count(&cartStopMmbListReply.TotMmbCnt).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "CartStopMmbListInq-->CartStopMmbCnt", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205009, err.Error())
@@ -1090,10 +1100,13 @@ func CartNtryApvCnfm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvInfo
 	}
 
 	// 가입대기인원 cnt - cntApvWatgMmb
-	dbCntApvWatgMmb := db.Select("mnc.mmb_reg_id").Table("cart c").Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300001'", pCartNtryApvInfoReq.CartNo).Count(&cntApvWatgMmb)
+	d1 := db.Select("mnc.mmb_reg_id").Table("cart c")
+	d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON c.cart_reg_id = mnc.cart_reg_id AND c.cart_no = ? AND mnc.cart_ntry_st_cd = 'CA00300001'", pCartNtryApvInfoReq.CartNo)
+	d1 = d1.Joins("INNER JOIN mmb_info mi ON mnc.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+	d1.Count(&cntApvWatgMmb)
 
-	if dbCntApvWatgMmb.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CntApvWatgMmb-->Count", dbCntApvWatgMmb.Error.Error())
+	if d1.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CntApvWatgMmb-->Count", d1.Error.Error())
 		return false, bcnmafiacommon.E001205015, bcnmafiacommon.E001205015Msg, bmlmafiacart.CartNtryApvInfoReply{}
 	}
 

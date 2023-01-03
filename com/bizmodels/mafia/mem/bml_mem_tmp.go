@@ -52,6 +52,7 @@ type MmbCleanReply struct {
 	NtryCart      []string
 	CartsNo       []string
 	CartPostsNo   []string
+	CartPostDelNo []string
 	PostComentsNo []string
 	Sympty        []SymptyInfo
 }

@@ -1,21 +1,23 @@
 pipeline {
   agent any
   environment {
+    IMAGE_REGISTRY="086849521175.dkr.ecr.ap-northeast-2.amazonaws.com"
+    IMAGE_REPO="ecr-mafia-bnd-mgr"
     IMAGE_TAG="develop"
   }
 
   stages {
     stage("Source") {
       steps {
-        git branch: 'develop', credentialsId: 'asprin107', url: 'https://github.com/reappay/bcapi.git'
+        git branch: 'develop', credentialsId: 'reappay', url: 'https://github.com/reappay/bcapi.git'
       }
     }
 
     stage("Build") {
       steps {
         sh '''
-            docker build -t rs-voting-bcapi:${IMAGE_TAG} -f ./Dockerfile .
-            docker tag rs-voting-bcapi:${IMAGE_TAG} 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+            docker build -t ${IMAGE_REPO}:${IMAGE_TAG} -f ./Dockerfile .
+            docker tag ${IMAGE_REPO}:${IMAGE_TAG} ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG}
         '''
       }
     }
@@ -23,7 +25,7 @@ pipeline {
     stage("ECR login") {
       steps {
         sh '''
-            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com
+            aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin ${IMAGE_REGISTRY}
         '''
       }
     }
@@ -31,7 +33,7 @@ pipeline {
     stage("Container Image Push") {
       steps {
         sh '''
-          docker push 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/rs-voting-bcapi:${IMAGE_TAG}
+          docker push ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG}
         '''
       }
     }
@@ -50,7 +52,7 @@ pipeline {
     stage ("Revision") {
       steps {
         sh '''
-          tar -cf revision.tar --exclude=./revision.tar ./
+          tar -cvf revision.tar -C ./_codedeploy/api appspec.yml
           aws s3 mv revision.tar s3://s3-mafia-cicd-mgr/AutoScalingGroup/asg-mafia-bnd-dev/${BUILD_ID}/revision.tar
         '''
       }

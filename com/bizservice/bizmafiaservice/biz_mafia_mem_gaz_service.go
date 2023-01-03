@@ -185,7 +185,7 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		}
 	}()
 
-	// 회원의 nft카드
+	// 회원의 선택한 프로필 nft카드
 	err := tx.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd IN('NF00100001', 'NF00100002', 'NF00100003', 'NF00100005') AND nft_crd_st_cd = 'NF00300004'", pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId).Find(&profCrdId).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "ProfInfoSave-->nftCrdId MmbRegId : ", pMmbInfo.MmbRegId, err.Error())
@@ -230,20 +230,29 @@ func ProfInfoSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *b
 		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
 	}
 
-	// 관심분야 재설정
-	var mmbCncrnSphr []dbmlmafiamem.MmbCncrnSphr
-	mmbCncrnSphr = make([]dbmlmafiamem.MmbCncrnSphr, len(pProfInfoSaveReq.PrCncrnSphrList))
-	for idx, value := range pProfInfoSaveReq.PrCncrnSphrList {
-		mmbCncrnSphr[idx].MmbRegId = pMmbInfo.MmbRegId
-		mmbCncrnSphr[idx].CncrnSphrCd = value.CncrnSphrCd
-		mmbCncrnSphr[idx].Regdt = srvrTime
-	}
+	if len(pProfInfoSaveReq.PrCncrnSphrList) > 0 {
 
-	if err = tx.Create(&mmbCncrnSphr).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+		// 관심분야 재설정
+		var mmbCncrnSphr []dbmlmafiamem.MmbCncrnSphr
+		mmbCncrnSphr = make([]dbmlmafiamem.MmbCncrnSphr, len(pProfInfoSaveReq.PrCncrnSphrList))
+		for idx, value := range pProfInfoSaveReq.PrCncrnSphrList {
+			mmbCncrnSphr[idx].MmbRegId = pMmbInfo.MmbRegId
+			mmbCncrnSphr[idx].CncrnSphrCd = value.CncrnSphrCd
+			mmbCncrnSphr[idx].Regdt = srvrTime
+		}
+
+		if err = tx.Create(&mmbCncrnSphr).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		}
+
+	} else {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		utility.PrintLog(bcncommon.SystemLogError, "ProfInfoSave->CncrnCre-->none Cncrncre")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700024)
+		return false, bcnmafiacommon.E000700024, bcnmafiacommon.E000700024Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
@@ -1087,9 +1096,9 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 					// 보스인 경우 카르텔 폐쇄 메시지 발송
 				} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400001") == 0 {
 					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd : ", wtddtMmbNtryCartInfo.CartMmbGrdCd)
-					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700040Msg)
+					utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700030Msg)
 					tx.Rollback()
-					return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
+					return false, bcnmafiacommon.E000700030, bcnmafiacommon.E000700030Msg
 				}
 			}
 			// 로그아웃 및 세션토큰 삭제
@@ -1107,6 +1116,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 				"mmb_st_cd": "MB00500007",      // 회원상태코드
 				"korn_nm":   "*****",           // 한글 성명
 				"eml":       "*****",           // 이메일
+				"cphone_no": "*****",           // 휴대폰번호
 				"wtddt":     srvrTime,          // 탈퇴일
 				"moddt":     srvrTime,          // 수정일
 				"modifr":    pMmbInfo.MmbRegId, // 수정자
@@ -1121,12 +1131,13 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 		} else {
 
 			// 탈퇴한 회원상태 업데이트
-			srvrTime, _ := utility.GetSrvrTime(db)
+			srvrTime, _ = utility.GetSrvrTime(db)
 			dbMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 			err := dbMmbInfo.Updates(map[string]interface{}{
 				"mmb_st_cd": "MB00500007",      // 회원상태코드
 				"korn_nm":   "*****",           // 한글 성명
 				"eml":       "*****",           // 이메일
+				"cphone_no": "*****",           // 휴대폰번호
 				"wtddt":     srvrTime,          // 탈퇴일
 				"moddt":     srvrTime,          // 수정일
 				"modifr":    pMmbInfo.MmbRegId, // 수정자
@@ -1149,8 +1160,8 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 
 	} else {
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700032Msg)
-		return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700032Msg
+		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700025Msg)
+		return false, bcnmafiacommon.E000700025, bcnmafiacommon.E000700025Msg
 	}
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
@@ -1191,8 +1202,8 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 	d1 = d1.Where(`mn.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
 	if err := d1.Scan(&mmbNotcListReply.MmbNotcList).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbNotcListInq-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700033, err.Error())
-		return false, bcnmafiacommon.E000700033, bcnmafiacommon.E000700033Msg, bmlmafiamem.MmbNotcListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700026, err.Error())
+		return false, bcnmafiacommon.E000700026, bcnmafiacommon.E000700026Msg, bmlmafiamem.MmbNotcListReply{}
 	}
 
 	// 회원알림목록 조회 시 신규 알림 여부를 위해서 항상 알림 읽기 여부를 'Y'로 강제 설정
@@ -1202,8 +1213,8 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 	}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbNotcListInq-->update mmb_notc", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700033, err.Error())
-		return false, bcnmafiacommon.E000700033, bcnmafiacommon.E000700033Msg, bmlmafiamem.MmbNotcListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700026, err.Error())
+		return false, bcnmafiacommon.E000700026, bcnmafiacommon.E000700026Msg, bmlmafiamem.MmbNotcListReply{}
 	}
 
 	return true, "", "", mmbNotcListReply
