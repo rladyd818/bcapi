@@ -2807,57 +2807,89 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty", frndCartNEnty)
 	if enc != nil {
 		utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> getCartNEntry()", enc.Msg(), frndCartNEnty.CartNtryStCd, len(frndCartNEnty.CartNtryStCd) < 1)
-		// 가입정보가 없을 때에만 초대 가능
-		if len(frndCartNEnty.CartNtryStCd) < 1 {
-			// DB 시간 조회
-			srvrTime, _ = utility.GetSrvrTime(db)
 
-			// 초대 등록
-			// 초대를 받은 회원
-			frndIvtn.MmbRegId = frndMmbInfo.MmbRegId
-			// 초대를 요청한 회원
-			frndIvtn.IvtnRegMmbRegId = pMmbInfo.MmbRegId
-			frndIvtn.CartRegId = cartNEnty.CartRegId
-			frndIvtn.NrstInvdt = srvrTime
-			utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
-			// 일주일 후 재초대가 가능하므로 upsert
-			crdValid = db.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "mmb_reg_id, cart_reg_id, ivtn_reg_mmb_reg_id"}},
-				DoUpdates: clause.Assignments(map[string]interface{}{"nrst_invdt": srvrTime}),
-			}).Create(&frndIvtn)
-			err = crdValid.Error
-			if err != nil {
-				enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201055, bcnmafiacommon.E001201055Caus, bcnmafiacommon.E001201055Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
+		// 초대할 대상 회원의 상태에 따른 오류 메시지 - getCartNEntryWithCheckMember의 오류 메시지는 요청자일 경우에 대한 메시지 내용이기에 맞지 않아 이곳에서 처리
+		switch frndCartNEnty.CartNtryStCd {
+		case bcnmafiacart.CartNtryStJoinReq:
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201124, bcnmafiacommon.E001201124Caus, bcnmafiacommon.E001201124Msg, nil)
+		case bcnmafiacart.CartNtryStJoinReview:
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201125, bcnmafiacommon.E001201125Caus, bcnmafiacommon.E001201125Msg, nil)
+		case bcnmafiacart.CartNtryStJoinReject:
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201126, bcnmafiacommon.E001201126Caus, bcnmafiacommon.E001201126Msg, nil)
+		case bcnmafiacart.CartNtryStSuspended:
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201128, bcnmafiacommon.E001201128Caus, bcnmafiacommon.E001201128Msg, nil)
+		case bcnmafiacart.CartNtryStWithdrawal:
+			// 탈퇴 7일 경과하지 않았을 때
+			if frndCartNEnty.Wtddt.Valid {
+				if !nowIsAfterDays(db, frndCartNEnty.Wtddt.Time, 7) {
+					enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201129, bcnmafiacommon.E001201129Caus,
+						bcnmafiacommon.E001201129Msg, errors.New("탈퇴일 : "+frndCartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(frndCartNEnty.Wtddt.Time)))
+				}
 			}
-			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
-				return reply, false, enc.Code(), enc.Msg()
+			// 탈퇴 7일 경과 후 재가입 가능 안내
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201131, bcnmafiacommon.E001201131Caus, bcnmafiacommon.E001201131Msg, errors.New("카르텔 탈퇴 7일 이후 회원"))
+		case bcnmafiacart.CartNtryStBanned:
+			// 탈퇴 7일 경과하지 않았을 때
+			if frndCartNEnty.Wtddt.Valid {
+				if !nowIsAfterDays(db, frndCartNEnty.Wtddt.Time, 7) {
+					enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201130, bcnmafiacommon.E001201130Caus,
+						bcnmafiacommon.E001201130Msg, errors.New("탈퇴일 : "+frndCartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(frndCartNEnty.Wtddt.Time)))
+				}
 			}
-
-			// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
-			pushMsgData.CartNo = cartNEnty.CartNo
-			pushMsgData.CartNm = cartNEnty.CartNm
-			pushMsgData.IvtnMmbNick = frndMmbInfo.Nick
-
-			resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
-			if !resultFlag {
-				enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
-			}
-
-			// Push 발송
-			resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartIvtn, pMmbInfo.MmbRegId, frndMmbInfo.MmbNo, frndMmbInfo.MmbRegId, pushMsgReqInfo)
-			if !resultFlag {
-				enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
-			}
-		} else {
-			// 가입정보가 있다면 초대대상자의 카르텔회원 상태를 반환하게 됨. 단, 메시지가 초대대상자로 되어 있지 않고 "회원"이라고만 되어 있기에 오해가 생길 수 있음. 그래서 반환되는 메시지의 회원은 초대대상 회원임.
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201131, bcnmafiacommon.E001201131Caus, bcnmafiacommon.E001201131Msg, errors.New("카르텔 강제탈퇴 7일 이후 회원"))
+		case bcnmafiacart.CartNtryStJoined:
+			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201127, bcnmafiacommon.E001201127Caus, bcnmafiacommon.E001201127Msg, nil)
+		}
+		// 가입정보가 없거나 탈퇴/강제탈퇴 7일 이후일 때에만 초대 가능
+		if !(len(frndCartNEnty.CartNtryStCd) < 1 || strings.Compare(enc.Code(), bcnmafiacommon.E001201131) == 0) {
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	} else {
 		// 초대 대상 회원이 이미 기존 회원임
 		enc = enc.NewErrNCode("CartIvtnReq", bcnmafiacommon.E001201056, bcnmafiacommon.E001201056Caus, bcnmafiacommon.E001201056Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 초대 등록
+	// 초대를 받은 회원
+	frndIvtn.MmbRegId = frndMmbInfo.MmbRegId
+	// 초대를 요청한 회원
+	frndIvtn.IvtnRegMmbRegId = pMmbInfo.MmbRegId
+	frndIvtn.CartRegId = cartNEnty.CartRegId
+	frndIvtn.NrstInvdt = srvrTime
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
+	// 일주일 후 재초대가 가능하므로 upsert
+	crdValid = db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "mmb_reg_id, cart_reg_id, ivtn_reg_mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{"nrst_invdt": srvrTime}),
+	}).Create(&frndIvtn)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201055, bcnmafiacommon.E001201055Caus, bcnmafiacommon.E001201055Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+	pushMsgData.CartNo = cartNEnty.CartNo
+	pushMsgData.CartNm = cartNEnty.CartNm
+	pushMsgData.IvtnMmbNick = frndMmbInfo.Nick
+
+	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+	if !resultFlag {
+		enc = enc.NewErrNCode("PostComentReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartIvtn, pMmbInfo.MmbRegId, frndMmbInfo.MmbNo, frndMmbInfo.MmbRegId, pushMsgReqInfo)
+	if !resultFlag {
+		enc = enc.NewErrNCode("PostReg -> MsgTrms", errCd, "", errMsg, nil)
 	}
 
 	return reply, true, "", ""
