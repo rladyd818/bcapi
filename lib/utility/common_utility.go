@@ -209,6 +209,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.RealService.AuthConfig.AuthPrvds.Apple.Tid
 		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.RealService.AuthConfig.AuthPrvds.Apple.BidApp
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
+
+		useConfig.CartRegIds = config.RealService.AutoNtryCart.CartRegIds
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisMode = config.DevService.Redis.RedisMode
@@ -276,6 +278,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.DevService.AuthConfig.AuthPrvds.Apple.Tid
 		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.DevService.AuthConfig.AuthPrvds.Apple.BidApp
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.DevService.AuthConfig.AuthPrvds.Apple.BidWeb
+
+		useConfig.CartRegIds = config.DevService.AutoNtryCart.CartRegIds
 
 	case bcncommon.SystemModeLocal:
 
@@ -345,6 +349,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.Tid = config.LocalService.AuthConfig.AuthPrvds.Apple.Tid
 		useConfig.AuthConfig.AuthPrvds.Apple.BidApp = config.LocalService.AuthConfig.AuthPrvds.Apple.BidApp
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.LocalService.AuthConfig.AuthPrvds.Apple.BidWeb
+
+		useConfig.CartRegIds = config.LocalService.AutoNtryCart.CartRegIds
 	default:
 	}
 	return useConfig

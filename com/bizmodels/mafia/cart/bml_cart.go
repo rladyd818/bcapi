@@ -1099,16 +1099,22 @@ type CartNBrdNEnty struct {
 
 // CartNEnty 게시판 및 회원의 카르텔가입정보
 type CartNEnty struct {
-	CartRegId         string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`             //카르텔등록ID
-	CartNo            string         `json:"cartl_number" gorm:"column:cart_no"`                              //카르텔번호
-	CartNm            string         `json:"cartl_name" gorm:"column:cart_nm"`                                //카르텔명
-	CartStCd          string         `json:"cartl_state_code" gorm:"column:cart_st_cd"`                       //카르텔상태코드
-	CartCredt         time.Time      `json:"cartl_creatdate" gorm:"column:cart_credt"`                        //카르텔생성일
-	CurMmbCnt         int64          `json:"current_member_count" gorm:"column:cur_mmb_cnt"`                  //현재회원수
-	CartDestn         string         `json:"cartl_desctn" gorm:"column:cart_destn"`                           //카르텔설명
-	CncrnSphrCd       string         `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                 //관심분야코드
-	CartLvlCd         string         `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`                      //카르텔레벨코드
-	NtryApvYn         string         `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                     //가입승인여부
+	CartRegId   string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
+	CartNo      string         `json:"cartl_number" gorm:"column:cart_no"`                  //카르텔번호
+	CartNm      string         `json:"cartl_name" gorm:"column:cart_nm"`                    //카르텔명
+	CartStCd    string         `json:"cartl_state_code" gorm:"column:cart_st_cd"`           //카르텔상태코드
+	CartCredt   time.Time      `json:"cartl_creatdate" gorm:"column:cart_credt"`            //카르텔생성일
+	CurMmbCnt   int64          `json:"current_member_count" gorm:"column:cur_mmb_cnt"`      //현재회원수
+	CartDestn   string         `json:"cartl_desctn" gorm:"column:cart_destn"`               //카르텔설명
+	CncrnSphrCd string         `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`     //관심분야코드
+	CartLvlCd   string         `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`          //카르텔레벨코드
+	NtryApvYn   string         `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`         //가입승인여부
+	NftCrdRegId string         `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`        //NFT카드등록ID
+	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr        string         `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt       sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr      sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
+
 	MmbRegId          string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             //회원등록ID
 	CartNtryStCd      string         `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`            //카르텔가입상태코드
 	NtryReqdt         time.Time      `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                      //가입요청일
@@ -1127,15 +1133,65 @@ type CartNEnty struct {
 	UndbosNftCrdRegId string         `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     //언더보스NFT카드등록ID
 	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       //방문횟수
 	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         //최근방문일
-	MmbNo             string         `json:"member_number" gorm:"column:mmb_no"`                              //회원번호
-	MmbStCd           string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                       //회원상태코드
-	MmbWtddt          time.Time      `json:"mmb_withddt" gorm:"column:mmb_wtddt"`                             //탈퇴일
-	Reg               string         `json:"reg" gorm:"column:reg"`                                           //등록
-	Inq               string         `json:"inquiry" gorm:"column:inq"`                                       //조회
-	Chg               string         `json:"change" gorm:"column:chg"`                                        //수정
-	Del               string         `json:"delete" gorm:"column:del"`                                        //삭제
-	Mvg               string         `json:"moving" gorm:"column:mvg"`                                        //이동
-	AdmnAuthYn        string         `json:"admin_authority_fg" binding:"required"`                           //관리자권한여부
+
+	MmbNo    string    `json:"member_number" gorm:"column:mmb_no"`        //회원번호
+	MmbStCd  string    `json:"member_state_code" gorm:"column:mmb_st_cd"` //회원상태코드
+	MmbWtddt time.Time `json:"mmb_withddt" gorm:"column:mmb_wtddt"`       //탈퇴일
+
+	Reg        string `json:"reg" gorm:"column:reg"`                 //등록
+	Inq        string `json:"inquiry" gorm:"column:inq"`             //조회
+	Chg        string `json:"change" gorm:"column:chg"`              //수정
+	Del        string `json:"delete" gorm:"column:del"`              //삭제
+	Mvg        string `json:"moving" gorm:"column:mvg"`              //이동
+	AdmnAuthYn string `json:"admin_authority_fg" binding:"required"` //관리자권한여부
+}
+
+func (cne *CartNEnty) InitCartNEnty() {
+	cne.CartRegId = ""
+	cne.CartNo = ""
+	cne.CartNm = ""
+	cne.CartStCd = ""
+	cne.CartCredt = time.Time{}
+	cne.CurMmbCnt = int64(0)
+	cne.CartDestn = ""
+	cne.CncrnSphrCd = ""
+	cne.CartLvlCd = ""
+	cne.NtryApvYn = ""
+	cne.NftCrdRegId = ""
+	cne.Regdt = time.Time{}
+	cne.Regr = ""
+	cne.Moddt = sql.NullTime{}
+	cne.Modifr = sql.NullString{}
+
+	cne.MmbRegId = ""
+	cne.CartNtryStCd = ""
+	cne.NtryReqdt = time.Time{}
+	cne.NtryAprdt = sql.NullTime{}
+	cne.StopStrdt = sql.NullTime{}
+	cne.StopEnddt = sql.NullTime{}
+	cne.StopReledt = sql.NullTime{}
+	cne.Wtddt = sql.NullTime{}
+	cne.CartAcqsScor = int64(0)
+	cne.NotiNotcYn = ""
+	cne.ComentNotcYn = ""
+	cne.CartMmbGrdCd = ""
+	cne.UndbosAppottStCd = sql.NullString{}
+	cne.UndbosAuthRegdt = sql.NullTime{}
+	cne.UndbosAuthDtdissl = sql.NullTime{}
+	cne.UndbosNftCrdRegId = ""
+	cne.VistTcnt = int64(0)
+	cne.NrstVistdt = sql.NullTime{}
+
+	cne.MmbNo = ""
+	cne.MmbStCd = ""
+	cne.MmbWtddt = time.Time{}
+
+	cne.Reg = ""
+	cne.Inq = ""
+	cne.Chg = ""
+	cne.Del = ""
+	cne.Mvg = ""
+	cne.AdmnAuthYn = ""
 }
 
 // PostChgReq "CART-17-004	게시물 수정 요청"

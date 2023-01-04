@@ -124,6 +124,9 @@ real_service:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
         rdrt_path: "/mafiaa/mem/auth/kakao/callback"
+  auto_ntry_cart:
+      cart_reg_ids:
+        - "C20221213052329MZW5m"
 dev_service:
   service_name: dev
   service_network:
@@ -240,6 +243,10 @@ dev_service:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
         rdrt_path: "/mafiaa/mem/auth/kakao/callback"
+  auto_ntry_cart:
+    cart_reg_ids:
+      - "C20221101021835IKklm"
+      - "C20220922060141NqVrm"
 local_service:
   service_name: local
   service_network:
@@ -357,3 +364,7 @@ local_service:
         ky: "b448cf4c596b6ecc2c3ab61113390e28"
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
         rdrt_path: "/mafiaa/mem/auth/kakao/callback"
+  auto_ntry_cart:
+    cart_reg_ids:
+      - "C20221101021835IKklm"
+      - "C20220922060141NqVrm"
