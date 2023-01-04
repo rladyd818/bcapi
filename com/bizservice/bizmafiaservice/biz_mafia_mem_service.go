@@ -1836,6 +1836,9 @@ func CphoneCertNoCnfm(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTo
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
