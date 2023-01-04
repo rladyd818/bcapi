@@ -87,6 +87,7 @@ type APIConfig struct {
 		Eth struct {
 			EthUseYn  string   `yaml:"eth_use_yn"`
 			EthServer []string `yaml:"eth_server"`
+			EthOrign  string   `yaml:"orign"`
 		} `yaml:"eth"`
 		Klaytn struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
@@ -173,6 +174,7 @@ type APIConfig struct {
 		Eth struct {
 			EthUseYn  string   `yaml:"eth_use_yn"`
 			EthServer []string `yaml:"eth_server"`
+			EthOrign  string   `yaml:"orign"`
 		} `yaml:"eth"`
 		Klaytn struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
@@ -259,6 +261,7 @@ type APIConfig struct {
 		Eth struct {
 			EthUseYn  string   `yaml:"eth_use_yn"`
 			EthServer []string `yaml:"eth_server"`
+			EthOrign  string   `yaml:"orign"`
 		} `yaml:"eth"`
 		Klaytn struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
@@ -320,6 +323,7 @@ type SysUseConfig struct {
 	HlfCntnPeer                    []string
 	EthUseYn                       string
 	EthServer                      []string
+	EthOrign                       string
 	KlaytnUseYn                    string
 	KlaytnServer                   []string
 	AuthConfig                     authConfig

@@ -100,6 +100,7 @@ real_service:
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "https://mainnet.infura.io/v3/0e30d6bbf487491d86db3387733c9ba3"
+    orign: ""
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:
@@ -215,6 +216,7 @@ dev_service:
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
+    orign: "12345"
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:
@@ -331,6 +333,7 @@ local_service:
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
+    orign: ""
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:
