@@ -35,6 +35,31 @@ func (MmbNtryCart) TableName() string {
 	return "mmb_ntry_cart"
 }
 
+func (mnc *MmbNtryCart) InitMmbNtryCart() {
+	mnc.MmbRegId = ""
+	mnc.CartRegId = ""
+	mnc.CartNtryStCd = ""
+	mnc.NtryReqdt = time.Time{}
+	mnc.NtryAprdt = &sql.NullTime{}
+	mnc.StopStrdt = &sql.NullTime{}
+	mnc.StopEnddt = &sql.NullTime{}
+	mnc.StopReledt = &sql.NullTime{}
+	mnc.Wtddt = &sql.NullTime{}
+	mnc.CartAcqsScor = int64(0)
+	mnc.NotiNotcYn = ""
+	mnc.NotiNotcYn = ""
+	mnc.ComentNotcYn = ""
+	mnc.CartMmbGrdCd = ""
+	mnc.UndbosAppottStCd = &sql.NullString{}
+	mnc.UndbosAuthRegdt = &sql.NullTime{}
+	mnc.UndbosAuthDtdissl = &sql.NullTime{}
+	mnc.UndbosNftCrdRegId = &sql.NullString{}
+	mnc.VistTcnt = int64(0)
+	mnc.NrstVistdt = &sql.NullTime{}
+	mnc.Moddt = &sql.NullTime{}
+	mnc.Modifr = &sql.NullString{}
+}
+
 // MmbCartScorAcqsHist : 회원카르텔점수취득이력
 type MmbCartScorAcqsHist struct {
 	MmbRegId   string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
@@ -159,6 +184,24 @@ type Cart struct {
 // TableName : cart
 func (Cart) TableName() string {
 	return "cart"
+}
+
+func (c *Cart) InitCart() {
+	c.CartRegId = ""
+	c.CartNo = ""
+	c.CartNm = ""
+	c.CartStCd = ""
+	c.CartCredt = time.Time{}
+	c.CurMmbCnt = int64(0)
+	c.CartDestn = ""
+	c.CncrnSphrCd = ""
+	c.CartLvlCd = ""
+	c.NtryApvYn = ""
+	c.NftCrdRegId = ""
+	c.Regdt = time.Time{}
+	c.Regr = ""
+	c.Moddt = sql.NullTime{}
+	c.Modifr = sql.NullString{}
 }
 
 // CartImg : 카르텔이미지
