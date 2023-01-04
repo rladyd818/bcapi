@@ -27,9 +27,19 @@ func init() {
 //제휴사번호 : CO514897658423548951
 //회원번호 : 메타마피아 가입 회원 번호
 //휴대폰번호 : 메타마피아 가입 시 등록한 휴대폰번호
-//유니온카드등급코드 : CONSIGLIERE(NF00200041), ACCOUNTANT(NF00200042), MADAM(NF00200043), SPY(NF00200044)
-//인증토큰 :
+//유니온카드등급코드 : CONSIGLIERE(91ab2bb7409f6c56f98dc76668d406f5f08f57c33fcf72438ff2357ff021fc163b6de423a4c35c74029aab0415c663c2)
+//                ACCOUNTANT(0e8ee48db543e68d13f945244ed7905dc58c0853be0ef8197991c4f61ca6849539e16c150e028142a39491c725808563)
+//                MADAM(01c573e7e6837accce88bba123420df32b6d06b256e87d24493b6124c8aabff5a817864f79c3584378e668da35223615)
+//                SPY(c3fa498b2377be243c584a43d8b6b2376ef2f5d7b8457985712604d9c90f747d8d6aca00189189491c6a988b35fa4893)
+//                * 위 () 안의 코드 전송
+//인증토큰 : 473bfe8e875fa58c6ca9056f28ee5a047f20723023ccbd6ca44b832948b1f3ea
 //Response Status Code : 200(정상처리), 400(오류발생)
+//[오류 발생 유형]
+//잘못된 정보 전송 시 오류 발생
+//10분내에 같은 회원 처리 요청 시 오류 발생
+//동일 회원의 중복된 유니온카드 처리 요청 시 오류 발생
+
+//CONSIGLIERE(NF00200041), ACCOUNTANT(NF00200042), MADAM(NF00200043), SPY(NF00200044)
 
 func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo) (bool, string, string) {
 
@@ -41,6 +51,10 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		mmbWlt                     dbmlmafiawlt.MmbWlt                                                                // 회원지갑 정보
 		uninCrdMmbTrmsReqInfoMmbNo string                          = "EOA_UNINCRD_MEM" + pUninCrdMmbTrmsReqInfo.MmbNo // 제휴사유니온카드회원번호
 		coopcoMmbNftTrmsHash       string                          = ""                                               // Redis 제휴사회원nft전송로그저장키
+		spltCertTknDecVal          []string                                                                           // 인증토큰복호화배열값
+		coopcoRegId                string                          = ""                                               // 제휴사등록id
+		certTknExpdat              string                          = ""                                               // 인증토큰 만료일
+		uninCrdCnt                 int64                           = 0                                                // 기 발급 유니온카드 카운트
 	)
 
 	// Redis Client 생성
@@ -52,9 +66,6 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	srvrTime, _ := utility.GetSrvrTime(db)
 	curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
 
-	test := utility.MakeHash("619c05dc410ff83462f089a110c4df19393209b273e4135acf096efdd8ee1aa00b04659eafe554d6ae7f258a03c6179dbe775a10c74ec3911fc0383009c4140a3fa0619eeabdb65a0876a2831536c5e44b2c3bd96257b0e15eec28432973872c")
-	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->test", test)
-
 	// 인증 토큰 검증
 	// 제휴사 조회 : 제휴사번호, 제휴사토큰 존재
 	dCoopcoInfo := db.Select("coopco_reg_id, coopco_no, coopco_nm, coopco_st_cd, cert_edc_ky, cert_tkn, DATE_FORMAT(cert_tkn_expdat,'%Y-%m-%d %H:%i:%s.%f000') as cert_tkn_expdat")
@@ -62,22 +73,43 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	dCoopcoInfo = dCoopcoInfo.Where("coopco_st_cd = 'CC00100002'")
 	dCoopcoInfo = dCoopcoInfo.Where("cert_tkn_expdat >= now()")
 	dCoopcoInfo = dCoopcoInfo.Where("coopco_no = ?", pUninCrdMmbTrmsReqInfo.CoopcoNo)
-	dCoopcoInfo = dCoopcoInfo.Where("cert_tkn = ?", pUninCrdMmbTrmsReqInfo.CertTkn)
+	//dCoopcoInfo = dCoopcoInfo.Where("cert_tkn = ?", pUninCrdMmbTrmsReqInfo.CertTkn)
 	if err := dCoopcoInfo.Take(&coopcoInfo).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 제휴사 토큰 유효성 체크
+	certTknHash := utility.MakeHash(coopcoInfo.CertTkn)
+	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->test", certTknHash)
+
+	if strings.Compare(certTknHash, pUninCrdMmbTrmsReqInfo.CertTkn) != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->certTknHash", certTknHash+"!="+pUninCrdMmbTrmsReqInfo.CertTkn)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 제휴사 토큰 복호화
 	// 제휴사 토큰 유효기간 체크
 	//aesEncVal := utility.Ase256cbcEnc("52458439517648152397892564382152", certEncKy)
+
+	// 제휴사 인증 압복호화 키 복호화
 	certEdcKyDec, aesErr := utility.Ase256cbcDec(coopcoInfo.CertEdcKy, bcnmafiacommon.AesKey)
 	if strings.Compare(aesErr, "err") == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->certEdcKyDec", aesErr)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
+	// 유니온 카드 등급 코드 복호화
+	nftCrdGrdCdDec, aesErr := utility.Ase256cbcDec(pUninCrdMmbTrmsReqInfo.NftCrdGrdCd, certEdcKyDec)
+	if strings.Compare(aesErr, "err") == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nftCrdGrdCdDec", nftCrdGrdCdDec)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	//aesEncVal := utility.Ase256cbcEnc(coopcoInfo.CoopcoRegId+"||"+coopcoInfo.CertTknExpdat, certEdcKyDec)
+	//utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->aesEncVal", aesEncVal)
+
+	//aesEncVal := utility.Ase256cbcEnc("NF00200044", certEdcKyDec)
 	//utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->aesEncVal", aesEncVal)
 
 	certTknDec, aesErr1 := utility.Ase256cbcDec(coopcoInfo.CertTkn, certEdcKyDec)
@@ -88,9 +120,13 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->certTknDec", certTknDec)
 
-	spltCertTknDecVal := strings.Split(certTknDec, "||")
-	coopcoRegId := strings.TrimSpace(spltCertTknDecVal[0])
-	certTknExpdat := strings.TrimSpace(spltCertTknDecVal[1])
+	if len(certTknDec) > 0 {
+		spltCertTknDecVal = strings.Split(certTknDec, "||")
+		coopcoRegId = strings.TrimSpace(spltCertTknDecVal[0])
+		certTknExpdat = strings.TrimSpace(spltCertTknDecVal[1])
+	} else {
+
+	}
 
 	if strings.Compare(coopcoRegId, coopcoInfo.CoopcoRegId) != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoRegId Compare", coopcoRegId)
@@ -179,6 +215,9 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->cphoneno check err")
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
+
+	// 기 지급 된 유니온 카드 조회
+	db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100005'").Where("nft_crd_grd_cd = ?", pUninCrdMmbTrmsReqInfo.NftCrdGrdCd).Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").Count(&uninCrdCnt)
 
 	// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
 	dNftcrd := db.Select("nft_crd_reg_id, nft_crd_no, nft_crd_iss_no, nft_crd_iss_seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_crd_nm, nft_crd_destn, nft_crd_st_cd, blkchn_dv_cd, smctrt_reg_id, trsn_id, nft_tkn_id, cur_ownr_mmb_reg_id, nft_crd_hold_dv_cd, utlty_crd_mont_yn, utlty_crd_istdt, utlty_crd_mont_reledt, biz_wlt_reg_id, cmbn_rcgn_value, cert_ky, sale_nft_crd_reg_id")
