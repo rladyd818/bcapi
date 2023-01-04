@@ -41,53 +41,88 @@ func init() {
 	sysCnfgrn = utility.GetConfig()
 }
 
-// convVotDtToLayout : 일시 변환
-// @Summary : 클라이언트로부터 받은 데이터 시간포맷("2022-09-15 am:01:00")으로부터 layout 으로 변환
+// convVotDtToKST : 투표시간 포맷 변경
+// @Summary : 클라이언트로부터 받은 데이터 시간포맷("2022-09-15 am:01:00")으로부터 KST로 변환
 // @Description :
 // @Param layout string, pDt string
 // @Return endDt time.Time, err error
-func convVotDtToLayout(layout string, pDt string) (endDt time.Time, err error) {
+func convVotDtToKST(pDt string) (kst time.Time, err error) {
 	var (
-		dtBuilder strings.Builder
-		adt       []string
-		t         int
+		adt     []string
+		t       int
+		tStr    string
+		hourStr string
+		layout  = "2006-01-02 15:04:05.000"
+		utc     time.Time
+		loc     *time.Location
 	)
 
 	// 일과 시의 분할정
 	adt = strings.Split(pDt, bcnmafiacart.DtFmtSpaceStr)
 	if len(adt) != 2 {
-		return endDt, errors.New("앱으로부터의 잘못된 일시 포맷")
+		err = errors.New("앱으로부터의 잘못된 일시 포맷")
+		return
 	}
-	// 날짜
-	_, err = dtBuilder.WriteString(adt[0])
-	// 일시 구분자
-	_, err = dtBuilder.WriteString(bcnmafiacart.DtFmtDivStr)
+
+	tStr = adt[0]
+
 	// 시간 파싱
 	adt = strings.Split(adt[1], bcnmafiacart.TmFmtDivStr)
 	if len(adt) != 3 {
-		return endDt, errors.New("앱으로부터의 잘못된 시간 포맷" + err.Error())
+		err = errors.New("앱으로부터의 잘못된 시간 포맷")
+		return
 	}
-	// am, pm 계산
+
+	// 24시 계산
 	t, err = strconv.Atoi(adt[1])
 	if err != nil {
-		return endDt, errors.New("시간 --> int 변환 오류" + err.Error())
+		err = errors.New("시간 --> int 변환 오류" + err.Error())
+		return
 	}
-	// PM 인 경우 9시간 추가
+	// PM 인 경우 12시간 추가
 	if strings.Compare(adt[0], bcnmafiacart.PM) == 0 {
-		t = t + bcnmafiacart.AddUTC9
+		// 오후 1~11시까지는 12시간을 보정하여 24시간으로 산정
+		if t < bcnmafiacart.Add12PM {
+			hourStr = strconv.Itoa(t + bcnmafiacart.Add12PM)
+		} else {
+			hourStr = strconv.Itoa(t)
+		}
+	} else if strings.Compare(adt[0], bcnmafiacart.AM) == 0 {
+		if t == bcnmafiacart.Add12PM {
+			hourStr = bcnmafiacart.DtSecondDefaultStr
+		} else {
+			// 한자리 시간을 앞에 0을 붙여 두자리로
+			hourStr = bcnmafiacart.HourZero + strconv.Itoa(t)
+		}
 	}
-	// hh
-	_, err = dtBuilder.WriteString(strconv.Itoa(t))
-	_, err = dtBuilder.WriteString(bcnmafiacart.TmFmtDivStr)
-	// mm
-	_, err = dtBuilder.WriteString(adt[2])
-	_, err = dtBuilder.WriteString(bcnmafiacart.TmFmtDivStr)
-	// ss
-	_, err = dtBuilder.WriteString(bcnmafiacart.DtSecondDefaultStr)
-	// Z
-	_, err = dtBuilder.WriteString(bcnmafiacart.DtFmtUTCTailStr)
 
-	return time.Parse(layout, dtBuilder.String())
+	loc, err = time.LoadLocation(bcnmafiacart.TmLocation)
+	if err != nil {
+		err = errors.New("time.LoadLocation(bcnmafiacart.TmLocation)" + err.Error())
+		return
+	}
+
+	// yyyy-mm-dd
+	tStr = tStr + bcnmafiacart.DtFmtSpaceStr +
+		hourStr + bcnmafiacart.TmFmtDivStr +
+		adt[2] + bcnmafiacart.TmFmtDivStr +
+		bcnmafiacart.DtSecondDefaultStr + bcnmafiacart.DtMiliSecondDefaultStr
+
+	utc, err = time.Parse(layout, tStr)
+	if err != nil {
+		err = errors.New("time.Parse(layout, tStr)" + err.Error())
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogError, "utc", utc.String())
+
+	kst, err = time.ParseInLocation(layout, tStr, loc)
+	if err != nil {
+		err = errors.New("time.Parse(layout, tStr)" + err.Error())
+		return
+	}
+	utility.PrintLog(bcncommon.SystemLogError, "kst", kst.String())
+
+	return
 }
 
 // GetScorAndAddHistory 카르텔 활동에 따른 점수를 조회하고 히스토리를 저장한 후 점수를 반환하여 해당 서비스에서 점수를 반영 저장함.
@@ -5429,7 +5464,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			postVotItemFile dbmlmafiacart.PostVotItemFile
 		)
 		// 투표종료시간
-		endDt, err = convVotDtToLayout(time.RFC3339, pRequest.VotInfo.VotEnddt)
+		endDt, err = convVotDtToKST(pRequest.VotInfo.VotEnddt)
 		if err != nil {
 			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> Parse()", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
@@ -7150,7 +7185,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		)
 
 		// 투표종료시간
-		endDt, err = convVotDtToLayout(time.RFC3339, pRequest.VotInfo.VotEnddt)
+		endDt, err = convVotDtToKST(pRequest.VotInfo.VotEnddt)
 		if err != nil {
 			tx.Rollback()
 			enc = enc.NewErrNCode("CartNotiMttrReg --> Parse()", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
