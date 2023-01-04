@@ -20,14 +20,16 @@ func init() {
 // @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq) (bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply) {
 	var (
-		resp bmlmafiamngmem.MmbMgntMmbFrndListReply
+		resp     bmlmafiamngmem.MmbMgntMmbFrndListReply
+		frndList []bmlmafiamngmem.MmbFrndList
+		sp       *utility.SimplyPageInfo
 	)
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
-	d1 = d1.Select(`
+	// 회원친구조회
+	d1 := db.Select(`
 		mi.mmb_no,
 		mi.nick,
 		cc1.com_cd_nm AS mmb_st_nm,
@@ -42,6 +44,7 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' and use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
 	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Nick)+"%")
+	d1 = d1.Order(`mi.ntrydt ASC`)
 
 	if len(pRequest.RegdtSrchStrdt) > 0 && len(pRequest.RegdtSrchEnddt) < 1 {
 		d1 = d1.Where(`mf.regdt BETWEEN ? AND ?`, pRequest.RegdtSrchStrdt, srvrTime)
@@ -49,7 +52,7 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		d1 = d1.Where(`mf.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.RegdtSrchStrdt, pRequest.RegdtSrchEnddt)
 	}
 
-	err := d1.Scan(&resp.MmbFrndList).Error
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &frndList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMmbFrndListInq-->MmbMgntMmbFrndList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
@@ -71,14 +74,16 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Return bool, string, string, bmlmafiamngmem.MmbMgntBlkFrndListReply
 func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBlkFrndListReq) (bool, string, string, bmlmafiamngmem.MmbMgntBlkFrndListReply) {
 	var (
-		resp bmlmafiamngmem.MmbMgntBlkFrndListReply
+		resp    bmlmafiamngmem.MmbMgntBlkFrndListReply
+		blkList []bmlmafiamngmem.MmbBlkFrndList
+		sp      *utility.SimplyPageInfo
 	)
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mb.blkfrddt ASC"))
-	d1 = d1.Select(`
+	// 회원차단친구조회
+	d1 := db.Select(`
 		mi.mmb_no,
 		mi.nick,
 		cc1.com_cd_nm AS mmb_st_nm,
@@ -93,6 +98,7 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
 	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Nick)+"%")
+	d1 = d1.Order(`mb.blkfrddt ASC`)
 
 	if len(pRequest.BlkfrddtSrchStrdt) > 0 && len(pRequest.BlkfrddtSrchEnddt) < 1 {
 		d1 = d1.Where(`mb.blkfrddt BETWEEN ? AND ?`, pRequest.BlkfrddtSrchStrdt, srvrTime)
@@ -100,7 +106,7 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		d1 = d1.Where(`mb.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt)
 	}
 
-	err := d1.Scan(&resp.MmbBlkFrndList).Error
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &blkList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntBlkFrndListInq-->MmbMgntBlkFrndList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
@@ -122,15 +128,16 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Return bool, string, string, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply
 func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartFrndIvtnListReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply) {
 	var (
-		resp bmlmafiamngmem.MmbMgntCartFrndIvtnListReply
+		resp     bmlmafiamngmem.MmbMgntCartFrndIvtnListReply
+		ivtnList []bmlmafiamngmem.CartFrndIvtnList
+		sp       *utility.SimplyPageInfo
 	)
 
 	// 서버시간
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 카르텔 친구 초대 목록 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mcfi.nrst_invdt ASC"))
-	d1 = db.Select(`
+	d1 := db.Select(`
 		c.cart_nm,
 		mi.mmb_no,
 		mi.nick,
@@ -147,6 +154,7 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd`)
 	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Nick)+"%")
+	d1 = d1.Order(`mcfi.nrst_invdt ASC`)
 
 	if len(pRequest.InvdtSrchStrdt) > 0 && len(pRequest.InvdtSrchEnddt) < 1 {
 		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN ? AND ?`, pRequest.InvdtSrchStrdt, srvrTime)
@@ -154,7 +162,7 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt)
 	}
 
-	err := d1.Scan(&resp.CartFrndIvtnList).Error
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &ivtnList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300003, err.Error())
@@ -176,12 +184,13 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 // @Return bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryListReply
 func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCntnMchryListReq) (bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryListReply) {
 	var (
-		resp bmlmafiamngmem.MmbMgntCntnMchryListReply
+		resp      bmlmafiamngmem.MmbMgntCntnMchryListReply
+		mchryList []bmlmafiamngmem.MmbCntnMchryList
+		sp        *utility.SimplyPageInfo
 	)
 
 	// 회원 접속 기기 목록 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "md.regdt ASC"))
-	d1 = db.Select(`
+	d1 := db.Select(`
 		md.udid,
 		cc1.com_cd_nm AS mble_os_nm,
 		md.os_ver,
@@ -195,8 +204,9 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AP001' AND use_yn = 'Y') cc1 ON cc1.com_cd = md.mble_os_cd`)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AP004' AND use_yn = 'Y') cc2 ON cc2.com_cd = md.dvic_st_cd`)
 	d1 = d1.Where(`md.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo)
+	d1 = d1.Order(`md.regdt ASC`)
 
-	err := d1.Scan(&resp.MmbCntnMchryList).Error
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &mchryList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntCntnMchryListInq-->MmbMgntCntnMchryList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
@@ -278,12 +288,13 @@ func MmbMgntCntnMchryDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 // @Return bool, string, string, bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply
 func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntStplAgrmListReq) (bool, string, string, bmlmafiamngmem.MmbMgntStplAgrmListReply) {
 	var (
-		resp bmlmafiamngmem.MmbMgntStplAgrmListReply
+		resp     bmlmafiamngmem.MmbMgntStplAgrmListReply
+		agrmList []bmlmafiamngmem.MmbStplAgrmList
+		sp       *utility.SimplyPageInfo
 	)
 
 	// 회원 약관 동의 목록 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "msa.agrm_dtm ASC"))
-	d1 = db.Select(`
+	d1 := db.Select(`
 		msa.agrm_dtm,
 		msa.dagrm_dtm,
 		msa.agrm_yn,
@@ -295,8 +306,9 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	d1 = d1.Joins(`INNER JOIN stpl_info si ON si.stpl_reg_id = msa.stpl_reg_id`)
 	d1 = d1.Joins(`INNER JOIN mmb_info mi ON msa.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)`, pRequest.MmbNo)
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CO003' AND use_yn = 'Y') cc1 ON cc1.com_cd = si.stpl_st_cd`)
+	d1 = d1.Order(`msa.agrm_dtm ASC`)
 
-	err := d1.Find(&resp.MmbStplAgrmList).Error
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &agrmList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntStplAgrmListInq-->MmbMgntStplAgrmList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())

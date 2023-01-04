@@ -1,5 +1,7 @@
 package mngmem
 
+import "bcapi/lib/utility"
+
 // MmbMgntMmbFrndListReq - 회원관리회원친구목록요청
 type MmbMgntMmbFrndListReq struct {
 	AdmnNo         string `json:"admin_number" binding:"required"`               //관리자번호
@@ -25,7 +27,8 @@ type MmbFrndList struct {
 
 // MmbMgntMmbFrndListReply - 회원관리회원친구목록회신
 type MmbMgntMmbFrndListReply struct {
-	MmbFrndList []MmbFrndList `json:"member_friend_list"` //회원친구목록
+	MmbFrndList []MmbFrndList           `json:"member_friend_list"` //회원친구목록
+	PageInfo    *utility.SimplyPageInfo `json:"page_info"`          //페이지정보
 }
 
 // MmbMgntBlkFrndListReq - 회원관리차단친구목록요청
@@ -53,7 +56,8 @@ type MmbBlkFrndList struct {
 
 // MmbMgntBlkFrndListReply - 회원관리차단친구목록회신
 type MmbMgntBlkFrndListReply struct {
-	MmbBlkFrndList []MmbBlkFrndList `json:"member_blok_friend_list"` //회원차단친구목록
+	MmbBlkFrndList []MmbBlkFrndList        `json:"member_blok_friend_list"` //회원차단친구목록
+	PageInfo       *utility.SimplyPageInfo `json:"page_info"`               //페이지정보
 }
 
 // MmbMgntCartFrndIvtnListReq - 회원관리카르텔친구초대목록요청
@@ -82,7 +86,8 @@ type CartFrndIvtnList struct {
 
 // MmbMgntCartFrndIvtnListReply - 회원관리카르텔친구초대목록회신
 type MmbMgntCartFrndIvtnListReply struct {
-	CartFrndIvtnList []CartFrndIvtnList `json:"cartl_friend_invitation_list"` //카르텔친구초대목록
+	CartFrndIvtnList []CartFrndIvtnList      `json:"cartl_friend_invitation_list"` //카르텔친구초대목록
+	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                    //페이지정보
 }
 
 // MmbMgntCntnMchryListReq - 회원관리접속기기목록요청
@@ -106,7 +111,8 @@ type MmbCntnMchryList struct {
 
 // MmbMgntCntnMchryListReply - 회원관리접속기기목록회신
 type MmbMgntCntnMchryListReply struct {
-	MmbCntnMchryList []MmbCntnMchryList `json:"member_conn_machny_list"` //회원접속기기목록
+	MmbCntnMchryList []MmbCntnMchryList      `json:"member_conn_machny_list"` //회원접속기기목록
+	PageInfo         *utility.SimplyPageInfo `json:"page_info"`               //페이지정보
 }
 
 // MmbMgntCntnMchryDtlsInfoReq - 회원관리접속기기상세정보요청
@@ -157,5 +163,6 @@ type MmbStplAgrmList struct {
 
 // MmbMgntStplAgrmListReply - 회원관리약관동의목록회신
 type MmbMgntStplAgrmListReply struct {
-	MmbStplAgrmList []MmbStplAgrmList `json:"member_stip_agree_list"` //회원약관동의목록
+	MmbStplAgrmList []MmbStplAgrmList       `json:"member_stip_agree_list"` //회원약관동의목록
+	PageInfo        *utility.SimplyPageInfo `json:"page_info"`              //페이지정보
 }

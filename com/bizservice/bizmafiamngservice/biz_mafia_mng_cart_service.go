@@ -21,12 +21,13 @@ func init() {
 // @Return bool, string, string, bmlmafiamngcart.BosListReply
 func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq) (bool, string, string, bmlmafiamngcart.BosListReply) {
 	var (
-		resp bmlmafiamngcart.BosListReply
+		resp     bmlmafiamngcart.BosListReply
+		bossList []bmlmafiamngcart.BosList
+		sp       *utility.SimplyPageInfo
 	)
 
 	// 보스 목록 조회(보유 카드 갯수)
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "mi.ntrydt ASC"))
-	d1 = db.Select(`
+	d1 := db.Select(`
 		mi.mmb_no as mmb_no,
 		mi.nick as nick,
 		cc1.com_cd_nm AS mmb_st_cd,
@@ -38,14 +39,18 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	d1 = d1.Joins(`LEFT OUTER JOIN nft_crd nc ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id`)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd`)
 	d1 = d1.Where(`mi.ntrydt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) AND mi.nick LIKE ?`, pRequest.NtryTrmStrdt, pRequest.NtryTrmEnddt, "%"+strings.TrimSpace(pRequest.Nick)+"%")
+	d1 = d1.Order(`mi.ntrydt ASC`)
 	d1 = d1.Group(`mi.mmb_no, mi.nick, cc1.com_cd_nm, mi.ntrydt`)
 
-	err := d1.Scan(&resp.BosList).Error
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &bossList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
 		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, bmlmafiamngcart.BosListReply{}
 	}
+
+	resp.BosList = bossList
+	resp.PageInfo = sp
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if resp.BosList == nil {
@@ -130,12 +135,14 @@ func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 // @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq) (bool, string, string, bmlmafiamngcart.BosHoldCrdListReply) {
 	var (
-		resp bmlmafiamngcart.BosHoldCrdListReply
+		resp     bmlmafiamngcart.BosHoldCrdListReply
+		cardList []bmlmafiamngcart.BosHoldCrdList
+		sp       *utility.SimplyPageInfo
 	)
 
 	// 보스 보유 카드 목록 조회
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
-	d1 = d1.Select(`
+	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
+	d1 := db.Select(`
 		nc.nft_crd_no,
 		cc1.com_cd_nm AS nft_crd_dv_nm,
 		cc2.com_cd_nm AS nft_crd_grd_nm,
@@ -156,12 +163,17 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc6 ON cc6.com_cd = nc.blkchn_dv_cd AND nc.blkchn_dv_cd = ?`, pRequest.BlkchnDvCd)
 	d1 = d1.Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id`)
 	d1 = d1.Where(`nc.cur_ownr_mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)`, pRequest.MmbNo)
-	err := d1.Scan(&resp.BosHoldCrdList).Error
+	d1 = d1.Order(`nc.nft_crd_dv_cd ASC`)
+
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &cardList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
 		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, bmlmafiamngcart.BosHoldCrdListReply{}
 	}
+
+	resp.BosHoldCrdList = cardList
+	resp.PageInfo = sp
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if resp.BosHoldCrdList == nil {
