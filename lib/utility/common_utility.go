@@ -192,6 +192,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.RealService.Eth.EthUseYn
 		useConfig.EthServer = config.RealService.Eth.EthServer
+		useConfig.EthOrign = config.RealService.Eth.EthOrign
 		useConfig.KlaytnUseYn = config.RealService.Klaytn.KlaytnUseYn
 		useConfig.KlaytnServer = config.RealService.Klaytn.KlaytnServer
 
@@ -258,6 +259,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.DevService.Eth.EthUseYn
 		useConfig.EthServer = config.DevService.Eth.EthServer
+		useConfig.EthOrign = config.DevService.Eth.EthOrign
 		useConfig.KlaytnUseYn = config.DevService.Klaytn.KlaytnUseYn
 		useConfig.KlaytnServer = config.DevService.Klaytn.KlaytnServer
 
@@ -326,6 +328,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.EthUseYn = config.LocalService.Eth.EthUseYn
 		useConfig.EthServer = config.LocalService.Eth.EthServer
+		useConfig.EthOrign = config.LocalService.Eth.EthOrign
 		useConfig.KlaytnUseYn = config.LocalService.Klaytn.KlaytnUseYn
 		useConfig.KlaytnServer = config.LocalService.Klaytn.KlaytnServer
 
