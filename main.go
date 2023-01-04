@@ -55,7 +55,6 @@ func main() {
 	var port string = ""                 // 서버 포트
 	var logPath string = ""              // 로그 경로
 	var dbTarget string = ""             // db 접속 경로
-	const ethNodeSrvrOrigin = "3.36.143.70"
 
 	// 환경설정 로드 : 미사용
 	//err := godotenv.Load()
@@ -257,17 +256,24 @@ func main() {
 		}
 
 		// ethereum sdk list 생성
-		var ethsdk *ethclient.Client
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
+			var ethsdk *ethclient.Client
+			var ethUrl string
 			switch SystemMode {
 			case bcncommon.SystemModeReal:
-				rpc, rErr := ethrpc.Dial(useConfig.EthServer[1])
+				ethUrl = useConfig.EthServer[1]
+			default:
+				ethUrl = useConfig.EthServer[0]
+			}
+
+			if len(useConfig.EthOrign) > 0 {
+				rpc, rErr := ethrpc.Dial(ethUrl)
 				if rErr == nil {
-					rpc.SetHeader("Origin", ethNodeSrvrOrigin)
+					rpc.SetHeader("Origin", useConfig.EthOrign)
 					ethsdk = ethclient.NewClient(rpc)
 				}
-			default:
-				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
+			} else {
+				ethsdk, err = ethclient.Dial(ethUrl)
 			}
 			ginEngine.Use(ethSdk(ethsdk))
 		}
@@ -323,17 +329,24 @@ func main() {
 		}
 
 		// ethereum sdk list 생성
-		var ethsdk *ethclient.Client
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
+			var ethsdk *ethclient.Client
+			var ethUrl string
 			switch SystemMode {
 			case bcncommon.SystemModeReal:
-				rpc, rErr := ethrpc.Dial(useConfig.EthServer[1])
+				ethUrl = useConfig.EthServer[1]
+			default:
+				ethUrl = useConfig.EthServer[0]
+			}
+
+			if len(useConfig.EthOrign) > 0 {
+				rpc, rErr := ethrpc.Dial(ethUrl)
 				if rErr == nil {
-					rpc.SetHeader("Origin", ethNodeSrvrOrigin)
+					rpc.SetHeader("Origin", useConfig.EthOrign)
 					ethsdk = ethclient.NewClient(rpc)
 				}
-			default:
-				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
+			} else {
+				ethsdk, err = ethclient.Dial(ethUrl)
 			}
 			ginEngine.Use(ethSdk(ethsdk))
 		}
@@ -392,21 +405,26 @@ func main() {
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
+			var ethUrl string
 			switch SystemMode {
 			case bcncommon.SystemModeReal:
-				b.Use("eth_url", useConfig.EthServer[1])
-				rpc, rErr := ethrpc.Dial(useConfig.EthServer[1])
+				ethUrl = useConfig.EthServer[1]
+			default:
+				ethUrl = useConfig.EthServer[0]
+			}
+
+			if len(useConfig.EthOrign) > 0 {
+				rpc, rErr := ethrpc.Dial(ethUrl)
 				if rErr == nil {
-					rpc.SetHeader("Origin", ethNodeSrvrOrigin)
+					rpc.SetHeader("Origin", useConfig.EthOrign)
 					ethsdk = ethclient.NewClient(rpc)
 				}
-
-			default:
-				b.Use("eth_url", useConfig.EthServer[0])
-				ethsdk, err = ethclient.Dial(useConfig.EthServer[0])
+			} else {
+				ethsdk, err = ethclient.Dial(ethUrl)
 			}
 
 			b.Use("eth", ethsdk)
+			b.Use("eth_url", ethUrl)
 
 			chainID, nodeErr := ethsdk.ChainID(context.TODO())
 			if nodeErr == nil {

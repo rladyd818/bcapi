@@ -98,10 +98,10 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		var err error
 		url := w.MustGet("eth_url").(string)
 		useConfig := utility.GetConfig()
-		if strings.Compare(useConfig.EthServer[1], url) == 0 {
+		if len(useConfig.EthOrign) > 0 {
 			rpcClient, err = rpc.Dial(url)
 			if err == nil {
-				rpcClient.SetHeader("Origin", "3.36.143.70")
+				rpcClient.SetHeader("Origin", useConfig.EthOrign)
 				newClient = ethclient.NewClient(rpcClient)
 			}
 		} else {
