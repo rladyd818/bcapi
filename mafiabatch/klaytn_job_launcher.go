@@ -493,7 +493,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			return err
 		}
 
-		utility.PrintLog(bcncommon.SystemLogTrace, "bachGathTrsnJobFeeCharging->SendCoin", "sending coin (From:"+job.bizWltAddr+", To:"+job.mmbWltAddr+") to approve execution")
+		utility.PrintLog(bcncommon.SystemLogTrace, "bachGathTrsnJobFeeCharging->SendCoin", "sending coin (From:"+job.bizWltAddr+", To:"+job.mmbWltAddr+") for coin-send/token-approve fee")
 
 		job.procTrsnId = procTrsnId
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
