@@ -1,5 +1,7 @@
 package mngcart
 
+import "bcapi/lib/utility"
+
 // BosListReq - 보스목록요청
 type BosListReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`       //관리자번호
@@ -22,7 +24,8 @@ type BosList struct {
 
 // BosListReply - 보스목록회신
 type BosListReply struct {
-	BosList []BosList `json:"boss_list"` //보스목록
+	BosList  []BosList               `json:"boss_list"` //보스목록
+	PageInfo *utility.SimplyPageInfo `json:"page_info"` //페이지정보
 }
 
 // BosDtlsInfoReq - 보스상세정보요청
@@ -72,7 +75,8 @@ type BosHoldCrdList struct {
 
 // BosHoldCrdListReply - 보스보유카드목록회신
 type BosHoldCrdListReply struct {
-	BosHoldCrdList []BosHoldCrdList `json:"boss_holding_card_list"` //보스보유카드목록
+	BosHoldCrdList []BosHoldCrdList        `json:"boss_holding_card_list"` //보스보유카드목록
+	PageInfo       *utility.SimplyPageInfo `json:"page_info"`              //페이지정보
 }
 
 // BosHoldCrdWthdReq - 보스보유카드회수요청
