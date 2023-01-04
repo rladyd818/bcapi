@@ -534,7 +534,10 @@ type CartIvtnMmbListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 type CartIvtnMmbListInqReply struct {
-	MmbList []MmbForCartIvtnMmbListInq `json:"member_list"` //회원목록
+	AllListCnt  string                     `json:"all_list_count"`    //전체목록수
+	FrndListCnt string                     `json:"friend_list_count"` //친구목록수
+	MmbListCnt  string                     `json:"member_list_count"` //회원목록수
+	MmbList     []MmbForCartIvtnMmbListInq `json:"member_list"`       //회원목록
 }
 
 // MmbForCartIvtnMmbListInq 회원목록
@@ -543,6 +546,7 @@ type MmbForCartIvtnMmbListInq struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
 	FrndYn           string `json:"friend_fg"`               //친구여부
+	IvtnPosbYn       string `json:"invitation_possible_fg"`  //초대가능여부
 }
 
 // CartIvtnReqReq "CART-05-002	 카르텔 초대 요청"
