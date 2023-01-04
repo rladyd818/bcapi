@@ -93,7 +93,10 @@ type APIConfig struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 			KlaytnServer []string `yaml:"klaytn_server"`
 		} `yaml:"klaytn"`
-		AuthConfig authConfig `yaml:"auth_config"`
+		AuthConfig   authConfig `yaml:"auth_config"`
+		AutoNtryCart struct {
+			CartRegIds []string `yaml:"cart_reg_ids"`
+		} `yaml:"auto_ntry_cart"`
 	} `yaml:"real_service"`
 	DevService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -180,7 +183,10 @@ type APIConfig struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 			KlaytnServer []string `yaml:"klaytn_server"`
 		} `yaml:"klaytn"`
-		AuthConfig authConfig `yaml:"auth_config"`
+		AuthConfig   authConfig `yaml:"auth_config"`
+		AutoNtryCart struct {
+			CartRegIds []string `yaml:"cart_reg_ids"`
+		} `yaml:"auto_ntry_cart"`
 	} `yaml:"dev_service"`
 	LocalService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -267,7 +273,10 @@ type APIConfig struct {
 			KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 			KlaytnServer []string `yaml:"klaytn_server"`
 		} `yaml:"klaytn"`
-		AuthConfig authConfig `yaml:"auth_config"`
+		AuthConfig   authConfig `yaml:"auth_config"`
+		AutoNtryCart struct {
+			CartRegIds []string `yaml:"cart_reg_ids"`
+		} `yaml:"auto_ntry_cart"`
 	} `yaml:"local_service"`
 }
 
@@ -327,6 +336,7 @@ type SysUseConfig struct {
 	KlaytnUseYn                    string
 	KlaytnServer                   []string
 	AuthConfig                     authConfig
+	CartRegIds                     []string
 }
 
 // 인증 구성

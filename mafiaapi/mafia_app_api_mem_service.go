@@ -92,7 +92,8 @@ func socCertReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		socialCertfcReply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		_ = bizmafiaservice.NtryCartForNewMmb(db, mmbInfo)
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
 		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
@@ -565,7 +566,8 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		loginSocialCertfcReply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		_ = bizmafiaservice.NtryCartForNewMmb(db, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
