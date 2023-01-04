@@ -44,13 +44,13 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	d1 = d1.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' and use_yn = 'Y') cc2 ON cc2.com_cd = mi.mmb_grd_cd")
 	d1 = d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Nick)+"%")
-	d1 = d1.Order(`mi.ntrydt ASC`)
 
 	if len(pRequest.RegdtSrchStrdt) > 0 && len(pRequest.RegdtSrchEnddt) < 1 {
-		d1 = d1.Where(`mf.regdt BETWEEN ? AND ?`, pRequest.RegdtSrchStrdt, srvrTime)
+		d1 = d1.Where(`mf.regdt BETWEEN DATE(?) AND ?`, pRequest.RegdtSrchStrdt, srvrTime)
 	} else if len(pRequest.RegdtSrchStrdt) > 0 && len(pRequest.RegdtSrchEnddt) > 0 {
 		d1 = d1.Where(`mf.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.RegdtSrchStrdt, pRequest.RegdtSrchEnddt)
 	}
+	d1 = d1.Order(`mi.ntrydt ASC`)
 
 	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &frndList)
 	if err != nil {
@@ -58,6 +58,9 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
 		return false, bcnmafiamngcommon.ME000300001, bcnmafiamngcommon.ME000300001Msg, bmlmafiamngmem.MmbMgntMmbFrndListReply{}
 	}
+
+	resp.MmbFrndList = frndList
+	resp.PageInfo = sp
 
 	// null반환 방지 코드
 	if resp.MmbFrndList == nil {
@@ -112,6 +115,9 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
 		return false, bcnmafiamngcommon.ME000300002, bcnmafiamngcommon.ME000300002Msg, bmlmafiamngmem.MmbMgntBlkFrndListReply{}
 	}
+
+	resp.MmbBlkFrndList = blkList
+	resp.PageInfo = sp
 
 	// null반환 방지 코드
 	if resp.MmbBlkFrndList == nil {
@@ -169,6 +175,9 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		return false, bcnmafiamngcommon.ME000300003, bcnmafiamngcommon.ME000300003Msg, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply{}
 	}
 
+	resp.CartFrndIvtnList = ivtnList
+	resp.PageInfo = sp
+
 	// null반환 방지 코드
 	if resp.CartFrndIvtnList == nil {
 		resp.CartFrndIvtnList = make([]bmlmafiamngmem.CartFrndIvtnList, 0)
@@ -212,6 +221,9 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
 		return false, bcnmafiamngcommon.ME000300004, bcnmafiamngcommon.ME000300004Msg, bmlmafiamngmem.MmbMgntCntnMchryListReply{}
 	}
+
+	resp.MmbCntnMchryList = mchryList
+	resp.PageInfo = sp
 
 	// null반환 방지 코드
 	if resp.MmbCntnMchryList == nil {
@@ -314,6 +326,9 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())
 		return false, bcnmafiamngcommon.ME000300007, bcnmafiamngcommon.ME000300007Msg, bmlmafiamngmem.MmbMgntStplAgrmListReply{}
 	}
+
+	resp.MmbStplAgrmList = agrmList
+	resp.PageInfo = sp
 
 	return true, "", "", resp
 }
