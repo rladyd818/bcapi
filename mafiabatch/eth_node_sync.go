@@ -14,6 +14,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/ethereum/go-ethereum/rpc"
 	"gorm.io/gorm"
 )
 
@@ -21,7 +22,7 @@ const ethSyncPeriod = 12 * time.Second
 const ethSyncPeriodFast = time.Second
 const ethSyncPeriodError = 3 * time.Second
 
-const ethBlockNum2Process = 2
+const ethBlockNum2Process = 5
 const ethBlockNum2ProcessFast = 4
 const ethBufferBlockNum = 5 // 60 secs
 const ethNodeSyncRtnNum = 64
@@ -92,8 +93,20 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 	if workCtx.bcNodeCumErrNum > ethReconThr {
 		utility.PrintLog(bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "Recovering Eth connection...")
 
+		var newClient *ethclient.Client
+		var rpcClient *rpc.Client
+		var err error
 		url := w.MustGet("eth_url").(string)
-		newClient, err := ethclient.Dial(url)
+		useConfig := utility.GetConfig()
+		if strings.Compare(useConfig.EthServer[1], url) == 0 {
+			rpcClient, err = rpc.Dial(url)
+			if err == nil {
+				rpcClient.SetHeader("Origin", "3.36.143.70")
+				newClient = ethclient.NewClient(rpcClient)
+			}
+		} else {
+			newClient, err = ethclient.Dial(url)
+		}
 		if err == nil {
 			chainID, nodeErr := newClient.ChainID(ctx)
 			if nodeErr == nil {

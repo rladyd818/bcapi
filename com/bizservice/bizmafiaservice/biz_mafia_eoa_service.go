@@ -21,7 +21,16 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
 // @Return bool, string, string
-// http://localhost:8081//mafiaa/exapi/union/CO514897658423548951/M0140165690774975989/01084972201/NF00200041/885aee0e771cc28bdf68e095cdda95b3fd3a94dc799dd0a27f4e55fde3d513d3df1480a5f046c727dafdff37d2f95d0aa9f8c19f972fa77b36c8e05138752de08bb671f17cf8e53b2ef4f1a737c5564204a76d30b1a97ae339f1eb6a1085ba50
+// http://localhost:8081//mafiaa/exapi/union/CO514897658423548951/M0140165690774975989/01084972201/NF00200041/619c05dc410ff83462f089a110c4df19393209b273e4135acf096efdd8ee1aa00b04659eafe554d6ae7f258a03c6179dbe775a10c74ec3911fc0383009c4140a3fa0619eeabdb65a0876a2831536c5e44b2c3bd96257b0e15eec28432973872c
+//호출 URL : https://appapi.mafinft.com/mafiaa/exapi/union/{제휴사번호}/{회원번호}/{휴대폰번호}/{유니온카드등급코드}/{인증토큰}
+//http method : GET
+//제휴사번호 : CO514897658423548951
+//회원번호 : 메타마피아 가입 회원 번호
+//휴대폰번호 : 메타마피아 가입 시 등록한 휴대폰번호
+//유니온카드등급코드 : CONSIGLIERE(NF00200041), ACCOUNTANT(NF00200042), MADAM(NF00200043), SPY(NF00200044)
+//인증토큰 :
+//Response Status Code : 200(정상처리), 400(오류발생)
+
 func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo) (bool, string, string) {
 
 	var (
@@ -42,6 +51,9 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	coopcoMmbNftTrmsHash = utility.MakeHash(uninCrdMmbTrmsReqInfoMmbNo + pUninCrdMmbTrmsReqInfo.NftCrdGrdCd)
 	srvrTime, _ := utility.GetSrvrTime(db)
 	curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
+
+	test := utility.MakeHash("619c05dc410ff83462f089a110c4df19393209b273e4135acf096efdd8ee1aa00b04659eafe554d6ae7f258a03c6179dbe775a10c74ec3911fc0383009c4140a3fa0619eeabdb65a0876a2831536c5e44b2c3bd96257b0e15eec28432973872c")
+	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->test", test)
 
 	// 인증 토큰 검증
 	// 제휴사 조회 : 제휴사번호, 제휴사토큰 존재
