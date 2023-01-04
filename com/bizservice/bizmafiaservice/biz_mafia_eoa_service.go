@@ -52,7 +52,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	srvrTime, _ := utility.GetSrvrTime(db)
 	curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
 
-	test = utility.MakeHash("619c05dc410ff83462f089a110c4df19393209b273e4135acf096efdd8ee1aa00b04659eafe554d6ae7f258a03c6179dbe775a10c74ec3911fc0383009c4140a3fa0619eeabdb65a0876a2831536c5e44b2c3bd96257b0e15eec28432973872c")
+	test := utility.MakeHash("619c05dc410ff83462f089a110c4df19393209b273e4135acf096efdd8ee1aa00b04659eafe554d6ae7f258a03c6179dbe775a10c74ec3911fc0383009c4140a3fa0619eeabdb65a0876a2831536c5e44b2c3bd96257b0e15eec28432973872c")
 	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->test", test)
 
 	// 인증 토큰 검증
