@@ -449,7 +449,6 @@ func main() {
 				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[0])
 				klaytnUrl = useConfig.KlaytnServer[0]
 			}
-			ginEngine.Use(klaytnClient(klaytnclient))
 
 			b.Use("klaytn_url", klaytnUrl)
 			b.Use("klaytn", klaytnclient)
