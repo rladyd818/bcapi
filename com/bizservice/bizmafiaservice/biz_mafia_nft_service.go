@@ -798,9 +798,11 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		PchTrsnId:       "",
 	}
 
+	var nftCrdStCd string
 	if strings.Compare(targetRegId, "") != 0 {
 		// 내부 -> 내부
 		crdTrscData.NftTrscStCd = "NF00700006"                            // 보유중
+		nftCrdStCd = "NF00300012"                                         // 출금완료
 		crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 		crdTrscData.TnsfWltAddr = wltAddr[2:]
 	} else {
@@ -953,6 +955,7 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		case bcnmafiacommon.TxStatusP:
 			// pending상태일 때 redis로 코인 혹은 토큰 거래에 대한 transaction hash를 남김
 			crdTrscData.NftTrscStCd = "NF00700004" // 구매처리중 : 블록체인 처리 중
+			nftCrdStCd = "NF00300011"              // 출금중
 			hashString := tx.Hash.Hex()
 			utility.PrintLog(bcncommon.SystemLogInfo, "NftTrscReqJob-->pending job", hashString+" is pending")
 
@@ -980,10 +983,12 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 
 			crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
 			crdTrscData.NftTrscStCd = "NF00700006"                            // 보유중 : 블록체인까지 처리 완료
+			nftCrdStCd = "NF00300012"                                         // 출금완료
 			crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 
 		case bcnmafiacommon.TxStatusF:
 			crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
+			nftCrdStCd = "NF00300004"              // 보유중
 		}
 
 		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
@@ -1031,7 +1036,7 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 	ret.TrsnId = crdTrscData.PchTrsnId
 
 	// nft_crd테이블에 카드 소유주 변경
-	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "nft_crd_st_cd": "NF00300004", "moddt": srvrTime})
+	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "nft_crd_st_cd": nftCrdStCd, "moddt": srvrTime})
 	if err := dbGiftReqTx.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->Updates", "nft_crd_reg_id", nftCrdInfo.NftCrdRegId, "cur_owner_mmb_reg_id", targetRegId)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
@@ -1051,14 +1056,14 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
 	}
 
-	// 회원등급 및 카르텔등급 업데이트
-	resultFlag, _, errMsg := MmbGrdRnw(db, &pMmbInfo)
+	// // 회원등급 및 카르텔등급 업데이트
+	// resultFlag, _, errMsg := MmbGrdRnw(db, &pMmbInfo)
 
-	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->MmbGrdRnw")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
-		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
-	}
+	// if !resultFlag {
+	// 	utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->MmbGrdRnw")
+	// 	utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
+	// 	return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
+	// }
 
 	return true, "", "", ret
 }
