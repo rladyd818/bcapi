@@ -292,8 +292,6 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 
 		usr.UserID = unique
 		usr.Email = fmt.Sprintf("%v", email)
-
-		return enc
 	// 구글
 	case strings.Compare(usr.Provider, "google") == 0:
 
@@ -372,8 +370,6 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		if err := json.Unmarshal(responseBytes, &usr.RawData); err != nil {
 			return enc.NewErrNCode("GetSocFetchUsr() --> json.Unmarshal(responseBytes, &usr.RawData)", bcnmafiacommon.E001400010, bcnmafiacommon.E001400010Caus, bcnmafiacommon.E001400010Msg, err)
 		}
-
-		return enc
 	// 카카오
 	case strings.Compare(usr.Provider, "kakao") == 0:
 
@@ -446,9 +442,11 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		usr.AvatarURL = u.Properties.ProfileImage
 		usr.UserID = id
 		usr.Email = u.KakaoAccount.Email
-
-		return enc
 	}
+
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetSocFetchUsr --> usr.UserID", usr.UserID)
+	utility.PrintLog(bcncommon.SystemLogInfo, "GetSocFetchUsr --> usr.Email", usr.Email)
+
 	return enc
 }
 
