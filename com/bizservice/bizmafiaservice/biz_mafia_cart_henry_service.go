@@ -416,7 +416,7 @@ func getCartNBrdNEntryAfterCheckBrdAuth(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 	// 카르텔 권한정보를 조회 - 게시판 생성 권한 확인을 위함. 게시판 생성권한이 곧 게시판 수정/삭제의 권한임.
 	cartAuthInfo.MmbRegId = pMmbInfo.MmbRegId
 	cartAuthInfo.CartRegId = cartNBrdNEnty.CartRegId
-	crdValid = db.Find(cartAuthInfo)
+	crdValid = db.Find(&cartAuthInfo)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 오류"))
