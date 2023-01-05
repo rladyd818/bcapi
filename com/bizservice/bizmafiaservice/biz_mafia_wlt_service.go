@@ -1039,6 +1039,9 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
 			}
 
+			// 전송자의 지갑에 업데이트할 코인혹은 토큰 보유수량
+			updateSenderCoin := holdCoinQnt.Sub(rcvCoinQnt)
+
 			switch txStatus {
 			case bcnmafiacommon.TxStatusP:
 				hashString := hashStr
@@ -1110,9 +1113,10 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
-			}
 
-			updateSenderCoin := holdCoinQnt.Sub(rcvCoinQnt)
+			case bcnmafiacommon.TxStatusF:
+				updateSenderCoin = updateSenderCoin.Add(rcvCoinQnt)
+			}
 
 			// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
 			dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pKlytWltWdrwReq.CoinTknCd).UpdateColumns(map[string]interface{}{
