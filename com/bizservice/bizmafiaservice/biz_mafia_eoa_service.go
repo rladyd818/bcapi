@@ -327,6 +327,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	err = rClient.SetKey(uninCrdMmbTrmsReqInfoMmbNo, &newCoopcoMmbCntnHr, 0) //time.Minute*1
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->newCoopcoMmbCntnHr", newCoopcoMmbCntnHr)
+		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -340,6 +341,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		err = rClient.SetKey(coopcoMmbNftTrmsHash, &newCoopcoMmbNftTrmsLog, 0) //time.Minute*1
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoMmbNftTrmsHash", coopcoMmbNftTrmsHash)
+			tx.Rollback()
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	}

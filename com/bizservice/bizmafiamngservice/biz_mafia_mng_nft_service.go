@@ -654,6 +654,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 				if err := dbNftCrdInfo.Error; err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->ParseInt(tokenId)")
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+					tx.Rollback()
 					return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 				}
 
@@ -679,6 +680,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 						if err != nil {
 							utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob->ParseInt(tokenId)", "param.Value", param.Value)
 							utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+							tx.Rollback()
 							return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 						}
 
@@ -700,6 +702,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -720,6 +723,7 @@ func MafCrdMingReqJob(db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing, pAdmn
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdMingReqJob-->NewFromString", "balance", coinTknBalance)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -1036,6 +1040,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 		if err := dbNftCrdInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 		}
 
@@ -1063,6 +1068,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 			if err := dbSmctrtInfo.Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbSmctrtInfo.Take", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
+				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1072,6 +1078,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 			if err := dbBizWlt.Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbBizWlt.Take")
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
+				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1113,6 +1120,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 			if strings.Compare(errMsg, "") != 0 {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->GetPassword")
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, errMsg)
+				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1131,6 +1139,7 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInf
 			if strings.Compare(errMsg, "") != 0 {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->ExecTx", "execTxInfo", execTxInfo, "id", nftCrdInfo.NftTknId, "grade", cardGrade)
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, errMsg)
+				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 			utility.PrintLog(bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob->txInfo", "transaction hash", txInfo.Hash.String())
@@ -1327,6 +1336,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbSmctrtInfo.Take", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1336,6 +1346,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		if err := dbBizWlt.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->dbBizWlt.Take")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1347,6 +1358,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->GetPassword")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, errMsg)
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1365,6 +1377,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob->ExecTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "id", nftCrdInfo.NftTknId)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, errMsg)
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 		crdTrscData.PchTrsnId = txInfo.Hash.String()[2:]
@@ -1420,6 +1433,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 			if err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 			}
 
@@ -1440,6 +1454,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1460,6 +1475,7 @@ func MafCrdDelReqJob(db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminIn
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "balance", coinTknBalance)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 

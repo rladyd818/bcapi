@@ -69,6 +69,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := db.Select("cnft.fn_get_biz_no(99999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
+				tx.Rollback()
 				return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 			}
 
@@ -77,6 +78,7 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 			if err := db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100001'").Where("nft_crd_grd_cd = 'NF00200002'").Where("nft_crd_st_cd IN ('NF00300004','NF00300005')").First(&sNftCrd).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "CartReg->get scard info", err.Error())
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
+				tx.Rollback()
 				return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
 			}
 
