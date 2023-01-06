@@ -44,7 +44,7 @@ pipeline {
           ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep mafia-bnd-prd)
           echo "AutoScalingGroup Name - $ASG_NAME"
           echo $ASG_NAME > asg_name.txt
-          aws autoscaling suspend-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
+          aws autoscaling suspend-processes --auto-scaling-group-name mafia-bnd-prd --scaling-processes Launch
         '''
       }
     }
