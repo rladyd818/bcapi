@@ -16,6 +16,7 @@ pipeline {
     stage("Build") {
       steps {
         sh '''
+        echo "Build Test"
             docker build -t ${IMAGE_REPO}:${IMAGE_TAG} -f ./Dockerfile .
             docker tag ${IMAGE_REPO}:${IMAGE_TAG} ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG}
         '''
