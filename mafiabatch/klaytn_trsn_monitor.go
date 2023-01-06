@@ -552,18 +552,18 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700006" // 보유중 : 블록체인까지 처리 완료
+		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
 
 		updTrscStr["nft.nft_crd_st_cd"] = "NF00300012" // 출금완료
 		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
 	} else {
-		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700005" // 구매실패 : 블록체인 처리 실패
+		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
 
 		updTrscStr["nft.nft_crd_st_cd"] = "NF00300004" // 보유중
 	}
 
 	txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft")
-	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700004'", trsnId, rslt.blkchnDvCd) // NF00700004: 구매처리중 : 블록체인 처리 중
+	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
 	txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300011'", nftCrdRegId)                                            // NF00300011: 출금중
 	txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
 	if txUpdTrsc.Error != nil {
