@@ -21,3 +21,5 @@ services:
 #      - "orderer.fabric.reappay.net:116.126.85.14"
 #      - "orderer1.fabric.reappay.net:116.126.85.14"
 #      - "orderer2.fabric.reappay.net:116.126.85.14"
+    environment:
+      - TZ=Asia/Seoul
