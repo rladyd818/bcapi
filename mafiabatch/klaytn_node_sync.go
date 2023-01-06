@@ -486,7 +486,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		UdtkWltAddr:    udtkWltAddr,
 		Trddy:          trscCpldt,
 		TrscCpldt:      sql.NullTime{Time: trscCpldt, Valid: true},
-		NftTrscStCd:    "NF00700007", // 소유권 이전 중
+		NftTrscStCd:    "NF00700007", // 소유권이전중
 		TrscBlkchnDvCd: blkchnDvCd,
 		//TrscCoinTknCd: ,
 		//TrscCoinQnt: ,
