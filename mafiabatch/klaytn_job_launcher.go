@@ -1064,7 +1064,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 				job.execJobCd = bachExecJobCdClear
 				job.state = jobStateClear
 			} else {
-				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.trsnId, "", "", false); err != nil {
+				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.trsnId, "", "", job.txErrCnt >= (klaytnJobLauncherMaxTxErrNum-1)); err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
@@ -1139,8 +1139,8 @@ func bachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decim
 		updStr["proc.bach_proc_st_cd"] = bachProcStCdFail
 	}
 
-	if bTrsnDone && strings.Compare(trmsStCd, trmsStCdSuc) == 0 {
-		updStr["trsc.nft_trsc_st_cd"] = "NF00700008"
+	if strings.Compare(trmsStCd, trmsStCdSuc) == 0 {
+		updStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
 
 		updStr["crd.cur_ownr_mmb_reg_id"] = mmbRegId
 		updStr["crd.nft_crd_st_cd"] = "NF00300004"
@@ -1157,8 +1157,23 @@ func bachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decim
 		} else if txNftProc.RowsAffected != 3 {
 			return errors.New("failed to update")
 		}
+
 		return nil
-	} else {
+	} else if bTrsnDone { // && trmsStCd == trmsStCdFail
+		updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
+
+		txNftProc := tx.Table("blk_gath_nft_trsn_proc proc, nft_crd_trsc_info trsc")
+		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
+		txNftProc = txNftProc.Where("trsc.pch_trsn_id = ?", trsnId)
+		txNftProc = txNftProc.Updates(updStr)
+		if txNftProc.Error != nil {
+			return txNftProc.Error
+		} else if txNftProc.RowsAffected != 2 {
+			return errors.New("failed to update")
+		}
+
+		return nil
+	} else { // trmsStCd == trmsStCdFail
 		txNftProc := tx.Table("blk_gath_nft_trsn_proc proc")
 		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
 		txNftProc = txNftProc.Updates(updStr)
@@ -1167,6 +1182,7 @@ func bachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decim
 		} else if txNftProc.RowsAffected != 1 {
 			return errors.New("failed to update")
 		}
+
 		return nil
 	}
 }
