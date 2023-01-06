@@ -2,7 +2,7 @@ pipeline {
   agent any
   environment {
     IMAGE_REGISTRY="086849521175.dkr.ecr.ap-northeast-2.amazonaws.com"
-    IMAGE_REPO="ecr-mafia-bnd-prd"
+    IMAGE_REPO="ecr-mafia-bnd-mgr"
     IMAGE_TAG="release"
   }
 
