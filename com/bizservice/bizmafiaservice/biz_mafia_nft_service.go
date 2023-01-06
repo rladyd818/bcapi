@@ -785,6 +785,7 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		NftTrscRegId:    utility.MakeBizID("N", 5),
 		NftCrdRegId:     nftCrdInfo.NftCrdRegId,
 		InoutDvCd:       "CM00600001",
+		TrscDvCd:        "NF00800002",
 		TnsfMmbRegId:    pMmbInfo.MmbRegId,
 		UdtkMmbRegId:    targetRegId,
 		UdtkWltAddr:     targetWltAddr[2:],
@@ -805,6 +806,20 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		nftCrdStCd = "NF00300012"                                         // 출금완료
 		crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 		crdTrscData.TnsfWltAddr = wltAddr[2:]
+
+		// nft_crd테이블에 카드 소유주 변경
+		dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "nft_crd_st_cd": nftCrdStCd, "moddt": srvrTime})
+		if err := dbGiftReqTx.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->Updates", "nft_crd_reg_id", nftCrdInfo.NftCrdRegId, "cur_owner_mmb_reg_id", targetRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
+		}
+
+		if dbGiftReqTx.RowsAffected == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->Updates result", "card소우쥬 업데이트 타겟이 존재하지 않음")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, dbGiftReqTx.RowsAffected)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
+		}
 	} else {
 		// 내부 -> 외부
 
@@ -1029,25 +1044,19 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
 			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
 		}
+
+		// nft_crd테이블에 카드 소유주 변경
+		dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"nft_crd_st_cd": nftCrdStCd, "moddt": srvrTime})
+		if err := dbGiftReqTx.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->Updates", "nft_crd_reg_id", nftCrdInfo.NftCrdRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
+		}
 	}
 
 	ret.NftTknId = strconv.FormatInt(nftCrdInfo.NftTknId, 10)
 	ret.NftCrdNo = pNftTrscReq.NftCrdNo
 	ret.TrsnId = crdTrscData.PchTrsnId
-
-	// nft_crd테이블에 카드 소유주 변경
-	dbGiftReqTx := db.Model(&dbmlmafianft.NftCrd{}).Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "nft_crd_st_cd": nftCrdStCd, "moddt": srvrTime})
-	if err := dbGiftReqTx.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->Updates", "nft_crd_reg_id", nftCrdInfo.NftCrdRegId, "cur_owner_mmb_reg_id", targetRegId)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
-		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
-	}
-
-	if dbGiftReqTx.RowsAffected == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->Updates result", "card소우쥬 업데이트 타겟이 존재하지 않음")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, dbGiftReqTx.RowsAffected)
-		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
-	}
 
 	// NFT 카드 거래 정보 테이블에 거래남김
 	if tx := db.Create(&crdTrscData); tx.Error != nil {
