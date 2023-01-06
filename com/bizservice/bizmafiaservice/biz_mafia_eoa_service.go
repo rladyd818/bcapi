@@ -218,11 +218,13 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	// 기 지급 된 유니온 카드 조회
 	db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100005'").Where("nft_crd_grd_cd = ?", nftCrdGrdCdDec).Where("nft_crd_st_cd = 'NF00300004'").Count(&uninCrdCnt)
 
-	// 기 지급 된 유니온 카드 존재하면 오류
-	if uninCrdCnt > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
+	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
+
+	//// 기 지급 된 유니온 카드 존재하면 오류
+	//if uninCrdCnt > 0 {
+	//	utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
 
 	// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
 	dNftcrd := db.Select("nft_crd_reg_id, nft_crd_no, nft_crd_iss_no, nft_crd_iss_seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_crd_nm, nft_crd_destn, nft_crd_st_cd, blkchn_dv_cd, smctrt_reg_id, trsn_id, nft_tkn_id, cur_ownr_mmb_reg_id, nft_crd_hold_dv_cd, utlty_crd_mont_yn, utlty_crd_istdt, utlty_crd_mont_reledt, biz_wlt_reg_id, cmbn_rcgn_value, cert_ky, sale_nft_crd_reg_id")
@@ -327,6 +329,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	err = rClient.SetKey(uninCrdMmbTrmsReqInfoMmbNo, &newCoopcoMmbCntnHr, 0) //time.Minute*1
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->newCoopcoMmbCntnHr", newCoopcoMmbCntnHr)
+		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -340,6 +343,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		err = rClient.SetKey(coopcoMmbNftTrmsHash, &newCoopcoMmbNftTrmsLog, 0) //time.Minute*1
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoMmbNftTrmsHash", coopcoMmbNftTrmsHash)
+			tx.Rollback()
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	}
