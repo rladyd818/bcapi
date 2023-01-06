@@ -802,7 +802,7 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 	var nftCrdStCd string
 	if strings.Compare(targetRegId, "") != 0 {
 		// 내부 -> 내부
-		crdTrscData.NftTrscStCd = "NF00700006"                            // 보유중
+		crdTrscData.NftTrscStCd = "NF00700008"                            // 보유중
 		nftCrdStCd = "NF00300012"                                         // 출금완료
 		crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 		crdTrscData.TnsfWltAddr = wltAddr[2:]
@@ -969,7 +969,7 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		switch txStatus {
 		case bcnmafiacommon.TxStatusP:
 			// pending상태일 때 redis로 코인 혹은 토큰 거래에 대한 transaction hash를 남김
-			crdTrscData.NftTrscStCd = "NF00700004" // 구매처리중 : 블록체인 처리 중
+			crdTrscData.NftTrscStCd = "NF00700007" // 소유권이전중 : 양수자 결재 및 구매 처리
 			nftCrdStCd = "NF00300011"              // 출금중
 			hashString := tx.Hash.Hex()
 			utility.PrintLog(bcncommon.SystemLogInfo, "NftTrscReqJob-->pending job", hashString+" is pending")
@@ -997,12 +997,12 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 			}
 
 			crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
-			crdTrscData.NftTrscStCd = "NF00700006"                            // 보유중 : 블록체인까지 처리 완료
+			crdTrscData.NftTrscStCd = "NF00700008"                            // 소유권이전완료 : 양수자 보유중시 완료
 			nftCrdStCd = "NF00300012"                                         // 출금완료
 			crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
 
 		case bcnmafiacommon.TxStatusF:
-			crdTrscData.NftTrscStCd = "NF00700005" // 구매실패 : 블록체인 처리 실패
+			crdTrscData.NftTrscStCd = "NF00700012" // 구매실패 : 블록체인 처리 실패
 			nftCrdStCd = "NF00300004"              // 보유중
 		}
 
