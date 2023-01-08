@@ -13,6 +13,15 @@ func GetCurTime(pFormatLayout string) string {
 	return retVal
 }
 
+// GetSessionTime : ruturn time layout string
+// Format : "2006-01-02 08:30:00.000000000"  "2006-01-02 15:04:05.000000000" time.RFC1123
+func GetSessionTime(pFormatLayout string) string {
+	dt := time.Now()
+	dEndDt := dt.Add(time.Hour * 24)
+	retVal := dEndDt.Format(pFormatLayout)
+	return retVal
+}
+
 func unixMilli(t time.Time) int64 {
 	return t.Round(time.Millisecond).UnixNano() / (int64(time.Millisecond) / int64(time.Nanosecond))
 }
