@@ -61,7 +61,7 @@ func MakeToken(
 	byteBuff.WriteString("||")
 	byteBuff.WriteString(pCphoneNo) //휴대폰번호[8]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[9]
+	byteBuff.WriteString(GetSessionTime(bcncommon.TimeFormatMili)) //timestamp[9]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
@@ -97,14 +97,45 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 			return tokenInfo, false, errCd, errMsg
 		}
 
-		// Redis 보안토큰 조회
+		// 토큰 유효기간 체크
+		srvrTime, _ := GetSrvrTime(db)
+		curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
+		tokenTimeStamp, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
+		if err != nil {
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp : ", tokenTimeStamp)
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp-->err : ", err)
+			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		tokenTimeStampUTC := tokenTimeStamp.UTC()
+		tokenTimeStampUTCGap := curTimeUTC.Sub(tokenTimeStampUTC)
+		PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(tokenTimeStampUTCGap) : ", time.Since(tokenTimeStampUTC))
+		PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
+		PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Hours() : ", tokenTimeStampUTCGap.Hours())
+
 		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
 		redisTokenInfoData := &redisTokenInfo
 		rClient := RedisInit()
 		defer rClient.Close()
-		err := rClient.GetKey(pTkn, redisTokenInfoData)
+
+		// 24시간 만료 체크  24, 1440
+		//if tokenTimeStampUTCGap > 0 {
+		//
+		//	// 토큰 삭제
+		//	err = rClient.DelKey(pTkn)
+		//	if err != nil {
+		//		PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+		//		PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
+		//	}
+		//
+		//	return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+		//}
+
+		// Redis 보안토큰 조회
+		err = rClient.GetKey(pTkn, redisTokenInfoData)
 		if err != nil {
 			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", pTkn)
 			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -162,7 +193,7 @@ func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp st
 	byteBuff.WriteString("||")
 	byteBuff.WriteString(pAuthGrpCd) //권한그룹코드[3]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetCurTime(bcncommon.TimeFormatMili)) //timestamp[4]
+	byteBuff.WriteString(GetSessionTime(bcncommon.TimeFormatMili)) //timestamp[4]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
