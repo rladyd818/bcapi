@@ -59,9 +59,9 @@ const (
 	bachProcStCdSuc        = "BT00500002"
 	bachProcStCdFail       = "BT00500003"
 
-	bachExecRsltCdCalculating = "BT00800001"
-	bachExecRsltCdMoving      = "BT00800002"
-	bachExecRsltCdDone        = "BT00800003"
+	bachJobStCdCalculating = "BT00800001"
+	bachJobStCdMoving      = "BT00800002"
+	bachJobStCdDone        = "BT00800003"
 
 	// internal use
 	bachTrackingRedisKeyPrefix    = "Trk_"
@@ -299,6 +299,9 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 	if dbBachJobs.Error != nil {
 		return delay, dbBachJobs.Error
 	}
+
+	// for test only
+	//bachJobs[1].BachExecInsttCd = "BT00200001"
 
 	now, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
