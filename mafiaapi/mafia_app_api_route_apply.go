@@ -432,7 +432,6 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-
 				utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
 
 				if strings.Compare(errCd, bcncommon.E000100002) == 0 {
@@ -441,6 +440,7 @@ func Validator() gin.HandlerFunc {
 				} else {
 					c.AbortWithStatus(http.StatusBadRequest)
 				}
+
 				return
 			}
 
