@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io/ioutil"
+	"net/http"
 	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -432,7 +433,14 @@ func Validator() gin.HandlerFunc {
 
 			if !tokenCheck {
 				utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
-				c.AbortWithStatus(400)
+
+				if strings.Compare(errCd, bcncommon.E000100002) == 0 {
+					c.AbortWithStatus(http.StatusUnauthorized)
+
+				} else {
+					c.AbortWithStatus(http.StatusBadRequest)
+				}
+
 				return
 			}
 
