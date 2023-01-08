@@ -16,7 +16,6 @@ pipeline {
     stage("Build") {
       steps {
         sh '''
-        echo "Build Test"
             docker build -t ${IMAGE_REPO}:${IMAGE_TAG} -f ./Dockerfile .
             docker tag ${IMAGE_REPO}:${IMAGE_TAG} ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG}
         '''
@@ -42,9 +41,10 @@ pipeline {
     stage("Suspend AutoScaling Launch") {
       steps {
         sh '''
-          echo "AutoScalingGroup Test"
-          aws autoscaling describe-auto-scaling-groups --region ap-northeast-2
-          aws autoscaling suspend-processes --auto-scaling-group-name mafia-bnd-prd --scaling-processes Launch
+          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep mafia-bnd-prd)
+          echo "AutoScalingGroup Name - $ASG_NAME"
+          echo $ASG_NAME > asg_name.txt
+          aws autoscaling suspend-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
         '''
       }
     }
