@@ -18,13 +18,13 @@ import (
 	"gorm.io/gorm"
 )
 
-const ethSyncPeriod = 12 * time.Second
-const ethSyncPeriodFast = time.Second
+const ethSyncPeriod = 24 * time.Second
+const ethSyncPeriodFast = 2 * time.Second
 const ethSyncPeriodError = 3 * time.Second
 
-const ethBlockNum2Process = 5
-const ethBlockNum2ProcessFast = 4
-const ethBufferBlockNum = 5 // 60 secs
+const ethBlockNum2Process = 10
+const ethBlockNum2ProcessFast = 8
+const ethBufferBlockNum = 3 // 36 secs
 const ethNodeSyncRtnNum = 64
 const ethRetryThr = 3
 const ethReconThr = uint8(30)
