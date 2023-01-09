@@ -371,6 +371,23 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		pKlytWltWdrwReq.RcvWltAddr = "0x" + pKlytWltWdrwReq.RcvWltAddr
 	}
 
+	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+	var targetWlt dbmlmafiawlt.MmbWlt
+	dbWltCheck := db.Select("mmb_reg_id, coin_tkn_cd, blkchn_dv_cd").Table("mmb_wlt").Where("wlt_addr = ? AND coin_tkn_cd != ? AND blkchn_dv_cd != (SELECT prts_com_cd FROM com_cd_info WHERE com_cd = ?)", pKlytWltWdrwReq.RcvWltAddr[2:], pKlytWltWdrwReq.CoinTknCd, pKlytWltWdrwReq.CoinTknCd).Find(&targetWlt)
+	if err := dbWltCheck.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Find", "member_number", pKlytWltWdrwReq.MmbNo, "coin_token_code", pKlytWltWdrwReq.CoinTknCd)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	}
+
+	// 전체 회원중에 다른 메인넷의 지갑주소가 들어온 경우
+	if dbWltCheck.RowsAffected != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->Find result", dbWltCheck.RowsAffected)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->target wlt info", "mmb_reg_id", targetWlt.MmbRegId, "coin_tkn_cd", targetWlt.CoinTknCd, "blkchn_dv_cd", targetWlt.BlkchnDvCd)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900008)
+		return false, bcnmafiacommon.E000900008, bcnmafiacommon.E000900008Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+	}
+
 	targetSubQuery := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], pKlytWltWdrwReq.CoinTknCd)
 	targetSubQuery2 := db.Select("hold_coin_qnt").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND coin_tkn_cd = ?", pKlytWltWdrwReq.RcvWltAddr[2:], pKlytWltWdrwReq.CoinTknCd)
 	smctrtSubquery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd")
@@ -1079,6 +1096,9 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 				wltTrscInfo.TrmsCoinComm = trmsCoinComm
 
+				// 회원 지갑에서 실제 수수료 + 전송 수량만큼 차감
+				updateSenderCoin = updateSenderCoin.Sub(trmsCoinComm)
+
 				// 외부 출금 정책 테이블에 출금횟수 +1했을 때 외부 출금 처리 상태 코드결과 조회
 				updateTcnt := extnTcnt + 1
 
@@ -1115,7 +1135,19 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				}
 
 			case bcnmafiacommon.TxStatusF:
-				updateSenderCoin = updateSenderCoin.Add(rcvCoinQnt)
+				// 지갑 거래 정보 테이블에 실제사용된 수수료 입력
+				realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
+				trmsCoinComm, err := decimal.NewFromString(realTxFee)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+
+				wltTrscInfo.TrmsCoinComm = trmsCoinComm
+
+				// 회원 지갑에서 실제 수수료 + 전송 수량만큼 차감
+				updateSenderCoin = updateSenderCoin.Add(rcvCoinQnt).Sub(trmsCoinComm)
 			}
 
 			// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)

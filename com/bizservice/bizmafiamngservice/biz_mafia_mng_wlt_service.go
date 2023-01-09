@@ -800,6 +800,9 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		// TrmsCoinComm: trmsCoinComm, // 코인전송 수수료는 고정
 	}
 
+	// 전송자의 지갑에 업데이트할 코인혹은 토큰 보유수량
+	updateSenderCoin := holdCoinQnt
+
 	switch txStatus {
 	case bcnmafiacommon.TxStatusP:
 		hashString := hashStr
@@ -838,6 +841,9 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		wltTrscInfo.TrmsCoinComm = trmsCoinComm
 		wltTrscInfo.Trmsdt = sql.NullTime{Time: srvrTime, Valid: true} // 전송일
 
+		// 회원 지갑에서 실제 수수료만큼 차감
+		updateSenderCoin = updateSenderCoin.Sub(trmsCoinComm)
+
 		// 외부 출금 정책 테이블에 출금횟수 +1했을 때 외부 출금 처리 상태 코드결과 조회
 		updateTcnt := extnTcnt + 1
 
@@ -873,21 +879,32 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
 	case bcnmafiacommon.TxStatusF:
-		// 전송자의 코인 혹은 토큰 다시 돌려줌
-		transferQntReturn := holdCoinQnt.Add(trscInfo.TrmsCoin)
-
-		// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
-		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
-			"hold_coin_qnt": transferQntReturn,
-			"moddt":         srvrTime,
-			"modifr":        pAdminInfo.AdmnNm,
-		})
-
-		if err := dbWltInfoUpdateTransfer.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbWltInfoUpdateTransfer UpdateColumns", "transferQntReturn: ", transferQntReturn, "srvrTime: ", srvrTime)
+		// 지갑 거래 정보 테이블에 실제사용된 수수료 입력
+		realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
+		trmsCoinComm, err := decimal.NewFromString(realTxFee)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
+
+		wltTrscInfo.TrmsCoinComm = trmsCoinComm
+
+		// 수수료만큼 밸런스를 차감하고 전송자의 코인 혹은 토큰 다시 돌려줌
+		updateSenderCoin = holdCoinQnt.Add(trscInfo.TrmsCoin).Sub(trmsCoinComm)
+	}
+
+	// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
+	dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
+		"hold_coin_qnt": updateSenderCoin,
+		"moddt":         srvrTime,
+		"modifr":        pAdminInfo.AdmnNm,
+	})
+
+	if err := dbWltInfoUpdateTransfer.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbWltInfoUpdateTransfer UpdateColumns", "updateSenderCoin: ", updateSenderCoin, "srvrTime: ", srvrTime)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
+		return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 	}
 
 	updateMap := map[string]interface{}{
