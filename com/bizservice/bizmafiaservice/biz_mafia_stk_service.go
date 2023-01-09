@@ -38,7 +38,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	var nftCrd dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd != ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUt)
+	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUn)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
