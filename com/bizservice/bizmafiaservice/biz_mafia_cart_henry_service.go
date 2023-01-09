@@ -5361,6 +5361,19 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		if r := recover(); r != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			return
+		}
+
+		if enc != nil && !enc.Yn() {
+			tx.Rollback()
+			return
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			return
 		}
 	}()
 
@@ -5404,12 +5417,10 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		tx.Rollback()
 		enc = enc.NewErrNCode("PostReg --> Create(&cartPost)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
 		enc = enc.NewErrNCode("PostReg --> Create(&cartPost)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -5426,7 +5437,6 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
-				tx.Rollback()
 				enc = enc.NewErrNCode("PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 				return reply, false, enc.Code(), enc.Msg()
 			}
@@ -5438,13 +5448,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
-				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Create(&postFile)", postFile)
 				enc = enc.NewErrNCode("PostReg --> Create(&postFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
 				enc = enc.NewErrNCode("PostReg --> Create(&postFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 첨부파일 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
@@ -5457,11 +5465,9 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		// 투표정보 검사
 		switch {
 		case len(pRequest.VotInfo.VotTitle) < 1:
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		case len(pRequest.VotList) < 1:
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -5475,13 +5481,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		// 투표종료시간
 		endDt, err = convVotDtToKST(pRequest.VotInfo.VotEnddt)
 		if err != nil {
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> Parse()", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		kstNow, err = utility.GetUTCNowToKSTNow()
 		if err != nil {
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -5489,7 +5493,6 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> time.Now().String()", kstNow.String())
 		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
 		if kstNow.After(endDt) {
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> endDt.After(kstNow)", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -5503,7 +5506,6 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		// 투표유형코드 검사
 		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
 		if !b {
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -5516,12 +5518,10 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		crdValid = tx.Create(&postVot)
 		err = crdValid.Error
 		if err != nil {
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> Create(&postVot)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> Create(&postVot)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표정보 등록 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -5532,7 +5532,6 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			// 투표정보 검사
 			switch {
 			case len(v.VotItemNm) < 1:
-				tx.Rollback()
 				enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
@@ -5548,13 +5547,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			crdValid = tx.Create(&postVotItem)
 			err = crdValid.Error
 			if err != nil {
-				tx.Rollback()
 				utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItem)", postVotItem)
 				enc = enc.NewErrNCode("PostReg --> Create(&postVotItem)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				tx.Rollback()
 				enc = enc.NewErrNCode("PostReg --> Create(&postVotItem)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
@@ -5573,13 +5570,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 				crdValid = tx.Create(&postVotItemFile)
 				err = crdValid.Error
 				if err != nil {
-					tx.Rollback()
 					utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItemFile)", postVotItemFile)
 					enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				if crdValid.RowsAffected < 1 {
-					tx.Rollback()
 					enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목의 첨부파일 등록 실패"))
 					return reply, false, enc.Code(), enc.Msg()
 				}
@@ -5591,7 +5586,6 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistory(tx, bcnmafiacart.PostRegScor, pMmbInfo.MmbRegId, cartNBrdNEnty.CartRegId, srvrTime)
 	if enc != nil {
-		tx.Rollback()
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5605,25 +5599,14 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
 	if err != nil {
-		tx.Rollback()
 		enc = enc.NewErrNCode("PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		tx.Rollback()
 		enc = enc.NewErrNCode("PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-
-	// 6. 트랜잭션 종료
-	// 트랜잭션 COMMIT and 오류시 Rollback
-	txErr = tx.Commit().Error
-	if txErr != nil {
-		tx.Rollback()
-		enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
-		return reply, false, enc.Code(), enc.Msg()
-	}
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -5651,19 +5634,19 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostReg -> Scan(&pushIds)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> Scan(&pushIds)", bcnmafiacommon.E001300003, bcnmafiacommon.E001300003Msg)
 	}
 	utility.PrintLog(bcncommon.SystemLogDebug, "pushNewPostForFriends -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
-		enc = enc.NewErrNCode("PostReg -> ConvertStructToMap(pushMsgData)", "", "", errMsg, nil)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> ConvertStructToMap(pushMsgData)", errMsg)
 	}
 
 	// Push 대량 발송
 	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
-		enc = enc.NewErrNCode("PostReg -> MsgMassTrms", errCd, "", errMsg, nil)
+		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> MsgMassTrms", errCd, errMsg)
 	}
 
 	reply.BrdNo = cartNBrdNEnty.BrdNo
