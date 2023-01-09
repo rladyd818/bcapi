@@ -120,6 +120,10 @@ func convVotDtToKST(pDt string) (kst time.Time, err error) {
 		err = errors.New("time.Parse(layout, tStr)" + err.Error())
 		return
 	}
+
+	// API 서버는 UTC 이고, DB는 KST여서 insert시 UTC로 저장되므로 9시간 타임존 적용함.
+	kst = kst.Add(time.Hour * 9)
+
 	utility.PrintLog(bcncommon.SystemLogError, "kst", kst.String())
 
 	return

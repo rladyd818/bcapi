@@ -30,7 +30,6 @@ func RedisInit() *RedisClient {
 	var RClient = &RedisClient{}
 
 	if strings.Compare(useConfig.RedisMode, "S") == 0 {
-
 		c := redis.NewClient(&redis.Options{
 			Addr:     useConfig.RedisServerIP[0],
 			Password: useConfig.RedisServerPassword,
@@ -40,6 +39,21 @@ func RedisInit() *RedisClient {
 			// WriteTimeout: time.Second,
 			PoolSize: 80,
 		})
+
+		if err := c.Ping().Err(); err != nil {
+			panic("Unable to connect to redis " + err.Error())
+		}
+		RClient.c = c
+	}
+
+	if strings.Compare(useConfig.RedisMode, "E") == 0 {
+
+		opt, err := redis.ParseURL("redis://mafia-prd:reappay@mafia!@#$1234@elasticache-mafia-bnd-prd-0001-001.elasticache-mafia-bnd-prd.ctxb30.apn2.cache.amazonaws.com:6379/<db>")
+		if err != nil {
+			panic("Unable to connect to redis ParseURL" + err.Error())
+		}
+
+		c := redis.NewClient(opt)
 
 		if err := c.Ping().Err(); err != nil {
 			panic("Unable to connect to redis " + err.Error())
