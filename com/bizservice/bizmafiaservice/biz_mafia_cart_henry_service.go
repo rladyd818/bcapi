@@ -127,11 +127,6 @@ func convVotDtToKST(pDt string) (kst time.Time, err error) {
 		return
 	}
 
-	// API 서버는 UTC 이고, DB는 KST여서 insert시 UTC로 저장되므로 9시간 타임존 적용함.
-	kst = kst.Add(time.Hour * 9)
-
-	utility.PrintLog(bcncommon.SystemLogError, "kst", kst.String())
-
 	return
 }
 
@@ -5484,7 +5479,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			enc = enc.NewErrNCode("PostReg --> Parse()", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		kstNow, err = utility.GetKSTNow()
+		kstNow, err = utility.GetUTCNowToKSTNow()
 		if err != nil {
 			tx.Rollback()
 			enc = enc.NewErrNCode("PostReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
@@ -7219,7 +7214,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			enc = enc.NewErrNCode("CartNotiMttrReg --> Parse()", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		kstNow, err = utility.GetKSTNow()
+		kstNow, err = utility.GetUTCNowToKSTNow()
 		if err != nil {
 			tx.Rollback()
 			enc = enc.NewErrNCode("CartNotiMttrReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
