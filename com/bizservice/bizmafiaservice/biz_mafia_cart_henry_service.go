@@ -5485,6 +5485,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		kstNow, err = utility.GetKSTNow()
+		if err != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("PostReg --> Parse()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> endDt.String()", endDt.String())
 		utility.PrintLog(bcncommon.SystemLogDebug, "PostReg --> time.Now().String()", kstNow.String())
 		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
@@ -7048,9 +7053,9 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		cartPost      dbmlmafiacart.CartPost
 		ntryCart      dbmlmafiacart.MmbNtryCart
 
-		tx       *gorm.DB
-		crdValid *gorm.DB
-		srvrTime time.Time
+		tx               *gorm.DB
+		crdValid         *gorm.DB
+		srvrTime, kstNow time.Time
 
 		err, txErr error
 		enc        *utility.ErrNCode
@@ -7214,10 +7219,18 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			enc = enc.NewErrNCode("CartNotiMttrReg --> Parse()", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
-		if !endDt.After(time.Now()) {
+		kstNow, err = utility.GetKSTNow()
+		if err != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("CartNotiMttrReg --> endDt.After(time.Now())", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
+			enc = enc.NewErrNCode("CartNotiMttrReg --> Parse()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> endDt.String()", endDt.String())
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNotiMttrReg --> time.Now().String()", kstNow.String())
+		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
+		if !endDt.After(kstNow) {
+			tx.Rollback()
+			enc = enc.NewErrNCode("CartNotiMttrReg --> endDt.After(kstNow)", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
