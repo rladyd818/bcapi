@@ -578,8 +578,14 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
 func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
-
-	/********* 전송 받는 대상자가 블록체인구분코드에 해당하는 지갑을 보유하고 있는지 확인 필요 **********/
+	// 핀번호 확인
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take("")
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800017)
+		return false, bcnmafiacommon.E000800017, bcnmafiacommon.E000800017Msg
+	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
