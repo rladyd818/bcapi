@@ -58,7 +58,7 @@ func (e *ErrNCode) NewErrNCode(tag, code, name, msg string, err error) *ErrNCode
 	}
 
 	var yn = false
-	if len(code) > 0 {
+	if len(code) < 1 {
 		yn = true
 	}
 
