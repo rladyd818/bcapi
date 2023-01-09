@@ -1,6 +1,7 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	"errors"
 	"fmt"
@@ -26,8 +27,7 @@ func GetSessionTime(pFormatLayout string) string {
 
 func GetKSTNow() (kstNow time.Time, err error) {
 	var (
-		layout = "2006-01-02 15:04:05.000"
-		loc    *time.Location
+		loc *time.Location
 	)
 
 	loc, err = time.LoadLocation(bcnmafiacart.TmLocation)
@@ -36,11 +36,9 @@ func GetKSTNow() (kstNow time.Time, err error) {
 		return
 	}
 
-	kstNow, err = time.ParseInLocation(layout, time.Now().String(), loc)
-	if err != nil {
-		err = errors.New("time.Parse(layout, tStr)" + err.Error())
-		return
-	}
+	kstNow = time.Now().In(loc)
+	PrintLog(bcncommon.SystemLogDebug, "time.Now().String()", time.Now().String())
+
 	return
 }
 
