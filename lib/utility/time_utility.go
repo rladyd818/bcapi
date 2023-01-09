@@ -25,7 +25,7 @@ func GetSessionTime(pFormatLayout string) string {
 	return retVal
 }
 
-func GetKSTNow() (kstNow time.Time, err error) {
+func GetUTCNowToKSTNow() (kstNow time.Time, err error) {
 	var (
 		loc *time.Location
 	)
