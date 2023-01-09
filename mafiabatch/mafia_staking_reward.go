@@ -21,16 +21,11 @@ const stakingRewardMaxRoutineNum = 128
 const stakingRewardMaxCumErrNum = 5
 const pushTrialMax = 3
 
-var rewardCoinQnt = map[string]int32{
-	//"NF00200011": 16,  // A-Association
-	//"NF00200021": 8,   // M-Music
-	//"NF00200022": 8,   // A-Art
-	//"NF00200023": 8,   // F-Fashion
-	//"NF00200024": 8,   // I-Influence
-	"NF00200041": 120, // union: consigliere
-	"NF00200042": 55,  // union: accountant
-	"NF00200043": 25,  // union: madam
-	"NF00200044": 8,   // union: spy
+var rewardCoinQnt = map[string]float64{
+	"NF00200041": 60,   // union: consigliere
+	"NF00200042": 27.5, // union: accountant
+	"NF00200043": 12.5, // union: madam
+	"NF00200044": 4,    // union: spy
 }
 
 const (
@@ -367,7 +362,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 				NftTknId:       hist.NftTknId,
 				RwrdBlkchnDvCd: hist.BlkchnDvCd,
 				RwrdCoinTknCd:  "BC00200003",                                          // mafi
-				RwrdCoinQnt:    decimal.NewFromInt32(rewardCoinQnt[hist.NftCrdGrdCd]), // no weight since no boost card
+				RwrdCoinQnt:    decimal.NewFromFloat(rewardCoinQnt[hist.NftCrdGrdCd]), // no weight since no boost card
 				RwrdWltAddr:    hist.WltAddr,
 				Regdt:          workCtx.endTm,
 				Regr:           "",

@@ -390,13 +390,13 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 		if strings.Compare(redisVal.Function, "coinTransfer") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'coin' whereas redis funcName is not 'coinTransfer'")
 		}
-		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
+		return updateCoinTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdERC20:
 		if strings.Compare(redisVal.Function, "transfer") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'erc20' whereas redis funcName is not 'transfer'")
 		}
-		return updateCoinTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
+		return updateTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdNft:
 		if rslt.method == 0xf242432a { // safeTransferFrom(0xf242432a)
@@ -420,7 +420,7 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 	return errors.New("[FATAL] unknown trsnKindCd - method. should not be happened")
 }
 
-func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trsnInfo) (err error) {
+func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trsnInfo) (err error) {
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
 
@@ -430,11 +430,13 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 		return errBal
 	}
 
-	// update string for trsc_info, mmb_wlt
+	// update string for trsc_info, mmb_wlt wlt
 	updTrscStr := map[string]interface{}{
 		"trsc.trms_st_cd":     rslt.trmsStCd,
 		"trsc.trms_coin_comm": decimal.NewFromBigInt(rslt.fee, -18),
 		"trsc.trmsdt":         rslt.timestamp,
+		"wlt.modifr":          "",
+		"wlt.moddt":           gorm.Expr("now()"),
 	}
 
 	// update string for biz wallet
@@ -445,24 +447,10 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 	}
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		if strings.Compare(rslt.trsnKindCd, trsnKindCdERC20) == 0 {
-			// get token balance
-			_, tknBalDec, errMsg := bachTokenBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, rslt.smctrt.String(), mafiTokenDecimals)
-			if strings.Compare(errMsg, "") != 0 {
-				return errors.New("failed to get token balance")
-			}
-
-			updBizStr["biz.hold_tkn_qnt"] = tknBalDec
-		}
+		updTrscStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.fee, -18))
 	} else {
-		if strings.Compare(rslt.trsnKindCd, trsnKindCdERC20) == 0 {
-			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -mafiTokenDecimals))
-		} else {
-			updTrscStr["mmb.hold_coin_qnt"] = gorm.Expr("mmb.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -18))
-		}
-
-		updTrscStr["mmb.modifr"] = ""
-		updTrscStr["mmb.moddt"] = gorm.Expr("now()")
+		sum := new(big.Int).Sub(rslt.amount, rslt.fee)
+		updTrscStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(sum, -18))
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
@@ -477,26 +465,124 @@ func updateCoinTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wl
 		}
 	}()
 
+	txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt wlt")
+	txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+	txUpdAll = txUpdAll.Where("wlt.wlt_reg_seq = ?", wltRegSeq)
+	txUpdAll = txUpdAll.Updates(updTrscStr)
+	if txUpdAll.Error != nil {
+		tx.Rollback()
+		return txUpdAll.Error
+	} else if txUpdAll.RowsAffected != 2 {
+		tx.Rollback()
+		return errors.New("failed to update")
+	}
+
+	txBizWlt := tx.Table("biz_wlt biz")
+	txBizWlt = txBizWlt.Where("biz.wlt_addr = ?", bizWltAddr)
+	txBizWlt = txBizWlt.Updates(updBizStr)
+	if txBizWlt.Error != nil {
+		tx.Rollback()
+		return txBizWlt.Error
+	}
+
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
+
+	tx = nil
+
+	return nil
+}
+
+func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trsnInfo) (err error) {
+	// assume this transaction is withdrawal to an external account
+	bizWltAddr := rslt.from.String()
+
+	db := w.MustGet("db").(*gorm.DB)
+
+	coinWltRegSeq := int64(-1)
+	dbCoinWlt := db.Table("mmb_wlt tkn_wlt")
+	dbCoinWlt = dbCoinWlt.Select("coin_wlt.wlt_reg_seq")
+	dbCoinWlt = dbCoinWlt.Joins("INNER JOIN mmb_wlt coin_wlt ON coin_wlt.mmb_reg_id = tkn_wlt.mmb_reg_id AND coin_wlt.coin_tkn_cd = ?", blkchnCoinCd[rslt.blkchnDvCd])
+	dbCoinWlt = dbCoinWlt.Where("tkn_wlt.wlt_reg_seq = ?", wltRegSeq)
+	dbCoinWlt = dbCoinWlt.Limit(1).Find(&coinWltRegSeq)
+	if dbCoinWlt.Error != nil {
+		return dbCoinWlt.Error
+	} else if coinWltRegSeq == -1 {
+		return errors.New("failed to find coin wallet")
+	}
+
+	// get coin balance
+	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
+	if errBal != nil {
+		return errBal
+	}
+
+	// update string for trsc_info, mmb_wlt coin_wlt
+	updTrscStr := map[string]interface{}{
+		"trsc.trms_st_cd":        rslt.trmsStCd,
+		"trsc.trms_coin_comm":    decimal.NewFromBigInt(rslt.fee, -18),
+		"trsc.trmsdt":            rslt.timestamp,
+		"coin_wlt.hold_coin_qnt": gorm.Expr("coin_wlt.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.fee, -18)),
+		"coin_wlt.modifr":        "",
+		"coin_wlt.moddt":         gorm.Expr("now()"),
+	}
+
+	// update string for biz wallet
+	updBizStr := map[string]interface{}{
+		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
+		"biz.modifr":        "",
+		"biz.moddt":         gorm.Expr("now()"),
+	}
+
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc")
-		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		txUpdAll = txUpdAll.Updates(updTrscStr)
-		if txUpdAll.Error != nil {
-			tx.Rollback()
-			return txUpdAll.Error
-		} else if txUpdAll.RowsAffected != 1 {
-			tx.Rollback()
-			return errors.New("failed to update")
+		// get token balance
+		_, tknBalDec, errMsg := bachTokenBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, rslt.smctrt.String(), mafiTokenDecimals)
+		if strings.Compare(errMsg, "") != 0 {
+			return errors.New("failed to get token balance")
 		}
+
+		updBizStr["biz.hold_tkn_qnt"] = tknBalDec
 	} else {
-		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt mmb")
+		updTrscStr["tkn_wlt.hold_coin_qnt"] = gorm.Expr("tkn_wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -mafiTokenDecimals))
+		updTrscStr["tkn_wlt.modifr"] = ""
+		updTrscStr["tkn_wlt.moddt"] = gorm.Expr("now()")
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			if tx != nil {
+				tx.Rollback()
+			}
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
+		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt")
 		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		txUpdAll = txUpdAll.Where("mmb.wlt_reg_seq = ?", wltRegSeq)
+		txUpdAll = txUpdAll.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
 		txUpdAll = txUpdAll.Updates(updTrscStr)
 		if txUpdAll.Error != nil {
 			tx.Rollback()
 			return txUpdAll.Error
 		} else if txUpdAll.RowsAffected != 2 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
+	} else {
+		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, mmb_wlt tkn_wlt")
+		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+		txUpdAll = txUpdAll.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
+		txUpdAll = txUpdAll.Where("tkn_wlt.wlt_reg_seq = ?", wltRegSeq)
+		txUpdAll = txUpdAll.Updates(updTrscStr)
+		if txUpdAll.Error != nil {
+			tx.Rollback()
+			return txUpdAll.Error
+		} else if txUpdAll.RowsAffected != 3 {
 			tx.Rollback()
 			return errors.New("failed to update")
 		}
