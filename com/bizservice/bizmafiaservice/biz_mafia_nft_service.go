@@ -314,7 +314,12 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 	var ret bmlmafianft.NftTrscListInqReply
 
 	subQuery := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id") // 양수인 회원등록ID
-	crdTrscTx := db.Select("DATE_FORMAT(trddy, '%Y.%m.%d %T') as trddy, pch_trsn_id, (?) as nick, nft_trsc_st_cd", subQuery)
+	crdTrscTx := db.Select(`
+		DATE_FORMAT(trddy, '%Y.%m.%d %T') as trddy, 
+		pch_trsn_id, 
+		(?) as nick, 
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_trsc_st_cd) as nft_trsc_st_cd
+	`, subQuery)
 	crdTrscTx = crdTrscTx.Table("nft_crd_trsc_info")
 	crdTrscTx = crdTrscTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_trsc_info.nft_crd_reg_id")
 	crdTrscTx = crdTrscTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
