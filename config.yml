@@ -137,7 +137,7 @@ dev_service:
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
-    redis_mode: "E"
+    redis_mode: "S"
     server_ip:
       - 15.165.128.18:6379
       - 15.165.128.18:6379
