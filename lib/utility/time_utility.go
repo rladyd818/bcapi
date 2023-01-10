@@ -1,6 +1,9 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -20,6 +23,23 @@ func GetSessionTime(pFormatLayout string) string {
 	dEndDt := dt.Add(time.Hour * 24)
 	retVal := dEndDt.Format(pFormatLayout)
 	return retVal
+}
+
+func GetUTCNowToKSTNow() (kstNow time.Time, err error) {
+	var (
+		loc *time.Location
+	)
+
+	loc, err = time.LoadLocation(bcnmafiacart.TmLocation)
+	if err != nil {
+		err = errors.New("time.LoadLocation(bcnmafiacart.TmLocation)" + err.Error())
+		return
+	}
+
+	kstNow = time.Now().In(loc)
+	PrintLog(bcncommon.SystemLogDebug, "time.Now().String()", time.Now().String())
+
+	return
 }
 
 func unixMilli(t time.Time) int64 {

@@ -2,8 +2,6 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
-	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/batch"
 	"bcapi/lib/utility"
@@ -11,28 +9,23 @@ import (
 	"errors"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"io"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
 const stakingRewardPeriod = 1000 * time.Millisecond
-const stakingRewardMaxRoutineNum = 32
+const stakingRewardMaxRoutineNum = 128
 const stakingRewardMaxCumErrNum = 5
 const pushTrialMax = 3
 
-var rewardCoinQnt = map[string]int{
-	"NF00200011": 16,  // A-Association
-	"NF00200021": 8,   // M-Music
-	"NF00200022": 8,   // A-Art
-	"NF00200023": 8,   // F-Fashion
-	"NF00200024": 8,   // I-Influence
-	"NF00200041": 120, // union: consigliere
-	"NF00200042": 55,  // union: accountant
-	"NF00200043": 25,  // union: madam
-	"NF00200044": 8,   // union: spy
+var rewardCoinQnt = map[string]float64{
+	"NF00200041": 60,   // union: consigliere
+	"NF00200042": 27.5, // union: accountant
+	"NF00200043": 12.5, // union: madam
+	"NF00200044": 4,    // union: spy
 }
 
 const (
@@ -49,10 +42,10 @@ type mmbInfoForReward struct {
 }
 
 type bachJobRslt struct {
-	BachExecCd     string    `json:"batch_execu_code" gorm:"foreign_key; column:bach_exec_cd"` //배치실행코드
-	BachExecSqnc   int       `json:"batch_execu_sequence" gorm:"column:bach_exec_sqnc"`        //배치실행차수
-	BachExecdt     time.Time `json:"batch_exedate" gorm:"column:bach_execdt"`                  //배치실행일
-	BachExecRsltCd string    `json:"batch_execu_result_code" gorm:"column:bach_exec_rslt_cd"`  //배치실행결과코드
+	BachExecCd   string    `json:"batch_execu_code" gorm:"foreign_key; column:bach_exec_cd"` //배치실행코드
+	BachExecSqnc int       `json:"batch_execu_sequence" gorm:"column:bach_exec_sqnc"`        //배치실행차수
+	BachExecdt   time.Time `json:"batch_exedate" gorm:"column:bach_execdt"`                  //배치실행일
+	BachJobStCd  string    `json:"batch_execu_result_code" gorm:"column:bach_job_st_cd"`     //배치작업상태코드
 }
 
 type stakingRewardCtx struct {
@@ -120,15 +113,15 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 		jobRslt.BachExecCd = bachExecCd
 		jobRslt.BachExecSqnc = 0
 		jobRslt.BachExecdt = refTm
-		jobRslt.BachExecRsltCd = bachExecRsltCdCalculating
+		jobRslt.BachJobStCd = bachJobStCdCalculating
 
-		dbSqncInst := db.Table("bach_job_rslt").Create(&jobRslt)
+		dbSqncInst := db.Clauses(clause.OnConflict{UpdateAll: true}).Table("bach_job_rslt").Create(&jobRslt)
 		if dbSqncInst.Error != nil {
 			return nil, dbSqncInst.Error
 		}
 	} else {
-		switch jobRslt.BachExecRsltCd {
-		case bachExecRsltCdCalculating:
+		switch jobRslt.BachJobStCd {
+		case bachJobStCdCalculating:
 			dbTrunc := db.Exec("TRUNCATE mmb_nft_crd_stk_rwrd_calc") // delete old records
 			if dbTrunc.Error != nil {
 				return nil, dbTrunc.Error
@@ -141,9 +134,9 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 				return nil, dbSqncInst.Error
 			}
 
-		case bachExecRsltCdMoving: // need to keep moving
+		case bachJobStCdMoving: // need to keep moving
 
-		case bachExecRsltCdDone: // it's already done
+		case bachJobStCdDone: // it's already done
 			return nil, io.EOF
 
 		default:
@@ -202,16 +195,16 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 
 	db := w.MustGet("db").(*gorm.DB)
 
-	if strings.Compare(workCtx.jobRslt.BachExecRsltCd, bachExecRsltCdDone) == 0 {
+	if strings.Compare(workCtx.jobRslt.BachJobStCd, bachJobStCdDone) == 0 {
 		return nil, io.EOF
-	} else if strings.Compare(workCtx.jobRslt.BachExecRsltCd, bachExecRsltCdMoving) == 0 {
+	} else if strings.Compare(workCtx.jobRslt.BachJobStCd, bachJobStCdMoving) == 0 {
 		err = moveAllRecords(db, workCtx.jobRslt.BachExecSqnc)
 		if err == io.EOF {
 			dbUpd := db.Table("bach_job_rslt")
 			dbUpd = dbUpd.Where("bach_exec_cd = ? AND bach_execdt = date(?) AND bach_exec_sqnc = ?", workCtx.jobRslt.BachExecCd, workCtx.jobRslt.BachExecdt, workCtx.jobRslt.BachExecSqnc)
-			dbUpd = dbUpd.Update("bach_exec_rslt_cd", bachExecRsltCdDone)
+			dbUpd = dbUpd.Update("bach_job_st_cd", bachJobStCdDone)
 			if dbUpd.Error == nil {
-				workCtx.jobRslt.BachExecRsltCd = bachExecRsltCdDone
+				workCtx.jobRslt.BachJobStCd = bachJobStCdDone
 			}
 
 			return nil, io.EOF
@@ -223,9 +216,9 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 	if workCtx.loadDone && workCtx.loadedNum == workCtx.doneNum {
 		dbUpd := db.Table("bach_job_rslt")
 		dbUpd = dbUpd.Where("bach_exec_cd = ? AND bach_execdt = date(?) AND bach_exec_sqnc = ?", workCtx.jobRslt.BachExecCd, workCtx.jobRslt.BachExecdt, workCtx.jobRslt.BachExecSqnc)
-		dbUpd = dbUpd.Update("bach_exec_rslt_cd", bachExecRsltCdMoving)
+		dbUpd = dbUpd.Update("bach_job_st_cd", bachJobStCdMoving)
 		if dbUpd.Error == nil {
-			workCtx.jobRslt.BachExecRsltCd = bachExecRsltCdMoving
+			workCtx.jobRslt.BachJobStCd = bachJobStCdMoving
 		}
 		return nil, nil
 	} else if workCtx.loadDone && len(workCtx.mmbList) == 0 {
@@ -236,10 +229,10 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 		num2Read := availNum + (stakingRewardMaxRoutineNum - len(workCtx.mmbList))
 
 		var mmbList []dbmlmafiamem.MmbInfo
-		dbMmbSrch := db.Model(&dbmlmafiamem.MmbInfo{})
+		dbMmbSrch := db.Table("mmb_info mmb")
 		dbMmbSrch = dbMmbSrch.Select("mmb_reg_id, mmb_st_cd, stk_notc_yn")
 		dbMmbSrch = dbMmbSrch.Where("ntrydt < ?", workCtx.beginTm)
-		dbMmbSrch = dbMmbSrch.Where("(SELECT count(*) FROM mmb_nft_crd_stk_hist hist WHERE hist.mmb_reg_id = mmb_reg_id AND hist.regdt < ?) > 0", workCtx.beginTm)
+		dbMmbSrch = dbMmbSrch.Where("(SELECT count(*) FROM mmb_nft_crd_stk_hist hist WHERE hist.mmb_reg_id = mmb.mmb_reg_id AND hist.stk_regdt < ?) > 0", workCtx.beginTm)
 		dbMmbSrch = dbMmbSrch.Order("ntrydt ASC").Offset(workCtx.loadedNum).Limit(num2Read)
 		dbMmbSrch = dbMmbSrch.Find(&mmbList)
 		if dbMmbSrch.Error != nil {
@@ -337,6 +330,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		}
 
 		// get the member's boost card usage and calculate weight
+		/* no boost card
 		var boostCrdNum int64
 		dbBoostSrch := db.Table("nft_crd")
 		dbBoostSrch = dbBoostSrch.Select("nft_crd_reg_id")
@@ -348,6 +342,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 			return dbBoostSrch.Error
 		}
 		weight := float64(boostCrdNum)*0.1 + 1
+		*/
 
 		var rwrdTotal decimal.Decimal
 
@@ -366,8 +361,8 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 				BachExecSqnc:   workCtx.jobRslt.BachExecSqnc,
 				NftTknId:       hist.NftTknId,
 				RwrdBlkchnDvCd: hist.BlkchnDvCd,
-				RwrdCoinTknCd:  "BC00200003", // mafi
-				RwrdCoinQnt:    decimal.NewFromFloat(weight * float64(rewardCoinQnt[hist.NftCrdGrdCd])),
+				RwrdCoinTknCd:  "BC00200003",                                          // mafi
+				RwrdCoinQnt:    decimal.NewFromFloat(rewardCoinQnt[hist.NftCrdGrdCd]), // no weight since no boost card
 				RwrdWltAddr:    hist.WltAddr,
 				Regdt:          workCtx.endTm,
 				Regr:           "",
@@ -389,17 +384,17 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 	}
 
 	if mmbInfo.step == stepPushing && mmbInfo.StkNotc {
-		msg := bmlmafiacommon.PushMsgAL00100003{RwrdQnt: mmbInfo.pushMsg}
-		resultFlag, errCd, errMsg := utility.MsgTrms(db, bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
-		if !resultFlag {
-			utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
-			mmbInfo.pushErrCnt++
-			if mmbInfo.pushErrCnt < pushTrialMax {
-				return errors.New(errMsg)
-			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
-			}
-		}
+		//msg := bmlmafiacommon.PushMsgAL00100003{RwrdQnt: mmbInfo.pushMsg}
+		//resultFlag, errCd, errMsg := utility.MsgTrms(db, bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
+		//if !resultFlag {
+		//	utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
+		//	mmbInfo.pushErrCnt++
+		//	if mmbInfo.pushErrCnt < pushTrialMax {
+		//		return errors.New(errMsg)
+		//	} else {
+		//		utility.PrintLog(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
+		//	}
+		//}
 	}
 
 	done = true

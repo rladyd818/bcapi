@@ -38,7 +38,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	var nftCrd dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
-	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd != ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUt)
+	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUn)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
@@ -218,7 +218,7 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkHistListInqReply) {
 	var ret bmlmafiastk.StkHistListInqReply
 
-	dbStkHist := db.Select("DATE_FORMAT(mncsr.regdt, '%Y.%m.%d') as mncsr.regdt, mncsr.rwrd_coin_qnt")
+	dbStkHist := db.Select("DATE_FORMAT(mncsr.regdt, '%Y.%m.%d') as regdt, mncsr.rwrd_coin_qnt")
 	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkHist = dbStkHist.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
 	dbStkHist = dbStkHist.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
