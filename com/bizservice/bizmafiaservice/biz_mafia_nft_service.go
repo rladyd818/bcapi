@@ -284,7 +284,12 @@ func GftListInqReqInfo(db *gorm.DB, pGftListInq *bmlmafianft.GftListInq) (bool, 
 
 	subQuery1 := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = tnsf_mmb_reg_id")
 	subQuery2 := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = udtk_mmb_reg_id")
-	giftTx := db.Select("DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_trddy, (?) as nick, (?) as nick, gft_trsc_st_cd", subQuery1, subQuery2)
+	giftTx := db.Select(`
+		DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_trddy, 
+		(?) as nick, 
+		(?) as nick, 
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = gft_trsc_st_cd) as gft_trsc_st_cd
+	`, subQuery1, subQuery2)
 	giftTx = giftTx.Table("nft_crd_gft_trsc_info")
 	giftTx = giftTx.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = nft_crd_gft_trsc_info.nft_crd_reg_id")
 	giftTx = giftTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
