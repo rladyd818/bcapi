@@ -59,10 +59,6 @@ const (
 	bachProcStCdSuc        = "BT00500002"
 	bachProcStCdFail       = "BT00500003"
 
-	bachJobStCdCalculating = "BT00800001"
-	bachJobStCdMoving      = "BT00800002"
-	bachJobStCdDone        = "BT00800003"
-
 	// internal use
 	bachTrackingRedisKeyPrefix    = "Trk_"
 	bachTrackingRedisKeyPrefixLen = len(bachTrackingRedisKeyPrefix)
