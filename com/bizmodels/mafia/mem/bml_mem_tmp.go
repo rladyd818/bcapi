@@ -63,6 +63,11 @@ type SymptyInfo struct {
 	SymptyIconCd  string
 }
 
+type PanicReq struct {
+	MmbNo     string `json:"member_number" binding:"omitempty"` //회원번호
+	PanicBool bool   `json:"panic_bool" binding:"required"`     //panic 여부
+}
+
 // Cart : 카르텔
 type Cart struct {
 	CartRegId   string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
