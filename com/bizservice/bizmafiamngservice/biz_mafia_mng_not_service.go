@@ -64,18 +64,19 @@ func NotiMttrDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 	d1 := db.Select(`nm.noti_no, nm.noti_title, nm.noti_ctt, nm.regdt, nm.moddt`)
 	d1 = d1.Table(`noti_mttr nm`)
 	d1 = d1.Where(`nm.noti_no = ?`, pRequest.NotiNo)
-	err := d1.Limit(1).Find(&resp).Error
+	d1 = d1.Limit(1).Find(&resp)
 
+	err := d1.Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrDtlsInfoInq-->Find", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900002, err.Error())
 		return false, bcnmafiamngcommon.ME000900002, bcnmafiamngcommon.ME000900002Msg, bmlmafiamngnot.NotiMttrDtlsInfoReply{}
 	}
 
-	//dfggfdsdf
-	if len(resp.NotiTitle) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrDtlsInfoInq-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900003, err.Error())
+	// 공지사항이 존재하지 않을 경우 오류
+	if d1.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrDtlsInfoInq-->Find result", "notiNo: ", pRequest.NotiNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900003)
 		return false, bcnmafiamngcommon.ME000900003, bcnmafiamngcommon.ME000900003Msg, bmlmafiamngnot.NotiMttrDtlsInfoReply{}
 	}
 
@@ -96,7 +97,7 @@ func NotiMttrSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 
 	// 제목 또는 내용이 없는 공지사항 등록시 오류
 	if len(strings.TrimSpace(pRequest.NotiTitle)) < 1 || len(strings.TrimSpace(pRequest.NotiCtt)) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave")
+		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave", "pRequest.NotiTitle : ", pRequest.NotiTitle, "pRequest.NotiCtt : ", pRequest.NotiCtt)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900004)
 		return false, bcnmafiamngcommon.ME000900004, bcnmafiamngcommon.ME000900004Msg
 	}
@@ -106,12 +107,19 @@ func NotiMttrSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 	// 수정 프로세스
 	if len(pRequest.NotiNo) > 0 {
 		d1 := db.Table("noti_mttr nm").Where("nm.noti_no = ?", pRequest.NotiNo)
-		err := d1.Limit(1).Find(&notiMttr).Error
+		d1 = d1.Limit(1).Find(&notiMttr)
 
-		// 존재하지 않는 게시글의 경우 오류 반환
+		err := d1.Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave->Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900003, err.Error())
+			return false, bcnmafiamngcommon.ME000900003, bcnmafiamngcommon.ME000900003Msg
+		}
+
+		// 공지사항이 존재하지 않을 경우 오류
+		if d1.RowsAffected == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave-->Find result", "notiNo: ", pRequest.NotiNo)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900003)
 			return false, bcnmafiamngcommon.ME000900003, bcnmafiamngcommon.ME000900003Msg
 		}
 
@@ -123,7 +131,7 @@ func NotiMttrSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 		}).Error
 
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave->Find", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave->Updates", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900004, err.Error())
 			return false, bcnmafiamngcommon.ME000900004, bcnmafiamngcommon.ME000900004Msg
 		}
@@ -141,7 +149,7 @@ func NotiMttrSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 		}
 
 		if err := db.Create(&notiMttr).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave->notiMttr", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "NotiMttrSave->Create", err.Error())
 			return false, bcnmafiamngcommon.ME000900004, bcnmafiamngcommon.ME000900004Msg
 		}
 	}
@@ -160,14 +168,21 @@ func NotiMttrDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 
 	d1 := db.Table(`noti_mttr`).Where(`noti_no`, pRequest.NotiNo).Limit(1).Find(&notiMttr)
 
-	// 존재하지 않는 게시글의 경우 오류 반환
-	if d1.RowsAffected < 1 {
+	err := db.Error
+	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrDel->Find")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900005)
+		return false, bcnmafiamngcommon.ME000900005, bcnmafiamngcommon.ME000900005Msg
+	}
+
+	// 공지사항이 존재하지 않을 경우 오류
+	if d1.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrDel->Find result", "notiNo: ", pRequest.NotiNo)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900003)
 		return false, bcnmafiamngcommon.ME000900003, bcnmafiamngcommon.ME000900003Msg
 	}
 
-	err := d1.Where("noti_no", pRequest.NotiNo).Delete(&dbmlmafianot.NotiMttr{}).Error
+	err = d1.Where("noti_no", pRequest.NotiNo).Delete(&dbmlmafianot.NotiMttr{}).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "NotiMttrDel->Delete", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000900005)
