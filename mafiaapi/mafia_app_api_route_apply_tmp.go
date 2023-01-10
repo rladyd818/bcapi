@@ -32,13 +32,13 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 		rgAthctnAPIs.POST("/delmbr", delMbrReq)        // 회원 hard 삭제 - 테스트
 		rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)   // 삭제 회원의 카르텔 흔적 청소
 		rgAthctnAPIs.POST("/revokeApple", revokeApple) // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
-		rgAthctnAPIs.POST("/test/panic", testPanic)    // panic test
 	}
 
 	rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
 		rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
+		rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
 	}
 }
 
