@@ -287,3 +287,9 @@ func revokeApple(c *gin.Context) {
 		return
 	}
 }
+
+func testPanic(c *gin.Context) {
+	var enc *utility.ErrNCode
+	utility.PrintLog(bcncommon.SystemLogError, "TEST", "!!!   P A N I C   !!!")
+	utility.PrintLog(bcncommon.SystemLogError, "!!!   P A N I C   !!!", enc.Err())
+}
