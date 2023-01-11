@@ -112,7 +112,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt <= ?", pMmbWltListInq.HoldCoinSrchEndQnt)
 	}
 
-	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN ? AND ?", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
+	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
 	dbNftCrdInfo = dbNftCrdInfo.Scopes(utility.MblePaginate(int(pMmbWltListInq.PageNo), int(pMmbWltListInq.Pagerecnum), "regdt DESC"))
 	dbNftCrdInfo = dbNftCrdInfo.Scan(&ret.MmbWltList)
 	if err := dbNftCrdInfo.Error; err != nil {
@@ -322,7 +322,7 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 	}
 
 	// 전송 시작일과 종료일
-	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN ? AND ?", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
+	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
 	dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltTrscListInq.PageNo), int(pMmbWltTrscListInq.Pagerecnum), "trmsdt DESC"))
 	dbWltTrscInfo = dbWltTrscInfo.Scan(&ret.MmbWltTrscList)
@@ -366,7 +366,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 		mw.wlt_addr
 	`)
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
-	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr AND mw.coin_tkn_cd = mwti.coin_tkn_cd")
 
 	// 지갑 주소 확인
 	if strings.Compare(pMmbWltDptwdlListInq.WltAddr, "") != 0 {
@@ -392,10 +392,10 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 	switch pMmbWltDptwdlListInq.DptwdlDtSrchDvCd {
 	case "WL00600001":
 		// 전송 요청일
-		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trms_reqdt BETWEEN ? AND ?", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
 	case "WL00600002":
 		// 전송일
-		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trmsdt BETWEEN ? AND ?", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
+		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
 	}
 
 	// 외부 출금 횟수 확인
@@ -493,28 +493,6 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlma
 // @Return bool, string, string, string
 func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc, pAdminInfo bmlmafiamnglgn.AdmnInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string) {
 
-	// 회원 정보 확인
-	var (
-		mmbRegId    string
-		holdCoinQnt decimal.Decimal
-	)
-	dbMmbInfo := db.Select("mi.mmb_reg_id, mw.hold_coin_qnt")
-	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-	dbMmbInfo = dbMmbInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mi.mmb_reg_id")
-	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ? AND mi.mmb_st_cd = 'MB00500005'", pMmbWltDptwdlWdrwProc.MmbNo)
-	miRow := dbMmbInfo.Row()
-	if err := miRow.Err(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbMmbInfo.Row")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500006, err.Error())
-		return false, bcnmafiamngcommon.ME000500006, bcnmafiamngcommon.ME000500006Msg
-	}
-
-	if err := miRow.Scan(&mmbRegId, &holdCoinQnt); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbMmbInfo.Row.Scan")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500006, err.Error())
-		return false, bcnmafiamngcommon.ME000500006, bcnmafiamngcommon.ME000500006Msg
-	}
-
 	// 회원 지갑 거래 정보에서 해당 거래건 조회
 	var trscInfo dbmlmafiawlt.MmbWltTrscInfo
 	dbWltTrscInfo := db.Table("mmb_wlt_trsc_info")
@@ -528,6 +506,28 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbMmbInfo.Take result", dbWltTrscInfo.RowsAffected)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500007, err.Error())
 		return false, bcnmafiamngcommon.ME000500007, bcnmafiamngcommon.ME000500007Msg
+	}
+
+	// 회원 정보 확인
+	var (
+		mmbRegId    string
+		holdCoinQnt decimal.Decimal
+	)
+	dbMmbInfo := db.Select("mi.mmb_reg_id, mw.hold_coin_qnt")
+	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
+	dbMmbInfo = dbMmbInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mi.mmb_reg_id")
+	dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ? AND mi.mmb_st_cd = 'MB00500005' AND mw.coin_tkn_cd = ?", pMmbWltDptwdlWdrwProc.MmbNo, trscInfo.CoinTknCd)
+	miRow := dbMmbInfo.Row()
+	if err := miRow.Err(); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbMmbInfo.Row")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500006, err.Error())
+		return false, bcnmafiamngcommon.ME000500006, bcnmafiamngcommon.ME000500006Msg
+	}
+
+	if err := miRow.Scan(&mmbRegId, &holdCoinQnt); err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbMmbInfo.Row.Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500006, err.Error())
+		return false, bcnmafiamngcommon.ME000500006, bcnmafiamngcommon.ME000500006Msg
 	}
 
 	// 전송하는 회원이 출금정지 상태인지 확인
@@ -800,6 +800,9 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		// TrmsCoinComm: trmsCoinComm, // 코인전송 수수료는 고정
 	}
 
+	// 전송자의 지갑에 업데이트할 코인혹은 토큰 보유수량
+	updateSenderCoin := holdCoinQnt
+
 	switch txStatus {
 	case bcnmafiacommon.TxStatusP:
 		hashString := hashStr
@@ -838,6 +841,9 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		wltTrscInfo.TrmsCoinComm = trmsCoinComm
 		wltTrscInfo.Trmsdt = sql.NullTime{Time: srvrTime, Valid: true} // 전송일
 
+		// 회원 지갑에서 실제 수수료만큼 차감
+		updateSenderCoin = updateSenderCoin.Sub(trmsCoinComm)
+
 		// 외부 출금 정책 테이블에 출금횟수 +1했을 때 외부 출금 처리 상태 코드결과 조회
 		updateTcnt := extnTcnt + 1
 
@@ -873,21 +879,32 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
 	case bcnmafiacommon.TxStatusF:
-		// 전송자의 코인 혹은 토큰 다시 돌려줌
-		transferQntReturn := holdCoinQnt.Add(trscInfo.TrmsCoin)
-
-		// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
-		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
-			"hold_coin_qnt": transferQntReturn,
-			"moddt":         srvrTime,
-			"modifr":        pAdminInfo.AdmnNm,
-		})
-
-		if err := dbWltInfoUpdateTransfer.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbWltInfoUpdateTransfer UpdateColumns", "transferQntReturn: ", transferQntReturn, "srvrTime: ", srvrTime)
+		// 지갑 거래 정보 테이블에 실제사용된 수수료 입력
+		realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
+		trmsCoinComm, err := decimal.NewFromString(realTxFee)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
+
+		wltTrscInfo.TrmsCoinComm = trmsCoinComm
+
+		// 수수료만큼 밸런스를 차감하고 전송자의 코인 혹은 토큰 다시 돌려줌
+		updateSenderCoin = holdCoinQnt.Add(trscInfo.TrmsCoin).Sub(trmsCoinComm)
+	}
+
+	// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
+	dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
+		"hold_coin_qnt": updateSenderCoin,
+		"moddt":         srvrTime,
+		"modifr":        pAdminInfo.AdmnNm,
+	})
+
+	if err := dbWltInfoUpdateTransfer.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbWltInfoUpdateTransfer UpdateColumns", "updateSenderCoin: ", updateSenderCoin, "srvrTime: ", srvrTime)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
+		return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 	}
 
 	updateMap := map[string]interface{}{
@@ -971,6 +988,34 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 		// 보유 토큰
 		updateMap["hold_tkn_qnt"] = holdTknDec
+
+		// 체인상 코인 가져옴
+		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->GetBalance", "bizWltAddr: ", bizWltAddr)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
+			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+		}
+
+		var coinTknBalance string
+
+		balanceStr := balance.String()
+		if strings.Compare(balanceStr, "0") == 0 {
+			coinTknBalance = "0.0"
+		} else {
+			base := balanceStr[:len(balanceStr)-18]
+			back := balanceStr[len(base):]
+
+			coinTknBalance = base + "." + back
+		}
+
+		holdBalance, err := decimal.NewFromString(coinTknBalance)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->NewFromString", "coinTknBalance: ", coinTknBalance)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
+			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+		}
+		updateMap["hold_coin_qnt"] = holdBalance
 	}
 
 	// 업무 지갑에 보유코인수량 변경 반영

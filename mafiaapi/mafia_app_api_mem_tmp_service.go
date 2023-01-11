@@ -287,3 +287,44 @@ func revokeApple(c *gin.Context) {
 		return
 	}
 }
+
+func testPanic(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PanicReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		enc := bizmafiaservice.EventPanic(db, mmbInfo, reqInfo.D.(*bmlmafiamem.PanicReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if !enc.Yn() {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, enc.Code(), enc.Msg()),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

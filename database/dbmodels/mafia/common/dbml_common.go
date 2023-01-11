@@ -183,6 +183,23 @@ func (BizWlt) TableName() string {
 	return "biz_wlt"
 }
 
+// BizWltTkn : 업무지갑토큰
+type BizWltTkn struct {
+	BizWltRegId string          `json:"biz_wallet_reg_id" gorm:"primary_key; column:biz_wlt_reg_id"` //업무지갑등록ID
+	CoinTknCd   string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                   //코인토큰코드
+	UseYn       string          `json:"use_fg" gorm:"column:use_yn"`                                 //사용여부
+	HoldTknQnt  decimal.Decimal `json:"holding_token_quantity" gorm:"column:hold_tkn_qnt"`           //보유토큰수량
+	Regdt       time.Time       `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr        string          `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt       sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr      string          `json:"modusr" gorm:"column:modifr"`                                 //수정자
+}
+
+// TableName : biz_wlt_tkn
+func (BizWltTkn) TableName() string {
+	return "biz_wlt_tkn"
+}
+
 // CoinMrkpInfo : 코인시세정보
 type CoinMrkpInfo struct {
 	BlkchnDvCd string `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"` //블록체인구분코드

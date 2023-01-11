@@ -31,6 +31,7 @@ type MmbNftCrdStkRwrd struct {
 	MmbRegId       string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`        //회원등록ID
 	NftCrdRegId    string          `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`  //NFT카드등록ID
 	RwrdRegId      string          `json:"reward_reg_id" gorm:"column:rwrd_reg_id"`                    //보상등록ID
+	StkRwrdStCd    string          `json:"stakg_reward_state_code" gorm:"column:stk_rwrd_st_cd"`       //스테이킹보상상태코드
 	NftTknId       int             `json:"nft_token_id" gorm:"column:nft_tkn_id"`                      //NFT토큰ID
 	RwrdBlkchnDvCd string          `json:"reward_blockchain_div_code" gorm:"column:rwrd_blkchn_dv_cd"` //보상블록체인구분코드
 	RwrdCoinTknCd  string          `json:"reward_coin_token_code" gorm:"column:rwrd_coin_tkn_cd"`      //보상코인토큰코드
@@ -38,6 +39,9 @@ type MmbNftCrdStkRwrd struct {
 	RwrdWltAddr    string          `json:"reward_wallet_address" gorm:"column:rwrd_wlt_addr"`          //보상지갑주소
 	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                             //등록일
 	Regr           string          `json:"regusr" gorm:"column:regr"`                                  //등록자
+	PaymReqdt      sql.NullTime    `json:"pmt_requestdate" gorm:"column:paym_reqdt"`                   //지급요청일
+	PaymCpldt      sql.NullTime    `json:"pmt_compdt" gorm:"column:paym_cpldt"`                        //지급완료일
+	PaymChgdt      sql.NullTime    `json:"pmt_chgdate" gorm:"column:paym_chgdt"`                       //지급변경일
 }
 
 // TableName : mmb_nft_crd_stk_rwrd

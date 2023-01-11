@@ -38,6 +38,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	{
 		rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
 		rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
+		rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
 	}
 }
 

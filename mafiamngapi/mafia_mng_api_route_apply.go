@@ -160,6 +160,16 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCart.POST("/recomcartlreg", RcmdCartRegReq)                      // W-MNG-CART-02-003 추천 카르텔 등록 요청
 		rgMngApiCart.POST("/recomcartldelete", RcmdCartDelReq)                   // W-MNG-CART-02-004 추천 카르텔 삭제 요청
 	}
+
+	// 공지사항
+	rgMngApiNoti := r.Group("/noticemttrs").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiNoti.POST("/noticemttrslistinquiry", NotiMttrListInqReq)          // W-MNG-NOT-01-001 공지사항 목록 조회
+		rgMngApiNoti.POST("/noticemttrsdetilinfoinquiry", NotiMttrDtlsInfoInqReq) // W-MNG-NOT-01-002 공지사항 상세 정보 조회
+		rgMngApiNoti.POST("/noticemttrssave", NotiMttrSaveReq)                    // W-MNG-NOT-01-003 공지사항 저장
+		rgMngApiNoti.POST("/noticemttrsdelete", NotiMttrDelReq)                   // W-MNG-NOT-01-004 공지사항 삭제
+	}
+
 }
 
 // GetMngMemInfo : 관리자 정보 조회
