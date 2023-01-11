@@ -32,8 +32,8 @@ services:
     image: fluentd:v1.14-1
     container_name: fluentd
     user: root # TODO Create fluentd s3 output plugin image. After that, delete this phase for using fluentd user makes more secure.
-#    ports:
-#      - "24224:24224"
+    ports:
+      - "24224:24224"
     volumes:
       - ./fluentd/fluent.conf:/fluentd/etc/fluent.conf
       - ./fluentd/entrypoint.sh:/bin/entrypoint.sh
