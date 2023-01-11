@@ -3,6 +3,7 @@ package database
 import (
 	"log" // "github.com/sirupsen/logrus"
 	"strings"
+	"time"
 
 	// user:password@cloudsql(project:zone:instanceId)/database
 	//_ "github.com/GoogleCloudPlatform/cloudsql-proxy/proxy/dialers/mysql"
@@ -38,6 +39,16 @@ func Initialize(target string) (*gorm.DB, error) {
 	}
 
 	db, err := gorm.Open(mysql.Open(dbConfig), gormConfig)
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Println("Database sqlDB  Error :", err)
+		panic(err)
+	}
+
+	sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(100)
 
 	db.Set("gorm:table_options", "charset=utf8mb4")
 
