@@ -596,6 +596,14 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 	// 트랜잭션 수수료
 	transferFee := trscInfo.TrmsCoinComm.BigFloat()
 
+	// 회원 지갑 테이블에 밸런스 확인
+	isOkMmbWltTable := IsEnoughCoinTkn(holdCoinQnt.BigFloat(), transferFee)
+	if !isOkMmbWltTable {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->IsEnoughCoinTkn", "holdCoinQnt: ", holdCoinQnt.BigFloat(), "transferFee: ", transferFee)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, isOkMmbWltTable)
+		return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+	}
+
 	var tx interface{}
 	var sendCoinTknErrMsg, funcName string
 	// 코인인지 토큰인지에 따라서 작업 분기
@@ -616,7 +624,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		// 트랜잭션 수수료 + 전송 금액
 		sendBalance := trscInfo.TrmsCoin.Add(trscInfo.TrmsCoinComm)
 
-		// 체인에 실제 밸런스 확인
+		// 체인에 실제 업무지갑 밸런스 확인
 		isOkReal := IsEnoughRealCoins(bizWltAddr, sendBalance.BigFloat(), ethsdk)
 		if !isOkReal {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->IsEnoughRealCoins", "bizWltAddr: ", bizWltAddr, "sendBalance: ", sendBalance.String())
