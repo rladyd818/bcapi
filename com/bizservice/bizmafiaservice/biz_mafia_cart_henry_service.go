@@ -1771,6 +1771,7 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo) (enc *utility
 		err = crdValid.Error
 		if err != nil {
 			enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cartNEnty)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			crdValid = nil
 			continue
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "NtryCartForNewMmb --> Find(&cartNEnty)", cartNEnty)
@@ -1785,15 +1786,16 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo) (enc *utility
 			err = crdValid.Error
 			if err != nil {
 				enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+				crdValid = nil
 				continue
 			}
 			if crdValid.RowsAffected < 1 {
 				enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+				crdValid = nil
 				continue
 			}
+			crdValid = nil
 		}
-
-		crdValid = nil
 
 		// 카르텔 상태에 따른 오류 확인
 		if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
@@ -1837,9 +1839,12 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo) (enc *utility
 		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
 		mmbNtryCarts = append(mmbNtryCarts, mmbNtryCart)
 
+		// for 문 내에서의 참조값들 초기화
 		cartNEnty.InitCartNEnty()
 		cart.InitCart()
 		mmbNtryCart.InitMmbNtryCart()
+		enc = nil
+		crdValid = nil
 	}
 
 	// DB 트랜잭션 시작

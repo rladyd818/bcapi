@@ -33,93 +33,100 @@ func drpfunctionname(db *gorm.DB) (bool, string, string) {
 	return true, "", ""
 }
 
-// MafNftCrdSaleInfoInqReqInfo : 마피아 NFT 카드 판매 정보 조회
-// @Summary : Drops에서 판매하는 마피아 NFT 카드 정보를 조회한다.
+// MafNftCrdSaleInfoInq : 마피아 NFT 카드 판매 정보 조회
+// @Summary : 마피아 NFT 카드의 판매 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiawlt.MafNftCrdSaleInfoInq, client web3.Client
+// @Param db *gorm.DB, pRequest *bmlmafiawlt.MafNftCrdSaleInfoInqReq, client web3.Client
 // @Return bool, string, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply
-func MafNftCrdSaleInfoInqReqInfo(db *gorm.DB, mMafNftCrdSaleInfoInq *bmlmafiadrp.MafNftCrdSaleInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply) {
+func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.MafNftCrdSaleInfoInqReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.MafNftCrdSaleInfoInqReply
 
-	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'").Order("moddt DESC").Limit(1)
-	dbWltInfo := db.Select("wlt_addr, coin_tkn_cd, hold_coin_qnt, (?)", smctrtSubQuery)
-	dbWltInfo = dbWltInfo.Table("mmb_wlt")
-	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	rows, err := dbWltInfo.Rows()
+	dbMafNftSaleInfo := db.Select(`
+		nft_sale_no,
+        nft_crd_dv_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,	
+		nft_crd_grd_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
+	    sale_qnt,
+	    sale_cplt_qnt,
+	    nft_nm,
+	    nft_destn,
+	    sale_st_cd,
+	    (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
+	    sale_legt_dv_cd,
+	    sale_legt_price,
+	    sale_img_url
+	`)
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Table("sale_nft_crd")
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100007'")
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Find(&ret)
+
+	err := dbMafNftSaleInfo.Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Rows", "mmb_reg_id", pMmbInfo.MmbRegId)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleListInq-->Find")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003)
 		return false, bcnmafiacommon.E001100003, bcnmafiacommon.E001100003Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
-	defer rows.Close()
 
-	for rows.Next() {
-		var (
-			wltAddr, smctrtAddr, coinTknCd string
-			holdCoinQnt                    decimal.Decimal
-		)
-		err := rows.Scan(&wltAddr, &coinTknCd, &holdCoinQnt, &smctrtAddr)
-		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->Scan")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
-			return false, bcnmafiacommon.E001100003, bcnmafiacommon.E001100003Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
-		}
+	// 현재 klaytn 판매정보만 추가
+	ok, errCd, errMsg, klayInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
+	}
+	ret.SaleCoinTknList = append(ret.SaleCoinTknList, klayInfo)
 
-		wltAddr = "0x" + wltAddr
+	/*
+		추후 결제 지원되는 코인토큰에 대해 SaleCoinTknList에 추가됨
+	*/
 
-		// var coinTknBalance *big.Float
-		var coinTknBalance string
-		switch coinTknCd {
-		case bcnmafiacommon.CoinTknKlay:
-			balance, err := client.GetBalance(context.Background(), wltAddr, nil)
-			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->GetBalance", "wlt_addr", wltAddr)
-				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100004, err.Error())
-				return false, bcnmafiacommon.E001100004, bcnmafiacommon.E001100004Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
-			}
+	return true, "", "", ret
+}
 
-			balanceStr := balance.String()
-			if strings.Compare(balanceStr, "0") == 0 {
-				coinTknBalance = "0.0"
-			} else {
-				base := balanceStr[:len(balanceStr)-18]
-				back := balanceStr[len(base):]
+// MafNftCrdSaleListInq : 마피아 NFT 카드 구매 정보 조회
+// @Summary : 마피아 NFT 카드의 구매 정보를 조회한다.
+// @Description :
+// @Param db *gorm.DB, pRequest *bmlmafiawlt.MafNftCrdPchInfoInqReq, client web3.Client
+// @Return bool, string, string, string, bmlmafiawlt.MafNftCrdPchInfoInqReply
+func MafNftCrdPchInfoInq(db *gorm.DB, pMafNftCrdPchInfoInqReq *bmlmafiadrp.MafNftCrdPchInfoInqReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdPchInfoInqReply) {
+	var ret bmlmafiadrp.MafNftCrdPchInfoInqReply
 
-				coinTknBalance = base + "." + back
-			}
+	dbMafNftSaleInfo := db.Select(`
+		nft_sale_no,
+        nft_crd_dv_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_dv_cd) as nft_crd_dv_nm,	
+		nft_crd_grd_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_crd_grd_cd) as nft_crd_grd_nm,
+	    sale_qnt,
+	    sale_cplt_qnt,
+	    nft_nm,
+	    nft_destn,
+	    sale_st_cd,
+	    (SELECT com_cd_nm FROM com_cd_info WHERE com_cd = sale_st_cd) as sale_st_nm,
+	    sale_legt_dv_cd,
+	    sale_legt_price,
+	    sale_img_url
+	`)
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Table("sale_nft_crd")
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100007'")
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Find(&ret)
 
-		case bcnmafiacommon.CoinTknKlayMafi:
-			// Mafi
-			coinTknBalance = holdCoinQnt.String()
-		}
-
-		// 추후 정책이 나오면 nft_crd테이블에 해당 컬럼들의 값을 가져와서 쓸 것인지 아니면 다른테이블(가격테이블)을 참고해서 가져와서 보여줄 것인지 보고 구현을 마무리해야함
-		var saleCoinQntDec decimal.Decimal
-		dbCrdPrice := db.Select("sale_coin_qnt")
-		dbCrdPrice = dbCrdPrice.Table("nft_crd_price_info")
-		dbCrdPrice = dbCrdPrice.Where("nft_crd_dv_cd = ? AND sale_coin_tkn_cd = ?", bcnmafiacommon.CardN, coinTknCd) // 임시로 고정
-		dbCrdPrice = dbCrdPrice.Take(&saleCoinQntDec)
-		if err := dbCrdPrice.Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqInfo-->dbCrdPrice.Scan", "coin_token_code", coinTknCd)
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003, err.Error())
-			return false, bcnmafiacommon.E001100004, bcnmafiacommon.E001100003Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
-		}
-
-		saleCoinQnt := saleCoinQntDec.String()
-
-		ret.TrscInfoList = append(ret.TrscInfoList, bmlmafiadrp.TrscInfoList{
-			CoinTknCd:       coinTknCd,
-			HoldCoinTknQnt:  coinTknBalance,
-			TrscCoinQnt:     saleCoinQnt,
-			TrscCommCoinQnt: "0",
-		})
+	err := dbMafNftSaleInfo.Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleListInq-->Find")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100003)
+		return false, bcnmafiacommon.E001100003, bcnmafiacommon.E001100003Msg, bmlmafiadrp.MafNftCrdPchInfoInqReply{}
 	}
 
-	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if ret.TrscInfoList == nil {
-		ret.TrscInfoList = make([]bmlmafiadrp.TrscInfoList, 0)
+	// 판매법정화폐 정보로 coinTknSlInfo를 얻음
+	ok, errCd, errMsg, coinTknSlInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdPchInfoInqReply{}
 	}
+
+	ret.BlkchnDvCd = pMafNftCrdPchInfoInqReq.BlkchnDvCd
+	ret.SaleCoinTknCd = pMafNftCrdPchInfoInqReq.SaleCoinTknCd
+	ret.SaleCoinTknNm = coinTknSlInfo.SaleCoinTknNm
+	ret.SaleCoinTknQnt = coinTknSlInfo.SaleCoinTknQnt
 
 	return true, "", "", ret
 }
