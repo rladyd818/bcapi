@@ -3,6 +3,7 @@ package mafiaapi
 import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	"bcapi/database"
 	"net/http"
 	"path/filepath"
 
@@ -33,6 +34,22 @@ var (
 func init() {
 }
 
+// ResetDb : gin context DB 재설정
+// @Summary :
+// @Description :
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func ResetDb(c *gin.Context) {
+	// db 생성
+	db, err := database.Initialize(useConfig.DataBaseTarget)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+	}
+
+	c.Set("db", db)
+	c.Next()
+}
+
 // AppSessTknCreReq : 앱 세션 토큰 생성 요청
 // @Summary
 // @Description
@@ -42,6 +59,7 @@ func init() {
 // @Success 200 {object}
 // @Failure 400 {string}
 func AppSessTknCreReq(c *gin.Context) {
+
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -72,6 +90,9 @@ func AppSessTknCreReq(c *gin.Context) {
 			})
 			return
 		} else {
+
+			ResetDb(c)
+
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
