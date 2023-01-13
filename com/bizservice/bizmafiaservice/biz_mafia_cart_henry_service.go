@@ -1771,6 +1771,7 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo) (enc *utility
 		err = crdValid.Error
 		if err != nil {
 			enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cartNEnty)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			crdValid = nil
 			continue
 		}
 		utility.PrintLog(bcncommon.SystemLogDebug, "NtryCartForNewMmb --> Find(&cartNEnty)", cartNEnty)
@@ -1785,15 +1786,16 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo) (enc *utility
 			err = crdValid.Error
 			if err != nil {
 				enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+				crdValid = nil
 				continue
 			}
 			if crdValid.RowsAffected < 1 {
 				enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+				crdValid = nil
 				continue
 			}
+			crdValid = nil
 		}
-
-		crdValid = nil
 
 		// 카르텔 상태에 따른 오류 확인
 		if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
@@ -1837,9 +1839,12 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo) (enc *utility
 		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
 		mmbNtryCarts = append(mmbNtryCarts, mmbNtryCart)
 
+		// for 문 내에서의 참조값들 초기화
 		cartNEnty.InitCartNEnty()
 		cart.InitCart()
 		mmbNtryCart.InitMmbNtryCart()
+		enc = nil
+		crdValid = nil
 	}
 
 	// DB 트랜잭션 시작
@@ -4099,7 +4104,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	// 차단된 회원은 댓글을 달 수 없음
+	// 차단된 회원은 댓글을 달 수 없음 - 내가 게시자를 차단한 경우 댓글을 달 수 없음. 반대로 나는 게시자를 차단하지 않았지만, 게시자가 나를 차단했을 때는 댓글 작성이 가능하지만, 게시자는 나의 댓글을 볼 수는 없음.
 	if len(postNBlk.PrtsCartPostRegId) > 0 {
 		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201114, bcnmafiacommon.E001201114Caus, bcnmafiacommon.E001201114Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()

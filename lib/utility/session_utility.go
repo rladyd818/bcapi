@@ -119,17 +119,17 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		defer rClient.Close()
 
 		// 24시간 만료 체크  24, 1440
-		//if tokenTimeStampUTCGap > 0 {
-		//
-		//	// 토큰 삭제
-		//	err = rClient.DelKey(pTkn)
-		//	if err != nil {
-		//		PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-		//		PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
-		//	}
-		//
-		//	return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
-		//}
+		if tokenTimeStampUTCGap > 0 {
+
+			// 토큰 삭제
+			err = rClient.DelKey(pTkn)
+			if err != nil {
+				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
+			}
+
+			return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+		}
 
 		// Redis 보안토큰 조회
 		err = rClient.GetKey(pTkn, redisTokenInfoData)

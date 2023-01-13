@@ -597,6 +597,21 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 		return false, bcnmafiacommon.E000800017, bcnmafiacommon.E000800017Msg
 	}
 
+	// otp 동작 확인용 코드
+	code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GenerateCode", "otp GenerateCode error")
+		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg
+	}
+
+	// otp체크
+	valid := totp.Validate(pKlytGftReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->Validate", "OTP Invalid passcode!")
+		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->OTP code compare", "Generated otp code: ", code, "request otp code: ", pKlytGftReq.GoglOtimpCertNo)
+		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg
+	}
+
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
@@ -675,7 +690,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
-	err := row.Scan(&nftCrdRegId, &nftTknId, &mmbRegId, &giftMmbRegId)
+	err = row.Scan(&nftCrdRegId, &nftTknId, &mmbRegId, &giftMmbRegId)
 	if err != nil {
 		dbGiftReqTx.Rollback() // 에러시 rollback
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Scan", err.Error())
