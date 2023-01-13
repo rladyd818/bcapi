@@ -103,6 +103,14 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 // @Return bool, string, string, string
 func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
 
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
+	dbMmbInfo := db.Table("mmb_info").Where("pin_no = ?", hashPinNo).Take(&bmlmafiamem.MmbInfo{})
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Take")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg
+	}
+
 	var nftCrd dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")

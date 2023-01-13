@@ -10,6 +10,7 @@ type KlytStkReq struct {
 type KlytStkRls struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+	Pin_No   string `json:"pinnumber" binding:"required"`       //핀번호
 }
 
 // 스테이킹메인정보조회 요청
