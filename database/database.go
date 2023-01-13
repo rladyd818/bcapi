@@ -39,6 +39,10 @@ func Initialize(target string) (*gorm.DB, error) {
 	}
 
 	db, err := gorm.Open(mysql.Open(dbConfig), gormConfig)
+	if err != nil {
+		log.Println("Database Initialize  Error :", err)
+		panic(err)
+	}
 
 	sqlDB, err := db.DB()
 	if err != nil {
@@ -51,11 +55,6 @@ func Initialize(target string) (*gorm.DB, error) {
 	sqlDB.SetMaxOpenConns(100)
 
 	db.Set("gorm:table_options", "charset=utf8mb4")
-
-	if err != nil {
-		log.Println("Database Initialize  Error :", err)
-		panic(err)
-	}
 
 	// log.Println("Database Initialize End")
 	// log.Println("DBL LOG E----------------------------------------------------------------------")
