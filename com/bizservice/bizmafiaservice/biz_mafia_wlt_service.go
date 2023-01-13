@@ -629,7 +629,11 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 			// 업무지갑 가져옴 (현재는 임의로 첫 번째 업무지갑 가져옴)
 			var bizWlt dbmlmafiacommon.BizWlt
-			dbBizWltInfo := db.Select("biz_wlt_reg_id, wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = ?", blkchnDvCd, bizWltRegId).Scan(&bizWlt)
+			dbBizWltInfo := db.Select("bw.biz_wlt_reg_id, bw.wlt_addr, bw.wlt_psw, bw.hold_coin_qnt, bwt.hold_tkn_qnt")
+			dbBizWltInfo = dbBizWltInfo.Table("biz_wlt bw")
+			dbBizWltInfo = dbBizWltInfo.Joins("JOIN biz_wlt_tkn bwt ON bw.biz_wlt_reg_id = bwt.biz_wlt_reg_id")
+			dbBizWltInfo = dbBizWltInfo.Where("use_yn = 'Y' AND bw.blkchn_dv_cd = ? AND bw.biz_wlt_reg_id = ?", blkchnDvCd, bizWltRegId)
+			dbBizWltInfo = dbBizWltInfo.Scan(&bizWlt)
 			if err := dbBizWltInfo.Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbBizWltInfo.Scan")
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
@@ -1165,7 +1169,11 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			/*
 				실제 체인상의 코인 혹은 토큰 밸런스 가져오는 프로세스
 			*/
-			updateMap := map[string]interface{}{
+			bizCoinUpdateMap := map[string]interface{}{
+				"moddt": srvrTime,
+			}
+
+			bizTknUpdateMap := map[string]interface{}{
 				"moddt": srvrTime,
 			}
 
@@ -1197,7 +1205,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
-				updateMap["hold_coin_qnt"] = holdBalance
+				bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
 
 			case bcnmafiacommon.CoinTknKlay:
 				// 체인상 코인 가져옴
@@ -1226,7 +1234,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
-				updateMap["hold_coin_qnt"] = holdBalance
+				bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
 
 			case bcnmafiacommon.CoinTknKlayMafi:
 				// 체인상 토큰 가져옴
@@ -1243,7 +1251,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				}
 
 				// 보유 토큰
-				updateMap["hold_tkn_qnt"] = holdTknDec
+				bizTknUpdateMap["hold_tkn_qnt"] = holdTknDec
 
 				// 체인상 코인 가져옴
 				balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
@@ -1271,7 +1279,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 				}
-				updateMap["hold_coin_qnt"] = holdBalance
+				bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
 
 				// case bcnmafiacommon.CoinTknEthMafi:
 				// 	// 체인상 토큰 가져옴
@@ -1294,10 +1302,21 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 				// 	updateMap["hold_tkn_qnt"] = decimal.NewFromBigInt(holdTkn, -8)
 			}
 
+			switch pKlytWltWdrwReq.CoinTknCd {
+			case bcnmafiacommon.CoinTknKlayMafi:
+				// 업무 지갑 토큰에 보유토큰수량 반영
+				dbWltInfoUpdateReceiver := db.Table("biz_wlt_tkn").Where("biz_wlt_reg_id = ? AND coin_tkn_cd = ? AND use_yn = 'Y'", bizWlt.BizWltRegId, pKlytWltWdrwReq.CoinTknCd).UpdateColumns(bizTknUpdateMap)
+				if err := dbWltInfoUpdateReceiver.Error; err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbWltInfoUpdateReceiver UpdateColumns", "bizTknUpdateMap: ", bizTknUpdateMap)
+					utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
+				}
+			}
+
 			// 업무 지갑에 보유코인수량 변경 반영
-			dbWltInfoUpdateReceiver := db.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlt.BizWltRegId, blkchnDvCd).UpdateColumns(updateMap)
+			dbWltInfoUpdateReceiver := db.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlt.BizWltRegId, blkchnDvCd).UpdateColumns(bizCoinUpdateMap)
 			if err := dbWltInfoUpdateReceiver.Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbWltInfoUpdateReceiver UpdateColumns", "updateMap: ", updateMap)
+				utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->dbWltInfoUpdateReceiver UpdateColumns", "bizCoinUpdateMap: ", bizCoinUpdateMap)
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 				return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
 			}
