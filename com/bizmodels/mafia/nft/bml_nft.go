@@ -225,10 +225,11 @@ type MmbUtltyNftCrdRegInq struct {
 
 // 클레이튼선물요청
 type KlytGftReq struct {
-	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
-	GftMmbNo string `json:"gift_member_number" binding:"required"` //선물회원번호
-	NftCrdNo string `json:"nft_card_number" binding:"required"`    //NFT카드번호
-	Pin_No   string `json:"pinnumber" binding:"required"`          //핀번호
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	GftMmbNo        string `json:"gift_member_number" binding:"required"`      //선물회원번호
+	NftCrdNo        string `json:"nft_card_number" binding:"required"`         //NFT카드번호
+	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 
 // NFT거래요청 요청
