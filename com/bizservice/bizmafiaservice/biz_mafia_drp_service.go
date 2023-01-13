@@ -658,7 +658,7 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 		sale_img_url
 	`)
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Table("sale_nft_crd")
-	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004'")
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100005'")
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Find(&ret.NftCrdSaleList)
 	if err := dbSaleNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "SaleNftCrdListInqReqJob-->Scan")
