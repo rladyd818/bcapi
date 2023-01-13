@@ -721,6 +721,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	if err := dbGiftReqTx.Commit().Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Commit", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
+		dbGiftReqTx.Rollback() // 에러시 rollback
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
@@ -1412,6 +1413,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 						if err != nil {
 							utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->ParseInt(tokenId)", "param.Value", param.Value)
 							utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800015Msg, err.Error())
+							tx.Rollback()
 							return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
 						}
 
@@ -1425,6 +1427,7 @@ func NftCrdMing(db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client w
 			// 실패일 때 처리
 			utility.PrintLog(bcncommon.SystemLogError, "NftCrdMing->CheckTxStatus", "tx Failed")
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800015Msg)
+			tx.Rollback()
 			return nftCrdMingReply, false, bcnmafiacommon.E000800015, bcnmafiacommon.E000800015Msg
 		}
 

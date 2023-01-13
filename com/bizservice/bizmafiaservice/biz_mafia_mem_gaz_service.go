@@ -833,6 +833,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 
 			if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfos).Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "MmbWtddt-->mmbNtryCart", err.Error())
+				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
@@ -1161,6 +1162,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 	} else {
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
 		utility.PrintLog(bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700025Msg)
+		tx.Rollback()
 		return false, bcnmafiacommon.E000700025, bcnmafiacommon.E000700025Msg
 	}
 	// 트랜잭션 COMMIT or 오류시 Rollback
