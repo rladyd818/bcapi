@@ -13,6 +13,7 @@ type MmbDvic struct {
 	OsVer    string       `json:"opsys_version" gorm:"column:os_ver"`                  //OS버전
 	DvicStCd string       `json:"device_state_code" gorm:"column:dvic_st_cd"`          //디바이스상태코드
 	PushId   string       `json:"push_id" gorm:"column:push_id"`                       //PUSHID
+	AppVer   string       `json:"app_version" gorm:"column:app_ver"`                   //앱버전
 	Regdt    time.Time    `json:"registdate" gorm:"autoCreateTime:nano; column:regdt"` //등록일
 	Moddt    sql.NullTime `json:"moddate" gorm:"column:moddt"`                         //수정일
 }
