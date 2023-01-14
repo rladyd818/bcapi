@@ -315,14 +315,14 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)            // CART-26-001	카르텔 알림 조회 요청
 	}
 
-	// 테스트용
-	rgAppApiTest := r.Group("/test")
-	{
-		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
-		rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
-		rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
-		rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
-	}
+	//// 테스트용
+	//rgAppApiTest := r.Group("/test")
+	//{
+	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	//	rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
+	//	rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
+	//	rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+	//}
 }
 
 // GetMmbInfo : 회원 정보 조회
