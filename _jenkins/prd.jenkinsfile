@@ -38,17 +38,6 @@ pipeline {
       }
     }
 
-    stage("Suspend AutoScaling Launch") {
-      steps {
-        sh '''
-          ASG_NAME=$(aws autoscaling describe-auto-scaling-groups --region ap-northeast-2 | jq -r '.AutoScalingGroups[].AutoScalingGroupName' | grep mafia-bnd-prd)
-          echo "AutoScalingGroup Name - $ASG_NAME"
-          echo $ASG_NAME > asg_name.txt
-          aws autoscaling suspend-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
-        '''
-      }
-    }
-
     stage ("Revision") {
       steps {
         sh '''
@@ -82,13 +71,5 @@ pipeline {
       }
     }
 
-    stage("Resume AutoScaling Launch") {
-      steps {
-        sh '''
-          ASG_NAME=$(cat asg_name.txt)
-          aws autoscaling resume-processes --auto-scaling-group-name $ASG_NAME --scaling-processes Launch
-        '''
-      }
-    }
   }
 }
