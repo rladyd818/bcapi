@@ -58,8 +58,14 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// 회원 디바이스 정보 존재 체크
 	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
 
+	// UDID와 PUSH ID 가 같을 경우 웹으로 인식하고 접속구분을 모바일웹 접속으로 강제 변경
+	if strings.Compare(pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.PushId) == 0 {
+		pAppSessTknReqInfo.CntnDvCd = "CM00500003"
+	}
+
 	// 앱 접속 시 디바이스 정보 처리
 	if strings.Compare(pAppSessTknReqInfo.CntnDvCd, "CM00500001") == 0 {
+
 		// 회원 디바이스 정보 등록
 		if mmbDvicCnt == 0 {
 			newMmbDvic := dbmlmafiamem.MmbDvic{
@@ -69,6 +75,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 				OsVer:    pAppSessTknReqInfo.OsVer,
 				DvicStCd: "AP00400001",
 				PushId:   pAppSessTknReqInfo.PushId,
+				AppVer:   pAppSessTknReqInfo.AppVer,
 			}
 
 			if err := db.Create(&newMmbDvic).Error; err != nil {
@@ -82,6 +89,21 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 				utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 			}
+
+			// 앱 버전 정보 없을 경우 수집
+			//srvrTime, _ = utility.GetSrvrTime(db)
+			//if len(mmbDvic.AppVer) <= 0 {
+			//	dMmbDvic := db.Table("mmb_dvic").Where("mmb_reg_id = ?", mmbDvic.MmbRegId).Where("udid = ?", mmbDvic.Udid)
+			//	err = dMmbDvic.Updates(map[string]interface{}{
+			//		"os_ver":   pAppSessTknReqInfo.OsVer,
+			//		"moddt": srvrTime,
+			//	}).Error
+			//	if err != nil {
+			//		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->update mmb_dvic", err.Error())
+			//		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+			//	}
+			//}
+
 		}
 
 		// 앱 버전 정보 조회
