@@ -89,6 +89,21 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 				utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 			}
+
+			// 앱 버전 정보 없을 경우 수집
+			//srvrTime, _ = utility.GetSrvrTime(db)
+			//if len(mmbDvic.AppVer) <= 0 {
+			//	dMmbDvic := db.Table("mmb_dvic").Where("mmb_reg_id = ?", mmbDvic.MmbRegId).Where("udid = ?", mmbDvic.Udid)
+			//	err = dMmbDvic.Updates(map[string]interface{}{
+			//		"os_ver":   pAppSessTknReqInfo.OsVer,
+			//		"moddt": srvrTime,
+			//	}).Error
+			//	if err != nil {
+			//		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->update mmb_dvic", err.Error())
+			//		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+			//	}
+			//}
+
 		}
 
 		// 앱 버전 정보 조회
