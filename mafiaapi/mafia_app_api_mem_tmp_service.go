@@ -289,7 +289,6 @@ func revokeApple(c *gin.Context) {
 }
 
 func testPanic(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -306,7 +305,7 @@ func testPanic(c *gin.Context) {
 			return
 		}
 
-		enc := bizmafiaservice.EventPanic(db, mmbInfo, reqInfo.D.(*bmlmafiamem.PanicReq))
+		enc := bizmafiaservice.EventPanic(mmbInfo, reqInfo.D.(*bmlmafiamem.PanicReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if !enc.Yn() {

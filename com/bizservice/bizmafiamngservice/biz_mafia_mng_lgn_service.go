@@ -68,7 +68,7 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -167,7 +167,7 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 	}
 
 	// 세션토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -199,7 +199,7 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgout(db *gorm.DB, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
+func AdmnLgout(pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
 
 	var (
 		rClient utility.RedisClient

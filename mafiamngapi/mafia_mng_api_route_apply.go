@@ -234,7 +234,7 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
-		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 		utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 		utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
 		utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
