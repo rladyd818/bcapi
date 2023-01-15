@@ -128,7 +128,6 @@ func FstLgnPwdChgReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func AdmnLgoutReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -147,7 +146,7 @@ func AdmnLgoutReq(c *gin.Context) {
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
 		// 로그아웃 처리
-		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgout(db, admnLgoutReqInfo.D.(*bmlmafiamnglgn.AdmnLgoutReqInfo), tokenKey)
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgout(admnLgoutReqInfo.D.(*bmlmafiamnglgn.AdmnLgoutReqInfo), tokenKey)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
