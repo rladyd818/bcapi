@@ -40,6 +40,7 @@ type MmbWltTrscInfo struct {
 	InoutDvCd    string          `json:"insouts_div_code" gorm:"column:inout_dv_cd"`                //내외부구분코드
 	BlkchnDvCd   string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`            //블록체인구분코드
 	CoinTknCd    string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                 //코인토큰코드
+	WltTrscDvCd  string          `json:"wallet_transaction_div_code" gorm:"column:wlt_trsc_dv_cd"`  //지갑거래구분코드
 	TrmsDvCd     string          `json:"tranmsn_div_code" gorm:"column:trms_dv_cd"`                 //전송구분코드
 	TrmsStCd     string          `json:"tranmsn_state_code" gorm:"column:trms_st_cd"`               //전송상태코드
 	WdrwMmbRegId string          `json:"withdrawal_member_reg_id" gorm:"column:wdrw_mmb_reg_id"`    //출금회원등록ID
