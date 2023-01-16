@@ -459,7 +459,6 @@ func FrndNpotNotcSettpReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func ApndFileRegUrlReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -475,7 +474,7 @@ func ApndFileRegUrlReq(c *gin.Context) {
 		}
 
 		// 첨부파일등록URL생성
-		apndFileRegUrlReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.ApndFileRegUrl(db, apndFileRegUrlReqInfo.D.(*bmlmafiacommon.ApndFileRegUrlReqInfo))
+		apndFileRegUrlReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.ApndFileRegUrl(apndFileRegUrlReqInfo.D.(*bmlmafiacommon.ApndFileRegUrlReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

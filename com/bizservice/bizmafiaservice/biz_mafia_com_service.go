@@ -38,7 +38,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func DummyFunction(db *gorm.DB) (bool, string, string) {
+func DummyFunction() (bool, string, string) {
 	return true, "", ""
 }
 
@@ -130,9 +130,10 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
+	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken("b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
@@ -146,6 +147,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		RsaPublicKey:    "",
 		AppRsaPublicKey: "",
 		SessionAesKey:   "",
+		CurCntnHr:       sessHr,
 	}
 	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -496,7 +498,7 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 // @Description :
 // @Param : db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo
 // @Return : string, bool, string, string
-func ApndFileRegUrl(db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo) (bmlmafiacommon.ApndFileRegUrlReplyInfo, bool, string, string) {
+func ApndFileRegUrl(pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo) (bmlmafiacommon.ApndFileRegUrlReplyInfo, bool, string, string) {
 	var (
 		apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
 		bucketUrl               string
