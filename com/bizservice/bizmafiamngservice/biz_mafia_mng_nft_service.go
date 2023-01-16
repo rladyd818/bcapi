@@ -1607,23 +1607,23 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafC
 
 	switch pMafCrdStkListInq.StkHistTrmSrchDvCd {
 	case "NF01000001":
-		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_regdt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt)
-		dbStkHistInfo = dbStkHistInfo.Scopes(utility.MblePaginate(int(pMafCrdStkListInq.PageNo), int(pMafCrdStkListInq.Pagerecnum), "mncsh.stk_regdt DESC"))
+		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_regdt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_regdt DESC")
 	case "NF01000002":
-		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt)
-		dbStkHistInfo = dbStkHistInfo.Scopes(utility.MblePaginate(int(pMafCrdStkListInq.PageNo), int(pMafCrdStkListInq.Pagerecnum), "mncsh.stk_reledt DESC"))
+		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_reledt DESC")
 	default:
 		// 스테이킹이력기간검색구분코드 에러
 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->StkHistTrmSrchDvCd error", pMafCrdStkListInq.StkHistTrmSrchDvCd)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400018)
 		return false, bcnmafiamngcommon.ME000400018, bcnmafiamngcommon.ME000400018Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
-	dbStkHistInfo = dbStkHistInfo.Scan(&ret.StkList)
-	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->dbStkHistInfo.Scan", err.Error())
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pMafCrdStkListInq.PageNo, pMafCrdStkListInq.Pagerecnum, &ret.StkList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400017)
 		return false, bcnmafiamngcommon.ME000400017, bcnmafiamngcommon.ME000400017Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.StkList == nil {

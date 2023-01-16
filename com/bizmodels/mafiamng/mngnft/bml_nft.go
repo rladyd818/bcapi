@@ -218,7 +218,8 @@ type Stk struct {
 
 // 마피아카드스테이킹목록조회 회신
 type MafCrdStkListInqReply struct {
-	StkList []Stk `json:"stakg_list"` //스테이킹목록
+	StkList  []Stk                   `json:"stakg_list"` //스테이킹목록
+	PageInfo *utility.SimplyPageInfo `json:"page_info"`  //페이지정보
 }
 
 // 마피아카드스테이킹보상목록조회 요청
