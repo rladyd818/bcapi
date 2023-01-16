@@ -394,7 +394,6 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg-->MaxRcmdCartRegSeq-->Find", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800006, err.Error())
-		tx.Rollback()
 		return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
 	}
 
@@ -410,7 +409,6 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
-			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
@@ -469,7 +467,6 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
-			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
