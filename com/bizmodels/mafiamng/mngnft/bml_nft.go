@@ -192,7 +192,8 @@ type MafCrdGft struct {
 
 // 마피아카드선물목록조회 회신
 type MafCrdGftListInqReply struct {
-	MafCrdGftList []MafCrdGft `json:"mafi_card_gift_list"` //마피아카드선물목록
+	MafCrdGftList []MafCrdGft             `json:"mafi_card_gift_list"` //마피아카드선물목록
+	PageInfo      *utility.SimplyPageInfo `json:"page_info"`           //페이지정보
 }
 
 // 마피아카드스테이킹목록조회 요청
