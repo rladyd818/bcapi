@@ -5286,7 +5286,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			Table(`cte c`).
 			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
 
-		err = db.Scopes(utility.MblePaginate(int(1), int(10), `ordstr, ComentLvl, Regdt`)).
+		err = db.Scopes(utility.MblePaginate(1, 10, `ordstr, ComentLvl, Regdt`)).
 			Raw(`with recursive cte (ComentNo
 					, coment_reg_id
 					, prts_coment_reg_id
@@ -6990,7 +6990,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 			Table(`cte c`).
 			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
 
-		err = db.Scopes(utility.MblePaginate(int(1), int(10), `ordstr, ComentLvl, Regdt`)).
+		err = db.Scopes(utility.MblePaginate(1, 10, `ordstr, ComentLvl, Regdt`)).
 			Raw(`with recursive cte (ComentNo
 					, coment_reg_id
 					, prts_coment_reg_id
@@ -8010,7 +8010,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 			Table(`cte c`).
 			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
 
-		err = db.Scopes(utility.MblePaginate(int(1), int(10), `ordstr, ComentLvl, Regdt`)).
+		err = db.Scopes(utility.MblePaginate(1, 10, `ordstr, ComentLvl, Regdt`)).
 			Raw(`with recursive cte (ComentNo
 					, coment_reg_id
 					, prts_coment_reg_id

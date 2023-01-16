@@ -4,7 +4,6 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
@@ -17,7 +16,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
-func BrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcommon.BrdListInqReq) (bmlmafiamngcommon.BrdListInqReply, bool, string, string) {
+func BrdListInq(db *gorm.DB, pRequest *bmlmafiamngcommon.BrdListInqReq) (bmlmafiamngcommon.BrdListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcommon.BrdListInqReply
 		brds  []bmlmafiamngcommon.BrdList

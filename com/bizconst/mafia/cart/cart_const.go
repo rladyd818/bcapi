@@ -50,10 +50,6 @@ const (
 	CartMmbLvGangster = "CA00400004" //	갱스터
 	CartMmbLvCommon   = "CA00400005" //	시민
 
-	//언더보스임명상태코드
-	UndbosAppott  = "CA00500001" //	언더보스임명
-	UndbosDismssl = "CA00500002" //	언더보스해임
-
 	// 게시판 유형코드
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
@@ -68,10 +64,6 @@ const (
 	CartPostTempSave = "CA00900001" // 임시저장
 	CartPosting      = "CA00900002" // 게시중
 	CartPostDeleted  = "CA00900003" // 삭제
-
-	// 공감아이콘코드
-	SympatyIconSmile  = "CA01100001" // 😊
-	SympatyIconCrying = "CA01100002" // 😂
 
 	// 투표상태코드
 	VotReg        = "CA01500001" // 등록
@@ -108,23 +100,6 @@ const (
 	DtFmtSpaceStr          = " "    // 클라이언트에서 보내주는 일시 포맷의 공백 구분자
 	TmLocation             = "Asia/Seoul"
 
-	// 앱으로부터 받은 데이터 포맷
-	DBInitTime = "1960-01-01 am:00:00"
-
-	// push
-	PushMsgPathDv                     = " > "
-	PushMsgSpace                      = " "
-	PushMsgNewLine                    = "\n"
-	PushMsgNewPostForFriendsTitleTail = "님의 새로운 게시글 알림"
-	PushMsgNewPostForFriendsCttMiddle = "님이 "
-	PushMsgNewPostForFriendsCttTail   = "으로 글을 작성하였습니다."
-	PushMsgNewNoticemttrsTitleTail    = " 공지 알림"
-	PushMsgNewNoticemttrsCttMiddle    = "에서 공지가 도착했습니다."
-	PushMsgNewComentTitleTail         = " 게시글 댓글 알림"
-	PushMsgNewComentCttTail           = "에 댓글을 남겼습니다."
-	PushMsgNewSymptyTitleTail         = " 게시글 감정 표현 알림"
-	PushMsgNewSymptyCttTail           = "에 감정을 표현했습니다."
-
 	// 알림유형코드
 	NotcTyCdMafiaNotc     = "AL00100001" // 마피아 공지 알림
 	NotcTyCdFrnd          = "AL00100002" // 친구 알림
@@ -135,14 +110,6 @@ const (
 	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
 	NotcTyCdCartNewSympty = "AL00100008" // 카르텔 게시글 감정 표현 알림
 	NotcTyCdCartMmbStStop = "AL00100009" // 카르텔 회원 정지 알림
-
-	// 알림 링크(이동)화면코드
-	PushLnkCdNewPostForFriends = "CM00200606" // 친구에게 나의 게시글 작성 알림 링크코드
-	PushLnkCdNewJoinCart       = "CM00200600" // 카르텔 가입 승인 알림 링크코드
-	PushLnkCdNewNoticemttrs    = "CM00200083" // 카르텔 공지사항 등록 알림 링크코드
-	PushLnkCdNewComentAtMyPost = "CM00200606" // 카르텔 게시판 본인 게시글에 댓글 등록 알림 링크코드
-	PushLnkCdNewSymptyAtMyPost = "CM00200606" // 카르텔 게시판 게시글에 감정 등록 알림 링크코드
-	PushLnkCdMmbStopCart       = "CM00200600" // 카르텔 회원 정지 알림 링크코드
 
 	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
 	CdGrpIdSymptyIcon     = "CA011" // 	공감아이콘 그룹코드
