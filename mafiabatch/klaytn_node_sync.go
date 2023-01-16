@@ -333,12 +333,13 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	}
 
 	wltTrsc := dbmlmafiawlt.MmbWltTrscInfo{
-		TrscRegId:  utility.MakeBizID("T", 5),
-		InoutDvCd:  "CM00600002", // 외부
-		BlkchnDvCd: blkchnDvCd,
-		CoinTknCd:  coinTknCd,
-		TrmsDvCd:   trmsDvCd,
-		TrmsStCd:   trmsStCdTransmitting,
+		TrscRegId:   utility.MakeBizID("T", 5),
+		InoutDvCd:   "CM00600002", // 외부
+		BlkchnDvCd:  blkchnDvCd,
+		CoinTknCd:   coinTknCd,
+		WltTrscDvCd: "WL00700001", // 지갑 전송
+		TrmsDvCd:    trmsDvCd,
+		TrmsStCd:    trmsStCdTransmitting,
 		//WdrwMmbRegId: null,
 		WdrwWltAddr:  wdrwWltAddr,
 		RcvMmbRegId:  rcvMmbRegId,
