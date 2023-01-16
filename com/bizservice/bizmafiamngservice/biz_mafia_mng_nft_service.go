@@ -128,7 +128,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
 	}
@@ -1531,14 +1531,16 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.Ma
 		`)
 	dbCrdTrscInfo = dbCrdTrscInfo.Table("nft_crd_trsc_info ncti")
 	dbCrdTrscInfo = dbCrdTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncti.nft_crd_reg_id")
-	dbCrdTrscInfo = dbCrdTrscInfo.Scopes(utility.MblePaginate(int(pMafCrdTrscListInq.PageNo), int(pMafCrdTrscListInq.Pagerecnum), "regdt DESC"))
 	dbCrdTrscInfo = dbCrdTrscInfo.Where("nc.nft_crd_no = ? AND ncti.trddy BETWEEN ? AND ?", pMafCrdTrscListInq.NftCrdNo, pMafCrdTrscListInq.TrscTrmStrdt, pMafCrdTrscListInq.TrscTrmEnddt)
-	dbCrdTrscInfo = dbCrdTrscInfo.Scan(&ret.MafCrdTrscList)
-	if err := dbCrdTrscInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->dbCrdTrscInfo.Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015)
+	dbCrdTrscInfo = dbCrdTrscInfo.Order("regdt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbCrdTrscInfo, pMafCrdTrscListInq.PageNo, pMafCrdTrscListInq.Pagerecnum, &ret.MafCrdTrscList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015, err.Error())
 		return false, bcnmafiamngcommon.ME000400015, bcnmafiamngcommon.ME000400015Msg, bmlmafiamngnft.MafCrdTrscListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MafCrdTrscList == nil {

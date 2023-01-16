@@ -168,7 +168,8 @@ type MafCrdTrsc struct {
 
 // 마피아카드거래목록조회 회신
 type MafCrdTrscListInqReply struct {
-	MafCrdTrscList []MafCrdTrsc `json:"mafi_card_transaction_list"` //마피아카드거래목록                  //트랜잭션ID
+	MafCrdTrscList []MafCrdTrsc            `json:"mafi_card_transaction_list"` //마피아카드거래목록
+	PageInfo       *utility.SimplyPageInfo `json:"page_info"`                  //페이지정보
 }
 
 // 마피아카드선물목록조회 요청
