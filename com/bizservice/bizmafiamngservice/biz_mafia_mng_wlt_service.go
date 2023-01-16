@@ -434,12 +434,14 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbWltDptwdlListInq *bmlmafiamngwl
 		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trsn_id = ?", pMmbWltDptwdlListInq.TrsnId)
 	}
 
-	dbWltTrscInfo = dbWltTrscInfo.Scan(&ret.MmbWltDptwdlList)
-	if err := dbWltTrscInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltDptwdlListInq.PageNo, pMmbWltDptwdlListInq.Pagerecnum, &ret.MmbWltDptwdlList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->SimplyPagination", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500004)
 		return false, bcnmafiamngcommon.ME000500004, bcnmafiamngcommon.ME000500004Msg, bmlmafiamngwlt.MmbWltDptwdlListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MmbWltDptwdlList == nil {

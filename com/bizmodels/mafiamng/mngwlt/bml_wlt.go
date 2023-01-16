@@ -157,7 +157,8 @@ type MmbWltDptwd struct {
 
 // 회원지갑입출금목록조회 회신
 type MmbWltDptwdlListInqReply struct {
-	MmbWltDptwdlList []MmbWltDptwd `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
+	MmbWltDptwdlList []MmbWltDptwd           `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
+	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                    //페이지정보
 }
 
 // 회원지갑입출금상세정보조회 요청
