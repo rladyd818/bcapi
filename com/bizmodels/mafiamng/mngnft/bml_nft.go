@@ -1,5 +1,7 @@
 package mngnft
 
+import "bcapi/lib/utility"
+
 // 마피아카드목록조회 요청
 type MafCrdListInq struct {
 	// AdmnNo          string `json:"admin_number" binding:"required"`                 //관리자번호
@@ -37,7 +39,8 @@ type MafCrd struct {
 
 // 마피아카드목록조회 응답
 type MafCrdListInqReply struct {
-	MafCrdList []MafCrd `json:"mafi_card_list"` //마피아카드목록
+	MafCrdList []MafCrd                `json:"mafi_card_list"` //마피아카드목록
+	PageInfo   *utility.SimplyPageInfo `json:"page_info"`      //페이지정보
 }
 
 // 마피아카드상세정보조회 요청
