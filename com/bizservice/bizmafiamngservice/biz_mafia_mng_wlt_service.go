@@ -326,13 +326,15 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pMmbWltTrscListInq *bmlmafiamngwlt.Mm
 	// 전송 시작일과 종료일
 	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
-	dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltTrscListInq.PageNo), int(pMmbWltTrscListInq.Pagerecnum), "trmsdt DESC"))
-	dbWltTrscInfo = dbWltTrscInfo.Scan(&ret.MmbWltTrscList)
-	if err := dbWltTrscInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
+	dbWltTrscInfo = dbWltTrscInfo.Order("trmsdt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltTrscListInq.PageNo, pMmbWltTrscListInq.Pagerecnum, &ret.MmbWltTrscList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->SimplyPagination", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500003)
 		return false, bcnmafiamngcommon.ME000500003, bcnmafiamngcommon.ME000500003Msg, bmlmafiamngwlt.MmbWltTrscListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MmbWltTrscList == nil {

@@ -113,7 +113,8 @@ type MmbWltTrsc struct {
 
 // 회원지갑거래목록조회 회신
 type MmbWltTrscListInqReply struct {
-	MmbWltTrscList []MmbWltTrsc `json:"member_wallet_transaction_list"` //회원지갑거래목록
+	MmbWltTrscList []MmbWltTrsc            `json:"member_wallet_transaction_list"` //회원지갑거래목록
+	PageInfo       *utility.SimplyPageInfo `json:"page_info"`                      //페이지정보
 }
 
 // 회원지갑입출금목록조회 요청
