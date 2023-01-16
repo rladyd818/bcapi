@@ -242,7 +242,8 @@ type StkRwrd struct {
 
 // 마피아카드스테이킹보상목록조회 회신
 type MafCrdStkRwrdListInqReply struct {
-	StkRwrdList []StkRwrd `json:"stakg_reward_list"` //스테이킹보상목록
+	StkRwrdList []StkRwrd               `json:"stakg_reward_list"` //스테이킹보상목록
+	PageInfo    *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
 }
 
 // NFT 1155 Type Json
