@@ -113,13 +113,15 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltList
 	}
 
 	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
-	dbNftCrdInfo = dbNftCrdInfo.Scopes(utility.MblePaginate(int(pMmbWltListInq.PageNo), int(pMmbWltListInq.Pagerecnum), "regdt DESC"))
-	dbNftCrdInfo = dbNftCrdInfo.Scan(&ret.MmbWltList)
-	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
+	dbNftCrdInfo = dbNftCrdInfo.Order("regdt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMmbWltListInq.PageNo, pMmbWltListInq.Pagerecnum, &ret.MmbWltList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MmbWltList == nil {

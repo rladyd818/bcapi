@@ -1,5 +1,7 @@
 package mngwlt
 
+import "bcapi/lib/utility"
+
 // 회원지갑목록조회 요청
 type MmbWltListInq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                        //관리자번호
@@ -35,7 +37,8 @@ type MmbWlt struct {
 
 // 회원지갑목록조회 회신
 type MmbWltListInqReply struct {
-	MmbWltList []MmbWlt `json:"member_wallet_list"` //회원지갑목록
+	MmbWltList []MmbWlt                `json:"member_wallet_list"` //회원지갑목록
+	PageInfo   *utility.SimplyPageInfo `json:"page_info"`          //페이지정보
 }
 
 // 회원지갑상세정보조회 요청
