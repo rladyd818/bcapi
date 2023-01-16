@@ -3379,12 +3379,3 @@ func verifySMSSimpleCert(tx *gorm.DB, pTokenKey, pMmbRegId, pCphoneNo, pCertReqK
 	sucs = true
 	return
 }
-
-func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (enc *utility.ErrNCode) {
-	if pRequest.PanicBool {
-		utility.PrintLog(bcncommon.SystemLogError, "TEST", "!!!   P A N I C   !!! "+pMmbInfo.Nick)
-		utility.PrintLog(bcncommon.SystemLogError, "!!!   P A N I C   !!!", enc.Err())
-	}
-	enc = enc.NewErrNCode("테스트 PANIC", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, nil)
-	return
-}
