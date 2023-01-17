@@ -119,22 +119,21 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 	// 카드 검색일 구분 코드에 따른 분기처리
 	switch pMafCrdListInq.NftCrdSrcdyDvCd {
 	case "NF01100001":
-		dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt)
-		dbNftCrdInfo = dbNftCrdInfo.Scopes(utility.MblePaginate(int(pMafCrdListInq.PageNo), int(pMafCrdListInq.Pagerecnum), "regdt DESC"))
+		dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("regdt DESC")
 	case "NF01100002":
-		dbNftCrdInfo = dbNftCrdInfo.Where("moddt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt)
-		dbNftCrdInfo = dbNftCrdInfo.Scopes(utility.MblePaginate(int(pMafCrdListInq.PageNo), int(pMafCrdListInq.Pagerecnum), "moddt DESC"))
+		dbNftCrdInfo = dbNftCrdInfo.Where("moddt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("moddt DESC")
 	case "NF01100003":
-		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt)
-		dbNftCrdInfo = dbNftCrdInfo.Scopes(utility.MblePaginate(int(pMafCrdListInq.PageNo), int(pMafCrdListInq.Pagerecnum), "utlty_crd_istdt DESC"))
+		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("utlty_crd_istdt DESC")
 	}
 
-	dbNftCrdInfo = dbNftCrdInfo.Scan(&ret.MafCrdList)
-	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbNftCrdInfo.Scan", err.Error())
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MafCrdList == nil {
@@ -1532,14 +1531,16 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.Ma
 		`)
 	dbCrdTrscInfo = dbCrdTrscInfo.Table("nft_crd_trsc_info ncti")
 	dbCrdTrscInfo = dbCrdTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncti.nft_crd_reg_id")
-	dbCrdTrscInfo = dbCrdTrscInfo.Scopes(utility.MblePaginate(int(pMafCrdTrscListInq.PageNo), int(pMafCrdTrscListInq.Pagerecnum), "regdt DESC"))
 	dbCrdTrscInfo = dbCrdTrscInfo.Where("nc.nft_crd_no = ? AND ncti.trddy BETWEEN ? AND ?", pMafCrdTrscListInq.NftCrdNo, pMafCrdTrscListInq.TrscTrmStrdt, pMafCrdTrscListInq.TrscTrmEnddt)
-	dbCrdTrscInfo = dbCrdTrscInfo.Scan(&ret.MafCrdTrscList)
-	if err := dbCrdTrscInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->dbCrdTrscInfo.Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015)
+	dbCrdTrscInfo = dbCrdTrscInfo.Order("regdt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbCrdTrscInfo, pMafCrdTrscListInq.PageNo, pMafCrdTrscListInq.Pagerecnum, &ret.MafCrdTrscList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015, err.Error())
 		return false, bcnmafiamngcommon.ME000400015, bcnmafiamngcommon.ME000400015Msg, bmlmafiamngnft.MafCrdTrscListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MafCrdTrscList == nil {
@@ -1566,14 +1567,15 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pMafCrdGftListInq *bmlmafiamngnft.MafC
 		`)
 	dbGftTrscInfo = dbGftTrscInfo.Table("nft_crd_gft_trsc_info ncgti")
 	dbGftTrscInfo = dbGftTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncgti.nft_crd_reg_id")
-	dbGftTrscInfo = dbGftTrscInfo.Scopes(utility.MblePaginate(int(pMafCrdGftListInq.PageNo), int(pMafCrdGftListInq.Pagerecnum), "gft_trddy DESC"))
 	dbGftTrscInfo = dbGftTrscInfo.Where("nc.nft_crd_no = ? AND ncgti.gft_trddy BETWEEN ? AND ?", pMafCrdGftListInq.NftCrdNo, pMafCrdGftListInq.GftTrscTrmStrdt, pMafCrdGftListInq.GftTrscTrmEnddt)
-	dbGftTrscInfo = dbGftTrscInfo.Scan(&ret.MafCrdGftList)
-	if err := dbGftTrscInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdGftListInqReqInfo-->dbGftTrscInfo.Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400016)
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pMafCrdGftListInq.PageNo, pMafCrdGftListInq.Pagerecnum, &ret.MafCrdGftList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdGftListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400016, err.Error())
 		return false, bcnmafiamngcommon.ME000400016, bcnmafiamngcommon.ME000400016Msg, bmlmafiamngnft.MafCrdGftListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.MafCrdGftList == nil {
@@ -1605,23 +1607,23 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafC
 
 	switch pMafCrdStkListInq.StkHistTrmSrchDvCd {
 	case "NF01000001":
-		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_regdt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt)
-		dbStkHistInfo = dbStkHistInfo.Scopes(utility.MblePaginate(int(pMafCrdStkListInq.PageNo), int(pMafCrdStkListInq.Pagerecnum), "mncsh.stk_regdt DESC"))
+		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_regdt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_regdt DESC")
 	case "NF01000002":
-		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt)
-		dbStkHistInfo = dbStkHistInfo.Scopes(utility.MblePaginate(int(pMafCrdStkListInq.PageNo), int(pMafCrdStkListInq.Pagerecnum), "mncsh.stk_reledt DESC"))
+		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_reledt DESC")
 	default:
 		// 스테이킹이력기간검색구분코드 에러
 		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->StkHistTrmSrchDvCd error", pMafCrdStkListInq.StkHistTrmSrchDvCd)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400018)
 		return false, bcnmafiamngcommon.ME000400018, bcnmafiamngcommon.ME000400018Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
-	dbStkHistInfo = dbStkHistInfo.Scan(&ret.StkList)
-	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->dbStkHistInfo.Scan", err.Error())
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pMafCrdStkListInq.PageNo, pMafCrdStkListInq.Pagerecnum, &ret.StkList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400017)
 		return false, bcnmafiamngcommon.ME000400017, bcnmafiamngcommon.ME000400017Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.StkList == nil {
@@ -1648,14 +1650,16 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pMafCrdStkRwrdListInq *bmlmafiamng
 		`)
 	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkRwrdInfo = dbStkRwrdInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
-	dbStkRwrdInfo = dbStkRwrdInfo.Scopes(utility.MblePaginate(int(pMafCrdStkRwrdListInq.PageNo), int(pMafCrdStkRwrdListInq.Pagerecnum), "mncsr.paym_cpldt DESC"))
 	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.paym_cpldt BETWEEN ? AND ?", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
-	dbStkRwrdInfo = dbStkRwrdInfo.Scan(&ret.StkRwrdList)
-	if err := dbStkRwrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->dbStkRwrdInfo.Scan", err.Error())
+	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.paym_cpldt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->SimplyPagination", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400019)
 		return false, bcnmafiamngcommon.ME000400019, bcnmafiamngcommon.ME000400019Msg, bmlmafiamngnft.MafCrdStkRwrdListInqReply{}
 	}
+
+	ret.PageInfo = sp
 
 	// null반환 방지 코드
 	if ret.StkRwrdList == nil {
