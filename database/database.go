@@ -56,6 +56,8 @@ func Initialize(target string) (*gorm.DB, error) {
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(100)
 
+	log.Println("Database Initialize  sqlDB.Stats() :", sqlDB.Stats())
+
 	db.Set("gorm:table_options", "charset=utf8mb4")
 
 	// log.Println("Database Initialize End")
