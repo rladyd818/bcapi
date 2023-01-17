@@ -72,11 +72,3 @@ const (
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
 )
-
-var (
-	// blockchain division code to name
-	BlkchnCdToNm = map[string]string{
-		"BC00100001": "Klaytn",
-		"BC00100002": "Ethereum",
-	}
-)

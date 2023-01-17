@@ -16,14 +16,11 @@ import (
 	"fmt"
 	"github.com/gochain/gochain/v3/common/hexutil"
 	"google.golang.org/appengine"
-	"image"
-	"image/png"
 	"io"
 	"io/ioutil"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -83,8 +80,6 @@ var (
 	notAllowedString = " !@#$%^&*()-=_+`~[]\\{}|;':\",./<>?"
 	nickRuneSizeMax  = 20
 	stMsgRuneSizeMax = 30
-
-	qrFileNameSuffix = ".png"
 )
 
 func init() {
@@ -108,65 +103,6 @@ func init() {
 		google.New(authCnfgrn.AuthConfig.AuthPrvds.Google.Ky, authCnfgrn.AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
 		kakao.New(authCnfgrn.AuthConfig.AuthPrvds.Kakao.Ky, authCnfgrn.AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
-}
-
-// getQRUrl create QR image and upload bucket
-func getQRUrl(key *otp.Key) (url string, enc *utility.ErrNCode) {
-	var (
-		err error
-
-		qrFileName            string // qr 파일명
-		reverseKeyFront       string // otp 키의 역정렬 문자열의 앞자리
-		reverseKeyBack        string // otp 키의 역정렬 문자열의 뒷자리
-		reverseStrSeperateNum = 16   //otp 키의 역정렬 문자열의 분리위치 - otp 키는 총 32자리임
-
-		buf bytes.Buffer
-		img image.Image
-	)
-
-	// otp 키의 앞 10자리의 역정렬 문자
-	for i, v := range key.Secret() {
-		if i <= reverseStrSeperateNum {
-			reverseKeyFront = string(v) + reverseKeyFront
-		} else {
-			reverseKeyBack = string(v) + reverseKeyBack
-		}
-	}
-
-	// QR 이미지 파일명 : "QR" + otp키 앞 16자리의 역정렬 문자열 + 랜덤문자2자리 + otp키 뒤 16자리의 역정렬 문자열 + ".png" - 총문자열수 : 40
-	qrFileName = "QR" + reverseKeyFront + utility.MakeStrRandom(2) + reverseKeyBack + qrFileNameSuffix
-
-	// QR 이미지 생성
-	img, err = key.Image(200, 200)
-	if err != nil {
-		enc = enc.NewErrNCode("getQRUrl --> key.Image", bcnmafiacommon.E000400057, bcnmafiacommon.E000400057Caus, bcnmafiacommon.E000400057Msg, errors.New("key.Secret() -> "+key.Secret()))
-	}
-	err = png.Encode(&buf, img)
-	if err != nil {
-		enc = enc.NewErrNCode("getQRUrl --> png.Encode", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
-	}
-
-	// qr 이미지 파일 저장
-	err = ioutil.WriteFile(qrFileName, buf.Bytes(), 0644)
-	if err != nil {
-		enc = enc.NewErrNCode("getQRUrl --> ioutil.WriteFile", bcnmafiacommon.E000400059, bcnmafiacommon.E000400059Caus, bcnmafiacommon.E000400059Msg, errors.New("qrFileName -> "+qrFileName))
-	}
-
-	defer func() {
-		// 업로드 성공여부와 관계없이 로컬 파일 삭제. 실패하더라도 파일은 삭제
-		err = os.Remove(qrFileName)
-		if err != nil {
-			enc = enc.NewErrNCode("getQRUrl --> os.Remove", bcncommon.E000100011, bcncommon.E000100011Caus, bcncommon.E000100011Msg, err)
-		}
-	}()
-
-	// 로컬파일을 버킷에 업로드
-	url, enc = utility.AwsS3UploadLocalFile(qrFileName, bcnmafiacommon.MafiaBucketFile, bcnmafiamem.FileUploadOtp+"/"+time.Now().Format(bcncommon.TimeFormatDay))
-	if enc != nil {
-		enc = enc.NewErrNCode("getQRUrl --> utility.UploadLocalFileIntoS3", bcncommon.E000100010, bcncommon.E000100010Caus, bcncommon.E000100010Msg, err)
-		return url, enc
-	}
-	return url, enc
 }
 
 // User 소셜 회원정보

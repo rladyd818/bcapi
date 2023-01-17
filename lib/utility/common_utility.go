@@ -24,7 +24,6 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/gochain/gochain/v3/common/hexutil"
-	"github.com/imdario/mergo"
 	logrus "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
 	"gorm.io/gorm"
@@ -399,7 +398,7 @@ func getTail(str string, div string) string {
 	if str == "" {
 		return ""
 	}
-	funcStrs := strings.Split(str, "/")
+	funcStrs := strings.Split(str, div)
 	return funcStrs[len(funcStrs)-1]
 }
 
@@ -416,14 +415,6 @@ func SprintfLog(pLogMode string, format string, a ...any) {
 			}
 		}
 	}
-}
-
-// ErrWithPrintLog print and return error message
-func ErrWithPrintLog(pLogMode string, errCode string, err error) (string, error) {
-	pc, fn, line, _ := runtime.Caller(1)
-	PrintLog(pLogMode, err.Error())
-	fmt.Errorf("[ERROR] %s [%s:%s:%d]", err, runtime.FuncForPC(pc).Name(), fn, line)
-	return errCode, err
 }
 
 // ReSetConfigInfo :
@@ -767,26 +758,6 @@ func PackByteArgs(paras [][]byte) [][]byte {
 	return args
 }
 
-// ApndD : D의 암호화를 포함한 H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
-func ApndD(org gin.H, d gin.H) gin.H {
-	if d != nil {
-		mergo.Merge(&org, d)
-		if val, ok := d[bcncommon.CommonResultD]; ok {
-			// TODO val("d") 암호화
-			PrintLog(bcncommon.SystemLogDebug, "encode d", val)
-		}
-	}
-	return org
-}
-
-// ApndH : H 뒤에 H를 이어붙이기. h가 nil이면 원본을 그대로 반환
-func ApndH(org gin.H, d gin.H) gin.H {
-	if d != nil {
-		mergo.Merge(&org, d)
-	}
-	return org
-}
-
 // MakeHResultInfo : 기본 응답
 func MakeHResultInfo(errCd string, errMsg string) gin.H {
 	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
@@ -797,15 +768,6 @@ func MakeHashForSignup(mmbRegId string, target string) string {
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
 	pinHash := sha512.Sum512([]byte(mmbRegId + target))
 	return hexutil.Encode(pinHash[:])[2:]
-}
-
-// Recast struct type cast &a to &b
-func Recast(a, b interface{}) error {
-	js, err := json.Marshal(a)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(js, b)
 }
 
 // ConvertStructToMap : struct to map
@@ -825,26 +787,6 @@ func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) 
 	}
 
 	return true, "", unMarshVal
-}
-
-// map to json
-func ConvertMapToJson(pMapVal map[string]interface{}) (retVal string, err error) {
-	var marShalVal []byte
-	marShalVal, err = json.Marshal(pMapVal)
-	if err != nil {
-		return "", err
-	}
-	retVal = string(marShalVal)
-	return retVal, err
-}
-
-// json to map
-func ConvertJsonToMap(pVal string) (tmpMap map[string]interface{}, err error) {
-	err = json.Unmarshal([]byte(pVal), &tmpMap)
-	if err != nil {
-		return tmpMap, err
-	}
-	return tmpMap, err
 }
 
 // NotAllowContainsString dest가 target에 하나라도 포함되어 있다면 false. 포함된 값 반환.
@@ -880,20 +822,6 @@ func ContainsString(s string, str rune) bool {
 	}
 
 	return false
-}
-
-// ContainsStringSlice dest가 target에 모두 포함되어 있는지 확인. 포함되지 않은 값 반환
-func ContainsStringSlice(target []string, dest []string) (yn bool, failDest []string) {
-	var b bool
-	yn = true
-	for _, w := range dest {
-		b = ContainsStringInSlice(target, w)
-		if !b {
-			yn = false
-			failDest = append(failDest, w)
-		}
-	}
-	return yn, failDest
 }
 
 // ContainsStringInSlice checks if a string is present in a slice

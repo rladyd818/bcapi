@@ -1,7 +1,6 @@
 package mafiamngapi
 
 import (
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"
@@ -31,8 +30,6 @@ func brdListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcommon.BrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -42,7 +39,7 @@ func brdListInqReq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.BrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngcommon.BrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.BrdListInq(db, reqInfo.D.(*bmlmafiamngcommon.BrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
