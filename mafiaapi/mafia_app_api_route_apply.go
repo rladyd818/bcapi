@@ -29,6 +29,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAliveApib.GET("/check/:token", func(c *gin.Context) {
 			pToken := c.Param("token")
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
+				db := c.MustGet("db").(*gorm.DB)
+				srvrTime, timeErr := utility.GetSrvrTime(db)
+				if len(timeErr) > 0 {
+					utility.PrintLog(bcncommon.SystemLogError, "alive check-->timeErr", timeErr)
+					ResetDb(c)
+					c.AbortWithStatus(400)
+					return
+				}
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
+
 				c.AbortWithStatus(200)
 				return
 			} else {

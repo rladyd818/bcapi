@@ -45,6 +45,8 @@ func Initialize(target string) (*gorm.DB, error) {
 	}
 
 	sqlDB, err := db.DB()
+	defer sqlDB.Close()
+
 	if err != nil {
 		log.Println("Database sqlDB  Error :", err)
 		panic(err)
