@@ -43,7 +43,7 @@ func ResetDb(c *gin.Context) {
 	// db 생성
 	db, err := database.Initialize(useConfig.DataBaseTarget)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "database.Initialize", err)
+		utility.PrintLog(bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
 	}
 
 	c.Set("db", db)

@@ -224,7 +224,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 	// 부모 FAQ ID
 	if pRequest.UprFaqNo > 0 {
 		d2 := db.Select(`faq_reg_id`).Table(`faq_info`).Where(`faq_no = ?`, pRequest.UprFaqNo)
-		err := d2.Find(&uPerFaqId)
+		err := d2.Find(&uPerFaqId).Error
 
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->uPerFaqId-->Find", err.Error())
@@ -259,7 +259,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 등록된 MAX FAQ 메뉴 SEQ
 		d1 := db.Select(`MAX(srt_seq)`).Table(`faq_info`).Where(`faq_dv_cd`, pRequest.FaqDvCd)
-		err := d1.Find(&maxSeq)
+		err := d1.Find(&maxSeq).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000010, err.Error())
@@ -268,7 +268,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 등록된 최대 FAQ 번호
 		d2 := db.Select(`MAX(faq_no)`).Table(`faq_info`)
-		err = d2.Find(&maxNo)
+		err = d2.Find(&maxNo).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "FaqSave->Update", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000011, err.Error())
@@ -305,7 +305,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 등록된 MAX FAQ SEQ - 자식 FAQ의 MAX srtseq
 		d1 := db.Select(`MAX(srt_seq)`).Table(`faq_info`).Where(`prts_faq_reg_id`, uPerFaqId)
-		err := d1.Find(&maxSeq)
+		err := d1.Find(&maxSeq).Error
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000010, err.Error())

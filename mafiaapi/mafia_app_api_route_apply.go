@@ -415,6 +415,15 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
 
+		srvrTime, timeErr := utility.GetSrvrTime(db)
+		if len(timeErr) > 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->timeErr", timeErr)
+			ResetDb(c)
+			return
+		}
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->srvrTime", srvrTime)
+
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
 			c.AbortWithStatus(400)

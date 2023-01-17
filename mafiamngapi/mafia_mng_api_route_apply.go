@@ -170,6 +170,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiNoti.POST("/noticemttrsdelete", NotiMttrDelReq)                   // W-MNG-NOT-01-004 공지사항 삭제
 	}
 
+	// FAQ
+	rgMngApiFaq := r.Group("/faq").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		// FAQ 관리
+		rgMngApiFaq.POST("/faqlistinquiry", FaqListInqReq)          // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+		rgMngApiFaq.POST("/faqdetilinfoinquiry", FaqDtlsInfoInqReq) // W-MNG-FAQ-01-002	FAQ 상세 정보 조회 요청
+		rgMngApiFaq.POST("/faqseqenchg", FaqSeqChgReq)              // W-MNG-FAQ-01-003	FAQ 순서 변경 요청
+		rgMngApiFaq.POST("/faqsave", FaqSaveReq)                    // W-MNG-FAQ-01-004	FAQ 저장 요청
+		rgMngApiFaq.POST("/faqdelete", FaqDelReq)                   // W-MNG-FAQ-01-005	FAQ 삭제 요청
+	}
+
 }
 
 // GetMngMemInfo : 관리자 정보 조회
@@ -283,14 +294,4 @@ func Validator() gin.HandlerFunc {
 		c.Next()
 	}
 
-	// FAQ
-	rgMngApiFaq := r.Group("/faq").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
-	{
-		// FAQ 관리
-		rgMngApiFaq.POST("/faqlistinquiry", FaqListInqReq)          // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
-		rgMngApiFaq.POST("/faqdetilinfoinquiry", FaqDtlsInfoInqReq) // W-MNG-FAQ-01-002	FAQ 상세 정보 조회 요청
-		rgMngApiFaq.POST("/faqseqenchg", FaqSeqChgReq)              // W-MNG-FAQ-01-003	FAQ 순서 변경 요청
-		rgMngApiFaq.POST("/faqsave", FaqSaveReq)                    // W-MNG-FAQ-01-004	FAQ 저장 요청
-		rgMngApiFaq.POST("/faqdelete", FaqDelReq)                   // W-MNG-FAQ-01-005	FAQ 삭제 요청
-	}
 }
