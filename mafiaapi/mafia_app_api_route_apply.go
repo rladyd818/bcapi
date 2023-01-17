@@ -37,6 +37,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 					return
 				}
 
+				srvrTime, timeErr := utility.GetSrvrTime(db)
+				if len(timeErr) > 0 {
+					utility.PrintLog(bcncommon.SystemLogError, "alive check-->timeErr", timeErr)
+					ResetDb(c)
+					c.AbortWithStatus(400)
+					return
+				}
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
+
 				c.AbortWithStatus(200)
 				return
 			} else {
