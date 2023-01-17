@@ -1341,7 +1341,7 @@ func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *
 
 	var mmbNrstNotcInfoReply bmlmafiacommon.MmbNrstNotcInfoReply //회신정보
 
-	//토큰에서 꺼낸 멤버정보에 대해 ry_yn = 'N'인 알림 카운트
+	//토큰에서 꺼낸 멤버정보에 대해 rd_yn = 'N'인 알림 카운트
 	d1 := db.Table(`mmb_notc`).Where(`mmb_reg_id = ? AND rd_yn = 'N'`, pMmbInfo.MmbRegId)
 	err := d1.Count(&mmbNrstNotcInfoReply.SymptyCnt).Error
 	if err != nil {

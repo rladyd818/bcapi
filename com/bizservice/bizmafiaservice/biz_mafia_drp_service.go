@@ -83,7 +83,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	return true, "", "", ret
 }
 
-// MafNftCrdSaleListInq : 마피아 NFT 카드 구매 정보 조회
+// MafNftCrdPchInfoInq : 마피아 NFT 카드 구매 정보 조회
 // @Summary : 마피아 NFT 카드의 구매 정보를 조회한다.
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiawlt.MafNftCrdPchInfoInqReq, client web3.Client
