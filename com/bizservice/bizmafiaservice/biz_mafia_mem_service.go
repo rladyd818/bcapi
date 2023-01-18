@@ -1702,7 +1702,8 @@ func CphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenI
 
 	// 휴대폰번호 중복 가입 불가
 	mmbInfoTmp.CphoneNo = pRequest.CphoneNo
-	crdValid = db.Find(&mmbInfoTmp, &mmbInfoTmp)
+	// 자신의 휴대폰번호를 제외하고 중복 확인 - 물론 최초 가입시 휴대폰이 등록되어 있지 않겠지만....
+	crdValid = db.Where(`cphone_no != ?`, mmbInfo.CphoneNo).Find(&mmbInfoTmp, &mmbInfoTmp)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("CphoneCertNo --> Find(&mmbInfoTmp, &mmbInfoTmp)", bcnmafiacommon.E000400065, bcnmafiacommon.E000400065Caus, bcnmafiacommon.E000400065Msg, err)
@@ -2950,6 +2951,12 @@ func PinNoLostCphoneCertNo(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.Web
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 본인의 휴대폰 번호인지 확인
+	if strings.Compare(mmbInfo.CphoneNo, pRequest.CphoneNo) != 0 {
+		enc = enc.NewErrNCode("PinNoLostSave --> Create(&mmbDvic)", bcnmafiacommon.E000400057, bcnmafiacommon.E000400057Caus, bcnmafiacommon.E000400057Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 인증키 및 인증번호 생성 - 인증번호, 인증키, 인증키의 해시
 	authHashKeyStr, enc = sendSMSSimpleCert(db, pTokenKey, mmbInfo.MmbRegId, pRequest.CphoneNo)
 	if enc != nil {
@@ -3202,16 +3209,23 @@ func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo strin
 		rClient             utility.RedisClient
 		err                 error
 	)
+
+	// 인증번호 검증방법
+	// 레디스에
+	// 키(토큰 + 인증키(휴대폰번호 + 회원등록아이디)) : 값(인증만료시간(전송시간 + 3분) + 인증번호)
+	// 저장 후 검증시 인증번호를 추출하여 비교
+
 	// 인증번호
 	authNumStr = utility.MakeNumRandom(6)
 	// 인증키 조합
-	authKey = pCphoneNo + pMmbRegId + authNumStr
+	authKey = pCphoneNo + pMmbRegId
 	// 인증키 해시 - 세션토큰을 조합한 이유는 다중로그인이 가능하기 때문
 	authHash = sha512.Sum512([]byte(pTokenKey + authKey))
 	// 인증키 해시 문자열
 	authHashKeyStr = hexutil.Encode(authHash[:])
 	utility.PrintLog(bcncommon.SystemLogDebug, "sendSMSSimpleCert --> 휴대폰 인증번호, 인증키, 인증키 해시 문자열 : ", authNumStr, authKey, authHashKeyStr)
 
+	// 회원에게 인증번호 전송
 	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
 	enc = sendSmsForJoin(pCphoneNo, authCnfgrn.SmsSimpleInfo.Key.App, authNumStr)
 	if enc != nil {
@@ -3259,9 +3273,13 @@ func verifySMSSimpleCert(srvrTime time.Time, pTokenKey, pMmbRegId, pCphoneNo, pC
 	)
 	sucs = false
 
+	// 인증번호 검증
+	// 레디스에서
+	// 키(토큰 + 인증키(휴대폰번호 + 회원등록아이디))로 조회한 값에서 인증번호를 추출하여 요청정보의 인증번호와 비교
+
 	// 오청정보로 Redis에서 인증관련 정보 가져오기
-	// 인증키 조합(전화번호 + 회원등록아이디 + 요청의 인증번호)
-	authKey = pCphoneNo + pMmbRegId + pCertNo
+	// 인증키 조합(전화번호 + 회원등록아이디)
+	authKey = pCphoneNo + pMmbRegId
 	// 인증키 해시
 	authHash = sha512.Sum512([]byte(pTokenKey + authKey))
 	// 인증키 스트링
