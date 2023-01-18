@@ -76,6 +76,13 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	}
 	ret.SaleCoinTknList = append(ret.SaleCoinTknList, klayInfo)
 
+	// eth 판매정보
+	ok, errCd, errMsg, ethInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainEthereum, bcnmafiacommon.CoinTknEth, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
+	}
+	ret.SaleCoinTknList = append(ret.SaleCoinTknList, ethInfo)
+
 	/*
 		추후 결제 지원되는 코인토큰에 대해 SaleCoinTknList에 추가됨
 	*/
@@ -83,7 +90,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	return true, "", "", ret
 }
 
-// MafNftCrdSaleListInq : 마피아 NFT 카드 구매 정보 조회
+// MafNftCrdPchInfoInq : 마피아 NFT 카드 구매 정보 조회
 // @Summary : 마피아 NFT 카드의 구매 정보를 조회한다.
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiawlt.MafNftCrdPchInfoInqReq, client web3.Client

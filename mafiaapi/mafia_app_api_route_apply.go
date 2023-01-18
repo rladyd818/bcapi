@@ -1,15 +1,15 @@
 package mafiaapi
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	"bcapi/database"
+	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
 	"io/ioutil"
 	"net/http"
 	"strings"
-
-	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	"bcapi/lib/utility"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -29,6 +29,24 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAliveApib.GET("/check/:token", func(c *gin.Context) {
 			pToken := c.Param("token")
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
+				db, err := database.Initialize(useConfig.DataBaseTarget)
+				if err != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "alive check->database.Initialize db", db)
+					utility.PrintLog(bcncommon.SystemLogError, "alive check->database.Initialize err", err)
+					c.AbortWithStatus(400)
+					return
+				}
+
+				srvrTime, timeErr := utility.GetSrvrTime(db)
+				if len(timeErr) > 0 {
+					utility.PrintLog(bcncommon.SystemLogError, "alive check-->timeErr", timeErr)
+					ResetDb(c)
+					c.AbortWithStatus(400)
+					return
+				}
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
+
 				c.AbortWithStatus(200)
 				return
 			} else {
@@ -414,6 +432,15 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		db := c.MustGet("db").(*gorm.DB)
+
+		srvrTime, timeErr := utility.GetSrvrTime(db)
+		if len(timeErr) > 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->timeErr", timeErr)
+			ResetDb(c)
+			return
+		}
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->srvrTime", srvrTime)
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")

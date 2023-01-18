@@ -202,13 +202,11 @@ func CoinReg(db *gorm.DB) (bool, string, string) {
 	eth, err := GetPrice("ETH_KRW")
 	if err != nil {
 		PrintLog(bcncommon.SystemLogInfo, "CoinReg->GetPrice(ETH_KRW)", err)
-		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	klay, err := GetPrice("KLAY_KRW")
 	if err != nil {
 		PrintLog(bcncommon.SystemLogInfo, "CoinReg->GetPrice(KLAY_KRW)", err)
-		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 

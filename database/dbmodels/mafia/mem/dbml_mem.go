@@ -114,7 +114,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Modifr = sql.NullString{}
 }
 
-// 회원 약관 동의
+// MmbStplAgrm 회원 약관 동의
 type MmbStplAgrm struct {
 	MmbRegId  string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
 	StplRegId string       `json:"stip_reg_id" gorm:"column:stpl_reg_id"`               //약관등록ID

@@ -20,7 +20,7 @@ type MmbFrndList struct {
 	MmbStNm  string `json:"member_state_name" gorm:"column:mmb_st_nm"`  //회원상태명
 	MmbGrdNm string `json:"member_grade_name" gorm:"column:mmb_grd_nm"` //회원등급명
 	NotcYn   string `json:"note_fg" gorm:"column:notc_yn"`              //알림여부
-	Regdt    string `json:"registdate"`                                 //등록일
+	Regdt    string `json:"registdate" gorm:"column:regdt"'`            //등록일
 	Ntrydt   string `json:"entrydate" gorm:"column:ntrydt"`             //가입일
 	Wtddt    string `json:"withddt" gorm:"column:wtddt"`                //탈퇴일
 }
