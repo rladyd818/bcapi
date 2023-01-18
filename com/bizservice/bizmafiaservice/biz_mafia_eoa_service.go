@@ -54,7 +54,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		spltCertTknDecVal          []string                                                                           // 인증토큰복호화배열값
 		coopcoRegId                string                          = ""                                               // 제휴사등록id
 		certTknExpdat              string                          = ""                                               // 인증토큰 만료일
-		uninCrdCnt                 int64                           = 0                                                // 기 발급 유니온카드 카운트
+		//uninCrdCnt                 int64                           = 0                                                // 기 발급 유니온카드 카운트
 	)
 
 	// Redis Client 생성
@@ -215,14 +215,14 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	// 기 지급 된 유니온 카드 조회
-	db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100005'").Where("nft_crd_grd_cd = ?", nftCrdGrdCdDec).Where("nft_crd_st_cd = 'NF00300004'").Count(&uninCrdCnt)
-
-	// 기 지급 된 유니온 카드 존재하면 오류
-	if uninCrdCnt > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
+	//// 기 지급 된 유니온 카드 조회
+	//db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100005'").Where("nft_crd_grd_cd = ?", nftCrdGrdCdDec).Where("nft_crd_st_cd = 'NF00300004'").Count(&uninCrdCnt)
+	//
+	//// 기 지급 된 유니온 카드 존재하면 오류
+	//if uninCrdCnt > 0 {
+	//	utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
 
 	// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
 	dNftcrd := db.Select("nft_crd_reg_id, nft_crd_no, nft_crd_iss_no, nft_crd_iss_seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_crd_nm, nft_crd_destn, nft_crd_st_cd, blkchn_dv_cd, smctrt_reg_id, trsn_id, nft_tkn_id, cur_ownr_mmb_reg_id, nft_crd_hold_dv_cd, utlty_crd_mont_yn, utlty_crd_istdt, utlty_crd_mont_reledt, biz_wlt_reg_id, cmbn_rcgn_value, cert_ky, sale_nft_crd_reg_id")
