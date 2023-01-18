@@ -147,8 +147,10 @@ type SmsReq struct {
 
 // SmsRes sms api - response
 type SmsRes struct {
-	Success  bool     `json:"success"`
-	Code     string   `json:"code"`
+	Success bool   `json:"success"`
+	Code    string `json:"code"`
+}
+type SmsErrMsgs struct {
 	Messages []string `json:"messages"`
 }
 

@@ -1585,6 +1585,7 @@ func sendSmsForJoin(cphoneNo string, authKey string, authNumStr string) (enc *ut
 	var (
 		smsReq     bmlmafiamem.SmsReq
 		smsRes     bmlmafiamem.SmsRes
+		smsErrMsgs bmlmafiamem.SmsErrMsgs
 		data       url.Values
 		request    *http.Request
 		res        *http.Response
@@ -1665,8 +1666,14 @@ func sendSmsForJoin(cphoneNo string, authKey string, authNumStr string) (enc *ut
 
 	// SMS 성공여부 확인
 	if !smsRes.Success {
+		err = json.Unmarshal(body, &smsErrMsgs)
+		if err != nil { // Parse []byte to go struct pointer
+			enc = enc.NewErrNCode("CphoneCertNo --> json.Unmarshal(body, &smsRes)", bcnmafiacommon.E000400068, bcnmafiacommon.E000400068Caus, bcnmafiacommon.E000400068Msg, err)
+			// 정상처리 되어야 하기 때문에 위 로그만 출력하고 nil 로 반환
+			enc = nil
+		}
 		// 실패 오류
-		return enc.NewErrNCode("CphoneCertNo --> smsRes.Success", bcnmafiacommon.E000400066, bcnmafiacommon.E000400066Caus+" : "+strings.Join(smsRes.Messages, ", "), bcnmafiacommon.E000400066Msg, errors.New("ERR_CODE["+smsRes.Code+"]"))
+		return enc.NewErrNCode("CphoneCertNo --> smsRes.Success", bcnmafiacommon.E000400066, bcnmafiacommon.E000400066Caus+" : "+strings.Join(smsErrMsgs.Messages, ", "), bcnmafiacommon.E000400066Msg, errors.New("ERR_CODE["+smsRes.Code+"]"))
 	}
 
 	return
