@@ -76,6 +76,13 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	}
 	ret.SaleCoinTknList = append(ret.SaleCoinTknList, klayInfo)
 
+	// eth 판매정보
+	ok, errCd, errMsg, ethInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainEthereum, bcnmafiacommon.CoinTknEth, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
+	}
+	ret.SaleCoinTknList = append(ret.SaleCoinTknList, ethInfo)
+
 	/*
 		추후 결제 지원되는 코인토큰에 대해 SaleCoinTknList에 추가됨
 	*/
