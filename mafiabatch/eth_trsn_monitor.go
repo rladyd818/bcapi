@@ -295,7 +295,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 			} else {
 				if len(tx.Data()) > 0 { // smart contract
 					if need2Parse {
-						if known, _, smctrtCd := haveEthSmctrt((*blkchnAddr)(to)); known {
+						if known, _, smctrtCd, coinTknCd := haveEthSmctrt((*blkchnAddr)(to)); known {
 							parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Data(), (*blkchnAddr)(&from))
 							if parsed == parsingSuc {
 								rslt.method = method
@@ -304,6 +304,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 								rslt.smctrt = (*blkchnAddr)(to)
 								rslt.amount = newAmount
 								rslt.nftTknId = tknId
+								rslt.coinTknCd = coinTknCd
 								rslt.trsnKindCd = trsnKindCd
 							} else if parsed == parsingReceipt {
 								newFrom, newTo, tknId, newAmount, err = ethParseReceipt(method, receipt, smctrtCd)
@@ -314,6 +315,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 									rslt.smctrt = (*blkchnAddr)(to)
 									rslt.amount = newAmount
 									rslt.nftTknId = tknId
+									rslt.coinTknCd = coinTknCd
 									rslt.trsnKindCd = trsnKindCd
 								} else {
 									return statusError, nil, errors.New("failed to parse receipt's event logs")
@@ -330,6 +332,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 					rslt.to = (*blkchnAddr)(to)
 					rslt.smctrt = nil
 					rslt.amount = tx.Value()
+					rslt.coinTknCd = coinTknCdEth
 					rslt.trsnKindCd = trsnKindCdCoin
 				}
 			}

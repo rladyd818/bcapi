@@ -245,7 +245,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 	} else {
 		if len(tx.Input) > 0 { // smart contract
 			// we only concern known smart contracts!
-			if isKnownSmctrt, smctrtRegId, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
+			if isKnownSmctrt, smctrtRegId, smctrtCd, coinTknCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&from)); parsed == parsingSuc {
 					if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMmbRegId := haveKlaytnMmbAccount(newTo); isKnownTo { // when "to" is known member
@@ -254,7 +254,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdMafiKlaytn, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
 									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
 								} else {
@@ -310,7 +310,6 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 }
 
 func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
-	var trmsVal decimal.Decimal
 	var trsnKindCd, smctrtAddr4Db string
 
 	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
@@ -318,13 +317,17 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		return errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 	}
 
+	decimals, exist := coinTknDecimals[coinTknCd]
+	if !exist {
+		return errors.New("unsupported coinTknCd:" + coinTknCd)
+	}
+	trmsVal := decimal.NewFromBigInt(amount, -decimals)
+
 	switch trmsDvCd {
 	case trmsDvCdCoin:
-		trmsVal = decimal.NewFromBigInt(amount, -18)
 		trsnKindCd = trsnKindCdCoin
 
 	case trmsDvCdERC20:
-		trmsVal = decimal.NewFromBigInt(amount, -mafiTokenDecimals)
 		trsnKindCd = trsnKindCdERC20
 		smctrtAddr4Db = "0x" + smctrtAddr
 
@@ -424,6 +427,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		MmbWltAddr: rcvMmbWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
+		CoinTknCd:  coinTknCd,
 		TrsnKindCd: trsnKindCd,
 		CoinTknQnt: trmsVal,
 	}
@@ -548,10 +552,12 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		MmbWltAddr: udtkWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
+		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
 		TrsnKindCd: trsnKindCdNft,
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
 		NftTknId:   nftTknId,
 	}
+
 	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
 	if err != nil {
 		tx.Rollback()

@@ -248,7 +248,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 		//to = common.HexToAddress("A93eD5E9367497c6f221352955606db00beD6E3e")
 
 		if known, mmbRegId = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
-			if known, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
+			if known, _, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
 				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
 					case topicERC721Transfer:
@@ -604,7 +604,7 @@ func insertNftInfoIntoDb(w *batch.Work, ctx context.Context, nftInfo *extNftInfo
 
 	dbFind := db.Table("mmb_wlt")
 	dbFind = dbFind.Select("wlt_reg_seq, now() AS svr_tm, (select count(*) from extn_nft where blkchn_dv_cd = ? AND trsn_id = ? AND smctrt_addr = ? AND nft_tkn_id = ?) AS exist_num", blkchnDvCdKlaytn, trsnId, smctrtAddr, new(big.Int).SetBytes(nftInfo.tknIds[0]).Int64())
-	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", toAddr, coinTknCdMafiKlaytn)
+	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", toAddr, coinTknCdMafi)
 	dbFind = dbFind.Find(&existCheck)
 	if dbFind.Error != nil {
 		return nil, dbFind.Error

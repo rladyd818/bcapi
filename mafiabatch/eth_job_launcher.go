@@ -18,7 +18,6 @@ import (
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"github.com/shopspring/decimal"
 )
 
 const ethJobLauncherPeriod = 1 * time.Second
@@ -75,6 +74,7 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 						mmbWltAddr: jobCtx.MmbWltAddr,
 						bizWltAddr: jobCtx.BizWltAddr,
 						smctrtAddr: jobCtx.SmctrtAddr,
+						coinTknCd:  jobCtx.CoinTknCd,
 						trsnKindCd: jobCtx.TrsnKindCd,
 						coinTknQnt: jobCtx.CoinTknQnt,
 						nftTknId:   jobCtx.NftTknId,
@@ -190,6 +190,7 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 								mmbWltAddr: jobCtx.MmbWltAddr,
 								bizWltAddr: jobCtx.BizWltAddr,
 								smctrtAddr: jobCtx.SmctrtAddr,
+								coinTknCd:  jobCtx.CoinTknCd,
 								trsnKindCd: jobCtx.TrsnKindCd,
 								coinTknQnt: jobCtx.CoinTknQnt,
 								nftTknId:   jobCtx.NftTknId,
@@ -315,47 +316,50 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	return err
 }
 
-func ethEstimateGas(w *batch.Work, ctx context.Context, fromAddr, toAddr string, value *big.Int) (feeDec decimal.Decimal, feeBig *big.Int, gasPrice int64, gasUsed int64, err error) {
-	var gasPriceBig, gasTipCap *big.Int
+func ethEstimateGas(w *batch.Work, ctx context.Context, fromAddr, toAddr string, value *big.Int, data []byte) (gasPrice *big.Int, gasUsed uint64, err error) {
 	client := w.MustGet("eth").(*ethclient.Client)
 
-	gasPriceBig, err = client.SuggestGasPrice(ctx)
+	gasPrice, err = client.SuggestGasPrice(ctx)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ethEstimateGas->SuggestGasPrice", err)
-		return decimal.Zero, nil, 0, 0, err
-	}
-
-	gasTipCap, err = client.SuggestGasTipCap(ctx)
-	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethEstimateGas->SuggestGasTipCap", err)
-		return decimal.Zero, nil, 0, 0, err
+		return nil, 0, err
 	}
 
 	to := ethcommon.HexToAddress(toAddr)
 	msg := ethereum.CallMsg{
-		From:      ethcommon.HexToAddress(fromAddr),
-		To:        &to,
-		Gas:       uint64(8500000),
-		GasPrice:  gasPriceBig,
-		GasFeeCap: gasPriceBig,
-		GasTipCap: gasTipCap,
-		Value:     value,
+		From:  ethcommon.HexToAddress(fromAddr),
+		To:    &to,
+		Value: value,
+		Data:  data,
 	}
 
-	var gasUsedTemp uint64
-	gasUsedTemp, err = client.EstimateGas(ctx, msg)
+	gasUsed, err = client.EstimateGas(ctx, msg)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "ethEstimateGas->EstimateGas", err)
-		return decimal.Zero, nil, 0, 0, err
+		return nil, 0, err
 	}
 
-	gasPrice = gasPriceBig.Int64()
-	gasUsed = int64(gasUsedTemp)
+	return gasPrice, gasUsed, nil
+}
 
-	feeBig = new(big.Int).Mul(gasPriceBig, big.NewInt(gasUsed))
-	feeDec = decimal.NewFromBigInt(feeBig, -18)
+func ethSendCallMsg(client *ethclient.Client, ctx context.Context, smctrtAddrStr string, input []byte) (ret []byte, err error) {
+	if client == nil {
+		return nil, errors.New("client is nil")
+	}
 
-	return feeDec, feeBig, gasPrice, gasUsed, nil
+	if ctx == nil {
+		ctx = context.TODO()
+	}
+
+	toAddr := ethcommon.HexToAddress(smctrtAddrStr)
+	callMsg := ethereum.CallMsg{
+		From:  ethcommon.Address{},
+		To:    &toAddr,
+		Value: big.NewInt(0),
+		Data:  input,
+	}
+
+	return client.CallContract(ctx, callMsg, nil)
 }
 
 func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
@@ -369,10 +373,10 @@ func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, 
 	txData := ethsdkbmlcommon.TxData{
 		CommonTxData: commonTxData,
 		Client:       client,
-		ToAddr:       sendCoinInfo.To,
 		FromAddr:     sendCoinInfo.Account,
-		Input:        make([]byte, 0),
+		ToAddr:       sendCoinInfo.To,
 		Value:        value,
+		Input:        make([]byte, 0),
 	}
 
 	var trsn *types.Transaction
@@ -385,47 +389,29 @@ func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, 
 	}
 }
 
-/*
-func ethSendApproveReq(w *batch.Work, execTxInfo *ethsdkbmlcommon.ExecTxInfo, bizWltAddr, smctrtCd string, gasPrice, gasLimit int64) (trsnId string, err error) {
+func ethSendTxReq(w *batch.Work, fromAddr, smctrtAddr string, input []byte, path string, bucket int, password string, gasPrice, gasLimit int64) (trsnId string, err error) {
 	client := w.MustGet("eth").(*ethclient.Client)
 
-	var errMsg string
-	var trsn *types.Transaction
-	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
-		execTxInfo.FuncName = "approve"
-		trsn, errMsg = ethsdkservice.ExecNewTxWithFixedFee(*execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
-	} else { // erc721, erc1155(nft, staking, union, ...)
-		execTxInfo.FuncName = "setApprovalForAll"
-		trsn, errMsg = ethsdkservice.ExecNewTxWithFixedFee(*execTxInfo, client, gasPrice, gasLimit, common.HexToAddress(bizWltAddr), true)
+	commonTxData, errMsg := ethsdkutility.GetCommonTxData(path, bucket, password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return "", errors.New(errMsg)
 	}
 
+	txData := ethsdkbmlcommon.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		FromAddr:     fromAddr,
+		ToAddr:       smctrtAddr,
+		Value:        big.NewInt(0),
+		Input:        input,
+	}
+
+	var trsn *types.Transaction
+	trsn, errMsg = ethsdkutility.SendNewTx(txData, gasPrice, gasLimit)
 	if strings.Compare(errMsg, "") == 0 {
-		return trsn.Hash().Hex()[2:], nil
+		return trsn.Hash().Hex()[2:], err
 	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "ethSendApproveReq->ExecNewTx", errMsg)
+		utility.PrintLog(bcncommon.SystemLogError, "ethSendTxReq->SendNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
 }
-
-func ethBachTransferFrom(w *batch.Work, execTxInfo *ethsdkbmlcommon.ExecTxInfo, mmbWltAddr, bizWltAddr, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, err error) {
-	client := w.MustGet("eth").(*ethclient.Client)
-
-	var trsn *types.Transaction
-	var errMsg string
-	if strings.Compare(smctrtCd, smctrtCdERC20) == 0 {
-		execTxInfo.FuncName = "transferFrom"
-		tknQnt := coinTknQnt
-		trsn, errMsg = ethsdkservice.ExecNewTx(*execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), tknQnt)
-	} else { // erc721, erc1155(nft, staking, union, ...)
-		execTxInfo.FuncName = "safeTransferFrom"
-		trsn, errMsg = ethsdkservice.ExecNewTx(*execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
-	}
-
-	if strings.Compare(errMsg, "") == 0 {
-		return trsn.Hash().Hex()[2:], nil
-	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "ethBachTransferFrom->ExecNewTx", errMsg)
-		return "", errors.New(errMsg)
-	}
-}
-*/
