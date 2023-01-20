@@ -179,6 +179,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiFaq.POST("/faqseqenchg", FaqSeqChgReq)              // W-MNG-FAQ-01-003	FAQ 순서 변경 요청
 		rgMngApiFaq.POST("/faqsave", FaqSaveReq)                    // W-MNG-FAQ-01-004	FAQ 저장 요청
 		rgMngApiFaq.POST("/faqdelete", FaqDelReq)                   // W-MNG-FAQ-01-005	FAQ 삭제 요청
+		rgMngApiFaq.POST("/upperfaqlistinquiry", UprFaqListInqReq)  // W-MNG-FAQ-01-005 상위 FAQ 목록 조회 요청
 	}
 
 }
