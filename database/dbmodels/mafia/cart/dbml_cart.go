@@ -711,3 +711,8 @@ type CartNftTrscInfo struct {
 	NftTknId         int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`                             //nft토큰id
 	PchTrsnId        string          `json:"purchase_transaction_id" gorm:"column:pch_trsn_id"`                 //구매트랜잭션id
 }
+
+// TableName : cart_nft_trsc_info
+func (CartNftTrscInfo) TableName() string {
+	return "cart_nft_trsc_info"
+}
