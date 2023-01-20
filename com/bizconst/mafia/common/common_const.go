@@ -55,7 +55,6 @@ const (
 	CoinTknKlay     = "BC00200002" // Klaytn
 	CoinTknKlayMafi = "BC00200003" // Mafi
 	CoinTknEthMafi  = "BC00200004" // Mafi
-	CoinTknEthReap  = "BC00200005" // Mafi
 
 	// 지갑상태
 	WltStatusUse     = "WL00100001" // 사용
