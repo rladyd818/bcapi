@@ -1736,11 +1736,11 @@ func transferEachTkn(rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bi
 	switch c.(type) {
 	case web3.Client:
 		client := c.(web3.Client)
-		return klaytnSideTknBranch(rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, coinTknCd, rcvWltAddr, client)
+		return klaytnSideTknBranch(rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, rcvWltAddr, coinTknCd, client)
 
 	case *ethclient.Client:
 		client := c.(*ethclient.Client)
-		return ethereumSideTknBranch(rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, coinTknCd, rcvWltAddr, client)
+		return ethereumSideTknBranch(rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, rcvWltAddr, coinTknCd, client)
 	default:
 		// 에러
 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, nil, decimal.Decimal{}
@@ -1763,7 +1763,7 @@ func transferKlayMafi(rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, b
 	trmsTkn := rcvCoinQnt.Mul(decimal.NewFromInt(100000000)).String()
 
 	// 토큰전송
-	tx, coin, sendCoinTknErrMsg := SendToken2(execTxInfo, execTxInfo.Account, trmsTkn, client)
+	tx, coin, sendCoinTknErrMsg := SendToken2(execTxInfo, rcvWltAddr, trmsTkn, client)
 	if strings.Compare(sendCoinTknErrMsg, "") != 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "transferKlayMafi-->SendToken", "execTxInfo: ", execTxInfo, "rcvWltAddr: ", execTxInfo.Account, "RcvCoinQnt: ", rcvCoinQnt.String())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, sendCoinTknErrMsg)
