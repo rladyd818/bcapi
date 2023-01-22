@@ -35,6 +35,9 @@ type APIConfig struct {
 		UploadFile struct {
 			LocalDirectory string `yaml:"local_directory"`
 		} `yaml:"upload_file"`
+		TempFile struct {
+			LocalDirectory string `yaml:"local_directory"`
+		} `yaml:"temp_file"`
 		GcloudInfo struct {
 			ProjectNm            string `yaml:"project_nm"`
 			ProjectID            string `yaml:"project_id"`
@@ -125,6 +128,9 @@ type APIConfig struct {
 		UploadFile struct {
 			LocalDirectory string `yaml:"local_directory"`
 		} `yaml:"upload_file"`
+		TempFile struct {
+			LocalDirectory string `yaml:"local_directory"`
+		} `yaml:"temp_file"`
 		GcloudInfo struct {
 			ProjectNm            string `yaml:"project_nm"`
 			ProjectID            string `yaml:"project_id"`
@@ -215,6 +221,9 @@ type APIConfig struct {
 		UploadFile struct {
 			LocalDirectory string `yaml:"local_directory"`
 		} `yaml:"upload_file"`
+		TempFile struct {
+			LocalDirectory string `yaml:"local_directory"`
+		} `yaml:"temp_file"`
 		GcloudInfo struct {
 			ProjectNm            string `yaml:"project_nm"`
 			ProjectID            string `yaml:"project_id"`
@@ -300,6 +309,7 @@ type SysUseConfig struct {
 	SystemLogLocalDirectory        string
 	LocalImageFilePath             string
 	LocalUploadFilePath            string
+	LocalTempFilePath              string
 	HTTPImageURL                   string
 	GcloudInfoProjectNm            string
 	GcloudInfoProjectID            string

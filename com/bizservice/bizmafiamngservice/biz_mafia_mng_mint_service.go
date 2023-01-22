@@ -329,7 +329,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				curImgFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".png"      // 이미지 파일명
 				curImgJsonFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".json" // NFT Json 파일명
-				nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/unioncardjson/" + curImgJsonFileNm
+				nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
 
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
@@ -517,7 +517,7 @@ func CartNftImgCre(db *gorm.DB, pMafCrdMingInfo dbmlmafianft.MafCrdMingInfo, pIs
 
 	// save the output to jpg or png
 	var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
-	curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + pNftCrdGrdCd + strconv.Itoa(pIssQnt) + "png"
+	curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/cartnftimage/" + pNftCrdGrdCd + strconv.Itoa(pIssQnt) + "png"
 	file, err := os.Create(curImgFileNmCreTmp)
 
 	err = png.Encode(file, rgba)
