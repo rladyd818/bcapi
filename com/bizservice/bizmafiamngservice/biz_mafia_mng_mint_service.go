@@ -262,50 +262,14 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 		// 완료된 수량 이어서 민팅
 		for issQnt := mafCrdMingInfo.IssCpltQnt + 1; issQnt <= mafCrdMingInfo.IssQnt; issQnt++ {
 
-			var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn     // 마피아카드아이템조합 정보
-			var mafCrdItemList []dbmlmafianft.MafCrdItem       // 마피아카드아이템 정보
-			var mafCrdItemImgList []dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
-			var newCartNft dbmlmafiacart.CartNft               // 카르텔NFT 정보
-			var cartNftImgCreUrl string                        // 카르텔NFT이미지생성 URL
-			var cartNftImgHash string                          // 카르텔NFT이미지조합식별값
-
-			// 마피아 카드 아이템 조합 정보 랜덤 조회
-			dmcic := db.Select("mcic.maf_crd_item_cmbn_reg_id,mcic.maf_crd_item_cmbn_nm, mcic.maf_crd_item_cmbn_st_cd, mcic.maf_crd_item_cmbn_cd")
-			dmcic = dmcic.Table("cnft.maf_crd_item_cmbn mcic")
-			dmcic = dmcic.Where("mcic.maf_crd_item_cmbn_reg_id in (select maf_crd_item_cmbn_reg_id from maf_crd_item_cmbn_apcl_crd mcicac where mcicac.nft_crd_dv_cd = ?)", mafCrdMingInfo.NftCrdDvCd)
-			dmcic = dmcic.Order("RAND()").Limit(1).Take(&mafCrdItemCmbn)
-
-			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemCmbn", mafCrdItemCmbn)
-
-			// 마피아카드아이템 목록 조회
-			dmci := db.Select("maf_crd_item_cmbn_reg_id, seq, maf_crd_item_ctgr_cd")
-			dmci = dmci.Table("maf_crd_item")
-			dmci = dmci.Where("maf_crd_item_cmbn_reg_id = ?", mafCrdItemCmbn.MafCrdItemCmbnRegId)
-			dmci = dmci.Order("seq").Scan(&mafCrdItemList)
-
-			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemList", mafCrdItemList)
-
-			for _, val := range mafCrdItemList {
-
-				var mafCrdItemImg dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
-
-				// 마피아카드아이템이미지 랜덤 조회 : 마피아카드아이템 랜덤 목록에 추가
-				dmci := db.Select("maf_crd_item_ctgr_cd, maf_crd_item_cd, item_seq, img_nm")
-				dmci = dmci.Table("maf_crd_item_img")
-				dmci = dmci.Where("maf_crd_item_ctgr_cd = ?", val.MafCrdItemCtgrCd)
-				dmci = dmci.Order("RAND()").Limit(1).Take(&mafCrdItemImg)
-
-				mafCrdItemImgList = append(mafCrdItemImgList, mafCrdItemImg)
-
-				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImg", mafCrdItemImg)
-			}
-
-			utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
+			var newCartNft dbmlmafiacart.CartNft // 카르텔NFT 정보
+			var cartNftImgCreUrl string          // 카르텔NFT이미지생성 URL
+			var cartNftImgHash string            // 카르텔NFT이미지조합식별값
 
 			// 이미지 생성 호출, 100번 루프 중 성공하면 exit
 			for i := 0; i < 100; i++ {
 
-				resultFlag, errCd, errMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := CartNftImgCre(mafCrdItemImgList, int(issQnt), mafCrdMingInfo.NftCrdGrdCd)
+				resultFlag, errCd, errMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := CartNftImgCre(db, mafCrdMingInfo, int(issQnt), mafCrdMingInfo.NftCrdGrdCd)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->resultFlag", resultFlag)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->errCd", errCd)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->errMsg", errMsg)
@@ -327,19 +291,19 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 				}
 			}
 
-			//민팅 서비스 호출
-			//var resultFlag bool = false
-			//resultFlag = true
+			// 민팅 및 카르텔 NFT 정보 생성
+			// var resultFlag bool = false
+			// resultFlag = true
 			cartNftMintReq := CartNftMintReq{
-				BlkchnDvCd:           "",             //블록체인구분코드
-				SmctrtAddr:           "",             //스마트컨트랙트주소
-				CartNftKindRegId:     "",             //카르텔NFT종류등록ID
-				CartNftCtgrRegId:     "",             //카르텔nft카테고리등록id
-				CartNftCtgrRefnValue: "",             //카르텔nft카테고리참조값
-				CartNftNm:            "",             //카르텔NFT명
-				CartNftDestn:         "",             //카르텔NFT설명
-				CmbnRcgnValue:        cartNftImgHash, //조합식별값
-				NftImgUrl:            "",             //NFT이미지URL
+				BlkchnDvCd:           "",                      //블록체인구분코드
+				SmctrtAddr:           "",                      //스마트컨트랙트주소
+				CartNftKindRegId:     "",                      //카르텔NFT종류등록ID
+				CartNftCtgrRegId:     "",                      //카르텔nft카테고리등록id
+				CartNftCtgrRefnValue: "",                      //카르텔nft카테고리참조값
+				CartNftNm:            mafCrdMingInfo.NftNm,    //카르텔NFT명
+				CartNftDestn:         mafCrdMingInfo.NftDestn, //카르텔NFT설명
+				CmbnRcgnValue:        cartNftImgHash,          //조합식별값
+				NftImgUrl:            "",                      //NFT이미지URL
 			}
 
 			resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, cartNftMintReq, pClient)
@@ -389,14 +353,51 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 // @Description :
 // @Param
 // @Return
-func CartNftImgCre(pMafCrdItemImgList []dbmlmafianft.MafCrdItemImg, pIssQnt int, pNftCrdGrdCd string) (bool, string, string, string, string) {
+func CartNftImgCre(db *gorm.DB, pMafCrdMingInfo dbmlmafianft.MafCrdMingInfo, pIssQnt int, pNftCrdGrdCd string) (bool, string, string, string, string) {
+
+	var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn     // 마피아카드아이템조합 정보
+	var mafCrdItemList []dbmlmafianft.MafCrdItem       // 마피아카드아이템 정보
+	var mafCrdItemImgList []dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
+
+	// 마피아 카드 아이템 조합 정보 랜덤 조회
+	dmcic := db.Select("mcic.maf_crd_item_cmbn_reg_id,mcic.maf_crd_item_cmbn_nm, mcic.maf_crd_item_cmbn_st_cd, mcic.maf_crd_item_cmbn_cd")
+	dmcic = dmcic.Table("cnft.maf_crd_item_cmbn mcic")
+	dmcic = dmcic.Where("mcic.maf_crd_item_cmbn_reg_id in (select maf_crd_item_cmbn_reg_id from maf_crd_item_cmbn_apcl_crd mcicac where mcicac.nft_crd_dv_cd = ?)", pMafCrdMingInfo.NftCrdDvCd)
+	dmcic = dmcic.Order("RAND()").Limit(1).Take(&mafCrdItemCmbn)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemCmbn", mafCrdItemCmbn)
+
+	// 마피아카드아이템 목록 조회
+	dmci := db.Select("maf_crd_item_cmbn_reg_id, seq, maf_crd_item_ctgr_cd")
+	dmci = dmci.Table("maf_crd_item")
+	dmci = dmci.Where("maf_crd_item_cmbn_reg_id = ?", mafCrdItemCmbn.MafCrdItemCmbnRegId)
+	dmci = dmci.Order("seq").Scan(&mafCrdItemList)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemList", mafCrdItemList)
+
+	for _, val := range mafCrdItemList {
+
+		var mafCrdItemImg dbmlmafianft.MafCrdItemImg // 마피아카드아이템이미지 정보
+
+		// 마피아카드아이템이미지 랜덤 조회 : 마피아카드아이템 랜덤 목록에 추가
+		dmci := db.Select("maf_crd_item_ctgr_cd, maf_crd_item_cd, item_seq, img_nm")
+		dmci = dmci.Table("maf_crd_item_img")
+		dmci = dmci.Where("maf_crd_item_ctgr_cd = ?", val.MafCrdItemCtgrCd)
+		dmci = dmci.Order("RAND()").Limit(1).Take(&mafCrdItemImg)
+
+		mafCrdItemImgList = append(mafCrdItemImgList, mafCrdItemImg)
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImg", mafCrdItemImg)
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
 
 	// 마피아카드아이템 랜덤 목록 이미지 병합 loop
 	var iCnt int = 0
 	var baseImage []*gim.Grid
 	var mergeImages []*gim.Grid
 
-	for _, itemImg := range pMafCrdItemImgList {
+	for _, itemImg := range mafCrdItemImgList {
 
 		if iCnt == 0 {
 			if len(itemImg.ImgNm) > 0 {
@@ -452,17 +453,25 @@ func CartNftImgCre(pMafCrdItemImgList []dbmlmafianft.MafCrdItemImg, pIssQnt int,
 
 	h := sha256.New()
 	if _, err := io.Copy(h, f); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ㅍ-->pMafCrdItemImgList->io.Copy(h, f)", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->io.Copy(h, f)", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
-	imgHash := h.Sum(nil)
+	imgHash := string(h.Sum(nil))
 
 	utility.PrintLog(bcncommon.SystemLogDebug, "CartNftImgCre-->pMafCrdItemImgList->h.Sum(nil)", imgHash)
 
 	// 기 등록 Hash 체크
+	var hashCnt int64 = 0
+	db.Table("cart_nft").Where("CmbnRcgnValue = ?", imgHash).Count(&hashCnt)
 
-	return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", string(imgHash)
+	// 기 등록된 조합식별값(hash) 체크
+	if hashCnt > 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftImgCre-->hashCnt", hashCnt)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
+	}
+
+	return false, bcncommon.E000100001, bcncommon.E000100001Msg, curImgFileNmCreTmp, imgHash
 }
 
 // 카르텔 NFT 민팅 요청
