@@ -264,6 +264,8 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 								work.tm2Exec = work.refTm
 								work.w = nil
 							}
+						} else if curState == batch.StateStopped {
+							work.w = nil
 						} else if curState == batch.StateError {
 							if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, bachExecCycCdMin) != 0 {
 								work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
