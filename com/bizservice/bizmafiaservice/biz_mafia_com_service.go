@@ -51,6 +51,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
 		appVerInfo          dbmlmafiacommon.AppVerInfo
+		lgnMainSettp        dbmlmafiacommon.LgnMainSettp
 		mmbDvic             dbmlmafiamem.MmbDvic
 		mmbDvicCnt          int64 = 0
 	)
@@ -155,6 +156,15 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	}
 
 	appSessTknReplyInfo.SessTkn = encToken
+
+	// 메인 링크 화면 정보 조회
+	d3 := db.Where("cntn_dv_cd = ?", pAppSessTknReqInfo.CntnDvCd)
+	if err := d3.Find(&lgnMainSettp).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+	}
+
+	appSessTknReplyInfo.MainLnkScrnCd = lgnMainSettp.LnkScrnCd
 
 	return true, "", "", appSessTknReplyInfo
 }

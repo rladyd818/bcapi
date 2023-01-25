@@ -213,3 +213,18 @@ type CoinMrkpInfo struct {
 func (CoinMrkpInfo) TableName() string {
 	return "coin_markp_info"
 }
+
+// LgnMainSettp : 로그인메인설정
+type LgnMainSettp struct {
+	CntnDvCd  string    `json:"conn_div_code" gorm:"column:cntn_dv_cd"`    //접속구분코드
+	LnkScrnCd string    `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"` //링크화면코드
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`            //등록일
+	Regr      string    `json:"regusr" gorm:"column:regr"`                 //등록자
+	Moddt     time.Time `json:"moddate" gorm:"column:moddt"`               //수정일
+	Modifr    string    `json:"modusr" gorm:"column:modifr"`               //수정자
+}
+
+// TableName : lgn_main_settp
+func (LgnMainSettp) TableName() string {
+	return "lgn_main_settp"
+}
