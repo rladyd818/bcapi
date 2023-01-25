@@ -16,9 +16,9 @@ import (
 	"time"
 )
 
-const mmbWltSyncPeriod = 5 * time.Minute
+const mmbWltSyncPeriod = 1 * time.Minute
 const bizAddrSyncPeriod = 1 * time.Hour
-const safeGuardTime = 5 * time.Second
+const safeGuardTime = 1 * time.Second
 
 const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
 
@@ -113,7 +113,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		for idx := 0; idx < len(mmbWltList); idx++ {
 			if strings.Compare(mmbWltList[idx].WltStCd, "WL00100001") == 0 {
 				if mmbWltList[idx].Moddt.Valid == false || mmbWltList[idx].Moddt.Time.Before(curdt) {
-					insertAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, false)
+					insertAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, false, false)
 				}
 			}
 		}
@@ -136,7 +136,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	}
 
 	for idx := 0; idx < len(bizWltList); idx++ {
-		insertAccount(bizWltList[idx].WltAddr, bizWltList[idx].BlkchnDvCd, bizWltList[idx].BizWltRegId, true)
+		insertAccount(bizWltList[idx].WltAddr, bizWltList[idx].BlkchnDvCd, bizWltList[idx].BizWltRegId, true, false)
 	}
 
 	// get smart contract list
@@ -286,7 +286,7 @@ func stringToAddress(hexAddr *blkchnAddr, s string) error {
 	return nil
 }
 
-func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool) {
+func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool, bLog bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
@@ -304,7 +304,9 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool) {
 		}
 		klaytnMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
+		if bLog {
+			utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
+		}
 
 	case blkchnDvCdEth:
 		ethMutex.Lock()
@@ -315,7 +317,9 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool) {
 		}
 		ethMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new eth account:0x"+wltAddr)
+		if bLog {
+			utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new eth account:0x"+wltAddr)
+		}
 
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Unknown blockchain code:", blkchnDvCd)
@@ -324,15 +328,15 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool) {
 
 func updateAccount(wltAddr, blkchnDvCd, mmbRegId, wltStCd string, isBizWlt bool) {
 	if wltStCd != "WL00100001" { // if it's not "using" status
-		removeAccount(wltAddr, blkchnDvCd, isBizWlt)
+		removeAccount(wltAddr, blkchnDvCd, isBizWlt, true)
 		return
 	}
 
 	// currently, no policy to update any specific info... just insert modified account info and ignore duplicate warning
-	insertAccount(wltAddr, blkchnDvCd, mmbRegId, isBizWlt)
+	insertAccount(wltAddr, blkchnDvCd, mmbRegId, isBizWlt, true)
 }
 
-func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
+func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool, bLog bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
@@ -350,7 +354,9 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 		}
 		klaytnMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed klaytn account:"+wltAddr)
+		if bLog {
+			utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed klaytn account:"+wltAddr)
+		}
 
 	case blkchnDvCdEth:
 		ethMutex.Lock()
@@ -361,7 +367,9 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 		}
 		ethMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
+		if bLog {
+			utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
+		}
 
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Unknown blockchain code:", blkchnDvCd)
