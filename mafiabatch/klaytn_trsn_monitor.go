@@ -319,7 +319,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 				} else {
 					if len(tx.Input) > 0 { // smart contract
 						if need2Parse {
-							if known, _, smctrtCd := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
+							if known, _, smctrtCd, coinTknCd := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
 								parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&receipt.From))
 								if parsed == parsingSuc {
 									rslt.method = method
@@ -328,6 +328,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 									rslt.smctrt = (*blkchnAddr)(tx.To)
 									rslt.amount = newAmount
 									rslt.nftTknId = tknId
+									rslt.coinTknCd = coinTknCd
 									rslt.trsnKindCd = trsnKindCd
 								} else if parsed == parsingReceipt {
 									newFrom, newTo, tknId, newAmount, err = klaytnParseReceipt(method, receipt, smctrtCd)
@@ -338,6 +339,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 										rslt.smctrt = (*blkchnAddr)(tx.To)
 										rslt.amount = newAmount
 										rslt.nftTknId = tknId
+										rslt.coinTknCd = coinTknCd
 										rslt.trsnKindCd = trsnKindCd
 									} else {
 										return statusError, nil, errors.New("failed to parse receipt's event logs")
@@ -354,6 +356,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 						rslt.to = (*blkchnAddr)(tx.To)
 						rslt.smctrt = nil
 						rslt.amount = tx.Value
+						rslt.coinTknCd = coinTknCdKlaytn
 						rslt.trsnKindCd = trsnKindCdCoin
 					}
 				}
@@ -499,6 +502,7 @@ func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRe
 func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRegSeq int64, rslt *trsnInfo) (err error) {
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
+	decimals, _ := coinTknDecimals[rslt.coinTknCd]
 
 	db := w.MustGet("db").(*gorm.DB)
 
@@ -538,15 +542,14 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 	}
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		// get token balance
-		_, tknBalDec, errMsg := bachTokenBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, rslt.smctrt.String(), mafiTokenDecimals)
-		if strings.Compare(errMsg, "") != 0 {
-			return errors.New("failed to get token balance")
+		_, tknBalDec, errTkn := bachTokenBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, rslt.smctrt.String(), decimals)
+		if errTkn != nil {
+			return errTkn
 		}
 
 		updBizStr["biz.hold_tkn_qnt"] = tknBalDec
 	} else {
-		updTrscStr["tkn_wlt.hold_coin_qnt"] = gorm.Expr("tkn_wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -mafiTokenDecimals))
+		updTrscStr["tkn_wlt.hold_coin_qnt"] = gorm.Expr("tkn_wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -decimals))
 		updTrscStr["tkn_wlt.modifr"] = ""
 		updTrscStr["tkn_wlt.moddt"] = gorm.Expr("now()")
 	}

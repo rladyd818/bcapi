@@ -431,14 +431,14 @@ func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	switch blkchnDvCd {
 	case blkchnDvCdEth:
 		ethSmctrtMutex.Lock()
-		ethSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd}
+		ethSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd, getSmctrtCoinTknCd(smctrtCd)}
 		ethSmctrtMutex.Unlock()
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "insertSmctrt", "added new eth smart contract:0x"+smctrtAddr)
 
 	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
-		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd}
+		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd, getSmctrtCoinTknCd(smctrtCd)}
 		klaytnSmctrtMutex.Unlock()
 
 		utility.PrintLog(bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
@@ -486,24 +486,24 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 	}
 }
 
-func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd string) {
+func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd, coinTknCd string) {
 	klaytnSmctrtMutex.RLock()
 	defer klaytnSmctrtMutex.RUnlock()
 
 	if val, exist := klaytnSmctrtList[*account]; exist {
-		return true, val.smctrtRegId, val.smctrtCd
+		return true, val.smctrtRegId, val.smctrtCd, val.coinTknCd
 	} else {
-		return false, "", ""
+		return false, "", "", ""
 	}
 }
 
-func haveEthSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd string) {
+func haveEthSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd, coinTknCd string) {
 	ethSmctrtMutex.RLock()
 	defer ethSmctrtMutex.RUnlock()
 
 	if val, exist := ethSmctrtList[*account]; exist {
-		return true, val.smctrtRegId, val.smctrtCd
+		return true, val.smctrtRegId, val.smctrtCd, val.coinTknCd
 	} else {
-		return false, "", ""
+		return false, "", "", ""
 	}
 }

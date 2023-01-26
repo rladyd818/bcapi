@@ -33,6 +33,7 @@ func UninCrdMmbTrmsReq(c *gin.Context) {
 	uninCrdMmbTrmsReqInfo.MmbNo = strings.TrimSpace(c.Param("membernumber"))
 	uninCrdMmbTrmsReqInfo.CphoneNo = strings.TrimSpace(c.Param("mphonenumber"))
 	uninCrdMmbTrmsReqInfo.NftCrdGrdCd = strings.TrimSpace(c.Param("nftcardgradecode"))
+	uninCrdMmbTrmsReqInfo.CoopcoRcgnValue = strings.TrimSpace(c.Param("copncomrecognitionvalue"))
 
 	// 앱세션토큰 생성
 	resultFlag, errCd, errMsg := bizmafiaservice.UninCrdMmbTrms(db, uninCrdMmbTrmsReqInfo)

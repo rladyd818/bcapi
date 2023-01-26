@@ -598,10 +598,11 @@ func (CartNft) TableName() string {
 // CartNftCtgr : 카르텔 NFT 카테고리
 type CartNftCtgr struct {
 	CartNftCtgrRegId     string `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"`              //카르텔nft카테고리등록id
+	PrtsCartNftCtgrRegId string `json:"parents_cartl_nft_catgy_reg_id" gorm:"column:prts_cart_nft_ctgr_reg_id"` //부모카르텔nft카테고리등록id
+	NftCtgrNo            string `json:"nft_catgy_number" gorm:"column:nft_ctgr_no"`                             //nft카테고리번호
 	NftCtgrNm            string `json:"nft_catgy_name" gorm:"column:nft_ctgr_nm"`                               //nft카테고리명
 	UseYn                string `json:"use_fg" gorm:"column:use_yn"`                                            //사용여부
-	NftCtgrNo            string `json:"nft_catgy_number" gorm:"column:nft_ctgr_no"`                             //nft카테고리번호
-	PrtsCartNftCtgrRegId string `json:"parents_cartl_nft_catgy_reg_id" gorm:"column:prts_cart_nft_ctgr_reg_id"` //부모카르텔nft카테고리등록id
+	RefnValue            string `json:"reference_value" gorm:"column:refn_value"`                               //참조값
 }
 
 // TableName : cart_nft_ctgr

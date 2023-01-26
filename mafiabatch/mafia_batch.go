@@ -23,17 +23,19 @@ const (
 	blkchnDvCdKlaytn = "BC00100001"
 	blkchnDvCdEth    = "BC00100002"
 
-	coinTknCdEth        = "BC00200001"
-	coinTknCdKlaytn     = "BC00200002"
-	coinTknCdMafiKlaytn = "BC00200003"
-	coinTknCdMafiEth    = "BC00200004"
+	coinTknCdEth    = "BC00200001"
+	coinTknCdKlaytn = "BC00200002"
+	coinTknCdMafi   = "BC00200003"
+	//coinTknCdMafiEth = "BC00200004"
+	coinTknCdReap = "BC00200005"
 
-	smctrtCdERC20  = "BC00300001"
-	smctrtCdERC721 = "BC00300002"
-	//smctrtCdERC1155MafiaNft = "BC00300003"
+	//smctrtCdERC20  = "BC00300001"
+	//smctrtCdERC721 = "BC00300002"
+	smctrtCdMafiaNftERC1155 = "BC00300003"
 	//smctrtCdStaking         = "BC00300004"
-	//smctrtCdERC1155Union    = "BC00300005"
-	smctrtCdKIP7 = "BC00300006"
+	smctrtCdUnionERC1155 = "BC00300005"
+	smctrtCdMafiKIP7     = "BC00300006"
+	smctrtCdReapERC20    = "BC00300007"
 
 	trmsDvCdCoin  = "WL00200001"
 	trmsDvCdERC20 = "WL00200002"
@@ -71,7 +73,8 @@ const (
 	smctrtTpERC721  = "ERC721"
 	smctrtTpERC1155 = "ERC1155"
 
-	mafiTokenDecimals = 8
+	klaytnDecimals = 18
+	ethDecimals    = 18
 )
 
 const (

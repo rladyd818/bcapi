@@ -74,10 +74,8 @@ func StartMafiaMint(c *gin.Context) {
 
 		client := c.MustGet("client").(web3.Client)
 
-		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
 		// 화면 기존 정보 조회
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdMing(db, adminInfo, client)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdMing(db, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

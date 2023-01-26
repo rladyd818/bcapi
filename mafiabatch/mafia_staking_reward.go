@@ -264,7 +264,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 				StkRwrdStCd:    "NF01200001", // 보상전
 				NftTknId:       hist.NftTknId,
 				RwrdBlkchnDvCd: hist.BlkchnDvCd,
-				RwrdCoinTknCd:  coinTknCdMafiKlaytn,
+				RwrdCoinTknCd:  coinTknCdMafi,
 				RwrdCoinQnt:    decimal.NewFromFloat(rewardCoinQnt[hist.NftCrdGrdCd]),
 				RwrdWltAddr:    hist.WltAddr,
 				Regdt:          workCtx.endTm,
