@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiaeoa "bcapi/com/bizmodels/mafia/eoa"
+	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiaeoa "bcapi/database/dbmodels/mafia/eoa"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
@@ -49,13 +50,37 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		newCoopcoMmbNftTrmsLog     bmlmafiaeoa.CoopcoMmbNftTrmsLog                                                    // 제휴사회원nft전송로그
 		nftCrd                     dbmlmafianft.NftCrd                                                                // NFT 카드 정보
 		mmbWlt                     dbmlmafiawlt.MmbWlt                                                                // 회원지갑 정보
+		saleNftCrd                 dbmlmafianft.SaleNftCrd                                                            // 판매 NFT 카드
 		uninCrdMmbTrmsReqInfoMmbNo string                          = "EOA_UNINCRD_MEM" + pUninCrdMmbTrmsReqInfo.MmbNo // 제휴사유니온카드회원번호
 		coopcoMmbNftTrmsHash       string                          = ""                                               // Redis 제휴사회원nft전송로그저장키
 		spltCertTknDecVal          []string                                                                           // 인증토큰복호화배열값
 		coopcoRegId                string                          = ""                                               // 제휴사등록id
 		certTknExpdat              string                          = ""                                               // 인증토큰 만료일
-		uninCrdCnt                 int64                           = 0                                                // 기 발급 유니온카드 카운트
+		//uninCrdCnt                 int64                           = 0                                                // 기 발급 유니온카드 카운트
 	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 요청번호 생성
+	reqNo := utility.MakeBizNumber("RN", 18)
+	utility.PrintLog(bcncommon.SystemLogDebug, "UninCrdMmbTrms-->reqNo=", reqNo)
+
+	coopcoNftCrdIssuReqHist := dbmlmafiacommon.CoopcoNftCrdIssuReqHist{
+		Reqdt:           srvrTime,                               //요청일
+		ReqNo:           reqNo,                                  //요청번호
+		CoopcoNo:        pUninCrdMmbTrmsReqInfo.CoopcoNo,        //제휴사번호
+		MmbNo:           pUninCrdMmbTrmsReqInfo.MmbNo,           //회원번호
+		CphoneNo:        pUninCrdMmbTrmsReqInfo.CphoneNo,        //휴대폰번호
+		NftCrdGrdCd:     pUninCrdMmbTrmsReqInfo.NftCrdGrdCd,     //NFT카드등급코드
+		CertTkn:         pUninCrdMmbTrmsReqInfo.CertTkn,         //인증토큰
+		CoopcoRcgnValue: pUninCrdMmbTrmsReqInfo.CoopcoRcgnValue, //제휴사식별값
+		NftCrdRegId:     "",                                     //NFT카드등록ID
+	}
+	if err := db.Create(&coopcoNftCrdIssuReqHist).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoNftCrdIssuReqHist create err", coopcoNftCrdIssuReqHist)
+		utility.PrintLog(bcncommon.E000100001, bcncommon.E000100001Msg, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
 
 	// Redis Client 생성
 	rClient := utility.RedisInit()
@@ -104,7 +129,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 
 	// Redis 제휴사회원nft전송로그저장키 생성
 	coopcoMmbNftTrmsHash = utility.MakeHash(uninCrdMmbTrmsReqInfoMmbNo + nftCrdGrdCdDec)
-	srvrTime, _ := utility.GetSrvrTime(db)
+	srvrTime, _ = utility.GetSrvrTime(db)
 	curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
 
 	// 제휴사 토큰 복호화
@@ -215,14 +240,14 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	// 기 지급 된 유니온 카드 조회
-	db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100005'").Where("nft_crd_grd_cd = ?", nftCrdGrdCdDec).Where("nft_crd_st_cd = 'NF00300004'").Count(&uninCrdCnt)
-
-	// 기 지급 된 유니온 카드 존재하면 오류
-	if uninCrdCnt > 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
+	//// 기 지급 된 유니온 카드 조회
+	//db.Table("nft_crd").Where("cur_ownr_mmb_reg_id = ?", mmbInfo.MmbRegId).Where("nft_crd_dv_cd = 'NF00100005'").Where("nft_crd_grd_cd = ?", nftCrdGrdCdDec).Where("nft_crd_st_cd = 'NF00300004'").Count(&uninCrdCnt)
+	//
+	//// 기 지급 된 유니온 카드 존재하면 오류
+	//if uninCrdCnt > 0 {
+	//	utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->uninCrdCnt", uninCrdCnt)
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	//}
 
 	// 요청된 nft카드등급코드에 해당하는 미사용 유니온 카드 조회
 	dNftcrd := db.Select("nft_crd_reg_id, nft_crd_no, nft_crd_iss_no, nft_crd_iss_seq, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, nft_crd_nm, nft_crd_destn, nft_crd_st_cd, blkchn_dv_cd, smctrt_reg_id, trsn_id, nft_tkn_id, cur_ownr_mmb_reg_id, nft_crd_hold_dv_cd, utlty_crd_mont_yn, utlty_crd_istdt, utlty_crd_mont_reledt, biz_wlt_reg_id, cmbn_rcgn_value, cert_ky, sale_nft_crd_reg_id")
@@ -247,12 +272,21 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
+	// 판매 NFT 카드 정보 조회
+	dSaleNftCrd := db.Select("sale_nft_crd_reg_id, nft_sale_no, nft_crd_dv_cd, nft_crd_grd_cd, sale_qnt, sale_cplt_qnt, nft_nm, nft_destn, sale_st_cd, sale_blkchn_dv_cd, sale_coin_tkn_cd, sale_coin_tkn_qnt, sale_legt_dv_cd, sale_legt_price, sale_img_url, regdt, regr, moddt, modifr")
+	dSaleNftCrd = dSaleNftCrd.Table("sale_nft_crd")
+	dSaleNftCrd = dSaleNftCrd.Where("sale_nft_crd_reg_id = ?", nftCrd.SaleNftCrdRegId)
+	if err := dSaleNftCrd.First(&saleNftCrd).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nftCrd", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	// nft카드에 소유자 설정, nft 거래 정보 생성
 	tx := db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->Transaction rollback", pUninCrdMmbTrmsReqInfo)
 			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->Transaction rollback", pUninCrdMmbTrmsReqInfo)
 		}
 	}()
 
@@ -268,8 +302,8 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		"modifr":              bcncommon.SystemUsr, // 수정자
 	}).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nft_crd update", err.Error())
 		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nft_crd update", err.Error())
 		return false, "CM00000001", bcncommon.E000100001Msg
 	}
 
@@ -295,8 +329,8 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		PchTrsnId:       "",                        //구매트랜잭션ID
 	}
 	if err := tx.Create(&crdTrscData).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->crdTrscData", err.Error())
 		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->crdTrscData", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -307,11 +341,19 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		"trsc_cpldt": srvrTime, // 거래완료일
 	}).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nft_crd_trsc_info update", err.Error())
 		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nft_crd_trsc_info update", err.Error())
 		return false, "CM00000001", bcncommon.E000100001Msg
-
 	}
+
+	// 판매 NFT 판매 수량 업데이트
+	err = tx.Exec("update sale_nft_crd set sale_cplt_qnt = sale_cplt_qnt + 1, moddt = now() where sale_nft_crd_reg_id = ?", saleNftCrd.SaleNftCrdRegId).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->sale_nft_crd update", err.Error())
+		return false, "CM00000001", bcncommon.E000100001Msg
+	}
+
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
@@ -342,6 +384,17 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->coopcoMmbNftTrmsHash", coopcoMmbNftTrmsHash)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
+	}
+
+	coopcoNftCrdIssuReqHistUpdateValid := db.Table("coopco_nft_crd_issu_req_hist").Where("req_no = ?", reqNo).
+		Updates(map[string]interface{}{
+			"nft_crd_reg_id": nftCrd.NftCrdRegId,
+		})
+	coopcoNftCrdIssuReqHistUpdateValidErr := coopcoNftCrdIssuReqHistUpdateValid.Error
+	if coopcoNftCrdIssuReqHistUpdateValidErr != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->Updates coopco_nft_crd_issu_req_hist nft_crd_reg_id", coopcoNftCrdIssuReqHistUpdateValidErr.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->Updates coopco_nft_crd_issu_req_hist nft_crd_reg_id:reqNo", reqNo)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	return true, "", ""

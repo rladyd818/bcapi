@@ -34,13 +34,14 @@ type AppSessTknReqInfo struct {
 
 // AppSessTknReplyInfo : 앱세션토큰 회신 정보
 type AppSessTknReplyInfo struct {
-	SessTkn   string `json:"session_token"`   //세션토큰
-	AppExecCd string `json:"app_execu_code"`  //앱실행코드
-	UpdateCd  string `json:"update_code"`     //업데이트코드
-	LnkCd     string `json:"lnk_code"`        //링크코드
-	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
-	NotcCtt   string `json:"note_contents"`   //알림내용
-	LnkUrl    string `json:"lnk_url"`         //링크URL
+	SessTkn       string `json:"session_token"`        //세션토큰
+	AppExecCd     string `json:"app_execu_code"`       //앱실행코드
+	UpdateCd      string `json:"update_code"`          //업데이트코드
+	LnkCd         string `json:"lnk_code"`             //링크코드
+	LnkScrnCd     string `json:"lnk_screen_code"`      //링크화면코드
+	NotcCtt       string `json:"note_contents"`        //알림내용
+	LnkUrl        string `json:"lnk_url"`              //링크URL
+	MainLnkScrnCd string `json:"main_lnk_screen_code"` //메인링크화면코드
 }
 
 // RedisTokenInfo : Redis 저장용 키

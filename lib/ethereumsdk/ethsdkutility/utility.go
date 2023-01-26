@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	GAS_LIMIT = uint64(21000)
+	GAS_LIMIT = uint64(70000)
 	useConfig bmlcommon.SysUseConfig // 환경설정
 )
 

@@ -1,4 +1,4 @@
-package not
+package evt
 
 import (
 	"database/sql"

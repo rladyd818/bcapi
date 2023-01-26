@@ -213,3 +213,36 @@ type CoinMrkpInfo struct {
 func (CoinMrkpInfo) TableName() string {
 	return "coin_markp_info"
 }
+
+// LgnMainSettp : 로그인메인설정
+type LgnMainSettp struct {
+	CntnDvCd  string    `json:"conn_div_code" gorm:"column:cntn_dv_cd"`    //접속구분코드
+	LnkScrnCd string    `json:"lnk_screen_code" gorm:"column:lnk_scrn_cd"` //링크화면코드
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`            //등록일
+	Regr      string    `json:"regusr" gorm:"column:regr"`                 //등록자
+	Moddt     time.Time `json:"moddate" gorm:"column:moddt"`               //수정일
+	Modifr    string    `json:"modusr" gorm:"column:modifr"`               //수정자
+}
+
+// TableName : lgn_main_settp
+func (LgnMainSettp) TableName() string {
+	return "lgn_main_settp"
+}
+
+// CoopcoNftCrdIssuReqHist : 제휴사NFT카드발급요청이력
+type CoopcoNftCrdIssuReqHist struct {
+	Reqdt           time.Time `json:"requestdate" gorm:"column:reqdt"`                           //요청일
+	ReqNo           string    `json:"request_number" gorm:"column:req_no"`                       //요청번호
+	CoopcoNo        string    `json:"copncom_number" gorm:"column:coopco_no"`                    //제휴사번호
+	MmbNo           string    `json:"member_number" gorm:"column:mmb_no"`                        //회원번호
+	CphoneNo        string    `json:"mphone_number" gorm:"column:cphone_no"`                     //휴대폰번호
+	NftCrdGrdCd     string    `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`          //NFT카드등급코드
+	CertTkn         string    `json:"certfc_token" gorm:"column:cert_tkn"`                       //인증토큰
+	CoopcoRcgnValue string    `json:"copncom_recognition_value" gorm:"column:coopco_rcgn_value"` //제휴사식별값
+	NftCrdRegId     string    `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`              //NFT카드등록ID
+}
+
+// TableName : coopco_nft_crd_issu_req_hist
+func (CoopcoNftCrdIssuReqHist) TableName() string {
+	return "coopco_nft_crd_issu_req_hist"
+}

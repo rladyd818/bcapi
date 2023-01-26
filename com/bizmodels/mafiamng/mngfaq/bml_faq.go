@@ -63,3 +63,19 @@ type FaqDelReqInfo struct {
 	FaqNo   int64  `json:"faq_number" binding:"required"`   //FAQ번호
 	FaqDvCd string `json:"faq_div_code" binding:"required"` //FAQ구분코드
 }
+
+// UprFaqListReq - 상위FAQ목록요청
+type UprFaqListReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}
+
+// 상위FAQ목록회신 - 상위FAQ목록
+type UprFaqList struct {
+	UprFaqNo    int64  `json:"upper_faq_number" gorm:"column:faq_no"` //상위FAQ번호
+	UprFaqTitle string `json:"upper_faq_title" gorm:"column:title"`   //상위FAQ제목
+}
+
+// UprFaqListReply - 상위FAQ목록회신
+type UprFaqListReply struct {
+	UprFaqList []UprFaqList `json:"upper_faq_list"` //상위FAQ목록
+}

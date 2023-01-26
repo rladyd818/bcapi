@@ -124,7 +124,7 @@ func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			fi.moddt
 		`, subQuery)
 	d1 = d1.Table(`faq_info fi`)
-	//공통코드랑 조인할것 cr001
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CR001' AND use_yn = 'Y') cc1 ON cc1.com_cd = fi.faq_dv_cd`)
 	d1 = d1.Where(`fi.faq_no = ?`, pRequest.FaqNo)
 	err := d1.Find(&resp).Error
 
@@ -408,4 +408,31 @@ func FaqDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 	}
 
 	return true, "", ""
+}
+
+// UprFaqListInq : W-MNG-FAQ-01-005 상위 FAQ 목록 조회 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
+// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
+func UprFaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.UprFaqListReq) (bool, string, string, bmlmafiamngfaq.UprFaqListReply) {
+	var (
+		resp bmlmafiamngfaq.UprFaqListReply
+	)
+
+	d1 := db.Select(`
+			fi.faq_no as faq_no,
+			fi.title as title
+		`).
+		Table(`faq_info fi`).
+		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CR001' AND use_yn = 'Y') cc1 ON cc1.com_cd = fi.faq_dv_cd`).
+		Where(`cc1.com_cd = 'CR00100001' ORDER BY srt_seq ASC`)
+	err := d1.Scan(&resp.UprFaqList).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "UprFaqListInq-->UprFaqList-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000019, err.Error())
+		return false, bcnmafiamngcommon.ME001000019, bcnmafiamngcommon.ME001000019Msg, bmlmafiamngfaq.UprFaqListReply{}
+	}
+
+	return true, "", "", resp
 }

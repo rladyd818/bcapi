@@ -1206,6 +1206,11 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 		return false, bcnmafiacommon.E000700026, bcnmafiacommon.E000700026Msg, bmlmafiamem.MmbNotcListReply{}
 	}
 
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if mmbNotcListReply.MmbNotcList == nil {
+		mmbNotcListReply.MmbNotcList = make([]bmlmafiamem.MmbNotcList, 0)
+	}
+
 	// 회원알림목록 조회 시 신규 알림 여부를 위해서 항상 알림 읽기 여부를 'Y'로 강제 설정
 	dtw := db.Table("mmb_notc").Where("rd_yn = 'N'").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	err := dtw.Updates(map[string]interface{}{

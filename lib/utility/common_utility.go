@@ -150,6 +150,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.LocalImageFilePath = config.RealService.ImageFile.LocalDirectory
 		useConfig.LocalUploadFilePath = config.RealService.UploadFile.LocalDirectory
+		useConfig.LocalTempFilePath = config.RealService.TempFile.LocalDirectory
 		useConfig.HTTPImageURL = config.RealService.ImageFile.ImageURL
 
 		useConfig.GcloudInfoProjectNm = config.RealService.GcloudInfo.ProjectNm
@@ -219,6 +220,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.LocalImageFilePath = config.DevService.ImageFile.LocalDirectory
 		useConfig.LocalUploadFilePath = config.DevService.UploadFile.LocalDirectory
+		useConfig.LocalTempFilePath = config.DevService.TempFile.LocalDirectory
 		useConfig.HTTPImageURL = config.DevService.ImageFile.ImageURL
 
 		useConfig.GcloudInfoProjectNm = config.DevService.GcloudInfo.ProjectNm
@@ -290,6 +292,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 		useConfig.LocalImageFilePath = config.LocalService.ImageFile.LocalDirectory
 		useConfig.LocalUploadFilePath = config.LocalService.UploadFile.LocalDirectory
+		useConfig.LocalTempFilePath = config.LocalService.TempFile.LocalDirectory
 		useConfig.HTTPImageURL = config.LocalService.ImageFile.ImageURL
 
 		useConfig.GcloudInfoProjectNm = config.LocalService.GcloudInfo.ProjectNm
