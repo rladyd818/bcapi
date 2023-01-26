@@ -274,6 +274,66 @@ func MafNftDtlsInfoInqReqInfo(db *gorm.DB, pMafNftDtlsInfo *bmlmafianft.MafNftDt
 	return true, "", "", ret
 }
 
+// CartNftDtlsInfoInqReqInfo : 카르텔 NFT 상세 정보 조회
+// @Summary : db에서 카르텔 NFT카드번호에 해당하는 상세정보 데이터를 가져온다
+// @Description :
+// @Param db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.CartNftDtlsInfoInq, pMmbInfo bmlmafiamem.MmbInfo
+// @Return bool, string, string, bmlmafianft.CartNftDtlsInfoInqReply
+func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.CartNftDtlsInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.CartNftDtlsInfoInqReply) {
+	var ret bmlmafianft.CartNftDtlsInfoInqReply
+
+	dbCartNftInfo := db.Select(`
+		cn.cart_nft_no,
+		IFNULL(cni.file_phyc_path, "") as cart_nft_img_url,
+		cn.cart_nft_nm,
+		cn.cart_nft_destn,
+		cnk.nft_kind_nm as cart_nft_kind_nm,
+		IFNULL(cnkif.file_phyc_path, "") as cart_nft_kind_img_url,
+		(SELECT nft_ctgr_nm FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as cart_nft_ctgr_nm,
+		IFNULL((SELECT file_phyc_path FROM cart_nft_ctgr_img_file cncif WHERE cncif.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id), "") as cart_nft_ctgr_img_url,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cn.cur_ownr_mmb_reg_id) as ownr_nick,
+		(SELECT smctrt_addr FROM smctrt_info WHERE smctrt_reg_id = cn.smctrt_reg_id) as smctrt_addr,
+		cn.nft_tkn_id
+	`)
+	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cnk.cart_nft_kind_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
+	dbCartNftInfo = dbCartNftInfo.Take(&ret.CartNftInfo)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->dbCartNftInfo.Take", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo, "member_number", pCartNftDtlsInfoInq.MmbNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800001, err.Error())
+		return false, bcnmafiacommon.E000800001, bcnmafiacommon.E000800001Msg, bmlmafianft.CartNftDtlsInfoInqReply{}
+	}
+
+	// 입출금 내역
+	dbCartNftTrscInfo := db.Select(`
+		DATE_FORMAT(trddy, '%Y.%m.%d %T') as dptwdl_dtm,
+		pch_trsn_id as trsc_id,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = udtk_mmb_reg_id) as to_nick,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_trsc_st_cd), "") as st_nm
+	`)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Table("cart_nft_trsc_info")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart_nft ON cart_nft.cart_nft_reg_id = cart_nft_trsc_info.cart_nft_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Order("trddy DESC")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Scan(&ret.CartNftTrscList)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->Select", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftDtlsInfoInqReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if ret.CartNftTrscList == nil {
+		ret.CartNftTrscList = make([]bmlmafianft.CartNftTrscList, 0)
+	}
+
+	return true, "", "", ret
+}
+
 // GftListInqReqInfo : 선물 목록 조회
 // @Summary : db에서 NFT카드번호에 해당하는 선물목록 데이터를 가져온다
 // @Description :
