@@ -525,20 +525,16 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 	}
 
 	// update string for trsc_info, mmb_wlt coin_wlt
-	updTrscStr := map[string]interface{}{
+	updStr := map[string]interface{}{
 		"trsc.trms_st_cd":        rslt.trmsStCd,
 		"trsc.trms_coin_comm":    decimal.NewFromBigInt(rslt.fee, -18),
 		"trsc.trmsdt":            rslt.timestamp,
 		"coin_wlt.hold_coin_qnt": gorm.Expr("coin_wlt.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.fee, -18)),
 		"coin_wlt.modifr":        "",
 		"coin_wlt.moddt":         gorm.Expr("now()"),
-	}
-
-	// update string for biz wallet
-	updBizStr := map[string]interface{}{
-		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
-		"biz.modifr":        "",
-		"biz.moddt":         gorm.Expr("now()"),
+		"biz.hold_coin_qnt":      decimal.NewFromBigInt(coinBal, -18),
+		"biz.modifr":             "",
+		"biz.moddt":              gorm.Expr("now()"),
 	}
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
@@ -547,11 +543,13 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 			return errTkn
 		}
 
-		updBizStr["biz.hold_tkn_qnt"] = tknBalDec
+		updStr["bwt.hold_tkn_qnt"] = tknBalDec
+		updStr["bwt.modifr"] = ""
+		updStr["bwt.moddt"] = gorm.Expr("now()")
 	} else {
-		updTrscStr["tkn_wlt.hold_coin_qnt"] = gorm.Expr("tkn_wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -decimals))
-		updTrscStr["tkn_wlt.modifr"] = ""
-		updTrscStr["tkn_wlt.moddt"] = gorm.Expr("now()")
+		updStr["tkn_wlt.hold_coin_qnt"] = gorm.Expr("tkn_wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(rslt.amount, -decimals))
+		updStr["tkn_wlt.modifr"] = ""
+		updStr["tkn_wlt.moddt"] = gorm.Expr("now()")
 	}
 
 	tx := db.Begin()
@@ -564,39 +562,28 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 		}
 	}()
 
+	var txUpd *gorm.DB
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt")
-		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		txUpdAll = txUpdAll.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
-		txUpdAll = txUpdAll.Updates(updTrscStr)
-		if txUpdAll.Error != nil {
-			tx.Rollback()
-			return txUpdAll.Error
-		} else if txUpdAll.RowsAffected != 2 {
-			tx.Rollback()
-			return errors.New("failed to update")
-		}
+		txUpd = tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, biz_wlt biz, biz_wlt_tkn bwt")
+		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+		txUpd = txUpd.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("bwt.biz_wlt_reg_id = biz.biz_wlt_reg_id AND bwt.coin_tkn_cd = ?", rslt.coinTknCd)
+		txUpd = txUpd.Updates(updStr)
 	} else {
-		txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, mmb_wlt tkn_wlt")
-		txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		txUpdAll = txUpdAll.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
-		txUpdAll = txUpdAll.Where("tkn_wlt.wlt_reg_seq = ?", wltRegSeq)
-		txUpdAll = txUpdAll.Updates(updTrscStr)
-		if txUpdAll.Error != nil {
-			tx.Rollback()
-			return txUpdAll.Error
-		} else if txUpdAll.RowsAffected != 3 {
-			tx.Rollback()
-			return errors.New("failed to update")
-		}
+		txUpd = tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, biz_wlt biz, mmb_wlt tkn_wlt")
+		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+		txUpd = txUpd.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("tkn_wlt.wlt_reg_seq = ?", wltRegSeq)
+		txUpd = txUpd.Updates(updStr)
 	}
-
-	txBizWlt := tx.Table("biz_wlt biz")
-	txBizWlt = txBizWlt.Where("biz.wlt_addr = ?", bizWltAddr)
-	txBizWlt = txBizWlt.Updates(updBizStr)
-	if txBizWlt.Error != nil {
+	if txUpd.Error != nil {
 		tx.Rollback()
-		return txBizWlt.Error
+		return txUpd.Error
+	} else if txUpd.RowsAffected != 4 {
+		tx.Rollback()
+		return errors.New("failed to update")
 	}
 
 	tx = tx.Commit()
