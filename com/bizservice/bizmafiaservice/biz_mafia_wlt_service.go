@@ -458,7 +458,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 		var trmsDvCd string
 		if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 || strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknEth) == 0 {
 			trmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
-		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlayMafi) == 0 {
+		} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlayMafi) == 0 || strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknEthReap) == 0 {
 			trmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
 		}
 
@@ -548,7 +548,7 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 			if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlay) == 0 || strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknEth) == 0 {
 				wltTrscInfo.TrmsDvCd = bcnmafiacommon.SendTypeCoin // Coin
 				wltTrscInfo.SmctrtAddr = ""
-			} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlayMafi) == 0 {
+			} else if strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknKlayMafi) == 0 || strings.Compare(pKlytWltWdrwReq.CoinTknCd, bcnmafiacommon.CoinTknEthReap) == 0 {
 				wltTrscInfo.TrmsDvCd = bcnmafiacommon.SendTypeToken // ERC20
 				wltTrscInfo.SmctrtAddr = smctrtAddr
 			}
