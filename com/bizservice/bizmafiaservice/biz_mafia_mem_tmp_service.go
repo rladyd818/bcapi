@@ -1046,7 +1046,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			utility.PrintLog(bcncommon.SystemLogDebug, "Scan(&cartNEntyList)", cartNEntyList)
 			for _, w := range cartNEntyList {
 				// 마피아 탈퇴자가 언더보스인 경우 카르텔별 언더보스 nft카드 처리
-				if strings.Compare(w.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder) == 0 && strings.Compare(w.UndbosAppottStCd.String, bcnmafiacart.UndbosAppott) == 0 {
+				if strings.Compare(w.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder) == 0 /*&& strings.Compare(w.UndbosAppottStCd.String, bcnmafiacart.UndbosAppottStCd) == 0*/ {
 					// 언더보스 nft카드 정보 조회
 					testDb = tx.Model(&undBosNftCrd).
 						Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi
