@@ -3,12 +3,16 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiaevt "bcapi/com/bizmodels/mafia/evt"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 	"database/sql"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"strings"
 )
@@ -254,6 +258,97 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 		}
 	} else if strings.Compare(evntInfo.EvntTypCd, "EV00200003") == 0 {
 
+		// 에어드롭 정보 조회
+		var airdpEvnt dbmlmafiaevt.AirdpEvnt
+		dAirdpEvntInfo := db.Table("airdp_evnt")
+		dAirdpEvntInfo = dAirdpEvntInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
+		if err := dAirdpEvntInfo.Find(&airdpEvnt).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->dAirdpEvntInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->dAirdpEvntInfo:evntInfo.EvntRegId", evntInfo.EvntRegId)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 회원 지갑 정보 조회
+		var mmbWlt dbmlmafiawlt.MmbWlt // 회원지갑 정보
+		dMmbWlt := db.Select("mmb_reg_id, wlt_reg_seq, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, extn_wdrw_tcnt, extn_wdrw_proc_st_cd, extn_wdrw_proc_st_chgday")
+		dMmbWlt = dMmbWlt.Table("mmb_wlt")
+		dMmbWlt = dMmbWlt.Where("blkchn_dv_cd = ?", airdpEvnt.BlkchnDvCd)
+		dMmbWlt = dMmbWlt.Where("coin_tkn_cd = ?", airdpEvnt.CoinTknCd)
+		dMmbWlt = dMmbWlt.Where("wlt_st_cd = 'WL00100001'")
+		dMmbWlt = dMmbWlt.Where("mmb_reg_id = ?", mmbInfo.MmbRegId)
+		if err := dMmbWlt.First(&mmbWlt).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "UninCrdMmbTrms-->nftCrd", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 회원에게 에어드롭 지급
+		srvrTime, _ := utility.GetSrvrTime(db)
+
+		rcvCoinQnt, err := decimal.NewFromString(airdpEvnt.AirdpQnt)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "NewFromString-->nftCrd", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		// 지갑 거래 정보 생성
+		wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
+			TrscRegId:    utility.MakeBizID("T", 5),
+			BlkchnDvCd:   airdpEvnt.BlkchnDvCd,
+			CoinTknCd:    airdpEvnt.CoinTknCd,
+			WltTrscDvCd:  "WL00700004",
+			TrmsDvCd:     bcnmafiacommon.SendTypeToken,
+			TrmsStCd:     bcnmafiacommon.TxStatusS,
+			WdrwMmbRegId: "",
+			WdrwWltAddr:  "",
+			RcvMmbRegId:  mmbInfo.MmbRegId,
+			RcvWltAddr:   mmbWlt.WltAddr,
+			SmctrtAddr:   "",
+			TrmsCoin:     rcvCoinQnt,
+			TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
+			TrsnId:       "",
+			MmbRegId:     mmbInfo.MmbRegId,
+			WltTrscNo:    utility.MakeBizNumber("W", 19),
+			WltRegSeq:    0,
+			InoutDvCd:    "CM00600001",
+			TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
+			Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
+		}
+
+		// 카르텔 거래 정보 저장
+		wltTrscInfoValid := tx.Create(&wltTrscInfo)
+		if err := wltTrscInfoValid.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->wltTrscInfoValid", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->wltTrscInfoValid", wltTrscInfoValid)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 회원 지갑 보유 수량 변경
+		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbInfo.MmbRegId, airdpEvnt.BlkchnDvCd, airdpEvnt.CoinTknCd).Exec(`
+			update mmb_wlt set hold_coin_qnt = hold_coin_qnt + ?, moddt = now()
+		`, airdpEvnt.AirdpQnt)
+		if err := dbWltInfoUpdateTransfer.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->dbWltInfoUpdateTransfer", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
 	}
 
 	return true, "", ""
@@ -298,6 +393,44 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 	//EV00200002		0	투표 + 카르텔 회원 자동 가입
 	switch evntInfo.EvntTypCd {
 	case "EV00200002":
+		srvrTime, _ := utility.GetSrvrTime(db)
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		var cntVot int64 = 1
+		for _, votPtcnInfo := range pVotEvntProcReqInfo.VotPtcnList {
+
+			mmbVotEvntPtcnRsltInfo := dbmlmafiaevt.MmbVotEvntPtcnRslt{
+				MmbRegId:    pVotEvntProcReqInfo.MmbRegId, //회원등록ID
+				EvntRegId:   evntInfo.EvntRegId,           //이벤트등록ID
+				RegSeq:      cntVot,                       //등록SEQ
+				Votday:      srvrTime,                     //투표일
+				VotChoValue: votPtcnInfo.VotChoValue,      //투표선택값
+			}
+
+			if err := tx.Create(&mmbVotEvntPtcnRsltInfo).Error; err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartNftCre-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			cntVot++
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg

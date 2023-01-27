@@ -105,6 +105,40 @@ type KlytMafNftDtlsInfoInqReply struct {
 	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
 }
 
+// 카르텔NFT상세정보조회 요청
+type CartNftDtlsInfoInq struct {
+	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
+	CartNftNo string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+}
+
+type CartNftInfo struct {
+	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
+	CartNftImgUrl     string `json:"cartl_nft_img_url"`       //카르텔NFT이미지URL
+	CartNftNm         string `json:"cartl_nft_name"`          //카르텔NFT명
+	CartNftDestn      string `json:"cartl_nft_desctn"`        //카르텔NFT설명
+	CartNftKindNm     string `json:"cartl_nft_kind_name"`     //카르텔NFT종류명
+	CartNftKindImgUrl string `json:"cartl_nft_kind_img_url"`  //카르텔NFT종류이미지URL
+	CartNftCtgrNm     string `json:"cartl_nft_catgy_name"`    //카르텔NFT카테고리명
+	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
+	OwnrNick          string `json:"owner_nickname"`          //소유자닉네임
+	SmctrtAddr        string `json:"smartcontract_address"`   //스마트컨트랙트주소
+	NftTknId          string `json:"nft_token_id"`            //NFT토큰ID
+}
+
+// 카르텔NFT상세정보조회의 카드정보부분
+type CartNftTrscList struct {
+	DptwdlDtm string `json:"deptwidal_daytime"` //입출금일시
+	TrscId    string `json:"transaction_id"`    //거래ID
+	ToNick    string `json:"to_nickname"`       //TO닉네임
+	StNm      string `json:"state_name"`        //상태명
+}
+
+// 카르텔NFT상세정보조회 회신
+type CartNftDtlsInfoInqReply struct {
+	CartNftInfo
+	CartNftTrscList []CartNftTrscList `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
+}
+
 // 마피아NFT상세정보조회 요청
 type MafNftDtlsInfo struct {
 	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
@@ -180,6 +214,17 @@ type HoldMafCrdList struct {
 	StkYn        string `json:"stakg_fg" gorm:"column:stk_yn"` //스테이킹여부
 }
 
+// NFT메인정보조회 - 보유카르텔NFT목록
+type HoldCartNftList struct {
+	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
+	CartNftImgUrl     string `json:"cartl_nft_img_url"`       //카르텔NFT이미지URL
+	CartNftNm         string `json:"cartl_nft_name"`          //카르텔NFT명
+	CartNftKindNm     string `json:"cartl_nft_kind_name"`     //카르텔NFT종류명
+	CartNftKindImgUrl string `json:"cartl_nft_kind_img_url"`  //카르텔NFT종류이미지URL
+	CartNftCtgrNm     string `json:"cartl_nft_catgy_name"`    //카르텔NFT카테고리명
+	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
+}
+
 // NFT메인정보조회 요청
 type NftMainInfoInq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -187,9 +232,10 @@ type NftMainInfoInq struct {
 
 // NFT메인정보조회 응답
 type NftMainInfoInqReply struct {
-	MafCrdInfo     `json:"mafi_card_info"` //마피아카드정보
-	UtltyCrdList   []UtltyCrdList          `json:"utilty_card_list"`       //유틸리티카드목록
-	HoldMafCrdList []HoldMafCrdList        `json:"holding_mafi_card_list"` //보유마피아카드목록
+	MafCrdInfo      `json:"mafi_card_info"` //마피아카드정보
+	UtltyCrdList    []UtltyCrdList          `json:"utilty_card_list"`       //유틸리티카드목록
+	HoldMafCrdList  []HoldMafCrdList        `json:"holding_mafi_card_list"` //보유마피아카드목록
+	HoldCartNftList []HoldCartNftList       `json:"holding_cartl_nft_list"` //보유카르텔NFT목록
 }
 
 // 회원유틸리티NFT카드목록
