@@ -1,9 +1,11 @@
 package blockchainsdkservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/ethereumsdk/ethsdkservice"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/utility"
 	"context"
 	"errors"
 
@@ -93,6 +95,81 @@ func GetTransactionReceiptNew(txHash interface{}, client interface{}, ctx contex
 	}
 
 	return receipt, err
+}
+
+// CheckTxStatus : 해당되는 메인넷을 통해 transaction상태를 확인하고 receipt를 반환한다.
+// @Summary :
+// @Description :
+// @Param tx interface{}, client interface{}, status *string
+// @Return bool, *klaytnmodel.ReceiptNew, string
+func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *klaytnmodel.ReceiptNew, string) {
+	var (
+		receipt *klaytnmodel.ReceiptNew
+		hashStr string
+	)
+
+	switch client.(type) {
+	case web3.Client:
+		web3Client, clientOk := client.(web3.Client)
+		if !clientOk {
+			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->client.(web3.Client)")
+			return false, receipt, hashStr
+		}
+
+		web3Tx, txOk := tx.(*web3.Transaction)
+		if !txOk {
+			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->tx.(*web3.Transaction)")
+			return false, receipt, hashStr
+		}
+
+		hashStr = web3Tx.Hash.Hex()
+
+		isChecked, _ := klaytnsdkservice.CheckTxHash(web3Tx, web3Client)
+		if isChecked {
+			_receipt, err := klaytnsdkservice.GetTransactionReceiptNew(web3Tx.Hash)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->klaytnsdkservice.GetTransactionReceiptNew")
+				utility.PrintLog(bcncommon.SystemLogError, err.Error())
+				return false, receipt, hashStr
+			}
+			*status = klaytnsdkservice.CheckReceiptStatus(web3Tx.Hash.String(), _receipt, err)
+			receipt = _receipt
+		}
+
+	case *ethclient.Client:
+		ethClient, clientOk := client.(*ethclient.Client)
+		if !clientOk {
+			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->client.(*ethclient.Client)")
+			return false, receipt, hashStr
+		}
+
+		ethTx, txOk := tx.(*ethTypes.Transaction)
+		if !txOk {
+			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->tx.(*ethTypes.Transaction)")
+			return false, receipt, hashStr
+		}
+
+		hashStr = ethTx.Hash().Hex()
+
+		isChecked, txByHash := ethsdkservice.CheckTxHash(ethTx, ethClient, context.TODO())
+		if isChecked {
+			_receipt, _ := ethsdkservice.GetTransactionReceiptNew(ethTx.Hash(), ethClient, context.TODO())
+			// receipt.From = common.HexToAddress(pKlytWltWdrwReq.RcvWltAddr)
+			// receipt.To = (*common.Address)(txByHash.To())
+			effectiveGasPrice, err := txByHash.EffectiveGasTip(nil)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->EffectiveGasTip")
+				utility.PrintLog(bcncommon.SystemLogError, err.Error())
+				return false, &klaytnmodel.ReceiptNew{}, hashStr
+			}
+			receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
+			*status = klaytnsdkservice.CheckReceiptStatus(ethTx.Hash().String(), _receipt, err)
+
+			receipt = _receipt
+		}
+	}
+
+	return true, receipt, hashStr
 }
 
 // // GetCommonTxData : 지갑키, 개인키, 체인ID를 담은 구조체를 반환하는 함수

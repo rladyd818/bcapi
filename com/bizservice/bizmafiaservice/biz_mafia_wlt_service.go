@@ -7,6 +7,7 @@ import (
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	"bcapi/lib/blockchainsdk/blockchainsdkservice"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/ethereumsdk/ethsdkservice"
 	"bcapi/lib/ethereumsdk/ethsdkutility"
@@ -743,46 +744,9 @@ func KlytWltWdrwReqJob(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq,
 
 				switch blkchnDvCd {
 				case bcnmafiacommon.ChainEthereum:
-					ethTx, ok := tx.(*ethTypes.Transaction)
-					if !ok {
-						utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->convert tx interface{} to *ethTypes.Transaction")
-						utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013)
-						return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-					}
-
-					hashStr = ethTx.Hash().Hex()
-
-					isChecked, txByHash := ethsdkservice.CheckTxHash(ethTx, ethsdk, context.TODO())
-					if isChecked {
-						receipt, _ = ethsdkservice.GetTransactionReceiptNew(ethTx.Hash(), ethsdk, context.TODO())
-						receipt.From = common.HexToAddress(pKlytWltWdrwReq.RcvWltAddr)
-						receipt.To = (*common.Address)(txByHash.To())
-						effectiveGasPrice, err := txByHash.EffectiveGasTip(nil)
-						if err != nil {
-							utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->EffectiveGasTip")
-							utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
-							return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-						}
-						receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
-
-						txStatus = klaytnsdkservice.CheckReceiptStatus(ethTx.Hash().String(), receipt, err)
-					}
-
+					_, receipt, hashStr = blockchainsdkservice.CheckTxStatus(tx, ethsdk, &txStatus)
 				case bcnmafiacommon.ChainKlaytn:
-					klayTx, ok := tx.(*web3.Transaction)
-					if !ok {
-						utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->convert tx interface{} to *ethTypes.Transaction")
-						utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013)
-						return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.KlytWltWdrwReqReply{}
-					}
-
-					hashStr = klayTx.Hash.Hex()
-
-					isChecked, _ := klaytnsdkservice.CheckTxHash(klayTx, client)
-					if isChecked {
-						receipt, err = klaytnsdkservice.GetTransactionReceiptNew(klayTx.Hash)
-						txStatus = klaytnsdkservice.CheckReceiptStatus(klayTx.Hash.String(), receipt, err)
-					}
+					_, receipt, hashStr = blockchainsdkservice.CheckTxStatus(tx, client, &txStatus)
 				}
 
 				// 성공 혹은 실패일 때는 루프 탈출
