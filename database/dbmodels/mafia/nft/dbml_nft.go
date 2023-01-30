@@ -297,3 +297,20 @@ type MafCrdMingInfo struct {
 func (MafCrdMingInfo) TableName() string {
 	return "maf_crd_ming_info"
 }
+
+// MafCrdMingCtgr : 마피아카드민팅카테고리
+type MafCrdMingCtgr struct {
+	CartNftKindRegId string    `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`  //카르텔NFT종류등록ID
+	CartNftCtgrRegId string    `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"` //카르텔NFT카테고리등록ID
+	RegSeq           int64     `json:"reg_seq" gorm:"column:reg_seq"`                             //등록SEQ
+	ImgPath          string    `json:"img_path" gorm:"column:img_path"`                           //이미지경로
+	CpltYn           string    `json:"compl_fg" gorm:"column:cplt_yn"`                            //완료여부
+	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                               //수정일
+	CrdNm            string    `json:"card_name" gorm:"column:crd_nm"`                            //카드명
+	CrdDestn         string    `json:"card_desctn" gorm:"column:crd_destn"`                       //카드설명
+}
+
+// TableName : maf_crd_ming_ctgr
+func (MafCrdMingCtgr) TableName() string {
+	return "maf_crd_ming_ctgr"
+}
