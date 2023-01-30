@@ -234,7 +234,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 	)
 
 	// 민팅 현황 테이블 조회
-	d := db.Select("maf_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
+	d := db.Select("maf_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id, blkchn_dv_cd, smctrt_addr, cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, cart_nft_ctgr_refn_value")
 	d = d.Table("maf_crd_ming_info")
 	d = d.Where("nft_crd_dv_cd IN ('NF00100002','NF00100003')")
 	rows, err := d.Scan(&mafCrdMingList).Rows()
@@ -264,45 +264,47 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 			var newCartNft dbmlmafiacart.CartNft // 카르텔NFT 정보
 			var cartNftImgCreUrl string          // 카르텔NFT이미지생성 URL
-			var cartNftImgHash string            // 카르텔NFT이미지조합식별값
+			//var cartNftImgHash string            // 카르텔NFT이미지조합식별값
 
 			// 이미지 생성 호출, 100번 루프 중 성공하면 exit
-			for i := 0; i < 100; i++ {
+			//for i := 0; i < 100; i++ {
+			//
+			//	resultFlag, errCd, errMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := CartNftImgCre(db, mafCrdMingInfo, int(issQnt), mafCrdMingInfo.NftCrdGrdCd)
+			//	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->resultFlag", resultFlag)
+			//	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->errCd", errCd)
+			//	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->errMsg", errMsg)
+			//	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->nftImgUrl", cartNftImgCreUrlTmp)
+			//	utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->imgHashTmp", cartNftImgHashTmp)
+			//
+			//	if !resultFlag {
+			//		continue
+			//	}
+			//
+			//	if resultFlag {
+			//		cartNftImgCreUrl = cartNftImgCreUrlTmp
+			//		cartNftImgHash = cartNftImgHashTmp
+			//
+			//		utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
+			//		utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgHash", cartNftImgHash)
+			//
+			//		break
+			//	}
+			//}
 
-				resultFlag, errCd, errMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := CartNftImgCre(db, mafCrdMingInfo, int(issQnt), mafCrdMingInfo.NftCrdGrdCd)
-				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->resultFlag", resultFlag)
-				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->errCd", errCd)
-				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->errMsg", errMsg)
-				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->nftImgUrl", cartNftImgCreUrlTmp)
-				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->imgHashTmp", cartNftImgHashTmp)
-
-				if !resultFlag {
-					continue
-				}
-
-				if resultFlag {
-					cartNftImgCreUrl = cartNftImgCreUrlTmp
-					cartNftImgHash = cartNftImgHashTmp
-
-					utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
-					utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgHash", cartNftImgHash)
-
-					break
-				}
-			}
+			// issQnt 에 해당하는 이미지 조회
 
 			// 민팅 및 카르텔 NFT 정보 생성
 			// var resultFlag bool = false
 			// resultFlag = true
 			cartNftMintReq := CartNftMintReq{
-				BlkchnDvCd:           "",                      //블록체인구분코드
-				SmctrtAddr:           "",                      //스마트컨트랙트주소
-				CartNftKindRegId:     "",                      //카르텔NFT종류등록ID
-				CartNftCtgrRegId:     "",                      //카르텔nft카테고리등록id
-				CartNftCtgrRefnValue: "",                      //카르텔nft카테고리참조값
-				CartNftNm:            mafCrdMingInfo.NftNm,    //카르텔NFT명
-				CartNftDestn:         mafCrdMingInfo.NftDestn, //카르텔NFT설명
-				CmbnRcgnValue:        cartNftImgHash,          //조합식별값
+				BlkchnDvCd:           mafCrdMingInfo.BlkchnDvCd,           //블록체인구분코드
+				SmctrtAddr:           mafCrdMingInfo.SmctrtAddr,           //스마트컨트랙트주소
+				CartNftKindRegId:     mafCrdMingInfo.CartNftKindRegId,     //카르텔NFT종류등록ID
+				CartNftCtgrRegId:     mafCrdMingInfo.CartNftCtgrRegId,     //카르텔nft카테고리등록id
+				CartNftCtgrRefnValue: mafCrdMingInfo.CartNftCtgrRefnValue, //카르텔nft카테고리참조값
+				CartNftNm:            "",                                  //카르텔NFT명 mafCrdMingInfo.NftNm -> 위 조회된 이미지의 카드명 사용
+				CartNftDestn:         "",                                  //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
+				CmbnRcgnValue:        "",                                  //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
 			}
 
 			resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, cartNftMintReq, pClient)
@@ -517,7 +519,7 @@ func CartNftImgCre(db *gorm.DB, pMafCrdMingInfo dbmlmafianft.MafCrdMingInfo, pIs
 
 	// save the output to jpg or png
 	var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
-	curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/cartnftimage/" + pNftCrdGrdCd + strconv.Itoa(pIssQnt) + "png"
+	curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/cartnftimage/" + pNftCrdGrdCd + strconv.Itoa(pIssQnt) + ".png"
 	file, err := os.Create(curImgFileNmCreTmp)
 
 	err = png.Encode(file, rgba)
@@ -553,7 +555,7 @@ func CartNftImgCre(db *gorm.DB, pMafCrdMingInfo dbmlmafianft.MafCrdMingInfo, pIs
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
-	return false, bcncommon.E000100001, bcncommon.E000100001Msg, curImgFileNmCreTmp, imgHash
+	return true, "", "", curImgFileNmCreTmp, imgHash
 }
 
 // 카르텔 NFT 민팅 요청

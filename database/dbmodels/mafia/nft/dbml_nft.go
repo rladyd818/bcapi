@@ -274,18 +274,23 @@ func (MafCrdMingItem) TableName() string {
 
 // MafCrdMingInfo : 마피아카드민팅정보
 type MafCrdMingInfo struct {
-	MafCrdMingRegId string `json:"mafi_card_mintg_reg_id" gorm:"primary_key; column:maf_crd_ming_reg_id"` //마피아카드민팅등록ID
-	NftCrdDvCd      string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                         //NFT카드구분코드
-	NftCrdGrdCd     string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                      //NFT카드등급코드
-	NftCrdAfltCd    string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`                 //NFT카드계열코드
-	IssQnt          int64  `json:"issue_quantity" gorm:"column:iss_qnt"`                                  //발행수량
-	IssCpltQnt      int64  `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                       //발행완료수량
-	NftNm           string `json:"nft_name" gorm:"column:nft_nm"`                                         //NFT명
-	NftDestn        string `json:"nft_desctn" gorm:"column:nft_destn"`                                    //NFT설명
-	CertKyPfx       string `json:"certfc_key_prfix" gorm:"column:cert_ky_pfx"`                            //인증키프리픽스
-	IssNoPfx        string `json:"issue_number_prfix" gorm:"column:iss_no_pfx"`                           //발행번호프리픽스
-	ImgFilePfx      string `json:"img_file_prfix" gorm:"column:img_file_pfx"`                             //이미지파일프리픽스
-	SaleNftCrdRegId string `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"`                  //판매NFT카드등록ID
+	MafCrdMingRegId      string `json:"mafi_card_mintg_reg_id" gorm:"primary_key; column:maf_crd_ming_reg_id"`  //마피아카드민팅등록ID
+	NftCrdDvCd           string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"`                          //NFT카드구분코드
+	NftCrdGrdCd          string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"`                       //NFT카드등급코드
+	NftCrdAfltCd         string `json:"nft_card_affiliate_code" gorm:"column:nft_crd_aflt_cd"`                  //NFT카드계열코드
+	IssQnt               int64  `json:"issue_quantity" gorm:"column:iss_qnt"`                                   //발행수량
+	IssCpltQnt           int64  `json:"issue_compl_quantity" gorm:"column:iss_cplt_qnt"`                        //발행완료수량
+	NftNm                string `json:"nft_name" gorm:"column:nft_nm"`                                          //NFT명
+	NftDestn             string `json:"nft_desctn" gorm:"column:nft_destn"`                                     //NFT설명
+	CertKyPfx            string `json:"certfc_key_prfix" gorm:"column:cert_ky_pfx"`                             //인증키프리픽스
+	IssNoPfx             string `json:"issue_number_prfix" gorm:"column:iss_no_pfx"`                            //발행번호프리픽스
+	ImgFilePfx           string `json:"img_file_prfix" gorm:"column:img_file_pfx"`                              //이미지파일프리픽스
+	SaleNftCrdRegId      string `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"`                   //판매NFT카드등록ID
+	BlkchnDvCd           string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                         //블록체인구분코드
+	SmctrtAddr           string `json:"smartcontract_address" gorm:"column:smctrt_addr"`                        //스마트컨트랙트주소
+	CartNftKindRegId     string `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`               //카르텔NFT종류등록ID
+	CartNftCtgrRegId     string `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"`              //카르텔NFT카테고리등록ID
+	CartNftCtgrRefnValue string `json:"cartl_nft_catgy_reference_value" gorm:"column:cart_nft_ctgr_refn_value"` //카르텔NFT카테고리참조값
 }
 
 // TableName : maf_crd_ming_info
