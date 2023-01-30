@@ -37,15 +37,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 					return
 				}
 
-				srvrTime, timeErr := utility.GetSrvrTime(db)
-				if len(timeErr) > 0 {
-					utility.PrintLog(bcncommon.SystemLogError, "alive check-->timeErr", timeErr)
-					ResetDb(c)
-					c.AbortWithStatus(400)
-					return
-				}
+				//srvrTime, timeErr := utility.GetSrvrTime(db)
+				//if len(timeErr) > 0 {
+				//	utility.PrintLog(bcncommon.SystemLogError, "alive check-->timeErr", timeErr)
+				//	ResetDb(c)
+				//	c.AbortWithStatus(400)
+				//	return
+				//}
 
-				utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
+				//utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
 
 				c.AbortWithStatus(200)
 				return
@@ -186,6 +186,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/addressinfoinquiry", AddrInfoInqReq)                       // NFT-01-002 주소 정보 조회
 		rgAppApiNft.POST("/klaytnmafinftdetilinfoinquiry", KlytMafNftDtlsInfoInqReq)  // NFT-02-001 Klaytn 마피아 NFT 상세 정보 조회
 		rgAppApiNft.POST("/mafinftdetilinfoinquiry", MafNftDtlsInfoInqReq)            // NFT-02-001 마피아 NFT 상세 정보 조회
+		rgAppApiNft.POST("/cartlnftdetilinfoinquiry", CartNftDtlsInfoInqReq)          // NFT-10-001 카르텔 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
 		rgAppApiNft.POST("/utiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)         // NFT-03-001 유틸리티 NFT 상세 정보 조회

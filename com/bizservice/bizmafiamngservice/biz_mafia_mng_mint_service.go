@@ -234,7 +234,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 	)
 
 	// 민팅 현황 테이블 조회
-	d := db.Select("maf_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
+	d := db.Select("maf_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id, blkchn_dv_cd, smctrt_addr, cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, cart_nft_ctgr_refn_value")
 	d = d.Table("maf_crd_ming_info")
 	d = d.Where("nft_crd_dv_cd IN ('NF00100002','NF00100003')")
 	rows, err := d.Scan(&mafCrdMingList).Rows()
@@ -295,14 +295,14 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 			// var resultFlag bool = false
 			// resultFlag = true
 			cartNftMintReq := CartNftMintReq{
-				BlkchnDvCd:           "",                      //블록체인구분코드
-				SmctrtAddr:           "",                      //스마트컨트랙트주소
-				CartNftKindRegId:     "",                      //카르텔NFT종류등록ID
-				CartNftCtgrRegId:     "",                      //카르텔nft카테고리등록id
-				CartNftCtgrRefnValue: "",                      //카르텔nft카테고리참조값
-				CartNftNm:            mafCrdMingInfo.NftNm,    //카르텔NFT명
-				CartNftDestn:         mafCrdMingInfo.NftDestn, //카르텔NFT설명
-				CmbnRcgnValue:        cartNftImgHash,          //조합식별값
+				BlkchnDvCd:           mafCrdMingInfo.BlkchnDvCd,           //블록체인구분코드
+				SmctrtAddr:           mafCrdMingInfo.SmctrtAddr,           //스마트컨트랙트주소
+				CartNftKindRegId:     mafCrdMingInfo.CartNftKindRegId,     //카르텔NFT종류등록ID
+				CartNftCtgrRegId:     mafCrdMingInfo.CartNftCtgrRegId,     //카르텔nft카테고리등록id
+				CartNftCtgrRefnValue: mafCrdMingInfo.CartNftCtgrRefnValue, //카르텔nft카테고리참조값
+				CartNftNm:            mafCrdMingInfo.NftNm,                //카르텔NFT명
+				CartNftDestn:         mafCrdMingInfo.NftDestn,             //카르텔NFT설명
+				CmbnRcgnValue:        cartNftImgHash,                      //조합식별값
 			}
 
 			resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, cartNftMintReq, pClient)
