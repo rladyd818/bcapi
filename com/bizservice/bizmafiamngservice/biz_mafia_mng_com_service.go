@@ -52,8 +52,10 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL001", "BC001", "WL005", "WL001", "CM006", "WL002", "WL003", "WL004"}) //
 	case "WM-WLT-02":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL003", "BC001", "WL006", "WL005", "WL003"}) //
-	case "WM-CART-01-T1":
+	case "WM-CART-01":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "NF001", "NF002", "CM004"}) //
+	case "WM-FAQ-01":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CR001"}) //
 	case "WM-EVT-01":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"EV001", "EV002", "EV003", "EV006"}) //
 	default:
@@ -103,6 +105,8 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 		// 게시판목록
 	case "WM-NFT-01-T1":
 		// 스마트컨트랙트 목록
+	case "WM-FAQ-01":
+		// 상위 FAQ 목록
 	default:
 	}
 

@@ -2,6 +2,7 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -141,7 +142,6 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	)
 
 	// 보스 보유 카드 목록 조회
-	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
 	d1 := db.Select(`
 		nc.nft_crd_no,
 		cc1.com_cd_nm AS nft_crd_dv_nm,
@@ -486,6 +486,292 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		utility.PrintLog(bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
 		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
 	}
+
+	return true, "", ""
+}
+
+// ComentDclListInq : W-MNG-CART-03-001	댓글 신고 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
+// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
+func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclListReq) (bool, string, string, bmlmafiamngcart.ComentDclListReply) {
+	var (
+		resp          bmlmafiamngcart.ComentDclListReply
+		comentDclList []bmlmafiamngcart.ComentDclList
+		sp            *utility.SimplyPageInfo
+	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 댓글 신고 목록 조회
+	d1 := db.Select(`
+		c.cart_no CartNo,
+		cb.brd_no BrdNo,
+		cc1.com_cd_nm ComentDclRsn,
+		DATE_FORMAT(mpcd.rptdt, '%Y-%m-%d %H:%i') ComentRptdt,
+		cp.bltn_no BltnNo,
+		mi.mmb_no DclMmbNo,
+		mi.nick DclMmbNick,
+		cp.ctt BltnCtt,
+		pc.coment_no ComentNo,
+		pc.coment ComentCtt,
+		pc.del_yn ComentDelYn,
+		cc2.com_cd_nm DclStNm
+	`)
+	d1 = d1.Table(`post_coment pc`)
+	d1 = d1.Joins(`INNER JOIN mmb_post_coment_dcl mpcd ON pc.coment_reg_id = mpcd.coment_reg_id`)
+	d1 = d1.Joins(`INNER JOIN cart_post cp ON pc.cart_post_reg_id = cp.cart_post_reg_id`)
+	d1 = d1.Joins(`INNER JOIN cart_brd cb ON cp.cart_brd_reg_id = cb.cart_brd_reg_id`)
+	d1 = d1.Joins(`INNER JOIN cart c ON cb.cart_reg_id = c.cart_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mpcd.mmb_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi2 ON mi2.mmb_reg_id = cp.mmb_reg_id`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA013' AND use_yn = 'Y') cc1 ON cc1.com_cd = mpcd.coment_dcl_rsn_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA021' AND use_yn = 'Y') cc2 ON cc2.com_cd = mpcd.coment_dcl_st_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA019' AND use_yn = 'Y') cc3 ON cc3.com_cd = mpcd.rptdt`)
+
+	// 신고자, 피신고자 닉네임
+	if len(pRequest.Srchw) > 0 {
+		d1 = d1.Where(`(mi.nick LIKE ? || mi2.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Srchw)+"%", "%"+strings.TrimSpace(pRequest.Srchw)+"%")
+	}
+
+	// 댓글신고사유
+	if len(pRequest.ComentDclRsnCd) > 0 {
+		d1 = d1.Where(`mpcd.coment_dcl_rsn_cd = ?`, pRequest.ComentDclRsnCd)
+	}
+
+	// 댓글 신고 상태
+	if len(pRequest.ComentDclStCd) > 0 {
+		d1 = d1.Where(`mpcd.coment_dcl_st_cd = ?`, pRequest.ComentDclStCd)
+	}
+
+	// 신고일자
+	if len(pRequest.SrchStrdt) > 0 && len(pRequest.SrchEnddt) > 0 {
+		d1 = d1.Where(`mpcd.rptdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.SrchStrdt, pRequest.SrchEnddt)
+	} else if len(pRequest.SrchStrdt) == 0 || len(pRequest.SrchEnddt) == 0 {
+		d1 = d1.Where(`mpcd.rptdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
+	}
+
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &comentDclList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
+		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, bmlmafiamngcart.ComentDclListReply{}
+	}
+
+	resp.ComentDclList = comentDclList
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.ComentDclList == nil {
+		resp.ComentDclList = make([]bmlmafiamngcart.ComentDclList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// ComentDclDtlsInfoInq : W-MNG-CART-03-002	댓글 신고 상세정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosDtlsInfoReq
+// @Return bool, string, string, bmlmafiamngcart.BosDtlsInfoReply
+func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclDtlsInfoReq) (bool, string, string, bmlmafiamngcart.ComentDclDtlsInfoReply) {
+	var (
+		resp bmlmafiamngcart.ComentDclDtlsInfoReply
+	)
+
+	// 댓글 신고 상세 정보 조회
+	d1 := db.Select(`
+		cc1.com_cd_nm DclRsn,
+		DATE_FORMAT(mpcd.rptdt, '%Y-%m-%d %H:%i') Rptdt,
+		mi.nick DclMmbNick,
+		cc2.com_cd_nm DclSt,
+		cp.bltn_no BltnNo,
+		DATE_FORMAT(cp.regdt, '%Y-%m-%d %H:%i') BltnRegDtm,
+		cc3.com_cd_nm PostSt,
+		cb.brd_nm BrdNm,
+		mi2.mmb_no BltnMmbNo,
+		mi2.nick BltnNick,
+		cc4.com_cd_nm BltnMmbSt,
+		DATE_FORMAT(mi2.ntrydt, '%Y-%m-%d %H:%i') BltnMmbNtrydt,
+		pc.coment_no ComentNo,
+		DATE_FORMAT(pc.regdt, '%Y-%m-%d %H:%i') ComentRegDtm,
+		pc.del_yn ComentDelYn,
+		pc.coment_img_url ComentImgUrl,
+		mi3.mmb_no ComentMmbNo,
+		mi3.nick ComentNick, 
+		cc5.com_cd_nm ComentMmbSt,
+		DATE_FORMAT(mi3.ntrydt, '%Y-%m-%d %H:%i') ComentMmbNtrydt,
+		cp.ctt BltnCtt,
+		pc.coment Coment,
+		cc6.com_cd_nm ComentDclProcCd,
+		mnc.stop_strdt CartMmbStopStrdt,
+		mnc.stop_enddt CartMmbStopEnddt,
+		mpcdp.proc_ctt ProcCtt
+	`)
+	d1 = d1.Table(`post_coment pc`)
+	d1 = d1.Joins(`INNER JOIN mmb_post_coment_dcl mpcd ON pc.coment_reg_id = mpcd.coment_reg_id`)
+	d1 = d1.Joins(`INNER JOIN cart_post cp ON pc.cart_post_reg_id = cp.cart_post_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_post_coment_dcl_proc mpcdp ON mpcdp.coment_reg_id = mpcd.coment_reg_id`)
+	d1 = d1.Joins(`INNER JOIN cart_brd cb ON cp.cart_brd_reg_id = cb.cart_brd_reg_id`)
+	d1 = d1.Joins(`INNER JOIN cart c ON cb.cart_reg_id = c.cart_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mpcd.mmb_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi2 ON mi2.mmb_reg_id = cp.mmb_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi3 ON mi3.mmb_reg_id = pc.mmb_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_ntry_cart mnc ON mi3.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_reg_id = cb.cart_reg_id `)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA013' AND use_yn = 'Y') cc1 ON cc1.com_cd = mpcd.coment_dcl_rsn_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA021' AND use_yn = 'Y') cc2 ON cc2.com_cd = mpcd.coment_dcl_st_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA009' AND use_yn = 'Y') cc3 ON cc3.com_cd = cp.post_st_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc4 ON cc4.com_cd = mi2.mmb_st_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc5 ON cc5.com_cd = mi3.mmb_st_cd`)
+	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA020' AND use_yn = 'Y') cc6 ON cc6.com_cd = mpcdp.coment_dcl_proc_cd`)
+	d1 = d1.Where(`c.cart_no = ? AND cb.brd_no = ? AND cp.bltn_no = ? AND pc.coment_no = ? AND mi.mmb_no = ?`, pRequest.CartNo, pRequest.BrdNo, pRequest.BltnNo, pRequest.ComentNo, pRequest.DclMmbNo)
+
+	err := d1.Find(&resp).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BosDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
+		return false, bcnmafiamngcommon.ME000700002, bcnmafiamngcommon.ME000700002Msg, bmlmafiamngcart.ComentDclDtlsInfoReply{}
+	}
+
+	return true, "", "", resp
+}
+
+// ComentDclSave : W-MNG-CART-03-003 댓글 신고 저장 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosCrdDonaReq
+// @Return bool, string, string
+func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclSaveReqInfo) (bool, string, string) {
+	var (
+		dclMmbRegId      string // 신고자등록ID
+		comentRegId      string // 댓글등록ID
+		comentRegMmbId   string // 댓글등록회원ID
+		dclProcComentSeq int64  // 신고처리댓글순서
+	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 신고자 ID 조회
+	d1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pRequest.DclMmbNo)
+	err := d1.Find(&dclMmbRegId).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
+	}
+
+	// 신고받은 댓글 ID 조회
+	d2 := db.Select("pc.coment_reg_id").Table("post_comment pc")
+	d2 = d2.Joins(`INNER JOIN cart_post cp ON cp.cart_post_reg_id = pc.cart_post_reg_id`)
+	d2 = d2.Joins(`INNER JOIN cart_brd cb ON cb.cart_brd_reg_id = cp.cart_brd_reg_id`)
+	d2 = d2.Joins(`INNER JOIN cart c ON c.cart_reg_id = cb.cart_reg_id`)
+	d2 = d2.Joins(`INNER JOIN mmb_post_coment_dcl mpcd ON pc.coment_reg_id = mpcd.cart_reg_id`)
+	d2 = d2.Where("c.cart_no = ? AND cb.brd_no = ? AND cp.bltn_no = ? AND pc.coment_no = ?", pRequest.DclMmbNo)
+
+	err = d2.Find(&comentRegId).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
+	}
+
+	// 피신고자 등록 ID 조회
+	d3 := db.Select(`pc.mmb_reg_id`).Table("post_comment pc")
+	d3 = d3.Joins(`INNER JOIN cart_post cp ON cp.cart_post_reg_id = pc.cart_post_reg_id`)
+	d3 = d3.Joins(`INNER JOIN cart_brd cb ON cb.cart_brd_reg_id = cp.cart_brd_reg_id`)
+	d3 = d3.Joins(`INNER JOIN cart c ON c.cart_reg_id = cb.cart_reg_id`)
+	d3 = d3.Joins(`INNER JOIN mmb_post_coment_dcl mpcd ON pc.coment_reg_id = mpcd.cart_reg_id`)
+	d3 = d3.Where("c.cart_no = ? AND cb.brd_no = ? AND cp.bltn_no = ? AND pc.coment_no = ?", pRequest.DclMmbNo)
+
+	err = d3.Find(&comentRegMmbId).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
+	}
+
+	// 신고처리순 시퀀스 조회
+	d4 := db.Select(`IFNULL(mpcdp.reg_seq , 0)`).Table("mmb_post_coment_dcl_proc mpcdp")
+	d4 = d4.Where(`mpcdp.mmb_reg_id = ?`, dclMmbRegId)
+
+	err = d4.Find(&dclProcComentSeq).Error
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
+	}
+
+	if len(pRequest.ComentDclProcCd) > 0 && len(pRequest.ProcCtt) > 0 {
+
+		ComentDclProc := dbmlmafiacart.MmbPostComentDclProc{
+			ComentRegId:     comentRegId,
+			MmbRegId:        dclMmbRegId,
+			RegSeq:          dclProcComentSeq + 1,
+			ProcCtt:         pRequest.ProcCtt,
+			ComentDclProcCd: pRequest.ComentDclProcCd,
+			ProcDay:         srvrTime,
+			Dspsr:           pAdmnInfo.AdmnRegId,
+		}
+		if err = db.Create(&ComentDclProc).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
+			return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
+		}
+	} else {
+		return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
+	}
+
+	switch pRequest.ComentDclProcCd {
+
+	// 제재없음
+	case "CA02000001":
+
+	// 카르텔 회원 정지 - 기존 정지는 언더보스, 보스 공통코드를 제외한 카르텔정지 였다 정책이 필요함
+	case "CA02000002":
+		err = db.Exec(`
+				UPDATE mmb_ntry_cart mnc
+				SET
+				mnc.cart_ntry_st_cd = 'CA00300005',
+				mnc.stop_strdt = DATE(?),
+				mnc.stop_enddt = DATE_ADD(DATE(?), INTERVAL 1 DAY),
+				mnc.moddt = ?,
+				mnc.modifr = ?
+				WHERE mnc.mmb_reg_id = ? AND mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
+				`, pRequest.CartMmbStopStrdt, pRequest.CartMmbStopEnddt, srvrTime, pAdmnInfo.AdmnRegId, comentRegId, pRequest.CartNo).Error
+
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartMmbStop-->Updates", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205007, err.Error())
+			return false, bcnmafiacommon.E001205007, bcnmafiacommon.E001205007Msg
+		}
+	// 카르텔 강제 탈퇴 - 문제는 기존의 탈퇴는 언더보스 보스 코드를 조회해서 제외하고 했는데..어쩌쓰까..
+	case "CA02000003":
+	// 법적 제재 - 뭘 어떻게 할건지 알 수 없음
+	case "CA02000004":
+	// 댓글 삭제 - 그냥 삭제만 하면 끝인가? 해당 댓글의 신고처리를 알 수 없을수도 있다
+	case "CA02000005":
+
+	default:
+		utility.PrintLog(bcncommon.SystemLogError, "CartMmbStop-->CartStopTrmCd :")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001205020)
+		return false, bcnmafiacommon.E001205020, bcnmafiacommon.E001205020Msg
+	}
+
+	//// 증여로 인한 카드상태 업데이트
+	//srvrTime, _ := utility.GetSrvrTime(db)
+	//dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd)
+	//err = dNftCrd.Updates(map[string]interface{}{
+	//	"cur_ownr_mmb_reg_id": donaTgtId,
+	//	"nft_crd_st_cd":       "NF00300004",
+	//	"moddt":               srvrTime,
+	//	"modifr":              pAdmnInfo.AdmnRegId,
+	//}).Error
+	//if err != nil {
+	//	utility.PrintLog(bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
+	//	utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
+	//	return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg
+	//}
 
 	return true, "", ""
 }
