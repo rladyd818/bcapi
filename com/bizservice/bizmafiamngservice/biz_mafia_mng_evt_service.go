@@ -1,26 +1,44 @@
 package bizmafiamngservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmngevt "bcapi/com/bizconst/mafiamng/mngevt"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
-	"bcapi/com/bizmodels/mafiamng/mngevt"
+	bmlmngevt "bcapi/com/bizmodels/mafiamng/mngevt"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
+	"strings"
+	"time"
+)
+
+func init() {
+
+}
+
+var (
+	// 이벤트기간검색구분코드에 따른 이벤트정보의 기간 컬럼명
+	evntSrcdyDv = map[string]string{
+		"EV00700001": "evnt_strdt",
+		"EV00700002": "evnt_enddt",
+	}
 )
 
 // EvntListInq : W-MNG-EVT-01-001	이벤트 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
-// @Return reply mngevt.EvntListInqReply, result bool, resultCode string, resultMsg string
-func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntListInqReq) (reply mngevt.EvntListInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntListInqReply, result bool, resultCode string, resultMsg string
+func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntListInqReq) (reply bmlmngevt.EvntListInqReply, result bool, resultCode string, resultMsg string) {
 	var (
 		crdValid, mainQ *gorm.DB
 		evntInfo        dbmlmafiaevt.EvntInfo
+		evntList        []bmlmngevt.EvntListForEvntListInqReply
 		err             error
 		enc             *utility.ErrNCode
+		sp              *utility.SimplyPageInfo
 
 		escStr = bcnmafiamngmem.EscStr
 	)
@@ -30,14 +48,36 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngev
 	if len(pRequest.Srchw) > 0 {
 		mainQ = mainQ.Where(`evnt_title like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 	}
+	// 이벤트 상태코드에 따른 필터링
 	if len(pRequest.EvntStCd) > 0 {
 		mainQ = mainQ.Where(`evnt_st_cd = ?`, pRequest.EvntStCd)
 	}
+	// 이벤트기간검색구분코드에 따른 필터링
 	if len(pRequest.EvntSrcdyDvCd) > 0 {
+		// 기간 날짜 검사
 		if len(pRequest.EvntSrchStrdt) < 1 || len(pRequest.EvntSrchEnddt) < 1 {
-			enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME001100001, bcnmafiamngcommon.ME001100001Caus, bcnmafiamngcommon.ME001100001Msg, err)
+			enc = enc.NewErrNCode("EvntListInq --> len(pRequest.EvntSrchStrdt) < 1 || len(pRequest.EvntSrchEnddt) < 1", bcnmafiamngcommon.ME001109999, bcnmafiamngcommon.ME001109999Caus, bcnmafiamngcommon.ME001109999Msg, err)
 		}
-		//mainQ = mainQ.Where()
+		// 시작일 포멧 검사
+		_, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchStrdt)
+		if err != nil {
+			enc = enc.NewErrNCode("EvntListInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchStrdt)", bcnmafiamngcommon.ME001109998, bcnmafiamngcommon.ME001109998Caus, bcnmafiamngcommon.ME001109998Msg, err)
+		}
+		// 종료일 포멧 검사
+		_, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchEnddt)
+		if err != nil {
+			enc = enc.NewErrNCode("EvntListInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchEnddt)", bcnmafiamngcommon.ME001109997, bcnmafiamngcommon.ME001109997Caus, bcnmafiamngcommon.ME001109997Msg, err)
+		}
+
+		// 이벤트기간검색구분코드에 따른 쿼리 분기
+		if strings.Compare(pRequest.EvntSrcdyDvCd, bcnmngevt.EvntSrcdyEnddt) == 0 {
+			// 종료일 기간 검색
+			mainQ = mainQ.Where(`date_format(evnt_strdt, '%Y-%m-%d') >= ? and date_format(evnt_strdt, '%Y-%m-%d') <= ?`, pRequest.EvntSrchStrdt, pRequest.EvntSrchEnddt)
+		} else {
+			// 시작일 기간 검색
+			mainQ = mainQ.Where(`date_format(evnt_enddt, '%Y-%m-%d') >= ? and date_format(evnt_enddt, '%Y-%m-%d') <= ?`, pRequest.EvntSrchStrdt, pRequest.EvntSrchEnddt)
+
+		}
 	}
 
 	crdValid = db.Select(`evnt_no         EvntNo
@@ -51,8 +91,32 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngev
 							 , ei.regdt        Regdt
 							 , ei.moddt        Moddt
 						`).
-		Table(`(?) ei`, mainQ)
+		Table(`(?) ei`, mainQ).
+		Joins(`inner join com_cd_info ccie
+                    on ccie.com_cd = ei.evnt_cd`).
+		Joins(`inner join com_cd_info ccit
+                    on ccit.com_cd = ei.evnt_typ_cd`).
+		Joins(`inner join com_cd_info ccist
+                    on ccist.com_cd = ei.evnt_st_cd`)
+	crdValid = crdValid.Find(&evntList)
 	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntListInq --> Find(&evntList)", bcnmafiamngcommon.ME001100001, bcnmafiamngcommon.ME001100001Caus, bcnmafiamngcommon.ME001100001Msg, err)
+	}
+
+	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &evntList)
+	if err != nil {
+		enc = enc.NewErrNCode("EvntListInq --> SimplyPagination()", bcnmafiamngcommon.ME001100001, bcnmafiamngcommon.ME001100001Caus, bcnmafiamngcommon.ME001100001Msg, err)
+		return
+	}
+
+	if len(evntList) < 1 || evntList == nil {
+		evntList = make([]bmlmngevt.EvntListForEvntListInqReply, 0)
+	}
+
+	reply.EvntList = evntList
+	reply.PageInfo = sp
+	result = true
 
 	return
 }
@@ -61,8 +125,8 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngev
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntDtlsInfoInqReq
-// @Return reply mngevt.EvntDtlsInfoInqReply, result bool, resultCode string, resultMsg string
-func EvntDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntDtlsInfoInqReq) (reply mngevt.EvntDtlsInfoInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntDtlsInfoInqReply, result bool, resultCode string, resultMsg string
+func EvntDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntDtlsInfoInqReq) (reply bmlmngevt.EvntDtlsInfoInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -71,8 +135,8 @@ func EvntDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *m
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSaveReq
-// @Return reply mngevt.EvntSaveReply, result bool, resultCode string, resultMsg string
-func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntSaveReq) (reply mngevt.EvntSaveReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntSaveReply, result bool, resultCode string, resultMsg string
+func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSaveReq) (reply bmlmngevt.EvntSaveReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -81,8 +145,8 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.E
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntDelReq
-// @Return reply mngevt.EvntDelReply, result bool, resultCode string, resultMsg string
-func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntDelReq) (reply mngevt.EvntDelReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntDelReply, result bool, resultCode string, resultMsg string
+func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntDelReq) (reply bmlmngevt.EvntDelReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -91,8 +155,8 @@ func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.Ev
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntScrnListInqReq
-// @Return reply mngevt.EvntScrnListInqReply, result bool, resultCode string, resultMsg string
-func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntScrnListInqReq) (reply mngevt.EvntScrnListInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntScrnListInqReply, result bool, resultCode string, resultMsg string
+func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntScrnListInqReq) (reply bmlmngevt.EvntScrnListInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -101,8 +165,8 @@ func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *m
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSettpScrnListInqReq
-// @Return reply mngevt.EvntSettpScrnListInqReply, result bool, resultCode string, resultMsg string
-func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntSettpScrnListInqReq) (reply mngevt.EvntSettpScrnListInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntSettpScrnListInqReply, result bool, resultCode string, resultMsg string
+func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnListInqReq) (reply bmlmngevt.EvntSettpScrnListInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -111,8 +175,8 @@ func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSettpScrnAddReq
-// @Return reply mngevt.EvntSettpScrnAddReply, result bool, resultCode string, resultMsg string
-func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntSettpScrnAddReq) (reply mngevt.EvntSettpScrnAddReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntSettpScrnAddReply, result bool, resultCode string, resultMsg string
+func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnAddReq) (reply bmlmngevt.EvntSettpScrnAddReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -121,8 +185,8 @@ func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSettpScrnDelReq
-// @Return reply mngevt.EvntSettpScrnDelReply, result bool, resultCode string, resultMsg string
-func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntSettpScrnDelReq) (reply mngevt.EvntSettpScrnDelReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntSettpScrnDelReply, result bool, resultCode string, resultMsg string
+func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnDelReq) (reply bmlmngevt.EvntSettpScrnDelReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -131,8 +195,8 @@ func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartListInqReq
-// @Return reply mngevt.EvntMmbNtryCartListInqReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntMmbNtryCartListInqReq) (reply mngevt.EvntMmbNtryCartListInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntMmbNtryCartListInqReply, result bool, resultCode string, resultMsg string
+func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartListInqReq) (reply bmlmngevt.EvntMmbNtryCartListInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -141,8 +205,8 @@ func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartSettpListInqReq
-// @Return reply mngevt.EvntMmbNtryCartSettpListInqReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntMmbNtryCartSettpListInqReq) (reply mngevt.EvntMmbNtryCartSettpListInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntMmbNtryCartSettpListInqReply, result bool, resultCode string, resultMsg string
+func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartSettpListInqReq) (reply bmlmngevt.EvntMmbNtryCartSettpListInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -151,8 +215,8 @@ func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartAddReq
-// @Return reply mngevt.EvntMmbNtryCartAddReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntMmbNtryCartAddReq) (reply mngevt.EvntMmbNtryCartAddReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntMmbNtryCartAddReply, result bool, resultCode string, resultMsg string
+func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartAddReq) (reply bmlmngevt.EvntMmbNtryCartAddReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -161,8 +225,8 @@ func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartDelReq
-// @Return reply mngevt.EvntMmbNtryCartDelReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntMmbNtryCartDelReq) (reply mngevt.EvntMmbNtryCartDelReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntMmbNtryCartDelReply, result bool, resultCode string, resultMsg string
+func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartDelReq) (reply bmlmngevt.EvntMmbNtryCartDelReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -171,8 +235,8 @@ func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpListInqReq
-// @Return reply mngevt.EvntAirdpListInqReply, result bool, resultCode string, resultMsg string
-func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntAirdpListInqReq) (reply mngevt.EvntAirdpListInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntAirdpListInqReply, result bool, resultCode string, resultMsg string
+func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpListInqReq) (reply bmlmngevt.EvntAirdpListInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -181,8 +245,8 @@ func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpSettpInfoInqReq
-// @Return reply mngevt.EvntAirdpSettpInfoInqReply, result bool, resultCode string, resultMsg string
-func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntAirdpSettpInfoInqReq) (reply mngevt.EvntAirdpSettpInfoInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntAirdpSettpInfoInqReply, result bool, resultCode string, resultMsg string
+func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpInfoInqReq) (reply bmlmngevt.EvntAirdpSettpInfoInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -191,8 +255,8 @@ func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpSettpSaveReq
-// @Return reply mngevt.EvntAirdpSettpSaveReply, result bool, resultCode string, resultMsg string
-func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntAirdpSettpSaveReq) (reply mngevt.EvntAirdpSettpSaveReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntAirdpSettpSaveReply, result bool, resultCode string, resultMsg string
+func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpSaveReq) (reply bmlmngevt.EvntAirdpSettpSaveReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -201,8 +265,8 @@ func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpSettpDelReq
-// @Return reply mngevt.EvntAirdpSettpDelReply, result bool, resultCode string, resultMsg string
-func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntAirdpSettpDelReq) (reply mngevt.EvntAirdpSettpDelReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntAirdpSettpDelReply, result bool, resultCode string, resultMsg string
+func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpDelReq) (reply bmlmngevt.EvntAirdpSettpDelReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -211,8 +275,8 @@ func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntVotInfoInqReq
-// @Return reply mngevt.EvntVotInfoInqReply, result bool, resultCode string, resultMsg string
-func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntVotInfoInqReq) (reply mngevt.EvntVotInfoInqReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntVotInfoInqReply, result bool, resultCode string, resultMsg string
+func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntVotInfoInqReq) (reply bmlmngevt.EvntVotInfoInqReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }
@@ -221,8 +285,8 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mn
 // @Summary
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntVotInfoSaveReq
-// @Return reply mngevt.EvntVotInfoSaveReply, result bool, resultCode string, resultMsg string
-func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntVotInfoSaveReq) (reply mngevt.EvntVotInfoSaveReply, result bool, resultCode string, resultMsg string) {
+// @Return reply bmlmngevt.EvntVotInfoSaveReply, result bool, resultCode string, resultMsg string
+func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntVotInfoSaveReq) (reply bmlmngevt.EvntVotInfoSaveReply, result bool, resultCode string, resultMsg string) {
 
 	return
 }

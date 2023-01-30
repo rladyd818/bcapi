@@ -1,14 +1,6 @@
 package mngevt
 
-// PageInfo 페이지 정보 - 공통 응답
-type PageInfo struct {
-	PageNo        int64  `json:"page_number"`               //페이지번호
-	PageRecCnt    int64  `json:"page_record_count"`         //페이지레코드수
-	PageTotCnt    int64  `json:"page_tot_count"`            //페이지총수
-	RecTotCnt     int64  `json:"record_tot_count"`          //레코드총수
-	LstPageYn     string `json:"last_page_fg"`              //최종페이지여부
-	CurPageRecCnt int64  `json:"current_page_record_count"` //현재페이지레코드수
-}
+import "bcapi/lib/utility"
 
 // EvntListInqReq W-MNG-EVT-01-001	이벤트 목록 조회
 type EvntListInqReq struct {
@@ -23,7 +15,7 @@ type EvntListInqReq struct {
 }
 type EvntListInqReply struct {
 	EvntList []EvntListForEvntListInqReply `json:"event_list"` //이벤트목록
-	PageInfo PageInfo                      `json:"page_info"`  //페이지정보
+	PageInfo *utility.SimplyPageInfo       `json:"page_info"`  //페이지정보
 }
 type EvntListForEvntListInqReply struct {
 	EvntNo    string `json:"event_number"`     //이벤트번호
@@ -193,7 +185,7 @@ type EvntAirdpListInqReq struct {
 }
 type EvntAirdpListInqReply struct {
 	AirdpList []AirdpListForEvntAirdpListInqReply `json:"airdrp_list"` //에어드롭목록
-	PageInfo  PageInfo                            `json:"page_info"`   //페이지정보
+	PageInfo  *utility.SimplyPageInfo             `json:"page_info"`   //페이지정보
 }
 type AirdpListForEvntAirdpListInqReply struct {
 	AirdpNo    string `json:"airdrp_number"`       //에어드롭번호
