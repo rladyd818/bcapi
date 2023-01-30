@@ -25,6 +25,7 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	"bcapi/lib/ethereumsdk/smartcontract/reapchain"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
@@ -677,7 +678,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	}
 
 	switch pTrsnTrmsCommInq.CoinTknCd {
-	case "BC00200001":
+	case bcnmafiacommon.CoinTknEth:
 		ok, errCd, errMsg, out := EthCoinTrsnTrmsCommInq(0, ethsdk)
 		if !ok {
 			return ok, errCd, errMsg, bmlmafiacommon.TrsnTrmsCommInqReply{}
@@ -695,14 +696,14 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		return ok, errCd, errMsg, ret
 
-	case "BC00200002":
+	case bcnmafiacommon.CoinTknKlay:
 		// 코인전송 klay
 		value = hexutil.EncodeBig(big.NewInt(1))
 
 		// 코인 전송시 to
 		to = receiveAddr
 
-	case "BC00200003":
+	case bcnmafiacommon.CoinTknKlayMafi:
 		// 토큰전송 klaymafi
 
 		var smctrtInfo map[string]interface{}
@@ -757,14 +758,14 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
 		to = common.HexToAddress(smctrtAddr)
 
-	case "BC00200004":
-		// 토큰전송 ethmafi
+	case bcnmafiacommon.CoinTknEthReap:
+		// 토큰전송 ethreap
 
 		var smctrtInfo map[string]interface{}
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300007' AND smctrt_st_cd = 'BC00400001'")
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
@@ -788,7 +789,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 
 		var funcName string
 		switch smctrtType {
-		case "metaMafia":
+		case "metaMafia", "reapChain":
 			funcName = "transfer"
 			// transferFrom을 사용할 경우 아래쪽의 GetInputData호출시 파라미터를 transferFrom에 맞게 바꿔줘야함
 			// funcName = "transferFrom"
@@ -798,9 +799,7 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 			funcName = "safeTransferFrom"
 		}
 
-		abiMap := klaytnsdkservice.GetAbiMap()
-
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300006"], funcName, receiveAddr, big.NewInt(1))
+		input, errMsg := klaytnsdkutility.GetInputData(reapchain.ReapchainABI, funcName, receiveAddr, big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetInputData", "funcName", funcName)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900002, errMsg)
