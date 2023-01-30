@@ -9,7 +9,9 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
 	"bcapi/lib/utility"
+	"database/sql"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"strings"
 	"time"
 )
@@ -170,13 +172,95 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	var (
 		reply bmlmngevt.EvntSaveReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
-
+		crdValid *gorm.DB
+		evntInfo dbmlmafiaevt.EvntInfo
+		err      error
+		enc      *utility.ErrNCode
+		srvrTime time.Time
 	)
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 이벤트 번호가 있다면 기존 이벤트를 수정하는 로직으로 수행됨
+	if len(pRequest.EvntNo) > 0 {
+		evntInfo.EvntNo = pRequest.EvntNo
+		crdValid = db.Find(&evntInfo)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("EvntDtlsInfoInq --> Find(&evntInfo)", bcnmafiamngcommon.ME001100002, bcnmafiamngcommon.ME001100002Caus, bcnmafiamngcommon.ME001100002Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 수정일
+		evntInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+		// 수정자
+		evntInfo.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+	} else {
+		// 이벤트 번호가 없으므로, 이벤트 신규 등록 로직 수행
+		// 이벤트 등록아이디 생성
+		evntInfo.EvntRegId = utility.MakeBizID(bcnmngevt.PrefixRegIdEvnt, bcnmngevt.SuffixRegIdEvnt)
+		// 이벤트 번호 생성
+		evntInfo.EvntNo = utility.MakeBizNumber(bcnmngevt.PrefixNoEvnt, bcnmngevt.SuffixNoEvnt)
+
+		// 등록일시
+		evntInfo.Regdt = srvrTime
+		// 등록자
+		evntInfo.Regr = pAdmnInfo.AdmnRegId
+	}
+
+	evntInfo.EvntTitle = pRequest.EvntTitle
+	evntInfo.EvntDestn = pRequest.EvntDestn
+	evntInfo.EvntCd = pRequest.EvntCd
+	evntInfo.EvntTypCd = pRequest.EvntTypCd
+	evntInfo.EvntStCd = pRequest.EvntStCd
+
+	var dt time.Time
+
+	// 날짜 포맷 검사
+	dt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntStrdt)
+	if err != nil {
+		enc = enc.NewErrNCode("EvntDtlsInfoInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntStrdt)", bcnmafiamngcommon.ME001109998, bcnmafiamngcommon.ME001109998Caus, bcnmafiamngcommon.ME001109998Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 시작일
+	evntInfo.EvntStrdt = dt
+
+	// 날짜 포맷 검사
+	dt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)
+	if err != nil {
+		enc = enc.NewErrNCode("EvntDtlsInfoInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001109997, bcnmafiamngcommon.ME001109997Caus, bcnmafiamngcommon.ME001109997Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 종료일
+	evntInfo.EvntEnddt = dt
+
+	evntInfo.EvntPrnTypCd = pRequest.EvntPrnTypCd
+
+	// 이벤트출력유형코드에 따른 파일 유무 확인
+	if strings.Compare(pRequest.EvntPrnTypCd, bcnmngevt.EvntPrnTypHtml) == 0 ||
+		strings.Compare(pRequest.EvntPrnTypCd, bcnmngevt.EvntPrnTypHtml) == 0 {
+		if len(pRequest.EvntPageUrl) < 1 {
+			enc = enc.NewErrNCode("EvntDtlsInfoInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001100005, bcnmafiamngcommon.ME001100005Caus, bcnmafiamngcommon.ME001100005Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+	evntInfo.EvntPageUrl = pRequest.EvntPageUrl
+	evntInfo.EvntCtt = pRequest.EvntCtt
+
+	// upsert
+	crdValid = db.Clauses(clause.OnConflict{
+		UpdateAll: true,
+	}).Create(&evntInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntDtlsInfoInq --> upsert(&evntInfo)", bcnmafiamngcommon.ME001100003, bcnmafiamngcommon.ME001100003Caus, bcnmafiamngcommon.ME001100003Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("EvntDtlsInfoInq --> upsert(&evntInfo)", bcnmafiamngcommon.ME001100004, bcnmafiamngcommon.ME001100004Caus, bcnmafiamngcommon.ME001100004Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }

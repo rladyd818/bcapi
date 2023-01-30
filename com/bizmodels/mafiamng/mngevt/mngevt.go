@@ -53,14 +53,14 @@ type EvntDtlsInfoInqReply struct {
 // EvntSaveReq W-MNG-EVT-01-003	이벤트 저장
 type EvntSaveReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
-	EvntNo       string `json:"event_number" binding:"required"`          //이벤트번호
+	EvntNo       string `json:"event_number" binding:"omitempty"`         //이벤트번호
 	EvntTitle    string `json:"event_title" binding:"required"`           //이벤트제목
 	EvntDestn    string `json:"event_desctn" binding:"required"`          //이벤트설명
 	EvntCd       string `json:"event_code" binding:"required"`            //이벤트코드
 	EvntTypCd    string `json:"event_type_code" binding:"required"`       //이벤트유형코드
 	EvntStCd     string `json:"event_state_code" binding:"required"`      //이벤트상태코드
 	EvntPrnTypCd string `json:"event_print_type_code" binding:"required"` //이벤트출력유형코드
-	EvntPageUrl  string `json:"event_page_url" binding:"required"`        //이벤트페이지URL
+	EvntPageUrl  string `json:"event_page_url" binding:"omitempty"`       //이벤트페이지URL
 	EvntCtt      string `json:"event_contents" binding:"required"`        //이벤트내용
 	EvntStrdt    string `json:"event_startdt" binding:"required"`         //이벤트시작일
 	EvntEnddt    string `json:"event_enddate" binding:"required"`         //이벤트종료일
@@ -215,7 +215,7 @@ type EvntAirdpSettpInfoInqReply struct {
 type EvntAirdpSettpSaveReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	EvntNo     string `json:"event_number" binding:"required"`        //이벤트번호
-	AirdpNo    string `json:"airdrp_number" binding:"required"`       //에어드롭번호
+	AirdpNo    string `json:"airdrp_number" binding:"omitempty"`      //에어드롭번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
 	AirdpQnt   string `json:"airdrp_quantity" binding:"required"`     //에어드롭수량

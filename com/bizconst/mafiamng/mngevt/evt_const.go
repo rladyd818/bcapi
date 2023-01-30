@@ -1,7 +1,23 @@
 package mngevt
 
 const (
+	// rules : reg id
+	PrefixRegIdEvnt = "EV"
+
+	SuffixRegIdEvnt = 4
+
+	// rules : no
+	PrefixNoEvnt = "EV"
+
+	SuffixNoEvnt = 18
+
 	// 이벤트기간검색구분코드
 	EvntSrcdyStrdt = "EV00700001" //	시작일
 	EvntSrcdyEnddt = "EV00700002" //	종료일
+
+	// 이벤트출력유형코드
+	EvntPrnTypNothing = "EV00600001" // 없음
+	EvntPrnTypTxt     = "EV00600002" //	텍스트
+	EvntPrnTypHtml    = "EV00600003" //	HTML
+	EvntPrnTypFile    = "EV00600004" //	FILE
 )
