@@ -28,6 +28,7 @@ import (
 	"image/png"
 	"io"
 	"io/ioutil"
+	"math"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -640,9 +641,24 @@ func CartNftCre(db *gorm.DB, pCartNftMintReq CartNftMintReq, pWeb3client web3.Cl
 	}
 
 	// 업무지갑 계정으로 민팅
-	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), pCartNftMintReq.CartNftCtgrRefnValue)
+	refValueInt, parseIntErr := strconv.ParseInt(pCartNftMintReq.CartNftCtgrRefnValue, 10, 0)
+	if parseIntErr != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftCre-->ParseInt", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+	var grade uint8
+	if 0 <= refValueInt && refValueInt <= math.MaxUint8 {
+		grade = uint8(refValueInt)
+	} else {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "CartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", pCartNftMintReq.CartNftCtgrRefnValue)
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
