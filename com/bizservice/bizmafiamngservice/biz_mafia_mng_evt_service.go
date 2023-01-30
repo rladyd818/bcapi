@@ -653,13 +653,34 @@ func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	var (
 		reply bmlmngevt.EvntMmbNtryCartSettpListInqReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
+		cartList []bmlmngevt.CartListForEvntMmbNtryCartSettpListInqReply
 
+		crdValid *gorm.DB
+		err      error
+		enc      *utility.ErrNCode
 	)
+
+	crdValid = db.Select(`c.cart_nm CartNm
+							 , c.cart_no CartNo
+						`).
+		Table(`cart_mmb_ntry_evnt cmne`).
+		Joins(`
+         inner join (select * from evnt_info where evnt_no = ?) ei
+                    on cmne.evnt_reg_id = ei.evnt_reg_id`, pRequest.EvntNo).
+		Joins(`inner join cart c
+                    on c.cart_reg_id = cmne.cart_reg_id`)
+	crdValid = crdValid.Find(&cartList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntMmbNtryCartListInq --> Find(&cartList)", bcnmafiamngcommon.ME001100011, bcnmafiamngcommon.ME001100011Caus, bcnmafiamngcommon.ME001100011Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	if len(cartList) < 1 || cartList == nil {
+		cartList = make([]bmlmngevt.CartListForEvntMmbNtryCartSettpListInqReply, 0)
+	}
+
+	reply.CartList = cartList
 
 	return reply, true, "", ""
 }
