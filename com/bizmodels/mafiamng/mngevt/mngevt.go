@@ -108,7 +108,6 @@ type EvntSettpScrnListInqReply struct {
 type SettpScrnListForEvntSettpScrnListInqReply struct {
 	ScrnNm string `json:"screen_name"` //화면명
 	ScrnCd string `json:"screen_code"` //화면코드
-
 }
 
 // EvntSettpScrnAddReq W-MNG-EVT-02-003	이벤트 설정 화면 추가

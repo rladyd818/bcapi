@@ -1,8 +1,12 @@
 package bizmafiamngservice
 
 import (
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	"bcapi/com/bizmodels/mafiamng/mngevt"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
+	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
 
@@ -12,6 +16,43 @@ import (
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return reply mngevt.EvntListInqReply, result bool, resultCode string, resultMsg string
 func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *mngevt.EvntListInqReq) (reply mngevt.EvntListInqReply, result bool, resultCode string, resultMsg string) {
+	var (
+		crdValid, mainQ *gorm.DB
+		evntInfo        dbmlmafiaevt.EvntInfo
+		err             error
+		enc             *utility.ErrNCode
+
+		escStr = bcnmafiamngmem.EscStr
+	)
+
+	mainQ = db.Model(&evntInfo).Where(`1=1`)
+	// 이벤트 제목을 검색어로 필터링
+	if len(pRequest.Srchw) > 0 {
+		mainQ = mainQ.Where(`evnt_title like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+	}
+	if len(pRequest.EvntStCd) > 0 {
+		mainQ = mainQ.Where(`evnt_st_cd = ?`, pRequest.EvntStCd)
+	}
+	if len(pRequest.EvntSrcdyDvCd) > 0 {
+		if len(pRequest.EvntSrchStrdt) < 1 || len(pRequest.EvntSrchEnddt) < 1 {
+			enc = enc.NewErrNCode("MmbMgntListInq --> utility.SimplyPaginationDefault()", bcnmafiamngcommon.ME001100001, bcnmafiamngcommon.ME001100001Caus, bcnmafiamngcommon.ME001100001Msg, err)
+		}
+		//mainQ = mainQ.Where()
+	}
+
+	crdValid = db.Select(`evnt_no         EvntNo
+							 , evnt_title      EvntTitle
+							 , evnt_cd
+							 , ccie.com_cd_nm  EvntCdNm
+							 , ccit.com_cd_nm  EvntTypNm
+							 , ccist.com_cd_nm EvntStNm
+							 , ei.evnt_strdt   EvntStrdt
+							 , ei.evnt_enddt   EvntEnddt
+							 , ei.regdt        Regdt
+							 , ei.moddt        Moddt
+						`).
+		Table(`(?) ei`, mainQ)
+	err = crdValid.Error
 
 	return
 }
