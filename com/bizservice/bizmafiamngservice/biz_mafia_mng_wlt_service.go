@@ -49,7 +49,9 @@ func init() {
 // @Param db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltListInq
 // @Return bool, string, string, string, bmlmafiamngwlt.MmbWltListInqReply
 func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiamngwlt.MmbWltListInq) (bool, string, string, bmlmafiamngwlt.MmbWltListInqReply) {
-	var ret bmlmafiamngwlt.MmbWltListInqReply
+	var (
+		ret bmlmafiamngwlt.MmbWltListInqReply
+	)
 
 	// 회원이 보유중인 지갑을 모두 가져옴
 	dbNftCrdInfo := db.Select(`
