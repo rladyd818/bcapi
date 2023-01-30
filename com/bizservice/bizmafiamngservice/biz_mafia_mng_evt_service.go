@@ -8,6 +8,7 @@ import (
 	bmlmngevt "bcapi/com/bizmodels/mafiamng/mngevt"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlcommon "bcapi/database/dbmodels/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
 	"bcapi/lib/utility"
 	"database/sql"
@@ -609,13 +610,36 @@ func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	var (
 		reply bmlmngevt.EvntMmbNtryCartListInqReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
+		cartList []bmlmngevt.CartListForEvntMmbNtryCartListInqReply
 
+		cart     dbmlmafiacart.Cart
+		crdValid *gorm.DB
+		err      error
+		enc      *utility.ErrNCode
+
+		escStr = bcnmafiamngmem.EscStr
 	)
+
+	crdValid = db.Select(`cart_nm CartNm
+							 , cart_no CartNo
+						`).
+		Model(&cart).
+		Where(`cart_st_cd = ?`, bcnmngevt.CartUsing)
+	if len(pRequest.Srchw) > 0 {
+		crdValid = crdValid.Where(`cart_nm like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+	}
+	crdValid = crdValid.Find(&cartList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntMmbNtryCartListInq --> Find(&cartList)", bcnmafiamngcommon.ME001100011, bcnmafiamngcommon.ME001100011Caus, bcnmafiamngcommon.ME001100011Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	if len(cartList) < 1 || cartList == nil {
+		cartList = make([]bmlmngevt.CartListForEvntMmbNtryCartListInqReply, 0)
+	}
+
+	reply.CartList = cartList
 
 	return reply, true, "", ""
 }

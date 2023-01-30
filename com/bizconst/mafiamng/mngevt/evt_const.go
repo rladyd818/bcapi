@@ -22,4 +22,10 @@ const (
 	EvntPrnTypFile    = "EV00600004" //	FILE
 
 	EvntScrnCdGrp = "CM002" // 이벤트화면 - 링크화면그룹코드
+
+	// 카르텔 상태코드
+	CartReg     = "CA00100001" // 등록
+	CartUsing   = "CA00100002" // 운영중
+	CartSuspend = "CA00100003" // 중단
+	CartLockOut = "CA00100004" // 폐쇄
 )
