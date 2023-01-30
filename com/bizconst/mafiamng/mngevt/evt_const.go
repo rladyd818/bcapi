@@ -20,4 +20,6 @@ const (
 	EvntPrnTypTxt     = "EV00600002" //	텍스트
 	EvntPrnTypHtml    = "EV00600003" //	HTML
 	EvntPrnTypFile    = "EV00600004" //	FILE
+
+	EvntScrnCdGrp = "CM002" // 이벤트화면 - 링크화면그룹코드
 )

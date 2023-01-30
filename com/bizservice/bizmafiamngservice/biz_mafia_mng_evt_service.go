@@ -7,6 +7,7 @@ import (
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlmngevt "bcapi/com/bizmodels/mafiamng/mngevt"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
 	"bcapi/lib/utility"
 	"database/sql"
@@ -188,7 +189,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 		crdValid = db.Find(&evntInfo)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("EvntDtlsInfoInq --> Find(&evntInfo)", bcnmafiamngcommon.ME001100002, bcnmafiamngcommon.ME001100002Caus, bcnmafiamngcommon.ME001100002Msg, err)
+			enc = enc.NewErrNCode("EvntSave --> Find(&evntInfo)", bcnmafiamngcommon.ME001100002, bcnmafiamngcommon.ME001100002Caus, bcnmafiamngcommon.ME001100002Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -220,7 +221,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	// 날짜 포맷 검사
 	dt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntStrdt)
 	if err != nil {
-		enc = enc.NewErrNCode("EvntDtlsInfoInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntStrdt)", bcnmafiamngcommon.ME001109998, bcnmafiamngcommon.ME001109998Caus, bcnmafiamngcommon.ME001109998Msg, err)
+		enc = enc.NewErrNCode("EvntSave --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntStrdt)", bcnmafiamngcommon.ME001109998, bcnmafiamngcommon.ME001109998Caus, bcnmafiamngcommon.ME001109998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 시작일
@@ -229,7 +230,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	// 날짜 포맷 검사
 	dt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)
 	if err != nil {
-		enc = enc.NewErrNCode("EvntDtlsInfoInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001109997, bcnmafiamngcommon.ME001109997Caus, bcnmafiamngcommon.ME001109997Msg, err)
+		enc = enc.NewErrNCode("EvntSave --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001109997, bcnmafiamngcommon.ME001109997Caus, bcnmafiamngcommon.ME001109997Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 종료일
@@ -241,7 +242,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	if strings.Compare(pRequest.EvntPrnTypCd, bcnmngevt.EvntPrnTypHtml) == 0 ||
 		strings.Compare(pRequest.EvntPrnTypCd, bcnmngevt.EvntPrnTypHtml) == 0 {
 		if len(pRequest.EvntPageUrl) < 1 {
-			enc = enc.NewErrNCode("EvntDtlsInfoInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001100005, bcnmafiamngcommon.ME001100005Caus, bcnmafiamngcommon.ME001100005Msg, err)
+			enc = enc.NewErrNCode("EvntSave --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001100005, bcnmafiamngcommon.ME001100005Caus, bcnmafiamngcommon.ME001100005Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -254,11 +255,11 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	}).Create(&evntInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("EvntDtlsInfoInq --> upsert(&evntInfo)", bcnmafiamngcommon.ME001100003, bcnmafiamngcommon.ME001100003Caus, bcnmafiamngcommon.ME001100003Msg, err)
+		enc = enc.NewErrNCode("EvntSave --> upsert(&evntInfo)", bcnmafiamngcommon.ME001100003, bcnmafiamngcommon.ME001100003Caus, bcnmafiamngcommon.ME001100003Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("EvntDtlsInfoInq --> upsert(&evntInfo)", bcnmafiamngcommon.ME001100004, bcnmafiamngcommon.ME001100004Caus, bcnmafiamngcommon.ME001100004Msg, nil)
+		enc = enc.NewErrNCode("EvntSave --> upsert(&evntInfo)", bcnmafiamngcommon.ME001100004, bcnmafiamngcommon.ME001100004Caus, bcnmafiamngcommon.ME001100004Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -282,6 +283,8 @@ func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt
 
 	)
 
+	// TODO : 이벤트 hard delete??? . 이벤트 상태코드에 삭제가 없음
+
 	return reply, true, "", ""
 }
 
@@ -294,13 +297,37 @@ func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	var (
 		reply bmlmngevt.EvntScrnListInqReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
+		scrnList []bmlmngevt.ScrnListForEvntScrnListInqReply
 
+		comCdInfo dbmlcommon.ComCdInfo
+		crdValid  *gorm.DB
+		err       error
+		enc       *utility.ErrNCode
+
+		escStr = bcnmafiamngmem.EscStr
 	)
+
+	crdValid = db.Select(`com_cd_nm ScrnNm
+							 , com_cd    ScrnCd
+						`).
+		Model(&comCdInfo).
+		Where(`com_cd_grp_id = ?`, bcnmngevt.EvntScrnCdGrp)
+	// 검색어 유무에 따른 처리 - 검색어가 없는 경우 like 쿼리를 빈값으로 처리하게 되면 null 인 것이 누락되기 때문에 검색어가 없는 경우 where 절 자체를 없애야 함.
+	if len(pRequest.Srchw) > 0 {
+		crdValid = crdValid.Where(`com_cd_nm like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+	}
+	crdValid = crdValid.Find(&scrnList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntScrnListInq --> Find(&comCdInfo)", bcnmafiamngcommon.ME001100004, bcnmafiamngcommon.ME001100004Caus, bcnmafiamngcommon.ME001100004Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	if len(scrnList) < 1 || scrnList == nil {
+		scrnList = make([]bmlmngevt.ScrnListForEvntScrnListInqReply, 0)
+	}
+
+	reply.ScrnList = scrnList
 
 	return reply, true, "", ""
 }
@@ -314,13 +341,34 @@ func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	var (
 		reply bmlmngevt.EvntSettpScrnListInqReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
+		settpScrnList []bmlmngevt.SettpScrnListForEvntSettpScrnListInqReply
 
+		crdValid *gorm.DB
+		err      error
+		enc      *utility.ErrNCode
 	)
+
+	crdValid = db.Select(`cci.com_cd_nm  ScrnNm
+							 , es.lnk_scrn_cd ScrnCd
+							 , cci.com_cd
+						`).
+		Table(`evnt_scrn es`).
+		Joins(`inner join (select * from evnt_info where evnt_no = ?) ei
+                    on es.evnt_reg_id = ei.evnt_reg_id`, pRequest.EvntNo).
+		Joins(`inner join com_cd_info cci
+                    on cci.com_cd = es.lnk_scrn_cd`)
+	crdValid = crdValid.Find(&settpScrnList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntSettpScrnListInq --> Find(&settpScrnList)", bcnmafiamngcommon.ME001100006, bcnmafiamngcommon.ME001100006Caus, bcnmafiamngcommon.ME001100006Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	if len(settpScrnList) < 1 || settpScrnList == nil {
+		settpScrnList = make([]bmlmngevt.SettpScrnListForEvntSettpScrnListInqReply, 0)
+	}
+
+	reply.SettpScrnList = settpScrnList
 
 	return reply, true, "", ""
 }
