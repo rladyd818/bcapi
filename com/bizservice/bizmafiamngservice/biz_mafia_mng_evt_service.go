@@ -31,8 +31,10 @@ var (
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return reply bmlmngevt.EvntListInqReply, result bool, resultCode string, resultMsg string
-func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntListInqReq) (reply bmlmngevt.EvntListInqReply, result bool, resultCode string, resultMsg string) {
+func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntListInqReq) (bmlmngevt.EvntListInqReply, bool, string, string) {
 	var (
+		reply bmlmngevt.EvntListInqReply
+
 		crdValid, mainQ *gorm.DB
 		evntInfo        dbmlmafiaevt.EvntInfo
 		evntList        []bmlmngevt.EvntListForEvntListInqReply
@@ -57,26 +59,28 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmn
 		// 기간 날짜 검사
 		if len(pRequest.EvntSrchStrdt) < 1 || len(pRequest.EvntSrchEnddt) < 1 {
 			enc = enc.NewErrNCode("EvntListInq --> len(pRequest.EvntSrchStrdt) < 1 || len(pRequest.EvntSrchEnddt) < 1", bcnmafiamngcommon.ME001109999, bcnmafiamngcommon.ME001109999Caus, bcnmafiamngcommon.ME001109999Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 시작일 포멧 검사
 		_, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchStrdt)
 		if err != nil {
 			enc = enc.NewErrNCode("EvntListInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchStrdt)", bcnmafiamngcommon.ME001109998, bcnmafiamngcommon.ME001109998Caus, bcnmafiamngcommon.ME001109998Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 종료일 포멧 검사
 		_, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchEnddt)
 		if err != nil {
 			enc = enc.NewErrNCode("EvntListInq --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntSrchEnddt)", bcnmafiamngcommon.ME001109997, bcnmafiamngcommon.ME001109997Caus, bcnmafiamngcommon.ME001109997Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
 
 		// 이벤트기간검색구분코드에 따른 쿼리 분기
 		if strings.Compare(pRequest.EvntSrcdyDvCd, bcnmngevt.EvntSrcdyEnddt) == 0 {
 			// 종료일 기간 검색
-			mainQ = mainQ.Where(`date_format(evnt_strdt, '%Y-%m-%d') >= ? and date_format(evnt_strdt, '%Y-%m-%d') <= ?`, pRequest.EvntSrchStrdt, pRequest.EvntSrchEnddt)
+			mainQ = mainQ.Where(`date_format(evnt_enddt, '%Y-%m-%d') >= ? and date_format(evnt_enddt, '%Y-%m-%d') <= ?`, pRequest.EvntSrchStrdt, pRequest.EvntSrchEnddt)
 		} else {
 			// 시작일 기간 검색
-			mainQ = mainQ.Where(`date_format(evnt_enddt, '%Y-%m-%d') >= ? and date_format(evnt_enddt, '%Y-%m-%d') <= ?`, pRequest.EvntSrchStrdt, pRequest.EvntSrchEnddt)
-
+			mainQ = mainQ.Where(`date_format(evnt_strdt, '%Y-%m-%d') >= ? and date_format(evnt_strdt, '%Y-%m-%d') <= ?`, pRequest.EvntSrchStrdt, pRequest.EvntSrchEnddt)
 		}
 	}
 
@@ -98,16 +102,12 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmn
                     on ccit.com_cd = ei.evnt_typ_cd`).
 		Joins(`inner join com_cd_info ccist
                     on ccist.com_cd = ei.evnt_st_cd`)
-	crdValid = crdValid.Find(&evntList)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewErrNCode("EvntListInq --> Find(&evntList)", bcnmafiamngcommon.ME001100001, bcnmafiamngcommon.ME001100001Caus, bcnmafiamngcommon.ME001100001Msg, err)
-	}
+	crdValid = crdValid.Find(&evntList).Order(`evnt_strdt desc`)
 
 	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &evntList)
 	if err != nil {
 		enc = enc.NewErrNCode("EvntListInq --> SimplyPagination()", bcnmafiamngcommon.ME001100001, bcnmafiamngcommon.ME001100001Caus, bcnmafiamngcommon.ME001100001Msg, err)
-		return
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if len(evntList) < 1 || evntList == nil {
@@ -116,9 +116,8 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmn
 
 	reply.EvntList = evntList
 	reply.PageInfo = sp
-	result = true
 
-	return
+	return reply, true, "", ""
 }
 
 // EvntDtlsInfoInq : W-MNG-EVT-01-002	이벤트 상세 정보 조회
@@ -126,9 +125,40 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmn
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntDtlsInfoInqReq
 // @Return reply bmlmngevt.EvntDtlsInfoInqReply, result bool, resultCode string, resultMsg string
-func EvntDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntDtlsInfoInqReq) (reply bmlmngevt.EvntDtlsInfoInqReply, result bool, resultCode string, resultMsg string) {
+func EvntDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntDtlsInfoInqReq) (bmlmngevt.EvntDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntDtlsInfoInqReply
 
-	return
+		evntInfo dbmlmafiaevt.EvntInfo
+		crdValid *gorm.DB
+		err      error
+		enc      *utility.ErrNCode
+	)
+
+	crdValid = db.Select(`evnt_no         EvntNo
+							 , evnt_title      EvntTitle
+							 , evnt_destn      EvntDestn
+							 , evnt_cd         EvntCd
+							 , evnt_typ_cd     EvntTypCd
+							 , evnt_st_cd      EvntStCd
+							 , evnt_prn_typ_cd EvntPrnTypCd
+							 , evnt_page_url   EvntPageUrl
+							 , evnt_ctt        EvntCtt
+							 , evnt_strdt      EvntStrdt
+							 , evnt_enddt      EvntEnddt
+							 , regdt           Regdt
+							 , moddt           Moddt
+						`).
+		Model(&evntInfo).
+		Where(`evnt_no = ?`, pRequest.EvntNo)
+	crdValid = crdValid.Find(&reply)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntDtlsInfoInq --> Find(&reply)", bcnmafiamngcommon.ME001100002, bcnmafiamngcommon.ME001100002Caus, bcnmafiamngcommon.ME001100002Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	return reply, true, "", ""
 }
 
 // EvntSave : W-MNG-EVT-01-003	이벤트 저장
@@ -136,9 +166,19 @@ func EvntDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSaveReq
 // @Return reply bmlmngevt.EvntSaveReply, result bool, resultCode string, resultMsg string
-func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSaveReq) (reply bmlmngevt.EvntSaveReply, result bool, resultCode string, resultMsg string) {
+func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSaveReq) (bmlmngevt.EvntSaveReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntSaveReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntDel : W-MNG-EVT-01-004	이벤트 삭제
@@ -146,9 +186,19 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntDelReq
 // @Return reply bmlmngevt.EvntDelReply, result bool, resultCode string, resultMsg string
-func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntDelReq) (reply bmlmngevt.EvntDelReply, result bool, resultCode string, resultMsg string) {
+func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntDelReq) (bmlmngevt.EvntDelReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntDelReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntScrnListInq : W-MNG-EVT-02-001	이벤트 화면 목록 조회
@@ -156,9 +206,19 @@ func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntScrnListInqReq
 // @Return reply bmlmngevt.EvntScrnListInqReply, result bool, resultCode string, resultMsg string
-func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntScrnListInqReq) (reply bmlmngevt.EvntScrnListInqReply, result bool, resultCode string, resultMsg string) {
+func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntScrnListInqReq) (bmlmngevt.EvntScrnListInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntScrnListInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntSettpScrnListInq : W-MNG-EVT-02-002	이벤트 설정 화면 목록 조회
@@ -166,9 +226,19 @@ func EvntScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSettpScrnListInqReq
 // @Return reply bmlmngevt.EvntSettpScrnListInqReply, result bool, resultCode string, resultMsg string
-func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnListInqReq) (reply bmlmngevt.EvntSettpScrnListInqReply, result bool, resultCode string, resultMsg string) {
+func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnListInqReq) (bmlmngevt.EvntSettpScrnListInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntSettpScrnListInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntSettpScrnAdd : W-MNG-EVT-02-003	이벤트 설정 화면 추가
@@ -176,9 +246,19 @@ func EvntSettpScrnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSettpScrnAddReq
 // @Return reply bmlmngevt.EvntSettpScrnAddReply, result bool, resultCode string, resultMsg string
-func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnAddReq) (reply bmlmngevt.EvntSettpScrnAddReply, result bool, resultCode string, resultMsg string) {
+func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnAddReq) (bmlmngevt.EvntSettpScrnAddReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntSettpScrnAddReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntSettpScrnDel : W-MNG-EVT-02-004	이벤트 설정 화면 삭제
@@ -186,9 +266,19 @@ func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntSettpScrnDelReq
 // @Return reply bmlmngevt.EvntSettpScrnDelReply, result bool, resultCode string, resultMsg string
-func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnDelReq) (reply bmlmngevt.EvntSettpScrnDelReply, result bool, resultCode string, resultMsg string) {
+func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntSettpScrnDelReq) (bmlmngevt.EvntSettpScrnDelReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntSettpScrnDelReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntMmbNtryCartListInq : W-MNG-EVT-03-001	이벤트 회원 가입 카르텔 목록 조회
@@ -196,9 +286,19 @@ func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartListInqReq
 // @Return reply bmlmngevt.EvntMmbNtryCartListInqReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartListInqReq) (reply bmlmngevt.EvntMmbNtryCartListInqReply, result bool, resultCode string, resultMsg string) {
+func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartListInqReq) (bmlmngevt.EvntMmbNtryCartListInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntMmbNtryCartListInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntMmbNtryCartSettpListInq : W-MNG-EVT-03-002	이벤트 회원 가입 카르텔 설정 목록 조회
@@ -206,9 +306,19 @@ func EvntMmbNtryCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartSettpListInqReq
 // @Return reply bmlmngevt.EvntMmbNtryCartSettpListInqReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartSettpListInqReq) (reply bmlmngevt.EvntMmbNtryCartSettpListInqReply, result bool, resultCode string, resultMsg string) {
+func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartSettpListInqReq) (bmlmngevt.EvntMmbNtryCartSettpListInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntMmbNtryCartSettpListInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntMmbNtryCartAdd : W-MNG-EVT-03-003	이벤트 회원 가입 카르텔 추가
@@ -216,9 +326,19 @@ func EvntMmbNtryCartSettpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartAddReq
 // @Return reply bmlmngevt.EvntMmbNtryCartAddReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartAddReq) (reply bmlmngevt.EvntMmbNtryCartAddReply, result bool, resultCode string, resultMsg string) {
+func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartAddReq) (bmlmngevt.EvntMmbNtryCartAddReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntMmbNtryCartAddReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntMmbNtryCartDel : W-MNG-EVT-03-004	이벤트 회원 가입 카르텔 삭제
@@ -226,9 +346,19 @@ func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntMmbNtryCartDelReq
 // @Return reply bmlmngevt.EvntMmbNtryCartDelReply, result bool, resultCode string, resultMsg string
-func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartDelReq) (reply bmlmngevt.EvntMmbNtryCartDelReply, result bool, resultCode string, resultMsg string) {
+func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntMmbNtryCartDelReq) (bmlmngevt.EvntMmbNtryCartDelReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntMmbNtryCartDelReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntAirdpListInq : W-MNG-EVT-04-001	이벤트 에어드롭 목록 조회
@@ -236,9 +366,19 @@ func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpListInqReq
 // @Return reply bmlmngevt.EvntAirdpListInqReply, result bool, resultCode string, resultMsg string
-func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpListInqReq) (reply bmlmngevt.EvntAirdpListInqReply, result bool, resultCode string, resultMsg string) {
+func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpListInqReq) (bmlmngevt.EvntAirdpListInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntAirdpListInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntAirdpSettpInfoInq : W-MNG-EVT-04-002	이벤트 에어드롭 설정 정보 조회
@@ -246,9 +386,19 @@ func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpSettpInfoInqReq
 // @Return reply bmlmngevt.EvntAirdpSettpInfoInqReply, result bool, resultCode string, resultMsg string
-func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpInfoInqReq) (reply bmlmngevt.EvntAirdpSettpInfoInqReply, result bool, resultCode string, resultMsg string) {
+func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpInfoInqReq) (bmlmngevt.EvntAirdpSettpInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntAirdpSettpInfoInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntAirdpSettpSave : W-MNG-EVT-04-003	이벤트 에어드롭 설정 저장
@@ -256,9 +406,19 @@ func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpSettpSaveReq
 // @Return reply bmlmngevt.EvntAirdpSettpSaveReply, result bool, resultCode string, resultMsg string
-func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpSaveReq) (reply bmlmngevt.EvntAirdpSettpSaveReply, result bool, resultCode string, resultMsg string) {
+func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpSaveReq) (bmlmngevt.EvntAirdpSettpSaveReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntAirdpSettpSaveReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntAirdpSettpDel : W-MNG-EVT-04-004	이벤트 에어드롭 설정 삭제
@@ -266,9 +426,19 @@ func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntAirdpSettpDelReq
 // @Return reply bmlmngevt.EvntAirdpSettpDelReply, result bool, resultCode string, resultMsg string
-func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpDelReq) (reply bmlmngevt.EvntAirdpSettpDelReply, result bool, resultCode string, resultMsg string) {
+func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntAirdpSettpDelReq) (bmlmngevt.EvntAirdpSettpDelReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntAirdpSettpDelReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntVotInfoInq : W-MNG-EVT-05-001	이벤트 투표 정보 조회
@@ -276,9 +446,19 @@ func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntVotInfoInqReq
 // @Return reply bmlmngevt.EvntVotInfoInqReply, result bool, resultCode string, resultMsg string
-func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntVotInfoInqReq) (reply bmlmngevt.EvntVotInfoInqReply, result bool, resultCode string, resultMsg string) {
+func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntVotInfoInqReq) (bmlmngevt.EvntVotInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntVotInfoInqReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
 
 // EvntVotInfoSave : W-MNG-EVT-05-002	이벤트 투표 정보 저장
@@ -286,7 +466,17 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // @Description
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.EvntVotInfoSaveReq
 // @Return reply bmlmngevt.EvntVotInfoSaveReply, result bool, resultCode string, resultMsg string
-func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntVotInfoSaveReq) (reply bmlmngevt.EvntVotInfoSaveReply, result bool, resultCode string, resultMsg string) {
+func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt.EvntVotInfoSaveReq) (bmlmngevt.EvntVotInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmngevt.EvntVotInfoSaveReply
 
-	return
+		//crdValid *gorm.DB
+		//evntInfo        dbmlmafiaevt.EvntInfo
+		//evntList        []bmlmngevt.EvntListForEvntListInqReply
+		//err             error
+		//enc             *utility.ErrNCode
+
+	)
+
+	return reply, true, "", ""
 }
