@@ -44,6 +44,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 	var (
 		mafCrdList []bmlmafiamngnft.MafCrd
 		ret        bmlmafiamngnft.MafCrdListInqReply
+		sp         *utility.SimplyPageInfo
 	)
 
 	// 회원이 보유중인 nft카드 정보를 모두 가져옴
@@ -129,7 +130,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("utlty_crd_istdt DESC")
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
+	err, sp := sp.SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &mafCrdList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
