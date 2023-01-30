@@ -156,7 +156,11 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 		}
 
 		balanceBig, balanceDec, errMsg := klaytnsdkservice.BalanceOf(balanceOfForm, smctrtCdMafiKIP7, decimals, client)
-		return &balanceBig, balanceDec, errors.New(errMsg)
+		if strings.Compare(errMsg, "") != 0 {
+			return nil, decimal.Zero, errors.New(errMsg)
+		}
+
+		return &balanceBig, balanceDec, nil
 
 	case blkchnDvCdEth:
 		abiMap := klaytnsdkservice.GetAbiMap()

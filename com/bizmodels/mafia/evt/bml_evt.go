@@ -61,22 +61,22 @@ type EvntProcReqInfo struct {
 
 // 이벤트처리회신정보
 type EvntProcReplyInfo struct {
-	AirdpRsltList        []airdpRsltInfo        `json:"airdrp_result_list" binding:"required"`                 //에어드롭결과목록
-	CartAutoNtryRsltList []cartAutoNtryRsltInfo `json:"cartl_automation_entry_result_list" binding:"required"` //카르텔자동가입결과목록
+	AirdpRsltList        []airdpRsltInfo        `json:"airdrp_result_list"`                 //에어드롭결과목록
+	CartAutoNtryRsltList []cartAutoNtryRsltInfo `json:"cartl_automation_entry_result_list"` //카르텔자동가입결과목록
 }
 
 // 에어드롭결과정보
 type airdpRsltInfo struct {
-	AirdpNo    string `json:"airdrp_number" binding:"required"`       //에어드롭번호
-	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
-	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
-	CoinTknNm  string `json:"coin_token_name" binding:"required"`     //코인토큰명
-	AirdpQnt   string `json:"airdrp_quantity" binding:"required"`     //에어드롭수량
+	AirdpNo    string `json:"airdrp_number"`       //에어드롭번호
+	BlkchnDvCd string `json:"blockchain_div_code"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code"`     //코인토큰코드
+	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
+	AirdpQnt   string `json:"airdrp_quantity"`     //에어드롭수량
 }
 
 // 카르텔자동가입결과정보
 type cartAutoNtryRsltInfo struct {
-	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
+	CartNo string `json:"cartl_number"` //카르텔번호
 }
 
 // 투표이벤트처리요청정보

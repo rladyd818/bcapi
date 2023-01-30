@@ -41,7 +41,11 @@ func init() {
 // @Param db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq
 // @Return bool, string, string, string, bmlmafiamngnft.MafCrdListInqReply
 func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq) (bool, string, string, bmlmafiamngnft.MafCrdListInqReply) {
-	var ret bmlmafiamngnft.MafCrdListInqReply
+	var (
+		mafCrdList []bmlmafiamngnft.MafCrd
+		ret        bmlmafiamngnft.MafCrdListInqReply
+		sp         *utility.SimplyPageInfo
+	)
 
 	// 회원이 보유중인 nft카드 정보를 모두 가져옴
 	dbNftCrdInfo := db.Select(`
@@ -126,13 +130,14 @@ func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdList
 		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("utlty_crd_istdt DESC")
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
+	err, sp := sp.SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &mafCrdList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
 	}
 
+	ret.MafCrdList = mafCrdList
 	ret.PageInfo = sp
 
 	// null반환 방지 코드

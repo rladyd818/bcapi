@@ -50,6 +50,13 @@ import (
 )
 
 var (
+	// 토큰의 접속구분코드를 회원유형가입코드로 변환
+	cntnToMmbNtryDvCd = map[string]string{
+		"CM00500001": "MB00800001", // APP(CM00500001) : 앱회원가입(MB00800001)
+		"CM00500002": "MB00800002", // Web(CM00500002) : 모바일웹회원가입(MB00800002)
+		"CM00500003": "MB00800003", // Mobile Web(CM00500003) : 웹회원가입(MB00800003)
+	}
+
 	// 토큰의 접속구분코드를 로그인구분코드로 변환
 	cntnToLgnDvCd = map[string]string{
 		"CM00500001": "MB00200001", // APP(CM00500001) : APP 로그인(MB00200001)
@@ -932,6 +939,7 @@ func SocCert(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, 
 	// 회원정보
 	mmbInfo.InitMmbInfo()
 	mmbInfo.MmbRegId = utility.MakeBizID("M", 5)
+	mmbInfo.MmbNtryTypCd = cntnToMmbNtryDvCd[pWebAppTokenInfo.TokenCntnDvCd]
 	mmbInfo.MmbStCd = bcnmafiamem.Step1Socialcertfccompl // 소셜인증완료
 	mmbInfo.MmbNo = utility.MakeBizNumber("M", 19)
 	mmbInfo.Nick = user.NickName
@@ -3333,5 +3341,14 @@ func verifySMSSimpleCert(srvrTime time.Time, pTokenKey, pMmbRegId, pCphoneNo, pC
 		return
 	}
 	sucs = true
+	return
+}
+
+func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (enc *utility.ErrNCode) {
+	if pRequest.PanicBool {
+		utility.PrintLog(bcncommon.SystemLogError, "TEST", "!!!   P A N I C   !!! "+pMmbInfo.Nick)
+		utility.PrintLog(bcncommon.SystemLogError, "!!!   P A N I C   !!!", enc.Err())
+	}
+	enc = enc.NewErrNCode("테스트 PANIC", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, nil)
 	return
 }
