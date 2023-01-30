@@ -467,7 +467,7 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pMmbWltDptwdlDtlsInfoInq *bmlma
 	var ret bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply
 
 	dbWltTrscInfo := db.Select(`
-		mw.extn_wdrw_tcnt,
+	mw.extn_wdrw_tcnt,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.extn_wdrw_proc_st_cd) as extn_wdrw_st_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.blkchn_dv_cd) as blkchn_dv_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
@@ -866,28 +866,32 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 	switch trscInfo.CoinTknCd {
 	case bcnmafiacommon.CoinTknEth:
-		// 체인상 코인 가져옴
-		balance, err := ethsdk.BalanceAt(context.TODO(), ethcommon.HexToAddress(bizWltAddr), nil)
+		// 체인상 코인 가져온 후 Decimal로 변환
+		coinBalance, err := ethsdk.BalanceAt(context.TODO(), ethcommon.HexToAddress(bizWltAddr), nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->BalanceAt", "bizWltAddr: ", bizWltAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 			return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg
 		}
 
-		holdBalance := decimal.NewFromBigInt(balance, -18)
-		bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
+		holdCoin := decimal.NewFromBigInt(coinBalance, -18)
+
+		// 보유 코인
+		bizCoinUpdateMap["hold_coin_qnt"] = holdCoin
 
 	case bcnmafiacommon.CoinTknKlay:
-		// 체인상 코인 가져옴
-		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+		// 체인상 코인 가져온 후 Decimal로 변환
+		coinBalance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->GetBalance", "bizWltAddr: ", bizWltAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
 
-		holdBalance := decimal.NewFromBigInt(balance, -18)
-		bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
+		holdCoin := decimal.NewFromBigInt(coinBalance, -18)
+
+		// 보유 코인
+		bizCoinUpdateMap["hold_coin_qnt"] = holdCoin
 
 	case bcnmafiacommon.CoinTknKlayMafi:
 		// ERC20
@@ -904,18 +908,19 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
 
-		// 체인상 코인 가져옴
-		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+		// 체인상 코인 가져온 후 Decimal로 변환
+		coinBalance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->GetBalance", "bizWltAddr: ", bizWltAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
 
+		holdCoin := decimal.NewFromBigInt(coinBalance, -18)
+
 		// 보유 코인 토큰
-		holdBalance := decimal.NewFromBigInt(balance, -18)
 		bizTknUpdateMap["hold_tkn_qnt"] = holdTknDec
-		bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
+		bizCoinUpdateMap["hold_coin_qnt"] = holdCoin
 
 	case bcnmafiacommon.CoinTknEthReap:
 		// 립체인 클라이언트 생성
@@ -927,25 +932,28 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg
 		}
 
-		// 체인상 토큰 가져옴
-		holdTkn, err := reapChainClient.BalanceOf(nil, from)
+		// 체인상 토큰 가져온 후 Decimal로 변환
+		tknBalance, err := reapChainClient.BalanceOf(nil, from)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->BalanceOf", "from: ", from.String())
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 			return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg
 		}
 
-		// 체인상 코인 가져옴
-		balance, err := ethsdk.BalanceAt(context.TODO(), ethcommon.HexToAddress(bizWltAddr), nil)
+		holdTkn := decimal.NewFromBigInt(tknBalance, -18)
+
+		// 체인상 코인 가져온 후 Decimal로 변환
+		coinBalance, err := ethsdk.BalanceAt(context.TODO(), ethcommon.HexToAddress(bizWltAddr), nil)
 		if err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->BalanceAt", "bizWltAddr: ", bizWltAddr)
 			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 			return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg
 		}
 
+		holdCoin := decimal.NewFromBigInt(coinBalance, -18)
+
 		// 보유 코인 토큰
-		holdBalance := decimal.NewFromBigInt(balance, -18)
-		bizCoinUpdateMap["hold_coin_qnt"] = holdBalance
+		bizCoinUpdateMap["hold_coin_qnt"] = holdCoin
 		bizTknUpdateMap["hold_tkn_qnt"] = holdTkn
 	}
 
