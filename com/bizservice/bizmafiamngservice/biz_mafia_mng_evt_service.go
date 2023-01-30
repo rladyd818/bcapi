@@ -11,8 +11,10 @@ import (
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
 	"bcapi/lib/utility"
 	"database/sql"
+	"errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -173,11 +175,11 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	var (
 		reply bmlmngevt.EvntSaveReply
 
-		crdValid *gorm.DB
-		evntInfo dbmlmafiaevt.EvntInfo
-		err      error
-		enc      *utility.ErrNCode
-		srvrTime time.Time
+		crdValid, tx *gorm.DB
+		err, txErr   error
+		evntInfo     dbmlmafiaevt.EvntInfo
+		enc          *utility.ErrNCode
+		srvrTime     time.Time
 	)
 
 	// DB 시간 조회
@@ -248,6 +250,35 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	}
 	evntInfo.EvntPageUrl = pRequest.EvntPageUrl
 	evntInfo.EvntCtt = pRequest.EvntCtt
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if enc != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			if !enc.Yn() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		enc = enc.NewErrNCode("tx.Error", bcnmafiamngcommon.ME001109995, bcnmafiamngcommon.ME001109995Caus, bcnmafiamngcommon.ME001109995Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// upsert
 	crdValid = db.Clauses(clause.OnConflict{
@@ -382,13 +413,96 @@ func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	var (
 		reply bmlmngevt.EvntSettpScrnAddReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
+		scrnList []bmlmngevt.ScrnListForEvntSettpScrnAddReq
 
+		comCdInfo dbmlcommon.ComCdInfo
+		evntScrns []dbmlmafiaevt.EvntScrn
+		evntInfo  dbmlmafiaevt.EvntInfo
+
+		crdValid, tx *gorm.DB
+		err, txErr   error
+		enc          *utility.ErrNCode
+		srvrTime     time.Time
 	)
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	evntInfo.EvntNo = pRequest.EvntNo
+	crdValid = db.Find(&evntInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntSettpScrnAdd --> Find(&comCdInfo)", bcnmafiamngcommon.ME001100002, bcnmafiamngcommon.ME001100002Caus, bcnmafiamngcommon.ME001100002Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	for _, v := range pRequest.ScrnList {
+		// 링크화면코드가 올바른지 검사
+		comCdInfo.ComCd = v.ScrnCd
+		crdValid = db.Find(&comCdInfo)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("EvntSettpScrnAdd --> Find(&comCdInfo)", bcnmafiamngcommon.ME001100007, bcnmafiamngcommon.ME001100007Caus, bcnmafiamngcommon.ME001100007Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		// 조회되지 않아 오류 발생
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("EvntSettpScrnAdd --> Find(&comCdInfo).RowsAffected", bcnmafiamngcommon.ME001100008, bcnmafiamngcommon.ME001100008Caus, bcnmafiamngcommon.ME001100008Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		evntScrns = append(evntScrns, dbmlmafiaevt.EvntScrn{
+			EvntRegId: evntInfo.EvntRegId,
+			LnkScrnCd: v.ScrnCd,
+			Regdt:     srvrTime,
+			Regr:      pAdmnInfo.AdmnRegId,
+		})
+		crdValid = nil
+	}
+	if len(evntScrns) < 1 {
+		enc = enc.NewErrNCode("EvntSettpScrnAdd --> len(evntScrns)", bcnmafiamngcommon.ME001100007, bcnmafiamngcommon.ME001100007Caus, bcnmafiamngcommon.ME001100007Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if enc != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			if !enc.Yn() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		enc = enc.NewErrNCode("tx.Error", bcnmafiamngcommon.ME001109995, bcnmafiamngcommon.ME001109995Caus, bcnmafiamngcommon.ME001109995Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	crdValid = db.Create(&evntScrns)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntSettpScrnAdd --> Create(&evntScrns)", bcnmafiamngcommon.ME001100009, bcnmafiamngcommon.ME001100009Caus, bcnmafiamngcommon.ME001100009Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < int64(len(scrnList)) {
+		enc = enc.NewErrNCode("EvntSettpScrnAdd --> Create(&evntScrns)", bcnmafiamngcommon.ME001100010, bcnmafiamngcommon.ME001100010Caus, bcnmafiamngcommon.ME001100010Msg, errors.New("RowsAffected : "+strconv.FormatInt(crdValid.RowsAffected, 10)))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
