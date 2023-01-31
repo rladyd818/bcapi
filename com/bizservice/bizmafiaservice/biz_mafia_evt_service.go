@@ -82,9 +82,13 @@ func init() {
 // @Description :
 // @Param db *gorm.DB
 // @Return bool, string, string
-func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, string, string) {
+func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, string, string, bmlmafiaevt.EvntInqReplyInfo) {
 	var (
-		evntInfo dbmlmafiaevt.EvntInfo
+		evntInqReplyInfo       bmlmafiaevt.EvntInqReplyInfo      // 이벤트 조회 회신 정보
+		evntInfo               dbmlmafiaevt.EvntInfo             // 이벤트 정보
+		airdpEvntListTmp       []bmlmafiaevt.AirdpEvntInfo       // 임시 에어드랍 이벤트 목록
+		cartMmbNtryEvntListTmp []bmlmafiaevt.CartMmbNtryEvntInfo // 임시 카르텔 회원 가입 이벤트 목록
+		votEvntInfoTmp         bmlmafiaevt.VotEvntInfo           // 임시 투표 이벤트 정보
 	)
 
 	// 이벤트 조회
@@ -108,19 +112,39 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	d1 = d1.Where(`ei.evnt_cd = ?`, pEvntInqReqInfo.EvntCd)
 	err := d1.Scan(&evntInfo).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->evntInfo", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, evntInqReplyInfo
 	}
 
-	// 이벤트 회신 정보
+	//SELECT evnt_reg_id, reg_seq, airdp_no, blkchn_dv_cd, coin_tkn_cd, airdp_qnt, biz_wlt_reg_id, regdt, regr, moddt, modifr
+	//FROM cnft.airdp_evnt;
 
 	// 에어드랍 회신 정보
+	dAirdpEvntList := db.Table("airdp_evnt")
+	dAirdpEvntList = dAirdpEvntList.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
+	dAirdpEvntList = dAirdpEvntList.Order("evnt_reg_id, reg_seq")
+	if err := dAirdpEvntList.Scan(&airdpEvntListTmp).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+	}
 
 	// 카르텔 자동 가입 회신 정보
 
 	// 투표 회신 정보
 
-	return true, "", ""
+	// 이벤트 회신 정보
+	evntInfoTmp := bmlmafiaevt.EvntInfo{
+		EvntPrnTypCd:        evntInfo.EvntPrnTypCd,  //이벤트출력유형코드
+		EvntPageUrl:         evntInfo.EvntPageUrl,   //이벤트페이지URL
+		EvntCtt:             evntInfo.EvntCtt,       //이벤트내용
+		AirdpEvntList:       airdpEvntListTmp,       //에어드롭이벤트목록
+		CartMmbNtryEvntList: cartMmbNtryEvntListTmp, //카르텔회원가입이벤트목록
+		VotEvntInfo:         votEvntInfoTmp,         //투표이벤트정보
+	}
+	evntInqReplyInfo.EvntInfo = evntInfoTmp
+
+	return true, "", "", evntInqReplyInfo
 }
 
 // EvntProc : 이벤트 처리
