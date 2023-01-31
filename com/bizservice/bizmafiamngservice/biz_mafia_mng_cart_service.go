@@ -2,7 +2,9 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	"bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -139,6 +141,7 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	)
 
 	// 보스 보유 카드 목록 조회
+	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
 	d1 := db.Select(`
 		nc.nft_crd_no,
 		cc1.com_cd_nm AS nft_crd_dv_nm,
@@ -768,4 +771,155 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 	//}
 
 	return true, "", ""
+}
+
+// PostDclListInq : W-MNG-CART-04-001 게시물 신고 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func PostDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq) (bool, string, string, bmlmafiamngcart.PostDclListReply) {
+	var (
+		resp        bmlmafiamngcart.PostDclListReply
+		postDclList []bmlmafiamngcart.PostDclList
+		sp          *utility.SimplyPageInfo
+
+		escStr = bcnmafiacart.EscStr
+	)
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
+	if len(pRequest.Srchw) < 1 {
+		escStr = ""
+	}
+
+	// 게시물신고사유코드 미선택시 전체를 조회하도록 처리
+	if len(pRequest.PostDclRsnCd) < 1 {
+		pRequest.PostDclRsnCd = "%"
+	}
+	// 게시물신고상태코드 미선택시 전체를 조회하도록 처리
+	if len(pRequest.PostDclStCd) < 1 {
+		pRequest.PostDclStCd = "%"
+	}
+
+	d1 := db.Select(`
+		c.cart_no AS CartNo, 
+		cb.brd_no AS BrdNo, 
+		mi.mmb_no AS DclMmbNo, 
+		mi.nick AS DclMmbNick, 
+		cp.bltn_no AS BltnNo, 
+		cp.ctt AS BltnCtt,
+		DATE_FORMAT(mpd.rptdt, '%Y-%m-%d %H:%i') PostRptdt,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cp.post_st_cd and cci.use_yn = "Y")       AS PostSt,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = mpd.post_dcl_st_cd and cci.use_yn = "Y")  AS DclSt,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = mpd.post_dcl_rsn_cd and cci.use_yn = "Y") AS PostDclRsn`)
+	d1 = d1.Table(`mmb_post_dcl mpd`)
+	d1 = d1.Joins(`JOIN mmb_info mi ON mpd.mmb_reg_id = mi.mmb_reg_id`)
+	d1 = d1.Joins(`JOIN cart_post cp ON mpd.cart_post_reg_id = cp.cart_post_reg_id`)
+	d1 = d1.Joins(`JOIN cart_brd cb ON cp.cart_brd_reg_id = cb.cart_brd_reg_id`)
+	d1 = d1.Joins(`JOIN cart c ON c.cart_reg_id = cb.cart_reg_id`)
+	d1 = d1.Where(`mi.nick LIKE ? ESCAPE ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+	d1 = d1.Where(`mpd.post_dcl_st_cd LIKE ? and mpd.post_dcl_rsn_cd LIKE ?`, pRequest.PostDclStCd, pRequest.PostDclRsnCd)
+
+	// 기간 검색
+	if len(pRequest.SrchStrdt) > 0 && len(pRequest.SrchEnddt) > 0 {
+		d1 = d1.Where(`mpd.rptdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.SrchStrdt, pRequest.SrchEnddt)
+	} else if len(pRequest.SrchStrdt) == 0 || len(pRequest.SrchEnddt) == 0 {
+		d1 = d1.Where(`mpd.rptdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
+	}
+
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &postDclList)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PostDclListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200051, err.Error())
+		return false, bcnmafiamngcommon.ME001200051, bcnmafiamngcommon.ME001200051Msg, bmlmafiamngcart.PostDclListReply{}
+	}
+
+	resp.PostDclList = postDclList
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.PostDclList == nil {
+		resp.PostDclList = make([]bmlmafiamngcart.PostDclList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// PostDclDtlsInfoInq : W-MNG-CART-04-002 게시물 신고 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclDtlsInfoReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclDtlsInfoReq) (bool, string, string, bmlmafiamngcart.PostDclDtlsInfoReply) {
+
+	var (
+		resp        bmlmafiamngcart.PostDclDtlsInfoReply
+		postFile    bmlmafiamngcart.PostFile
+		dvCdAndPath []bmlmafiamngcart.DvCdAndPath
+	)
+
+	subQuery := db.Select(`cart_post_reg_id`).Table(`cart_post`).Where(`bltn_no = ?`, pRequest.BltnNo)
+	dbPostDclInfo := db.Select(`
+		mpd.rptdt AS PostRptdt,
+		mi1.nick AS PostDclMmbNick,
+		cp.bltn_no AS BltnNo,
+		cp.regdt AS BltnRegDtm,
+		cb.brd_nm AS BrdNm,
+		mi2.mmb_no AS BltnMmbNo,
+		mi2.nick AS BltnNick,
+		mi2.ntrydt AS BltnMmbNtrydt,
+		cp.ctt AS BltnCtt,
+		mpdp.post_dcl_proc_cd AS PostDclProcCd,
+		mnc.stop_strdt AS CartMmbStopStrdt,
+		mnc.stop_enddt AS CartMmbStopEnddt,
+		mpdp.proc_ctt AS ProcCtt,
+		(SELECT com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = mi2.mmb_st_cd AND use_yn = "Y")       AS BltnMmbSt,
+		(SELECT com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cb.brd_st_cd AND use_yn = "Y")        AS PostSt,
+		(SELECT com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = mpd.post_dcl_st_cd AND use_yn = "Y")  AS PostDclSt,
+		(SELECT com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = mpd.post_dcl_rsn_cd AND use_yn = "Y") AS PostDclRsn`)
+	dbPostDclInfo = dbPostDclInfo.Table(`mmb_post_dcl mpd`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN mmb_info mi1 ON mpd.mmb_reg_id = mi1.mmb_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN cart_post cp ON mpd.cart_post_reg_id = cp.cart_post_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN cart_brd cb ON cp.cart_brd_reg_id = cb.cart_brd_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN cart c ON c.cart_reg_id = cb.cart_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN mmb_info mi2 ON cp.mmb_reg_id = mi2.mmb_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN mmb_ntry_cart mnc ON mnc.mmb_reg_id = mi2.mmb_reg_id AND mnc.cart_reg_id = c.cart_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`LEFT OUTER JOIN mmb_post_dcl_proc mpdp ON cp.cart_post_reg_id = mpdp.cart_post_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Where(`mpd.cart_post_reg_id = (?)`, subQuery).Limit(1).Find(&resp)
+
+	if err := dbPostDclInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052, err.Error())
+		return false, bcnmafiamngcommon.ME001200052, bcnmafiamngcommon.ME001200052Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
+	}
+
+	if dbPostDclInfo.RowsAffected == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", "bltn_no: ", pRequest.BltnNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052)
+		return false, bcnmafiamngcommon.ME001200052, bcnmafiamngcommon.ME001200052Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
+	}
+
+	// 게시물의 첨부파일 URL을 조회하여 응답에 추가
+	dbFileInfo := db.Select(`apnd_file_dv_cd AS DvCd, file_logic_path AS Path`).Table(`post_file`).Where(`cart_post_reg_id = (?)`, subQuery).Scan(&dvCdAndPath)
+	if err := dbFileInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbFileInfo-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200053)
+		return false, bcnmafiamngcommon.ME001200053, bcnmafiamngcommon.ME001200053Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
+	}
+
+	for _, file := range dvCdAndPath {
+		switch file.DvCd {
+		case mngcart.PostApndFileImg:
+			postFile.ImgFileUrl = append(postFile.ImgFileUrl, file.Path)
+		case mngcart.PostApndFileVideo:
+			postFile.VideoFileUrl = append(postFile.VideoFileUrl, file.Path)
+		case mngcart.PostApndFileSondsc:
+			postFile.SondscFileUrl = append(postFile.SondscFileUrl, file.Path)
+		}
+	}
+
+	resp.PostFile = postFile
+
+	return true, "", "", resp
 }
