@@ -1669,7 +1669,7 @@ func KlayMafiWdrw(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, pMmb
 			}
 
 			// 회원 지갑에 보유코인수량 변경 반영(토큰 전송자의 수수료)
-			dbWltCoinUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknKlayMafi).UpdateColumns(map[string]interface{}{
+			dbWltCoinUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknKlay).UpdateColumns(map[string]interface{}{
 				"hold_coin_qnt": mmbCoinQnt,
 				"moddt":         srvrTime,
 			})
@@ -2202,7 +2202,7 @@ func EthReapWdrw(db *gorm.DB, pKlytWltWdrwReq *bmlmafiawlt.KlytWltWdrwReq, pMmbI
 			}
 
 			// 회원 지갑에 보유코인수량 변경 반영(토큰 전송자의 수수료)
-			dbWltCoinUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknEthReap).UpdateColumns(map[string]interface{}{
+			dbWltCoinUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknEth).UpdateColumns(map[string]interface{}{
 				"hold_coin_qnt": mmbCoinQnt,
 				"moddt":         srvrTime,
 			})
@@ -3544,8 +3544,6 @@ func checkValidBeforeTransfer(db *gorm.DB, goglOtimpCertNo string, mmbRegId stri
 		}
 
 	case bcnmafiacommon.CoinTknKlayMafi, bcnmafiacommon.CoinTknEthReap:
-		totalCoinAmount := holdCoinQnt.Sub(trmsCommQnt)
-
 		var coinCd string
 		switch blkchnDvCd {
 		case bcnmafiacommon.ChainKlaytn:
@@ -3562,10 +3560,12 @@ func checkValidBeforeTransfer(db *gorm.DB, goglOtimpCertNo string, mmbRegId stri
 			return false, bcnmafiacommon.E000900012, bcnmafiacommon.E000900012Msg, dbmlmafiawlt.ExtnWdrwPlcy{}
 		}
 
+		totalCoinAmount := holdCoin.Sub(trmsCommQnt)
+
 		// 전송자가 가진 코인보다 수수료가 더 큰 경우
 		if totalCoinAmount.Cmp(holdCoin) > 0 {
 			utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->token balance cmp")
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900012, "hold: "+holdCoin.String()+", fee: "+trmsCommQnt.String())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900012, "totalCoinAmount: "+totalCoinAmount.String()+", holdCoin: "+holdCoin.String())
 			return false, bcnmafiacommon.E000900012, bcnmafiacommon.E000900012Msg, dbmlmafiawlt.ExtnWdrwPlcy{}
 		}
 
