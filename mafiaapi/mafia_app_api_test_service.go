@@ -248,7 +248,7 @@ func EvntVotProcReq(c *gin.Context) {
 
 	test := votEvntProcReqInfoTmp.D.(*bmlmafiaevt.VotEvntProcReqInfo)
 
-	// 마피아 공지 알림 전송 정보 생성
+	// 투표 이벤트 정보 생성
 	votEvntProcReqInfo := bmlmafiaevt.VotEvntProcReqInfo{
 		MmbRegId:    test.MmbRegId,    //회원등록ID
 		EvntCd:      test.EvntCd,      //이벤트코드
