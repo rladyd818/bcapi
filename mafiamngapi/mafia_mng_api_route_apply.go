@@ -195,24 +195,24 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	rgMngApiEvt := r.Group("/evt").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// Event 관리
-		rgMngApiEvt.POST("/eventlistinquiry", evntListInq)                            // W-MNG-EVT-01-001	이벤트 목록 조회
-		rgMngApiEvt.POST("/evntdtlsinfoinq", evntDtlsInfoInq)                         // W-MNG-EVT-01-002	이벤트 상세 정보 조회
-		rgMngApiEvt.POST("/evntsave", evntSave)                                       // W-MNG-EVT-01-003	이벤트 저장
-		rgMngApiEvt.POST("/evntdel", evntDel)                                         // W-MNG-EVT-01-004	이벤트 삭제
-		rgMngApiEvt.POST("/evntscrnlistinq", evntScrnListInq)                         // W-MNG-EVT-02-001	이벤트 화면 목록 조회
-		rgMngApiEvt.POST("/evntsettpscrnlistadd", evntSettpScrnListAdd)               // W-MNG-EVT-02-002	이벤트 설정 화면 목록 조회
-		rgMngApiEvt.POST("/evntsettpscrnadd", evntSettpScrnAdd)                       // W-MNG-EVT-02-003	이벤트 설정 화면 추가
-		rgMngApiEvt.POST("/evntsettpscrndel", evntSettpScrnDel)                       // W-MNG-EVT-02-004	이벤트 설정 화면 삭제
-		rgMngApiEvt.POST("/evntmmbntrycartlistinq", evntMmbNtryCartListInq)           // W-MNG-EVT-03-001	이벤트 회원 가입 카르텔 목록 조회
-		rgMngApiEvt.POST("/evntmmbntrycartsettplistinq", evntMmbNtryCartSettpListInq) // W-MNG-EVT-03-002	이벤트 회원 가입 카르텔 설정 목록 조회
-		rgMngApiEvt.POST("/evntmmbntrycartadd", evntMmbNtryCartAdd)                   // W-MNG-EVT-03-003	이벤트 회원 가입 카르텔 추가
-		rgMngApiEvt.POST("/evntmmbntrycartdel", evntMmbNtryCartDel)                   // W-MNG-EVT-03-004	이벤트 회원 가입 카르텔 삭제
-		rgMngApiEvt.POST("/evntairdplistinq", evntAirdpListInq)                       // W-MNG-EVT-04-001	이벤트 에어드롭 목록 조회
-		rgMngApiEvt.POST("/evntairdpsettpinfoinq", evntAirdpSettpInfoInq)             // W-MNG-EVT-04-002	이벤트 에어드롭 설정 정보 조회
-		rgMngApiEvt.POST("/evntairdpsettpsave", evntAirdpSettpSave)                   // W-MNG-EVT-04-003	이벤트 에어드롭 설정 저장
-		rgMngApiEvt.POST("/evntairdpsettpdel", evntAirdpSettpDel)                     // W-MNG-EVT-04-004	이벤트 에어드롭 설정 삭제
-		rgMngApiEvt.POST("/evntvotinfoinq", evntVotInfoInq)                           // W-MNG-EVT-05-001	이벤트 투표 정보 조회
-		rgMngApiEvt.POST("/evntvotinfosave", evntVotInfoSave)                         // W-MNG-EVT-05-002	이벤트 투표 정보 저장
+		rgMngApiEvt.POST("/eventlistinquiry", evntListInq)                                       // W-MNG-EVT-01-001	이벤트 목록 조회
+		rgMngApiEvt.POST("/eventdetilinfoinquiry", evntDtlsInfoInq)                              // W-MNG-EVT-01-002	이벤트 상세 정보 조회
+		rgMngApiEvt.POST("/eventsave", evntSave)                                                 // W-MNG-EVT-01-003	이벤트 저장
+		rgMngApiEvt.POST("/eventdelete", evntDel)                                                // W-MNG-EVT-01-004	이벤트 삭제
+		rgMngApiEvt.POST("/eventscreenlistinquiry", evntScrnListInq)                             // W-MNG-EVT-02-001	이벤트 화면 목록 조회
+		rgMngApiEvt.POST("/eventsettupscreenlistinquiry", evntSettpScrnListAdd)                  // W-MNG-EVT-02-002	이벤트 설정 화면 목록 조회
+		rgMngApiEvt.POST("/eventsettupscreenadd", evntSettpScrnAdd)                              // W-MNG-EVT-02-003	이벤트 설정 화면 추가
+		rgMngApiEvt.POST("/eventsettupscreendelete", evntSettpScrnDel)                           // W-MNG-EVT-02-004	이벤트 설정 화면 삭제
+		rgMngApiEvt.POST("/eventmemberentrycartllistinquiry", evntMmbNtryCartListInq)            // W-MNG-EVT-03-001	이벤트 회원 가입 카르텔 목록 조회
+		rgMngApiEvt.POST("/eventmemberentrycartlsettuplistinquiry", evntMmbNtryCartSettpListInq) // W-MNG-EVT-03-002	이벤트 회원 가입 카르텔 설정 목록 조회
+		rgMngApiEvt.POST("/eventmemberentrycartladd", evntMmbNtryCartAdd)                        // W-MNG-EVT-03-003	이벤트 회원 가입 카르텔 추가
+		rgMngApiEvt.POST("/eventmemberentrycartldelete", evntMmbNtryCartDel)                     // W-MNG-EVT-03-004	이벤트 회원 가입 카르텔 삭제
+		rgMngApiEvt.POST("/eventairdrplistinquiry", evntAirdpListInq)                            // W-MNG-EVT-04-001	이벤트 에어드롭 목록 조회
+		rgMngApiEvt.POST("/eventairdrpsettupinfoinquiry", evntAirdpSettpInfoInq)                 // W-MNG-EVT-04-002	이벤트 에어드롭 설정 정보 조회
+		rgMngApiEvt.POST("/eventairdrpsettupsave", evntAirdpSettpSave)                           // W-MNG-EVT-04-003	이벤트 에어드롭 설정 저장
+		rgMngApiEvt.POST("/eventairdrpsettupdelete", evntAirdpSettpDel)                          // W-MNG-EVT-04-004	이벤트 에어드롭 설정 삭제
+		rgMngApiEvt.POST("/eventvoteinfoinquiry", evntVotInfoInq)                                // W-MNG-EVT-05-001	이벤트 투표 정보 조회
+		rgMngApiEvt.POST("/eventvoteinfosave", evntVotInfoSave)                                  // W-MNG-EVT-05-002	이벤트 투표 정보 저장
 	}
 
 }

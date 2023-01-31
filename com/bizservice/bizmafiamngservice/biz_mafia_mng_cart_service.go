@@ -24,9 +24,7 @@ func init() {
 // @Return bool, string, string, bmlmafiamngcart.BosListReply
 func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq) (bool, string, string, bmlmafiamngcart.BosListReply) {
 	var (
-		resp     bmlmafiamngcart.BosListReply
-		bossList []bmlmafiamngcart.BosList
-		sp       *utility.SimplyPageInfo
+		resp bmlmafiamngcart.BosListReply
 	)
 
 	// 보스 목록 조회(보유 카드 갯수)
@@ -45,14 +43,13 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	d1 = d1.Order(`mi.ntrydt ASC`)
 	d1 = d1.Group(`mi.mmb_no, mi.nick, cc1.com_cd_nm, mi.ntrydt`)
 
-	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &bossList)
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.BosList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
 		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, bmlmafiamngcart.BosListReply{}
 	}
 
-	resp.BosList = bossList
 	resp.PageInfo = sp
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -500,9 +497,7 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclListReq) (bool, string, string, bmlmafiamngcart.ComentDclListReply) {
 	var (
-		resp          bmlmafiamngcart.ComentDclListReply
-		comentDclList []bmlmafiamngcart.ComentDclList
-		sp            *utility.SimplyPageInfo
+		resp bmlmafiamngcart.ComentDclListReply
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -555,14 +550,13 @@ func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		d1 = d1.Where(`mpcd.rptdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
 	}
 
-	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &comentDclList)
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ComentDclList)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
-		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, bmlmafiamngcart.ComentDclListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "ComentDclListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200001, err.Error())
+		return false, bcnmafiamngcommon.ME001200001, bcnmafiamngcommon.ME001200001Msg, bmlmafiamngcart.ComentDclListReply{}
 	}
 
-	resp.ComentDclList = comentDclList
 	resp.PageInfo = sp
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -585,10 +579,10 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 
 	// 댓글 신고 상세 정보 조회
 	d1 := db.Select(`
-		cc1.com_cd_nm DclRsn,
-		DATE_FORMAT(mpcd.rptdt, '%Y-%m-%d %H:%i') Rptdt,
-		mi.nick DclMmbNick,
-		cc2.com_cd_nm DclSt,
+		cc1.com_cd_nm ComentDclRsn,
+		DATE_FORMAT(mpcd.rptdt, '%Y-%m-%d %H:%i') ComentRptdt,
+		mi.nick ComentDclMmbNick,
+		cc2.com_cd_nm ComentDclSt,
 		cp.bltn_no BltnNo,
 		DATE_FORMAT(cp.regdt, '%Y-%m-%d %H:%i') BltnRegDtm,
 		cc3.com_cd_nm PostSt,
@@ -632,9 +626,9 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BosDtlsInfoInq-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
-		return false, bcnmafiamngcommon.ME000700002, bcnmafiamngcommon.ME000700002Msg, bmlmafiamngcart.ComentDclDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "ComentDclDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200002, err.Error())
+		return false, bcnmafiamngcommon.ME001200002, bcnmafiamngcommon.ME001200002Msg, bmlmafiamngcart.ComentDclDtlsInfoReply{}
 	}
 
 	return true, "", "", resp

@@ -1,14 +1,6 @@
 package mngevt
 
-// PageInfo 페이지 정보 - 공통 응답
-type PageInfo struct {
-	PageNo        int64  `json:"page_number"`               //페이지번호
-	PageRecCnt    int64  `json:"page_record_count"`         //페이지레코드수
-	PageTotCnt    int64  `json:"page_tot_count"`            //페이지총수
-	RecTotCnt     int64  `json:"record_tot_count"`          //레코드총수
-	LstPageYn     string `json:"last_page_fg"`              //최종페이지여부
-	CurPageRecCnt int64  `json:"current_page_record_count"` //현재페이지레코드수
-}
+import "bcapi/lib/utility"
 
 // EvntListInqReq W-MNG-EVT-01-001	이벤트 목록 조회
 type EvntListInqReq struct {
@@ -23,7 +15,7 @@ type EvntListInqReq struct {
 }
 type EvntListInqReply struct {
 	EvntList []EvntListForEvntListInqReply `json:"event_list"` //이벤트목록
-	PageInfo PageInfo                      `json:"page_info"`  //페이지정보
+	PageInfo *utility.SimplyPageInfo       `json:"page_info"`  //페이지정보
 }
 type EvntListForEvntListInqReply struct {
 	EvntNo    string `json:"event_number"`     //이벤트번호
@@ -61,14 +53,14 @@ type EvntDtlsInfoInqReply struct {
 // EvntSaveReq W-MNG-EVT-01-003	이벤트 저장
 type EvntSaveReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
-	EvntNo       string `json:"event_number" binding:"required"`          //이벤트번호
+	EvntNo       string `json:"event_number" binding:"omitempty"`         //이벤트번호
 	EvntTitle    string `json:"event_title" binding:"required"`           //이벤트제목
 	EvntDestn    string `json:"event_desctn" binding:"required"`          //이벤트설명
 	EvntCd       string `json:"event_code" binding:"required"`            //이벤트코드
 	EvntTypCd    string `json:"event_type_code" binding:"required"`       //이벤트유형코드
 	EvntStCd     string `json:"event_state_code" binding:"required"`      //이벤트상태코드
 	EvntPrnTypCd string `json:"event_print_type_code" binding:"required"` //이벤트출력유형코드
-	EvntPageUrl  string `json:"event_page_url" binding:"required"`        //이벤트페이지URL
+	EvntPageUrl  string `json:"event_page_url" binding:"omitempty"`       //이벤트페이지URL
 	EvntCtt      string `json:"event_contents" binding:"required"`        //이벤트내용
 	EvntStrdt    string `json:"event_startdt" binding:"required"`         //이벤트시작일
 	EvntEnddt    string `json:"event_enddate" binding:"required"`         //이벤트종료일
@@ -193,7 +185,7 @@ type EvntAirdpListInqReq struct {
 }
 type EvntAirdpListInqReply struct {
 	AirdpList []AirdpListForEvntAirdpListInqReply `json:"airdrp_list"` //에어드롭목록
-	PageInfo  PageInfo                            `json:"page_info"`   //페이지정보
+	PageInfo  *utility.SimplyPageInfo             `json:"page_info"`   //페이지정보
 }
 type AirdpListForEvntAirdpListInqReply struct {
 	AirdpNo    string `json:"airdrp_number"`       //에어드롭번호
@@ -223,7 +215,7 @@ type EvntAirdpSettpInfoInqReply struct {
 type EvntAirdpSettpSaveReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	EvntNo     string `json:"event_number" binding:"required"`        //이벤트번호
-	AirdpNo    string `json:"airdrp_number" binding:"required"`       //에어드롭번호
+	AirdpNo    string `json:"airdrp_number" binding:"omitempty"`      //에어드롭번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
 	AirdpQnt   string `json:"airdrp_quantity" binding:"required"`     //에어드롭수량

@@ -434,7 +434,10 @@ func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRe
 	}
 
 	// update string for trsc_info, mmb_wlt wlt
-	updTrscStr := map[string]interface{}{
+	updStr := map[string]interface{}{
+		"biz.hold_coin_qnt":   decimal.NewFromBigInt(coinBal, -18),
+		"biz.modifr":          "",
+		"biz.moddt":           gorm.Expr("now()"),
 		"trsc.trms_st_cd":     rslt.trmsStCd,
 		"trsc.trms_coin_comm": decimal.NewFromBigInt(rslt.fee, -18),
 		"trsc.trmsdt":         rslt.timestamp,
@@ -442,18 +445,11 @@ func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRe
 		"wlt.moddt":           gorm.Expr("now()"),
 	}
 
-	// update string for biz wallet
-	updBizStr := map[string]interface{}{
-		"biz.hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18),
-		"biz.modifr":        "",
-		"biz.moddt":         gorm.Expr("now()"),
-	}
-
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		updTrscStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.fee, -18))
+		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + trsc_old.trms_coin_comm - ?", decimal.NewFromBigInt(rslt.fee, -18))
 	} else {
 		sum := new(big.Int).Sub(rslt.amount, rslt.fee)
-		updTrscStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + ?", decimal.NewFromBigInt(sum, -18))
+		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + trsc_old.trms_coin_comm + ?", decimal.NewFromBigInt(sum, -18))
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
@@ -468,24 +464,18 @@ func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRe
 		}
 	}()
 
-	txUpdAll := tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt wlt")
-	txUpdAll = txUpdAll.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-	txUpdAll = txUpdAll.Where("wlt.wlt_reg_seq = ?", wltRegSeq)
-	txUpdAll = txUpdAll.Updates(updTrscStr)
-	if txUpdAll.Error != nil {
+	txUpd := tx.Table("biz_wlt biz, mmb_wlt_trsc_info trsc_old, mmb_wlt_trsc_info trsc, mmb_wlt wlt")
+	txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+	txUpd = txUpd.Where("trsc_old.trsn_id = ? AND trsc_old.trms_st_cd = 'WL00300001' AND trsc_old.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+	txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+	txUpd = txUpd.Where("wlt.wlt_reg_seq = ?", wltRegSeq)
+	txUpd = txUpd.Updates(updStr)
+	if txUpd.Error != nil {
 		tx.Rollback()
-		return txUpdAll.Error
-	} else if txUpdAll.RowsAffected != 2 {
+		return txUpd.Error
+	} else if txUpd.RowsAffected != 3 {
 		tx.Rollback()
 		return errors.New("failed to update")
-	}
-
-	txBizWlt := tx.Table("biz_wlt biz")
-	txBizWlt = txBizWlt.Where("biz.wlt_addr = ?", bizWltAddr)
-	txBizWlt = txBizWlt.Updates(updBizStr)
-	if txBizWlt.Error != nil {
-		tx.Rollback()
-		return txBizWlt.Error
 	}
 
 	tx = tx.Commit()
@@ -529,7 +519,7 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 		"trsc.trms_st_cd":        rslt.trmsStCd,
 		"trsc.trms_coin_comm":    decimal.NewFromBigInt(rslt.fee, -18),
 		"trsc.trmsdt":            rslt.timestamp,
-		"coin_wlt.hold_coin_qnt": gorm.Expr("coin_wlt.hold_coin_qnt - ?", decimal.NewFromBigInt(rslt.fee, -18)),
+		"coin_wlt.hold_coin_qnt": gorm.Expr("coin_wlt.hold_coin_qnt + trsc_old.trms_coin_comm - ?", decimal.NewFromBigInt(rslt.fee, -18)),
 		"coin_wlt.modifr":        "",
 		"coin_wlt.moddt":         gorm.Expr("now()"),
 		"biz.hold_coin_qnt":      decimal.NewFromBigInt(coinBal, -18),
@@ -564,14 +554,16 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 
 	var txUpd *gorm.DB
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		txUpd = tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, biz_wlt biz, biz_wlt_tkn bwt")
+		txUpd = tx.Table("mmb_wlt_trsc_info trsc_old, mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, biz_wlt biz, biz_wlt_tkn bwt")
+		txUpd = txUpd.Where("trsc_old.trsn_id = ? AND trsc_old.trms_st_cd = 'WL00300001' AND trsc_old.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpd = txUpd.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
 		txUpd = txUpd.Where("bwt.biz_wlt_reg_id = biz.biz_wlt_reg_id AND bwt.coin_tkn_cd = ?", rslt.coinTknCd)
 		txUpd = txUpd.Updates(updStr)
 	} else {
-		txUpd = tx.Table("mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, biz_wlt biz, mmb_wlt tkn_wlt")
+		txUpd = tx.Table("mmb_wlt_trsc_info trsc_old, mmb_wlt_trsc_info trsc, mmb_wlt coin_wlt, biz_wlt biz, mmb_wlt tkn_wlt")
+		txUpd = txUpd.Where("trsc_old.trsn_id = ? AND trsc_old.trms_st_cd = 'WL00300001' AND trsc_old.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
 		txUpd = txUpd.Where("coin_wlt.wlt_reg_seq = ?", coinWltRegSeq)
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
