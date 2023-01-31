@@ -342,7 +342,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 		//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
 		//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
-		rgAppApiTest.POST("/eventprocessrequest", EvntProcReq) // 업무 지갑 생성
+		rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
+		rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
 	}
 }
 

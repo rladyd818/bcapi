@@ -236,6 +236,33 @@ func EvntProcReq(c *gin.Context) {
 	}
 }
 
+func EvntVotProcReq(c *gin.Context) {
+
+	db := c.MustGet("db").(*gorm.DB)
+
+	votEvntProcReqInfoTmp := bmlcommon.WrapRequestD{D: new(bmlmafiaevt.VotEvntProcReqInfo)}
+	if err := c.BindJSON(&votEvntProcReqInfoTmp); err != nil {
+		c.AbortWithStatus(400)
+		return
+	}
+
+	test := votEvntProcReqInfoTmp.D.(*bmlmafiaevt.VotEvntProcReqInfo)
+
+	// 마피아 공지 알림 전송 정보 생성
+	votEvntProcReqInfo := bmlmafiaevt.VotEvntProcReqInfo{
+		MmbRegId:    test.MmbRegId,    //회원등록ID
+		EvntCd:      test.EvntCd,      //이벤트코드
+		VotPtcnList: test.VotPtcnList, //투표참여목록
+	}
+
+	// 이벤트 호출
+	resultFlag, errCd, errMsg := bizmafiaservice.VotEvntProc(db, votEvntProcReqInfo)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+	}
+}
+
 //
 //func PSUpLoad(c *gin.Context) {
 //	// API 버전 1.0.0 처리
