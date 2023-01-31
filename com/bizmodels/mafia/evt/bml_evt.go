@@ -24,33 +24,33 @@ type EvntInfo struct {
 
 // 에어드롭이벤트정보
 type AirdpEvntInfo struct {
-	AirdpNo    string `json:"airdrp_number"`       //에어드롭번호
-	BlkchnDvCd string `json:"blockchain_div_code"` //블록체인구분코드
-	CoinTknCd  string `json:"coin_token_code"`     //코인토큰코드
-	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
-	AirdpQnt   string `json:"airdrp_quantity"`     //에어드롭수량
+	AirdpNo    string `json:"airdrp_number" gorm:"column:airdp_no"`           //에어드롭번호
+	BlkchnDvCd string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" gorm:"column:coin_tkn_cd"`      //코인토큰코드
+	CoinTknNm  string `json:"coin_token_name" gorm:"column:coin_tkn_nm"`      //코인토큰명
+	AirdpQnt   string `json:"airdrp_quantity" gorm:"column:airdp_qnt"`        //에어드롭수량
 }
 
 // 카르텔회원가입이벤트정보
 type CartMmbNtryEvntInfo struct {
-	CartNo string `json:"cartl_number"` //카르텔번호
-	CartNm string `json:"cartl_name"`   //카르텔명
+	CartNo string `json:"cartl_number" gorm:"column:cart_no"` //카르텔번호
+	CartNm string `json:"cartl_name" gorm:"column:cart_nm"`   //카르텔명
 }
 
 // 투표이벤트정보
 type VotEvntInfo struct {
-	VotEvntNo        string            `json:"vote_event_number"`           //투표이벤트번호
-	VotEvntTypCd     string            `json:"vote_event_type_code"`        //투표이벤트유형코드
-	VotEvntOptoTypCd string            `json:"vote_event_optiop_type_code"` //투표이벤트선택지유형코드
-	VotEvntItemCnt   string            `json:"vote_event_item_count"`       //투표이벤트항목수
-	VotEvntOptoList  []votEvntOptoInfo `json:"vote_event_optiop_list"`      //투표이벤트선택지목록
+	VotEvntNo        string            `json:"vote_event_number" gorm:"column:vot_evnt_no"`                    //투표이벤트번호
+	VotEvntTypCd     string            `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
+	VotEvntOptoTypCd string            `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
+	VotEvntItemCnt   string            `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
+	VotEvntOptoList  []votEvntOptoInfo `json:"vote_event_optiop_list"`                                         //투표이벤트선택지목록
 }
 
 // 투표이벤트선택지정보
 type votEvntOptoInfo struct {
-	OptoNo    string `json:"optiop_number"`     //선택지번호
-	ItemNm    string `json:"item_name"`         //항목명
-	RcgnValue string `json:"recognition_value"` //식별값
+	OptoNo    string `json:"optiop_number" gorm:"column:opto_no"`        //선택지번호
+	ItemNm    string `json:"item_name" gorm:"column:item_nm"`            //항목명
+	RcgnValue string `json:"recognition_value" gorm:"column:rcgn_value"` //식별값
 }
 
 // 이벤트처리요청정보
