@@ -549,9 +549,9 @@ func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ComentDclList)
 	if err != nil {
-		//	utility.PrintLog(bcncommon.SystemLogError, "ComentDclListInq-->Scan", err.Error())
-		//	utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
-		return false, "", "", bmlmafiamngcart.ComentDclListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "ComentDclListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200001, err.Error())
+		return false, bcnmafiamngcommon.ME001200001, bcnmafiamngcommon.ME001200001Msg, bmlmafiamngcart.ComentDclListReply{}
 	}
 
 	resp.PageInfo = sp
@@ -623,9 +623,9 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		//utility.PrintLog(bcncommon.SystemLogError, "ComentDclDtlsInfoInq-->Find", err.Error())
-		//utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
-		return false, "", "", bmlmafiamngcart.ComentDclDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, "ComentDclDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200002, err.Error())
+		return false, bcnmafiamngcommon.ME001200002, bcnmafiamngcommon.ME001200002Msg, bmlmafiamngcart.ComentDclDtlsInfoReply{}
 	}
 
 	return true, "", "", resp
