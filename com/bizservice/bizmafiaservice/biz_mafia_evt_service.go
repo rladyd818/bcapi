@@ -466,14 +466,6 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 			cntVot++
 		}
 
-		// 트랜잭션 COMMIT or 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->tx.Commit()", txErr.Error())
-			return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
-		}
-
 		// 회원 이벤트 참여 정보 생성
 		srvrTime, _ = utility.GetSrvrTime(db)
 		mmbEvntPtcnInfo := dbmlmafiaevt.MmbEvntPtcnInfo{
@@ -483,11 +475,21 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		}
 
 		// 회원 이벤트 참여 정보 저장
-		if err := db.Create(&mmbEvntPtcnInfo).Error; err != nil {
+		if err := tx.Create(&mmbEvntPtcnInfo).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
+			tx.Rollback()
 			return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
 		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->tx.Commit()", txErr.Error())
+			return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
+		}
+
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->evntInfo.EvntTypCd not found")
 		return false, bcnmafiacommon.E001500011, bcnmafiacommon.E001500011Msg
