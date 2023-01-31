@@ -831,8 +831,8 @@ func PostDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &postDclList)
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "PostDclListInq-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001300001, err.Error())
-		return false, bcnmafiamngcommon.ME001300001, bcnmafiamngcommon.ME001300001Msg, bmlmafiamngcart.PostDclListReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200051, err.Error())
+		return false, bcnmafiamngcommon.ME001200051, bcnmafiamngcommon.ME001200051Msg, bmlmafiamngcart.PostDclListReply{}
 	}
 
 	resp.PostDclList = postDclList
@@ -890,22 +890,22 @@ func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 
 	if err := dbPostDclInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001300002, err.Error())
-		return false, bcnmafiamngcommon.ME001300002, bcnmafiamngcommon.ME001300002Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052, err.Error())
+		return false, bcnmafiamngcommon.ME001200052, bcnmafiamngcommon.ME001200052Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
 	}
 
 	if dbPostDclInfo.RowsAffected == 0 {
 		utility.PrintLog(bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", "bltn_no: ", pRequest.BltnNo)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001300002)
-		return false, bcnmafiamngcommon.ME001300002, bcnmafiamngcommon.ME001300002Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052)
+		return false, bcnmafiamngcommon.ME001200052, bcnmafiamngcommon.ME001200052Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
 	}
 
 	// 게시물의 첨부파일 URL을 조회하여 응답에 추가
 	dbFileInfo := db.Select(`apnd_file_dv_cd AS DvCd, file_logic_path AS Path`).Table(`post_file`).Where(`cart_post_reg_id = (?)`, subQuery).Scan(&dvCdAndPath)
 	if err := dbFileInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbFileInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001300003)
-		return false, bcnmafiamngcommon.ME001300003, bcnmafiamngcommon.ME001300003Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001200053)
+		return false, bcnmafiamngcommon.ME001200053, bcnmafiamngcommon.ME001200053Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
 	}
 
 	for _, file := range dvCdAndPath {
