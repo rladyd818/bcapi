@@ -152,7 +152,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 	dEvntInfo = dEvntInfo.Where(`ei.evnt_st_cd = 'EV00300002'`)
 	dEvntInfo = dEvntInfo.Where(`now() BETWEEN ei.evnt_strdt AND ei.evnt_enddt`)
 	dEvntInfo = dEvntInfo.Where(`ei.evnt_cd = ?`, pEvntProcReqInfo.EvntCd)
-	err := dEvntInfo.First(&evntInfo).Error
+	err := dEvntInfo.Find(&evntInfo).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->evntInfo", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->evntInfo:pEvntProcReqInfo.EvntCd", pEvntProcReqInfo.EvntCd)
@@ -170,6 +170,11 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
+	if len(mmbInfo.MmbRegId) <= 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->mmbInfo not found", mmbInfo.MmbRegId)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	//EV00200001		0	카르텔 회원 자동 가입
 	//EV00200002		0	투표 + 카르텔 회원 자동 가입
 	//EV00200003		0	에어드롭
@@ -178,7 +183,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 		var cartMmbNtryEvntList []dbmlmafiaevt.CartMmbNtryEvnt
 		var cartRegIdList []string
 		dCartMmbNtryEvntInfo := db.Table("cart_mmb_ntry_evnt")
-		dCartMmbNtryEvntInfo = dMmbInfo.Where("event_reg_id = ?", evntInfo.EvntRegId)
+		dCartMmbNtryEvntInfo = dCartMmbNtryEvntInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 		if err := dCartMmbNtryEvntInfo.Scan(&cartMmbNtryEvntList).Error; err != nil {
 			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->cartMmbNtryEvntList", err.Error())
 			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->cartMmbNtryEvntList:evntInfo.EvntRegId", evntInfo.EvntRegId)

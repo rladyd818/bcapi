@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiaevt "bcapi/com/bizmodels/mafia/evt"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -206,6 +207,32 @@ func PushModuleTest(c *gin.Context) {
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", resultFlag)
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errCd)
 		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errMsg)
+	}
+}
+
+func EvntProcReq(c *gin.Context) {
+
+	db := c.MustGet("db").(*gorm.DB)
+
+	evntProcReqInfoTmp := bmlcommon.WrapRequestD{D: new(bmlmafiaevt.EvntProcReqInfo)}
+	if err := c.BindJSON(&evntProcReqInfoTmp); err != nil {
+		c.AbortWithStatus(400)
+		return
+	}
+
+	test := evntProcReqInfoTmp.D.(*bmlmafiaevt.EvntProcReqInfo)
+
+	// 마피아 공지 알림 전송 정보 생성
+	evntProcReqInfo := bmlmafiaevt.EvntProcReqInfo{
+		MmbRegId: test.MmbRegId, //회원등록ID
+		EvntCd:   test.EvntCd,   //이벤트코드
+	}
+
+	// 이벤트 호출
+	resultFlag, errCd, errMsg := bizmafiaservice.EvntProc(db, evntProcReqInfo)
+	if !resultFlag {
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
 	}
 }
 
