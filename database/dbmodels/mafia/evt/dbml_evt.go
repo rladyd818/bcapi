@@ -136,9 +136,9 @@ func (MmbVotEvntPtcnRslt) TableName() string {
 
 // MmbEvntPtcnInfo : 회원이벤트참여정보
 type MmbEvntPtcnInfo struct {
-	MmbRegId  string `json:"member_reg_id" gorm:"column:mmb_reg_id"` //회원등록ID
-	EvntRegId string `json:"event_reg_id" gorm:"column:evnt_reg_id"` //이벤트등록ID
-	Regdt     string `json:"registdate" gorm:"column:regdt"`         //등록일
+	MmbRegId  string    `json:"member_reg_id" gorm:"column:mmb_reg_id"` //회원등록ID
+	EvntRegId string    `json:"event_reg_id" gorm:"column:evnt_reg_id"` //이벤트등록ID
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`         //등록일
 }
 
 // TableName : mmb_evnt_ptcn_info

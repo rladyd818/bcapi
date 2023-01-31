@@ -131,6 +131,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, string, string) {
 	var (
 		evntInfo dbmlmafiaevt.EvntInfo
+		isProcFg bool = false
 	)
 
 	// 이벤트 조회
@@ -156,6 +157,23 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->evntInfo", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->evntInfo:pEvntProcReqInfo.EvntCd", pEvntProcReqInfo.EvntCd)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 이벤트 참여 여부 체크
+	var mmbEvntPtcnInfo dbmlmafiaevt.MmbEvntPtcnInfo
+	dMmbEvntPtcnInfo := db.Table("mmb_evnt_ptcn_info")
+	dMmbEvntPtcnInfo = dMmbEvntPtcnInfo.Where("mmb_reg_id = ?", pEvntProcReqInfo.MmbRegId)
+	dMmbEvntPtcnInfo = dMmbEvntPtcnInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
+	if err := dMmbEvntPtcnInfo.Find(&mmbEvntPtcnInfo).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo:pEvntProcReqInfo.MmbRegId", pEvntProcReqInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	if strings.Compare(mmbEvntPtcnInfo.MmbRegId, pEvntProcReqInfo.MmbRegId) == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->found mmb event info", mmbEvntPtcnInfo.MmbRegId)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -261,6 +279,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 		}
+		isProcFg = true
 	} else if strings.Compare(evntInfo.EvntTypCd, "EV00200003") == 0 {
 
 		// 에어드롭 정보 조회
@@ -337,9 +356,9 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 		}
 
 		// 회원 지갑 보유 수량 변경
-		dbWltInfoUpdateTransfer := db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbInfo.MmbRegId, airdpEvnt.BlkchnDvCd, airdpEvnt.CoinTknCd).Exec(`
-			update mmb_wlt set hold_coin_qnt = hold_coin_qnt + ?, moddt = now()
-		`, airdpEvnt.AirdpQnt)
+		dbWltInfoUpdateTransfer := db.Exec(`
+			update mmb_wlt set hold_coin_qnt = hold_coin_qnt + ?, moddt = now() where mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?
+		`, airdpEvnt.AirdpQnt, mmbInfo.MmbRegId, airdpEvnt.BlkchnDvCd, airdpEvnt.CoinTknCd)
 		if err := dbWltInfoUpdateTransfer.Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->dbWltInfoUpdateTransfer", err.Error())
@@ -354,6 +373,24 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
+		isProcFg = true
+	}
+
+	if isProcFg {
+		// 회원 이벤트 참여 정보 생성
+		srvrTime, _ := utility.GetSrvrTime(db)
+		mmbEvntPtcnInfo := dbmlmafiaevt.MmbEvntPtcnInfo{
+			MmbRegId:  mmbInfo.MmbRegId,   //회원등록ID
+			EvntRegId: evntInfo.EvntRegId, //이벤트등록ID
+			Regdt:     srvrTime,           //등록일
+		}
+
+		// 회원 이벤트 참여 정보 저장
+		if err := db.Create(&mmbEvntPtcnInfo).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 	}
 
 	return true, "", ""
@@ -390,7 +427,7 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 	d1 = d1.Where(`ei.evnt_cd = ?`, pVotEvntProcReqInfo.EvntCd)
 	err := d1.Scan(&evntInfo).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->evntInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -420,7 +457,7 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 			}
 
 			if err := tx.Create(&mmbVotEvntPtcnRsltInfo).Error; err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CartNftCre-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
+				utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				tx.Rollback()
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -433,11 +470,26 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		txErr := tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->tx.Commit()", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 회원 이벤트 참여 정보 생성
+		srvrTime, _ = utility.GetSrvrTime(db)
+		mmbEvntPtcnInfo := dbmlmafiaevt.MmbEvntPtcnInfo{
+			MmbRegId:  pVotEvntProcReqInfo.MmbRegId, //회원등록ID
+			EvntRegId: evntInfo.EvntRegId,           //이벤트등록ID
+			Regdt:     srvrTime,                     //등록일
+		}
+
+		// 회원 이벤트 참여 정보 저장
+		if err := db.Create(&mmbEvntPtcnInfo).Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", err.Error())
+			utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 	default:
-		utility.PrintLog(bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "VotEvntProc-->evntInfo.EvntTypCd not found")
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
