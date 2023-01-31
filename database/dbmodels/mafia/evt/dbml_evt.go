@@ -63,6 +63,13 @@ func (EvntScrn) TableName() string {
 	return "evnt_scrn"
 }
 
+func (es *EvntScrn) InitEvntScrn() {
+	es.EvntRegId = ""
+	es.LnkScrnCd = ""
+	es.Regdt = time.Time{}
+	es.Regr = ""
+}
+
 // CartMmbNtryEvnt : 카르텔회원가입이벤트
 type CartMmbNtryEvnt struct {
 	EvntRegId string    `json:"event_reg_id" gorm:"primary_key; column:evnt_reg_id"` //이벤트등록ID
