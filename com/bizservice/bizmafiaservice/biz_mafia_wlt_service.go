@@ -2082,7 +2082,7 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 			}
 
 			var mmbCoinQnt decimal.Decimal
-			dbCoinWltInfo := db.Select("hold_coin_qnt").Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknEthReap).Take(&mmbCoinQnt)
+			dbCoinWltInfo := db.Select("hold_coin_qnt").Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknEth).Take(&mmbCoinQnt)
 			if err := dbCoinWltInfo.Error; err != nil {
 				utility.PrintLog(bcncommon.SystemLogError, "WltWdrwReqJob-->NewFromString", "mmb_reg_id: ", pMmbInfo.MmbRegId, "coin_tkn_cd: ", bcnmafiacommon.CoinTknEthReap)
 				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
