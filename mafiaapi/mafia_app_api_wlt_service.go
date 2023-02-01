@@ -258,7 +258,8 @@ func WltWdrwReq(c *gin.Context) {
 			resultFlag, errCd, errMsg, ret = bizmafiaservice.KlayMafiWdrw(db, wdrwReqInfo, mmbInfo, client)
 
 		case bcnmafiacommon.CoinTknEthReap:
-			resultFlag, errCd, errMsg, ret = bizmafiaservice.EthReapWdrw(db, wdrwReqInfo, mmbInfo, ethsdk)
+			//resultFlag, errCd, errMsg, ret = bizmafiaservice.EthReapWdrw(db, wdrwReqInfo, mmbInfo, ethsdk)
+			resultFlag, errCd, errMsg, ret = bizmafiaservice.EthReapWdrw2(db, wdrwReqInfo, mmbInfo, ethsdk)
 		}
 
 		// resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client, ethsdk)
