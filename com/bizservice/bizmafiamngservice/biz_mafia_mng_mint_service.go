@@ -618,7 +618,9 @@ func CartNftImgCre(db *gorm.DB, pMafCrdMingInfo dbmlmafianft.MafCrdMingInfo, pIs
 
 	// 기 등록 Hash 체크
 	var hashCnt int64 = 0
-	db.Table("cart_nft").Where("CmbnRcgnValue = ?", imgHash).Count(&hashCnt)
+	db.Table("cart_nft").Where("cmbn_rcgn_value = ?", imgHash).Count(&hashCnt)
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "CartNftImgCre-->hashCnt", hashCnt)
 
 	// 기 등록된 조합식별값(hash) 체크
 	if hashCnt > 0 {
