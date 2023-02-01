@@ -208,22 +208,22 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 	}
 }
 
-// function name : KlytWltWdrwReq
-// @Summary : Klaytn 지갑 출금 요청
+// function name : WltWdrwReq
+// @Summary : 지갑 출금 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlytWltWdrwReq(c *gin.Context) {
+func WltWdrwReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiawlt.KlytWltWdrwReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiawlt.WltWdrwReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -235,7 +235,7 @@ func KlytWltWdrwReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		wdrwReqInfo, ok := reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq)
+		wdrwReqInfo, ok := reqInfo.D.(*bmlmafiawlt.WltWdrwReq)
 		if !ok {
 			c.AbortWithStatus(400)
 			return
@@ -244,7 +244,7 @@ func KlytWltWdrwReq(c *gin.Context) {
 		var (
 			resultFlag    bool
 			errCd, errMsg string
-			ret           bmlmafiawlt.KlytWltWdrwReqReply
+			ret           bmlmafiawlt.WltWdrwReqReply
 		)
 
 		switch wdrwReqInfo.CoinTknCd {

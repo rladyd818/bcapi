@@ -760,7 +760,7 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	resultFlag, _, errMsg := MmbGrdRnw(db, &pMmbInfo)
 
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytWltWdrwReqJob-->MmbGrdRnw")
+		utility.PrintLog(bcncommon.SystemLogError, "WltWdrwReqJob-->MmbGrdRnw")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100001, errMsg)
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.KlytUtltyNftCrdPchReqReply{}
 	}
