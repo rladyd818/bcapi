@@ -89,6 +89,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 		airdpEvntListTmp       []bmlmafiaevt.AirdpEvntInfo       // 임시 에어드랍 이벤트 목록
 		cartMmbNtryEvntListTmp []bmlmafiaevt.CartMmbNtryEvntInfo // 임시 카르텔 회원 가입 이벤트 목록
 		votEvntInfoTmp         bmlmafiaevt.VotEvntInfo           // 임시 투표 이벤트 정보
+		votEvntOptoListTmp     []bmlmafiaevt.VotEvntOptoInfo     // 임시 투표 선택지 목록
 	)
 
 	// 이벤트 조회
@@ -116,11 +117,10 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, evntInqReplyInfo
 	}
 
-	//SELECT evnt_reg_id, reg_seq, airdp_no, blkchn_dv_cd, coin_tkn_cd, airdp_qnt, biz_wlt_reg_id, regdt, regr, moddt, modifr
-	//FROM cnft.airdp_evnt;
-
 	// 에어드랍 회신 정보
-	dAirdpEvntList := db.Table("airdp_evnt")
+	dAirdpEvntList := db.Select("ae.airdp_no, ae.blkchn_dv_cd, ae.coin_tkn_cd, cc1.com_cd_nm as coin_tkn_nm, ae.airdp_qnt")
+	dAirdpEvntList = dAirdpEvntList.Table("airdp_evnt ae")
+	dAirdpEvntList = dAirdpEvntList.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = ae.coin_tkn_cd")
 	dAirdpEvntList = dAirdpEvntList.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 	dAirdpEvntList = dAirdpEvntList.Order("evnt_reg_id, reg_seq")
 	if err := dAirdpEvntList.Scan(&airdpEvntListTmp).Error; err != nil {
@@ -130,8 +130,37 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	}
 
 	// 카르텔 자동 가입 회신 정보
+	dCartMmbNtryEvntList := db.Select("ct.cart_no, ct.cart_nm")
+	dCartMmbNtryEvntList = dCartMmbNtryEvntList.Table("cart_mmb_ntry_evnt cmne")
+	dCartMmbNtryEvntList = dCartMmbNtryEvntList.Joins("INNER JOIN cart ct ON cmne.cart_reg_id = ct.cart_reg_id AND ct.cart_st_cd = 'CA00100002'")
+	dCartMmbNtryEvntList = dCartMmbNtryEvntList.Where("cmne.evnt_reg_id = ?", evntInfo.EvntRegId)
+	if err := dCartMmbNtryEvntList.Scan(&cartMmbNtryEvntListTmp).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+	}
 
 	// 투표 회신 정보
+	dVotEvntOptoList := db.Select("veo.opto_no, veo.item_nm, veo.rcgn_value")
+	dVotEvntOptoList = dVotEvntOptoList.Table("vot_evnt_opto veo")
+	dVotEvntOptoList = dVotEvntOptoList.Where("veo.evnt_reg_id = ?", evntInfo.EvntRegId)
+	dVotEvntOptoList = dVotEvntOptoList.Order("reg_seq")
+	if err := dVotEvntOptoList.Scan(&votEvntOptoListTmp).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+	}
+
+	dVotEvntInfo := db.Select("ve.vot_evnt_no, ve.vot_evnt_typ_cd, ve.vot_evnt_opto_typ_cd, ve.vot_evnt_item_cnt")
+	dVotEvntInfo = dVotEvntInfo.Table("vot_evnt ve")
+	dVotEvntInfo = dVotEvntInfo.Where("veo.evnt_reg_id = ?", evntInfo.EvntRegId)
+	if err := dVotEvntInfo.Find(&votEvntInfoTmp).Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+	}
+
+	votEvntInfoTmp.VotEvntOptoList = votEvntOptoListTmp
 
 	// 이벤트 회신 정보
 	evntInfoTmp := bmlmafiaevt.EvntInfo{

@@ -43,11 +43,11 @@ type VotEvntInfo struct {
 	VotEvntTypCd     string            `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
 	VotEvntOptoTypCd string            `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
 	VotEvntItemCnt   string            `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
-	VotEvntOptoList  []votEvntOptoInfo `json:"vote_event_optiop_list"`                                         //투표이벤트선택지목록
+	VotEvntOptoList  []VotEvntOptoInfo `json:"vote_event_optiop_list"`                                         //투표이벤트선택지목록
 }
 
 // 투표이벤트선택지정보
-type votEvntOptoInfo struct {
+type VotEvntOptoInfo struct {
 	OptoNo    string `json:"optiop_number" gorm:"column:opto_no"`        //선택지번호
 	ItemNm    string `json:"item_name" gorm:"column:item_nm"`            //항목명
 	RcgnValue string `json:"recognition_value" gorm:"column:rcgn_value"` //식별값
