@@ -41,7 +41,9 @@ func init() {
 // @Param db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq
 // @Return bool, string, string, string, bmlmafiamngnft.MafCrdListInqReply
 func MafCrdListInqReqInfo(db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq) (bool, string, string, bmlmafiamngnft.MafCrdListInqReply) {
-	var ret bmlmafiamngnft.MafCrdListInqReply
+	var (
+		ret bmlmafiamngnft.MafCrdListInqReply
+	)
 
 	// 회원이 보유중인 nft카드 정보를 모두 가져옴
 	dbNftCrdInfo := db.Select(`

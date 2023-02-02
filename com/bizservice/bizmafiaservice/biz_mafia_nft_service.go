@@ -284,13 +284,13 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 
 	dbCartNftInfo := db.Select(`
 		cn.cart_nft_no,
-		IFNULL(cni.file_phyc_path, "") as cart_nft_img_url,
+		IFNULL(cni.file_logic_path, "") as cart_nft_img_url,
 		cn.cart_nft_nm,
 		cn.cart_nft_destn,
 		cnk.nft_kind_nm as cart_nft_kind_nm,
-		IFNULL(cnkif.file_phyc_path, "") as cart_nft_kind_img_url,
+		IFNULL(cnkif.file_logic_path, "") as cart_nft_kind_img_url,
 		(SELECT nft_ctgr_nm FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as cart_nft_ctgr_nm,
-		IFNULL((SELECT file_phyc_path FROM cart_nft_ctgr_img_file cncif WHERE cncif.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id), "") as cart_nft_ctgr_img_url,
+		IFNULL((SELECT file_logic_path FROM cart_nft_ctgr_img_file cncif WHERE cncif.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id), "") as cart_nft_ctgr_img_url,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cn.cur_ownr_mmb_reg_id) as ownr_nick,
 		(SELECT smctrt_addr FROM smctrt_info WHERE smctrt_reg_id = cn.smctrt_reg_id) as smctrt_addr,
 		cn.nft_tkn_id
@@ -500,7 +500,7 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 	// 보유 카르텔 NFT 목록
 	dbCartNftInfo := db.Select(`
 		cn.cart_nft_no,
-		IFNULL(cni.file_phyc_path, "") as cart_nft_img_url,
+		IFNULL(cni.file_logic_path, "") as cart_nft_img_url,
 		cn.cart_nft_nm,
 		cnk.nft_kind_nm as cart_nft_kind_nm,
 		IFNULL(cnkif.file_phyc_path, "") as cart_nft_kind_img_url,
@@ -678,7 +678,7 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take("")
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800017)

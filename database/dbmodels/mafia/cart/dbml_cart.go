@@ -717,3 +717,19 @@ type CartNftTrscInfo struct {
 func (CartNftTrscInfo) TableName() string {
 	return "cart_nft_trsc_info"
 }
+
+// MmbPostComentDclProc : 회원 게시물 댓글 신고 처리
+type MmbPostComentDclProc struct {
+	ComentRegId     string    `json:"comment_reg_id" gorm:"column:coment_reg_id"`                        //댓글등록ID
+	MmbRegId        string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                            //회원등록ID
+	RegSeq          int64     `json:"reg_seqen" gorm:"column:reg_seq"`                                   //등록순서
+	ProcCtt         string    `json:"process_contents" gorm:"column:proc_ctt"`                           //처리내용
+	ComentDclProcCd string    `json:"comment_declaration_process_code" gorm:"column:coment_dcl_proc_cd"` //댓글신고처리코드
+	ProcDay         time.Time `json:"process_day" gorm:"column:proc_day"`                                //처리일
+	Dspsr           string    `json:"disposer" gorm:"column:dspsr"`                                      //처리자
+}
+
+// TableName : MmbPostComentDclProc
+func (MmbPostComentDclProc) TableName() string {
+	return "mmb_post_coment_dcl_proc"
+}

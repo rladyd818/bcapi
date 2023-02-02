@@ -299,11 +299,11 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 	dbNftCrdInfo := db.Select(`
 		cn.cart_nft_reg_id, 
 		cn.cart_nft_no, 
-		IFNULL(cni.file_phyc_path, "") as cart_nft_img_url, 
+		IFNULL(cni.file_logic_path, "") as cart_nft_img_url, 
 		cnk.nft_kind_nm as cart_nft_kind_nm,
-		IFNULL(cnkif.file_phyc_path, "") as cart_nft_kind_img_url,
+		IFNULL(cnkif.file_logic_path, "") as cart_nft_kind_img_url,
 		(SELECT nft_ctgr_nm FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as cart_nft_ctgr_nm,
-		IFNULL((SELECT file_phyc_path FROM cart_nft_ctgr_img_file cncif WHERE cncif.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id), "") as cart_nft_ctgr_img_url,
+		IFNULL((SELECT file_logic_path FROM cart_nft_ctgr_img_file cncif WHERE cncif.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id), "") as cart_nft_ctgr_img_url,
 		cn.nft_tkn_id
 	`)
 	dbNftCrdInfo = dbNftCrdInfo.Table("cart_nft cn")

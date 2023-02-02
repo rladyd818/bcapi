@@ -434,5 +434,10 @@ func UprFaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 		return false, bcnmafiamngcommon.ME001000019, bcnmafiamngcommon.ME001000019Msg, bmlmafiamngfaq.UprFaqListReply{}
 	}
 
+	// null반환 방지 코드
+	if resp.UprFaqList == nil {
+		resp.UprFaqList = make([]bmlmafiamngfaq.UprFaqList, 0)
+	}
+
 	return true, "", "", resp
 }
