@@ -6,10 +6,6 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"encoding/json"
 	"errors"
-	"github.com/shopspring/decimal"
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/schema"
 	"io/ioutil"
 	"math/big"
 	"net/http"
@@ -17,6 +13,11 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm/logger"
+	"gorm.io/gorm/schema"
 
 	"gorm.io/gorm"
 )
@@ -327,9 +328,9 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	// add coinGecko's coin/token API-id below!
 	apiIds := map[string]string{
-		bcnmafiacommon.CoinTknEth:  "ethereum",
-		bcnmafiacommon.CoinTknKlay: "klay-token",
-		bcnmafiacommon.CoinTknReap: "reapchain",
+		bcnmafiacommon.CoinTknEth:     "ethereum",
+		bcnmafiacommon.CoinTknKlay:    "klay-token",
+		bcnmafiacommon.CoinTknEthReap: "reapchain",
 	}
 
 	ids := ""
