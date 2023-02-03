@@ -238,17 +238,30 @@ type EvntVotInfoInqReq struct {
 	EvntNo string `json:"event_number" binding:"required"` //이벤트번호
 }
 type EvntVotInfoInqReply struct {
-	VotEvntNo    string                           `json:"vote_event_number"`     //투표이벤트번호
-	VotEvntTypCd string                           `json:"vote_event_type_code"`  //투표이벤트유형코드
-	VotOptoTypCd string                           `json:"vote_optiop_type_code"` //투표선택지유형코드
-	ItemCnt      string                           `json:"item_count"`            //항목수
-	OptoList     []OptoListForEvntVotInfoInqReply `json:"optiop_list"`           //선택지목록
+	VotEvntNo    string                     `json:"vote_event_number"`     //투표이벤트번호
+	VotEvntTypCd string                     `json:"vote_event_type_code"`  //투표이벤트유형코드
+	VotOptoTypCd string                     `json:"vote_optiop_type_code"` //투표선택지유형코드
+	ItemCnt      int64                      `json:"item_count"`            //항목수
+	Opto         OptoForEvntVotInfoInqReply `json:"optiop"`                //선택지
 }
-type OptoListForEvntVotInfoInqReply struct {
-	OptoNo    string `json:"optiop_number"`     //선택지번호
+type OptoForEvntVotInfoInqReply struct {
+	ItemList []ItemListForEvntVotInfoInqReply `json:"item_list"` //항목목록
+}
+type ItemListForEvntVotInfoInqReply struct {
+	ItemNo    string `json:"item_number"`       //항목번호
 	ItemNm    string `json:"item_name"`         //항목명
 	RcgnValue string `json:"recognition_value"` //식별값
-	SrtSeq    string `json:"sort_seqen"`        //정렬순서
+	SrtSeq    int64  `json:"sort_seqen"`        //정렬순서
+}
+type EvntVotInfoNOptoListForEvntVotInfoInqReply struct {
+	VotEvntNo    string `json:"vote_event_number"`     //투표이벤트번호
+	VotEvntTypCd string `json:"vote_event_type_code"`  //투표이벤트유형코드
+	VotOptoTypCd string `json:"vote_optiop_type_code"` //투표선택지유형코드
+	ItemCnt      int64  `json:"item_count"`            //항목수
+	ItemNo       string `json:"item_number"`           //항목번호
+	ItemNm       string `json:"item_name"`             //항목명
+	RcgnValue    string `json:"recognition_value"`     //식별값
+	SrtSeq       int64  `json:"sort_seqen"`            //정렬순서
 }
 
 // EvntVotInfoSaveReq W-MNG-EVT-05-002	이벤트 투표 정보 저장
@@ -258,16 +271,26 @@ type EvntVotInfoSaveReq struct {
 	VotEvntNo    string                    `json:"vote_event_number" binding:"required"`     //투표이벤트번호
 	VotEvntTypCd string                    `json:"vote_event_type_code" binding:"required"`  //투표이벤트유형코드
 	VotOptoTypCd string                    `json:"vote_optiop_type_code" binding:"required"` //투표선택지유형코드
-	ItemCnt      string                    `json:"item_count" binding:"required"`            //항목수
+	ItemCnt      int64                     `json:"item_count" binding:"required"`            //항목수
 	Opto         OptoForEvntVotInfoSaveReq `json:"optiop" binding:"omitempty"`               //선택지
 }
 type OptoForEvntVotInfoSaveReq struct {
 	ItemList []ItemListForOptoForEvntVotInfoSaveReq `json:"item_list" binding:"omitempty"` //항목목록
 }
 type ItemListForOptoForEvntVotInfoSaveReq struct {
+	ItemNo    string `json:"item_number" binding:"required"`       //항목번호
 	ItemNm    string `json:"item_name" binding:"required"`         //항목명
 	RcgnValue string `json:"recognition_value" binding:"required"` //식별값
-	SrtSeq    string `json:"sort_seqen" binding:"required"`        //정렬순서
+	SrtSeq    int64  `json:"sort_seqen" binding:"required"`        //정렬순서
 }
 type EvntVotInfoSaveReply struct {
+}
+
+// EvntVotInfoDelReq : W-MNG-EVT-05-003	이벤트 투표 정보 삭제
+type EvntVotInfoDelReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`      //관리자번호
+	EvntNo    string `json:"event_number" binding:"required"`      //이벤트번호
+	VotEvntNo string `json:"vote_event_number" binding:"required"` //투표이벤트번호
+}
+type EvntVotInfoDelReply struct {
 }

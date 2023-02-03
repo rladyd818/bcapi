@@ -7,9 +7,15 @@ const (
 	SuffixRegIdEvnt = 4
 
 	// rules : no
-	PrefixNoEvnt = "EV"
+	PrefixNoEvnt    = "EV"
+	PrefixNoAirDp   = "AD"
+	PrefixNoVotEvnt = "VE"
+	PrefixNoVotOpto = "OP"
 
-	SuffixNoEvnt = 18
+	SuffixNoEvnt    = 18
+	SuffixNoAirDp   = 18
+	SuffixNoVotEvnt = 18
+	SuffixNoVotOpto = 18
 
 	// 이벤트기간검색구분코드
 	EvntSrcdyStrdt = "EV00700001" //	시작일
