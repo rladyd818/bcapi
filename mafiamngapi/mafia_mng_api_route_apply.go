@@ -209,6 +209,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiEvt.POST("/eventairdrpsettupdelete", evntAirdpSettpDel)                          // W-MNG-EVT-04-004	이벤트 에어드롭 설정 삭제
 		rgMngApiEvt.POST("/eventvoteinfoinquiry", evntVotInfoInq)                                // W-MNG-EVT-05-001	이벤트 투표 정보 조회
 		rgMngApiEvt.POST("/eventvoteinfosave", evntVotInfoSave)                                  // W-MNG-EVT-05-002	이벤트 투표 정보 저장
+		rgMngApiEvt.POST("/eventvoteinfodelete", evntVotInfoDel)                                 // W-MNG-EVT-05-003	이벤트 투표 정보 삭제
 	}
 
 }
