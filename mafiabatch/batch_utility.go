@@ -58,6 +58,13 @@ var blkchnCoinCd = map[string]string{
 	blkchnDvCdEth:    coinTknCdEth,
 }
 
+var tknBlkchnDvCd = map[string]string{
+	coinTknCdEth:    blkchnDvCdEth,
+	coinTknCdKlaytn: blkchnDvCdKlaytn,
+	coinTknCdMafi:   blkchnDvCdKlaytn,
+	coinTknCdReap:   blkchnDvCdEth,
+}
+
 var coinTknDecimals = map[string]int32{
 	coinTknCdEth:    18,
 	coinTknCdKlaytn: 18,

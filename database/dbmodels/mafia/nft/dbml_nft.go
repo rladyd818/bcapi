@@ -291,6 +291,7 @@ type MafCrdMingInfo struct {
 	CartNftKindRegId     string `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`               //카르텔NFT종류등록ID
 	CartNftCtgrRegId     string `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"`              //카르텔NFT카테고리등록ID
 	CartNftCtgrRefnValue string `json:"cartl_nft_catgy_reference_value" gorm:"column:cart_nft_ctgr_refn_value"` //카르텔NFT카테고리참조값
+	CartRegId            string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
 }
 
 // TableName : maf_crd_ming_info
