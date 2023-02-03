@@ -326,11 +326,18 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 }
 
 func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
+	// temporal code for mafi
+	mafiPriceInUsdt, errMafi := getMafiPriceInUsdt()
+	if errMafi != nil {
+		return errMafi
+	}
+
 	// add coinGecko's coin/token API-id below!
 	apiIds := map[string]string{
 		bcnmafiacommon.CoinTknEth:     "ethereum",
 		bcnmafiacommon.CoinTknKlay:    "klay-token",
 		bcnmafiacommon.CoinTknEthReap: "reapchain",
+		"temp USDT":                   "tether",
 	}
 
 	ids := ""
@@ -384,7 +391,12 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 			return errors.New("failed to get price info from CoinGecko")
 		}
 
-		coinPriceList[coinTknCd] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo[apiId][currency]), decimal.NewFromFloat(coinInfo[apiId][currency])}
+		if strings.Compare(coinTknCd, "temp USDT") == 0 {
+			mafiPrice := coinInfo[apiId][currency] * mafiPriceInUsdt
+			coinPriceList[bcnmafiacommon.CoinTknKlayMafi] = coinPriceInfo{decimal.NewFromFloat(1 / mafiPrice), decimal.NewFromFloat(mafiPrice)}
+		} else {
+			coinPriceList[coinTknCd] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo[apiId][currency]), decimal.NewFromFloat(coinInfo[apiId][currency])}
+		}
 	}
 
 	now := time.Now()
@@ -421,4 +433,36 @@ func GetCoinLegtPriceRatio(coinTknCd, legtDvCd string) (coinTknQnt, legtPrice de
 	} else {
 		return decimal.Zero, decimal.Zero, errors.New("unsupported coinTknCd")
 	}
+}
+
+func getMafiPriceInUsdt() (price float64, err error) {
+	resp, hErr := http.Get("https://api.mexc.com/api/v3/avgPrice?symbol=MAFUSDT")
+	if hErr != nil {
+		PrintLog(bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
+		return 0, hErr
+	}
+
+	defer func() {
+		if resp.Body.Close() != nil {
+			PrintLog(bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
+		}
+	}()
+
+	var respBody struct {
+		Mins  int    `json:"mins"`
+		Price string `json:"price"`
+	}
+
+	dec := json.NewDecoder(resp.Body)
+	err = dec.Decode(&respBody)
+	if err != nil {
+		return 0, err
+	}
+
+	price, err = strconv.ParseFloat(respBody.Price, 64)
+	if price == 0 {
+		err = errors.New("failed to parse price info")
+	}
+
+	return price, err
 }
