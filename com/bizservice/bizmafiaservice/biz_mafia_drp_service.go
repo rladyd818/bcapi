@@ -69,15 +69,15 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 		return false, bcnmafiacommon.E001100003, bcnmafiacommon.E001100003Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
 
-	// 현재 klaytn 판매정보만 추가
+	// klaytn 판매정보
 	ok, errCd, errMsg, klayInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay, ret.SaleLegtDvCd, ret.SaleLegtPrice)
 	if !ok {
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
 	ret.SaleCoinTknList = append(ret.SaleCoinTknList, klayInfo)
 
-	// eth 판매정보
-	ok, errCd, errMsg, ethInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainEthereum, bcnmafiacommon.CoinTknEth, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	// reap 판매정보
+	ok, errCd, errMsg, ethInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainEthereum, bcnmafiacommon.CoinTknEthReap, ret.SaleLegtDvCd, ret.SaleLegtPrice)
 	if !ok {
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
@@ -126,7 +126,7 @@ func MafNftCrdPchInfoInq(db *gorm.DB, pMafNftCrdPchInfoInqReq *bmlmafiadrp.MafNf
 	}
 
 	// 판매법정화폐 정보로 coinTknSlInfo를 얻음
-	ok, errCd, errMsg, coinTknSlInfo := GetCoinTknSlInfo(db, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	ok, errCd, errMsg, coinTknSlInfo := GetCoinTknSlInfo(db, pMafNftCrdPchInfoInqReq.BlkchnDvCd, pMafNftCrdPchInfoInqReq.SaleCoinTknCd, ret.SaleLegtDvCd, ret.SaleLegtPrice)
 	if !ok {
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdPchInfoInqReply{}
 	}
