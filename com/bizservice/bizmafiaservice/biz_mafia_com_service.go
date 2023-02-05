@@ -13,7 +13,6 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
-	"log"
 	"math/big"
 	"strconv"
 	"strings"
@@ -56,13 +55,13 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		mmbDvicCnt          int64 = 0
 	)
 
-	sqlDB, err := db.DB()
-	if err != nil {
-		log.Println("Database sqlDB  Error :", err)
-		panic(err)
-	}
-
-	utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
+	//sqlDB, err := db.DB()
+	//if err != nil {
+	//	log.Println("Database sqlDB  Error :", err)
+	//	panic(err)
+	//}
+	//
+	//utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
 
 	// 회원 디바이스 정보 존재 체크
 	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
