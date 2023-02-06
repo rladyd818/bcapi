@@ -282,7 +282,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	}
 
 	// upsert
-	crdValid = db.Clauses(clause.OnConflict{
+	crdValid = tx.Clauses(clause.OnConflict{
 		UpdateAll: true,
 	}).Create(&evntInfo)
 	err = crdValid.Error
@@ -492,7 +492,7 @@ func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	crdValid = db.Create(&evntScrns)
+	crdValid = tx.Create(&evntScrns)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntSettpScrnAdd --> Create(&evntScrns)", bcnmafiamngcommon.ME001100009, bcnmafiamngcommon.ME001100009Caus, bcnmafiamngcommon.ME001100009Msg, err)
@@ -587,7 +587,7 @@ func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	crdValid = db.Delete(&evntScrns)
+	crdValid = tx.Delete(&evntScrns)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntSettpScrnDel --> Create(&evntScrns)", bcnmafiamngcommon.ME001100009, bcnmafiamngcommon.ME001100009Caus, bcnmafiamngcommon.ME001100009Msg, err)
@@ -779,7 +779,7 @@ func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	}
 
 	// 카르텔 회원 가입 이벤트 카르텔 목록 저장
-	crdValid = db.Create(&cartMmbNtryEvnts)
+	crdValid = tx.Create(&cartMmbNtryEvnts)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntMmbNtryCartAdd --> Create(&cartMmbNtryEvnts)", bcnmafiamngcommon.ME001100015, bcnmafiamngcommon.ME001100015Caus, bcnmafiamngcommon.ME001100015Msg, err)
@@ -888,7 +888,7 @@ func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	}
 
 	// 카르텔 회원 가입 이벤트 카르텔 목록 저장
-	crdValid = db.Delete(&cartMmbNtryEvnts)
+	crdValid = tx.Delete(&cartMmbNtryEvnts)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntMmbNtryCartDel --> Delete(&cartMmbNtryEvnts)", bcnmafiamngcommon.ME001100015, bcnmafiamngcommon.ME001100015Caus, bcnmafiamngcommon.ME001100015Msg, err)
@@ -977,16 +977,15 @@ func EvntAirdpSettpInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 							 , ae.regdt        Regdt
 							 , ae.moddt        Moddt
 						`).
-		Table(`airdp_evnt ae`).
+		Table(`(select * from airdp_evnt where airdp_no = ?) ae`, pRequest.AirdpNo).
 		Joins(`inner join (select * from evnt_info where evnt_no = ?) ei
                     on ae.evnt_reg_id = ei.evnt_reg_id`, pRequest.EvntNo).
 		Joins(`inner join com_cd_info ccib
                     on ccib.com_cd = ae.blkchn_dv_cd`).
-		Joins(`
-         inner join com_cd_info ccict
+		Joins(`inner join com_cd_info ccict
                     on ccict.com_cd = ae.coin_tkn_cd`).
-		Joins(`
-         inner join biz_wlt bw
+		// TODO : 업무지갑명은 현재로서는 실시간으로 지갑배정을 할 수 없기에 무시하기로 함. 없무지갑 없이 조회되어도 무관함.
+		Joins(`left join biz_wlt bw
                     on ae.biz_wlt_reg_id = bw.biz_wlt_reg_id`)
 	crdValid = crdValid.Find(&reply)
 	err = crdValid.Error
@@ -1045,13 +1044,17 @@ func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 			enc = enc.NewErrNCode("EvntAirdpSettpSave --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100019, bcnmafiamngcommon.ME001100019Caus, bcnmafiamngcommon.ME001100019Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("EvntAirdpSettpSave --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100034, bcnmafiamngcommon.ME001100034Caus, bcnmafiamngcommon.ME001100034Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 		airdpEvnt.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 		airdpEvnt.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
 	} else {
-		// 이벤트 번호가 없으므로, 이벤트 신규 등록 로직 수행
+		// 이벤트 번호가 없으므로, 이벤트 에어드랍 신규 등록 로직 수행
 		// 에어드랍의 최대 시퀀스 구하기
 		crdValid = db.Select(`max(reg_seq)`).
-			Scan(&airdpEvnt).
+			Model(&airdpEvnt).
 			Find(&maxSeq)
 		err = crdValid.Error
 		if err != nil {
@@ -1107,7 +1110,7 @@ func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	}
 
 	// upsert
-	crdValid = db.Clauses(clause.OnConflict{
+	crdValid = tx.Clauses(clause.OnConflict{
 		UpdateAll: true,
 	}).Create(&airdpEvnt)
 	err = crdValid.Error
@@ -1135,9 +1138,9 @@ func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		airdpEvnt dbmlmafiaevt.AirdpEvnt
 		evntInfo  dbmlmafiaevt.EvntInfo
 
-		crdValid *gorm.DB
-		err      error
-		enc      *utility.ErrNCode
+		crdValid, tx *gorm.DB
+		err, txErr   error
+		enc          *utility.ErrNCode
 	)
 
 	// 이벤트 조회
@@ -1156,9 +1159,49 @@ func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 
 	airdpEvnt.EvntRegId = evntInfo.EvntRegId
 	airdpEvnt.AirdpNo = pRequest.AirdpNo
+	// 삭제를 위하여 기존 에어드랍을 조회
+	crdValid = db.Find(&airdpEvnt, &airdpEvnt)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntAirdpSettpDel --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100019, bcnmafiamngcommon.ME001100019Caus, bcnmafiamngcommon.ME001100019Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("EvntAirdpSettpDel --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100034, bcnmafiamngcommon.ME001100034Caus, bcnmafiamngcommon.ME001100034Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if enc != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			if !enc.Yn() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		enc = enc.NewErrNCode("tx.Error", bcnmafiamngcommon.ME001109995, bcnmafiamngcommon.ME001109995Caus, bcnmafiamngcommon.ME001109995Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 에어드랍 삭제
-	crdValid = db.Delete(&airdpEvnt, &airdpEvnt)
+	crdValid = tx.Delete(&airdpEvnt)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntAirdpSettpDel --> Delete(&airdpEvnt)", bcnmafiamngcommon.ME001100023, bcnmafiamngcommon.ME001100023Caus, bcnmafiamngcommon.ME001100023Msg, err)
@@ -1202,7 +1245,9 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							 , veo.srt_seq             SrtSeq
 							 , veo.reg_seq
 						`).
-		Table(`vot_evnt ve`).
+		Table(`(select * from evnt_info where evnt_no = ?) ei`, pRequest.EvntNo).
+		Joins(`inner join vot_evnt ve
+    				on ve.evnt_reg_id = ei.evnt_reg_id`).
 		Joins(`inner join vot_evnt_opto veo
                     on ve.evnt_reg_id = veo.evnt_reg_id`)
 	crdValid = crdValid.Find(&evntVotInfoNOptoList)
@@ -1245,15 +1290,17 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	var (
 		reply bmlmngevt.EvntVotInfoSaveReply
 
-		evntInfo     dbmlmafiaevt.EvntInfo
-		votEvntOptos []dbmlmafiaevt.VotEvntOpto
-		votEvntOpto  dbmlmafiaevt.VotEvntOpto
-		votEvnt      dbmlmafiaevt.VotEvnt
+		evntInfo        dbmlmafiaevt.EvntInfo
+		votEvntOptos    []dbmlmafiaevt.VotEvntOpto
+		votEvntOpto     dbmlmafiaevt.VotEvntOpto
+		votEvntOptosDel []dbmlmafiaevt.VotEvntOpto
+		votEvnt         dbmlmafiaevt.VotEvnt
 
-		crdValid, tx *gorm.DB
-		err, txErr   error
-		enc          *utility.ErrNCode
-		srvrTime     time.Time
+		crdValid, tx  *gorm.DB
+		err, txErr    error
+		enc           *utility.ErrNCode
+		srvrTime      time.Time
+		maxOptoRegSeq int64
 	)
 
 	// DB 시간 조회
@@ -1268,7 +1315,7 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&evntInfo)", bcnmafiamngcommon.ME001100014, bcnmafiamngcommon.ME001100014Caus, bcnmafiamngcommon.ME001100014Msg, nil)
+		enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&evntInfo)", bcnmafiamngcommon.ME001100036, bcnmafiamngcommon.ME001100036Caus, bcnmafiamngcommon.ME001100036Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1278,15 +1325,36 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	crdValid = db.Find(&votEvnt, &votEvnt)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&evntVotInfoNOptoList)", bcnmafiamngcommon.ME001100026, bcnmafiamngcommon.ME001100026Caus, bcnmafiamngcommon.ME001100026Msg, err)
+		enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&votEvnt)", bcnmafiamngcommon.ME001100025, bcnmafiamngcommon.ME001100025Caus, bcnmafiamngcommon.ME001100025Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	// 투표 정보 결과에 따른 분기
-	if crdValid.RowsAffected == 1 {
-		// 투표 정보가 있다면 업데이트
+	crdValid = nil
+
+	// 요청정보의 항목 수 확인
+	if int64(len(pRequest.Opto.ItemList)) != pRequest.ItemCnt {
+		enc = enc.NewErrNCode("EvntVotInfoSave --> int64(len(pRequest.Opto.ItemList)) != pRequest.ItemCnt", bcnmafiamngcommon.ME001100038, bcnmafiamngcommon.ME001100038Caus, bcnmafiamngcommon.ME001100038Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> len(votEvnt.VotEvntNo) > 0", len(votEvnt.VotEvntNo) > 0)
+
+	// 투표 번호 유무에 따른 분기
+	if len(votEvnt.VotEvntNo) > 0 {
+		// 업데이트
+		if len(pRequest.VotEvntNo) < 1 {
+			enc = enc.NewErrNCode("EvntVotInfoSave --> len(pRequest.VotEvntNo)", bcnmafiamngcommon.ME001100026, bcnmafiamngcommon.ME001100026Caus, bcnmafiamngcommon.ME001100026Msg, errors.New("해당 이벤트를 조회한 투표번호 : "+votEvnt.VotEvntNo))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 이벤트에 등록된 투표번호와 요청정보의 투표번호 비교
+		if strings.Compare(votEvnt.VotEvntNo, pRequest.VotEvntNo) != 0 {
+			enc = enc.NewErrNCode("EvntVotInfoSave --> strings.Compare(votEvnt.VotEvntNo, pRequest.VotEvntNo)", bcnmafiamngcommon.ME001100035, bcnmafiamngcommon.ME001100035Caus, bcnmafiamngcommon.ME001100035Msg, errors.New("해당 이벤트를 조회한 투표번호 : "+votEvnt.VotEvntNo))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 업데이트할 투표 정보
 		votEvnt.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 		votEvnt.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
-		crdValid = nil
 
 		// 선택지 목록 조회
 		votEvntOpto.EvntRegId = evntInfo.EvntRegId
@@ -1296,18 +1364,43 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&votEvntOpto)", bcnmafiamngcommon.ME001100027, bcnmafiamngcommon.ME001100027Caus, bcnmafiamngcommon.ME001100027Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
+		crdValid = nil
+
+		// 등록시퀀스 최대갑 구하기
+		crdValid = db.Select(`max(reg_seq)`).Model(&votEvntOpto).Find(&maxOptoRegSeq)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&votEvntOpto)", bcnmafiamngcommon.ME001100027, bcnmafiamngcommon.ME001100027Caus, bcnmafiamngcommon.ME001100027Msg, errors.New("등록시퀀스 최대갑 구하기 오류"))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// 기존의 선택항목을 모두 삭제할 선택항목에 추가
+		votEvntOptosDel = votEvntOptos
 
 		// 선택지 정보 업데이트
 		var targetYN bool // 항목이 기존에 있었는지의 여부
 		for _, v := range pRequest.Opto.ItemList {
 			targetYN = false
-			for _, w := range votEvntOptos {
-				if w.SrtSeq == v.SrtSeq {
-					w.OptoNo = v.ItemNo
-					w.ItemNm = v.ItemNm
-					w.RcgnValue = v.RcgnValue
-					w.SrtSeq = v.SrtSeq
-					targetYN = true
+			// 해당 항목 정보 업데이트
+			if len(v.ItemNo) > 0 {
+				for i, w := range votEvntOptos {
+					if w.OptoNo == v.ItemNo {
+						w.ItemNm = v.ItemNm
+						w.RcgnValue = v.RcgnValue
+						w.SrtSeq = v.SrtSeq
+						w.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+						w.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+						targetYN = true
+
+						// 업데이트할 항목들은 삭제할 선택항목(slice)에서 제외
+						copy(votEvntOptosDel[i:], votEvntOptosDel[i+1:])
+						votEvntOptosDel[len(votEvntOptosDel)-1] = dbmlmafiaevt.VotEvntOpto{}
+						votEvntOptosDel = votEvntOptosDel[:len(votEvntOptosDel)-1]
+
+						utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 업데이트할 항목", votEvntOptos[i].ItemNm)
+						continue
+					}
 				}
 			}
 			// 없으면 항목 추가
@@ -1316,11 +1409,25 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				votEvntOpto.ItemNm = v.ItemNm
 				votEvntOpto.RcgnValue = v.RcgnValue
 				votEvntOpto.SrtSeq = v.SrtSeq
+				votEvntOpto.Regdt = srvrTime
+				votEvntOpto.Regr = pAdmnInfo.AdmnRegId
+				// 등록 시퀀스는 최대값에서 계속 증가시킴
+				maxOptoRegSeq = maxOptoRegSeq + 1
+				votEvntOpto.RegSeq = maxOptoRegSeq
+
+				utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOpto 업데이트시 추가할 항목", votEvntOpto.ItemNm)
+
 				votEvntOptos = append(votEvntOptos, votEvntOpto)
 			}
 		}
-	} else if crdValid.RowsAffected < 1 {
+	} else {
 		// 투표 정보가 없다면 신규 저장
+		// 해당 이벤트에 투표정보가 없으므로 신규 저장되어야 하지만 요청정보에 투표번호가 존재하기 때문에 오류. 이벤트에는 하나의 투표만 등록 가능함.
+		if len(pRequest.VotEvntNo) > 0 {
+			enc = enc.NewErrNCode("EvntVotInfoSave --> len(pRequest.VotEvntNo)", bcnmafiamngcommon.ME001100037, bcnmafiamngcommon.ME001100037Caus, bcnmafiamngcommon.ME001100037Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
 		votEvnt.EvntRegId = evntInfo.EvntRegId
 		votEvnt.VotEvntNo = utility.MakeBizNumber(bcnmngevt.PrefixNoVotEvnt, bcnmngevt.SuffixNoVotEvnt)
 		votEvnt.Regdt = srvrTime
@@ -1328,20 +1435,25 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		// 선택지 정보 신규 생성
 		for _, v := range pRequest.Opto.ItemList {
+			votEvntOpto.EvntRegId = evntInfo.EvntRegId
 			votEvntOpto.OptoNo = utility.MakeBizNumber(bcnmngevt.PrefixNoVotOpto, bcnmngevt.SuffixNoVotOpto)
 			votEvntOpto.ItemNm = v.ItemNm
 			votEvntOpto.RcgnValue = v.RcgnValue
 			votEvntOpto.SrtSeq = v.SrtSeq
+			// 신규 등록이므로 동일한 값을 넣음
+			votEvntOpto.RegSeq = v.SrtSeq
+			votEvntOpto.Regdt = srvrTime
+			votEvntOpto.Regr = pAdmnInfo.AdmnRegId
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 신규 항목", votEvntOpto.ItemNm)
+
 			votEvntOptos = append(votEvntOptos, votEvntOpto)
 		}
-	} else {
-		enc = enc.NewErrNCode("EvntVotInfoSave --> Find(&evntVotInfoNOptoList)", bcnmafiamngcommon.ME001100025, bcnmafiamngcommon.ME001100025Caus, bcnmafiamngcommon.ME001100025Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
 	}
+	// 이벤트 투표의 업데이트 또는 신규시의 공통정보
 	votEvnt.VotEvntTypCd = pRequest.VotEvntTypCd
 	votEvnt.VotEvntOptoTypCd = pRequest.VotOptoTypCd
 	votEvnt.VotEvntItemCnt = int64(len(pRequest.Opto.ItemList))
-	crdValid = nil
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -1373,7 +1485,7 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 
 	// 이벤트 투표정보 upsert
-	crdValid = db.Clauses(clause.OnConflict{
+	crdValid = tx.Clauses(clause.OnConflict{
 		UpdateAll: true,
 	}).Create(&votEvnt)
 	err = crdValid.Error
@@ -1385,9 +1497,10 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvnt)", bcnmafiamngcommon.ME001100029, bcnmafiamngcommon.ME001100029Caus, bcnmafiamngcommon.ME001100029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	crdValid = nil
 
 	// 이벤트 투표 항목 정보 upsert
-	crdValid = db.Clauses(clause.OnConflict{
+	crdValid = tx.Clauses(clause.OnConflict{
 		UpdateAll: true,
 	}).Create(&votEvntOptos)
 	err = crdValid.Error
@@ -1395,9 +1508,24 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvntOptos)", bcnmafiamngcommon.ME001100030, bcnmafiamngcommon.ME001100030Caus, bcnmafiamngcommon.ME001100030Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	if crdValid.RowsAffected < int64(len(pRequest.Opto.ItemList)) {
-		enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvntOptos)", bcnmafiamngcommon.ME001100031, bcnmafiamngcommon.ME001100031Caus, bcnmafiamngcommon.ME001100031Msg, nil)
+	if crdValid.RowsAffected != int64(len(pRequest.Opto.ItemList)) {
+		enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvntOptos)", bcnmafiamngcommon.ME001100031, bcnmafiamngcommon.ME001100031Caus, bcnmafiamngcommon.ME001100031Msg, errors.New("요청한 항목수 : "+strconv.Itoa(len(pRequest.Opto.ItemList))+", 추가된 항목수 : "+strconv.FormatInt(crdValid.RowsAffected, 10)))
 		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 업데이트시의 제외된 항목 삭제
+	if len(votEvntOptosDel) > 0 {
+		crdValid = tx.Delete(&votEvntOptosDel)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("EvntVotInfoSave --> Delete(&votEvntOptosDel)", bcnmafiamngcommon.ME001100030, bcnmafiamngcommon.ME001100030Caus, bcnmafiamngcommon.ME001100030Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected != int64(len(votEvntOptosDel)) {
+			enc = enc.NewErrNCode("EvntVotInfoSave --> Delete(&votEvntOptosDel)", bcnmafiamngcommon.ME001100031, bcnmafiamngcommon.ME001100031Caus, bcnmafiamngcommon.ME001100031Msg, errors.New("삭제할 항목수 : "+strconv.Itoa(len(votEvntOptosDel))+", 삭제된 항목수 : "+strconv.FormatInt(crdValid.RowsAffected, 10)))
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	return reply, true, "", ""
@@ -1491,9 +1619,9 @@ func EvntVotInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 이벤트 투표 항목 정보 upsert
+	// 이벤트 투표 항목 정보 삭제
 	votEvntOpto.EvntRegId = evntInfo.EvntRegId
-	crdValid = db.Delete(&votEvntOptos, &votEvntOpto)
+	crdValid = tx.Delete(&votEvntOptos, &votEvntOpto)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntVotInfoDel --> Delete(&votEvntOptos)", bcnmafiamngcommon.ME001100030, bcnmafiamngcommon.ME001100030Caus, bcnmafiamngcommon.ME001100030Msg, err)
@@ -1504,8 +1632,8 @@ func EvntVotInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 이벤트 투표정보 upsert
-	crdValid = db.Delete(&votEvnt, &votEvnt)
+	// 이벤트 투표정보 삭제
+	crdValid = tx.Delete(&votEvnt)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewErrNCode("EvntVotInfoDel --> Delete(&votEvnt)", bcnmafiamngcommon.ME001100028, bcnmafiamngcommon.ME001100028Caus, bcnmafiamngcommon.ME001100028Msg, err)
