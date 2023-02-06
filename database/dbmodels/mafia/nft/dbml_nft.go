@@ -193,24 +193,34 @@ func (UninCrdMingJobInfo) TableName() string {
 
 // SaleNftCrd : 판매NFT카드
 type SaleNftCrd struct {
-	SaleNftCrdRegId string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
-	NftCrdDvCd      string         `json:"nft_card_div_code" gorm:"primary_key; column:nft_crd_dv_cd"`        //NFT카드구분코드
-	NftCrdGrdCd     string         `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"`     //NFT카드등급코드
-	SaleQnt         int64          `json:"sl_quantity" gorm:"column:sale_qnt"`                                //판매수량
-	SaleCpltQnt     int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                     //판매완료수량
-	NftNm           string         `json:"nft_name" gorm:"column:nft_nm"`                                     //NFT명
-	NftDestn        string         `json:"nft_desctn" gorm:"column:nft_destn"`                                //NFT설명
-	SaleStCd        string         `json:"sl_state_code" gorm:"column:sale_st_cd"`                            //판매상태코드
-	SaleBlkchnDvCd  string         `json:"sl_blockchain_div_code" gorm:"column:sale_blkchn_dv_cd"`            //판매블록체인구분코드
-	SaleCoinTknCd   string         `json:"sl_coin_token_code" gorm:"column:sale_coin_tkn_cd"`                 //판매코인토큰코드
-	SaleCoinTknQnt  string         `json:"sl_coin_token_quantity" gorm:"column:sale_coin_tkn_qnt"`            //판매코인토큰수량
-	SaleLegtDvCd    string         `json:"sl_leglter_div_code" gorm:"column:sale_legt_dv_cd"`                 //판매법정화폐구분코드
-	SaleLegtPrice   int64          `json:"sl_leglter_price" gorm:"column:sale_legt_price"`                    //판매법정화폐가격
-	SaleImgUrl      string         `json:"sl_img_url" gorm:"column:sale_img_url"`                             //판매이미지URL
-	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    //등록일
-	Regr            string         `json:"regusr" gorm:"column:regr"`                                         //등록자
-	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
-	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
+	SaleNftCrdRegId     string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"`             //판매NFT카드등록ID
+	NftCrdDvCd          string         `json:"nft_card_div_code" gorm:"primary_key; column:nft_crd_dv_cd"`                    //NFT카드구분코드
+	NftCrdGrdCd         string         `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"`                 //NFT카드등급코드
+	SaleNm              string         `json:"sl_name" gorm:"primary_key; column:sale_nm"`                                    //판매명
+	SaleStrdt           sql.NullTime   `json:"sl_startdt" gorm:"primary_key; column:sale_strdt"`                              //판매시작일
+	SaleEnddt           sql.NullTime   `json:"sl_enddate" gorm:"primary_key; column:sale_enddt"`                              //판매종료일
+	PatSaleYn           string         `json:"partial_sl_fg" gorm:"column:pat_sale_yn"`                                       //분할판매여부
+	DcSaleYn            string         `json:"dc_sl_fg" gorm:"column:dc_sale_yn"`                                             //할인판매여부
+	SaleQnt             int64          `json:"sl_quantity" gorm:"column:sale_qnt"`                                            //판매수량
+	SaleCpltQnt         int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                                 //판매완료수량
+	CaovQnt             int64          `json:"carovr_quantity" gorm:"column:caov_qnt"`                                        //이월수량
+	BefCaovQnt          int64          `json:"before_carovr_quantity" gorm:"column:bef_caov_qnt"`                             //전이월수량
+	BefCaovExecYn       string         `json:"before_carovr_execu_fg" gorm:"primary_key; column:bef_caov_exec_yn"`            //전이월실행여부
+	CaovSaleNftCrdRegId string         `json:"carovr_sl_nft_card_reg_id" gorm:"primary_key; column:caov_sale_nft_crd_reg_id"` //이월판매NFT카드등록ID
+	TotSaleQnt          int64          `json:"tot_sl_quantity" gorm:"column:tot_sale_qnt"`                                    //총판매수량
+	NftNm               string         `json:"nft_name" gorm:"column:nft_nm"`                                                 //NFT명
+	NftDestn            string         `json:"nft_desctn" gorm:"column:nft_destn"`                                            //NFT설명
+	SaleStCd            string         `json:"sl_state_code" gorm:"column:sale_st_cd"`                                        //판매상태코드
+	SaleBlkchnDvCd      string         `json:"sl_blockchain_div_code" gorm:"column:sale_blkchn_dv_cd"`                        //판매블록체인구분코드
+	SaleCoinTknCd       string         `json:"sl_coin_token_code" gorm:"column:sale_coin_tkn_cd"`                             //판매코인토큰코드
+	SaleCoinTknQnt      string         `json:"sl_coin_token_quantity" gorm:"column:sale_coin_tkn_qnt"`                        //판매코인토큰수량
+	SaleLegtDvCd        string         `json:"sl_leglter_div_code" gorm:"column:sale_legt_dv_cd"`                             //판매법정화폐구분코드
+	SaleLegtPrice       int64          `json:"sl_leglter_price" gorm:"column:sale_legt_price"`                                //판매법정화폐가격
+	SaleImgUrl          string         `json:"sl_img_url" gorm:"column:sale_img_url"`                                         //판매이미지URL
+	Regdt               time.Time      `json:"registdate" gorm:"column:regdt"`                                                //등록일
+	Regr                string         `json:"regusr" gorm:"column:regr"`                                                     //등록자
+	Moddt               sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                   //수정일
+	Modifr              sql.NullString `json:"modusr" gorm:"column:modifr"`                                                   //수정자
 }
 
 // TableName : sale_nft_crd
@@ -291,6 +301,7 @@ type MafCrdMingInfo struct {
 	CartNftKindRegId     string `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`               //카르텔NFT종류등록ID
 	CartNftCtgrRegId     string `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"`              //카르텔NFT카테고리등록ID
 	CartNftCtgrRefnValue string `json:"cartl_nft_catgy_reference_value" gorm:"column:cart_nft_ctgr_refn_value"` //카르텔NFT카테고리참조값
+	CartRegId            string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
 }
 
 // TableName : maf_crd_ming_info
@@ -313,4 +324,61 @@ type MafCrdMingCtgr struct {
 // TableName : maf_crd_ming_ctgr
 func (MafCrdMingCtgr) TableName() string {
 	return "maf_crd_ming_ctgr"
+}
+
+// SaleDcInfo : 판매할인정보
+type SaleDcInfo struct {
+	SaleNftCrdRegId string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	RegSeq          int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
+	SaleDcDvCd      string         `json:"sl_dc_div_code" gorm:"column:sale_dc_dv_cd"`                        //판매할인구분코드
+	SaleDcNm        string         `json:"sl_dc_name" gorm:"column:sale_dc_nm"`                               //판매할인명
+	SaleDcStCd      string         `json:"sl_dc_state_code" gorm:"column:sale_dc_st_cd"`                      //판매할인상태코드
+	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string         `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
+}
+
+// TableName : sale_dc_info
+func (SaleDcInfo) TableName() string {
+	return "sale_dc_info"
+}
+
+// SalePriceDcInfo : 판매가격할인정보
+type SalePriceDcInfo struct {
+	SaleNftCrdRegId string          `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	RegSeq          int64           `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
+	BlkchnDvCd      string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`       //블록체인구분코드
+	CoinTknCd       string          `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`            //코인토큰코드
+	LegtDvCd        string          `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
+	DcSaleStrdt     time.Time       `json:"dc_sl_startdt" gorm:"column:dc_sale_strdt"`                         //할인판매시작일
+	DcSaleEnddt     time.Time       `json:"dc_sl_enddate" gorm:"column:dc_sale_enddt"`                         //할인판매종료일
+	SaleDcrt        decimal.Decimal `json:"sl_dicntrate" gorm:"column:sale_dcrt"`                              //판매할인율
+	Regdt           time.Time       `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string          `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          sql.NullString  `json:"modusr" gorm:"column:modifr"`                                       //수정자
+}
+
+// TableName : sale_price_dc_info
+func (SalePriceDcInfo) TableName() string {
+	return "sale_price_dc_info"
+}
+
+// CartCtgrSaleInfo : 카르텔카테고리판매정보
+type CartCtgrSaleInfo struct {
+	SaleNftCrdRegId  string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"`      //판매NFT카드등록ID
+	CartNftCtgrRegId string         `json:"cartl_nft_catgy_reg_id" gorm:"primary_key; column:cart_nft_ctgr_reg_id"` //카르텔NFT카테고리등록ID
+	SaleQnt          int64          `json:"sl_quantity" gorm:"column:sale_qnt"`                                     //판매수량
+	SaleCpltQnt      int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                          //판매완료수량
+	CaovQnt          int64          `json:"carovr_quantity" gorm:"column:caov_qnt"`                                 //이월수량
+	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                                         //등록일
+	Regr             string         `json:"regusr" gorm:"column:regr"`                                              //등록자
+	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                            //수정일
+	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                            //수정자
+}
+
+// TableName : cart_ctgr_sale_info
+func (CartCtgrSaleInfo) TableName() string {
+	return "cart_ctgr_sale_info"
 }

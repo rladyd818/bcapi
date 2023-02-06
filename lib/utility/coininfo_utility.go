@@ -6,10 +6,6 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"encoding/json"
 	"errors"
-	"github.com/shopspring/decimal"
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/schema"
 	"io/ioutil"
 	"math/big"
 	"net/http"
@@ -17,6 +13,11 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm/logger"
+	"gorm.io/gorm/schema"
 
 	"gorm.io/gorm"
 )
@@ -305,6 +306,9 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 			case bcnmafiacommon.LegtUsd:
 				coinPriceInUsd[info.CoinTknCd] = coinPriceInfo{info.CoinTknQnt, info.LegtPrice}
 
+			//case bcnmafiacommon.LegtKrw:
+			//	coinPriceInKrw[info.CoinTknCd] = coinPriceInfo{info.CoinTknQnt, info.LegtPrice}
+
 			default:
 				// not implemented
 			}
@@ -322,17 +326,41 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 }
 
 func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
+	// temporal code for mafi
+	mafiPriceInUsdt, errMafi := getMafiPriceInUsdt()
+	if errMafi != nil {
+		return errMafi
+	}
+
+	// add coinGecko's coin/token API-id below!
+	apiIds := map[string]string{
+		bcnmafiacommon.CoinTknEth:     "ethereum",
+		bcnmafiacommon.CoinTknKlay:    "klay-token",
+		bcnmafiacommon.CoinTknEthReap: "reapchain",
+		"temp USDT":                   "tether",
+	}
+
+	ids := ""
+	for _, apiId := range apiIds {
+		ids += apiId + ","
+	}
+	ids = ids[:len(ids)-1]
+
 	var currency string
+	var coinPriceList map[string]coinPriceInfo
+
 	switch legtDvCd {
 	case bcnmafiacommon.LegtUsd:
 		currency = "usd"
+		coinPriceList = coinPriceInUsd
 	//case bcnmafiacommon.LegtKrw:
 	//	currency = "krw"
+	//	coinPriceList = coinPriceInKrw
 	default:
 		return errors.New("unsupported legtDvCd")
 	}
 
-	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=ethereum,klay-token&vs_currencies=" + currency)
+	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=" + currency)
 	if hErr != nil {
 		return hErr
 	}
@@ -349,25 +377,26 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	err = dec.Decode(&coinInfo)
 	if err != nil {
 		return err
-	} else {
-		for _, coin := range coinInfo {
-			if coin[currency] == 0 {
-				return errors.New("failed to get price info from CoinGecko")
-			}
-		}
 	}
 
 	ctx.mu4Info.Lock()
 	defer ctx.mu4Info.Unlock()
 
-	switch legtDvCd {
-	case bcnmafiacommon.LegtUsd:
-		coinPriceInUsd[bcnmafiacommon.CoinTknKlay] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["klay-token"][currency]), decimal.NewFromFloat(coinInfo["klay-token"][currency])}
-		coinPriceInUsd[bcnmafiacommon.CoinTknEth] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["ethereum"][currency]), decimal.NewFromFloat(coinInfo["ethereum"][currency])}
+	for coinTknCd, apiId := range apiIds {
+		if _, exist := coinInfo[apiId]; !exist {
+			return errors.New("failed to get price info from CoinGecko")
+		}
 
-		//case bcnmafiacommon.LegtKrw:
-		//	coinPriceInKrw[bcnmafiacommon.CoinTknKlay] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["klay-token"][currency]), decimal.NewFromFloat(coinInfo["klay-token"][currency])}
-		//	coinPriceInKrw[bcnmafiacommon.CoinTknEth] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo["ethereum"][currency]), decimal.NewFromFloat(coinInfo["ethereum"][currency])}
+		if _, exist := coinInfo[apiId][currency]; !exist && coinInfo[apiId][currency] == 0 {
+			return errors.New("failed to get price info from CoinGecko")
+		}
+
+		if strings.Compare(coinTknCd, "temp USDT") == 0 {
+			mafiPrice := coinInfo[apiId][currency] * mafiPriceInUsdt
+			coinPriceList[bcnmafiacommon.CoinTknKlayMafi] = coinPriceInfo{decimal.NewFromFloat(1 / mafiPrice), decimal.NewFromFloat(mafiPrice)}
+		} else {
+			coinPriceList[coinTknCd] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo[apiId][currency]), decimal.NewFromFloat(coinInfo[apiId][currency])}
+		}
 	}
 
 	now := time.Now()
@@ -404,5 +433,36 @@ func GetCoinLegtPriceRatio(coinTknCd, legtDvCd string) (coinTknQnt, legtPrice de
 	} else {
 		return decimal.Zero, decimal.Zero, errors.New("unsupported coinTknCd")
 	}
+}
 
+func getMafiPriceInUsdt() (price float64, err error) {
+	resp, hErr := http.Get("https://api.mexc.com/api/v3/avgPrice?symbol=MAFUSDT")
+	if hErr != nil {
+		PrintLog(bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
+		return 0, hErr
+	}
+
+	defer func() {
+		if resp.Body.Close() != nil {
+			PrintLog(bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
+		}
+	}()
+
+	var respBody struct {
+		Mins  int    `json:"mins"`
+		Price string `json:"price"`
+	}
+
+	dec := json.NewDecoder(resp.Body)
+	err = dec.Decode(&respBody)
+	if err != nil {
+		return 0, err
+	}
+
+	price, err = strconv.ParseFloat(respBody.Price, 64)
+	if price == 0 {
+		err = errors.New("failed to parse price info")
+	}
+
+	return price, err
 }

@@ -201,32 +201,32 @@ type ComentDclDtlsInfoReq struct {
 
 // ComentDclDtlsInfoReply - 댓글신고상세정보회신
 type ComentDclDtlsInfoReply struct {
-	DclRsn           string `json:"declaration_reason"`                   //댓글신고사유
-	Rptdt            string `json:"reptdate"`                             //댓글신고일
-	DclMmbNickNick   string `json:"declaration_member_nickname_nickname"` //댓글신고회원닉네임
-	DclSt            string `json:"declaration_state"`                    //댓글신고상태
-	BltnNo           string `json:"bulletin_number"`                      //게시번호
-	BltnRegDtm       string `json:"bulletin_reg_daytime"`                 //게시등록일시
-	PostSt           string `json:"post_state"`                           //게시물상태
-	BrdNm            string `json:"board_name"`                           //게시판명
-	BltnMmbNo        string `json:"bulletin_member_number"`               //게시회원번호
-	BltnNick         string `json:"bulletin_nickname"`                    //게시닉네임
-	BltnMmbSt        string `json:"bulletin_member_state"`                //게시회원상태
-	BltnMmbNtrydt    string `json:"bulletin_member_entrydate"`            //게시회원가입일
-	ComentNo         string `json:"comment_number"`                       //댓글번호
-	ComentRegDtm     string `json:"comment_reg_daytime"`                  //댓글등록일시
-	ComentDelYn      string `json:"comment_delete_fg"`                    //댓글삭제여부
-	ComentImgUrl     string `json:"comment_img_url"`                      //댓글이미지URL
-	ComentMmbNo      string `json:"comment_member_number"`                //댓글회원번호
-	ComentNick       string `json:"comment_nickname"`                     //댓글닉네임
-	ComentMmbSt      string `json:"comment_member_state"`                 //댓글회원상태
-	ComentMmbNtrydt  string `json:"comment_member_entrydate"`             //댓글회원가입일
-	BltnCtt          string `json:"bulletin_contents"`                    //게시내용
-	Coment           string `json:"comment"`                              //댓글
-	ComentDclProcCd  string `json:"comment_declaration_process_code"`     //댓글신고처리코드
-	CartMmbStopStrdt string `json:"cartl_member_stop_startdt"`            //카르텔회원정지시작일
-	CartMmbStopEnddt string `json:"cartl_member_stop_enddate"`            //카르텔회원정지종료일
-	ProcCtt          string `json:"process_contents"`                     //처리내용
+	ComentDclRsn     string `json:"comment_declaration_reason"`          //댓글신고사유
+	ComentRptdt      string `json:"comment_reptdate"`                    //댓글신고일
+	ComentDclMmbNick string `json:"comment_declaration_member_nickname"` //댓글신고회원닉네임
+	ComentDclSt      string `json:"comment_declaration_state"`           //댓글신고상태
+	BltnNo           string `json:"bulletin_number"`                     //게시번호
+	BltnRegDtm       string `json:"bulletin_reg_daytime"`                //게시등록일시
+	PostSt           string `json:"post_state"`                          //게시물상태
+	BrdNm            string `json:"board_name"`                          //게시판명
+	BltnMmbNo        string `json:"bulletin_member_number"`              //게시회원번호
+	BltnNick         string `json:"bulletin_nickname"`                   //게시닉네임
+	BltnMmbSt        string `json:"bulletin_member_state"`               //게시회원상태
+	BltnMmbNtrydt    string `json:"bulletin_member_entrydate"`           //게시회원가입일
+	ComentNo         string `json:"comment_number"`                      //댓글번호
+	ComentRegDtm     string `json:"comment_reg_daytime"`                 //댓글등록일시
+	ComentDelYn      string `json:"comment_delete_fg"`                   //댓글삭제여부
+	ComentImgUrl     string `json:"comment_img_url"`                     //댓글이미지URL
+	ComentMmbNo      string `json:"comment_member_number"`               //댓글회원번호
+	ComentNick       string `json:"comment_nickname"`                    //댓글닉네임
+	ComentMmbSt      string `json:"comment_member_state"`                //댓글회원상태
+	ComentMmbNtrydt  string `json:"comment_member_entrydate"`            //댓글회원가입일
+	BltnCtt          string `json:"bulletin_contents"`                   //게시내용
+	Coment           string `json:"comment"`                             //댓글
+	ComentDclProcCd  string `json:"comment_declaration_process_code"`    //댓글신고처리코드
+	CartMmbStopStrdt string `json:"cartl_member_stop_startdt"`           //카르텔회원정지시작일
+	CartMmbStopEnddt string `json:"cartl_member_stop_enddate"`           //카르텔회원정지종료일
+	ProcCtt          string `json:"process_contents"`                    //처리내용
 }
 
 // ComentDclSaveReqInfo - 댓글신고저장요청정보
@@ -241,4 +241,94 @@ type ComentDclSaveReqInfo struct {
 	CartMmbStopStrdt string `json:"cartl_member_stop_startdt" binding:"omitempty"`       //카르텔회원정지시작일
 	CartMmbStopEnddt string `json:"cartl_member_stop_enddate" binding:"omitempty"`       //카르텔회원정지종료일
 	ProcCtt          string `json:"process_contents" binding:"required"`                 //처리내용
+}
+
+// PostDclListReq - 게시물신고목록요청
+type PostDclListReq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                  //관리자번호
+	Srchw           string `json:"srchtext" binding:"omitempty"`                     //검색어
+	PostDclRsnCd    string `json:"post_declaration_reason_code" binding:"omitempty"` //게시물신고사유코드
+	PostDclStCd     string `json:"post_declaration_state_code" binding:"omitempty"`  //게시물신고상태코드
+	PostTrmSrchDvCd string `json:"post_term_search_div_code" binding:"omitempty"`    //게시물기간검색구분코드
+	SrchStrdt       string `json:"search_startdt" binding:"omitempty"`               //검색시작일
+	SrchEnddt       string `json:"search_enddate" binding:"omitempty"`               //검색종료일
+	PageNo          int64  `json:"page_number" binding:"required"`                   //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                    //페이지당출력레코드수
+}
+
+// PostDclListReply - 게시물신고목록회신
+type PostDclListReply struct {
+	PostDclList []PostDclList           `json:"post_declaration_list"` //게시물신고목록
+	PageInfo    *utility.SimplyPageInfo `json:"page_info"`             //페이지정보
+}
+
+// PostDclList - 게시물신고목록
+type PostDclList struct {
+	CartNo     string `json:"cartl_number"`                //카르텔번호
+	BrdNo      string `json:"board_number"`                //게시판번호
+	PostDclRsn string `json:"post_declaration_reason"`     //게시물신고사유
+	PostRptdt  string `json:"post_reptdate"`               //게시물신고일
+	BltnNo     string `json:"bulletin_number"`             //게시번호
+	DclMmbNo   string `json:"declaration_member_number"`   //신고회원번호
+	DclMmbNick string `json:"declaration_member_nickname"` //신고회원닉네임
+	BltnCtt    string `json:"bulletin_contents"`           //게시내용
+	PostSt     string `json:"post_state"`                  //게시물상태
+	DclSt      string `json:"declaration_state"`           //신고상태
+}
+
+// PostDclDtlsInfoReq - 게시물신고상세정보요청
+type PostDclDtlsInfoReq struct {
+	AdmnNo   string `json:"admin_number" binding:"required"`              //관리자번호
+	CartNo   string `json:"cartl_number" binding:"required"`              //카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`              //게시판번호
+	BltnNo   string `json:"bulletin_number" binding:"required"`           //게시번호
+	DclMmbNo string `json:"declaration_member_number" binding:"required"` //신고회원번호
+}
+
+// PostDclDtlsInfoReply - 게시물신고상세정보회신
+type PostDclDtlsInfoReply struct {
+	PostDclRsn       string   `json:"post_declaration_reason"`          //게시물신고사유
+	PostRptdt        string   `json:"post_reptdate"`                    //게시물신고일
+	PostDclMmbNick   string   `json:"post_declaration_member_nickname"` //게시물신고회원닉네임
+	PostDclSt        string   `json:"post_declaration_state"`           //게시물신고상태
+	BltnNo           string   `json:"bulletin_number"`                  //게시번호
+	BltnRegDtm       string   `json:"bulletin_reg_daytime"`             //게시등록일시
+	PostSt           string   `json:"post_state"`                       //게시물상태
+	BrdNm            string   `json:"board_name"`                       //게시판명
+	BltnMmbNo        string   `json:"bulletin_member_number"`           //게시회원번호
+	BltnNick         string   `json:"bulletin_nickname"`                //게시닉네임
+	BltnMmbSt        string   `json:"bulletin_member_state"`            //게시회원상태
+	BltnMmbNtrydt    string   `json:"bulletin_member_entrydate"`        //게시회원가입일
+	BltnCtt          string   `json:"bulletin_contents"`                //게시내용
+	PostDclProcCd    string   `json:"post_declaration_process_code"`    //게시물신고처리코드
+	CartMmbStopStrdt string   `json:"cartl_member_stop_startdt"`        //카르텔회원정지시작일
+	CartMmbStopEnddt string   `json:"cartl_member_stop_enddate"`        //카르텔회원정지종료일
+	ProcCtt          string   `json:"process_contents"`                 //처리내용
+	PostFile         PostFile `json:"post_file" gorm:"-"`               //게시물파일
+}
+
+// PostFile - 게시물파일
+type PostFile struct {
+	ImgFileUrl    []string `json:"img_file_url"`     //이미지파일URL
+	VideoFileUrl  []string `json:"video_file_url"`   //동영상파일URL
+	SondscFileUrl []string `json:"soudsrc_file_url"` //음원파일URL
+}
+
+// CdAndPath - 게시물 첨부파일조회용 구조체
+type DvCdAndPath struct {
+	DvCd string
+	Path string
+}
+
+// PostDclSaveReq - 게시물신고처리저장요청
+type PostDclSaveReq struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                   //관리자번호
+	CartNo           string `json:"cartl_number" binding:"required"`                   //카르텔번호
+	BrdNo            string `json:"board_number" binding:"required"`                   //게시판번호
+	BltnNo           string `json:"bulletin_number" binding:"required"`                //게시번호
+	PostDclMmbNo     string `json:"post_declaration_member_number" binding:"required"` //게시물신고회원번호
+	PostDclProcCd    string `json:"post_declaration_process_code" binding:"required"`  //게시물신고처리코드
+	CartMmbStopStrdt string `json:"cartl_member_stop_startdt" binding:"omitempty"`     //카르텔회원정지시작일
+	CartMmbStopEnddt string `json:"cartl_member_stop_enddate" binding:"omitempty"`     //카르텔회원정지종료일
+	ProcCtt          string `json:"process_contents" binding:"required"`               //처리내용
 }

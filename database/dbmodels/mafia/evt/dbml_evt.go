@@ -63,6 +63,13 @@ func (EvntScrn) TableName() string {
 	return "evnt_scrn"
 }
 
+func (es *EvntScrn) InitEvntScrn() {
+	es.EvntRegId = ""
+	es.LnkScrnCd = ""
+	es.Regdt = time.Time{}
+	es.Regr = ""
+}
+
 // CartMmbNtryEvnt : 카르텔회원가입이벤트
 type CartMmbNtryEvnt struct {
 	EvntRegId string    `json:"event_reg_id" gorm:"primary_key; column:evnt_reg_id"` //이벤트등록ID
@@ -125,6 +132,18 @@ type MmbVotEvntPtcnRslt struct {
 // TableName : mmb_vot_evnt_ptcn_rslt
 func (MmbVotEvntPtcnRslt) TableName() string {
 	return "mmb_vot_evnt_ptcn_rslt"
+}
+
+// MmbEvntPtcnInfo : 회원이벤트참여정보
+type MmbEvntPtcnInfo struct {
+	MmbRegId  string    `json:"member_reg_id" gorm:"column:mmb_reg_id"` //회원등록ID
+	EvntRegId string    `json:"event_reg_id" gorm:"column:evnt_reg_id"` //이벤트등록ID
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`         //등록일
+}
+
+// TableName : mmb_evnt_ptcn_info
+func (MmbEvntPtcnInfo) TableName() string {
+	return "mmb_evnt_ptcn_info"
 }
 
 //// Test : 구조체명

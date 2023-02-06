@@ -5,10 +5,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"math/big"
-	"strconv"
-	"strings"
-
 	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
@@ -17,6 +13,9 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"math/big"
+	"strconv"
+	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -55,6 +54,14 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		mmbDvic             dbmlmafiamem.MmbDvic
 		mmbDvicCnt          int64 = 0
 	)
+
+	//sqlDB, err := db.DB()
+	//if err != nil {
+	//	log.Println("Database sqlDB  Error :", err)
+	//	panic(err)
+	//}
+	//
+	//utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
 
 	// 회원 디바이스 정보 존재 체크
 	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)

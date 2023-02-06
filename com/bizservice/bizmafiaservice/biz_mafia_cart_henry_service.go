@@ -382,6 +382,11 @@ func getCartNBrdNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string
 		return cartNBrdNEnty, enc
 	}
 
+	// 카르텔 회원여부 확인
+	if len(cartNBrdNEnty.CartNtryStCd) < 1 {
+		return cartNBrdNEnty, enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+	}
+
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, cartNBrdNEnty.Wtddt, cartNBrdNEnty.CartNtryStCd)
 	if enc != nil {
@@ -602,6 +607,11 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 		return cartNEnty, enc
 	}
 
+	// 카르텔 회원여부 확인
+	if len(cartNEnty.CartNtryStCd) < 1 {
+		return cartNEnty, enc.NewErrNCode("getCartNEntryWithCheckBrdAdm --> len(cartNEnty.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+	}
+
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
 	if enc != nil {
@@ -626,6 +636,11 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 // @Return bmlmafiacart.CartNEnty, error
 func getCartNEntryWithCheckMember(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (cartNEnty bmlmafiacart.CartNEnty, enc *utility.ErrNCode) {
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pCartNo)
+
+	// 카르텔 회원여부 확인
+	if len(cartNEnty.CartNtryStCd) < 1 {
+		return cartNEnty, enc.NewErrNCode("getCartNEntryWithCheckMember --> len(cartNEnty.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+	}
 
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
@@ -727,17 +742,17 @@ func getCartNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (c
 
 // getErrorMsgForCartSt
 // @Summary : 카르텔의 상태에 따른 오류 메시지
-// @Description :
+// @Description : 이미 카르텔이 정상적으로 존재할 때 호출되어야 하는 함수
 // @Param cartRegId string, cartStCd string
 // @Return error
 func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "getErrorMsgForCartSt --> pCartStCd", pCartStCd)
 
-	// 카르텔 상태 오류
-	if len(pCartStCd) < 1 {
-		utility.PrintLog(bcncommon.SystemLogError, "getErrorMsgForCartSt --> pCartStCd", pCartStCd)
-		return enc.NewErrNCode("getErrorMsgForCartSt", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
-	}
+	// 카르텔 상태 오류 - 카르텔 상태가 없는 경우는 이 함수 사용할 수 없음
+	//if len(pCartStCd) < 1 {
+	//	utility.PrintLog(bcncommon.SystemLogError, "getErrorMsgForCartSt --> pCartStCd", pCartStCd)
+	//	return enc.NewErrNCode("getErrorMsgForCartSt", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+	//}
 
 	// 카르텔의 상태
 	switch pCartStCd {
@@ -755,16 +770,11 @@ func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
 
 // getErrorMsgForCartNtrySt
 // @Summary : 카르텔 가입정보의 가입상태 및 승인여부에 따른 오류 메시지
-// @Description :
+// @Description : 카르텔 가입상태코드가 존재할 때에만 호출되어야 함.
 // @Param cartRegId string, cartStCd string
 // @Return error
 func getErrorMsgForCartNtrySt(db *gorm.DB, wtddt sql.NullTime, pCartNtryStCd string) (enc *utility.ErrNCode) {
 	utility.PrintLog(bcncommon.SystemLogDebug, "getErrorMsgForCartNtrySt --> pCartNtryStCd", pCartNtryStCd)
-
-	// 카르텔 회원여부
-	if len(pCartNtryStCd) < 1 {
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-	}
 
 	// 카르텔 가입상태코드
 	switch pCartNtryStCd {
@@ -1932,31 +1942,43 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		enc        *utility.ErrNCode
 	)
 
-	// 카르텔 맴버 여부 확인
-	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
-	if enc == nil {
-		// 이미 회원이므로 안내
-		enc = enc.NewErrNCode("CartNtryReq --> getCartNEntry()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	} else {
-		// 가입하지 않았거나, 탈퇴 후 7일이 경과해야 가입이 가능하므로, 미가입과 탈퇴, 강제탈퇴 7일 이후가 아니라면 오류
-		if strings.Compare(enc.Code(), bcnmafiacommon.E001201006) != 0 {
+	// 카르텔 가입정보 확인
+	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
+
+	// 카르텔 가입정보가 있을 때
+	if len(cartNEnty.CartNtryStCd) > 0 {
+		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
+		enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
+		if enc == nil {
+			// 오류가 없다면 회원이므로 이미 회원임을 안내
+			enc = enc.NewErrNCode("CartNtryReq --> getErrorMsgForCartNtrySt()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
+		} else {
+			// 탈퇴 후 7일이 경과한 오류코드인 bcnmafiacommon.E001201006 코드일 때 가입이 가능하므로 오류코드 제거
+			if strings.Compare(enc.Code(), bcnmafiacommon.E001201006) == 0 {
+				enc = nil
+			} else {
+				// 기타 오류코드는 회원가입이 불가하므로 오류 그대로 반환
+				return reply, false, enc.Code(), enc.Msg()
+			}
 		}
 	}
 
-	// 카르텔 정보 조회
-	err = db.Model(&cart).Where("cart_no = ?", pRequest.CartNo).Limit(1).Find(&cart).Error
-	if err != nil {
-		enc = enc.NewErrNCode("CartNtryReq --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	// 존재하지 않는 카르텔 안내
-	if len(cart.CartRegId) < 1 {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Find(&cart) pRequest.CartNo", pRequest.CartNo)
-		enc = enc.NewErrNCode("getCartNEntryWithCheckBrdAdm", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	cart.CartRegId = cartNEnty.CartRegId
+	cart.CartNo = cartNEnty.CartNo
+	cart.CartNm = cartNEnty.CartNm
+	cart.CartStCd = cartNEnty.CartStCd
+	cart.CartCredt = cartNEnty.CartCredt
+	cart.CurMmbCnt = cartNEnty.CurMmbCnt
+	cart.CartDestn = cartNEnty.CartDestn
+	cart.CncrnSphrCd = cartNEnty.CncrnSphrCd
+	cart.CartLvlCd = cartNEnty.CartLvlCd
+	cart.NtryApvYn = cartNEnty.NtryApvYn
+	cart.NftCrdRegId = cartNEnty.NftCrdRegId
+	cart.Regdt = cartNEnty.Regdt
+	cart.Regr = cartNEnty.Regr
+	cart.Moddt = cartNEnty.Moddt
+	cart.Modifr = cartNEnty.Modifr
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -1966,13 +1988,13 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
-				tx.Rollback()
-				return
-			}
-		}
+		//if enc != nil {
+		//	utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+		//	if !enc.Yn() {
+		//		tx.Rollback()
+		//		return
+		//	}
+		//}
 
 		txErr = tx.Commit().Error
 		if txErr != nil {
@@ -2073,7 +2095,6 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 					cartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
 				}
 
-				// gorm 으로 시간에 null을 넣을 수 없어 raw 쿼리 작성
 				mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId
 				mmbNtryCart.CartRegId = cart.CartRegId
 				mmbNtryCart.CartNtryStCd = cartNtryStCd
