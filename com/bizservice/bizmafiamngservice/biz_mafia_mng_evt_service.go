@@ -307,15 +307,179 @@ func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt
 	var (
 		reply bmlmngevt.EvntDelReply
 
-		//crdValid *gorm.DB
-		//evntInfo        dbmlmafiaevt.EvntInfo
-		//evntList        []bmlmngevt.EvntListForEvntListInqReply
-		//err             error
-		//enc             *utility.ErrNCode
+		settpScrnList        []bmlmngevt.SettpScrnListForEvntSettpScrnListInqReply
+		cartList             []bmlmngevt.CartListForEvntMmbNtryCartSettpListInqReply
+		airdpList            []bmlmngevt.AirdpListForEvntAirdpListInqReply
+		evntVotInfoNOptoList []bmlmngevt.EvntVotInfoNOptoListForEvntVotInfoInqReply
+		//itemList             []bmlmngevt.ItemListForEvntVotInfoInqReply
+		//item                 bmlmngevt.ItemListForEvntVotInfoInqReply
 
+		crdValid, tx *gorm.DB
+		err, txErr   error
+		evntInfo     dbmlmafiaevt.EvntInfo
+		enc          *utility.ErrNCode
 	)
 
-	// TODO : 이벤트 hard delete??? . 이벤트 상태코드에 삭제가 없음
+	// 이벤트 조회
+	evntInfo.EvntNo = pRequest.EvntNo
+	crdValid = db.Find(&evntInfo, &evntInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntMmbNtryCartDel --> Find(&evntInfo)", bcnmafiamngcommon.ME001100013, bcnmafiamngcommon.ME001100013Caus, bcnmafiamngcommon.ME001100013Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewErrNCode("EvntMmbNtryCartDel --> Find(&evntInfo)", bcnmafiamngcommon.ME001100014, bcnmafiamngcommon.ME001100014Caus, bcnmafiamngcommon.ME001100014Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 이벤트 화면 조회
+
+	crdValid = db.Select(`cci.com_cd_nm  ScrnNm
+							 , es.lnk_scrn_cd ScrnCd
+							 , cci.com_cd
+						`).
+		Table(`evnt_scrn es`).
+		Joins(`inner join (select * from evnt_info where evnt_no = ?) ei
+                    on es.evnt_reg_id = ei.evnt_reg_id`, pRequest.EvntNo).
+		Joins(`inner join com_cd_info cci
+                    on cci.com_cd = es.lnk_scrn_cd`)
+	crdValid = crdValid.Find(&settpScrnList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntSettpScrnListInq --> Find(&settpScrnList)", bcnmafiamngcommon.ME001100006, bcnmafiamngcommon.ME001100006Caus, bcnmafiamngcommon.ME001100006Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	if len(settpScrnList) < 1 || settpScrnList == nil {
+		settpScrnList = make([]bmlmngevt.SettpScrnListForEvntSettpScrnListInqReply, 0)
+	}
+
+	// 카르텔 회원가입 이벤트 조회
+
+	crdValid = db.Select(`c.cart_nm CartNm
+							 , c.cart_no CartNo
+						`).
+		Table(`cart_mmb_ntry_evnt cmne`).
+		Joins(`
+         inner join (select * from evnt_info where evnt_no = ?) ei
+                    on cmne.evnt_reg_id = ei.evnt_reg_id`, pRequest.EvntNo).
+		Joins(`inner join cart c
+                    on c.cart_reg_id = cmne.cart_reg_id`)
+	crdValid = crdValid.Find(&cartList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntMmbNtryCartListInq --> Find(&cartList)", bcnmafiamngcommon.ME001100011, bcnmafiamngcommon.ME001100011Caus, bcnmafiamngcommon.ME001100011Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	if len(cartList) < 1 || cartList == nil {
+		cartList = make([]bmlmngevt.CartListForEvntMmbNtryCartSettpListInqReply, 0)
+	}
+
+	// 에어드롭 이벤트 조회
+
+	crdValid = db.Select(`ae.airdp_no     AirdpNo
+							 , ae.blkchn_dv_cd
+							 , ccib.com_cd_nm  BlkchnDvNm
+							 , ae.coin_tkn_cd
+							 , ccict.com_cd_nm CoinTknNm
+							 , ae.airdp_qnt    AirdpQnt
+							 , ae.regdt        Regdt
+							 , ae.moddt        Moddt
+						`).
+		Table(`airdp_evnt ae`).
+		Joins(`inner join (select * from evnt_info where evnt_no = ?) ei
+                    on ae.evnt_reg_id = ei.evnt_reg_id`, pRequest.EvntNo).
+		Joins(`inner join com_cd_info ccib
+                    on ccib.com_cd = ae.blkchn_dv_cd`).
+		Joins(`inner join com_cd_info ccict
+                    on ccict.com_cd = ae.coin_tkn_cd`).
+		Order(`ae.regdt desc`)
+
+	if len(airdpList) < 1 || airdpList == nil {
+		airdpList = make([]bmlmngevt.AirdpListForEvntAirdpListInqReply, 0)
+	}
+	// 투표 이벤트 조회
+
+	// 이벤트 투표정보 조회
+	crdValid = db.Select(`ve.vot_evnt_no          VotEvntNo
+							 , ve.vot_evnt_typ_cd      VotEvntTypCd
+							 , ve.vot_evnt_opto_typ_cd VotOptoTypCd
+							 , ve.vot_evnt_item_cnt    ItemCnt
+							 , veo.opto_no             ItemNo
+							 , veo.item_nm             ItemNm
+							 , veo.rcgn_value          RcgnValue
+							 , veo.srt_seq             SrtSeq
+							 , veo.reg_seq
+						`).
+		Table(`(select * from evnt_info where evnt_no = ?) ei`, pRequest.EvntNo).
+		Joins(`inner join vot_evnt ve
+    				on ve.evnt_reg_id = ei.evnt_reg_id`).
+		Joins(`inner join vot_evnt_opto veo
+                    on ve.evnt_reg_id = veo.evnt_reg_id`)
+	crdValid = crdValid.Find(&evntVotInfoNOptoList)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewErrNCode("EvntVotInfoInq --> Find(&evntVotInfoNOptoList)", bcnmafiamngcommon.ME001100025, bcnmafiamngcommon.ME001100025Caus, bcnmafiamngcommon.ME001100025Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	//if len(evntVotInfoNOptoList) > 0 {
+	//	// 이벤트 투표 정보 및 선택지 반환
+	//	for i, v := range evntVotInfoNOptoList {
+	//		if i == 1 {
+	//			reply.VotEvntNo = v.VotEvntNo
+	//			reply.VotEvntTypCd = v.VotEvntTypCd
+	//			reply.VotOptoTypCd = v.VotOptoTypCd
+	//		}
+	//		reply.ItemCnt = int64(i)
+	//
+	//		// 선택지 정보
+	//		item.ItemNo = v.ItemNo
+	//		item.ItemNm = v.ItemNm
+	//		item.RcgnValue = v.RcgnValue
+	//		item.SrtSeq = v.SrtSeq
+	//		itemList = append(itemList, item)
+	//	}
+	//	reply.Opto.ItemList = itemList
+	//}
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if enc != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			if !enc.Yn() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			enc = enc.NewErrNCode("Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		enc = enc.NewErrNCode("tx.Error", bcnmafiamngcommon.ME001109995, bcnmafiamngcommon.ME001109995Caus, bcnmafiamngcommon.ME001109995Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 이벤트 화면 삭제
+	// 카르텔 회원가입 이벤트 삭제
+	// 에어드롭 이벤트 삭제
+	// 투표 이벤트 삭제
 
 	return reply, true, "", ""
 }
@@ -1239,7 +1403,7 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							 , ve.vot_evnt_typ_cd      VotEvntTypCd
 							 , ve.vot_evnt_opto_typ_cd VotOptoTypCd
 							 , ve.vot_evnt_item_cnt    ItemCnt
-							 , veo.opto_no             OptoNo
+							 , veo.opto_no             ItemNo
 							 , veo.item_nm             ItemNm
 							 , veo.rcgn_value          RcgnValue
 							 , veo.srt_seq             SrtSeq
