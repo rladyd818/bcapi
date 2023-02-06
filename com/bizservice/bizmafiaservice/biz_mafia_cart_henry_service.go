@@ -1966,13 +1966,13 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
-		if enc != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
-				tx.Rollback()
-				return
-			}
-		}
+		//if enc != nil {
+		//	utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+		//	if !enc.Yn() {
+		//		tx.Rollback()
+		//		return
+		//	}
+		//}
 
 		txErr = tx.Commit().Error
 		if txErr != nil {
