@@ -198,8 +198,9 @@ type AirdpListForEvntAirdpListInqReply struct {
 
 // EvntAirdpSettpInfoInqReq W-MNG-EVT-04-002	이벤트 에어드롭 설정 정보 조회
 type EvntAirdpSettpInfoInqReq struct {
-	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
-	EvntNo string `json:"event_number" binding:"required"` //이벤트번호
+	AdmnNo  string `json:"admin_number" binding:"required"`  //관리자번호
+	EvntNo  string `json:"event_number" binding:"required"`  //이벤트번호
+	AirdpNo string `json:"airdrp_number" binding:"required"` //에어드롭번호
 }
 type EvntAirdpSettpInfoInqReply struct {
 	AirdpNo    string `json:"airdrp_number"`       //에어드롭번호
@@ -268,17 +269,17 @@ type EvntVotInfoNOptoListForEvntVotInfoInqReply struct {
 type EvntVotInfoSaveReq struct {
 	AdmnNo       string                    `json:"admin_number" binding:"required"`          //관리자번호
 	EvntNo       string                    `json:"event_number" binding:"required"`          //이벤트번호
-	VotEvntNo    string                    `json:"vote_event_number" binding:"required"`     //투표이벤트번호
+	VotEvntNo    string                    `json:"vote_event_number" binding:"omitempty"`    //투표이벤트번호
 	VotEvntTypCd string                    `json:"vote_event_type_code" binding:"required"`  //투표이벤트유형코드
 	VotOptoTypCd string                    `json:"vote_optiop_type_code" binding:"required"` //투표선택지유형코드
 	ItemCnt      int64                     `json:"item_count" binding:"required"`            //항목수
-	Opto         OptoForEvntVotInfoSaveReq `json:"optiop" binding:"omitempty"`               //선택지
+	Opto         OptoForEvntVotInfoSaveReq `json:"optiop" binding:"required"`                //선택지
 }
 type OptoForEvntVotInfoSaveReq struct {
-	ItemList []ItemListForOptoForEvntVotInfoSaveReq `json:"item_list" binding:"omitempty"` //항목목록
+	ItemList []ItemListForOptoForEvntVotInfoSaveReq `json:"item_list" binding:"required"` //항목목록
 }
 type ItemListForOptoForEvntVotInfoSaveReq struct {
-	ItemNo    string `json:"item_number" binding:"required"`       //항목번호
+	ItemNo    string `json:"item_number" binding:"omitempty"`      //항목번호
 	ItemNm    string `json:"item_name" binding:"required"`         //항목명
 	RcgnValue string `json:"recognition_value" binding:"required"` //식별값
 	SrtSeq    int64  `json:"sort_seqen" binding:"required"`        //정렬순서
