@@ -205,6 +205,7 @@ type SaleNftCrd struct {
 	SaleCpltQnt         int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                                 //판매완료수량
 	CaovQnt             int64          `json:"carovr_quantity" gorm:"column:caov_qnt"`                                        //이월수량
 	BefCaovQnt          int64          `json:"before_carovr_quantity" gorm:"column:bef_caov_qnt"`                             //전이월수량
+	BefCaovExecYn       string         `json:"before_carovr_execu_fg" gorm:"primary_key; column:bef_caov_exec_yn"`            //전이월실행여부
 	CaovSaleNftCrdRegId string         `json:"carovr_sl_nft_card_reg_id" gorm:"primary_key; column:caov_sale_nft_crd_reg_id"` //이월판매NFT카드등록ID
 	TotSaleQnt          int64          `json:"tot_sl_quantity" gorm:"column:tot_sale_qnt"`                                    //총판매수량
 	NftNm               string         `json:"nft_name" gorm:"column:nft_nm"`                                                 //NFT명
