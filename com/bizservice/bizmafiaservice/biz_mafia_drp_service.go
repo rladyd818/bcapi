@@ -59,7 +59,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	    sale_img_url
 	`)
 	dbMafNftSaleInfo = dbMafNftSaleInfo.Table("sale_nft_crd")
-	dbMafNftSaleInfo = dbMafNftSaleInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100007'")
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100007' AND sale_strdt <= NOW() AND sale_enddt >= NOW()")
 	dbMafNftSaleInfo = dbMafNftSaleInfo.Find(&ret)
 
 	err := dbMafNftSaleInfo.Error
@@ -115,7 +115,7 @@ func MafNftCrdPchInfoInq(db *gorm.DB, pMafNftCrdPchInfoInqReq *bmlmafiadrp.MafNf
 	    sale_img_url
 	`)
 	dbMafNftSaleInfo = dbMafNftSaleInfo.Table("sale_nft_crd")
-	dbMafNftSaleInfo = dbMafNftSaleInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100007'")
+	dbMafNftSaleInfo = dbMafNftSaleInfo.Where("sale_st_cd = 'NF01500004' and nft_crd_dv_cd = 'NF00100007' AND sale_strdt <= NOW() AND sale_enddt >= NOW()")
 	dbMafNftSaleInfo = dbMafNftSaleInfo.Find(&ret)
 
 	err := dbMafNftSaleInfo.Error
@@ -186,7 +186,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		sale_legt_price
 	`)
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Table("sale_nft_crd")
-	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004' AND nft_sale_no = ?", pMafNftCrdPchReq.NftSaleNo)
+	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Where("sale_st_cd = 'NF01500004' AND nft_sale_no = ? AND sale_strdt <= NOW() AND sale_enddt >= NOW()", pMafNftCrdPchReq.NftSaleNo)
 	dbSaleNftCrdInfo = dbSaleNftCrdInfo.Take(&SaleNftCrd)
 	if err := dbSaleNftCrdInfo.Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->GetCoinLegtPriceRatio")
