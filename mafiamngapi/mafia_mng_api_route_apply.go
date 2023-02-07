@@ -60,7 +60,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCom.POST("/smartcontractlistinquiry", SmctrtListInqReq)        // W-MNG-COM-01-005	스마트컨트랙트 목록 조회
 	}
 
-	// 공통
+	// 공통 - 파일
 	rgMngApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiComFile.POST("/imgupload", ImgUpldReq) // W-MNG-COM-01-002 이미지 업로드 요청
@@ -340,19 +340,19 @@ func Validator() gin.HandlerFunc {
 // FileValidator : 파일용 세션토큰 및 관리자정보 확인하는 미들웨어
 func FileValidator() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		db := c.MustGet("db").(*gorm.DB)
+		//db := c.MustGet("db").(*gorm.DB)
 
 		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) > 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
 			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
 			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 				return
 			}
