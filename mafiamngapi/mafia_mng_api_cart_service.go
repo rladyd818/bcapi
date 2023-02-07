@@ -10,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"
+	"strings"
 )
 
 func init() {
@@ -636,6 +637,58 @@ func ComentDclSaveReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartRegReq : CART-21-003 카르텔 등록 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartRegReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		cartRegReq := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.CartRegReq)}
+		if err := c.BindJSON(&cartRegReq); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 카르텔 등록
+		resultFlag, errCd, errMsg, cartRegReply := bizmafiamngservice.CartReg(db, admnInfo, cartRegReq.D.(*bmlmafiamngcart.CartRegReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   cartRegReply,
 			})
 			return
 		} else {

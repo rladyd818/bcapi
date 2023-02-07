@@ -55,10 +55,15 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	rgMngApiCom := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
-		rgMngApiCom.POST("/imgupload", ImgUpldReq)                             // W-MNG-COM-01-002 이미지 업로드 요청
 		rgMngApiCom.POST("/menuinquiry", AdmnMenuListInqReq)                   // W-MNG-COM-01-003	메뉴조회
 		rgMngApiCom.POST("/boardlistinquiry", brdListInqReq)                   // W-MNG-COM-01-004	게시판 목록 조회
 		rgMngApiCom.POST("/smartcontractlistinquiry", SmctrtListInqReq)        // W-MNG-COM-01-005	스마트컨트랙트 목록 조회
+	}
+
+	// 공통
+	rgMngApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiComFile.POST("/imgupload", ImgUpldReq) // W-MNG-COM-01-002 이미지 업로드 요청
 	}
 
 	// 회원관리
@@ -165,6 +170,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCart.POST("/commentdeclarationdetilinfoinquiry", ComentDclDtlsInfoInqReq) // W-MNG-CART-03-002	댓글 신고 상세정보 조회 요청
 		rgMngApiCart.POST("/commentdeclarationsave", ComentDclSaveReq)                    // W-MNG-CART-03-003	댓글 신고 저장 요청
 
+		// 카르텔 개설
+		rgMngApiCart.POST("/cartlregrequest", CartRegReq) // W-MNG-CART-03-001	카르텔 개설 (임시 : 용어사전 url 수정필요)
+
 		// 게시물 신고 관리
 		rgMngApiCart.POST("/postdeclarationlistinquiry", PostDclListInqReq)          // W-MNG-CART-04-001 게시물 신고 목록 조회
 		rgMngApiCart.POST("/postdeclarationdetilinfoinquiry", PostDclDtlsInfoInqReq) // W-MNG-CART-04-002 게시물 신고 상세 정보 조회
@@ -213,7 +221,6 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiEvt.POST("/eventairdrpsettupdelete", evntAirdpSettpDel)                          // W-MNG-EVT-04-004	이벤트 에어드롭 설정 삭제
 		rgMngApiEvt.POST("/eventvoteinfoinquiry", evntVotInfoInq)                                // W-MNG-EVT-05-001	이벤트 투표 정보 조회
 		rgMngApiEvt.POST("/eventvoteinfosave", evntVotInfoSave)                                  // W-MNG-EVT-05-002	이벤트 투표 정보 저장
-		rgMngApiEvt.POST("/eventvoteinfodelete", evntVotInfoDel)                                 // W-MNG-EVT-05-003	이벤트 투표 정보 삭제
 	}
 
 }
@@ -325,6 +332,48 @@ func Validator() gin.HandlerFunc {
 
 		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
+
+		c.Next()
+	}
+}
+
+// FileValidator : 파일용 세션토큰 및 관리자정보 확인하는 미들웨어
+func FileValidator() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		db := c.MustGet("db").(*gorm.DB)
+
+		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) > 0 {
+			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+			if !tokenCheck {
+				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+				c.AbortWithStatus(400)
+				return
+			}
+
+			// c.Request.Body 복사
+			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
+			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+
+			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
+
+			c.Set("tokenInfo", tokenInfo)
+
+		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			c.AbortWithStatus(400)
+			return
+		} else {
+			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			c.AbortWithStatus(400)
+			return
+		}
 
 		c.Next()
 	}
