@@ -62,6 +62,71 @@ func (mnc *MmbNtryCart) InitMmbNtryCart() {
 	mnc.Modifr = &sql.NullString{}
 }
 
+// MmbNtryCartInfo : 회원가입카르텔정보
+type MmbNtryCartInfo struct {
+	CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`  //카르텔등록ID
+	MmbRegId        string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`  //회원등록ID
+	CartMmbGrdRegId string          `json:"cartl_member_grade_reg_id"`                            //카르텔회원등급등록ID
+	CartNtryStCd    string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
+	NtryReqdt       time.Time       `json:"entry_requestdate" gorm:"column:ntry_reqdt"`           //가입요청일
+	NtryAprdt       *sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`              //가입승인일
+	StopStrdt       *sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                //정지시작일
+	StopEnddt       *sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                //정지종료일
+	StopReledt      *sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`             //정지해제일
+	Wtddt           *sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                          //탈퇴일
+	CartAcqsScor    int64           `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"` //카르텔취득점수
+	NotiNotcYn      string          `json:"notice_note_fg" gorm:"column:noti_notc_yn"`            //공지글알림여부
+	ComentNotcYn    string          `json:"comment_note_fg" gorm:"column:coment_notc_yn"`         //댓글알림여부
+	VistTcnt        int64           `json:"visit_times_count" gorm:"column:vist_tcnt"`            //방문횟수
+	NrstVistdt      *sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`              //최근방문일
+	Moddt           *sql.NullTime   `json:"moddate" gorm:"column:moddt"`                          //수정일
+	Modifr          *sql.NullString `json:"modusr" gorm:"column:modifr"`                          //수정자
+}
+
+// TableName : mmb_ntry_cart_info
+func (MmbNtryCartInfo) TableName() string {
+	return "mmb_ntry_cart_info"
+}
+
+func (mnci *MmbNtryCartInfo) InitMmbNtryCartInfo() {
+	mnci.CartRegId = ""
+	mnci.MmbRegId = ""
+	mnci.CartMmbGrdRegId = ""
+	mnci.CartNtryStCd = ""
+	mnci.NtryReqdt = time.Time{}
+	mnci.NtryAprdt = &sql.NullTime{}
+	mnci.StopStrdt = &sql.NullTime{}
+	mnci.StopEnddt = &sql.NullTime{}
+	mnci.StopReledt = &sql.NullTime{}
+	mnci.Wtddt = &sql.NullTime{}
+	mnci.CartAcqsScor = int64(0)
+	mnci.NotiNotcYn = ""
+	mnci.NotiNotcYn = ""
+	mnci.ComentNotcYn = ""
+	mnci.VistTcnt = int64(0)
+	mnci.NrstVistdt = &sql.NullTime{}
+	mnci.Moddt = &sql.NullTime{}
+	mnci.Modifr = &sql.NullString{}
+}
+
+// CartMmbGrd : 카르텔 회원 등급
+type CartMmbGrd struct {
+	CartMmbGrdRegId string `json:"cartl_member_grade_reg_id" gorm:"column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
+	CartRegId       string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                      //카르텔등록ID
+	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`          //카르텔회원구분코드
+	CartMmbGrdNo    string `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"`     //카르텔회원등급번호
+	CartMmbGrdNm    string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`       //카르텔회원등급명
+	UseYn           string `json:"use_fg" gorm:"column:use_yn"`                                 //사용여부
+	AuthSeq         int64  `json:"authority_seqen" gorm:"column:auth_seq"`                      //권한순서
+	NftHoldQnt      int64  `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`             //NFT보유수량
+	Scor            int64  `json:"score" gorm:"column:scor"`                                    //점수
+}
+
+// TableName : cart_mmb_grd
+func (CartMmbGrd) TableName() string {
+	return "cart_mmb_grd"
+}
+
 // MmbCartScorAcqsHist : 회원카르텔점수취득이력
 type MmbCartScorAcqsHist struct {
 	MmbRegId   string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
@@ -260,6 +325,30 @@ type CartAuthInfo struct {
 // TableName : cart_auth_info
 func (CartAuthInfo) TableName() string {
 	return "cart_auth_info"
+}
+
+// MmbNtryCartAdminInfo : 회원가입카르텔운영자정보
+type MmbNtryCartAdminInfo struct {
+	CartRegId        string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                       //카르텔등록ID
+	MmbRegId         string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                       //회원등록ID
+	AdminAppottStCd  string    `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"`    //운영자임명상태코드
+	AdminAuthRegdt   time.Time `json:"admin_authority_registdate" gorm:"column:admin_auth_regdt"`    //운영자권한등록일
+	AdminAuthDtdissl time.Time `json:"admin_authority_datedismsal" gorm:"column:admin_auth_dtdissl"` //운영자권한해임일
+	AllAuthYn        string    `json:"all_authority_fg" gorm:"column:all_auth_yn"`                   //전체권한여부
+	AdminMgntYn      string    `json:"admin_mangement_fg" gorm:"column:admin_mgnt_yn"`               //운영자관리여부
+	MmbMgntYn        string    `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`                //회원관리여부
+	NotiMttrRegYn    string    `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`           //공지사항등록여부
+	BrdCreYn         string    `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                   //게시판생성여부
+	MmbGrdMgntYn     string    `json:"member_grade_mangement_fg" gorm:"column:mmb_grd_mgnt_yn"`      //멤버등급관리여부
+	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                               //등록일
+	Regr             string    `json:"regusr" gorm:"column:regr"`                                    //등록자
+	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                  //수정일
+	Modifr           string    `json:"modusr" gorm:"column:modifr"`                                  //수정자                                //수정자
+}
+
+// TableName : cart_auth_info
+func (MmbNtryCartAdminInfo) TableName() string {
+	return "mmb_ntry_cart_admin_info"
 }
 
 // CartBrdAuth : 카르텔게시판권한

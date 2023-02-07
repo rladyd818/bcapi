@@ -1321,3 +1321,5 @@ func CartNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq 
 	}
 	return true, "", "", cartNotcInqInfoReply
 }
+
+// 카르텔 등급 생성
