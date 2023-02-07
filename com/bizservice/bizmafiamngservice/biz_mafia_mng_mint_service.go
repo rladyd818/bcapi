@@ -364,25 +364,6 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 			mafCrdMingInfo.NftDestn = mafCrdMingCtgr.CrdDestn
 			cartNftImgCreUrl = mafCrdMingCtgr.ImgPath
 			cartNftImgHash = imgHash
-
-			jsonFile, jsonFileErr := ioutil.ReadFile("./tempfile/1.json")
-			if jsonFileErr != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			json.Unmarshal(jsonFile, &jsonFileinfo)
-
-			jsonFileinfo.ImageUrl = "testurlset"
-
-			jsonFileTmp, _ := json.Marshal(jsonFileinfo)
-
-			fileWriteErr := ioutil.WriteFile("./tempfile/1-1.json", jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
-			if fileWriteErr != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
 			// 외주 이미지 적용 End ====================================================================================================
 
 			// 민팅 및 카르텔 NFT 정보 생성
@@ -425,7 +406,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				curImgFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".png"      // 이미지 파일명
 				curImgJsonFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".json" // NFT Json 파일명
-				nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
+				//nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
 
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
@@ -473,16 +454,34 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				//}
 
+				jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgr.JsonPath)
+				if jsonFileErr != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				json.Unmarshal(jsonFile, &jsonFileinfo)
+
+				jsonFileinfo.ImageUrl = "testurlset"
+
+				jsonFileTmp, _ := json.Marshal(jsonFileinfo)
+
+				fileWriteErr := ioutil.WriteFile(mafCrdMingCtgr.JsonPath, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
+				if fileWriteErr != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
 				// 카르텔 NFT meta data json 파일 업로드
 				jsons3Client := utility.AwsS3Client()
 				jsonUploader := manager.NewUploader(jsons3Client)
 
-				jsonFile, err := os.Open(nft1155JsonFileUrl)
+				jsonUploadFile, err := os.Open(nft1155JsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
 					Key:    aws.String(curImgJsonFileNm),
-					Body:   jsonFile,
+					Body:   jsonUploadFile,
 				})
 				if err != nil {
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
