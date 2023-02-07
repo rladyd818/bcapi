@@ -279,6 +279,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 		// 완료된 수량 이어서 민팅
 		for issQnt := mafCrdMingInfo.IssCpltQnt + 1; issQnt <= mafCrdMingInfo.IssQnt; issQnt++ {
 
+			var newCart dbmlmafiacart.Cart       // 카르텔 정보
 			var newCartNft dbmlmafiacart.CartNft // 카르텔NFT 정보
 			var cartNftImgCreUrl string          // 카르텔NFT이미지생성 URL
 			var cartNftImgHash string            // 카르텔NFT이미지조합식별값
@@ -397,16 +398,20 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
+				// 카르텔 정보 조회
+				err = db.Where("cartl_reg_id = ?", newCartNft.CartRegId).First(&newCart).Error
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
 				// 카르텔 NFT 이미지 파일 명 및 URL 변수 생성
 				// https: //mafiarmaf.s3.ap-northeast-2.amazonaws.com/{token_id}.json	//마피아카드
 				var curImgFileNm string = ""     // 이미지 파일명
 				var curImgJsonFileNm string = "" // 이미지 Json 파일명
 				var curImgFileUrl string = ""    // 이미지 파일 URL
-				var nft1155JsonFileUrl string
 
 				curImgFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".png"      // 이미지 파일명
 				curImgJsonFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".json" // NFT Json 파일명
-				//nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
 
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
@@ -418,7 +423,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
-					Key:    aws.String(curImgFileNm),
+					Key:    aws.String("BC00100001/" + newCart.CartNo + "/CM00700001/" + newCartNft.CartNftNo + "/" + curImgFileNm),
 					Body:   fImage,
 				})
 				if err != nil {
@@ -430,8 +435,11 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing->uploadOutput", uploadOutput)
 				utility.PrintLog(bcncommon.SystemLogDebug, "MafCrdMing->curImgFileUrl", curImgFileUrl)
 
+				//// 카르텔 NFT meta data json 파일 생성 Start ====================================================================================================
 				//// 카르텔 NFT meta data json 파일 생성
 				//// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
+				//var nft1155JsonFileUrl string
+				//nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
 				//var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
 				//var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
 				//nft1155JsonProperty.Property = ""
@@ -453,6 +461,22 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 				//if err != nil {
 				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				//}
+				//
+				//// 카르텔 NFT meta data json 파일 업로드
+				//jsons3Client := utility.AwsS3Client()
+				//jsonUploader := manager.NewUploader(jsons3Client)
+				//
+				//jsonUploadFile, err := os.Open(nft1155JsonFileUrl)
+				//
+				//uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
+				//	Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
+				//	Key:    aws.String(curImgJsonFileNm),
+				//	Body:   jsonUploadFile,
+				//})
+				//if err != nil {
+				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//}
+				//// 카르텔 NFT meta data json 파일 생성 End ====================================================================================================
 
 				jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgr.JsonPath)
 				if jsonFileErr != nil {
@@ -462,7 +486,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				json.Unmarshal(jsonFile, &jsonFileinfo)
 
-				jsonFileinfo.ImageUrl = "testurlset"
+				jsonFileinfo.ImageUrl = curImgFileUrl
 
 				jsonFileTmp, _ := json.Marshal(jsonFileinfo)
 
@@ -476,7 +500,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 				jsons3Client := utility.AwsS3Client()
 				jsonUploader := manager.NewUploader(jsons3Client)
 
-				jsonUploadFile, err := os.Open(nft1155JsonFileUrl)
+				jsonUploadFile, err := os.Open(mafCrdMingCtgr.JsonPath)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
