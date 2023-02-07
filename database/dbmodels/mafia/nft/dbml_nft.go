@@ -315,6 +315,7 @@ type MafCrdMingCtgr struct {
 	CartNftCtgrRegId string    `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"` //카르텔NFT카테고리등록ID
 	RegSeq           int64     `json:"reg_seq" gorm:"column:reg_seq"`                             //등록SEQ
 	ImgPath          string    `json:"img_path" gorm:"column:img_path"`                           //이미지경로
+	JsonPath         string    `json:"json_path" gorm:"column:json_path"`                         //json경로
 	CpltYn           string    `json:"compl_fg" gorm:"column:cplt_yn"`                            //완료여부
 	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                               //수정일
 	CrdNm            string    `json:"card_name" gorm:"column:crd_nm"`                            //카드명
