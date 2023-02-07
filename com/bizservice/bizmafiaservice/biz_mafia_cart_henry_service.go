@@ -4794,7 +4794,7 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 차단된 회원은 댓글을 달 수 없음
-	if len(postNBlk.PrtsCartPostRegId) > 0 {
+	if len(postNBlk.BlkMmbRegId) > 0 {
 		enc = enc.NewErrNCode("PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201115, bcnmafiacommon.E001201115Caus, bcnmafiacommon.E001201115Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
