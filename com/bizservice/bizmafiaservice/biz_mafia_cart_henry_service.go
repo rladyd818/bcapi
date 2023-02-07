@@ -1945,25 +1945,6 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 카르텔 가입정보 확인
 	cartNEnty, enc = getCartNEntry(db, pMmbInfo, pRequest.CartNo)
 
-	// 카르텔 가입정보가 있을 때
-	if len(cartNEnty.CartNtryStCd) > 0 {
-		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-		enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
-		if enc == nil {
-			// 오류가 없다면 회원이므로 이미 회원임을 안내
-			enc = enc.NewErrNCode("CartNtryReq --> getErrorMsgForCartNtrySt()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		} else {
-			// 탈퇴 후 7일이 경과한 오류코드인 bcnmafiacommon.E001201006 코드일 때 가입이 가능하므로 오류코드 제거
-			if strings.Compare(enc.Code(), bcnmafiacommon.E001201006) == 0 {
-				enc = nil
-			} else {
-				// 기타 오류코드는 회원가입이 불가하므로 오류 그대로 반환
-				return reply, false, enc.Code(), enc.Msg()
-			}
-		}
-	}
-
 	cart.CartRegId = cartNEnty.CartRegId
 	cart.CartNo = cartNEnty.CartNo
 	cart.CartNm = cartNEnty.CartNm
@@ -1980,6 +1961,9 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	cart.Moddt = cartNEnty.Moddt
 	cart.Modifr = cartNEnty.Modifr
 
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
@@ -1988,13 +1972,13 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
-		//if enc != nil {
-		//	utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-		//	if !enc.Yn() {
-		//		tx.Rollback()
-		//		return
-		//	}
-		//}
+		if enc != nil {
+			utility.PrintLog(bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			if !enc.Yn() {
+				tx.Rollback()
+				return
+			}
+		}
 
 		txErr = tx.Commit().Error
 		if txErr != nil {
@@ -2009,79 +1993,18 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(db)
-
-	// 카르텔가입상태코드가 없다면 아직 카르텔에 가입하지 않은 것으로 간주
-	if len(cartNEnty.CartNtryStCd) < 1 {
-
-		// 카르텔에 가입되어 있지 않을 때
-		// 카르텔 회원 등록 및 상태를 요청으로 설정
-		mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
-		mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
-		// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 n이면 가입상태는 자동으로 CartNtryStJoined(참여중)
-		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
-			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
-			mmbNtryCart.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt.Time.String())
+	if len(cartNEnty.CartNtryStCd) > 0 {
+		// 카르텔 가입정보가 있을 때
+		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
+		enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
+		if enc == nil {
+			// 오류가 없다면 회원이므로 이미 회원임을 안내
+			enc = enc.NewErrNCode("CartNtryReq --> getErrorMsgForCartNtrySt()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		} else {
-			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
-		}
-		mmbNtryCart.NtryReqdt = srvrTime                                  // 가입 요청일
-		mmbNtryCart.CartAcqsScor = 0                                      // 카르텔 취득점수
-		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY                       // 공지글 알림 여부
-		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY                     // 댓글 알림 여부
-		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Create(&mmbNtryCart)", mmbNtryCart)
-
-		crdValid = tx.Create(&mmbNtryCart)
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewErrNCode("CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
-
-		reply.NtryApvYn = cart.NtryApvYn
-
-		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
-		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
-		// cart.NtryApvYn N이면, 가입승인이 필요 없다는 의미
-		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
-			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
-			crdValid = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "cart_reg_id"}},
-				DoUpdates: clause.Assignments(map[string]interface{}{"cur_mmb_cnt": cart.CurMmbCnt + 1, "moddt": srvrTime, "modifr": pMmbInfo.MmbRegId}),
-			}).Create(&cart)
-			err = crdValid.Error
-			if err != nil {
-				enc = enc.NewErrNCode("CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, errors.New("회원의 카르텔가입에 따른 회원수 업데이트 실패"))
-				return reply, false, enc.Code(), enc.Msg()
-			}
-			crdValid = nil
-		}
-	} else {
-		// 카르텔에 가입요청했꺼나 이미 회원일 때 가입상태에 따른 오류 반환
-		utility.PrintLog(bcncommon.SystemLogError, "CartNtryReq --> cartNEnty.CartNtryStCd", cartNEnty.CartNtryStCd)
-		switch cartNEnty.CartNtryStCd {
-		case bcnmafiacart.CartNtryStJoined:
-			enc = enc.NewErrNCode("CartNtryReq", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		case bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned:
-			// 7일 미만이라면 7일 경과 후 이용 가능하다는 메시지 반환
-			if !nowIsAfterDays(tx, cartNEnty.Wtddt.Time, 7) {
-				enc = enc.NewErrNCode("CartNtryReq", bcnmafiacommon.E001201036, bcnmafiacommon.E001201036Caus,
-					bcnmafiacommon.E001201036Msg, errors.New("탈퇴일 : "+cartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(cartNEnty.Wtddt.Time)))
-				return reply, false, enc.Code(), enc.Msg()
-			} else {
+			if strings.Compare(enc.Code(), bcnmafiacommon.E001201006) == 0 {
+				// 탈퇴 후 7일이 경과한 오류코드인 bcnmafiacommon.E001201006 코드일 때 가입이 가능하므로 오류코드 제거
+				enc = nil
 				// 카르텔 탈퇴회원인 경우 7일 경과되었다면 재가입 처리
 				var (
 					cartNtryStCd string    // 카르텔 가입 상태 코드
@@ -2151,13 +2074,64 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 					}
 					crdValid = nil
 				}
-			}
-		default:
-			enc = getErrorMsgForCartNtrySt(tx, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
-			if enc != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CartNtryReq --> getErrorMsgForCartNtrySt()", enc.Error())
+			} else {
+				// 기타 오류코드는 회원가입이 불가하므로 오류 그대로 반환
 				return reply, false, enc.Code(), enc.Msg()
 			}
+		}
+	} else {
+		// 카르텔에 가입되어 있지 않을 때
+		// 카르텔 회원 등록 및 상태를 요청으로 설정
+		mmbNtryCart.MmbRegId = pMmbInfo.MmbRegId // 회원 등록 ID
+		mmbNtryCart.CartRegId = cart.CartRegId   // 카르텔 등록 ID
+		// 카르텔 설정에 cart.ntry_apv_yn(가입승인여부)가 n이면 가입상태는 자동으로 CartNtryStJoined(참여중)
+		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
+			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
+			mmbNtryCart.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
+			utility.PrintLog(bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt.Time.String())
+		} else {
+			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
+		}
+		mmbNtryCart.NtryReqdt = srvrTime                                  // 가입 요청일
+		mmbNtryCart.CartAcqsScor = 0                                      // 카르텔 취득점수
+		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY                       // 공지글 알림 여부
+		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY                     // 댓글 알림 여부
+		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> Create(&mmbNtryCart)", mmbNtryCart)
+
+		crdValid = tx.Create(&mmbNtryCart)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewErrNCode("CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewErrNCode("CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		reply.NtryApvYn = cart.NtryApvYn
+
+		// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
+		utility.PrintLog(bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn", cart.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagY))
+		// cart.NtryApvYn N이면, 가입승인이 필요 없다는 의미
+		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
+			// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
+			crdValid = tx.Clauses(clause.OnConflict{
+				Columns:   []clause.Column{{Name: "cart_reg_id"}},
+				DoUpdates: clause.Assignments(map[string]interface{}{"cur_mmb_cnt": cart.CurMmbCnt + 1, "moddt": srvrTime, "modifr": pMmbInfo.MmbRegId}),
+			}).Create(&cart)
+			err = crdValid.Error
+			if err != nil {
+				enc = enc.NewErrNCode("CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				enc = enc.NewErrNCode("CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, errors.New("회원의 카르텔가입에 따른 회원수 업데이트 실패"))
+				return reply, false, enc.Code(), enc.Msg()
+			}
+			crdValid = nil
 		}
 	}
 
