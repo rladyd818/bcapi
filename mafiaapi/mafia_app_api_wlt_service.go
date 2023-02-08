@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
@@ -207,22 +208,22 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 	}
 }
 
-// function name : KlytWltWdrwReq
-// @Summary : Klaytn 지갑 출금 요청
+// function name : WltWdrwReq
+// @Summary : 지갑 출금 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlytWltWdrwReq(c *gin.Context) {
+func WltWdrwReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiawlt.KlytWltWdrwReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiawlt.WltWdrwReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -234,7 +235,33 @@ func KlytWltWdrwReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client, ethsdk)
+		wdrwReqInfo, ok := reqInfo.D.(*bmlmafiawlt.WltWdrwReq)
+		if !ok {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		var (
+			resultFlag    bool
+			errCd, errMsg string
+			ret           bmlmafiawlt.WltWdrwReqReply
+		)
+
+		switch wdrwReqInfo.CoinTknCd {
+		case bcnmafiacommon.CoinTknEth:
+			resultFlag, errCd, errMsg, ret = bizmafiaservice.EthWdrw(db, wdrwReqInfo, mmbInfo, ethsdk)
+
+		case bcnmafiacommon.CoinTknKlay:
+			resultFlag, errCd, errMsg, ret = bizmafiaservice.KlayWdrw(db, wdrwReqInfo, mmbInfo, client)
+
+		case bcnmafiacommon.CoinTknKlayMafi:
+			resultFlag, errCd, errMsg, ret = bizmafiaservice.KlayMafiWdrw(db, wdrwReqInfo, mmbInfo, client)
+
+		case bcnmafiacommon.CoinTknEthReap:
+			resultFlag, errCd, errMsg, ret = bizmafiaservice.EthReapWdrw(db, wdrwReqInfo, mmbInfo, ethsdk)
+		}
+
+		// resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client, ethsdk)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -194,6 +194,7 @@ func (UninCrdMingJobInfo) TableName() string {
 // SaleNftCrd : 판매NFT카드
 type SaleNftCrd struct {
 	SaleNftCrdRegId     string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"`             //판매NFT카드등록ID
+	NftSaleNo           string         `json:"nft_sl_number" gorm:"primary_key; column:nft_sale_no"`                          //NFT판매번호
 	NftCrdDvCd          string         `json:"nft_card_div_code" gorm:"primary_key; column:nft_crd_dv_cd"`                    //NFT카드구분코드
 	NftCrdGrdCd         string         `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"`                 //NFT카드등급코드
 	SaleNm              string         `json:"sl_name" gorm:"primary_key; column:sale_nm"`                                    //판매명
@@ -205,6 +206,7 @@ type SaleNftCrd struct {
 	SaleCpltQnt         int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                                 //판매완료수량
 	CaovQnt             int64          `json:"carovr_quantity" gorm:"column:caov_qnt"`                                        //이월수량
 	BefCaovQnt          int64          `json:"before_carovr_quantity" gorm:"column:bef_caov_qnt"`                             //전이월수량
+	BefCaovCpltQnt      int64          `json:"before_carovr_compl_quantity" gorm:"column:bef_caov_cplt_qnt"`                  //전이월완료수량
 	BefCaovExecYn       string         `json:"before_carovr_execu_fg" gorm:"primary_key; column:bef_caov_exec_yn"`            //전이월실행여부
 	CaovSaleNftCrdRegId string         `json:"carovr_sl_nft_card_reg_id" gorm:"primary_key; column:caov_sale_nft_crd_reg_id"` //이월판매NFT카드등록ID
 	TotSaleQnt          int64          `json:"tot_sl_quantity" gorm:"column:tot_sale_qnt"`                                    //총판매수량
