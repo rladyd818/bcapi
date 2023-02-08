@@ -78,7 +78,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	ret.SaleCoinTknList = append(ret.SaleCoinTknList, klayInfo)
 
 	// mafi 판매정보
-	ok, errCd, errMsg, mafiInfo := GetCoinTknSlInfo(db, ret.NftSaleNo, bcnmafiacommon.ChainEthereum, bcnmafiacommon.CoinTknKlayMafi, ret.SaleLegtDvCd, ret.SaleLegtPrice)
+	ok, errCd, errMsg, mafiInfo := GetCoinTknSlInfo(db, ret.NftSaleNo, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlayMafi, ret.SaleLegtDvCd, ret.SaleLegtPrice)
 	if !ok {
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
@@ -168,20 +168,20 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		return false, bcnmafiacommon.E001100007, bcnmafiacommon.E001100007Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
 	}
 
-	// // otp 동작 확인용 코드
-	// code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
-	// if err != nil {
-	// 	utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->GenerateCode", "otp GenerateCode error")
-	// 	return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
-	// }
+	// otp 동작 확인용 코드
+	code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->GenerateCode", "otp GenerateCode error")
+		return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
+	}
 
-	// // otp체크
-	// valid := totp.Validate(pMafNftCrdPchReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
-	// if !valid {
-	// 	utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Validate", "OTP Invalid passcode!")
-	// 	utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->OTP code compare", "Generated otp code: ", code, "request otp code: ", pMafNftCrdPchReq.GoglOtimpCertNo)
-	// 	return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
-	// }
+	// otp체크
+	valid := totp.Validate(pMafNftCrdPchReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Validate", "OTP Invalid passcode!")
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->OTP code compare", "Generated otp code: ", code, "request otp code: ", pMafNftCrdPchReq.GoglOtimpCertNo)
+		return false, bcnmafiacommon.E001100005, bcnmafiacommon.E001100005Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
+	}
 
 	var saleNftCrdInfo dbmlmafianft.SaleNftCrd
 	dbSaleNftCrdInfo := db.Table("sale_nft_crd")
@@ -252,6 +252,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
 	}
+	utility.PrintLog(bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->dcrate", "할인율", dcrate.String())
 
 	// 판매법정화폐가격
 	SaleLegtPriceDecimal := decimal.NewFromInt(saleNftCrdInfo.SaleLegtPrice)
