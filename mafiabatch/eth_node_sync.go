@@ -278,9 +278,13 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 								utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtCd, hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
-									errIgnr = insertNftTrscInfo(w, blkchnDvCdEth, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
+									if strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0 {
+										errIgnr = insertUnionNftTrscInfo(w, blkchnDvCdEth, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
+									} else {
+										errIgnr = insertCartNftTrscInfo(w, blkchnDvCdEth, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
+									}
 								} else {
 									// should be failed on parsing... no chance to hit here
 								}
@@ -304,7 +308,7 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 					bSuc, err = ethCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value().String())
-						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCdEth, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", hash.Hex()[2:], tx.Value(), timestamp)
+						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCdEth, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value(), timestamp)
 					}
 				}
 			}

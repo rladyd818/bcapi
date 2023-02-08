@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -192,6 +193,73 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 	}
 }
 
+func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, operatorAddr, smctrtAddr, smctrtCd string) (bool, error) {
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		owner := klaytncommon.HexToAddress(ownerAddr)
+		operator := klaytncommon.HexToAddress(operatorAddr)
+		smctrt := klaytncommon.HexToAddress(smctrtAddr)
+
+		abiMap := klaytnsdkservice.GetAbiMap()
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCd], "isApprovedForAll", owner, operator)
+		if strings.Compare(errMsg, "") != 0 {
+			return false, errors.New(errMsg)
+		}
+
+		msg := web3.CallMsg{
+			From:  &owner,
+			To:    &smctrt,
+			Value: big.NewInt(0),
+			Data:  input,
+		}
+
+		client := w.MustGet("klaytn").(web3.Client)
+		ret, err := client.Call(ctx, msg)
+		if err != nil {
+			return false, err
+		}
+
+		if ret[32-1] > 0 {
+			return true, nil
+		} else {
+			return false, nil
+		}
+
+	case blkchnDvCdEth:
+		owner := ethcommon.HexToAddress(ownerAddr)
+		operator := ethcommon.HexToAddress(operatorAddr)
+		smctrt := ethcommon.HexToAddress(smctrtAddr)
+
+		abiMap := klaytnsdkservice.GetAbiMap()
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCd], "isApprovedForAll", owner, operator)
+		if strings.Compare(errMsg, "") != 0 {
+			return false, errors.New(errMsg)
+		}
+
+		msg := ethereum.CallMsg{
+			From:  owner,
+			To:    &smctrt,
+			Value: big.NewInt(0),
+			Data:  input,
+		}
+
+		client := w.MustGet("eth").(*ethclient.Client)
+		ret, err := client.CallContract(ctx, msg, nil)
+		if err != nil {
+			return false, err
+		}
+
+		if ret[32-1] > 0 {
+			return true, nil
+		} else {
+			return false, nil
+		}
+
+	default:
+		return false, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+}
+
 func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fromAddr, toAddr string, value *big.Int) (*big.Int, decimal.Decimal, int64, int64, error) {
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
@@ -361,26 +429,22 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 	}
 }
 
-func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, coinTknCd string, gasPrice, gasLimit int64) (trsnId string, strdt time.Time, err error) {
+func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, smctrtCd, coinTknCd string, gasPrice, gasLimit int64) (trsnId string, strdt time.Time, err error) {
 	db := w.MustGet("db").(*gorm.DB)
 
 	var wltInfo struct {
 		MmbRegId string
 		WltPsw   string
-		SmctrtCd string
 		SrvrTime time.Time
 	}
 
-	dbMmbWlt := db.Table("mmb_wlt wlt").Select("mmb_reg_id, wlt_psw, smctrt_cd, now() AS srvr_time")
-	dbMmbWlt = dbMmbWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr, blkchnDvCd)
+	dbMmbWlt := db.Table("mmb_wlt wlt").Select("mmb_reg_id, wlt_psw, now() AS srvr_time")
 	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", mmbWltAddr, coinTknCd)
 	dbMmbWlt = dbMmbWlt.Limit(1).Find(&wltInfo)
 	if dbMmbWlt.Error != nil {
 		return "", strdt, dbMmbWlt.Error
 	} else if strings.Compare(wltInfo.WltPsw, "") == 0 {
 		return "", strdt, errors.New("failed to find member wallet passwd")
-	} else if strings.Compare(wltInfo.SmctrtCd, "") == 0 {
-		return "", strdt, errors.New("failed to find smart contract info")
 	}
 
 	password, errMsg := klaytnsdkutility.GetPassword(wltInfo.WltPsw, bcnmafiacommon.MWk)
@@ -395,13 +459,13 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 			Account:      mmbWltAddr,
 			To:           smctrtAddr,
 			Path:         filepath.Join(blkchnDvCd, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
-			ContractType: wltInfo.SmctrtCd,
+			ContractType: smctrtCd,
 			Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
 			Password:     password,
 			//RegID:,
 		}
 
-		trsnId, err = klaytnSendApproveReq(w, &execTxInfo, bizWltAddr, wltInfo.SmctrtCd, gasPrice, gasLimit)
+		trsnId, err = klaytnSendApproveReq(w, &execTxInfo, bizWltAddr, smctrtCd, gasPrice, gasLimit)
 		if err == nil {
 			return trsnId, wltInfo.SrvrTime, err
 		} else {
@@ -414,11 +478,11 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 
 		var input []byte
 		abiMap := klaytnsdkservice.GetAbiMap()
-		if strings.Compare(wltInfo.SmctrtCd, smctrtCdReapERC20) == 0 {
+		if strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 {
 			// temp: need to replace "smctrtCdMafiKIP7" with "wltInfo.SmctrtCd" when reap smctrt abi is uploaded
 			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "approve", klaytncommon.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
 		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[wltInfo.SmctrtCd], "setApprovalForAll", klaytncommon.HexToAddress(bizWltAddr), true)
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCd], "setApprovalForAll", klaytncommon.HexToAddress(bizWltAddr), true)
 		}
 		if strings.Compare(errMsg, "") != 0 {
 			return "", strdt, errors.New(errMsg)
@@ -436,17 +500,15 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 	}
 }
 
-func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, strdt time.Time, err error) {
+func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, strdt time.Time, err error) {
 	db := w.MustGet("db").(*gorm.DB)
 
 	var bizWlt struct {
 		WltPsw   string
-		SmctrtCd string
 		SrvrTime time.Time
 	}
 
-	dbBizWlt := db.Table("biz_wlt biz").Select("wlt_psw, smctrt_cd, now() AS srvr_time")
-	dbBizWlt = dbBizWlt.Joins("LEFT OUTER JOIN smctrt_info smctrt ON smctrt_addr = ? AND smctrt.blkchn_dv_cd = ? AND smctrt_st_cd = 'BC00400001'", "0x"+smctrtAddr, blkchnDvCd)
+	dbBizWlt := db.Table("biz_wlt biz").Select("wlt_psw, now() AS srvr_time")
 	dbBizWlt = dbBizWlt.Where("wlt_addr = ? AND biz.blkchn_dv_cd = ? AND wlt_st_cd = 'WL00100001'", bizWltAddr, blkchnDvCd)
 	dbBizWlt = dbBizWlt.Limit(1).Find(&bizWlt)
 	if dbBizWlt.Error != nil {
@@ -465,12 +527,12 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 			Account:      bizWltAddr,
 			To:           smctrtAddr,
 			Path:         filepath.Join(blkchnDvCd, "0x"+bizWltAddr, "0x"+bizWltAddr+".json"),
-			ContractType: bizWlt.SmctrtCd,
+			ContractType: smctrtCd,
 			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
 			Password:     password,
 		}
 
-		trsnId, err = klaytnBachTransferFrom(w, &execTxInfo, mmbWltAddr, bizWltAddr, bizWlt.SmctrtCd, coinTknQnt, nftTknId)
+		trsnId, err = klaytnBachTransferFrom(w, &execTxInfo, mmbWltAddr, bizWltAddr, smctrtCd, coinTknQnt, nftTknId)
 		if err != nil {
 			return "", strdt, err
 		}
@@ -483,11 +545,11 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 
 		var input []byte
 		abiMap := klaytnsdkservice.GetAbiMap()
-		if strings.Compare(bizWlt.SmctrtCd, smctrtCdReapERC20) == 0 {
+		if strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 {
 			// temp: need to replace "smctrtCdMafiKIP7" with "bizWlt.SmctrtCd" when reap smctrt abi is uploaded
 			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "transferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), coinTknQnt)
 		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[bizWlt.SmctrtCd], "safeTransferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCd], "safeTransferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
 		}
 		if strings.Compare(errMsg, "") != 0 {
 			return "", strdt, errors.New(errMsg)
