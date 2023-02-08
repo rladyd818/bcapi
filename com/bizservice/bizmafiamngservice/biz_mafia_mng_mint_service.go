@@ -478,6 +478,14 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 					// 민팅 완료건수 업데이트
 					err = db.Exec(`
+									UPDATE cnft.maf_crd_ming_ctgr SET
+									cplt_yn = 'Y'
+									WHERE cart_nft_kind_reg_id = ? AND cart_nft_ctgr_reg_id = ? AND reg_seq = ?`, mafCrdMingCtgrInfo.CartNftKindRegId, mafCrdMingCtgrInfo.CartNftCtgrRegId, mafCrdMingCtgrInfo.RegSeq).Error
+					if err != nil {
+						return false, bcncommon.E000100001, bcncommon.E000100001Msg
+					}
+
+					err = db.Exec(`
 									UPDATE cnft.maf_crd_ming_info SET
 									iss_cplt_qnt = iss_cplt_qnt + 1
 									WHERE maf_crd_ming_reg_id = ?`, mafCrdMingInfo.MafCrdMingRegId).Error
