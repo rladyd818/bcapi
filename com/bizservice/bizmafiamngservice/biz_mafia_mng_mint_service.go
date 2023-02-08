@@ -320,7 +320,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 			// 외주 이미지 적용 Start ====================================================================================================
 			// issQnt 에 해당하는 이미지 조회
 			var mafCrdMingCtgr dbmlmafianft.MafCrdMingCtgr // 카르텔NFT 정보
-			dmcic := db.Select("cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, reg_seq, img_path, cplt_yn, moddt, crd_nm, crd_destn")
+			dmcic := db.Select("cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, reg_seq, img_path, json_path,cplt_yn, moddt, crd_nm, crd_destn")
 			dmcic = dmcic.Table("cnft.maf_crd_ming_ctgr mcmc")
 			dmcic = dmcic.Where("cplt_yn = 'N'")
 			dmcic = dmcic.Where("cart_nft_kind_reg_id = ?", mafCrdMingInfo.CartNftKindRegId)
