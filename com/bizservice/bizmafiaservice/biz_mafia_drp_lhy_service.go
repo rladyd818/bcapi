@@ -22,7 +22,7 @@ func CartCaovInfoProc(db *gorm.DB, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, s
 	)
 
 	// 판매NFT카드이월여부확인 -> 전이월실행여부(N), 분할판매여부(Y)
-	if strings.Compare(pSaleNftCrd.BefCaovExecYn, "N") == 0 && strings.Compare(pSaleNftCrd.PatSaleYn, "Y") == 0 {
+	if strings.Compare(pSaleNftCrd.BefCaovExecYn, "N") == 0 && strings.Compare(pSaleNftCrd.PatSaleYn, "Y" && len(pSaleNftCrd.CaovSaleNftCrdRegId) > 0 == 0 {
 
 		// 이월판매NFT카드등록ID 로 전 판매 NFT 카드 정보 조회
 		dSaleNftCrd := db.Select("sale_nft_crd_reg_id, nft_sale_no, nft_crd_dv_cd, nft_crd_grd_cd, sale_nm, sale_strdt, sale_enddt, pat_sale_yn, dc_sale_yn, sale_qnt, sale_cplt_qnt, caov_qnt, bef_caov_qnt, bef_caov_cplt_qnt, bef_caov_exec_yn, caov_sale_nft_crd_reg_id, tot_sale_qnt, nft_nm, nft_destn, sale_st_cd, sale_blkchn_dv_cd, sale_coin_tkn_cd, sale_coin_tkn_qnt, sale_legt_dv_cd, sale_legt_price, sale_img_url, regdt, regr, moddt, modifr")
