@@ -3,6 +3,7 @@ package mafiabatch
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	dbmlmafiablk "bcapi/database/dbmodels/mafia/blk"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/batch"
@@ -254,9 +255,13 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], hash.Hex()[2:], amount, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtCd, hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
-									errIgnr = insertNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
+									if strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0 {
+										errIgnr = insertUnionNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
+									} else {
+										errIgnr = insertCartNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
+									}
 								} else {
 									// should be failed on parsing... no chance to hit here
 								}
@@ -280,7 +285,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 					bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
-						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", hash.Hex()[2:], tx.Value, timestamp)
+						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value, timestamp)
 					}
 				}
 			}
@@ -309,7 +314,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 	}
 }
 
-func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
+func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, smctrtCd, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
 	var trsnKindCd, smctrtAddr4Db string
 
 	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
@@ -427,6 +432,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		MmbWltAddr: rcvMmbWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
+		SmctrtCd:   smctrtCd,
 		CoinTknCd:  coinTknCd,
 		TrsnKindCd: trsnKindCd,
 		CoinTknQnt: trmsVal,
@@ -447,7 +453,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	return nil
 }
 
-func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
+func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
 	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
 	if strings.Compare(redisPrefix, "") == 0 {
 		return errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -472,11 +478,11 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		return dbNftSrch.Error
 	}
 	if strings.Compare(srchRslt.NftCrdRegId, "") == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
+		utility.PrintLog(bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "insertNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
+		utility.PrintLog(bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
 		return errors.New("received NFT card is already in use")
 	}
 
@@ -535,7 +541,7 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		return dbBlkGathTrsn.Error
 	} else if dbBlkGathTrsn.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogWarn, "insertNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
+		utility.PrintLog(bcncommon.SystemLogWarn, "insertUnionNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
 		return nil // nothing to do since it's duplicate
 	}
 
@@ -552,6 +558,136 @@ func insertNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udt
 		MmbWltAddr: udtkWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
+		SmctrtCd:   smctrtCdUnionERC1155,
+		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
+		TrsnKindCd: trsnKindCdNft,
+		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
+		NftTknId:   nftTknId,
+	}
+
+	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
+
+	return nil
+}
+
+func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, smctrtCd, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
+	_ = smctrtCd // for future use
+
+	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
+	if strings.Compare(redisPrefix, "") == 0 {
+		return errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	}
+
+	nftTknId := tknId.Int64()
+
+	var srchRslt struct {
+		CartNftRegId    string    `gorm:"column:cart_nft_reg_id"`
+		CurOwnrMmbRegId string    `gorm:"column:cur_ownr_mmb_reg_id"`
+		BizWltAddr      string    `gorm:"column:wlt_addr"`
+		SrvrTime        time.Time `gorm:"column:srvr_time"`
+	}
+
+	db := w.MustGet("db").(*gorm.DB)
+
+	dbCartNftSrch := db.Table("cart_nft nft").Select("nft.cart_nft_reg_id, nft.cur_ownr_mmb_reg_id, biz.wlt_addr, now() AS srvr_time")
+	dbCartNftSrch = dbCartNftSrch.Joins("INNER JOIN biz_wlt biz ON biz.biz_wlt_reg_id = nft.biz_wlt_reg_id")
+	dbCartNftSrch = dbCartNftSrch.Where("smctrt_reg_id = ? AND nft_tkn_id = ?", smctrtRegId, nftTknId)
+	dbCartNftSrch = dbCartNftSrch.Limit(1).Find(&srchRslt)
+	if dbCartNftSrch.Error != nil {
+		return dbCartNftSrch.Error
+	}
+	if strings.Compare(srchRslt.CartNftRegId, "") == 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
+		return errors.New("failed to find NFT info")
+	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
+		return errors.New("received NFT card is already in use")
+	}
+
+	cartNftTrsc := dbmlmafiacart.CartNftTrscInfo{
+		CartNftTrscRegId: utility.MakeBizID("CT", 4),
+		CartNftRegId:     srchRslt.CartNftRegId,
+		InoutDvCd:        "CM00600002", // 외부
+		TrscDvCd:         "NF00800002", // 소유권 이전
+		//TnsfMmbRegId:   "",
+		TnsfWltAddr:    tnsfWltAddr,
+		UdtkMmbRegId:   udtkMmbRegId,
+		UdtkWltAddr:    udtkWltAddr,
+		Trddy:          trscCpldt,
+		TrscCpldt:      sql.NullTime{Time: trscCpldt, Valid: true},
+		NftTrscStCd:    "NF00700007", // 소유권이전중
+		TrscBlkchnDvCd: blkchnDvCd,
+		//TrscCoinTknCd: ,
+		//TrscCoinQnt: ,
+		//TrscCommCoinQnt: ,
+		//TrscAmt: ,
+		NftTknId:  nftTknId,
+		PchTrsnId: trsnId,
+	}
+
+	blkTrsn := dbmlmafiablk.BlkGathTrsn{
+		Gathday:    srchRslt.SrvrTime,
+		MmbWltAddr: udtkWltAddr,
+		TrsnId:     trsnId,
+		BlkchnDvCd: blkchnDvCd,
+		TrsnKindCd: trsnKindCdNft,
+		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
+		NftTknId:   nftTknId,
+		//CommCoinQnt: null (or 0),
+		SmctrtAddr: "0x" + smctrtAddr,
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			err = errors.New("panic recovered")
+		}
+	}()
+
+	dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&cartNftTrsc)
+	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
+	dbNftTrscInfo = dbNftTrscInfo.Create(&cartNftTrsc)
+	if dbNftTrscInfo.Error != nil {
+		tx.Rollback()
+		return dbNftTrscInfo.Error
+	}
+
+	dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("comm_coin_qnt").Create(&blkTrsn)
+	if dbBlkGathTrsn.Error != nil {
+		tx.Rollback()
+		return dbBlkGathTrsn.Error
+	} else if dbBlkGathTrsn.RowsAffected == 0 {
+		tx.Rollback()
+		utility.PrintLog(bcncommon.SystemLogWarn, "insertCartNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
+		return nil // nothing to do since it's duplicate
+	}
+
+	rClient := utility.RedisInit()
+	if rClient == nil {
+		tx.Rollback()
+		return errors.New("failed to initialize redis")
+	}
+	defer rClient.Close()
+
+	jobCtx := jobItemCtx{
+		BachJobNm:  jobBachBlkGathTrsn,
+		Gathday:    srchRslt.SrvrTime,
+		MmbWltAddr: udtkWltAddr,
+		BizWltAddr: srchRslt.BizWltAddr,
+		SmctrtAddr: smctrtAddr,
+		SmctrtCd:   smctrtCd,
 		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
 		TrsnKindCd: trsnKindCdNft,
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),

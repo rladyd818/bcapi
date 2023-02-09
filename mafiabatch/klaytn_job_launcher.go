@@ -55,6 +55,7 @@ type jobItem struct {
 	mmbWltAddr string
 	bizWltAddr string
 	smctrtAddr string
+	smctrtCd   string
 	coinTknCd  string // wallet's coinTknCd when trsnKindCd is trsnKindCdNft
 	trsnKindCd string
 	coinTknQnt decimal.Decimal
@@ -86,6 +87,7 @@ type jobItemCtx struct {
 	MmbWltAddr string          `json:"mmb_wlt_addr"`
 	BizWltAddr string          `json:"biz_wlt_addr"`
 	SmctrtAddr string          `json:"smctrt_addr"`
+	SmctrtCd   string          `json:"smctrt_cd"`
 	CoinTknCd  string          `json:"coin_tkn_cd"`
 	TrsnKindCd string          `json:"trsn_kind_cd"`
 	CoinTknQnt decimal.Decimal `json:"coin_tkn_qnt"`
@@ -143,6 +145,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 						mmbWltAddr: jobCtx.MmbWltAddr,
 						bizWltAddr: jobCtx.BizWltAddr,
 						smctrtAddr: jobCtx.SmctrtAddr,
+						smctrtCd:   jobCtx.SmctrtCd,
 						coinTknCd:  jobCtx.CoinTknCd,
 						trsnKindCd: jobCtx.TrsnKindCd,
 						coinTknQnt: jobCtx.CoinTknQnt,
@@ -259,6 +262,7 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 								mmbWltAddr: jobCtx.MmbWltAddr,
 								bizWltAddr: jobCtx.BizWltAddr,
 								smctrtAddr: jobCtx.SmctrtAddr,
+								smctrtCd:   jobCtx.SmctrtCd,
 								coinTknCd:  jobCtx.CoinTknCd,
 								trsnKindCd: jobCtx.TrsnKindCd,
 								coinTknQnt: jobCtx.CoinTknQnt,
@@ -387,7 +391,7 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 
 func handleBachGathTrsnJob(w *batch.Work, ctx context.Context, job *jobItem) (err error) {
 	if strings.Compare(job.execJobCd, bachExecJobCdInit) == 0 {
-		err = bachGathTrsnJobInit(w, job)
+		err = bachGathTrsnJobInit(w, ctx, job)
 	}
 
 	if err == nil && strings.Compare(job.execJobCd, bachExecJobCdFeeCharging) == 0 {
@@ -409,7 +413,7 @@ func handleBachGathTrsnJob(w *batch.Work, ctx context.Context, job *jobItem) (er
 	return err
 }
 
-func bachGathTrsnJobInit(w *batch.Work, job *jobItem) error {
+func bachGathTrsnJobInit(w *batch.Work, ctx context.Context, job *jobItem) error {
 	db := w.MustGet("db").(*gorm.DB)
 
 	if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
@@ -440,22 +444,15 @@ func bachGathTrsnJobInit(w *batch.Work, job *jobItem) error {
 
 		return nil
 	} else if strings.Compare(job.trsnKindCd, trsnKindCdNft) == 0 {
-		var cntzApvYn string
-
-		dbSrch := db.Table("mmb_wlt_cntz_info cntz")
-		dbSrch = dbSrch.Select("cntz_apv_yn")
-		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001'", job.mmbWltAddr, job.coinTknCd)
-		dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt_addr = ?", "0x"+job.smctrtAddr)
-		dbSrch = dbSrch.Where("cntz.wlt_reg_seq = wlt.wlt_reg_seq AND cntz.smctrt_reg_id = smctrt.smctrt_reg_id")
-		dbSrch = dbSrch.Limit(1).Find(&cntzApvYn)
-		if dbSrch.Error != nil {
-			return dbSrch.Error
+		isApproved, err := bachIsApproved(w, ctx, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd)
+		if err != nil {
+			return err
 		}
 
-		if strings.Compare(strings.ToUpper(cntzApvYn), "Y") == 0 { // doesn't need approve
+		if isApproved { // doesn't need approve
 			job.execJobCd = bachExecJobCdNftTransfer
 			job.state = jobStateRun
-		} else { // "N" or ""(i.e. not found case) need approve
+		} else {
 			job.execJobCd = bachExecJobCdFeeCharging
 			job.state = jobStateRun
 		}
@@ -630,7 +627,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		procTrsnId, srvrTime, err := bachSendApproveReq(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.coinTknCd, job.gasPrice, job.gasUsed)
+		procTrsnId, srvrTime, err := bachSendApproveReq(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd, job.coinTknCd, job.gasPrice, job.gasUsed)
 		if err != nil {
 			return nil
 		}
@@ -793,7 +790,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 			procStrdt = srchRslt.SrvrTime
 			trmsDvCd2Send = trmsDvCdCoin
 		} else { // trsnKindCdERC20
-			procTrsnId, procStrdt, err = bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, value, job.nftTknId)
+			procTrsnId, procStrdt, err = bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd, value, job.nftTknId)
 			if err != nil {
 				return err
 			}
@@ -945,7 +942,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		procTrsnId, strdt, errTrsn := bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId)
+		procTrsnId, strdt, errTrsn := bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId)
 		if errTrsn != nil {
 			return errTrsn
 		}
@@ -1007,6 +1004,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false)
 		if status == statusDone {
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
+				decimals := coinTknDecimals[blkchnCoinCd[job.blkchnDvCd]]
 				trmsStCd := trmsStCdFail
 
 				var srchRslt struct {
@@ -1036,48 +1034,15 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 					return errBal
 				}
 
-				tx := db.Begin()
-				defer func() {
-					if r := recover(); r != nil {
-						if tx != nil {
-							tx.Rollback()
-						}
-						utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer", "PANIC...", r)
-						err = errors.New("panic recovered")
-					}
-				}()
-
-				if err = bachUpdateNftTrsnProcTx(tx, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.trsnId, srchRslt.NftCrdRegId, srchRslt.MmbRegId, true); err != nil {
-					tx.Rollback()
+				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -decimals), decimal.NewFromBigInt(coinBal, -decimals), job.trsnId, srchRslt.NftCrdRegId, srchRslt.MmbRegId, job.bizWltAddr, job.smctrtCd, true); err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
 
-				txUpdWlt := tx.Table("biz_wlt")
-				txUpdWlt = txUpdWlt.Where("wlt_addr = ?", job.bizWltAddr)
-				txUpdWlt = txUpdWlt.Updates(map[string]interface{}{"hold_coin_qnt": decimal.NewFromBigInt(coinBal, -18), "modifr": "", "moddt": gorm.Expr("now()")})
-				if txUpdWlt.Error != nil {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->txUpdWlt", "failed to update 'biz_wlt' balance with procTrsnId:"+job.procTrsnId, "err:", txUpdWlt.Error)
-					return txUpdWlt.Error
-				} else if txUpdWlt.RowsAffected != 1 {
-					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->txUpdWlt", "failed to update 'biz_wlt' balance with procTrsnId:"+job.procTrsnId, "RowsAffected=0")
-					return errors.New("failed to update")
-				}
-
-				tx = tx.Commit()
-				if tx.Error != nil {
-					tx.Rollback()
-					return tx.Error
-				}
-
-				tx = nil
-
 				job.execJobCd = bachExecJobCdClear
 				job.state = jobStateClear
 			} else {
-				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.trsnId, "", "", job.txErrCnt >= (klaytnJobLauncherMaxTxErrNum-1)); err != nil {
+				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), decimal.Zero, job.trsnId, "", "", job.bizWltAddr, job.smctrtCd, job.txErrCnt >= (klaytnJobLauncherMaxTxErrNum-1)); err != nil {
 					utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
@@ -1140,64 +1105,99 @@ func bachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decim
 	}
 }
 
-func bachUpdateNftTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decimal.Decimal, trsnId, nftCrdRegId, mmbRegId string, bTrsnDone bool) error {
+func bachUpdateNftTrsnProcTx(db *gorm.DB, procTrsnId, trmsStCd string, fee, bizCoinBal decimal.Decimal, trsnId, nftCrdRegId, mmbRegId, bizWltAddr, smctrtCd string, bTrsnDone bool) (err error) {
+	var txUpd *gorm.DB
+	var rows2Update int64
+	var trscTable, nftTable, nftRegIdColumn, nftStCdColumn string
+
+	if strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0 {
+		trscTable = ", nft_crd_trsc_info trsc"
+		nftTable = ", nft_crd nft"
+		nftRegIdColumn = "nft.nft_crd_reg_id"
+		nftStCdColumn = "nft.nft_crd_st_cd"
+	} else {
+		trscTable = ", cart_nft_trsc_info trsc"
+		nftTable = ", cart_nft nft"
+		nftRegIdColumn = "nft.cart_nft_reg_id"
+		nftStCdColumn = "nft.cart_nft_st_cd"
+	}
+
 	updStr := map[string]interface{}{
 		"proc.proc_enddt":    gorm.Expr("now()"),
 		"proc.comm_coin_qnt": fee,
 	}
 
-	if strings.Compare(trmsStCd, trmsStCdSuc) == 0 {
-		updStr["proc.bach_proc_st_cd"] = bachProcStCdSuc
-	} else {
-		updStr["proc.bach_proc_st_cd"] = bachProcStCdFail
-	}
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			if tx != nil {
+				tx.Rollback()
+			}
+			utility.PrintLog(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer", "PANIC...", r)
+			err = errors.New("panic recovered")
+		}
+	}()
 
 	if strings.Compare(trmsStCd, trmsStCdSuc) == 0 {
+		rows2Update = 4
+
+		updStr["proc.bach_proc_st_cd"] = bachProcStCdSuc
+
+		updStr["biz.hold_coin_qnt"] = bizCoinBal
+		updStr["biz.modifr"] = ""
+		updStr["biz.moddt"] = gorm.Expr("now()")
+
 		updStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
 
-		updStr["crd.cur_ownr_mmb_reg_id"] = mmbRegId
-		updStr["crd.nft_crd_st_cd"] = "NF00300004"
-		updStr["crd.moddt"] = gorm.Expr("now()")
-		updStr["crd.modifr"] = ""
+		updStr["nft.cur_ownr_mmb_reg_id"] = mmbRegId
+		updStr[nftStCdColumn] = "NF00300004"
+		updStr["nft.moddt"] = gorm.Expr("now()")
+		updStr["nft.modifr"] = ""
 
-		txNftProc := tx.Table("blk_gath_nft_trsn_proc proc, nft_crd_trsc_info trsc, nft_crd crd")
-		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
-		txNftProc = txNftProc.Where("trsc.pch_trsn_id = ?", trsnId)
-		txNftProc = txNftProc.Where("crd.nft_crd_reg_id = ?", nftCrdRegId)
-		txNftProc = txNftProc.Updates(updStr)
-		if txNftProc.Error != nil {
-			return txNftProc.Error
-		} else if txNftProc.RowsAffected != 3 {
-			return errors.New("failed to update")
-		}
-
-		return nil
-	} else if bTrsnDone { // && trmsStCd == trmsStCdFail
-		updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
-
-		txNftProc := tx.Table("blk_gath_nft_trsn_proc proc, nft_crd_trsc_info trsc")
-		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
-		txNftProc = txNftProc.Where("trsc.pch_trsn_id = ?", trsnId)
-		txNftProc = txNftProc.Updates(updStr)
-		if txNftProc.Error != nil {
-			return txNftProc.Error
-		} else if txNftProc.RowsAffected != 2 {
-			return errors.New("failed to update")
-		}
-
-		return nil
+		txUpd = tx.Table("blk_gath_nft_trsn_proc proc, biz_wlt biz" + trscTable + nftTable)
+		txUpd = txUpd.Where("proc.proc_trsn_id = ?", procTrsnId)
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("trsc.pch_trsn_id = ?", trsnId)
+		txUpd = txUpd.Where("? = ?", nftRegIdColumn, nftCrdRegId)
+		txUpd = txUpd.Updates(updStr)
 	} else { // trmsStCd == trmsStCdFail
-		txNftProc := tx.Table("blk_gath_nft_trsn_proc proc")
-		txNftProc = txNftProc.Where("proc.proc_trsn_id = ?", procTrsnId)
-		txNftProc = txNftProc.Updates(updStr)
-		if txNftProc.Error != nil {
-			return txNftProc.Error
-		} else if txNftProc.RowsAffected != 1 {
-			return errors.New("failed to update")
-		}
+		updStr["proc.bach_proc_st_cd"] = bachProcStCdFail
 
-		return nil
+		if bTrsnDone {
+			rows2Update = 2
+
+			updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
+
+			txUpd = tx.Table("blk_gath_nft_trsn_proc proc" + trscTable)
+			txUpd = txUpd.Where("proc.proc_trsn_id = ?", procTrsnId)
+			txUpd = txUpd.Where("trsc.pch_trsn_id = ?", trsnId)
+			txUpd = txUpd.Updates(updStr)
+		} else {
+			rows2Update = 1
+
+			txUpd = tx.Table("blk_gath_nft_trsn_proc proc")
+			txUpd = txUpd.Where("proc.proc_trsn_id = ?", procTrsnId)
+			txUpd = txUpd.Updates(updStr)
+		}
 	}
+
+	if txUpd.Error != nil {
+		tx.Rollback()
+		return txUpd.Error
+	} else if txUpd.RowsAffected != rows2Update {
+		tx.Rollback()
+		return errors.New("failed to update")
+	}
+
+	tx = tx.Commit()
+	if tx.Error != nil {
+		tx.Rollback()
+		return tx.Error
+	}
+
+	tx = nil
+
+	return nil
 }
 
 func bachUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr, coinTknCd string, coinTknQnt decimal.Decimal, coinBal *big.Int, bTkn bool, tknBalDec decimal.Decimal) error {
@@ -1258,6 +1258,7 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 		MmbWltAddr: job.mmbWltAddr,
 		BizWltAddr: job.bizWltAddr,
 		SmctrtAddr: job.smctrtAddr,
+		SmctrtCd:   job.smctrtCd,
 		CoinTknCd:  job.coinTknCd,
 		TrsnKindCd: job.trsnKindCd,
 		CoinTknQnt: job.coinTknQnt,
