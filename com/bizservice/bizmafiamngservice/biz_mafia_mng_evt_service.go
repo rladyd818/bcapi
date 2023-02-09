@@ -24,14 +24,6 @@ func init() {
 
 }
 
-var (
-	// 이벤트기간검색구분코드에 따른 이벤트정보의 기간 컬럼명
-	evntSrcdyDv = map[string]string{
-		"EV00700001": "evnt_strdt",
-		"EV00700002": "evnt_enddt",
-	}
-)
-
 // EvntListInq : W-MNG-EVT-01-001	이벤트 목록 조회
 // @Summary :
 // @Description :
@@ -1481,12 +1473,11 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	if len(evntVotInfoNOptoList) > 0 {
 		// 이벤트 투표 정보 및 선택지 반환
 		for i, v := range evntVotInfoNOptoList {
-			if i == 1 {
+			if i == 0 {
 				reply.VotEvntNo = v.VotEvntNo
 				reply.VotEvntTypCd = v.VotEvntTypCd
 				reply.VotOptoTypCd = v.VotOptoTypCd
 			}
-			reply.ItemCnt = int64(i)
 
 			// 선택지 정보
 			item.ItemNo = v.ItemNo
@@ -1495,6 +1486,7 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			item.SrtSeq = v.SrtSeq
 			itemList = append(itemList, item)
 		}
+		reply.ItemCnt = int64(len(itemList))
 		reply.Opto.ItemList = itemList
 	}
 
