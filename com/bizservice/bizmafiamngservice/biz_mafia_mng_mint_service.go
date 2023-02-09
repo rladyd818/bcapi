@@ -422,8 +422,8 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 					imageUploader := manager.NewUploader(imageS3Client)
 
 					uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-						Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
-						Key:    aws.String("BC00100001/" + newCart.CartNo + "/CM00700001/" + newCartNft.CartNftNo + "/" + curImgFileNm),
+						Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+						Key:    aws.String("BC00100001/CM00700013/" + newCart.CartNo + "/CM00700001/" + newCartNft.CartNftNo + "/" + curImgFileNm),
 						Body:   fImage,
 					})
 					if err != nil {
