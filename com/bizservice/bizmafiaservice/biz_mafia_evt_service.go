@@ -153,7 +153,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 
 	dVotEvntInfo := db.Select("ve.vot_evnt_no, ve.vot_evnt_typ_cd, ve.vot_evnt_opto_typ_cd, ve.vot_evnt_item_cnt")
 	dVotEvntInfo = dVotEvntInfo.Table("vot_evnt ve")
-	dVotEvntInfo = dVotEvntInfo.Where("veo.evnt_reg_id = ?", evntInfo.EvntRegId)
+	dVotEvntInfo = dVotEvntInfo.Where("ve.evnt_reg_id = ?", evntInfo.EvntRegId)
 	if err := dVotEvntInfo.Find(&votEvntInfoTmp).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
