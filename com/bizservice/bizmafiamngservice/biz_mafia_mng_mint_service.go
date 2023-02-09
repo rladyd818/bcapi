@@ -1033,7 +1033,7 @@ func CartNftCre(db *gorm.DB, pCartNftMintReq CartNftMintReq, pWeb3client web3.Cl
 		CartNftStCd:      "",                               //카르텔NFT상태코드
 		BizWltRegId:      bizWltRegID,                      //업무지갑등록ID
 		BlkchnDvCd:       pCartNftMintReq.BlkchnDvCd,       //블록체인구분코드
-		SmctrtRegId:      pCartNftMintReq.SmctrtAddr,       //스마트컨트랙트등록ID
+		SmctrtRegId:      smctrtInfo.SmctrtRegId,           //스마트컨트랙트등록ID
 		TrsnId:           "",                               //트랜잭션ID
 		NftTknId:         0,                                //NFT토큰ID
 		CurOwnrMmbRegId:  "",                               //현재소유자회원등록ID
