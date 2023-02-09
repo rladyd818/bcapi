@@ -288,7 +288,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 			// issQnt 에 해당하는 이미지 조회
 			var mafCrdMingCtgrList []dbmlmafianft.MafCrdMingCtgr // 카르텔NFT민팅카테고리목록
 
-			dmcic := db.Select("cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, reg_seq, img_path, json_path,cplt_yn, moddt, crd_nm, crd_destn")
+			dmcic := db.Select("cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, reg_seq, img_path, json_path, cplt_yn, moddt, crd_nm, crd_destn")
 			dmcic = dmcic.Table("cnft.maf_crd_ming_ctgr mcmc")
 			dmcic = dmcic.Where("cplt_yn = 'N'")
 			dmcic = dmcic.Where("cart_nft_kind_reg_id = ?", mafCrdMingInfo.CartNftKindRegId)
@@ -329,7 +329,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				// 로컬 이미지 경로 설정
 				mafCrdMingCtgrInfo.ImgPath = "./tempfile/mafiaimages/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + mafCrdMingCtgrInfo.ImgPath
-				mafCrdMingCtgrInfo.ImgPath = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + mafCrdMingCtgrInfo.JsonPath
+				mafCrdMingCtgrInfo.JsonPath = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + mafCrdMingCtgrInfo.JsonPath
 
 				curImgFile, fileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.ImgPath)
 				if fileErr != nil {
@@ -355,6 +355,16 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				cartNftImgCreUrl = mafCrdMingCtgrInfo.ImgPath
 				cartNftImgHash = imgHash
+
+				// 카드 설명 추출
+				jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.JsonPath)
+				if jsonFileErr != nil {
+					utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+				json.Unmarshal(jsonFile, &jsonFileinfo)
+				mafCrdMingCtgrInfo.CrdDestn = jsonFileinfo.FileDesc
+
 				// 외주 이미지 적용 End ====================================================================================================
 
 				// 민팅 및 카르텔 NFT 정보 생성
@@ -389,7 +399,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 					}
 
 					// 카르텔 정보 조회
-					err = db.Where("cartl_reg_id = ?", newCartNft.CartRegId).First(&newCart).Error
+					err = db.Where("cart_reg_id = ?", newCartNft.CartRegId).First(&newCart).Error
 					if err != nil {
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					}
@@ -433,11 +443,13 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 					json.Unmarshal(jsonFile, &jsonFileinfo)
 
+					jsonFileinfo.FileName = newCartNft.CartNftNm
 					jsonFileinfo.ImageUrl = curImgFileUrl
 
 					jsonFileTmp, _ := json.Marshal(jsonFileinfo)
 
-					fileWriteErr := ioutil.WriteFile(mafCrdMingCtgrInfo.JsonPath, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
+					var uploadJsonURL string = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + curImgJsonFileNm
+					fileWriteErr := ioutil.WriteFile(uploadJsonURL, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
 					if fileWriteErr != nil {
 						utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -447,7 +459,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 					jsons3Client := utility.AwsS3Client()
 					jsonUploader := manager.NewUploader(jsons3Client)
 
-					jsonUploadFile, err := os.Open(mafCrdMingCtgrInfo.JsonPath)
+					jsonUploadFile, err := os.Open(uploadJsonURL)
 
 					uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 						Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
