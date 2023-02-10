@@ -3,6 +3,7 @@ package utility
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"time"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -17,7 +18,6 @@ import (
 	"github.com/rs/zerolog/pkgerrors"
 	"github.com/sirupsen/logrus"
 	"io/ioutil"
-	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -174,7 +174,7 @@ func InitLogger() {
 	//consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
 	consoleWriter := zerolog.ConsoleWriter{
 		Out:        os.Stdout,
-		TimeFormat: "2006-01-02 15:04:05",
+		TimeFormat: zerolog.TimeFieldFormat,
 		//FormatLevel: func(i interface{}) string {
 		//	return strings.ToUpper(fmt.Sprintf("[%s]", i))
 		//},
@@ -184,9 +184,9 @@ func InitLogger() {
 		FormatCaller: func(i interface{}) string {
 			return filepath.Base(fmt.Sprintf("%s", i))
 		},
-		PartsExclude: []string{
-			zerolog.TimestampFieldName,
-		},
+		//PartsExclude: []string{
+		//	zerolog.TimestampFieldName,
+		//},
 	}
 
 	// define log format : 시스템 모드에 따른 로그 출력방식 정의
