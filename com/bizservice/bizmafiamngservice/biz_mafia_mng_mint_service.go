@@ -381,6 +381,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 					CartNftNm:            mafCrdMingCtgrInfo.CrdNm,            //카르텔NFT명 mafCrdMingInfo.NftNm -> 위 조회된 이미지의 카드명 사용
 					CartNftDestn:         mafCrdMingCtgrInfo.CrdDestn,         //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
 					CmbnRcgnValue:        cartNftImgHash,                      //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
+					LrgqRegSeq:           mafCrdMingCtgrInfo.RegSeq,
 				}
 
 				resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, cartNftMintReq, pClient)
@@ -896,6 +897,7 @@ type CartNftMintReq struct {
 	CartNftNm            string `json:"cartl_nft_name"`                //카르텔NFT명
 	CartNftDestn         string `json:"cartl_nft_desctn"`              //카르텔NFT설명
 	CmbnRcgnValue        string `json:"combination_recognition_value"` //조합식별값
+	LrgqRegSeq           int64  `json:"lagq_reg_seq"`                  //대량등록SEQ
 }
 
 // CartNftCre : 카르텔 NFT 생성
@@ -1052,6 +1054,7 @@ func CartNftCre(db *gorm.DB, pCartNftMintReq CartNftMintReq, pWeb3client web3.Cl
 		CmbnRcgnValue:    pCartNftMintReq.CmbnRcgnValue,    //조합식별값
 		Regdt:            srvrTime,                         //등록일
 		Regr:             "",                               //등록자
+		LrgqRegSeq:       pCartNftMintReq.LrgqRegSeq,       //대량등록SEQ
 	}
 
 	switch txStatus {
