@@ -891,3 +891,20 @@ type MmbNtryCartAdminInfo struct {
 func (MmbNtryCartAdminInfo) TableName() string {
 	return "mmb_ntry_cart_admin_info"
 }
+
+// CartNftGftTrscInfo : 카르텔NFT선물거래정보
+type CartNftGftTrscInfo struct {
+	CartNftGftTrscRegId string `json:"cartl_nft_gift_transaction_reg_id" gorm:"column:cart_nft_gft_trsc_reg_id"` //카르텔NFT선물거래등록ID
+	CartNftRegId        string `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"`                           //카르텔NFT등록ID
+	CartNftGftTrscNo    string `json:"cartl_nft_gift_transaction_number" gorm:"column:cart_nft_gft_trsc_no"`     //카르텔NFT선물거래번호
+	TnsfMmbRegId        string `json:"transfer_member_reg_id" gorm:"column:tnsf_mmb_reg_id"`                     //양도회원등록ID
+	UdtkMmbRegId        string `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`                    //양수회원등록ID
+	GftTrddy            string `json:"gift_trdigday" gorm:"column:gft_trddy"`                                    //선물거래일
+	GftTrddyStCd        string `json:"gift_trdigday_state_code" gorm:"column:gft_trddy_st_cd"`                   //선물거래일상태코드
+	NftTknId            string `json:"nft_token_id" gorm:"column:nft_tkn_id"`                                    //NFT토큰ID
+}
+
+// TableName : cart_nft_gft_trsc_info
+func (CartNftGftTrscInfo) TableName() string {
+	return "cart_nft_gft_trsc_info"
+}
