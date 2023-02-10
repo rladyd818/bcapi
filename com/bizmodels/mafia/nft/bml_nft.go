@@ -125,7 +125,7 @@ type CartNftInfo struct {
 	NftTknId          string `json:"nft_token_id"`            //NFT토큰ID
 }
 
-// 카르텔NFT상세정보조회의 카드정보부분
+// 카르텔NFT상세정보조회의 거래목록
 type CartNftTrscList struct {
 	DptwdlDtm string `json:"deptwidal_daytime"` //입출금일시
 	TrscId    string `json:"transaction_id"`    //거래ID
@@ -133,10 +133,19 @@ type CartNftTrscList struct {
 	StNm      string `json:"state_name"`        //상태명
 }
 
+// 카르텔NFT상세정보조회의 선물거래목록
+type CartNftGftTrscList struct {
+	GftDtm   string `json:"gift_daytime"`  //선물일시
+	FromNick string `json:"from_nickname"` //FROM닉네임
+	ToNick   string `json:"to_nickname"`   //TO닉네임
+	StNm     string `json:"state_name"`    //상태명
+}
+
 // 카르텔NFT상세정보조회 회신
 type CartNftDtlsInfoInqReply struct {
 	CartNftInfo
-	CartNftTrscList []CartNftTrscList `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
+	CartNftTrscList    []CartNftTrscList    `json:"cartl_nft_transaction_list"`      //카르텔NFT거래목록
+	CartNftGftTrscList []CartNftGftTrscList `json:"cartl_nft_gift_transaction_list"` //카르텔NFT선물거래목록
 }
 
 // 마피아NFT상세정보조회 요청

@@ -332,6 +332,29 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 		ret.CartNftTrscList = make([]bmlmafianft.CartNftTrscList, 0)
 	}
 
+	// 선물거래 내역
+	dbCartNftGftTrscInfo := db.Select(`
+		DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_dtm,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = tnsf_mmb_reg_id) as from_nick,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = udtk_mmb_reg_id) as to_nick,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = gft_trsc_st_cd), "") as st_nm
+	`)
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Table("cart_nft_gft_trsc_info")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Joins("JOIN cart_nft ON cart_nft.cart_nft_reg_id = cart_nft_gft_trsc_info.cart_nft_reg_id")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Where("cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Order("gft_trddy DESC")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Scan(&ret.CartNftGftTrscList)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->dbCartNftGftTrscInfo.Scan", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftDtlsInfoInqReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if ret.CartNftGftTrscList == nil {
+		ret.CartNftGftTrscList = make([]bmlmafianft.CartNftGftTrscList, 0)
+	}
+
 	return true, "", "", ret
 }
 
