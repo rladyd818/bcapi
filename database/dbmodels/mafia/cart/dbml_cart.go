@@ -640,6 +640,7 @@ type CartNft struct {
 	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                                   //수정일
 	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                   //수정자
 	LrgqRegSeq       int64        `json:"lagq_reg_seq" gorm:"column:lrgq_reg_seq"`                       //대량등록SEQ
+	DupCunt          int64        `json:"duplicate_count" gorm:"column:dup_cunt"`                        //중복개수
 }
 
 // TableName : cart_nft

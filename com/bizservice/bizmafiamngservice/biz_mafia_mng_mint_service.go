@@ -348,10 +348,10 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 				db.Table("cart_nft").Where("cmbn_rcgn_value = ?", imgHash).Count(&hashCnt)
 
 				// 기 등록된 조합식별값(hash) 체크
-				if hashCnt > 0 {
-					utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->hashCnt", hashCnt)
-					return false, bcncommon.E000100001, bcncommon.E000100001Msg
-				}
+				//if hashCnt > 0 {
+				//	utility.PrintLog(bcncommon.SystemLogError, "MafCrdMing-->hashCnt", hashCnt)
+				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//}
 
 				cartNftImgCreUrl = mafCrdMingCtgrInfo.ImgPath
 				cartNftImgHash = imgHash
@@ -382,6 +382,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 					CartNftDestn:         mafCrdMingCtgrInfo.CrdDestn,         //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
 					CmbnRcgnValue:        cartNftImgHash,                      //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
 					LrgqRegSeq:           mafCrdMingCtgrInfo.RegSeq,
+					DupCunt:              hashCnt,
 				}
 
 				resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, cartNftMintReq, pClient)
@@ -750,17 +751,18 @@ func MafCrdImgMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, e
 
 // 카르텔 NFT 민팅 요청
 type CartNftMintReq struct {
-	BlkchnDvCd           string `json:"blockchain_div_code"`           //블록체인구분코드
-	SmctrtAddr           string `json:"smartcontract_address"`         //스마트컨트랙트주소
-	SaleNftCrdRegId      string `json:"sl_nft_card_reg_id"`            //판매NFT카드등록ID
-	CartRegId            string `json:"cartl_reg_id"`                  //카르텔등록ID
-	CartNftKindRegId     string `json:"cartl_nft_kind_reg_id"`         //카르텔NFT종류등록ID
-	CartNftCtgrRegId     string `json:"cartl_nft_catgy_reg_id"`        //카르텔nft카테고리등록id
-	CartNftCtgrRefnValue string `json:"reference_value"`               //카르텔nft카테고리참조값
-	CartNftNm            string `json:"cartl_nft_name"`                //카르텔NFT명
-	CartNftDestn         string `json:"cartl_nft_desctn"`              //카르텔NFT설명
-	CmbnRcgnValue        string `json:"combination_recognition_value"` //조합식별값
-	LrgqRegSeq           int64  `json:"lagq_reg_seq"`                  //대량등록SEQ
+	BlkchnDvCd           string `json:"blockchain_div_code"`                    //블록체인구분코드
+	SmctrtAddr           string `json:"smartcontract_address"`                  //스마트컨트랙트주소
+	SaleNftCrdRegId      string `json:"sl_nft_card_reg_id"`                     //판매NFT카드등록ID
+	CartRegId            string `json:"cartl_reg_id"`                           //카르텔등록ID
+	CartNftKindRegId     string `json:"cartl_nft_kind_reg_id"`                  //카르텔NFT종류등록ID
+	CartNftCtgrRegId     string `json:"cartl_nft_catgy_reg_id"`                 //카르텔nft카테고리등록id
+	CartNftCtgrRefnValue string `json:"reference_value"`                        //카르텔nft카테고리참조값
+	CartNftNm            string `json:"cartl_nft_name"`                         //카르텔NFT명
+	CartNftDestn         string `json:"cartl_nft_desctn"`                       //카르텔NFT설명
+	CmbnRcgnValue        string `json:"combination_recognition_value"`          //조합식별값
+	LrgqRegSeq           int64  `json:"lagq_reg_seq"`                           //대량등록SEQ
+	DupCunt              int64  `json:"duplicate_count" gorm:"column:dup_cunt"` //중복개수
 }
 
 // CartNftCre : 카르텔 NFT 생성
@@ -918,6 +920,7 @@ func CartNftCre(db *gorm.DB, pCartNftMintReq CartNftMintReq, pWeb3client web3.Cl
 		Regdt:            srvrTime,                         //등록일
 		Regr:             "",                               //등록자
 		LrgqRegSeq:       pCartNftMintReq.LrgqRegSeq,       //대량등록SEQ
+		DupCunt:          pCartNftMintReq.DupCunt,          //중복개수
 	}
 
 	switch txStatus {
