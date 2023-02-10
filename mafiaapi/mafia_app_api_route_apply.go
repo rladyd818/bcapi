@@ -189,6 +189,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/cartlnftdetilinfoinquiry", CartNftDtlsInfoInqReq)          // NFT-10-001 카르텔 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
+		rgAppApiNft.POST("/cartlnftgiftlistinquiry", CartNftGftListInqReq)            // NFT-02-004 카르텔 NFT 선물 목록 조회
+		rgAppApiNft.POST("/cartlnfttransactionlistinquiry", CartNftTrscListInqReq)    // NFT-02-005 카르텔 NFT 거래 목록 조회
 		rgAppApiNft.POST("/utiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)         // NFT-03-001 유틸리티 NFT 상세 정보 조회
 		rgAppApiNft.POST("/nftmaininfoinquiry", NftMainInfoInqReq)                    // NFT-05-001 NFT 메인 정보 조회
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq) // NFT-05-002 회원 유틸리티 NFT 카드 목록 조회

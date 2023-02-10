@@ -178,6 +178,28 @@ type MafNftDtlsInfoInqReply struct {
 	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
 }
 
+type CartNftGftListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`    //회원번호
+	CartNftNo  string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+	PageNo     int64  `json:"page_number" binding:"required"`      //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`       //페이지당출력레코드수
+}
+
+type CartNftGftListInqReply struct {
+	CartNftGftTrscList []CartNftGftTrscList `json:"cartl_nft_gift_transaction_list"` //카르텔NFT선물거래목록
+}
+
+type CartNftTrscListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`    //회원번호
+	CartNftNo  string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+	PageNo     int64  `json:"page_number" binding:"required"`      //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`       //페이지당출력레코드수
+}
+
+type CartNftTrscListInqReply struct {
+	CartNftTrscList []CartNftTrscList `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
+}
+
 // Klaytn유틸리티NFT정보조회 요청
 type KlytUtltyNftDtlsInfoInq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
