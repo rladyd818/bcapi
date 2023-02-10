@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	//"github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
 	"github.com/nikoksr/notify"
 	"github.com/nikoksr/notify/service/telegram"
@@ -57,7 +58,7 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		var (
 			byteBody []byte
 			reqBody  string
-			err      error
+			//err      error
 		)
 
 		// 디버그 모드일 때만 동작
@@ -72,14 +73,15 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		byteBody, _ = ioutil.ReadAll(c.Request.Body)
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(byteBody))
 
-		if len(byteBody) > 0 {
-			reqBody, err = PrettyString(string(byteBody))
-			if err != nil {
-				PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
-				PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-			}
-		}
-		PrintLog(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
+		//if len(byteBody) > 0 {
+		//	reqBody, err = PrettyString(string(byteBody))
+		//	if err != nil {
+		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+		//	}
+		//}
+		reqBody = string(byteBody)
+		PrintLog(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
 	}
 }
 
@@ -89,7 +91,7 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		var (
 			res string
 			blw *bodyLogWriter
-			err error
+			//err error
 		)
 
 		// 디버그 모드일 때만 동작
@@ -100,14 +102,15 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		c.Writer = blw
 		c.Next()
 
-		if blw.body.Len() > 0 {
-			res, err = PrettyString(blw.body.String())
-			if err != nil {
-				PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-				PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-			}
-		}
-		PrintLog(bcncommon.SystemLogDebug, "\nAPI Response ::::::::::::::", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", res, "\n")
+		//if blw.body.Len() > 0 {
+		//	res, err = PrettyString(blw.body.String())
+		//	if err != nil {
+		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+		//	}
+		//}
+		res = blw.body.String()
+		PrintLog(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
 	}
 }
 
@@ -171,7 +174,7 @@ func InitLogger() {
 
 		logWriter = file
 	} else {
-		logWriter = os.Stdout
+		logWriter = os.Stderr
 	}
 
 	// 콜러 스택 출력을 위한 설정
@@ -200,6 +203,7 @@ func InitLogger() {
 	//partsOrder = append(partsOrder, "message")
 
 	// default log format
+	//consoleWriter := horizontal.ConsoleWriter{Out: os.Stderr}
 	//consoleWriter := zerolog.ConsoleWriter{Out: logWriter, TimeFormat: time.RFC3339}
 	consoleWriter := zerolog.ConsoleWriter{
 		Out:        logWriter,
