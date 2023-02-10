@@ -582,22 +582,22 @@ func MmbUtltyNftCrdRegReq(c *gin.Context) {
 	}
 }
 
-// function name : KlytGftReq
-// @Summary : klaytn 선물 요청
+// function name : GftReq
+// @Summary : 선물 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func KlytGftReq(c *gin.Context) {
+func GftReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.KlytGftReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.GftReq)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -606,7 +606,54 @@ func KlytGftReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg := bizmafiaservice.KlytGftReqJob(db, reqInfo.D.(*bmlmafianft.KlytGftReq), mmbInfo)
+		resultFlag, errCd, errMsg := bizmafiaservice.GftReqJob(db, reqInfo.D.(*bmlmafianft.GftReq), mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : CartNftGftReq
+// @Summary : 선물 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartNftGftReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.CartNftGftReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg := bizmafiaservice.CartNftGftReqJob(db, reqInfo.D.(*bmlmafianft.CartNftGftReq), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -757,6 +804,55 @@ func ProfNftCrdSaveReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// function name : CartNftTrscReq
+// @Summary : 카르텔 NFT 거래 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartNftTrscReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafianft.CartNftTrscReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+		client := c.MustGet("client").(web3.Client)
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftTrscReqJob(db, reqInfo.D.(*bmlmafianft.CartNftTrscReq), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {

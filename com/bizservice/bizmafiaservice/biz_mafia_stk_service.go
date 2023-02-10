@@ -57,7 +57,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 
 	// 스테이킹중인 카드일 때
 	if isStk {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->isStk", isStk)
+		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->isStk", isStk)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
