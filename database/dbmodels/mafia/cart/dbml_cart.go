@@ -109,24 +109,6 @@ func (mnci *MmbNtryCartInfo) InitMmbNtryCartInfo() {
 	mnci.Modifr = &sql.NullString{}
 }
 
-// CartMmbGrd : 카르텔 회원 등급
-type CartMmbGrd struct {
-	CartMmbGrdRegId string `json:"cartl_member_grade_reg_id" gorm:"column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
-	CartRegId       string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                      //카르텔등록ID
-	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`          //카르텔회원구분코드
-	CartMmbGrdNo    string `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"`     //카르텔회원등급번호
-	CartMmbGrdNm    string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`       //카르텔회원등급명
-	UseYn           string `json:"use_fg" gorm:"column:use_yn"`                                 //사용여부
-	AuthSeq         int64  `json:"authority_seqen" gorm:"column:auth_seq"`                      //권한순서
-	NftHoldQnt      int64  `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`             //NFT보유수량
-	Scor            int64  `json:"score" gorm:"column:scor"`                                    //점수
-}
-
-// TableName : cart_mmb_grd
-func (CartMmbGrd) TableName() string {
-	return "cart_mmb_grd"
-}
-
 // MmbCartScorAcqsHist : 회원카르텔점수취득이력
 type MmbCartScorAcqsHist struct {
 	MmbRegId   string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
@@ -325,30 +307,6 @@ type CartAuthInfo struct {
 // TableName : cart_auth_info
 func (CartAuthInfo) TableName() string {
 	return "cart_auth_info"
-}
-
-// MmbNtryCartAdminInfo : 회원가입카르텔운영자정보
-type MmbNtryCartAdminInfo struct {
-	CartRegId        string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                       //카르텔등록ID
-	MmbRegId         string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                       //회원등록ID
-	AdminAppottStCd  string    `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"`    //운영자임명상태코드
-	AdminAuthRegdt   time.Time `json:"admin_authority_registdate" gorm:"column:admin_auth_regdt"`    //운영자권한등록일
-	AdminAuthDtdissl time.Time `json:"admin_authority_datedismsal" gorm:"column:admin_auth_dtdissl"` //운영자권한해임일
-	AllAuthYn        string    `json:"all_authority_fg" gorm:"column:all_auth_yn"`                   //전체권한여부
-	AdminMgntYn      string    `json:"admin_mangement_fg" gorm:"column:admin_mgnt_yn"`               //운영자관리여부
-	MmbMgntYn        string    `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`                //회원관리여부
-	NotiMttrRegYn    string    `json:"notice_mttrs_reg_fg" gorm:"column:noti_mttr_reg_yn"`           //공지사항등록여부
-	BrdCreYn         string    `json:"board_creation_fg" gorm:"column:brd_cre_yn"`                   //게시판생성여부
-	MmbGrdMgntYn     string    `json:"member_grade_mangement_fg" gorm:"column:mmb_grd_mgnt_yn"`      //멤버등급관리여부
-	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                               //등록일
-	Regr             string    `json:"regusr" gorm:"column:regr"`                                    //등록자
-	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                  //수정일
-	Modifr           string    `json:"modusr" gorm:"column:modifr"`                                  //수정자                                //수정자
-}
-
-// TableName : cart_auth_info
-func (MmbNtryCartAdminInfo) TableName() string {
-	return "mmb_ntry_cart_admin_info"
 }
 
 // CartBrdAuth : 카르텔게시판권한
@@ -681,6 +639,8 @@ type CartNft struct {
 	Regr             string       `json:"regusr" gorm:"column:regr"`                                     //등록자
 	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                                   //수정일
 	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                   //수정자
+	LrgqRegSeq       int64        `json:"lagq_reg_seq" gorm:"column:lrgq_reg_seq"`                       //대량등록SEQ
+	DupCunt          int64        `json:"duplicate_count" gorm:"column:dup_cunt"`                        //중복개수
 }
 
 // TableName : cart_nft
@@ -867,7 +827,7 @@ func (CartBaseMmbDvInfo) TableName() string {
 	return "cart_base_mmb_dv_info"
 }
 
-// CartBrdAuthInfo : 카르텔기본회원구분정보
+// CartBrdAuthInfo : 카르텔게시판권한정보
 type CartBrdAuthInfo struct {
 	CartBrdRegId    string       `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"`            //카르텔게시판등록ID
 	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
@@ -886,4 +846,67 @@ type CartBrdAuthInfo struct {
 // TableName : cart_brd_auth_info
 func (CartBrdAuthInfo) TableName() string {
 	return "cart_brd_auth_info"
+}
+
+// CartMmbGrd : 카르텔회원등급
+type CartMmbGrd struct {
+	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
+	CartRegId       string       `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                      //카르텔등록ID
+	CartMmbDvCd     string       `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`                       //카르텔회원구분코드
+	CartMmbGrdNm    string       `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`                    //카르텔회원등급명
+	UseYn           string       `json:"use_fg" gorm:"column:use_yn"`                                              //사용여부
+	BaseAuthYn      string       `json:"base_authority_fg" gorm:"column:base_auth_yn"`                             //기본권한여부
+	AuthSeq         string       `json:"authority_seqen" gorm:"column:auth_seq"`                                   //권한순서
+	NftHoldQnt      int64        `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`                          //NFT보유수량
+	Scor            string       `json:"score" gorm:"column:scor"`                                                 //점수
+	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                                           //등록일
+	Regr            string       `json:"regusr" gorm:"column:regr"`                                                //등록자
+	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              //수정일
+	Modifr          string       `json:"modusr" gorm:"column:modifr"`                                              //수정자
+}
+
+// TableName : cart_mmb_grd
+func (CartMmbGrd) TableName() string {
+	return "cart_mmb_grd"
+}
+
+// MmbNtryCartAdminInfo : 회원가입카르텔운영자정보
+type MmbNtryCartAdminInfo struct {
+	CartRegId         string       `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                //카르텔등록ID
+	MmbRegId          string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                //회원등록ID
+	AdminAppottStCd   string       `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"`          //운영자임명상태코드
+	AdminAuthRegdt    time.Time    `json:"admin_authority_registdate" gorm:"column:admin_auth_regdt"`          //운영자권한등록일
+	AdminAuthDtdissl  time.Time    `json:"admin_authority_datedismsal" gorm:"column:admin_auth_dtdissl"`       //운영자권한해임일
+	CartAllAuthYn     string       `json:"cartl_all_authority_fg" gorm:"column:cart_all_auth_yn"`              //카르텔전체권한여부
+	CartAdminMgntYn   string       `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`          //카르텔운영자관리여부
+	CartMmbMgntYn     string       `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`           //카르텔회원관리여부
+	CartNotiMttrRegYn string       `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      //카르텔공지사항등록여부
+	CartBrdCreYn      string       `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string       `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` //카르텔회원등급관리여부
+	Regdt             time.Time    `json:"registdate" gorm:"column:regdt"`                                     //등록일
+	Regr              string       `json:"regusr" gorm:"column:regr"`                                          //등록자
+	Moddt             sql.NullTime `json:"moddate" gorm:"column:moddt"`                                        //수정일
+	Modifr            string       `json:"modusr" gorm:"column:modifr"`                                        //수정자
+}
+
+// TableName : mmb_ntry_cart_admin_info
+func (MmbNtryCartAdminInfo) TableName() string {
+	return "mmb_ntry_cart_admin_info"
+}
+
+// CartNftGftTrscInfo : 카르텔NFT선물거래정보
+type CartNftGftTrscInfo struct {
+	CartNftGftTrscRegId string    `json:"cartl_nft_gift_transaction_reg_id" gorm:"column:cart_nft_gft_trsc_reg_id"` //카르텔NFT선물거래등록ID
+	CartNftRegId        string    `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"`                           //카르텔NFT등록ID
+	CartNftGftTrscNo    string    `json:"cartl_nft_gift_transaction_number" gorm:"column:cart_nft_gft_trsc_no"`     //카르텔NFT선물거래번호
+	TnsfMmbRegId        string    `json:"transfer_member_reg_id" gorm:"column:tnsf_mmb_reg_id"`                     //양도회원등록ID
+	UdtkMmbRegId        string    `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`                    //양수회원등록ID
+	GftTrddy            time.Time `json:"gift_trdigday" gorm:"column:gft_trddy"`                                    //선물거래일
+	GftTrscStCd         string    `json:"gift_transaction_state_code" gorm:"column:gft_trsc_st_cd"`                 //선물거래일상태코드
+	NftTknId            int64     `json:"nft_token_id" gorm:"column:nft_tkn_id"`                                    //NFT토큰ID
+}
+
+// TableName : cart_nft_gft_trsc_info
+func (CartNftGftTrscInfo) TableName() string {
+	return "cart_nft_gft_trsc_info"
 }
