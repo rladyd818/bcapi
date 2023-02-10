@@ -186,8 +186,13 @@ func InitLogger() {
 	// set log level from config
 	zerolog.SetGlobalLevel(lvlMap[useConfig.SystemLogMode])
 
+	// custom field name
+	//zerolog.TimestampFieldName = "t"
+	//zerolog.LevelFieldName = "l"
+	zerolog.MessageFieldName = "msg"
+
 	// log parts order
-	partsOrder := []string{"time", "level", "caller"}
+	//partsOrder := []string{"time", "level", "caller"}
 	//partsOrder = append(partsOrder, "div")
 	//partsOrder = append(partsOrder, "mmb")
 	//partsOrder = append(partsOrder, "trx")
@@ -214,7 +219,7 @@ func InitLogger() {
 		//PartsExclude: []string{
 		//	zerolog.TimestampFieldName,
 		//},
-		PartsOrder: partsOrder,
+		//PartsOrder: partsOrder,
 	}
 
 	// define log format : 시스템 모드에 따른 로그 출력방식 정의
@@ -343,11 +348,17 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 		LogEvt.Str("trx", trx)
 	}
 
-	if len(pLogKey) > 0 {
-		LogEvt.Str("logKey", pLogKey)
+	if len(args) > 0 {
+		LogEvt.Str("logMsg", fmt.Sprint(args...))
 	}
 
-	LogEvt.Msg(fmt.Sprint(args...))
+	zerolog.MessageFieldName = "logKey"
+
+	if len(pLogKey) > 0 {
+		LogEvt.Msg(pLogKey)
+	} else {
+		LogEvt.Send()
+	}
 }
 
 // https://github.com/nikoksr/notify
