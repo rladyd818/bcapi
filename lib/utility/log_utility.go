@@ -2,6 +2,7 @@ package utility
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,12 +17,15 @@ import (
 	"github.com/rs/zerolog"
 	zlog "github.com/rs/zerolog/log"
 	"github.com/rs/zerolog/pkgerrors"
-	"github.com/sirupsen/logrus"
 	"io/ioutil"
 	"runtime/debug"
 	"strings"
 	"sync"
 )
+
+func init() {
+	InitLogger()
+}
 
 // gin 응답 본문 로그 객체
 type bodyLogWriter struct {
@@ -138,24 +142,36 @@ var (
 	LogEvt *zerolog.Event
 
 	lvlMap = map[string]zerolog.Level{
-		"I": zerolog.InfoLevel,
-		"D": zerolog.DebugLevel,
-		"T": zerolog.TraceLevel,
-		"W": zerolog.WarnLevel,
-		"E": zerolog.ErrorLevel,
+		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
+		bcncommon.SystemLogDebug: zerolog.DebugLevel,
+		bcncommon.SystemLogTrace: zerolog.TraceLevel,
+		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
+		bcncommon.SystemLogError: zerolog.ErrorLevel,
 	}
 )
 
 func InitLogger() {
-	var gitRevision string
-	buildInfo, ok := debug.ReadBuildInfo()
-	if ok {
-		for _, v := range buildInfo.Settings {
-			if v.Key == "vcs.revision" {
-				gitRevision = v.Value
-				break
-			}
+	// log mode 가 Y 가 아니면 초기화하지 않음
+	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
+		return
+	}
+
+	// file or console
+	var logWriter *os.File
+	if strings.Compare(useConfig.SystemLogPrintMode, "F") == 0 {
+		file, err := os.OpenFile(
+			"myapp.log",
+			os.O_APPEND|os.O_CREATE|os.O_WRONLY,
+			0664,
+		)
+		if err != nil {
+			panic(err)
 		}
+		defer file.Close()
+
+		logWriter = file
+	} else {
+		logWriter = os.Stdout
 	}
 
 	// 콜러 스택 출력을 위한 설정
@@ -165,20 +181,31 @@ func InitLogger() {
 	zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
 
 	// new default logger
-	Logger = zerolog.New(os.Stdout).Level(zerolog.ErrorLevel)
+	Logger = zerolog.New(logWriter).Level(zerolog.ErrorLevel)
 
 	// set log level from config
 	zerolog.SetGlobalLevel(lvlMap[useConfig.SystemLogMode])
 
+	// log parts order
+	partsOrder := []string{"time", "level", "caller"}
+	//partsOrder = append(partsOrder, "div")
+	//partsOrder = append(partsOrder, "mmb")
+	//partsOrder = append(partsOrder, "trx")
+	//partsOrder = append(partsOrder, "pLogKey")
+	//partsOrder = append(partsOrder, "message")
+
 	// default log format
-	//consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
+	//consoleWriter := zerolog.ConsoleWriter{Out: logWriter, TimeFormat: time.RFC3339}
 	consoleWriter := zerolog.ConsoleWriter{
-		Out:        os.Stdout,
+		Out:        logWriter,
 		TimeFormat: zerolog.TimeFieldFormat,
 		//FormatLevel: func(i interface{}) string {
 		//	return strings.ToUpper(fmt.Sprintf("[%s]", i))
 		//},
 		FormatMessage: func(i interface{}) string {
+			if i == nil {
+				return "|"
+			}
 			return fmt.Sprintf("| %s |", i)
 		},
 		FormatCaller: func(i interface{}) string {
@@ -187,42 +214,21 @@ func InitLogger() {
 		//PartsExclude: []string{
 		//	zerolog.TimestampFieldName,
 		//},
+		PartsOrder: partsOrder,
 	}
 
 	// define log format : 시스템 모드에 따른 로그 출력방식 정의
 	//switch useConfig.SystemMode {
 	switch os.Args[2] {
-	case "LOC":
-		//partsOrder := []string{"time", "level", "caller"}
-		//
-		//if len(div) > 0 {
-		//	partsOrder = append(partsOrder, "div")
-		//}
-		//
-		//if len(mmb) > 0 {
-		//	partsOrder = append(partsOrder, "mmb")
-		//}
-		//
-		//if len(trx) > 0 {
-		//	partsOrder = append(partsOrder, "trx")
-		//}
-		//
-		//if len(pLogKey) > 0 {
-		//	partsOrder = append(partsOrder, "pLogKey")
-		//}
-		//
-		//partsOrder = append(partsOrder, "message")
-		//
-		//logger = zlog.Output(zerolog.ConsoleWriter{Out: os.Stderr, PartsOrder: partsOrder})
-
+	case bcncommon.SystemModeLocal:
 		// simple format
 		Logger = zlog.Output(consoleWriter).With().
 			Caller().
 			Int("pid", os.Getpid()).
 			Logger()
-	case "DEV":
+	case bcncommon.SystemModeDev:
 		// multiple format log output : both simple and json
-		multi := zerolog.MultiLevelWriter(consoleWriter, os.Stdout)
+		multi := zerolog.MultiLevelWriter(consoleWriter, logWriter)
 		Logger = zerolog.New(multi).With().
 			Timestamp().
 			Caller().
@@ -230,7 +236,7 @@ func InitLogger() {
 			Logger()
 	default:
 		// default json format
-		Logger = zerolog.New(os.Stdout).With().
+		Logger = zerolog.New(logWriter).With().
 			Int("pid", os.Getpid()).
 			Logger()
 	}
@@ -240,7 +246,6 @@ func InitLogger() {
 		Burst:  3,
 		Period: 1 * time.Second,
 	}
-
 	warnSampler := &zerolog.BurstSampler{
 		Burst:  3,
 		Period: 1 * time.Second,
@@ -248,8 +253,8 @@ func InitLogger() {
 		// second
 		NextSampler: &zerolog.BasicSampler{N: 5},
 	}
-
 	errorSampler := &zerolog.BasicSampler{N: 2}
+
 	Logger = Logger.
 		Sample(zerolog.LevelSampler{
 			WarnSampler:  warnSampler,
@@ -263,6 +268,18 @@ func InitLogger() {
 	//	Logger.Error().Msgf("error message: %d", i)
 	//}
 
+	// get git Revision
+	var gitRevision string
+	buildInfo, ok := debug.ReadBuildInfo()
+	if ok {
+		for _, v := range buildInfo.Settings {
+			if v.Key == "vcs.revision" {
+				gitRevision = v.Value
+				break
+			}
+		}
+	}
+
 	// print system info
 	Logger.Info().
 		Str("go_version", buildInfo.GoVersion).
@@ -273,72 +290,64 @@ func InitLogger() {
 	Logger = Logger.Hook(&TelegramHook{})
 }
 
+func Sample_log() {
+	Logger.Error().
+		Stack().
+		Err(errors.New("file open failed!")).
+		Msg("something happened!")
+
+	err := errors.New("failed to connect to database")
+	Logger.Fatal().Err(err).Msg("something catastrophic happened!")
+
+	Logger.WithLevel(zerolog.FatalLevel).
+		Err(err).
+		Msg("something catastrophic happened!")
+}
+
 // PrintLog :
 func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
-	// log flag
-	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
-		return
+
+	var (
+		div string
+		mmb string
+		trx string
+	)
+
+	// log level
+	switch pLogMode {
+	case bcncommon.SystemLogInfo:
+		LogEvt = Logger.Info()
+	case bcncommon.SystemLogDebug:
+		LogEvt = Logger.Debug()
+	case bcncommon.SystemLogTrace:
+		LogEvt = Logger.Trace()
+	case bcncommon.SystemLogWarn:
+		LogEvt = Logger.Warn()
+	case bcncommon.SystemLogError:
+		// 에러인 경우 함수 콜러 스택 모두 출력
+		LogEvt = Logger.Error().Stack()
 	}
 
-	// log mode : 시스템 로그 모드와 일치할 때만 로그 출력
-	if !strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
-		return
+	// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
+	if len(div) > 0 {
+		LogEvt.Str("div", div)
 	}
 
-	if len(useConfig.SystemLogPrintMode) < 1 {
-		return
+	// 사용자 (식별자) : 플랫폼 사용자 번호
+	if len(mmb) > 0 {
+		LogEvt.Str("mmb", mmb)
 	}
 
-	// print mode : file(F), console(P)
-	switch useConfig.SystemLogPrintMode {
-	case "F":
-		logrus.Println("")
-		fmt.Println("")
-	case "P":
-		var (
-			div string
-			mmb string
-			trx string
-		)
-
-		// log level
-		switch pLogMode {
-		case "I":
-			LogEvt = Logger.Info()
-		case "D":
-			// 콜러를 출력하고 싶은데, 이곳에서 호출하기 때문에 이 함수가 항상 출력되고 있음
-			//logger = logger.With().Caller().Logger()
-			LogEvt = Logger.Debug()
-		case "T":
-			LogEvt = Logger.Trace()
-		case "W":
-			LogEvt = Logger.Warn()
-		case "E":
-			// 에러인 경우 함수 콜러 스택 모두 출력
-			LogEvt = Logger.Error().Stack()
-		}
-
-		// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
-		if len(div) > 0 {
-			LogEvt.Str("div", div)
-		}
-
-		// 사용자 (식별자) : 플랫폼 사용자 번호
-		if len(mmb) > 0 {
-			LogEvt.Str("mmb", mmb)
-		}
-
-		// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
-		if len(trx) > 0 {
-			LogEvt.Str("trx", trx)
-		}
-
-		if len(pLogKey) > 0 {
-			LogEvt.Str("logKey", pLogKey)
-		}
-
-		LogEvt.Msg(fmt.Sprint(args...))
+	// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
+	if len(trx) > 0 {
+		LogEvt.Str("trx", trx)
 	}
+
+	if len(pLogKey) > 0 {
+		LogEvt.Str("logKey", pLogKey)
+	}
+
+	LogEvt.Msg(fmt.Sprint(args...))
 }
 
 // https://github.com/nikoksr/notify

@@ -62,8 +62,6 @@ func init() {
 	//	panic(err)
 	//}
 
-	utility.InitLogger()
-
 	// 환경 YML 파일 로드
 	yamlFilePath, _ := filepath.Abs("./config.yml")
 	yamlFile, err := ioutil.ReadFile(yamlFilePath)
@@ -475,9 +473,13 @@ func main() {
 
 // printSystemInfo :
 func printSystemInfo(config bmlcommon.APIConfig) {
-	log.Println("----------------------------------------------------------------------")
-	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", PrintLogs(" + config.SystemLogFlag + " : " + config.SystemLogMode + ")")
-	log.Println("----------------------------------------------------------------------")
+	utility.Logger.Debug().
+		Str("System Run Mode", config.SystemRunMode).
+		Str("System Mode", config.SystemMode).
+		Str("System Version", config.SystemVersion).
+		Str("System Log Flag", config.SystemLogFlag).
+		Str("System Log Mode", config.SystemLogMode).
+		Send()
 }
 
 // requestBodyLog :
