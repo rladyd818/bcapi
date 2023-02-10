@@ -11,16 +11,17 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/gochain/gochain/v3/common"
-	"github.com/gochain/gochain/v3/core/types"
-	"github.com/gochain/gochain/v3/rpc"
-	"github.com/gochain/web3"
 	"gorm.io/gorm"
 	"math/big"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/gochain/v3/core/types"
+	"github.com/gochain/gochain/v3/rpc"
+	"github.com/gochain/web3"
 )
 
 const klaytnExtNftSyncPeriod = 10 * time.Second
@@ -32,25 +33,26 @@ const klaytnExtNftSyncDelay = 60 // 60 secs
 const klaytnExtNftSyncReconThr = 30
 const klaytnExtNftSyncRtnMax = 8
 
-const topicERC721TransferString = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"        // Transfer(address,address,uint256)
-const topicERC1155TransferSingleString = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62" // TransferSingle(address,address,address,uint256,uint256)
-const topicERC1155TransferBatchString = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb"  // TransferBatch(address,address,address,uint256[],uint256[])
+const erc721TransferHexString = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"        // Transfer(address,address,uint256)
+const erc1155TransferSingleHexString = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62" // TransferSingle(address,address,address,uint256,uint256)
+const erc1155TransferBatchHexString = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb"  // TransferBatch(address,address,address,uint256[],uint256[])
 
 var funcSig4Erc721 = []byte{0xC8, 0x7B, 0x56, 0xDD}  // tokenURI(uint256)
 var funcSig4Erc1155 = []byte{0x0E, 0x89, 0x34, 0x1C} // uri(uint256)
 
 var value1 = []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
 
-var topicList = []string{topicERC721TransferString, topicERC1155TransferSingleString, topicERC1155TransferBatchString}
+var klaytnTopicList = []string{erc721TransferHexString, erc1155TransferSingleHexString, erc1155TransferBatchHexString}
 
 // adding 3 nils to retrieve "4 indexed log" only
 // (erc20's "Transfer" event has the same signature(topic) with erc721's, but it has "3 indexed log")
-// furthermore, erc1155's "TransferSingle" and "TransferBatch" events have "4 indexed log" too
-var topics2Search = [][]string{topicList, nil, nil, nil}
+// furthermore, erc1155's "TransferSingle" and "TransferBatch" events have "4 indexed log" too.
+// *** doesn't work on ethereum ***
+var klaytnTopics2Search = [][]string{klaytnTopicList, nil, nil, nil}
 
-var topicERC721Transfer common.Hash
-var topicERC1155TransferSingle common.Hash
-var topicERC1155TransferBatch common.Hash
+var klaytnERC721TransferHash common.Hash
+var klaytnERC1155TransferSingleHash common.Hash
+var klaytnERC1155TransferBatchHash common.Hash
 
 type extnNft struct {
 	ExtnNftRegId string         `json:"external_nft_reg_id" gorm:"primary_key; column:extn_nft_reg_id"` //외부NFT등록ID
@@ -58,9 +60,9 @@ type extnNft struct {
 	ExtnNftStCd  string         `json:"external_nft_state_code" gorm:"column:extn_nft_st_cd"`           //외부NFT상태코드
 	BlkchnDvCd   string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                 //블록체인구분코드
 	SmctrtAddr   string         `json:"smartcontract_address" gorm:"column:smctrt_addr"`                //스마트컨트랙트주소
-	TrmWltAddr   string         `json:"tranmsn_wallet_address" gorm:"column:trms_wlt_addr"`             //전송지갑주소
+	TrmsWltAddr  string         `json:"tranmsn_wallet_address" gorm:"column:trms_wlt_addr"`             //전송지갑주소
 	TrsnId       string         `json:"transaction_id" gorm:"column:trsn_id"`                           //트랜잭션ID
-	NftTknId     int64          `json:"nft_token_id" gorm:"column:nft_tkn_id"`                          //NFT토큰ID
+	NftTknId     string         `json:"nft_token_id" gorm:"column:nft_tkn_id"`                          //NFT토큰ID
 	MmbRegId     string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                         //회원등록ID
 	WltRegSeq    int64          `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                       //지갑등록SEQ
 	ImgUrl       string         `json:"img_url" gorm:"column:img_url"`                                  //이미지URL
@@ -80,29 +82,27 @@ type klaytnExtNftSyncCtx struct {
 	dbErrFlag       bool
 }
 
-type extNftInfoType struct {
-	trsnId     common.Hash
-	blockHash  common.Hash
-	from       common.Address
-	to         common.Address
-	smctrt     common.Address
+type nftInfoType struct {
+	trsnId     string
+	from       string
+	to         string
+	smctrt     string
 	tknIds     [][]byte
 	values     [][]byte
-	tokenUris  []string
 	imageUris  []string
 	smctrtType string
 	mmbRegId   string
 }
 
 type extNftRtnResult struct {
-	info *extNftInfoType
+	info *nftInfoType
 	err  error
 }
 
 func setWork4KlaytnExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
-	topicERC721Transfer = common.HexToHash(topicERC721TransferString)
-	topicERC1155TransferSingle = common.HexToHash(topicERC1155TransferSingleString)
-	topicERC1155TransferBatch = common.HexToHash(topicERC1155TransferBatchString)
+	klaytnERC721TransferHash = common.HexToHash(erc721TransferHexString)
+	klaytnERC1155TransferSingleHash = common.HexToHash(erc1155TransferSingleHexString)
+	klaytnERC1155TransferBatchHash = common.HexToHash(erc1155TransferBatchHexString)
 
 	url := b.MustGet("klaytn_url").(string)
 	rClient, rErr := rpc.Dial(url)
@@ -208,10 +208,27 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 	}
 
 	var eventLogs []types.Log
-	eventLogs, err = klaytnsdkservice.GetLogs(workCtx.rClient, ctx, workCtx.lastBlockNum+1, latestBlockNum, nil, topics2Search, nil)
+	eventLogs, err = klaytnsdkservice.GetLogs(workCtx.rClient, ctx, workCtx.lastBlockNum+1, latestBlockNum, nil, klaytnTopics2Search, nil)
 	if err != nil {
-		workCtx.bcNodeCumErrNum++
-		return klaytnExtNftSyncPeriodError, err
+		if strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
+			for {
+				latestBlockNum -= (latestBlockNum - workCtx.lastBlockNum) / 2
+				eventLogs, err = klaytnsdkservice.GetLogs(workCtx.rClient, ctx, workCtx.lastBlockNum+1, latestBlockNum, nil, klaytnTopics2Search, nil)
+				if err == nil {
+					break
+				} else if (workCtx.lastBlockNum+1) == latestBlockNum && strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
+					// need admin alarm
+					utility.PrintLog(bcncommon.SystemLogTrace, "klaytnExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
+					break
+				} else if strings.Compare(err.Error(), "query returned more than 10000 results") != 0 {
+					workCtx.bcNodeCumErrNum++
+					return klaytnExtNftSyncPeriodError, err
+				}
+			}
+		} else {
+			workCtx.bcNodeCumErrNum++
+			return klaytnExtNftSyncPeriodError, err
+		}
 	}
 
 	utility.PrintLog(bcncommon.SystemLogTrace, "klaytnExtNftSyncTimerFunc", "Processing Blocks", workCtx.lastBlockNum+1, "~", latestBlockNum, " topicsFound:", len(eventLogs))
@@ -221,22 +238,22 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 	var smctrtType, mmbRegId string
 	var known bool
 
-	nftList := make([]extNftInfoType, 0, len(eventLogs))
+	nftList := make([]nftInfoType, 0, len(eventLogs))
 	for _, log := range eventLogs {
 		if log.Removed {
 			continue // ignoring removed log
 		}
 
 		switch log.Topics[0] {
-		case topicERC721Transfer:
+		case klaytnERC721TransferHash:
 			from = common.BytesToAddress(log.Topics[1].Bytes())
 			to = common.BytesToAddress(log.Topics[2].Bytes())
 
-		case topicERC1155TransferSingle:
+		case klaytnERC1155TransferSingleHash:
 			from = common.BytesToAddress(log.Topics[2].Bytes())
 			to = common.BytesToAddress(log.Topics[3].Bytes())
 
-		case topicERC1155TransferBatch:
+		case klaytnERC1155TransferBatchHash:
 			from = common.BytesToAddress(log.Topics[2].Bytes())
 			to = common.BytesToAddress(log.Topics[3].Bytes())
 
@@ -244,14 +261,14 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 			continue
 		}
 
-		// for test
-		//to = common.HexToAddress("A93eD5E9367497c6f221352955606db00beD6E3e")
+		// for test only
+		//to = common.HexToAddress("0a6f659E766306AaEC732b7373DC9a1cd8611fAf")
 
 		if known, mmbRegId = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
 			if known, _, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
 				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
-					case topicERC721Transfer:
+					case klaytnERC721TransferHash:
 						smctrtType = smctrtTpERC721
 						tknId = make([][]byte, 1, 1)
 						value = make([][]byte, 1, 1)
@@ -261,7 +278,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
 						utility.PrintLog(bcncommon.SystemLogTrace, "Tx721", msg)
 
-					case topicERC1155TransferSingle:
+					case klaytnERC1155TransferSingleHash:
 						smctrtType = smctrtTpERC1155
 						tknId = make([][]byte, 1, 1)
 						value = make([][]byte, 1, 1)
@@ -271,7 +288,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
 						utility.PrintLog(bcncommon.SystemLogTrace, "TxSgl", msg)
 
-					case topicERC1155TransferBatch:
+					case klaytnERC1155TransferBatchHash:
 						smctrtType = smctrtTpERC1155
 
 						idPtr := new(big.Int).SetBytes(log.Data[0:32]).Uint64()
@@ -308,7 +325,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 						continue
 					}
 
-					nftList = append(nftList, extNftInfoType{log.TxHash, log.BlockHash, from, to, log.Address, tknId, value, nil, nil, smctrtType, mmbRegId})
+					nftList = append(nftList, nftInfoType{log.TxHash.Hex()[2:], from.Hex()[2:], to.Hex()[2:], log.Address.Hex()[2:], tknId, value, nil, smctrtType, mmbRegId})
 				}
 			}
 		}
@@ -336,21 +353,15 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 	return delay, err
 }
 
-func klaytnExtNftSyncProcessList(w *batch.Work, ctx context.Context, extNftList []extNftInfoType) error {
+func klaytnExtNftSyncProcessList(w *batch.Work, ctx context.Context, extNftList []nftInfoType) error {
 	nftLen := len(extNftList)
 
 	//*
 	var idx, doneNum, errNum int
 	chDone := make(chan extNftRtnResult, klaytnExtNftSyncRtnMax)
 
-	if nftLen >= klaytnExtNftSyncRtnMax {
-		for ; idx < klaytnExtNftSyncRtnMax; idx++ {
-			go klaytnExtNftSyncProcess(w, ctx, &extNftList[idx], chDone)
-		}
-	} else {
-		for ; idx < nftLen; idx++ {
-			go klaytnExtNftSyncProcess(w, ctx, &extNftList[idx], chDone)
-		}
+	for idx = 0; idx < nftLen && idx < klaytnExtNftSyncRtnMax; idx++ {
+		go klaytnExtNftSyncProcess(w, ctx, &extNftList[idx], chDone)
 	}
 
 	for {
@@ -390,116 +401,97 @@ func klaytnExtNftSyncProcessList(w *batch.Work, ctx context.Context, extNftList 
 	//*/
 }
 
-func klaytnExtNftSyncProcess(w *batch.Work, ctx context.Context, nftInfo *extNftInfoType, chDone chan extNftRtnResult) {
-	tokenUris, err := klaytnGetTokenUri(w, nftInfo.to, nftInfo.smctrt, nftInfo.smctrtType, nftInfo.tknIds)
+func klaytnExtNftSyncProcess(w *batch.Work, ctx context.Context, nftInfo *nftInfoType, chDone chan extNftRtnResult) {
+	_ = ctx
+
+	tokenUris, err := klaytnGetTokenUri(w, nftInfo.smctrt, nftInfo.smctrtType, nftInfo.tknIds)
 	if err == nil {
-		if tokenUris == nil {
-			chDone <- extNftRtnResult{nftInfo, nil}
-			return
-		}
-
-		nftInfo.tokenUris = tokenUris
 		nftInfo.imageUris = make([]string, len(tokenUris), len(tokenUris))
-		var extTrackList []int
 
-		var bAccessFail bool
 		for idx, uri := range tokenUris {
 			if strings.HasSuffix(uri, ".png") || strings.HasSuffix(uri, ".jpg") || strings.HasSuffix(uri, ".jpeg") || strings.HasSuffix(uri, ".gif") {
-				// case for tokenUri is not uri of json file but imageUri itself
+				// in case of... tokenUri is not uri of json file but imageUri itself
 				nftInfo.imageUris[idx] = uri
+			} else if strings.HasPrefix(uri, "data:") {
+				// need admin alarm
+				// don't support embedded image in tokenUri... ignoring this case because it can't be processed
+				utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to process this event log. trsnId:"+nftInfo.trsnId)
+				nftInfo.imageUris[idx] = "[EMBEDDED IN TOKEN URI]"
 			} else {
-				nftInfo.imageUris[idx], err, bAccessFail = getImageUriFromTokenUri(uri)
+				nftInfo.imageUris[idx], err, _ = getImageUriFromTokenUri(uri)
 				if err != nil {
-					if bAccessFail {
-						extTrackList = append(extTrackList, idx)
-					} else {
-						// need to ignore this case because it can't be processed
-						// need admin alarm
-						utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to process this event log. trsnId:", nftInfo.trsnId.Hex())
-						chDone <- extNftRtnResult{nftInfo, nil}
-						return
-					}
+					// ignoring this case because it can't be processed
+					utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to get image url. trsnId:"+nftInfo.trsnId)
 				}
 			}
 		}
-
-		for _, uri := range nftInfo.imageUris {
-			utility.PrintLog(bcncommon.SystemLogTrace, "klaytnExtNftSyncProcess", "image URL:", uri)
-		}
-
-		regIdList, errDb := insertNftInfoIntoDb(w, ctx, nftInfo)
-		if errDb != nil {
-			chDone <- extNftRtnResult{nftInfo, errDb}
-		}
-
-		if len(extTrackList) > 0 && regIdList != nil {
-			err = putExtTrackList(nftInfo, regIdList, extTrackList)
-			if err != nil {
-				chDone <- extNftRtnResult{nftInfo, err}
-			}
-		}
-
-		chDone <- extNftRtnResult{nftInfo, nil}
-		return
 	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to get token from BC node")
-		chDone <- extNftRtnResult{nftInfo, err}
+		nftInfo.imageUris = make([]string, len(nftInfo.tknIds), len(nftInfo.tknIds))
+		for idx := 0; idx < len(nftInfo.imageUris); idx++ {
+			nftInfo.imageUris[idx] = "[NO TOKEN URI INFO]"
+		}
+	}
+
+	errDb := insertNftInfoIntoDb(w, blkchnDvCdKlaytn, nftInfo)
+	if errDb != nil {
+		chDone <- extNftRtnResult{nftInfo, errDb}
 		return
 	}
+
+	chDone <- extNftRtnResult{nftInfo, nil}
+	return
 }
 
-func klaytnGetTokenUri(w *batch.Work, mmbWlt, smctrt common.Address, smctrtType string, tknIds [][]byte) (tokenUris []string, err error) {
-	callMsgData := klaytnmodel.CallMsgData{
-		Client:   w.MustGet("klaytn").(web3.Client),
-		FromAddr: mmbWlt,
-		ToAddr:   smctrt,
-		Input:    make([]byte, 36, 36),
-		Value:    big.NewInt(0),
-	}
-
+func klaytnGetTokenUri(w *batch.Work, smctrt string, smctrtType string, tknIds [][]byte) (tokenUris []string, err error) {
+	var input []byte
 	switch smctrtType {
 	case smctrtTpERC721:
-		if len(tknIds) != 1 {
-			return nil, errors.New("ERC721 should have 1 token id per 1 log")
-		}
-
-		if makeInput(callMsgData.Input, funcSig4Erc721, tknIds[0]) != nil {
-			return nil, errors.New("wrong tknId format")
-		}
+		input = makeTokenUriInput(funcSig4Erc721, tknIds[0])
 
 	case smctrtTpERC1155:
-		if makeInput(callMsgData.Input, funcSig4Erc1155, tknIds[0]) != nil {
-			return nil, errors.New("wrong tknId format")
-		}
+		input = makeTokenUriInput(funcSig4Erc1155, tknIds[0])
 
 	default:
 		return nil, errors.New("unsupported smart contract type")
 	}
 
-	ret, errMsg, errCall := klaytnsdkutility.CallMsg(callMsgData)
-	if errMsg != "" {
-		if strings.Contains(errCall.Error(), "nonexistent token") {
+	if input == nil {
+		return nil, errors.New("wrong tknId format")
+	}
+
+	callMsgData := klaytnmodel.CallMsgData{
+		Client:   w.MustGet("klaytn").(web3.Client),
+		FromAddr: common.Address{},
+		ToAddr:   common.HexToAddress(smctrt),
+		Input:    input,
+		Value:    big.NewInt(0),
+	}
+
+	ret, _, errCall := klaytnsdkutility.CallMsg(callMsgData)
+	if errCall != nil {
+		errMsg := errCall.Error()
+		if strings.Contains(errMsg, "nonexistent token") {
 			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "NO token information from BC node. Is it burnt?")
-			return nil, nil
-		} else if strings.Contains(errCall.Error(), "execution reverted") {
+		} else if strings.Contains(errMsg, "execution reverted") {
 			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "failed to get the token due to BC node's internal error... could be burnt")
-			return nil, nil
+		} else {
+			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "failed to get the token due to BC node's internal error. err:"+errMsg)
 		}
 
-		return nil, errors.New(errMsg)
+		return nil, errCall
 	}
 
 	valuePtr := new(big.Int).SetBytes(ret[0:32]).Uint64()
 	valueLen := new(big.Int).SetBytes(ret[valuePtr : valuePtr+32]).Uint64()
 	if valueLen == 0 {
 		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "NO token information from BC node. Is it burnt?")
-		return nil, nil
+		return nil, errors.New("no token information from BC node (is it burnt?)")
 	}
 
 	tokenUriBase := string(ret[valuePtr+32 : valuePtr+32+valueLen])
-	if len(tokenUriBase) < 0 {
-		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "NO token information from BC node. Is it burnt?")
-		return nil, nil
+	if len(tokenUriBase) <= 0 {
+		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "failed to parse tokenUri string")
+		return nil, errors.New("failed to parse tokenUri string")
 	}
 
 	switch smctrtType {
@@ -521,25 +513,26 @@ func klaytnGetTokenUri(w *batch.Work, mmbWlt, smctrt common.Address, smctrtType 
 
 func getImageUriFromTokenUri(tokenUri string) (imageUri string, err error, bAccessFail bool) { // bAccessFail is set in case of timeout, not found
 	// change ipfs address to http proxy
-	if strings.Compare(strings.ToLower(tokenUri[0:7]), "ipfs://") == 0 {
+	if len(tokenUri) >= 7 && strings.Compare(strings.ToLower(tokenUri[0:7]), "ipfs://") == 0 {
 		tokenUri = "https://ipfs.io/ipfs/" + tokenUri[7:]
 	}
 
 	req, hErr := http.NewRequest("GET", tokenUri, nil)
 	if hErr != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", hErr)
-		return "", hErr, false
+		return "[FAILED TO GET JSON]", hErr, false
 	}
 
 	client := &http.Client{Timeout: 15 * time.Second}
 	resp, reqErr := client.Do(req)
 	if reqErr != nil {
 		if strings.Contains(reqErr.Error(), "deadline exceeded") {
-			return "", errors.New("timeout"), true
+			utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", reqErr)
+			return "[TIMED OUT TO GET JSON]", errors.New("timeout"), true
 		}
 
 		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", reqErr)
-		return "", reqErr, false
+		return "[FAILED TO GET JSON]", reqErr, false
 	}
 
 	defer func() {
@@ -554,15 +547,15 @@ func getImageUriFromTokenUri(tokenUri string) (imageUri string, err error, bAcce
 
 	case 403: // forbidden:
 		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromTokenUri", "forbidden to download NFT token. could be private", tokenUri)
-		return "", errors.New("forbidden"), true
+		return "[FORBIDDEN - JSON]", errors.New("forbidden"), true
 
 	case 404: // not found
 		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromTokenUri", "not found... failed to reach to NFT token.", tokenUri)
-		return "", errors.New("not found"), true
+		return "[NOT FOUND - JSON]", errors.New("not found"), true
 
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", "failed to get NFT token.", resp.Status)
-		return "", errors.New(resp.Status), false
+		return "[FAILED TO GET JSON]", errors.New(resp.Status), false
 	}
 
 	var erc1155TokenJsonType struct { // erc1155 json type includes all erc721 json type items in it
@@ -578,18 +571,30 @@ func getImageUriFromTokenUri(tokenUri string) (imageUri string, err error, bAcce
 	if err != nil {
 		// need admin alarm
 		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", "failed to decode NFT(token) info:", tokenUri, "err:", err)
-		return "", err, false
+		return "[WRONG JSON]", err, false
 	} else if strings.Compare(erc1155TokenJsonType.Image, "") == 0 {
-		errMsg := "NO image uri info in the token: " + tokenUri
+		errMsg := "NO image uri info in the token:" + tokenUri
 		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromTokenUri", errMsg)
-		return "", nil, false
+		return "[EMPTY]", nil, false
+	} else if strings.HasPrefix(erc1155TokenJsonType.Image, "data:") {
+		return "[EMBEDDED IN]" + tokenUri, nil, false
 	}
 
 	return erc1155TokenJsonType.Image, nil, false
 }
 
-func insertNftInfoIntoDb(w *batch.Work, ctx context.Context, nftInfo *extNftInfoType) (regIdList []string, err error) {
+func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType) (err error) {
 	db := w.MustGet("db").(*gorm.DB)
+
+	var coinTknCd string
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn:
+		coinTknCd = coinTknCdMafi
+	case blkchnDvCdEth:
+		coinTknCd = coinTknCdEth
+	default:
+		return errors.New("unsupported blkchnDvCd")
+	}
 
 	var existCheck struct {
 		WltRegSeq int64     `gorm:"column:wlt_reg_seq"`
@@ -597,39 +602,29 @@ func insertNftInfoIntoDb(w *batch.Work, ctx context.Context, nftInfo *extNftInfo
 		ExistNum  int       `gorm:"column:exist_num"`
 	}
 
-	trsnId := nftInfo.trsnId.Hex()[2:]
-	toAddr := nftInfo.to.Hex()[2:]
-	fromAddr := nftInfo.from.Hex()[2:]
-	smctrtAddr := nftInfo.smctrt.Hex()
+	smctrtAddr := "0x" + nftInfo.smctrt
 
 	dbFind := db.Table("mmb_wlt")
-	dbFind = dbFind.Select("wlt_reg_seq, now() AS svr_tm, (select count(*) from extn_nft where blkchn_dv_cd = ? AND trsn_id = ? AND smctrt_addr = ? AND nft_tkn_id = ?) AS exist_num", blkchnDvCdKlaytn, trsnId, smctrtAddr, new(big.Int).SetBytes(nftInfo.tknIds[0]).Int64())
-	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", toAddr, coinTknCdMafi)
+	dbFind = dbFind.Select("wlt_reg_seq, now() AS svr_tm, (select count(*) from extn_nft where blkchn_dv_cd = ? AND trsn_id = ? AND smctrt_addr = ? AND nft_tkn_id = ?) AS exist_num", blkchnDvCd, nftInfo.trsnId, smctrtAddr, new(big.Int).SetBytes(nftInfo.tknIds[0]).String())
+	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", nftInfo.to, coinTknCd)
 	dbFind = dbFind.Find(&existCheck)
 	if dbFind.Error != nil {
-		return nil, dbFind.Error
+		return dbFind.Error
 	} else if existCheck.ExistNum > 0 {
-		utility.PrintLog(bcncommon.SystemLogWarn, "klaytnExtNftSyncProcess", "Duplicate! seems like this transaction was already processed. trsnId:", nftInfo.trsnId.Hex())
-		return nil, nil
+		utility.PrintLog(bcncommon.SystemLogWarn, "insertNftInfoIntoDb", "Duplicate! seems like this transaction was already processed. trsnId:", nftInfo.trsnId)
+		return nil
 	}
 
-	client := w.MustGet("klaytn").(web3.Client)
-	pBlock, errBc := client.GetBlockByHash(ctx, nftInfo.blockHash.Hex(), false)
-	if errBc != nil {
-		return nil, errBc
-	}
-
-	extNftInfo := make([]extnNft, len(nftInfo.tokenUris), len(nftInfo.tokenUris))
-	regIdList = make([]string, len(nftInfo.tokenUris), len(nftInfo.tokenUris))
+	extNftInfo := make([]extnNft, len(nftInfo.imageUris), len(nftInfo.imageUris))
 	for idx := 0; idx < len(extNftInfo); idx++ {
 		extNftInfo[idx].ExtnNftRegId = utility.MakeBizID("EN", 4)
 		extNftInfo[idx].ExtnNftNo = utility.MakeBizNumber("EC", 18)
 		extNftInfo[idx].ExtnNftStCd = "NF01800001" //입금완료
-		extNftInfo[idx].BlkchnDvCd = blkchnDvCdKlaytn
+		extNftInfo[idx].BlkchnDvCd = blkchnDvCd
 		extNftInfo[idx].SmctrtAddr = smctrtAddr
-		extNftInfo[idx].TrmWltAddr = toAddr
-		extNftInfo[idx].TrsnId = trsnId
-		extNftInfo[idx].NftTknId = new(big.Int).SetBytes(nftInfo.tknIds[idx]).Int64()
+		extNftInfo[idx].TrmsWltAddr = nftInfo.to
+		extNftInfo[idx].TrsnId = nftInfo.trsnId
+		extNftInfo[idx].NftTknId = new(big.Int).SetBytes(nftInfo.tknIds[idx]).String()
 		extNftInfo[idx].MmbRegId = nftInfo.mmbRegId
 		extNftInfo[idx].WltRegSeq = existCheck.WltRegSeq
 		extNftInfo[idx].ImgUrl = nftInfo.imageUris[idx]
@@ -637,45 +632,24 @@ func insertNftInfoIntoDb(w *batch.Work, ctx context.Context, nftInfo *extNftInfo
 		//extNftInfo[idx].Regr
 		//extNftInfo[idx].Moddt
 		//extNftInfo[idx].Modifr
-		extNftInfo[idx].Wdrwday = pBlock.Timestamp
-		extNftInfo[idx].WdrwWltAddr = fromAddr
-
-		regIdList[idx] = extNftInfo[idx].ExtnNftRegId
+		extNftInfo[idx].Wdrwday = existCheck.SvrTm
+		extNftInfo[idx].WdrwWltAddr = nftInfo.from
 	}
 
 	dbCreate := db.Table("extn_nft").Create(extNftInfo)
 	if dbCreate.Error != nil {
-		return nil, dbCreate.Error
-	}
-
-	return regIdList, nil
-}
-
-func putExtTrackList(nftInfo *extNftInfoType, regIdList []string, idxList []int) (err error) {
-	//defer func() {
-	//	if r := recover(); r != nil {
-	//		utility.PrintLog(bcncommon.SystemLogError, "putExtTrackList", "PANIC...", r)
-	//		err = errors.New("panic recovered")
-	//	}
-	//}()
-	//
-	//rClient := utility.RedisInit()
-	//if rClient == nil {
-	//	return errors.New("failed to initialize redis")
-	//}
-	//defer rClient.Close()
-
-	for _, idx := range idxList {
-		utility.PrintLog(bcncommon.SystemLogError, "putExtTrackList", "need to track this image token:"+nftInfo.tokenUris[idx], "regId/Seq:"+regIdList[idx])
+		return dbCreate.Error
 	}
 
 	return nil
 }
 
-func makeInput(dst, funcSig, src []byte) error {
+func makeTokenUriInput(funcSig, src []byte) []byte {
+	dst := make([]byte, 36, 36)
+
 	sigLen := len(funcSig)
 	if len(src) > (len(dst) - sigLen) {
-		return errors.New("dst buffer is shorter than the src buffer")
+		return nil //errors.New("dst buffer is shorter than the src buffer")
 	}
 
 	for idx := 0; idx < sigLen; idx++ {
@@ -686,5 +660,5 @@ func makeInput(dst, funcSig, src []byte) error {
 		dst[sigLen+idx] = src[idx]
 	}
 
-	return nil
+	return dst
 }
