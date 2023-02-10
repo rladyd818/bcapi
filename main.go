@@ -48,19 +48,21 @@ var SystemLogFlag string = ""
 //SystemLogPrintMode : 로그 출력 모드 : F(파일), P(출력)
 var SystemLogPrintMode string = ""
 
-func main() {
+var useConfig bmlcommon.SysUseConfig // 환경설정
+var port string = ""                 // 서버 포트
+var logPath string = ""              // 로그 경로
+var dbTarget string = ""             // db 접속 경로
+var config bmlcommon.APIConfig       // API 환경설정
 
-	var config bmlcommon.APIConfig       // API 환경설정
-	var useConfig bmlcommon.SysUseConfig // 환경설정
-	var port string = ""                 // 서버 포트
-	var logPath string = ""              // 로그 경로
-	var dbTarget string = ""             // db 접속 경로
+func init() {
 
 	// 환경설정 로드 : 미사용
 	//err := godotenv.Load()
 	//if err != nil {
 	//	panic(err)
 	//}
+
+	utility.InitLogger()
 
 	// 환경 YML 파일 로드
 	yamlFilePath, _ := filepath.Abs("./config.yml")
@@ -117,6 +119,8 @@ func main() {
 		dbTarget = config.LocalService.DataBase.Target
 	default:
 	}
+}
+func main() {
 
 	ginEngine := gin.Default() // Gin 엔진 생성
 
