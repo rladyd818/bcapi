@@ -345,7 +345,7 @@ func MafCrdMing(db *gorm.DB, pClient web3.Client) (rslt bool, errCd string, errM
 
 				// 기 등록 Hash 체크
 				var hashCnt int64 = 0
-				db.Table("cart_nft").Where("CmbnRcgnValue = ?", imgHash).Count(&hashCnt)
+				db.Table("cart_nft").Where("cmbn_rcgn_value = ?", imgHash).Count(&hashCnt)
 
 				// 기 등록된 조합식별값(hash) 체크
 				if hashCnt > 0 {
