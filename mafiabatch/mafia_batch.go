@@ -132,7 +132,7 @@ func SetWorks(b *batch.Batch) (err error) {
 			{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
 			{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
 			{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
-			//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
+			{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
 			{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
 		}
 
