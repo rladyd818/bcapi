@@ -9,6 +9,7 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"gorm.io/gorm"
@@ -24,10 +25,10 @@ import (
 	"github.com/gochain/web3"
 )
 
-const klaytnExtNftSyncPeriod = 10 * time.Second
+const klaytnExtNftSyncPeriod = 15 * time.Second
 const klaytnExtNftSyncPeriodFast = 2 * time.Second
 const klaytnExtNftSyncPeriodError = 3 * time.Second
-const klaytnExtNftSyncBlockNum2Process = 25
+const klaytnExtNftSyncBlockNum2Process = 30
 const klaytnExtNftSyncBlockNum2ProcessFast = 50
 const klaytnExtNftSyncDelay = 60 // 60 secs
 const klaytnExtNftSyncReconThr = 30
@@ -88,15 +89,21 @@ type nftInfoType struct {
 	to         string
 	smctrt     string
 	tknIds     [][]byte
-	values     [][]byte
 	imageUris  []string
 	smctrtType string
-	mmbRegId   string
 }
 
 type extNftRtnResult struct {
 	info *nftInfoType
 	err  error
+}
+
+type erc1155TokenJsonType struct { // erc1155 json type includes all erc721 json type items in it
+	Name        string      `json:"name"`
+	Decimals    uint64      `json:"decimals"`
+	Description string      `json:"description"`
+	Image       string      `json:"image"`
+	Properties  interface{} `json:"properties"`
 }
 
 func setWork4KlaytnExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
@@ -235,7 +242,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 
 	var from, to common.Address
 	var tknId, value [][]byte
-	var smctrtType, mmbRegId string
+	var smctrtType string
 	var known bool
 
 	nftList := make([]nftInfoType, 0, len(eventLogs))
@@ -264,7 +271,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 		// for test only
 		//to = common.HexToAddress("0a6f659E766306AaEC732b7373DC9a1cd8611fAf")
 
-		if known, mmbRegId = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
+		if known, _ = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
 			if known, _, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
 				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
@@ -325,7 +332,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 						continue
 					}
 
-					nftList = append(nftList, nftInfoType{log.TxHash.Hex()[2:], from.Hex()[2:], to.Hex()[2:], log.Address.Hex()[2:], tknId, value, nil, smctrtType, mmbRegId})
+					nftList = append(nftList, nftInfoType{log.TxHash.Hex()[2:], from.Hex()[2:], to.Hex()[2:], log.Address.Hex()[2:], tknId, nil, smctrtType})
 				}
 			}
 		}
@@ -412,23 +419,35 @@ func klaytnExtNftSyncProcess(w *batch.Work, ctx context.Context, nftInfo *nftInf
 			if strings.HasSuffix(uri, ".png") || strings.HasSuffix(uri, ".jpg") || strings.HasSuffix(uri, ".jpeg") || strings.HasSuffix(uri, ".gif") {
 				// in case of... tokenUri is not uri of json file but imageUri itself
 				nftInfo.imageUris[idx] = uri
-			} else if strings.HasPrefix(uri, "data:") {
+			} else if strings.HasPrefix(uri, "data:image") {
 				// need admin alarm
 				// don't support embedded image in tokenUri... ignoring this case because it can't be processed
 				utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to process this event log. trsnId:"+nftInfo.trsnId)
-				nftInfo.imageUris[idx] = "[EMBEDDED IN TOKEN URI]"
+				nftInfo.imageUris[idx] = ""
+			} else if strings.HasPrefix(uri, "data:application/json") {
+				nftInfo.imageUris[idx], err = getImageUriFromJson(uri)
 			} else {
-				nftInfo.imageUris[idx], err, _ = getImageUriFromTokenUri(uri)
-				if err != nil {
-					// ignoring this case because it can't be processed
-					utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to get image url. trsnId:"+nftInfo.trsnId)
+				var bAccessFail bool
+				trialCnt := 1
+				for {
+					nftInfo.imageUris[idx], err, bAccessFail = getImageUriFromTokenUri(uri)
+					if err == nil {
+						break
+					} else if bAccessFail == false || trialCnt >= 3 {
+						// ignoring this case because it can't be processed
+						utility.PrintLog(bcncommon.SystemLogError, "klaytnExtNftSyncProcess", "failed to get image url. trsnId:"+nftInfo.trsnId)
+						break
+					}
+
+					trialCnt++
+					time.Sleep(1000 * time.Millisecond)
 				}
 			}
 		}
 	} else {
 		nftInfo.imageUris = make([]string, len(nftInfo.tknIds), len(nftInfo.tknIds))
 		for idx := 0; idx < len(nftInfo.imageUris); idx++ {
-			nftInfo.imageUris[idx] = "[NO TOKEN URI INFO]"
+			nftInfo.imageUris[idx] = ""
 		}
 	}
 
@@ -469,7 +488,7 @@ func klaytnGetTokenUri(w *batch.Work, smctrt string, smctrtType string, tknIds [
 
 	ret, _, errCall := klaytnsdkutility.CallMsg(callMsgData)
 	if errCall != nil {
-		errMsg := errCall.Error()
+		errMsg := strings.ToLower(errCall.Error())
 		if strings.Contains(errMsg, "nonexistent token") {
 			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnGetTokenUri", "NO token information from BC node. Is it burnt?")
 		} else if strings.Contains(errMsg, "execution reverted") {
@@ -512,9 +531,12 @@ func klaytnGetTokenUri(w *batch.Work, smctrt string, smctrtType string, tknIds [
 }
 
 func getImageUriFromTokenUri(tokenUri string) (imageUri string, err error, bAccessFail bool) { // bAccessFail is set in case of timeout, not found
+	timeoutVal := 15 * time.Second
+
 	// change ipfs address to http proxy
 	if len(tokenUri) >= 7 && strings.Compare(strings.ToLower(tokenUri[0:7]), "ipfs://") == 0 {
 		tokenUri = "https://ipfs.io/ipfs/" + tokenUri[7:]
+		timeoutVal = 20 * time.Second
 	}
 
 	req, hErr := http.NewRequest("GET", tokenUri, nil)
@@ -523,16 +545,20 @@ func getImageUriFromTokenUri(tokenUri string) (imageUri string, err error, bAcce
 		return "[FAILED TO GET JSON]", hErr, false
 	}
 
-	client := &http.Client{Timeout: 15 * time.Second}
+	client := &http.Client{Timeout: timeoutVal}
 	resp, reqErr := client.Do(req)
 	if reqErr != nil {
-		if strings.Contains(reqErr.Error(), "deadline exceeded") {
+		errMsg := strings.ToLower(reqErr.Error())
+		if strings.Contains(errMsg, "deadline exceeded") {
 			utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", reqErr)
-			return "[TIMED OUT TO GET JSON]", errors.New("timeout"), true
+			return "", reqErr, true
+		} else if strings.Contains(errMsg, "too many requests") {
+			utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", reqErr)
+			return "", reqErr, true
+		} else {
+			utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", reqErr)
+			return "[FAILED TO GET JSON]", reqErr, false
 		}
-
-		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", reqErr)
-		return "[FAILED TO GET JSON]", reqErr, false
 	}
 
 	defer func() {
@@ -547,40 +573,65 @@ func getImageUriFromTokenUri(tokenUri string) (imageUri string, err error, bAcce
 
 	case 403: // forbidden:
 		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromTokenUri", "forbidden to download NFT token. could be private", tokenUri)
-		return "[FORBIDDEN - JSON]", errors.New("forbidden"), true
+		return "", errors.New("forbidden"), false
 
 	case 404: // not found
 		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromTokenUri", "not found... failed to reach to NFT token.", tokenUri)
-		return "[NOT FOUND - JSON]", errors.New("not found"), true
+		return "", errors.New("not found"), false
 
 	default:
 		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", "failed to get NFT token.", resp.Status)
-		return "[FAILED TO GET JSON]", errors.New(resp.Status), false
+		return "", errors.New(resp.Status), false
 	}
 
-	var erc1155TokenJsonType struct { // erc1155 json type includes all erc721 json type items in it
-		Name        string      `json:"name"`
-		Decimals    uint64      `json:"decimals"`
-		Description string      `json:"description"`
-		Image       string      `json:"image"`
-		Properties  interface{} `json:"properties"`
-	}
-
+	var jsonToken erc1155TokenJsonType
 	dec := json.NewDecoder(resp.Body)
-	err = dec.Decode(&erc1155TokenJsonType)
+	err = dec.Decode(&jsonToken)
 	if err != nil {
 		// need admin alarm
 		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromTokenUri", "failed to decode NFT(token) info:", tokenUri, "err:", err)
-		return "[WRONG JSON]", err, false
-	} else if strings.Compare(erc1155TokenJsonType.Image, "") == 0 {
+		return "", err, false
+	} else if strings.Compare(jsonToken.Image, "") == 0 {
 		errMsg := "NO image uri info in the token:" + tokenUri
 		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromTokenUri", errMsg)
-		return "[EMPTY]", nil, false
-	} else if strings.HasPrefix(erc1155TokenJsonType.Image, "data:") {
-		return "[EMBEDDED IN]" + tokenUri, nil, false
+		return "", nil, false
+	} else if strings.HasPrefix(jsonToken.Image, "data:") {
+		return "", nil, false
 	}
 
-	return erc1155TokenJsonType.Image, nil, false
+	return jsonToken.Image, nil, false
+}
+
+func getImageUriFromJson(jsonStr string) (imageUri string, err error) {
+	var jsonByte []byte
+	if strings.HasPrefix(jsonStr, "data:application/json;utf8,") {
+		jsonByte = []byte(jsonStr[len("data:application/json;utf8,"):])
+	} else if strings.HasPrefix(jsonStr, "data:application/json;utf-8,") {
+		jsonByte = []byte(jsonStr[len("data:application/json;utf-8,"):])
+	} else if strings.HasPrefix(jsonStr, "data:application/json;base64,") {
+		jsonByte, err = base64.StdEncoding.DecodeString(jsonStr[len("data:application/json;base64,"):])
+		if err != nil {
+			return "", errors.New("failed to decode json in token")
+		}
+	} else {
+		jsonByte = []byte(jsonStr[len("data:application/json,"):])
+	}
+
+	var jsonToken erc1155TokenJsonType
+	err = json.Unmarshal(jsonByte, &jsonToken)
+	if err != nil {
+		// need admin alarm
+		utility.PrintLog(bcncommon.SystemLogError, "getImageUriFromJson", "failed to decode token json. err:", err)
+		return "", err
+	} else if strings.Compare(jsonToken.Image, "") == 0 {
+		errMsg := "NO image uri info in the token json:"
+		utility.PrintLog(bcncommon.SystemLogWarn, "getImageUriFromJson", errMsg)
+		return "", nil
+	} else if strings.HasPrefix(jsonToken.Image, "data:") {
+		return "", nil
+	}
+
+	return jsonToken.Image, nil
 }
 
 func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType) (err error) {
@@ -598,6 +649,7 @@ func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType)
 
 	var existCheck struct {
 		WltRegSeq int64     `gorm:"column:wlt_reg_seq"`
+		MmbRegId  string    `gorm:"column:mmb_reg_id"`
 		SvrTm     time.Time `gorm:"column:svr_tm"`
 		ExistNum  int       `gorm:"column:exist_num"`
 	}
@@ -605,7 +657,7 @@ func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType)
 	smctrtAddr := "0x" + nftInfo.smctrt
 
 	dbFind := db.Table("mmb_wlt")
-	dbFind = dbFind.Select("wlt_reg_seq, now() AS svr_tm, (select count(*) from extn_nft where blkchn_dv_cd = ? AND trsn_id = ? AND smctrt_addr = ? AND nft_tkn_id = ?) AS exist_num", blkchnDvCd, nftInfo.trsnId, smctrtAddr, new(big.Int).SetBytes(nftInfo.tknIds[0]).String())
+	dbFind = dbFind.Select("wlt_reg_seq, mmb_reg_id, now() AS svr_tm, (select count(*) from extn_nft where blkchn_dv_cd = ? AND trsn_id = ? AND smctrt_addr = ? AND nft_tkn_id = ?) AS exist_num", blkchnDvCd, nftInfo.trsnId, smctrtAddr, new(big.Int).SetBytes(nftInfo.tknIds[0]).String())
 	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", nftInfo.to, coinTknCd)
 	dbFind = dbFind.Find(&existCheck)
 	if dbFind.Error != nil {
@@ -625,7 +677,7 @@ func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType)
 		extNftInfo[idx].TrmsWltAddr = nftInfo.to
 		extNftInfo[idx].TrsnId = nftInfo.trsnId
 		extNftInfo[idx].NftTknId = new(big.Int).SetBytes(nftInfo.tknIds[idx]).String()
-		extNftInfo[idx].MmbRegId = nftInfo.mmbRegId
+		extNftInfo[idx].MmbRegId = existCheck.MmbRegId
 		extNftInfo[idx].WltRegSeq = existCheck.WltRegSeq
 		extNftInfo[idx].ImgUrl = nftInfo.imageUris[idx]
 		extNftInfo[idx].Regdt = existCheck.SvrTm
