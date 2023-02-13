@@ -72,9 +72,6 @@ const (
 
 	smctrtTpERC721  = "ERC721"
 	smctrtTpERC1155 = "ERC1155"
-
-	klaytnDecimals = 18
-	ethDecimals    = 18
 )
 
 const (
