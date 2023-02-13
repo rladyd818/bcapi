@@ -10,8 +10,9 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
-	"gorm.io/gorm"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -925,18 +926,18 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 회원가입카르텔운영자정보 생성
 		mmbNtryCartAdminInfo := dbmlmafiacart.MmbNtryCartAdminInfo{
-			CartRegId:       cartRegId,     //카르텔등록ID
-			MmbRegId:        cartOpenRegId, //회원등록ID
-			AdminAppottStCd: "CA00500001",  //운영자임명상태코드
-			AdminAuthRegdt:  srvrTime,      //운영자권한등록일
-			AllAuthYn:       "Y",           //전체권한여부
-			AdminMgntYn:     "Y",           //운영자관리여부
-			MmbMgntYn:       "Y",           //회원관리여부
-			NotiMttrRegYn:   "Y",           //공지사항등록여부
-			BrdCreYn:        "Y",           //게시판생성여부
-			MmbGrdMgntYn:    "Y",           //멤버등급관리여부
-			Regdt:           srvrTime,      //등록일
-			Regr:            cartOpenRegId, //등록자
+			CartRegId:         cartRegId,     //카르텔등록ID
+			MmbRegId:          cartOpenRegId, //회원등록ID
+			AdminAppottStCd:   "CA00500001",  //운영자임명상태코드
+			AdminAuthRegdt:    srvrTime,      //운영자권한등록일
+			CartAllAuthYn:     "Y",           //전체권한여부
+			CartAdminMgntYn:   "Y",           //운영자관리여부
+			CartMmbMgntYn:     "Y",           //회원관리여부
+			CartNotiMttrRegYn: "Y",           //공지사항등록여부
+			CartBrdCreYn:      "Y",           //게시판생성여부
+			CartMmbGrdMgntYn:  "Y",           //멤버등급관리여부
+			Regdt:             srvrTime,      //등록일
+			Regr:              cartOpenRegId, //등록자
 		}
 
 		if err := tx.Create(&mmbNtryCartAdminInfo).Error; err != nil {

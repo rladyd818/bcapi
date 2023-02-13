@@ -125,7 +125,7 @@ type CartNftInfo struct {
 	NftTknId          string `json:"nft_token_id"`            //NFT토큰ID
 }
 
-// 카르텔NFT상세정보조회의 카드정보부분
+// 카르텔NFT상세정보조회의 거래목록
 type CartNftTrscList struct {
 	DptwdlDtm string `json:"deptwidal_daytime"` //입출금일시
 	TrscId    string `json:"transaction_id"`    //거래ID
@@ -133,10 +133,19 @@ type CartNftTrscList struct {
 	StNm      string `json:"state_name"`        //상태명
 }
 
+// 카르텔NFT상세정보조회의 선물거래목록
+type CartNftGftTrscList struct {
+	GftDtm   string `json:"gift_daytime"`  //선물일시
+	FromNick string `json:"from_nickname"` //FROM닉네임
+	ToNick   string `json:"to_nickname"`   //TO닉네임
+	StNm     string `json:"state_name"`    //상태명
+}
+
 // 카르텔NFT상세정보조회 회신
 type CartNftDtlsInfoInqReply struct {
 	CartNftInfo
-	CartNftTrscList []CartNftTrscList `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
+	CartNftTrscList    []CartNftTrscList    `json:"cartl_nft_transaction_list"`      //카르텔NFT거래목록
+	CartNftGftTrscList []CartNftGftTrscList `json:"cartl_nft_gift_transaction_list"` //카르텔NFT선물거래목록
 }
 
 // 마피아NFT상세정보조회 요청
@@ -167,6 +176,28 @@ type MafNftDtlsInfoInqReply struct {
 	MafNftCrdInfo
 	NftCrdGftTrscList []NftCrdGftTrscList `json:"nft_card_gift_transaction_list"` //NFT카드선물거래목록
 	NftCrdTrscList    []NftCrdTrscList    `json:"nft_card_transaction_list"`      //NFT카드거래목록
+}
+
+type CartNftGftListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`    //회원번호
+	CartNftNo  string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+	PageNo     int64  `json:"page_number" binding:"required"`      //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`       //페이지당출력레코드수
+}
+
+type CartNftGftListInqReply struct {
+	CartNftGftTrscList []CartNftGftTrscList `json:"cartl_nft_gift_transaction_list"` //카르텔NFT선물거래목록
+}
+
+type CartNftTrscListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`    //회원번호
+	CartNftNo  string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+	PageNo     int64  `json:"page_number" binding:"required"`      //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`       //페이지당출력레코드수
+}
+
+type CartNftTrscListInqReply struct {
+	CartNftTrscList []CartNftTrscList `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
 }
 
 // Klaytn유틸리티NFT정보조회 요청
@@ -269,11 +300,20 @@ type MmbUtltyNftCrdRegInq struct {
 	RegRlsYn      string `json:"reg_release_fg" binding:"required"`         //등록해제여부
 }
 
-// 클레이튼선물요청
-type KlytGftReq struct {
+// 선물요청
+type GftReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
 	GftMmbNo        string `json:"gift_member_number" binding:"required"`      //선물회원번호
 	NftCrdNo        string `json:"nft_card_number" binding:"required"`         //NFT카드번호
+	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+
+// 카르텔NFT선물요청
+type CartNftGftReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	GftMmbNo        string `json:"gift_member_number" binding:"required"`      //선물회원번호
+	CartNftNo       string `json:"cartl_nft_number" binding:"required"`        //카르텔NFT번호
 	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
@@ -287,7 +327,7 @@ type NftTrscReq struct {
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 
-// KlaytnNFT거래요청 응답
+// NFT거래요청 응답
 type NftTrscReqReply struct {
 	NftCrdNo string `json:"nft_card_number"` //NFT카드번호
 	TrsnId   string `json:"transaction_id"`  //트랜잭션ID
@@ -321,4 +361,20 @@ type NftCrdMingReply struct {
 type ProfNftCrdSaveReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"required"` //NFT카드번호
+}
+
+// 카르텔NFT거래요청 요청
+type CartNftTrscReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
+	CartNftNo       string `json:"cartl_nft_number" binding:"required"`        //카르텔NFT번호         //NFT카드번호
+	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
+	WltAddr         string `json:"wallet_address" binding:"required"`          //지갑주소
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+
+// 카르텔NFT거래요청 응답
+type CartNftTrscReqReply struct {
+	CartNftNo string `json:"cartl_nft_number"` //카르텔NFT번호
+	TrsnId    string `json:"transaction_id"`   //트랜잭션ID
+	NftTknId  string `json:"nft_token_id"`     //NFT토큰ID
 }

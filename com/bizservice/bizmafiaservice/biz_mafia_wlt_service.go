@@ -183,6 +183,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	var comCdInfo []dbmlcommon.ComCdInfo
 	dbComCdInfo := dbTxInfo.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = ? AND use_yn = 'y'", pKlytWltCre.BlkchnDvCd).Scan(&comCdInfo)
 	if err := dbComCdInfo.Error; err != nil {
+		dbTxInfo.Rollback()
 		utility.PrintLog(bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbComCdInfo.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg

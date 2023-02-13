@@ -6,6 +6,7 @@ import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafianft "bcapi/com/bizmodels/mafia/nft"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
@@ -331,6 +332,29 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 		ret.CartNftTrscList = make([]bmlmafianft.CartNftTrscList, 0)
 	}
 
+	// 선물거래 내역
+	dbCartNftGftTrscInfo := db.Select(`
+		DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_dtm,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = tnsf_mmb_reg_id) as from_nick,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = udtk_mmb_reg_id) as to_nick,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = gft_trsc_st_cd), "") as st_nm
+	`)
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Table("cart_nft_gft_trsc_info")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Joins("JOIN cart_nft ON cart_nft.cart_nft_reg_id = cart_nft_gft_trsc_info.cart_nft_reg_id")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Where("cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Order("gft_trddy DESC")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Scan(&ret.CartNftGftTrscList)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->dbCartNftGftTrscInfo.Scan", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftDtlsInfoInqReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if ret.CartNftGftTrscList == nil {
+		ret.CartNftGftTrscList = make([]bmlmafianft.CartNftGftTrscList, 0)
+	}
+
 	return true, "", "", ret
 }
 
@@ -400,6 +424,74 @@ func NftTrscListInqReqInfo(db *gorm.DB, pNftTrscListInq *bmlmafianft.NftTrscList
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if ret.NftCrdTrscList == nil {
 		ret.NftCrdTrscList = make([]bmlmafianft.NftCrdTrscList, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// CartNftGftListInqReqInfo : 카르텔 NFT 선물 목록 조회
+// @Summary : db에서 카르텔NFT번호에 해당하는 선물목록 데이터를 가져온다
+// @Description :
+// @Param db *gorm.DB, pCartNftGftListInq *bmlmafianft.CartNftGftListInq
+// @Return bool, string, string, string, bmlmafianft.CartNftGftListInqReply
+func CartNftGftListInqReqInfo(db *gorm.DB, pCartNftGftListInq *bmlmafianft.CartNftGftListInq) (bool, string, string, bmlmafianft.CartNftGftListInqReply) {
+	var ret bmlmafianft.CartNftGftListInqReply
+
+	// 선물거래 내역
+	dbCartNftGftTrscInfo := db.Select(`
+		DATE_FORMAT(gft_trddy, '%Y.%m.%d %T') as gft_dtm,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = tnsf_mmb_reg_id) as from_nick,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = udtk_mmb_reg_id) as to_nick,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = gft_trsc_st_cd), "") as st_nm
+	`)
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Table("cart_nft_gft_trsc_info")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Joins("JOIN cart_nft ON cart_nft.cart_nft_reg_id = cart_nft_gft_trsc_info.cart_nft_reg_id")
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Where("cart_nft_no = ?", pCartNftGftListInq.CartNftNo)
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Scopes(utility.MblePaginate(int(pCartNftGftListInq.PageNo), int(pCartNftGftListInq.Pagerecnum), "gft_trddy DESC"))
+	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Scan(&ret.CartNftGftTrscList)
+	if err := dbCartNftGftTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftListInqReqInfo-->dbCartNftGftTrscInfo.Scan", "cart_nft_no", pCartNftGftListInq.CartNftNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftGftListInqReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if ret.CartNftGftTrscList == nil {
+		ret.CartNftGftTrscList = make([]bmlmafianft.CartNftGftTrscList, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// CartNftTrscListInqReqInfo : 카르텔 NFT 거래 목록 조회
+// @Summary : db에서 카르텔NFT번호에 해당하는 카드거래목록 데이터를 가져온다
+// @Description :
+// @Param db *gorm.DB, pCartNftTrscListInq *bmlmafianft.CartNftTrscListInq
+// @Return bool, string, string, string, bmlmafianft.CartNftTrscListInqReply
+func CartNftTrscListInqReqInfo(db *gorm.DB, pCartNftTrscListInq *bmlmafianft.CartNftTrscListInq) (bool, string, string, bmlmafianft.CartNftTrscListInqReply) {
+	var ret bmlmafianft.CartNftTrscListInqReply
+
+	// 입출금 내역
+	dbCartNftTrscInfo := db.Select(`
+		DATE_FORMAT(trddy, '%Y.%m.%d %T') as dptwdl_dtm,
+		pch_trsn_id as trsc_id,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = udtk_mmb_reg_id) as to_nick,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = nft_trsc_st_cd), "") as st_nm
+	`)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Table("cart_nft_trsc_info")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart_nft ON cart_nft.cart_nft_reg_id = cart_nft_trsc_info.cart_nft_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cart_nft_no = ?", pCartNftTrscListInq.CartNftNo)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Scopes(utility.MblePaginate(int(pCartNftTrscListInq.PageNo), int(pCartNftTrscListInq.Pagerecnum), "trddy DESC"))
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Scan(&ret.CartNftTrscList)
+	if err := dbCartNftTrscInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->Select", "cart_nft_no", pCartNftTrscListInq.CartNftNo)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
+		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftTrscListInqReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if ret.CartNftTrscList == nil {
+		ret.CartNftTrscList = make([]bmlmafianft.CartNftTrscList, 0)
 	}
 
 	return true, "", "", ret
@@ -670,17 +762,17 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 	return true, "", ""
 }
 
-// KlytGftReqJob : Klaytn 선물 요청
+// GftReqJob : 선물 요청
 // @Summary : 다른 이용자에게 NFT를 선물한다.
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, string
-func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+func GftReqJob(db *gorm.DB, pGftReq *bmlmafianft.GftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 핀번호 확인
-	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pGftReq.Pin_No)
 	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
 	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800017)
 		return false, bcnmafiacommon.E000800017, bcnmafiacommon.E000800017Msg
 	}
@@ -688,21 +780,21 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	// otp 동작 확인용 코드
 	code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GenerateCode", "otp GenerateCode error")
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->GenerateCode", "otp GenerateCode error")
 		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg
 	}
 
 	// otp체크
-	valid := totp.Validate(pKlytGftReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	valid := totp.Validate(pGftReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
 	if !valid {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->Validate", "OTP Invalid passcode!")
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->OTP code compare", "Generated otp code: ", code, "request otp code: ", pKlytGftReq.GoglOtimpCertNo)
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->Validate", "OTP Invalid passcode!")
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->OTP code compare", "Generated otp code: ", code, "request otp code: ", pGftReq.GoglOtimpCertNo)
 		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->GetSrvrTime")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008)
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
@@ -718,17 +810,17 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	dbStkHist := db.Select("CASE COUNT(reg_seq) WHEN 0 THEN false ELSE true END as is_stk")
 	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_hist")
 	dbStkHist = dbStkHist.Joins("JOIN nft_crd ON nft_crd.nft_crd_reg_id = mmb_nft_crd_stk_hist.nft_crd_reg_id")
-	dbStkHist = dbStkHist.Where("nft_crd_no = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", pKlytGftReq.NftCrdNo, pMmbInfo.MmbRegId)
+	dbStkHist = dbStkHist.Where("nft_crd_no = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", pGftReq.NftCrdNo, pMmbInfo.MmbRegId)
 	dbStkHist = dbStkHist.Scan(&isStk)
 	if err := dbStkHist.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->dbStkHist.Scan")
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->dbStkHist.Scan")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
 	// 스테이킹중인 카드일 때
 	if isStk {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->isStk", isStk)
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->isStk", isStk)
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008)
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
@@ -747,33 +839,33 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 		JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id
 		SET nft_crd.cur_ownr_mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = '%s'), nft_crd_hold_dv_cd = 'NF00900002', nft_crd.moddt = '%s'
 		WHERE nft_crd_no = '%s' AND mmb_no = '%s' AND utlty_crd_mont_yn = 'N' AND IFNULL(prof_nft_crd_reg_id, '') != nft_crd_reg_id
-	`, pKlytGftReq.GftMmbNo, nowTime.Format("2006-01-02 15:04:05.000"), pKlytGftReq.NftCrdNo, pKlytGftReq.MmbNo)
+	`, pGftReq.GftMmbNo, nowTime.Format("2006-01-02 15:04:05.000"), pGftReq.NftCrdNo, pGftReq.MmbNo)
 
 	// 에러 여부 및 조건에 부합하는 데이터가 실제 업데이트 되었는지 확인
 	if tx := dbGiftReqTx.Exec(nftCrdUpdateQuery); tx.Error != nil {
 		dbGiftReqTx.Rollback() // 에러시 rollback
-		utility.PrintLog(bcncommon.SystemLogError, "KlytGftReqJob-->Exec", tx.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "GftReqJob-->Exec", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, tx.Error.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	} else if tx.RowsAffected == 0 {
 		dbGiftReqTx.Rollback() // 에러시 rollback
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
+		utility.PrintLog(bcncommon.SystemLogInfo, "GftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800009, tx.RowsAffected)
 		return false, bcnmafiacommon.E000800009, bcnmafiacommon.E000800009Msg
 	}
 
 	// 위에서 해당 카드의 원래 소유주를 변경했으므로 선물받을 등록번호로 nft를 찾음
-	mmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.MmbNo)
-	giftMmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pKlytGftReq.GftMmbNo)
+	mmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pGftReq.MmbNo)
+	giftMmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pGftReq.GftMmbNo)
 	giftChainingTx := dbGiftReqTx.Select("nft_crd_reg_id, nft_tkn_id, (?), (?)", mmbRegIdQuery, giftMmbRegIdQuery)
 	giftChainingTx.Table("nft_crd")
 	giftChainingTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = nft_crd.cur_ownr_mmb_reg_id")
-	giftChainingTx.Where("nft_crd_no = ? AND mmb_no = ?", pKlytGftReq.NftCrdNo, pKlytGftReq.GftMmbNo)
+	giftChainingTx.Where("nft_crd_no = ? AND mmb_no = ?", pGftReq.NftCrdNo, pGftReq.GftMmbNo)
 
 	row := giftChainingTx.Row()
 	if err := row.Err(); err != nil {
 		dbGiftReqTx.Rollback() // 에러시 rollback
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Row", err.Error())
+		utility.PrintLog(bcncommon.SystemLogInfo, "GftReqJob-->Row", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
@@ -781,7 +873,7 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 	err = row.Scan(&nftCrdRegId, &nftTknId, &mmbRegId, &giftMmbRegId)
 	if err != nil {
 		dbGiftReqTx.Rollback() // 에러시 rollback
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogInfo, "GftReqJob-->Scan", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
@@ -800,14 +892,14 @@ func KlytGftReqJob(db *gorm.DB, pKlytGftReq *bmlmafianft.KlytGftReq, pMmbInfo bm
 
 	if tx := dbGiftReqTx.Create(&giftTrscData); tx.Error != nil {
 		dbGiftReqTx.Rollback() // 에러시 rollback
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Create", tx.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogInfo, "GftReqJob-->Create", tx.Error.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800010, tx.Error.Error())
 		return false, bcnmafiacommon.E000800010Msg, bcnmafiacommon.E000800010Msg
 	}
 
 	// 모든 과정에서 문제가 없으므로 커밋
 	if err := dbGiftReqTx.Commit().Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogInfo, "KlytGftReqJob-->Commit", err.Error())
+		utility.PrintLog(bcncommon.SystemLogInfo, "GftReqJob-->Commit", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
@@ -1605,6 +1697,467 @@ func ProfNftCrdSaveReqInfo(db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftC
 		utility.PrintLog(bcncommon.SystemLogError, "ProfNftCrdSaveReqInfo-->dbUpdateMmbInfo.UpdateColumns")
 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800004, dbUpdateMmbInfo.RowsAffected)
 		return false, bcnmafiacommon.E000800004, bcnmafiacommon.E000800004Msg
+	}
+
+	return true, "", ""
+}
+
+// CartNftTrscReqJob : 카르텔 NFT 거래 요청
+// @Summary : 다른 지갑으로 카르텔 NFT를 출금한다
+// @Description :
+// @Param db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
+// @Return bool, string, string, bmlmafianft.CartNftTrscReqReply
+func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafianft.CartNftTrscReqReply) {
+	var ret bmlmafianft.CartNftTrscReqReply
+
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftTrscReq.Pin_No)
+
+	var (
+		wltAddr, smctrtAddr, blkchnDvCd, targetRegId string
+		holdCoinQnt                                  decimal.Decimal
+	)
+
+	targetWltAddr := pCartNftTrscReq.WltAddr
+	if !strings.HasPrefix(pCartNftTrscReq.WltAddr, "0x") {
+		targetWltAddr = "0x" + pCartNftTrscReq.WltAddr
+	}
+
+	// 출금하려는 카드 정보 가져옴
+	var nftCrdInfo dbmlmafiacart.CartNft
+	dbCartNftInfo := db.Select("cn.cart_nft_reg_id, cn.nft_tkn_id, cn.biz_wlt_reg_id, cn.smctrt_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ? AND cn.cur_ownr_mmb_reg_id = ?", pCartNftTrscReq.CartNftNo, pMmbInfo.MmbRegId)
+	dbCartNftInfo = dbCartNftInfo.Take(&nftCrdInfo)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->dbCartNftInfo.Take", "card_number", pCartNftTrscReq.CartNftNo, "mmb_reg_id", pMmbInfo.MmbRegId)
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800012, err.Error())
+		return false, bcnmafiacommon.E000800012, bcnmafiacommon.E000800012Msg, bmlmafianft.CartNftTrscReqReply{}
+	}
+
+	dbMmbInfo := db.Select("mmb_wlt.mmb_reg_id").Table("mmb_info").Joins("JOIN mmb_wlt ON mmb_wlt.mmb_reg_id = mmb_info.mmb_reg_id").Where("wlt_addr = ? AND blkchn_dv_cd = mmb_wlt.blkchn_dv_cd AND coin_tkn_cd = ?", targetWltAddr[2:], bcnmafiacommon.CoinTknKlay).Find(&targetRegId)
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Scan", "wallet_address", targetWltAddr[2:])
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+	}
+	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001'", nftCrdInfo.SmctrtRegId)
+	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
+	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbMmbWltInfo = dbMmbWltInfo.Where("coin_tkn_cd = ? AND pin_no = ? AND mmb_info.mmb_no = ?", bcnmafiacommon.CoinTknKlay, hashPinNo, pMmbInfo.MmbNo)
+	row := dbMmbWltInfo.Row()
+
+	err := row.Scan(&wltAddr, &holdCoinQnt, &blkchnDvCd, &smctrtAddr)
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Scan")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+	}
+	wltAddr = "0x" + wltAddr
+
+	// // otp체크
+	// valid := totp.Validate(pCartNftTrscReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	// if !valid {
+	// 	utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Validate", "OTP Invalid passcode!")
+	// 	return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg, bmlmafianft.CartNftTrscReqReply{}
+	// }
+
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if strings.Compare(errMsg, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011)
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+	}
+
+	crdTrscData := dbmlmafiacart.CartNftTrscInfo{
+		CartNftTrscRegId: utility.MakeBizID("CT", 4),
+		CartNftRegId:     nftCrdInfo.CartNftRegId,
+		InoutDvCd:        "CM00600001",
+		TrscDvCd:         "NF00800002",
+		TnsfMmbRegId:     pMmbInfo.MmbRegId,
+		UdtkMmbRegId:     targetRegId,
+		UdtkWltAddr:      targetWltAddr[2:],
+		Trddy:            srvrTime,
+		TrscBlkchnDvCd:   blkchnDvCd,
+		TrscCoinTknCd:    bcnmafiacommon.CoinTknKlay,
+		TrscCoinQnt:      decimal.Decimal{},       // 코인혹은 토큰
+		TrscCommCoinQnt:  decimal.NewFromFloat(0), // 고정
+		TrscAmt:          0,
+		NftTknId:         nftCrdInfo.NftTknId,
+		PchTrsnId:        "",
+	}
+
+	var nftCrdStCd string
+	if strings.Compare(targetRegId, "") != 0 {
+		// 내부 -> 내부
+		crdTrscData.NftTrscStCd = "NF00700008"                            // 보유중
+		nftCrdStCd = "NF00300012"                                         // 출금완료
+		crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
+		crdTrscData.TnsfWltAddr = wltAddr[2:]
+
+		// nft_crd테이블에 카드 소유주 변경
+		dbGiftReqTx := db.Model(&dbmlmafiacart.CartNft{}).Where("cart_nft_reg_id = ?", nftCrdInfo.CartNftRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "cart_nft_st_cd": nftCrdStCd, "moddt": srvrTime})
+		if err := dbGiftReqTx.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Updates", "cart_nft_reg_id", nftCrdInfo.CartNftRegId, "cur_owner_mmb_reg_id", targetRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		if dbGiftReqTx.RowsAffected == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Updates result", "card소우쥬 업데이트 타겟이 존재하지 않음")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, dbGiftReqTx.RowsAffected)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+	} else {
+		// 내부 -> 외부
+
+		// NFT카드에 지정된 업무지갑 가져옴
+		var bizWlt dbmlmafiacommon.BizWlt
+		dbBizWltInfo := db.Select("wlt_addr, wlt_psw, hold_coin_qnt, hold_tkn_qnt").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = ?", bcnmafiacommon.ChainKlaytn, nftCrdInfo.BizWltRegId).Scan(&bizWlt)
+		if err := dbBizWltInfo.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->dbBizWltInfo.Scan", "biz_wlt_reg_id", nftCrdInfo.BizWltRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		// 업무지갑을 찾을 수 없는 경우도 오류로 간주
+		if dbBizWltInfo.RowsAffected == 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->dbBizWltInfo.RowsAffected", dbBizWltInfo.RowsAffected)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, dbBizWltInfo.RowsAffected)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		crdTrscData.TnsfWltAddr = bizWlt.WltAddr
+
+		bizWltAddr := "0x" + bizWlt.WltAddr
+		keyPath := filepath.Join(blkchnDvCd, bizWltAddr, bizWltAddr+".json")
+
+		// password 복호화
+		password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.MWk)
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->GetPassword")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		/*
+			가스비 측정 프로세스
+		*/
+		var (
+			value = hexutil.EncodeUint64(0)
+			data  = string(make([]byte, 0))
+			to    common.Address
+		)
+
+		// from
+		from := common.HexToAddress(bizWltAddr)
+
+		abiMap := klaytnsdkservice.GetAbiMap()
+
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap["BC00300003"], "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "NftTrscReqJob-->GetInputData", "from", bizWltAddr, "to", targetWltAddr, "id", nftCrdInfo.NftTknId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, errMsg)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		data = hexutil.Encode(input)
+
+		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
+		to = common.HexToAddress(smctrtAddr)
+
+		msg := map[string]interface{}{
+			"From":  from,
+			"To":    to,
+			"Value": value,
+			"Data":  data,
+		}
+
+		out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		// 카드 거래 정보 테이블에 수수료 입력
+		trscCommCoinQnt, err := decimal.NewFromString(out)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->NewFromString", "out", out)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+		crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
+
+		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+			Account:      bizWltAddr,
+			To:           smctrtAddr,
+			RegID:        pMmbInfo.MmbRegId,
+			FuncName:     "safeTransferFrom",
+			Path:         keyPath,
+			ContractType: "BC00300003",
+			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password:     password,
+		}
+
+		// 업무지갑에서 보유한 밸런스
+		BizHoldCoinQntFloat := bizWlt.HoldCoinQnt.BigFloat()
+
+		// 트랜잭션 수수료
+		transferFee := new(big.Float)
+		transferFee.SetString(out)
+
+		// 체인에 트랜잭션 수수료로 지불할 실제 밸런스 보유 확인
+		isOkRealBalance := IsEnoughRealCoins(bizWltAddr, transferFee, client)
+		if !isOkRealBalance {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->IsEnoughRealCoins")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, isOkRealBalance)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		// 업무 지갑 테이블에 밸런스 확인
+		isOkTable := IsEnoughCoinTkn(BizHoldCoinQntFloat, transferFee)
+		if !isOkTable {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->IsEnoughCoins")
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, isOkTable)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		// NFT 전송
+		tx, errMsg := klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		if strings.Compare(errMsg, "") != 0 {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->ExecNewTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "to", wltAddr, "id", nftCrdInfo.NftTknId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
+			return false, bcnmafiacommon.E000800014, bcnmafiacommon.E000800014Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+		crdTrscData.PchTrsnId = tx.Hash.String()[2:]
+
+		// 트랜잭션 상태 확인
+		var (
+			txStatus = bcnmafiacommon.TxStatusP
+			receipt  *klaytnsdkbmlcommon.ReceiptNew
+		)
+
+		for i := 0; i < 3; i++ {
+			time.Sleep(1 * time.Second)
+
+			isChecked, _ := klaytnsdkservice.CheckTxHash(tx, client)
+			if isChecked {
+				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
+				txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
+
+			}
+
+			// 성공 혹은 실패일 때는 루프 탈출
+			if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
+				break
+			}
+		}
+
+		switch txStatus {
+		case bcnmafiacommon.TxStatusP:
+			// pending상태일 때 redis로 코인 혹은 토큰 거래에 대한 transaction hash를 남김
+			crdTrscData.NftTrscStCd = "NF00700007" // 소유권이전중 : 양수자 결재 및 구매 처리
+			nftCrdStCd = "NF00300011"              // 출금중
+			hashString := tx.Hash.Hex()
+			utility.PrintLog(bcncommon.SystemLogInfo, "CartNftTrscReqJob-->pending job", hashString+" is pending")
+
+			rClient := utility.RedisInit()
+			defer rClient.Close()
+
+			redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+				NftCrdRegId: nftCrdInfo.CartNftRegId,
+				Function:    "safeTransferFrom",
+			}
+			if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+				utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->SetKey", err.Error())
+			}
+
+		case bcnmafiacommon.TxStatusS:
+			// 카드 거래 정보 테이블에 실제사용된 수수료 입력
+			realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
+			trscCommCoinQnt, err := decimal.NewFromString(realTxFee)
+			if err != nil {
+				utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
+				utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+				return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+			}
+
+			crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
+			crdTrscData.NftTrscStCd = "NF00700008"                            // 소유권이전완료 : 양수자 보유중시 완료
+			nftCrdStCd = "NF00300012"                                         // 출금완료
+			crdTrscData.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
+
+		case bcnmafiacommon.TxStatusF:
+			crdTrscData.NftTrscStCd = "NF00700012" // 구매실패 : 블록체인 처리 실패
+			nftCrdStCd = "NF00300004"              // 보유중
+		}
+
+		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+		if err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		// 업무 지갑에 보유코인수량 변경 반영
+		holdBalance := decimal.NewFromBigInt(balance, -18)
+		dbBizWltUpdateTransfer := db.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlt.BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
+			"hold_coin_qnt": holdBalance,
+			"moddt":         srvrTime,
+		})
+
+		if err := dbBizWltUpdateTransfer.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlt.BizWltRegId, "hold_coin_qnt", holdBalance.String())
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
+		// cart_nft테이블에 카드 소유주 변경
+		dbGiftReqTx := db.Model(&dbmlmafiacart.CartNft{}).Where("cart_nft_reg_id = ?", nftCrdInfo.CartNftRegId).Updates(map[string]interface{}{"cur_ownr_mmb_reg_id": targetRegId, "cart_nft_st_cd": nftCrdStCd, "moddt": srvrTime})
+		if err := dbGiftReqTx.Error; err != nil {
+			utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Updates", "cart_nft_reg_id", nftCrdInfo.CartNftRegId)
+			utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
+	}
+
+	ret.NftTknId = strconv.FormatInt(nftCrdInfo.NftTknId, 10)
+	ret.CartNftNo = pCartNftTrscReq.CartNftNo
+	ret.TrsnId = crdTrscData.PchTrsnId
+
+	// NFT 카드 거래 정보 테이블에 거래남김
+	if tx := db.Create(&crdTrscData); tx.Error != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftTrscReqJob-->Create")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// CartGftReqJob : 카르텔 NFT 선물 요청
+// @Summary : 다른 이용자에게 카르텔 NFT를 선물한다.
+// @Description :
+// @Param db db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq, pMmbInfo bmlmafiamem.MmbInfo
+// @Return bool, string, string, string
+func CartNftGftReqJob(db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+	// 핀번호 확인
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftGftReq.Pin_No)
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800017)
+		return false, bcnmafiacommon.E000800017, bcnmafiacommon.E000800017Msg
+	}
+
+	// otp 동작 확인용 코드
+	code, err := totp.GenerateCode(pMmbInfo.GoglOtimpKy, time.Now().UTC())
+	if err != nil {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftReqJob-->GenerateCode", "otp GenerateCode error")
+		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg
+	}
+
+	// otp체크
+	valid := totp.Validate(pCartNftGftReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftReqJob-->Validate", "OTP Invalid passcode!")
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftReqJob-->OTP code compare", "Generated otp code: ", code, "request otp code: ", pCartNftGftReq.GoglOtimpCertNo)
+		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg
+	}
+
+	srvrTime, errMsg := utility.GetSrvrTime(db)
+	if strings.Compare(errMsg, "") != 0 {
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftReqJob-->GetSrvrTime")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008)
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
+	}
+
+	var (
+		nftCrdRegId, mmbRegId, giftMmbRegId string
+		nftTknId                            int64
+		nowTime                             = srvrTime
+	)
+
+	// 선물하려는 카드를 가지고 있는 회원이 db상에서 실제로 카드를 가지고 있는지 확인 후 업데이트
+	// gorm에서 update와 join을 함께 사용할 수 있는 방법이 Exec이나 Raw밖에 없는 듯...
+	dbGiftReqTx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			dbGiftReqTx.Rollback()
+		}
+	}()
+
+	nftCrdUpdateQuery := fmt.Sprintf(`
+		UPDATE cart_nft cn
+		JOIN mmb_info mi ON mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id
+		SET cn.cur_ownr_mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = '%s'), cn.moddt = '%s'
+		WHERE cart_nft_no = '%s' AND mmb_no = '%s'
+	`, pCartNftGftReq.GftMmbNo, nowTime.Format("2006-01-02 15:04:05.000"), pCartNftGftReq.CartNftNo, pCartNftGftReq.MmbNo)
+
+	// 에러 여부 및 조건에 부합하는 데이터가 실제 업데이트 되었는지 확인
+	if tx := dbGiftReqTx.Exec(nftCrdUpdateQuery); tx.Error != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogError, "CartNftGftReqJob-->Exec")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, tx.Error.Error())
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
+	} else if tx.RowsAffected == 0 {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogInfo, "CartNftGftReqJob-->Exec result", "업데이트 조건에 부합하는 데이터 없음")
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800009, tx.RowsAffected)
+		return false, bcnmafiacommon.E000800009, bcnmafiacommon.E000800009Msg
+	}
+
+	// 위에서 해당 카드의 원래 소유주를 변경했으므로 선물받을 등록번호로 nft를 찾음
+	mmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pCartNftGftReq.MmbNo)
+	giftMmbRegIdQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pCartNftGftReq.GftMmbNo)
+	giftChainingTx := dbGiftReqTx.Select("cart_nft_reg_id, nft_tkn_id, (?), (?)", mmbRegIdQuery, giftMmbRegIdQuery)
+	giftChainingTx.Table("cart_nft")
+	giftChainingTx.Joins("JOIN mmb_info ON mmb_info.mmb_reg_id = cart_nft.cur_ownr_mmb_reg_id")
+	giftChainingTx.Where("cart_nft_no = ? AND mmb_no = ?", pCartNftGftReq.CartNftNo, pCartNftGftReq.GftMmbNo)
+
+	row := giftChainingTx.Row()
+	if err := row.Err(); err != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogInfo, "CartNftGftReqJob-->Row", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
+	}
+
+	err = row.Scan(&nftCrdRegId, &nftTknId, &mmbRegId, &giftMmbRegId)
+	if err != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogInfo, "CartNftGftReqJob-->Scan", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
+	}
+
+	// cart_nft_gft_trsc_info테이블에 선물거래정보 데이터 삽입
+	giftTrscData := dbmlmafiacart.CartNftGftTrscInfo{
+		CartNftGftTrscRegId: utility.MakeBizID("TG", 4),
+		CartNftRegId:        nftCrdRegId,
+		TnsfMmbRegId:        mmbRegId,
+		UdtkMmbRegId:        giftMmbRegId,
+		GftTrddy:            nowTime,
+		GftTrscStCd:         "NF00600002",
+		NftTknId:            nftTknId,
+		CartNftGftTrscNo:    utility.MakeBizNumber("TG", 18),
+	}
+
+	if tx := dbGiftReqTx.Create(&giftTrscData); tx.Error != nil {
+		dbGiftReqTx.Rollback() // 에러시 rollback
+		utility.PrintLog(bcncommon.SystemLogInfo, "CartNftGftReqJob-->Create", tx.Error.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800010, tx.Error.Error())
+		return false, bcnmafiacommon.E000800010Msg, bcnmafiacommon.E000800010Msg
+	}
+
+	// 모든 과정에서 문제가 없으므로 커밋
+	if err := dbGiftReqTx.Commit().Error; err != nil {
+		utility.PrintLog(bcncommon.SystemLogInfo, "CartNftGftReqJob-->Commit", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
+		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
 	}
 
 	return true, "", ""
