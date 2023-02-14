@@ -901,8 +901,13 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 생성한 카르텔의 개설자 등급 ID 조회
 		var cartRegGrdId string
-		d1 := tx.Select(`cart_mmb_grd_reg_id`).Take(`cart_mmb_grd`).Where(`cart_mmb_dv_cd = 'CA02500001' AND cart_reg_id = ?`, cartRegId)
+		d1 := tx.Select(`cart_mmb_grd_reg_id`).Table(`cart_mmb_grd`).Where(`cart_mmb_dv_cd = 'CA02500001' AND cart_reg_id = ?`, cartRegId)
 		err = d1.Find(&cartRegGrdId).Error
+		if err != nil {
+			tx.Rollback()
+			//utility.PrintLog(bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
+		}
 
 		// 회원 가입 카르텔 정보 생성
 		mmbNtryCartInfo := dbmlmafiacart.MmbNtryCartInfo{
@@ -1017,6 +1022,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		txErr := tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
+
 			utility.PrintLog(bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
