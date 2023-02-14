@@ -172,7 +172,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCart.POST("/commentdeclarationsave", ComentDclSaveReq)                    // W-MNG-CART-03-003	댓글 신고 저장 요청
 
 		// 카르텔 개설
-		rgMngApiCart.POST("/cartlregrequest", CartRegReq) // W-MNG-CART-03-001	카르텔 개설 (임시 : 용어사전 url 수정필요)
+		rgMngApiCart.POST("/cartlregrequest", CartRegReq) // W-MNG-CART-03-004	카르텔 개설 (임시 : 용어사전 url 수정필요)
 
 		// 게시물 신고 관리
 		rgMngApiCart.POST("/postdeclarationlistinquiry", PostDclListInqReq)          // W-MNG-CART-04-001 게시물 신고 목록 조회

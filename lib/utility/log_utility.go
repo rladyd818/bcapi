@@ -227,8 +227,7 @@ func InitLogger() {
 	}
 
 	// define log format : 시스템 모드에 따른 로그 출력방식 정의
-	//switch useConfig.SystemMode {
-	switch os.Args[2] {
+	switch useConfig.SystemMode {
 	case bcncommon.SystemModeLocal:
 		// simple format
 		Logger = zlog.Output(consoleWriter).With().
