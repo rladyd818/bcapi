@@ -3,6 +3,7 @@ package utility
 import (
 	"context"
 	"errors"
+	"gorm.io/gorm/logger"
 	"os"
 	"path/filepath"
 	"time"
@@ -111,30 +112,6 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		//}
 		res = blw.body.String()
 		PrintLog(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
-	}
-}
-
-// https://www.soberkoder.com/go-gorm-logging/
-// GormLogger struct
-type GormLogger struct{}
-
-// Print - Log Formatter
-func (*GormLogger) Print(v ...interface{}) {
-	switch v[0] {
-	case "sql":
-		LogEvt.
-			Str("module", "gorm").
-			Str("type", "sql").
-			Interface("rows_returned", v[5]).
-			Interface("src", v[1]).
-			Interface("values", v[4]).
-			Interface("duration", v[2]).
-			Msg(fmt.Sprint(v[3]))
-	case "log":
-		LogEvt.
-			Str("module", "gorm").
-			Str("type", "sql").
-			Msg(fmt.Sprint(v[2]))
 	}
 }
 
@@ -250,25 +227,25 @@ func InitLogger() {
 	}
 
 	// sampler - 메시지 중복 로그 처리
-	infoSampler := &zerolog.BurstSampler{
-		Burst:  3,
-		Period: 1 * time.Second,
-	}
-	warnSampler := &zerolog.BurstSampler{
-		Burst:  3,
-		Period: 1 * time.Second,
-		// Log every 5th message after exceeding the burst rate of 3 messages per
-		// second
-		NextSampler: &zerolog.BasicSampler{N: 5},
-	}
-	errorSampler := &zerolog.BasicSampler{N: 2}
-
-	Logger = Logger.
-		Sample(zerolog.LevelSampler{
-			WarnSampler:  warnSampler,
-			InfoSampler:  infoSampler,
-			ErrorSampler: errorSampler,
-		})
+	//infoSampler := &zerolog.BurstSampler{
+	//	Burst:  3,
+	//	Period: 1 * time.Second,
+	//}
+	//warnSampler := &zerolog.BurstSampler{
+	//	Burst:  3,
+	//	Period: 1 * time.Second,
+	//	// Log every 5th message after exceeding the burst rate of 3 messages per
+	//	// second
+	//	NextSampler: &zerolog.BasicSampler{N: 5},
+	//}
+	//errorSampler := &zerolog.BasicSampler{N: 2}
+	//
+	//Logger = Logger.
+	//	Sample(zerolog.LevelSampler{
+	//		WarnSampler:  warnSampler,
+	//		InfoSampler:  infoSampler,
+	//		ErrorSampler: errorSampler,
+	//	})
 
 	//for i := 1; i <= 10; i++ {
 	//	Logger.Info().Msgf("a message from the gods: %d", i)
@@ -427,3 +404,49 @@ func notifyTelegram(title, msg string) error {
 //
 //	wg.Wait()
 //}
+
+// https://www.soberkoder.com/go-gorm-logging/
+// GormLogger struct
+type GormLogger struct{}
+
+// Print - Log Formatter
+func (d *GormLogger) Print(v ...interface{}) {
+	switch v[0] {
+	case "sql":
+		LogEvt.
+			Str("module", "gorm").
+			Str("type", "sql").
+			Interface("rows_returned", v[5]).
+			Interface("src", v[1]).
+			Interface("values", v[4]).
+			Interface("duration", v[2]).
+			Msg(fmt.Sprint(v[3]))
+	case "log":
+		LogEvt.
+			Str("module", "gorm").
+			Str("type", "sql").
+			Msg(fmt.Sprint(v[2]))
+	}
+}
+
+func (d *GormLogger) LogMode(level logger.LogLevel) logger.Interface {
+	return d
+}
+func (d *GormLogger) Info(ctx context.Context, s string, i ...interface{}) {
+	Logger.Info().Msgf(s, i)
+}
+func (d *GormLogger) Warn(ctx context.Context, s string, i ...interface{}) {
+	Logger.Warn().Msgf(s, i)
+}
+func (d *GormLogger) Error(ctx context.Context, s string, i ...interface{}) {
+	Logger.Error().Msgf(s, i)
+}
+func (d *GormLogger) Trace(ctx context.Context, begin time.Time, fc func() (sql string, rowsAffected int64), err error) {
+	sql, rowsAffected := fc()
+	Logger.Info().
+		Str("sql", sql).
+		Int64("rowsAffected", rowsAffected).
+		Str("begin", begin.Format(time.RFC3339)).
+		Err(err).
+		Send()
+}
