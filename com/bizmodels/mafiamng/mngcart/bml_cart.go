@@ -243,6 +243,26 @@ type ComentDclSaveReqInfo struct {
 	ProcCtt          string `json:"process_contents" binding:"required"`                 //처리내용
 }
 
+// CartRegReq : 카르텔등록요청
+type CartRegReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNm      string `json:"cartl_name" binding:"required"`          //카르텔명
+	CartDestn   string `json:"cartl_desctn" binding:"required"`        //카르텔설명
+	NtryApvYn   string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
+	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
+	CartImgUrl  string `json:"cartl_img_url" binding:"required"`       //카르텔이미지URL
+}
+
+// CartRegReply : 카르텔등록회신
+type CartRegReply struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+}
+
+// NewCartNoInfo : 신규 CART NO
+type NewCartNoInfo struct {
+	NewCartNo string `json:"max_cartl_number" gorm:"column:cart_no"` //카르텔번호
+}
+
 // PostDclListReq - 게시물신고목록요청
 type PostDclListReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                  //관리자번호

@@ -24,14 +24,6 @@ func init() {
 
 }
 
-var (
-	// 이벤트기간검색구분코드에 따른 이벤트정보의 기간 컬럼명
-	evntSrcdyDv = map[string]string{
-		"EV00700001": "evnt_strdt",
-		"EV00700002": "evnt_enddt",
-	}
-)
-
 // EvntListInq : W-MNG-EVT-01-001	이벤트 목록 조회
 // @Summary :
 // @Description :
@@ -1481,12 +1473,11 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	if len(evntVotInfoNOptoList) > 0 {
 		// 이벤트 투표 정보 및 선택지 반환
 		for i, v := range evntVotInfoNOptoList {
-			if i == 1 {
+			if i == 0 {
 				reply.VotEvntNo = v.VotEvntNo
 				reply.VotEvntTypCd = v.VotEvntTypCd
 				reply.VotOptoTypCd = v.VotOptoTypCd
 			}
-			reply.ItemCnt = int64(i)
 
 			// 선택지 정보
 			item.ItemNo = v.ItemNo
@@ -1495,6 +1486,7 @@ func EvntVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			item.SrtSeq = v.SrtSeq
 			itemList = append(itemList, item)
 		}
+		reply.ItemCnt = int64(len(itemList))
 		reply.Opto.ItemList = itemList
 	}
 
@@ -1514,11 +1506,12 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	var (
 		reply bmlmngevt.EvntVotInfoSaveReply
 
-		evntInfo        dbmlmafiaevt.EvntInfo
-		votEvntOptos    []dbmlmafiaevt.VotEvntOpto
-		votEvntOpto     dbmlmafiaevt.VotEvntOpto
-		votEvntOptosDel []dbmlmafiaevt.VotEvntOpto
-		votEvnt         dbmlmafiaevt.VotEvnt
+		evntInfo           dbmlmafiaevt.EvntInfo
+		votEvntOptos       []dbmlmafiaevt.VotEvntOpto
+		votEvntOptosUpdOrg []dbmlmafiaevt.VotEvntOpto
+		votEvntOptosDel    []dbmlmafiaevt.VotEvntOpto
+		votEvntOpto        dbmlmafiaevt.VotEvntOpto
+		votEvnt            dbmlmafiaevt.VotEvnt
 
 		crdValid, tx  *gorm.DB
 		err, txErr    error
@@ -1601,43 +1594,59 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		// 기존의 선택항목을 모두 삭제할 선택항목에 추가
 		votEvntOptosDel = votEvntOptos
+		// 업데이트할 항목을 찾기 위해 복제
+		votEvntOptosUpdOrg = votEvntOptos
+		// 업데이트할 항목을 위해 비우기
+		votEvntOptos = make([]dbmlmafiaevt.VotEvntOpto, 0)
 
 		// 선택지 정보 업데이트
-		var targetYN bool // 항목이 기존에 있었는지의 여부
+		var addYN bool // 업데이트 항목에 추가 하였는지의 여부
 		for _, v := range pRequest.Opto.ItemList {
-			targetYN = false
+			addYN = false
 			// 해당 항목 정보 업데이트
 			if len(v.ItemNo) > 0 {
-				for i, w := range votEvntOptos {
-					if w.OptoNo == v.ItemNo {
-						w.ItemNm = v.ItemNm
-						w.RcgnValue = v.RcgnValue
-						w.SrtSeq = v.SrtSeq
-						w.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-						w.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
-						targetYN = true
+				for i := 0; i < len(votEvntOptosUpdOrg); i++ {
+					// 동일 항목이 있다면 업데이트 이므로 업데이트할 votEvntOptos에 추가
+					if strings.Compare(votEvntOptosUpdOrg[i].OptoNo, v.ItemNo) == 0 {
+						votEvntOpto.InitVotEvntOpto()
+						// 항목 구성
+						votEvntOpto.EvntRegId = votEvntOptosUpdOrg[i].EvntRegId
+						votEvntOpto.RegSeq = votEvntOptosUpdOrg[i].RegSeq
+						votEvntOpto.OptoNo = v.ItemNo
+						votEvntOpto.ItemNm = v.ItemNm
+						votEvntOpto.RcgnValue = v.RcgnValue
+						votEvntOpto.SrtSeq = v.SrtSeq
+						votEvntOpto.Regdt = votEvntOptosUpdOrg[i].Regdt
+						votEvntOpto.Regr = votEvntOptosUpdOrg[i].Regr
+						votEvntOpto.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+						votEvntOpto.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+
+						votEvntOptos = append(votEvntOptos, votEvntOpto)
+
+						addYN = true
 
 						// 업데이트할 항목들은 삭제할 선택항목(slice)에서 제외
 						copy(votEvntOptosDel[i:], votEvntOptosDel[i+1:])
 						votEvntOptosDel[len(votEvntOptosDel)-1] = dbmlmafiaevt.VotEvntOpto{}
 						votEvntOptosDel = votEvntOptosDel[:len(votEvntOptosDel)-1]
 
-						utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 업데이트할 항목", votEvntOptos[i].ItemNm)
+						utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 업데이트할 항목", votEvntOpto.ItemNm)
 						continue
 					}
 				}
 			}
 			// 없으면 항목 추가
-			if !targetYN {
+			if !addYN {
+				votEvntOpto.EvntRegId = votEvnt.EvntRegId
+				// 등록 시퀀스는 최대값에서 계속 증가시킴
+				maxOptoRegSeq = maxOptoRegSeq + 1
+				votEvntOpto.RegSeq = maxOptoRegSeq
 				votEvntOpto.OptoNo = utility.MakeBizNumber(bcnmngevt.PrefixNoVotOpto, bcnmngevt.SuffixNoVotOpto)
 				votEvntOpto.ItemNm = v.ItemNm
 				votEvntOpto.RcgnValue = v.RcgnValue
 				votEvntOpto.SrtSeq = v.SrtSeq
 				votEvntOpto.Regdt = srvrTime
 				votEvntOpto.Regr = pAdmnInfo.AdmnRegId
-				// 등록 시퀀스는 최대값에서 계속 증가시킴
-				maxOptoRegSeq = maxOptoRegSeq + 1
-				votEvntOpto.RegSeq = maxOptoRegSeq
 
 				utility.PrintLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOpto 업데이트시 추가할 항목", votEvntOpto.ItemNm)
 
@@ -1723,6 +1732,8 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 	crdValid = nil
 
+	utility.SprintfLog(bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos", votEvntOptos)
+
 	// 이벤트 투표 항목 정보 upsert
 	crdValid = tx.Clauses(clause.OnConflict{
 		UpdateAll: true,
@@ -1732,10 +1743,14 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvntOptos)", bcnmafiamngcommon.ME001100030, bcnmafiamngcommon.ME001100030Caus, bcnmafiamngcommon.ME001100030Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	if crdValid.RowsAffected != int64(len(pRequest.Opto.ItemList)) {
-		enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvntOptos)", bcnmafiamngcommon.ME001100031, bcnmafiamngcommon.ME001100031Caus, bcnmafiamngcommon.ME001100031Msg, errors.New("요청한 항목수 : "+strconv.Itoa(len(pRequest.Opto.ItemList))+", 추가된 항목수 : "+strconv.FormatInt(crdValid.RowsAffected, 10)))
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	//if crdValid.RowsAffected != int64(len(pRequest.Opto.ItemList)) {
+	//	enc = enc.NewErrNCode("EvntVotInfoSave --> Create(&votEvntOptos)", bcnmafiamngcommon.ME001100031, bcnmafiamngcommon.ME001100031Caus, bcnmafiamngcommon.ME001100031Msg,
+	//		errors.New("요청한 항목수 : "+strconv.Itoa(len(pRequest.Opto.ItemList))+
+	//			", 추가할 항목수 : "+strconv.FormatInt(int64(len(votEvntOptos)), 10)+
+	//			", 추가된 항목수 : "+strconv.FormatInt(crdValid.RowsAffected, 10)+
+	//			" - 정렬 순번(sort_seqen)이 중복이 있거나, 누락되면(누락되어도 파라미터 필수 확인에서 integer는 걸러지지 않고 0으로 간주되는 오류가 있음) 저장 항목수가 올바르지 않을 수 있어 오류로 나올 수 있음"))
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
 	crdValid = nil
 
 	// 업데이트시의 제외된 항목 삭제

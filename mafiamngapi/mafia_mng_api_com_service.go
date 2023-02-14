@@ -97,7 +97,7 @@ func ImgUpldReq(c *gin.Context) {
 		var apndFileRegUrlReplyInfo bmlmafiamngcommon.ApndFileRegUrlReplyInfo
 		var bucketUrl string
 
-		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
+		apndFileRegUrlReqInfo.AdmnNo = c.PostForm("admin_number")
 		apndFileRegUrlReqInfo.FileUpldCd = c.PostForm("file_upload_code")
 		apndFileRegUrlReqInfo.ApndFileDvCd = c.PostForm("appendix_file_div_code")
 		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
@@ -107,7 +107,8 @@ func ImgUpldReq(c *gin.Context) {
 			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
 
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			//bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
 			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)

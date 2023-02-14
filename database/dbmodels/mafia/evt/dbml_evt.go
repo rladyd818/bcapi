@@ -120,6 +120,19 @@ func (VotEvntOpto) TableName() string {
 	return "vot_evnt_opto"
 }
 
+func (veo *VotEvntOpto) InitVotEvntOpto() {
+	veo.EvntRegId = ""
+	veo.RegSeq = 0
+	veo.OptoNo = ""
+	veo.ItemNm = ""
+	veo.RcgnValue = ""
+	veo.SrtSeq = 0
+	veo.Regdt = time.Time{}
+	veo.Regr = ""
+	veo.Moddt = sql.NullTime{}
+	veo.Modifr = sql.NullString{}
+}
+
 // MmbVotEvntPtcnRslt : 회원투표이벤트참여결과
 type MmbVotEvntPtcnRslt struct {
 	MmbRegId    string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID

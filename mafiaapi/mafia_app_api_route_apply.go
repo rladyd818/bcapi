@@ -176,7 +176,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 지갑 생성
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq) // WLT-02-002 회원 지갑 입출금 목록 조회
-		rgAppApiWlt.POST("/walletwithdrawalrequest", KlytWltWdrwReq)                  // WLT-03-001 지갑 출금 요청
+		rgAppApiWlt.POST("/walletwithdrawalrequest", WltWdrwReq)                      // WLT-03-001 지갑 출금 요청
 	}
 
 	// NFT
@@ -189,14 +189,18 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/cartlnftdetilinfoinquiry", CartNftDtlsInfoInqReq)          // NFT-10-001 카르텔 NFT 상세 정보 조회
 		rgAppApiNft.POST("/giftlistinquiry", GftListInqReq)                           // NFT-02-002 선물 목록 조회
 		rgAppApiNft.POST("/nfttransactionlistinquiry", NftTrscListInqReq)             // NFT-02-003 NFT 거래 목록 조회
+		rgAppApiNft.POST("/cartlnftgiftlistinquiry", CartNftGftListInqReq)            // NFT-02-004 카르텔 NFT 선물 목록 조회
+		rgAppApiNft.POST("/cartlnfttransactionlistinquiry", CartNftTrscListInqReq)    // NFT-02-005 카르텔 NFT 거래 목록 조회
 		rgAppApiNft.POST("/utiltynftinfoinquiry", KlytUtltyNftDtlsInfoInqReq)         // NFT-03-001 유틸리티 NFT 상세 정보 조회
 		rgAppApiNft.POST("/nftmaininfoinquiry", NftMainInfoInqReq)                    // NFT-05-001 NFT 메인 정보 조회
 		rgAppApiNft.POST("/memberutiltynftcardlistinquiry", MmbUtltyNftCrdListInqReq) // NFT-05-002 회원 유틸리티 NFT 카드 목록 조회
 		rgAppApiNft.POST("/memberutiltynftcardreg", MmbUtltyNftCrdRegReq)             // NFT-05-004 회원 유틸리티 NFT 카드 등록
-		rgAppApiNft.POST("/giftrequest", KlytGftReq)                                  // NFT-06-001 Klaytn 선물 요청
+		rgAppApiNft.POST("/giftrequest", GftReq)                                      // NFT-06-001 선물 요청
+		rgAppApiNft.POST("/cartlnftgiftrequest", CartNftGftReq)                       // NFT-06-002 카르텔 NFT 선물 요청
 		rgAppApiNft.POST("/nfttransactionrequest", NftTrscReq)                        // NFT-07-001 NFT 거래 요청
+		rgAppApiNft.POST("/cartlnfttransactionrequest", CartNftTrscReq)               // NFT-07-002 카르텔 NFT 거래 요청
 		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                     // NFT-09-001 프로필 NFT 카드 저장
-		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                              // NFT-08-001  NFT 카드 민팅 요청
+		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                              // NFT-08-001 NFT 카드 민팅 요청
 
 	}
 
@@ -265,6 +269,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlundrbosdismsal", CartUndbosDisslReq)                      // CART-09-003	카르텔 언더보스 해임 요청
 		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq) // CART-09-004	카르텔 언더보스 권한 정책 조회
 		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
+
+		// 카르텔 회원 등급 관리
+		rgAppApiCart.POST("/cartlmembergradelistinquiry", CartMmbGrdListInqReq) // CART-09-006	카르텔 회원 등급 목록 조회 요청
+		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
+		rgAppApiCart.POST("/cartlmembergradedelete", CartMmbGrdDelReq)          // CART-09-008	카르텔 회원 등급 삭제 요청
 
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", brdListInqReq)                     // CART-10-001	게시판  목록  조회
@@ -342,6 +351,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 		//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
 		//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+		rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
 		rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
 		rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
 	}

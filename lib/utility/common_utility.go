@@ -5,6 +5,9 @@ import (
 	"crypto/sha512"
 	"encoding/json"
 	"fmt"
+	"github.com/rs/zerolog"
+	zlog "github.com/rs/zerolog/log"
+	"github.com/rs/zerolog/pkgerrors"
 	"io"
 	"io/ioutil"
 	"log"
@@ -359,7 +362,134 @@ func GetConfig() bmlcommon.SysUseConfig {
 }
 
 // PrintLog :
-func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
+func PrintLog_new(pLogMode string, pLogKey string, args ...interface{}) {
+	// log flag
+	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
+		return
+	}
+
+	// log mode : 시스템 로그 모드와 일치할 때만 로그 출력
+	if !strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
+		return
+	}
+
+	// print mode : file(F), console(P)
+	switch useConfig.SystemLogPrintMode {
+	case "F":
+		logrus.Println("")
+		fmt.Println("")
+	case "P":
+		var (
+			e      *zerolog.Event
+			logger zerolog.Logger
+
+			div string
+			mmb string
+			trx string
+		)
+
+		// 콜러 스택 출력을 위한 설정
+		zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
+		// unix time
+		//zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
+		zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
+
+		// new default logger
+		logger = zerolog.New(os.Stdout)
+
+		// default log format
+		//consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
+		consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: "2006-01-02 15:04:05"}
+
+		// define log format : 시스템 모드에 따른 로그 출력방식 정의
+		switch useConfig.SystemMode {
+		case "LOC":
+			//partsOrder := []string{"time", "level", "caller"}
+			//
+			//if len(div) > 0 {
+			//	partsOrder = append(partsOrder, "div")
+			//}
+			//
+			//if len(mmb) > 0 {
+			//	partsOrder = append(partsOrder, "mmb")
+			//}
+			//
+			//if len(trx) > 0 {
+			//	partsOrder = append(partsOrder, "trx")
+			//}
+			//
+			//if len(pLogKey) > 0 {
+			//	partsOrder = append(partsOrder, "pLogKey")
+			//}
+			//
+			//partsOrder = append(partsOrder, "message")
+			//
+			//logger = zlog.Output(zerolog.ConsoleWriter{Out: os.Stderr, PartsOrder: partsOrder})
+
+			// simple format
+			logger = zlog.Output(consoleWriter)
+		case "DEV":
+			// multiple format log output : both simple and json
+			multi := zerolog.MultiLevelWriter(consoleWriter, os.Stdout)
+			logger = zerolog.New(multi).With().Timestamp().Logger()
+		default:
+			// default json format
+		}
+
+		// log level
+		switch pLogMode {
+		case "I":
+			e = logger.Info()
+		case "D":
+			// 콜러를 출력하고 싶은데, 이곳에서 호출하기 때문에 이 함수가 항상 출력되고 있음
+			//logger = logger.With().Caller().Logger()
+			e = logger.Debug()
+		case "T":
+			e = logger.Trace()
+		case "W":
+			e = logger.Warn()
+		case "E":
+			// 에러인 경우 함수 콜러 스택 모두 출력
+			e = logger.Error().Stack()
+		}
+
+		// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
+		if len(div) > 0 {
+			e.Str("div", div)
+		}
+
+		// 사용자 (식별자) : 플랫폼 사용자 번호
+		if len(mmb) > 0 {
+			e.Str("mmb", mmb)
+		}
+
+		// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
+		if len(trx) > 0 {
+			e.Str("trx", trx)
+		}
+
+		if len(pLogKey) > 0 {
+			e.Str("logKey", pLogKey)
+		}
+
+		//_, file, no, ok := runtime.Caller(1)
+		//if ok {
+		//	e.Str("caller", fmt.Sprint(file, no))
+		//}
+		pc, fn, line, _ := runtime.Caller(1)
+		//e.Str("caller", getTail(runtime.FuncForPC(pc).Name(), "/")+"() "+"'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'")
+
+		// function name
+		e.Str("func", getTail(runtime.FuncForPC(pc).Name(), "/")+"()")
+		// file name and line
+		e.Str("file", getTail(fn, "/")+":"+strconv.Itoa(line))
+
+		e.Msg(fmt.Sprint(args...))
+	}
+}
+
+// PrintLog_old :
+func PrintLog_old(pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			switch useConfig.SystemLogPrintMode {

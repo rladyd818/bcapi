@@ -48,13 +48,13 @@ var SystemLogFlag string = ""
 //SystemLogPrintMode : 로그 출력 모드 : F(파일), P(출력)
 var SystemLogPrintMode string = ""
 
-func main() {
+var useConfig bmlcommon.SysUseConfig // 환경설정
+var port string = ""                 // 서버 포트
+var logPath string = ""              // 로그 경로
+var dbTarget string = ""             // db 접속 경로
+var config bmlcommon.APIConfig       // API 환경설정
 
-	var config bmlcommon.APIConfig       // API 환경설정
-	var useConfig bmlcommon.SysUseConfig // 환경설정
-	var port string = ""                 // 서버 포트
-	var logPath string = ""              // 로그 경로
-	var dbTarget string = ""             // db 접속 경로
+func init() {
 
 	// 환경설정 로드 : 미사용
 	//err := godotenv.Load()
@@ -117,6 +117,8 @@ func main() {
 		dbTarget = config.LocalService.DataBase.Target
 	default:
 	}
+}
+func main() {
 
 	ginEngine := gin.Default() // Gin 엔진 생성
 
@@ -471,9 +473,13 @@ func main() {
 
 // printSystemInfo :
 func printSystemInfo(config bmlcommon.APIConfig) {
-	log.Println("----------------------------------------------------------------------")
-	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", PrintLogs(" + config.SystemLogFlag + " : " + config.SystemLogMode + ")")
-	log.Println("----------------------------------------------------------------------")
+	utility.Logger.Debug().
+		Str("System Run Mode", config.SystemRunMode).
+		Str("System Mode", config.SystemMode).
+		Str("System Version", config.SystemVersion).
+		Str("System Log Flag", config.SystemLogFlag).
+		Str("System Log Mode", config.SystemLogMode).
+		Send()
 }
 
 // requestBodyLog :
