@@ -1387,6 +1387,18 @@ func GetCoinTknSlInfo(db *gorm.DB, nftSaleNo string, blkchnDvCd string, coinTknC
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.SaleCoinTknInfo{}
 	}
 
+	// 화폐에 대한 정보가 없을 땐 판매정보가 없어서 빈 값이거나, 잘못된 요청이 들어왔을 때
+	if strings.Compare(saleLegtDvCd, "") == 0 {
+		return true, "", "", bmlmafiadrp.SaleCoinTknInfo{
+			BlkchnDvCd:          saleCoinTkn.BlkchnDvCd,
+			SaleCoinTknCd:       saleCoinTkn.SaleCoinTknCd,
+			SaleCoinTknNm:       saleCoinTkn.SaleCoinTknNm,
+			DcBefSaleCoinTknQnt: "0",
+			SaleCoinTknQnt:      "0",
+			Dcrt:                0,
+		}
+	}
+
 	// klay price
 	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(coinTknCd, saleLegtDvCd)
 	utility.PrintLog(bcncommon.SystemLogInfo, "GetCoinTknSlInfo-->GetCoinLegtPriceRatio", "coinBasePrice", coinBasePrice.String())

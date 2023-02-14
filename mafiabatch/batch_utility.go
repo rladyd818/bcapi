@@ -194,18 +194,18 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 }
 
 func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, operatorAddr, smctrtAddr, smctrtCd string) (bool, error) {
+	owner := klaytncommon.HexToAddress(ownerAddr)
+	operator := klaytncommon.HexToAddress(operatorAddr)
+	smctrt := klaytncommon.HexToAddress(smctrtAddr)
+
+	abiMap := klaytnsdkservice.GetAbiMap()
+	input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCd], "isApprovedForAll", owner, operator)
+	if strings.Compare(errMsg, "") != 0 {
+		return false, errors.New(errMsg)
+	}
+
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
-		owner := klaytncommon.HexToAddress(ownerAddr)
-		operator := klaytncommon.HexToAddress(operatorAddr)
-		smctrt := klaytncommon.HexToAddress(smctrtAddr)
-
-		abiMap := klaytnsdkservice.GetAbiMap()
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCd], "isApprovedForAll", owner, operator)
-		if strings.Compare(errMsg, "") != 0 {
-			return false, errors.New(errMsg)
-		}
-
 		msg := web3.CallMsg{
 			From:  &owner,
 			To:    &smctrt,
@@ -226,19 +226,9 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 		}
 
 	case blkchnDvCdEth:
-		owner := ethcommon.HexToAddress(ownerAddr)
-		operator := ethcommon.HexToAddress(operatorAddr)
-		smctrt := ethcommon.HexToAddress(smctrtAddr)
-
-		abiMap := klaytnsdkservice.GetAbiMap()
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCd], "isApprovedForAll", owner, operator)
-		if strings.Compare(errMsg, "") != 0 {
-			return false, errors.New(errMsg)
-		}
-
 		msg := ethereum.CallMsg{
-			From:  owner,
-			To:    &smctrt,
+			From:  ethcommon.Address(owner),
+			To:    (*ethcommon.Address)(&smctrt),
 			Value: big.NewInt(0),
 			Data:  input,
 		}
@@ -263,6 +253,8 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fromAddr, toAddr string, value *big.Int) (*big.Int, decimal.Decimal, int64, int64, error) {
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
+		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
+
 		msg := map[string]interface{}{
 			"From":  klaytncommon.HexToAddress(fromAddr),
 			"To":    klaytncommon.HexToAddress(toAddr),
@@ -282,10 +274,12 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 			return nil, decimal.Zero, 0, 0, err
 		}
 
-		feeBig := feeDec.Shift(18).BigInt()
+		feeBig := feeDec.Shift(coinDecimals).BigInt()
 		return feeBig, feeDec, gasPrice, gasUsed, nil
 
 	case blkchnDvCdEth:
+		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
+
 		gasPriceBig, gasUsedTemp, err := ethEstimateGas(w, ctx, fromAddr, toAddr, value, nil)
 		if err != nil {
 			return nil, decimal.Zero, 0, 0, err
@@ -295,7 +289,7 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 		gasUsed := int64(gasUsedTemp)
 
 		feeBig := new(big.Int).Mul(gasPriceBig, big.NewInt(gasUsed))
-		feeDec := decimal.NewFromBigInt(feeBig, -ethDecimals)
+		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
 
 		return feeBig, feeDec, gasPrice, gasUsed, nil
 
@@ -376,6 +370,7 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 		var gasPrice, gasUsed int64
 		var feeDec decimal.Decimal
 		var err error
+		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
 
 		// set address - 12bytes 0x00 + 20bytes address
 		spenderWlt := klaytncommon.HexToAddress("0x" + mmbWltAddr) // switching 'mmb' and 'spender' addresses to avoid insufficient balance
@@ -401,10 +396,12 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 			return nil, decimal.Zero, 0, 0, err
 		}
 
-		feeBig := feeDec.Shift(18).BigInt()
+		feeBig := feeDec.Shift(coinDecimals).BigInt()
 		return feeBig, feeDec, gasPrice, gasUsed, nil
 
 	case blkchnDvCdEth:
+		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
+
 		// set address - 12bytes 0x00 + 20bytes address
 		operatorWlt := ethcommon.HexToAddress("0x" + bizWltAddr)
 		for i := 0; i < 20; i++ {
@@ -420,7 +417,7 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 		gasUsed := int64(gasUsedTemp)
 
 		feeBig := new(big.Int).Mul(gasPriceBig, big.NewInt(gasUsed))
-		feeDec := decimal.NewFromBigInt(feeBig, -ethDecimals)
+		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
 
 		return feeBig, feeDec, gasPrice, gasUsed, nil
 
