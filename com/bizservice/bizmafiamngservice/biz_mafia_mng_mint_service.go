@@ -857,6 +857,8 @@ func CartNftCre(db *gorm.DB, pCartNftMintReq CartNftMintReq, pWeb3client web3.Cl
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
+	time.Sleep(time.Second * 10) // klay mint 지연 시간 발생 : 민팅 오류 발생으로 추가함
+
 	var (
 		txStatus = bcnmafiacommon.TxStatusP
 		receipt  *klaytnsdkbmlcommon.ReceiptNew
