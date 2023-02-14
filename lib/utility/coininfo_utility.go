@@ -52,12 +52,12 @@ type coinSyncCtxType struct {
 
 var coinSyncCtx coinSyncCtxType
 
-type coinPriceInfo struct {
+type coinTknMrkpInfo struct {
 	coinTknQnt decimal.Decimal
 	legtPrice  decimal.Decimal
 }
 
-var coinPriceInUsd = make(map[string]coinPriceInfo)
+var coinTknPriceList = make(map[string]map[string]coinTknMrkpInfo)
 
 func init() {
 	if strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaWebAPI) != 0 && strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaMngWebAPI) != 0 {
@@ -90,7 +90,7 @@ func init() {
 				nextSync, err = syncCoinPriceInfoFromDb(&coinSyncCtx)
 				if err != nil {
 					if coinSyncCtx.selfLoadTm.Before(time.Now()) {
-						_ = getPriceDirect(&coinSyncCtx, bcnmafiacommon.LegtUsd)
+						_ = getPriceDirect(&coinSyncCtx, "")
 					}
 				}
 
@@ -300,18 +300,16 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 		coinSyncCtx.mu4Info.Lock()
 		defer coinSyncCtx.mu4Info.Unlock()
 
+		// erase all
+		coinTknPriceList = make(map[string]map[string]coinTknMrkpInfo)
+
 		// set coinPrice info
 		for _, info := range priceInfo {
-			switch info.LegtDvCd {
-			case bcnmafiacommon.LegtUsd:
-				coinPriceInUsd[info.CoinTknCd] = coinPriceInfo{info.CoinTknQnt, info.LegtPrice}
-
-			//case bcnmafiacommon.LegtKrw:
-			//	coinPriceInKrw[info.CoinTknCd] = coinPriceInfo{info.CoinTknQnt, info.LegtPrice}
-
-			default:
-				// not implemented
+			if _, exist := coinTknPriceList[info.LegtDvCd]; !exist {
+				coinTknPriceList[info.LegtDvCd] = make(map[string]coinTknMrkpInfo)
 			}
+
+			coinTknPriceList[info.LegtDvCd][info.CoinTknCd] = coinTknMrkpInfo{info.CoinTknQnt, info.LegtPrice}
 		}
 
 		now := time.Now()
@@ -337,7 +335,7 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 		bcnmafiacommon.CoinTknEth:     "ethereum",
 		bcnmafiacommon.CoinTknKlay:    "klay-token",
 		bcnmafiacommon.CoinTknEthReap: "reapchain",
-		"temp USDT":                   "tether",
+		"tempUSDT":                    "tether",
 	}
 
 	ids := ""
@@ -346,21 +344,23 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	}
 	ids = ids[:len(ids)-1]
 
-	var currency string
-	var coinPriceList map[string]coinPriceInfo
-
-	switch legtDvCd {
-	case bcnmafiacommon.LegtUsd:
-		currency = "usd"
-		coinPriceList = coinPriceInUsd
-	//case bcnmafiacommon.LegtKrw:
-	//	currency = "krw"
-	//	coinPriceList = coinPriceInKrw
-	default:
+	var currencyStr string
+	currencies := map[string]string{}
+	if strings.Compare(legtDvCd, "") == 0 {
+		currencyStr = "usd,krw"
+		currencies[bcnmafiacommon.LegtKrw] = "krw"
+		currencies[bcnmafiacommon.LegtUsd] = "usd"
+	} else if strings.Compare(legtDvCd, bcnmafiacommon.LegtKrw) == 0 {
+		currencyStr = "krw"
+		currencies[bcnmafiacommon.LegtKrw] = "krw"
+	} else if strings.Compare(legtDvCd, bcnmafiacommon.LegtUsd) == 0 {
+		currencyStr = "usd"
+		currencies[bcnmafiacommon.LegtUsd] = "usd"
+	} else {
 		return errors.New("unsupported legtDvCd")
 	}
 
-	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=" + currency)
+	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=" + currencyStr)
 	if hErr != nil {
 		return hErr
 	}
@@ -379,25 +379,32 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 		return err
 	}
 
+	priceList := make(map[string]map[string]coinTknMrkpInfo)
+	for legtDvCd2, currency := range currencies {
+		priceList[legtDvCd2] = make(map[string]coinTknMrkpInfo)
+
+		for coinTknCd, apiId := range apiIds {
+			if _, exist := coinInfo[apiId]; !exist {
+				return errors.New("failed to get price info from CoinGecko")
+			}
+
+			if _, exist := coinInfo[apiId][currency]; !exist && coinInfo[apiId][currency] == 0 {
+				return errors.New("failed to get price info from CoinGecko")
+			}
+
+			if strings.Compare(coinTknCd, "tempUSDT") == 0 {
+				mafiPrice := coinInfo[apiId][currency] * mafiPriceInUsdt
+				priceList[legtDvCd2][bcnmafiacommon.CoinTknKlayMafi] = coinTknMrkpInfo{decimal.NewFromFloat(1 / mafiPrice), decimal.NewFromFloat(mafiPrice)}
+			} else {
+				priceList[legtDvCd2][coinTknCd] = coinTknMrkpInfo{decimal.NewFromFloat(1 / coinInfo[apiId][currency]), decimal.NewFromFloat(coinInfo[apiId][currency])}
+			}
+		}
+	}
+
 	ctx.mu4Info.Lock()
 	defer ctx.mu4Info.Unlock()
 
-	for coinTknCd, apiId := range apiIds {
-		if _, exist := coinInfo[apiId]; !exist {
-			return errors.New("failed to get price info from CoinGecko")
-		}
-
-		if _, exist := coinInfo[apiId][currency]; !exist && coinInfo[apiId][currency] == 0 {
-			return errors.New("failed to get price info from CoinGecko")
-		}
-
-		if strings.Compare(coinTknCd, "temp USDT") == 0 {
-			mafiPrice := coinInfo[apiId][currency] * mafiPriceInUsdt
-			coinPriceList[bcnmafiacommon.CoinTknKlayMafi] = coinPriceInfo{decimal.NewFromFloat(1 / mafiPrice), decimal.NewFromFloat(mafiPrice)}
-		} else {
-			coinPriceList[coinTknCd] = coinPriceInfo{decimal.NewFromFloat(1 / coinInfo[apiId][currency]), decimal.NewFromFloat(coinInfo[apiId][currency])}
-		}
-	}
+	coinTknPriceList = priceList
 
 	now := time.Now()
 	ctx.exprTm = now.Add(coinPriceExprPeriod)
@@ -409,30 +416,23 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 }
 
 func GetCoinLegtPriceRatio(coinTknCd, legtDvCd string) (coinTknQnt, legtPrice decimal.Decimal, err error) {
-	var coin map[string]coinPriceInfo
-
-	switch legtDvCd {
-	case bcnmafiacommon.LegtUsd:
-		coin = coinPriceInUsd
-	//case bcnmafiacommon.LegtKrw:
-	//	coin = coinPriceInKrw
-	default:
-		return decimal.Zero, decimal.Zero, errors.New("unsupported legtDvCd")
-	}
-
 	coinSyncCtx.mu4Info.Lock()
 	defer coinSyncCtx.mu4Info.Unlock()
 
-	if value, exist := coin[coinTknCd]; exist {
-		// check whether it is expired and return
-		if time.Now().Before(coinSyncCtx.exprTm) {
-			return value.coinTknQnt, value.legtPrice, nil
-		} else {
-			return decimal.Zero, decimal.Zero, errors.New("price info is expired")
-		}
-	} else {
+	if _, exist := coinTknPriceList[legtDvCd]; !exist {
+		return decimal.Zero, decimal.Zero, errors.New("unsupported legtDvCd")
+	}
+
+	if _, exist := coinTknPriceList[legtDvCd][coinTknCd]; !exist {
 		return decimal.Zero, decimal.Zero, errors.New("unsupported coinTknCd")
 	}
+
+	// check whether it is expired and return
+	if time.Now().After(coinSyncCtx.exprTm) {
+		return decimal.Zero, decimal.Zero, errors.New("price info is expired")
+	}
+
+	return coinTknPriceList[legtDvCd][coinTknCd].coinTknQnt, coinTknPriceList[legtDvCd][coinTknCd].legtPrice, nil
 }
 
 func getMafiPriceInUsdt() (price float64, err error) {
