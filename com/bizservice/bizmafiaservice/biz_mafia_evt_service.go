@@ -160,6 +160,21 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
 	}
 
+	if len(airdpEvntListTmp) == 0 {
+		var airdpEvntListNull bmlmafiaevt.AirdpEvntInfo
+		airdpEvntListTmp = append(airdpEvntListTmp, airdpEvntListNull)
+	}
+
+	if len(cartMmbNtryEvntListTmp) == 0 {
+		var cartMmbNtryEvntInfoEmpty bmlmafiaevt.CartMmbNtryEvntInfo
+		cartMmbNtryEvntListTmp = append(cartMmbNtryEvntListTmp, cartMmbNtryEvntInfoEmpty)
+	}
+
+	if len(votEvntOptoListTmp) == 0 {
+		var votEvntOptoInfoEmpty bmlmafiaevt.VotEvntOptoInfo
+		votEvntOptoListTmp = append(votEvntOptoListTmp, votEvntOptoInfoEmpty)
+	}
+
 	// 이벤트 회신 정보
 	evntInfoTmp := bmlmafiaevt.EvntInfo{
 		EvntPrnTypCd:        evntInfo.EvntPrnTypCd,  //이벤트출력유형코드

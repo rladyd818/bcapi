@@ -29,7 +29,7 @@ type AirdpEvntInfo struct {
 	BlkchnDvCd string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" gorm:"column:coin_tkn_cd"`      //코인토큰코드
 	CoinTknNm  string `json:"coin_token_name" gorm:"column:coin_tkn_nm"`      //코인토큰명
-	AirdpQnt   string `json:"airdrp_quantity" gorm:"column:airdp_qnt"`        //에어드롭수량
+	AirdpQnt   int64  `json:"airdrp_quantity" gorm:"column:airdp_qnt"`        //에어드롭수량
 }
 
 // 카르텔회원가입이벤트정보
@@ -43,7 +43,7 @@ type VotEvntInfo struct {
 	VotEvntNo        string `json:"vote_event_number" gorm:"column:vot_evnt_no"`                    //투표이벤트번호
 	VotEvntTypCd     string `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
 	VotEvntOptoTypCd string `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
-	VotEvntItemCnt   string `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
+	VotEvntItemCnt   int64  `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
 }
 
 // 투표이벤트선택지정보
