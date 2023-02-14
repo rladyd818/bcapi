@@ -160,8 +160,6 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
 	}
 
-	votEvntInfoTmp.VotEvntOptoList = votEvntOptoListTmp
-
 	// 이벤트 회신 정보
 	evntInfoTmp := bmlmafiaevt.EvntInfo{
 		EvntPrnTypCd:        evntInfo.EvntPrnTypCd,  //이벤트출력유형코드
@@ -170,6 +168,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 		AirdpEvntList:       airdpEvntListTmp,       //에어드롭이벤트목록
 		CartMmbNtryEvntList: cartMmbNtryEvntListTmp, //카르텔회원가입이벤트목록
 		VotEvntInfo:         votEvntInfoTmp,         //투표이벤트정보
+		VotEvntOptoList:     votEvntOptoListTmp,     //투표이벤트선택지목록
 	}
 	evntInqReplyInfo.EvntInfo = evntInfoTmp
 
