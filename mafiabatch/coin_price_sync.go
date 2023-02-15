@@ -20,7 +20,13 @@ import (
 const coinPriceSyncUseExtTimer = true
 const coinPriceSyncPeriod = 10 * time.Minute
 const coinPriceSyncPeriodError = time.Minute
-const coinTknCdUsdt = "xxUSDTxx"
+const coinTknCdUsdt = "tempUSDT"
+
+const legtDvCdAll = ""
+const legtDvCdKrw = "BC00800001"
+const legtDvCdUsd = "BC00800002"
+
+type legtPriceList map[string]float64
 
 type coinPriceSyncCtx struct {
 	bachExecCd string
@@ -52,32 +58,23 @@ func setWork4CoinPriceSync(b *batch.Batch, workName, bachExecCd string, workArg 
 }
 
 func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
+	_ = ctx
+
 	workCtx := w.GetArg().(*coinPriceSyncCtx)
 	if workCtx == nil {
 		return 100 * time.Millisecond, errors.New("WorkCtx is not ready")
 	}
 
-	_ = ctx
-
-	var priceList map[string]float64
-	var legtDvCdUsd = "BC00800002"
+	var priceList map[string]legtPriceList
 	status := "OK"
 
-	priceList, err = getPriceFromCoinGecko(legtDvCdUsd)
+	priceList, err = getPriceListFromCoinGecko(legtDvCdAll)
 	if err == nil {
 		workCtx.errCnt = 0
-		//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "Ethereum Price (from Gecko):", priceList[coinTknCdEth])
-		//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "Klaytn Price (from Gecko):", priceList[coinTknCdKlaytn])
-		//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "Mafi Price (from Gecko):", priceList[coinTknCdMafi])
-		//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "ReapChain Price (from Gecko):", priceList[coinTknCdReap])
 	} else {
-		priceList, err = getPriceFromCoinMarketCap(legtDvCdUsd)
+		priceList, err = getPriceListFromCoinMarketCap(legtDvCdAll)
 		if err == nil {
 			status = "Gecko(X)"
-			//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "Ethereum Price (from CoinMarketCap):", priceList[coinTknCdEth])
-			//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "Klaytn Price (from CoinMarketCap):", priceList[coinTknCdKlaytn])
-			//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "Mafi Price (from CoinMarketCap):", priceList[coinTknCdMafi])
-			//utility.PrintLog(bcncommon.SystemLogError, "coinPriceSyncPeriodicFunc", "ReapChain Price (from CoinMarketCap):", priceList[coinTknCdReap])
 		} else {
 			status = "Both(X)"
 		}
@@ -92,18 +89,20 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 	now, errMsg := utility.GetSrvrTime(db)
 
 	if err == nil && priceList != nil && strings.Compare(errMsg, "") == 0 {
-		coinPriceList := make([]coinMrkpInfo, len(priceList), len(priceList))
-		idx := 0
+		coinPriceList := make([]coinMrkpInfo, 0)
 
-		for coinTknCd, value := range priceList {
-			coinPriceList[idx].BlkchnDvCd = tknBlkchnDvCd[coinTknCd]
-			coinPriceList[idx].CoinTknCd = coinTknCd
-			coinPriceList[idx].LegtDvCd = legtDvCdUsd
-			coinPriceList[idx].CoinTknQnt = decimal.NewFromFloat(1 / value)
-			coinPriceList[idx].LegtPrice = decimal.NewFromFloat(value)
-			coinPriceList[idx].Moddt = now
-
-			idx++
+		for legtDvCd, priceInfo := range priceList {
+			for coinTknCd, price := range priceInfo {
+				info := coinMrkpInfo{
+					BlkchnDvCd: tknBlkchnDvCd[coinTknCd],
+					CoinTknCd:  coinTknCd,
+					LegtDvCd:   legtDvCd,
+					CoinTknQnt: decimal.NewFromFloat(1 / price),
+					LegtPrice:  decimal.NewFromFloat(price),
+					Moddt:      now,
+				}
+				coinPriceList = append(coinPriceList, info)
+			}
 		}
 
 		dbCoinPrice := db.Table("coin_mrkp_info")
@@ -128,7 +127,13 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 	return delay, err
 }
 
-func getPriceFromCoinGecko(legtDvCd string) (priceList map[string]float64, err error) {
+func getPriceListFromCoinGecko(legtDvCd string) (priceList map[string]legtPriceList, err error) {
+	// temp: coinGecko doesn't provide mafia token price info
+	mafiPrice, errMafi := getMafiPriceInUsdt()
+	if errMafi != nil {
+		return nil, errMafi
+	}
+
 	// add coinGecko's coin/token API-id below!
 	apiIds := map[string]string{
 		coinTknCdEth:    "ethereum",
@@ -143,16 +148,23 @@ func getPriceFromCoinGecko(legtDvCd string) (priceList map[string]float64, err e
 	}
 	ids = ids[:len(ids)-1]
 
-	var currency string
-	if strings.Compare(legtDvCd, "BC00800001") == 0 {
-		currency = "krw"
-	} else if strings.Compare(legtDvCd, "BC00800002") == 0 {
-		currency = "usd"
+	var currencyStr string
+	currencies := map[string]string{}
+	if strings.Compare(legtDvCd, legtDvCdAll) == 0 {
+		currencyStr = "usd,krw"
+		currencies[legtDvCdKrw] = "krw"
+		currencies[legtDvCdUsd] = "usd"
+	} else if strings.Compare(legtDvCd, legtDvCdKrw) == 0 {
+		currencyStr = "krw"
+		currencies[legtDvCdKrw] = "krw"
+	} else if strings.Compare(legtDvCd, legtDvCdUsd) == 0 {
+		currencyStr = "usd"
+		currencies[legtDvCdUsd] = "usd"
 	} else {
 		return nil, errors.New("unsupported legtDvCd")
 	}
 
-	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=" + currency)
+	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=" + currencyStr)
 	if hErr != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "getPriceFromCoinGecko", hErr)
 		return nil, hErr
@@ -165,41 +177,77 @@ func getPriceFromCoinGecko(legtDvCd string) (priceList map[string]float64, err e
 	}()
 
 	var coinInfo map[string]map[string]float64
-
 	dec := json.NewDecoder(resp.Body)
 	err = dec.Decode(&coinInfo)
 	if err != nil {
 		return nil, err
 	}
 
-	usdtPrice := float64(0)
-	priceList = make(map[string]float64)
-	for coinTknCd, apiId := range apiIds {
-		if _, exist := coinInfo[apiId]; !exist {
-			return nil, errors.New("failed to get price info from CoinGecko")
+	priceList = map[string]legtPriceList{}
+	for legtDvCd2, currency := range currencies {
+		legtPrices := legtPriceList{}
+
+		for coinTknCd, apiId := range apiIds {
+			if _, exist := coinInfo[apiId]; !exist {
+				return nil, errors.New("failed to get price info from CoinGecko")
+			}
+
+			if _, exist := coinInfo[apiId][currency]; !exist && coinInfo[apiId][currency] == 0 {
+				return nil, errors.New("failed to get price info from CoinGecko")
+			}
+
+			if strings.Compare(coinTknCd, coinTknCdUsdt) == 0 {
+				legtPrices[coinTknCdMafi] = mafiPrice * coinInfo[apiId][currency]
+			} else {
+				legtPrices[coinTknCd] = coinInfo[apiId][currency]
+			}
 		}
 
-		if _, exist := coinInfo[apiId][currency]; !exist && coinInfo[apiId][currency] == 0 {
-			return nil, errors.New("failed to get price info from CoinGecko")
-		}
-
-		if strings.Compare(coinTknCd, coinTknCdUsdt) == 0 {
-			usdtPrice = coinInfo[apiId][currency]
-		} else {
-			priceList[coinTknCd] = coinInfo[apiId][currency]
-		}
+		priceList[legtDvCd2] = legtPrices
 	}
 
+	return priceList, nil
+}
+
+func getPriceListFromCoinMarketCap(legtDvCd string) (priceList map[string]legtPriceList, err error) {
+	// temp: coinMarketCap doesn't provide mafia token price info
 	mafiPrice, errMafi := getMafiPriceInUsdt()
 	if errMafi != nil {
 		return nil, errMafi
 	}
 
-	priceList[coinTknCdMafi] = mafiPrice * usdtPrice
+	currencies := map[string]string{}
+	if strings.Compare(legtDvCd, legtDvCdAll) == 0 {
+		currencies[legtDvCdKrw] = "KRW"
+		currencies[legtDvCdUsd] = "USD"
+	} else if strings.Compare(legtDvCd, legtDvCdKrw) == 0 {
+		currencies[legtDvCdKrw] = "KRW"
+	} else if strings.Compare(legtDvCd, legtDvCdUsd) == 0 {
+		currencies[legtDvCdUsd] = "USD"
+	} else {
+		return nil, errors.New("unsupported legtDvCd")
+	}
+
+	var legtPrices legtPriceList
+	priceList = map[string]legtPriceList{}
+	for legtDvCd2, currency := range currencies {
+		legtPrices, err = getPriceFromCoinMarketCap(currency)
+		if err != nil {
+			return nil, err
+		}
+
+		if _, exist := legtPrices[coinTknCdUsdt]; exist {
+			legtPrices[coinTknCdMafi] = mafiPrice * legtPrices[coinTknCdUsdt]
+			delete(legtPrices, coinTknCdUsdt)
+		}
+
+		priceList[legtDvCd2] = legtPrices
+	}
+
 	return priceList, nil
 }
 
-func getPriceFromCoinMarketCap(legtDvCd string) (priceList map[string]float64, err error) {
+func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err error) {
 	// add coinMarketCap's coin/token API-id below!
 	apiIds := map[string]string{
 		coinTknCdEth:    "1027",
@@ -214,15 +262,7 @@ func getPriceFromCoinMarketCap(legtDvCd string) (priceList map[string]float64, e
 	}
 	ids = ids[:len(ids)-1]
 
-	var convert string
-	if strings.Compare(legtDvCd, "BC00800001") == 0 {
-		convert = "KRW"
-	} else if strings.Compare(legtDvCd, "BC00800002") == 0 {
-		convert = "USD"
-	} else {
-		return nil, errors.New("unsupported legtDvCd")
-	}
-
+	// to find out id... "slug" string value can be found at coinMarketCap
 	//req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?slug=tether&convert="+convert, nil)
 	req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id="+ids+"&convert="+convert, nil)
 	if hErr != nil {
@@ -262,8 +302,7 @@ func getPriceFromCoinMarketCap(legtDvCd string) (priceList map[string]float64, e
 		return nil, err
 	}
 
-	usdtPrice := float64(0)
-	priceList = make(map[string]float64)
+	legtPrices = legtPriceList{}
 	for coinTknCd, apiId := range apiIds {
 		if _, exist := respBody.Data[apiId]; !exist {
 			return nil, errors.New("failed to get price info from CoinMarketCap")
@@ -273,20 +312,10 @@ func getPriceFromCoinMarketCap(legtDvCd string) (priceList map[string]float64, e
 			return nil, errors.New("failed to get price info from CoinMarketCap")
 		}
 
-		if strings.Compare(coinTknCd, coinTknCdUsdt) == 0 {
-			usdtPrice = respBody.Data[apiId].Quote[convert].Price
-		} else {
-			priceList[coinTknCd] = respBody.Data[apiId].Quote[convert].Price
-		}
+		legtPrices[coinTknCd] = respBody.Data[apiId].Quote[convert].Price
 	}
 
-	mafiPrice, errMafi := getMafiPriceInUsdt()
-	if errMafi != nil {
-		return nil, errMafi
-	}
-
-	priceList[coinTknCdMafi] = mafiPrice * usdtPrice
-	return priceList, nil
+	return legtPrices, nil
 }
 
 func getMafiPriceInUsdt() (price float64, err error) {

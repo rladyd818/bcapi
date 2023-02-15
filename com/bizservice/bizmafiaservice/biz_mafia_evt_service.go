@@ -82,7 +82,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB
 // @Return bool, string, string
-func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, string, string, bmlmafiaevt.EvntInqReplyInfo) {
+func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafiaevt.EvntInqReqInfo) (bmlmafiaevt.EvntInqReplyInfo, bool, string, string) {
 	var (
 		evntInqReplyInfo       bmlmafiaevt.EvntInqReplyInfo      // 이벤트 조회 회신 정보
 		evntInfo               dbmlmafiaevt.EvntInfo             // 이벤트 정보
@@ -114,7 +114,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	err := d1.Scan(&evntInfo).Error
 	if err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->evntInfo", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, evntInqReplyInfo
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 에어드랍 회신 정보
@@ -126,7 +126,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	if err := dAirdpEvntList.Scan(&airdpEvntListTmp).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
-		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 카르텔 자동 가입 회신 정보
@@ -137,7 +137,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	if err := dCartMmbNtryEvntList.Scan(&cartMmbNtryEvntListTmp).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
-		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 투표 회신 정보
@@ -148,7 +148,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	if err := dVotEvntOptoList.Scan(&votEvntOptoListTmp).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
-		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	dVotEvntInfo := db.Select("ve.vot_evnt_no, ve.vot_evnt_typ_cd, ve.vot_evnt_opto_typ_cd, ve.vot_evnt_item_cnt")
@@ -157,7 +157,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	if err := dVotEvntInfo.Find(&votEvntInfoTmp).Error; err != nil {
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp", err.Error())
 		utility.PrintLog(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
-		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg, evntInqReplyInfo
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	if len(airdpEvntListTmp) == 0 {
@@ -187,7 +187,7 @@ func EvntInq(db *gorm.DB, pEvntInqReqInfo bmlmafiaevt.EvntInqReqInfo) (bool, str
 	}
 	evntInqReplyInfo.EvntInfo = evntInfoTmp
 
-	return true, "", "", evntInqReplyInfo
+	return evntInqReplyInfo, true, "", ""
 }
 
 // EvntProc : 이벤트 처리

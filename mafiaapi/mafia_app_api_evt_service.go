@@ -1,0 +1,64 @@
+package mafiaapi
+
+import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiaevt "bcapi/com/bizmodels/mafia/evt"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	"bcapi/com/bizservice/bizmafiaservice"
+	"bcapi/lib/utility"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+	"net/http"
+)
+
+func init() {
+}
+
+// EvntInfoInqReq : 이벤트 정보 조회 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func EvntInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		evntInqReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaevt.EvntInqReqInfo)}
+		if err := c.BindJSON(&evntInqReqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 이벤트 정보 조회
+		evntInqReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.EvntInq(db, mmbInfo, evntInqReqInfo.D.(*bmlmafiaevt.EvntInqReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   evntInqReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
