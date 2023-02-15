@@ -119,7 +119,7 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 // Logger
 var (
 	Logger zerolog.Logger
-	LogEvt *zerolog.Event
+	logEvt *zerolog.Event
 
 	lvlMap = map[string]zerolog.Level{
 		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
@@ -301,43 +301,43 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 	// log level
 	switch pLogMode {
 	case bcncommon.SystemLogInfo:
-		LogEvt = Logger.Info()
+		logEvt = Logger.Info()
 	case bcncommon.SystemLogDebug:
-		LogEvt = Logger.Debug()
+		logEvt = Logger.Debug()
 	case bcncommon.SystemLogTrace:
-		LogEvt = Logger.Trace()
+		logEvt = Logger.Trace()
 	case bcncommon.SystemLogWarn:
-		LogEvt = Logger.Warn()
+		logEvt = Logger.Warn()
 	case bcncommon.SystemLogError:
 		// 에러인 경우 함수 콜러 스택 모두 출력
-		LogEvt = Logger.Error().Stack()
+		logEvt = Logger.Error().Stack()
 	}
 
 	// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
 	if len(div) > 0 {
-		LogEvt.Str("div", div)
+		logEvt.Str("div", div)
 	}
 
 	// 사용자 (식별자) : 플랫폼 사용자 번호
 	if len(mmb) > 0 {
-		LogEvt.Str("mmb", mmb)
+		logEvt.Str("mmb", mmb)
 	}
 
 	// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
 	if len(trx) > 0 {
-		LogEvt.Str("trx", trx)
+		logEvt.Str("trx", trx)
 	}
 
 	if len(args) > 0 {
-		LogEvt.Str("logMsg", fmt.Sprint(args...))
+		logEvt.Str("logMsg", fmt.Sprint(args...))
 	}
 
 	zerolog.MessageFieldName = "logKey"
 
 	if len(pLogKey) > 0 {
-		LogEvt.Msg(pLogKey)
+		logEvt.Msg(pLogKey)
 	} else {
-		LogEvt.Send()
+		logEvt.Send()
 	}
 }
 
@@ -413,7 +413,7 @@ type GormLogger struct{}
 func (d *GormLogger) Print(v ...interface{}) {
 	switch v[0] {
 	case "sql":
-		LogEvt.
+		logEvt.
 			Str("module", "gorm").
 			Str("type", "sql").
 			Interface("rows_returned", v[5]).
@@ -422,7 +422,7 @@ func (d *GormLogger) Print(v ...interface{}) {
 			Interface("duration", v[2]).
 			Msg(fmt.Sprint(v[3]))
 	case "log":
-		LogEvt.
+		logEvt.
 			Str("module", "gorm").
 			Str("type", "sql").
 			Msg(fmt.Sprint(v[2]))
