@@ -43,6 +43,11 @@ func MakeToken(
 
 	SessHr := GetSessionTime(bcncommon.TimeFormatMili, 24)
 
+	// IP 정보 없을 시 더미 IP 정보 설정
+	if len(pMmbCntnIP) <= 0 {
+		pMmbCntnIP = "0.0.0.0"
+	}
+
 	var byteBuff bytes.Buffer
 	byteBuff.WriteString(pTknType) //토큰타입[0]
 	byteBuff.WriteString("||")
