@@ -18,7 +18,7 @@ type TestAppSessTknReqInfo struct {
 	OsVer        string `json:"opsys_version" binding:"omitempty"`            //OS버전
 	PushId       string `json:"push_id" binding:"required"`                   //PUSHID
 	AppVer       string `json:"app_version" binding:"required"`               //앱버전
-	CntnIp       string `json:"conn_ip" binding:"required"`                   //접속IP
+	CntnIp       string `json:"conn_ip" binding:"omitempty"`                  //접속IP
 }
 
 // AppSessTknReqInfo : 앱세션토큰 요청 정보
@@ -29,7 +29,7 @@ type AppSessTknReqInfo struct {
 	OsVer    string `json:"opsys_version" binding:"omitempty"`    //OS버전
 	PushId   string `json:"push_id" binding:"required"`           //PUSHID
 	AppVer   string `json:"app_version" binding:"required"`       //앱버전
-	CntnIp   string `json:"conn_ip" binding:"required"`           //접속IP
+	CntnIp   string `json:"conn_ip" binding:"omitempty"`          //접속IP
 }
 
 // AppSessTknReplyInfo : 앱세션토큰 회신 정보
