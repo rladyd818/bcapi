@@ -210,45 +210,46 @@ func PushModuleTest(c *gin.Context) {
 	}
 }
 
-func EvntInq(c *gin.Context) {
-
-	db := c.MustGet("db").(*gorm.DB)
-
-	evntInqReqInfoTmp := bmlcommon.WrapRequestD{D: new(bmlmafiaevt.EvntInqReqInfo)}
-	if err := c.BindJSON(&evntInqReqInfoTmp); err != nil {
-		c.AbortWithStatus(400)
-		return
-	}
-
-	test := evntInqReqInfoTmp.D.(*bmlmafiaevt.EvntInqReqInfo)
-
-	// 마피아 공지 알림 전송 정보 생성
-	evntInqReqInfo := bmlmafiaevt.EvntInqReqInfo{
-		MmbRegId:  test.MmbRegId,  //회원등록ID
-		EvntCd:    test.EvntCd,    //이벤트코드
-		LnkScrnCd: test.LnkScrnCd, //링크화면코드
-	}
-
-	// 이벤트 조회 호출
-	resultFlag, errCd, errMsg, evntInqReplyInfo := bizmafiaservice.EvntInq(db, evntInqReqInfo)
-
-	// 정상 처리 및 오류 정보 회신
-	if resultFlag {
-		// 정상 회신
-		c.JSON(http.StatusOK, gin.H{
-			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			bcncommon.CommonResultD:   evntInqReplyInfo,
-		})
-		return
-	} else {
-		// 오류 회신
-		c.JSON(http.StatusOK, gin.H{
-			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			bcncommon.CommonResultD:   "",
-		})
-		return
-	}
-}
+//
+//func EvntInq(c *gin.Context) {
+//
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	evntInqReqInfoTmp := bmlcommon.WrapRequestD{D: new(bmlmafiaevt.EvntInqReqInfo)}
+//	if err := c.BindJSON(&evntInqReqInfoTmp); err != nil {
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//
+//	test := evntInqReqInfoTmp.D.(*bmlmafiaevt.EvntInqReqInfo)
+//
+//	// 마피아 공지 알림 전송 정보 생성
+//	evntInqReqInfo := bmlmafiaevt.EvntInqReqInfo{
+//		MmbRegId:  test.MmbRegId,  //회원등록ID
+//		EvntCd:    test.EvntCd,    //이벤트코드
+//		LnkScrnCd: test.LnkScrnCd, //링크화면코드
+//	}
+//
+//	// 이벤트 조회 호출
+//	evntInqReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.EvntInq(db, evntInqReqInfo)
+//
+//	// 정상 처리 및 오류 정보 회신
+//	if resultFlag {
+//		// 정상 회신
+//		c.JSON(http.StatusOK, gin.H{
+//			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//			bcncommon.CommonResultD:   evntInqReplyInfo,
+//		})
+//		return
+//	} else {
+//		// 오류 회신
+//		c.JSON(http.StatusOK, gin.H{
+//			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			bcncommon.CommonResultD:   "",
+//		})
+//		return
+//	}
+//}
 
 func EvntProcReq(c *gin.Context) {
 
