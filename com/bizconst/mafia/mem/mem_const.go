@@ -17,8 +17,9 @@ const (
 	// sms api
 	SmsSendCPhoCountry = "+82"
 	SmsSendCPoNo       = "+8216610447"
-	SmsSendMsg         = "[마피아] 회원가입시 휴대폰 인증번호입니다. 유효시간은 3분입니다. 인증번호 : "
-
+	//SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
+	SmsSendMsg = "[MAFIA] Valid time is 3 minutes. The verification number is "
+	경
 	// 소셜구분코드
 	Kko = "MB00400001"
 	Apl = "MB00400002"

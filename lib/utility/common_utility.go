@@ -488,8 +488,8 @@ func PrintLog_new(pLogMode string, pLogKey string, args ...interface{}) {
 	}
 }
 
-// PrintLog_old :
-func PrintLog_old(pLogMode string, pLogKey string, args ...interface{}) {
+// PrintLog :
+func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			switch useConfig.SystemLogPrintMode {
