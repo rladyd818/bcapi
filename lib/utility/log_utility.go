@@ -26,7 +26,7 @@ import (
 )
 
 func init() {
-	InitLogger()
+	//InitLogger()
 }
 
 // gin 응답 본문 로그 객체
@@ -289,8 +289,8 @@ func Sample_log() {
 		Msg("something catastrophic happened!")
 }
 
-// PrintLog :
-func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
+// PrintLog_logger :
+func PrintLog_logger(pLogMode string, pLogKey string, args ...interface{}) {
 
 	var (
 		div string
