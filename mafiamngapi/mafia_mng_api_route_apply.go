@@ -291,8 +291,6 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
-		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
-
 		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -335,6 +333,9 @@ func Validator() gin.HandlerFunc {
 			c.AbortWithStatus(400)
 			return
 		}
+
+		// 세션토큰 채우기
+		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)

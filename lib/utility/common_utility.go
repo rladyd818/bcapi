@@ -923,6 +923,15 @@ func MakeHashForSignup(mmbRegId string, target string) string {
 	return hexutil.Encode(pinHash[:])[2:]
 }
 
+// recast struct a to b
+func RecastStruct(a, b interface{}) error {
+	js, err := json.Marshal(a)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(js, &b)
+}
+
 // ConvertStructToMap : struct to map
 func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) {
 	var unMarshVal map[string]string // struct to map 변환용

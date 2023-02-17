@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"bcapi/lib/utility"
@@ -446,11 +447,15 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var mmbInfo bmlmafiamem.MmbInfo
+		var (
+			db            *gorm.DB
+			mmbInfo       bmlmafiamem.MmbInfo
+			errCd, errMsg string
+		)
 		mmbInfo.InitMmbInfo()
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
-		db := c.MustGet("db").(*gorm.DB)
+		db = c.MustGet("db").(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -472,7 +477,11 @@ func Validator() gin.HandlerFunc {
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			var (
+				tokenCheck, resultFlag bool
+				tokenInfo              bmlcommon.WebAppTokenInfo
+			)
+			tokenInfo, tokenCheck, errCd, errMsg = utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
 			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "errCd", errCd)
@@ -512,7 +521,7 @@ func Validator() gin.HandlerFunc {
 			}
 
 			// 회원 정보 조회
-			resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
+			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
 			if !resultFlag {
 				utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
 				utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
@@ -521,6 +530,9 @@ func Validator() gin.HandlerFunc {
 				c.AbortWithStatus(400)
 				return
 			}
+
+			// GetMmbInfo 조회 후 없어진 세션토큰 채우기
+			mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 			c.Set("tokenInfo", tokenInfo)
 

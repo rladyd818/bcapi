@@ -61,7 +61,10 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 			byteBody []byte
 			reqBody  string
 			err      error
+			mmbInfo  bmlmafiamem.MmbInfo
 		)
+		mmbInfo.InitMmbInfo()
+		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		// 디버그 모드일 때만 동작
 		if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
@@ -78,18 +81,22 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		if len(byteBody) > 0 {
 			reqBody, err = PrettyString(string(byteBody))
 			if err != nil {
-				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
-				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 			}
 		}
 		//reqBody = string(byteBody)
 		//PrintLog(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
 
 		Logger.Debug().
+			Str("sessionToken", mmbInfo.SessionToken).
+			Str("mmbNo", mmbInfo.MmbNo).
 			Str("logKey", ":::::::::::::: API Request").
 			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
 			Msg(fmt.Sprintln(reqBody))
 		Logger.Debug().
+			Str("sessionToken", mmbInfo.SessionToken).
+			Str("mmbNo", mmbInfo.MmbNo).
 			Str("logKey", ":::::::::::::: API Request").
 			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
 			Msg(string(byteBody))
@@ -100,10 +107,13 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var (
-			res string
-			blw *bodyLogWriter
-			err error
+			res     string
+			blw     *bodyLogWriter
+			err     error
+			mmbInfo bmlmafiamem.MmbInfo
 		)
+		mmbInfo.InitMmbInfo()
+		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		// 디버그 모드일 때만 동작
 		if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
@@ -116,18 +126,22 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		if blw.body.Len() > 0 {
 			res, err = PrettyString(blw.body.String())
 			if err != nil {
-				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 			}
 		}
 		//res = blw.body.String()
 		//PrintLog(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
 
 		Logger.Debug().
+			Str("sessionToken", mmbInfo.SessionToken).
+			Str("mmbNo", mmbInfo.MmbNo).
 			Str("logKey", "API Response ::::::::::::::").
 			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
 			Msg(fmt.Sprintln(res))
 		Logger.Debug().
+			Str("sessionToken", mmbInfo.SessionToken).
+			Str("mmbNo", mmbInfo.MmbNo).
 			Str("logKey", "API Response ::::::::::::::").
 			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
 			Msg(blw.body.String())
@@ -200,8 +214,8 @@ func InitLogger() {
 
 	// 콜러 스택 출력을 위한 설정
 	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
-	// unix time
-	//zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
+	zerolog.CallerSkipFrameCount = 3
+	//zerolog.TimeFieldFormat = zerolog.TimeFormatUnix 		// unix time
 	zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
 
 	// set log level from config
@@ -264,7 +278,7 @@ func InitLogger() {
 
 	Logger = zerolog.New(output).With().
 		Timestamp().
-		Stack().
+		//Stack().
 		Caller().
 		Logger()
 	//// define log format : 시스템 모드에 따른 로그 출력방식 정의
