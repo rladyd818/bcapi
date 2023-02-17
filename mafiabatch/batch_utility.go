@@ -45,6 +45,7 @@ type trsnInfo struct {
 	from       *blkchnAddr
 	to         *blkchnAddr
 	smctrt     *blkchnAddr
+	smctrtCd   string
 	amount     *big.Int
 	fee        *big.Int
 	nftTknId   *big.Int

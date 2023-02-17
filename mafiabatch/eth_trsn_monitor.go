@@ -302,6 +302,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 								rslt.from = newFrom
 								rslt.to = newTo
 								rslt.smctrt = (*blkchnAddr)(to)
+								rslt.smctrtCd = smctrtCd
 								rslt.amount = newAmount
 								rslt.nftTknId = tknId
 								rslt.coinTknCd = coinTknCd
@@ -313,6 +314,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 									rslt.from = newFrom
 									rslt.to = newTo
 									rslt.smctrt = (*blkchnAddr)(to)
+									rslt.smctrtCd = smctrtCd
 									rslt.amount = newAmount
 									rslt.nftTknId = tknId
 									rslt.coinTknCd = coinTknCd

@@ -696,14 +696,14 @@ func (CartNftCtgrMapp) TableName() string {
 
 // CartNftImg : 카르텔 NFT 이미지
 type CartNftImg struct {
-	CartNftRegId  string       `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"` //카르텔nft등록ID
-	ImgResolCd    string       `json:"img_resolu_code" gorm:"column:img_resol_cd"`     //이미지해상도코드
-	FilePhycPath  string       `json:"file_physl_path" gorm:"column:file_phyc_path"`   //파일물리경로
-	FileLogicPath string       `json:"file_logic_path" gorm:"column:file_logic_path"`  //파일논리경로
-	Regdt         time.Time    `json:"registdate" gorm:"column:regdt"`                 //등록일
-	Regr          string       `json:"regusr" gorm:"column:regr"`                      //등록자
-	Moddt         sql.NullTime `json:"moddate" gorm:"column:moddt"`                    //수정일
-	Modifr        string       `json:"modusr" gorm:"column:modifr"`                    //수정자
+	CartNftRegId  string       `json:"cartl_nft_reg_id" gorm:"primary_key; column:cart_nft_reg_id"` //카르텔nft등록ID
+	ImgResolCd    string       `json:"img_resolu_code" gorm:"column:img_resol_cd"`                  //이미지해상도코드
+	FilePhycPath  string       `json:"file_physl_path" gorm:"column:file_phyc_path"`                //파일물리경로
+	FileLogicPath string       `json:"file_logic_path" gorm:"column:file_logic_path"`               //파일논리경로
+	Regdt         time.Time    `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr          string       `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt         sql.NullTime `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr        string       `json:"modusr" gorm:"column:modifr"`                                 //수정자
 }
 
 // TableName : cart_nft_img
