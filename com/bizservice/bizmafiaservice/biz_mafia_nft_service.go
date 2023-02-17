@@ -1756,12 +1756,12 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 	}
 	wltAddr = "0x" + wltAddr
 
-	// // otp체크
-	// valid := totp.Validate(pCartNftTrscReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
-	// if !valid {
-	// 	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNftTrscReqJob-->Validate", "OTP Invalid passcode!")
-	// 	return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg, bmlmafianft.CartNftTrscReqReply{}
-	// }
+	// otp체크
+	valid := totp.Validate(pCartNftTrscReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !valid {
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNftTrscReqJob-->Validate", "OTP Invalid passcode!")
+		return false, bcnmafiacommon.E000800016, bcnmafiacommon.E000800016Msg, bmlmafianft.CartNftTrscReqReply{}
+	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
