@@ -755,7 +755,7 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		} else if txUpdNft.RowsAffected != 1 {
 			//tx.Rollback()
 			//return errors.New("failed to update")
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. Could be processed already. trsnId:"+trsnId)
+			utility.PrintLog(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. Could be processed already. trsnId:"+trsnId)
 		}
 	} else {
 		txUpdNft := tx.Table("nft_crd nft")
@@ -778,7 +778,7 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 			tx.Rollback()
 			return txDel.Error
 		} else if txDel.RowsAffected != 1 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "updateNftMintRslt-->txDel", "failed to delete nft_crd_img")
+			utility.PrintLog(bcncommon.SystemLogWarn, "updateNftMintRslt-->txDel", "failed to delete nft_crd_img")
 		}
 	}
 
@@ -858,7 +858,7 @@ func updateNftBurnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		tx.Rollback()
 		return txUpdTrsc.Error
 	} else if txUpdTrsc.RowsAffected != 2 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. It could be processed already. trsnId:"+trsnId)
+		utility.PrintLog(bcncommon.SystemLogWarn, "updateNftMintRslt-->txUpdNft", "failed to update 'nft_crd' table. It could be processed already. trsnId:"+trsnId)
 	}
 
 	txUpdBiz := tx.Table("biz_wlt biz")
