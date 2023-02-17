@@ -708,16 +708,18 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 				return err
 			}
 
-			txCntz := tx.Exec(`
-				INSERT INTO mmb_wlt_cntz_info (mmb_reg_id, wlt_reg_seq, smctrt_reg_id, cntz_apv_yn)
-				SELECT wlt.mmb_reg_id, wlt.wlt_reg_seq, smctrt.smctrt_reg_id, 'Y'
-				FROM mmb_wlt wlt, smctrt_info smctrt
-				WHERE wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001' and smctrt.smctrt_addr = ?
-				ON DUPLICATE KEY UPDATE cntz_apv_yn = 'Y'
-			`, job.mmbWltAddr, job.coinTknCd, "0x"+job.smctrtAddr)
-			if txCntz.Error != nil {
-				tx.Rollback()
-				return txCntz.Error
+			if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
+				txCntz := tx.Exec(`
+					INSERT INTO mmb_wlt_cntz_info (mmb_reg_id, wlt_reg_seq, smctrt_reg_id, cntz_apv_yn)
+					SELECT wlt.mmb_reg_id, wlt.wlt_reg_seq, smctrt.smctrt_reg_id, 'Y'
+					FROM mmb_wlt wlt, smctrt_info smctrt
+					WHERE wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001' and smctrt.smctrt_addr = ?
+					ON DUPLICATE KEY UPDATE cntz_apv_yn = 'Y'
+				`, job.mmbWltAddr, job.coinTknCd, "0x"+job.smctrtAddr)
+				if txCntz.Error != nil {
+					tx.Rollback()
+					return txCntz.Error
+				}
 			}
 
 			tx = tx.Commit()
@@ -1008,13 +1010,18 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 				trmsStCd := trmsStCdFail
 
 				var srchRslt struct {
-					NftCrdRegId string
-					MmbRegId    string
+					NftCrdRegId string `gorm:"column:nft_crd_reg_id"`
+					MmbRegId    string `gorm:"column:mmb_reg_id"`
 				}
 
-				dbSrch := db.Table("nft_crd crd, mmb_wlt wlt").Select("crd.nft_crd_reg_id, wlt.mmb_reg_id")
+				var dbSrch *gorm.DB
+				if strings.Compare(job.smctrtCd, smctrtCdUnionERC1155) == 0 {
+					dbSrch = db.Table("nft_crd nft, mmb_wlt wlt").Select("nft.nft_crd_reg_id, wlt.mmb_reg_id")
+				} else {
+					dbSrch = db.Table("cart_nft nft, mmb_wlt wlt").Select("nft.cart_nft_reg_id AS nft_crd_reg_id, wlt.mmb_reg_id")
+				}
 				dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt.smctrt_addr = ? AND smctrt.smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
-				dbSrch = dbSrch.Where("crd.smctrt_reg_id = smctrt.smctrt_reg_id AND nft_tkn_id = ?", job.nftTknId)
+				dbSrch = dbSrch.Where("nft.smctrt_reg_id = smctrt.smctrt_reg_id AND nft_tkn_id = ?", job.nftTknId)
 				dbSrch = dbSrch.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, job.coinTknCd)
 				dbSrch = dbSrch.Limit(1).Find(&srchRslt)
 				if dbSrch.Error != nil {
