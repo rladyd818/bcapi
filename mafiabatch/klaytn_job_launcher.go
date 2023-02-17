@@ -1158,7 +1158,7 @@ func bachUpdateNftTrsnProcTx(db *gorm.DB, procTrsnId, trmsStCd string, fee, bizC
 		txUpd = txUpd.Where("proc.proc_trsn_id = ?", procTrsnId)
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
 		txUpd = txUpd.Where("trsc.pch_trsn_id = ?", trsnId)
-		txUpd = txUpd.Where("? = ?", nftRegIdColumn, nftCrdRegId)
+		txUpd = txUpd.Where(nftRegIdColumn+" = ?", nftCrdRegId)
 		txUpd = txUpd.Updates(updStr)
 	} else { // trmsStCd == trmsStCdFail
 		updStr["proc.bach_proc_st_cd"] = bachProcStCdFail
