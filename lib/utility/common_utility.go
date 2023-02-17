@@ -494,7 +494,7 @@ func PrintLog_Legacy(pLogMode string, pLogKey string, args ...interface{}) {
 }
 
 // PrintLog :
-func PrintLog(sessionToken string, mmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
+func PrintLog_old(sessionToken string, mmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			switch useConfig.SystemLogPrintMode {

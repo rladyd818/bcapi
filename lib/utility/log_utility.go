@@ -1,11 +1,13 @@
 package utility
 
 import (
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"context"
-	"errors"
 	"gorm.io/gorm/logger"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strconv"
 	"time"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -17,7 +19,6 @@ import (
 	"github.com/nikoksr/notify"
 	"github.com/nikoksr/notify/service/telegram"
 	"github.com/rs/zerolog"
-	zlog "github.com/rs/zerolog/log"
 	"github.com/rs/zerolog/pkgerrors"
 	"io/ioutil"
 	"runtime/debug"
@@ -26,7 +27,7 @@ import (
 )
 
 func init() {
-	//InitLogger()
+	InitLogger()
 }
 
 // gin 응답 본문 로그 객체
@@ -82,8 +83,16 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 			}
 		}
 		//reqBody = string(byteBody)
-		//PrintLog_Legacy(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
+		//PrintLog(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+
+		Logger.Debug().
+			Str("logKey", ":::::::::::::: API Request").
+			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+			Msg(fmt.Sprintln(reqBody))
+		Logger.Debug().
+			Str("logKey", ":::::::::::::: API Request").
+			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+			Msg(string(byteBody))
 	}
 }
 
@@ -112,25 +121,51 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 			}
 		}
 		//res = blw.body.String()
-		//PrintLog_Legacy(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "\nAPI Response ::::::::::::::", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", res, "\n")
+		//PrintLog(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
+
+		Logger.Debug().
+			Str("logKey", "API Response ::::::::::::::").
+			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+			Msg(fmt.Sprintln(res))
+		Logger.Debug().
+			Str("logKey", "API Response ::::::::::::::").
+			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+			Msg(blw.body.String())
 	}
 }
 
 // GUIDE DOCS - https://betterstack.com/community/guides/logging/zerolog/
+// https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
+// customize - https://github.com/rs/zerolog/issues/84
 // Logger
 var (
+	// Logger는 io.Writer에 대한 JSON 출력 라인을 생성하는 활성 로깅 개체를 나타냅니다.
+	// 각 로깅 작업은 작성기의 Write 메서드를 한 번 호출합니다.
+	// Writer에 대한 액세스 직렬화에 대한 보장은 없습니다.
+	// 작성기가 스레드로부터 안전하지 않은 경우 동기화 래퍼를 고려할 수 있습니다.
 	Logger zerolog.Logger
-	logEvt *zerolog.Event
 
 	lvlMap = map[string]zerolog.Level{
-		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
-		bcncommon.SystemLogDebug: zerolog.DebugLevel,
 		bcncommon.SystemLogTrace: zerolog.TraceLevel,
+		bcncommon.SystemLogDebug: zerolog.DebugLevel,
+		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
 		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
 		bcncommon.SystemLogError: zerolog.ErrorLevel,
 	}
+
+	//panic (zerolog.PanicLevel, 5)
+	//fatal (zerolog.FatalLevel, 4)
+	//error (zerolog.ErrorLevel, 3)
+	//warn (zerolog.WarnLevel, 2)
+	//info (zerolog.InfoLevel, 1)
+	//debug (zerolog.DebugLevel, 0)
+	//trace (zerolog.TraceLevel, -1)
 )
+
+type ReqSession struct {
+	SessionToken string
+	MmbInfo      bmlmafiamem.MmbInfo
+}
 
 func InitLogger() {
 	// log mode 가 Y 가 아니면 초기화하지 않음
@@ -138,10 +173,17 @@ func InitLogger() {
 		return
 	}
 
+	var (
+		logWriter, file *os.File
+		err             error
+		output          zerolog.ConsoleWriter
+		//multi           zerolog.LevelWriter
+		//partsOrder []string
+	)
+
 	// file or console
-	var logWriter *os.File
 	if strings.Compare(useConfig.SystemLogPrintMode, "F") == 0 {
-		file, err := os.OpenFile(
+		file, err = os.OpenFile(
 			"myapp.log",
 			os.O_APPEND|os.O_CREATE|os.O_WRONLY,
 			0664,
@@ -162,29 +204,38 @@ func InitLogger() {
 	//zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
 	zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
 
-	// new default logger
-	Logger = zerolog.New(logWriter).Level(zerolog.ErrorLevel)
-
 	// set log level from config
-	zerolog.SetGlobalLevel(lvlMap[useConfig.SystemLogMode])
+	if strings.ContainsAny(useConfig.SystemLogMode, "T") {
+		zerolog.SetGlobalLevel(zerolog.TraceLevel)
+	} else if strings.ContainsAny(useConfig.SystemLogMode, "D") {
+		zerolog.SetGlobalLevel(zerolog.DebugLevel)
+	} else if strings.ContainsAny(useConfig.SystemLogMode, "I") {
+		zerolog.SetGlobalLevel(zerolog.InfoLevel)
+	} else if strings.ContainsAny(useConfig.SystemLogMode, "W") {
+		zerolog.SetGlobalLevel(zerolog.WarnLevel)
+	} else if strings.ContainsAny(useConfig.SystemLogMode, "E") {
+		zerolog.SetGlobalLevel(zerolog.ErrorLevel)
+	}
 
 	// custom field name
 	//zerolog.TimestampFieldName = "t"
 	//zerolog.LevelFieldName = "l"
-	zerolog.MessageFieldName = "msg"
+	//zerolog.MessageFieldName = "msg"
 
 	// log parts order
-	//partsOrder := []string{"time", "level", "caller"}
+	//partsOrder = []string{"time", "level", "caller"}
 	//partsOrder = append(partsOrder, "div")
 	//partsOrder = append(partsOrder, "mmb")
 	//partsOrder = append(partsOrder, "trx")
-	//partsOrder = append(partsOrder, "pLogKey")
+	//partsOrder = append(partsOrder, "logKey")
 	//partsOrder = append(partsOrder, "message")
+	//partsOrder = append(partsOrder, "callFile")
+	//partsOrder = append(partsOrder, "callFunc")
 
 	// default log format
-	//consoleWriter := horizontal.ConsoleWriter{Out: os.Stderr}
-	//consoleWriter := zerolog.ConsoleWriter{Out: logWriter, TimeFormat: time.RFC3339}
-	consoleWriter := zerolog.ConsoleWriter{
+	//output := horizontal.ConsoleWriter{Out: os.Stderr}
+	//output := zerolog.ConsoleWriter{Out: logWriter, TimeFormat: time.RFC3339}
+	output = zerolog.ConsoleWriter{
 		Out:        logWriter,
 		TimeFormat: zerolog.TimeFieldFormat,
 		//FormatLevel: func(i interface{}) string {
@@ -199,37 +250,42 @@ func InitLogger() {
 		FormatCaller: func(i interface{}) string {
 			return filepath.Base(fmt.Sprintf("%s", i))
 		},
+		//FormatFieldName: func(i interface{}) string {
+		//	return fmt.Sprintf("%s:", i)
+		//},
+		//FormatFieldValue: func(i interface{}) string {
+		//	return strings.ToUpper(fmt.Sprintf("%s", i))
+		//},
 		//PartsExclude: []string{
 		//	zerolog.TimestampFieldName,
 		//},
 		//PartsOrder: partsOrder,
 	}
 
-	// define log format : 시스템 모드에 따른 로그 출력방식 정의
-	switch useConfig.SystemMode {
-	case bcncommon.SystemModeLocal:
-		// simple format
-		Logger = zlog.Output(consoleWriter).With().
-			Timestamp().
-			Stack().
-			Caller().
-			Logger()
-	case bcncommon.SystemModeDev:
-		// multiple format log output : both simple and json
-		multi := zerolog.MultiLevelWriter(consoleWriter, logWriter)
-		Logger = zerolog.New(multi).With().
-			Timestamp().
-			Stack().
-			Caller().
-			Logger()
-	default:
-		// default json format
-		Logger = zerolog.New(logWriter).With().
-			Timestamp().
-			Stack().
-			Caller().
-			Logger()
-	}
+	Logger = zerolog.New(output).With().
+		Timestamp().
+		Stack().
+		Caller().
+		Logger()
+	//// define log format : 시스템 모드에 따른 로그 출력방식 정의
+	//switch useConfig.SystemMode {
+	//case bcncommon.SystemModeLocal:
+	//	// simple format
+	//	Logger = zerolog.New(output)
+	//case bcncommon.SystemModeDev:
+	//	// multiple format log output : both simple and json
+	//	multi = zerolog.MultiLevelWriter(output, logWriter)
+	//	Logger = zerolog.New(multi)
+	//default:
+	//	// new default logger
+	//	Logger = zerolog.New(logWriter).Level(zerolog.ErrorLevel)
+	//}
+	//
+	//// 공통 항목 추가
+	//Logger = Logger.With().
+	//	Timestamp().
+	//	Caller().
+	//	Logger()
 
 	// sampler - 메시지 중복 로그 처리
 	//infoSampler := &zerolog.BurstSampler{
@@ -280,27 +336,11 @@ func InitLogger() {
 	Logger = Logger.Hook(&TelegramHook{})
 }
 
-func Sample_log() {
-	Logger.Error().
-		Stack().
-		Err(errors.New("file open failed!")).
-		Msg("something happened!")
-
-	err := errors.New("failed to connect to database")
-	Logger.Fatal().Err(err).Msg("something catastrophic happened!")
-
-	Logger.WithLevel(zerolog.FatalLevel).
-		Err(err).
-		Msg("something catastrophic happened!")
-}
-
-// PrintLog_Legacy_logger :
-func PrintLog_Legacy_logger(pLogMode string, pLogKey string, args ...any) {
+// PrintLog :
+func PrintLog_new(pLogMode string, pLogKey string, args ...interface{}) {
 
 	var (
-		div string
-		mmb string
-		trx string
+		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
 	)
 
 	// log level
@@ -315,40 +355,102 @@ func PrintLog_Legacy_logger(pLogMode string, pLogKey string, args ...any) {
 		logEvt = Logger.Warn()
 	case bcncommon.SystemLogError:
 		// 에러인 경우 함수 콜러 스택 모두 출력
-		logEvt = Logger.Error().Stack()
-	}
-
-	// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
-	if len(div) > 0 {
-		logEvt.Str("div", div)
-	}
-
-	// 사용자 (식별자) : 플랫폼 사용자 번호
-	if len(mmb) > 0 {
-		logEvt.Str("mmb", mmb)
-	}
-
-	// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
-	if len(trx) > 0 {
-		logEvt.Str("trx", trx)
+		logEvt = Logger.Error()
 	}
 
 	if len(pLogKey) > 0 {
 		logEvt.Str("logKey", pLogKey)
 	}
 
+	var c int
+	if args == nil || len(args) < 1 {
+		c = 1
+	} else {
+		c = len(args)
+	}
+	pc, fn, line, _ := runtime.Caller(c)
+
+	logEvt.Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()")
+	logEvt.Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line))
+
+	logEvt = logEvt.Stack().Caller(c)
+
 	if len(args) > 0 {
-		//logEvt.Str("logMsg", fmt.Sprintln(args...))
-		logEvt.Msg(fmt.Sprintln(args...))
+		//logEvt.Msg(fmt.Sprint(args...))
+		logEvt.Msgf("", args...)
+	} else {
+		logEvt.Send()
+	}
+}
+
+// PrintLog :
+func PrintLog(pSt string, pMmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
+
+	var (
+		pDiv   string
+		pTrxId string
+		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+	)
+
+	// log level
+	switch pLogMode {
+	case bcncommon.SystemLogInfo:
+		logEvt = Logger.Info()
+	case bcncommon.SystemLogDebug:
+		logEvt = Logger.Debug()
+	case bcncommon.SystemLogTrace:
+		logEvt = Logger.Trace()
+	case bcncommon.SystemLogWarn:
+		logEvt = Logger.Warn()
+	case bcncommon.SystemLogError:
+		// 에러인 경우 함수 콜러 스택 모두 출력
+		logEvt = Logger.Error()
 	}
 
-	//zerolog.MessageFieldName = "logKey"
-	//
-	//if len(pLogKey) > 0 {
-	//	logEvt.Msg(pLogKey)
-	//} else {
-	//	logEvt.Send()
-	//}
+	// 로그 분류 (세션토큰)
+	if len(pSt) > 0 {
+		logEvt.Str("st", pSt)
+	}
+
+	// 로그 분류 (회원번호)
+	if len(pMmbNo) > 0 {
+		logEvt.Str("mmbNo", pMmbNo)
+	}
+
+	// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
+	if len(pDiv) > 0 {
+		logEvt.Str("div", pDiv)
+	}
+
+	// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
+	if len(pTrxId) > 0 {
+		logEvt.Str("trx", pTrxId)
+	}
+
+	if len(pLogKey) > 0 {
+		logEvt.Str("logKey", pLogKey)
+	}
+
+	var c int
+	if args == nil || len(args) < 1 {
+		c = 1
+	} else {
+		c = len(args)
+	}
+	pc, fn, line, _ := runtime.Caller(c)
+
+	logEvt.Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()")
+	logEvt.Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line))
+
+	logEvt = logEvt.Stack().Caller(c)
+
+	if len(args) > 0 {
+		//logEvt.Msg(fmt.Sprint(args...))
+		//logEvt.Msgf("", args...)
+		logEvt.Msgf("", fmt.Sprint(args...))
+	} else {
+		logEvt.Send()
+	}
 }
 
 // https://github.com/nikoksr/notify
@@ -417,10 +519,16 @@ func notifyTelegram(title, msg string) error {
 
 // https://www.soberkoder.com/go-gorm-logging/
 // GormLogger struct
-type GormLogger struct{}
+type GormLogger struct {
+	logger.Writer
+	logger.Config
+	infoStr, warnStr, errStr            string
+	traceStr, traceErrStr, traceWarnStr string
+}
 
 // Print - Log Formatter
 func (d *GormLogger) Print(v ...interface{}) {
+	var logEvt *zerolog.Event
 	switch v[0] {
 	case "sql":
 		logEvt.
@@ -434,12 +542,14 @@ func (d *GormLogger) Print(v ...interface{}) {
 	case "log":
 		logEvt.
 			Str("module", "gorm").
-			Str("type", "sql").
+			Str("type", "log").
 			Msg(fmt.Sprint(v[2]))
 	}
 }
 
-func (d *GormLogger) LogMode(level logger.LogLevel) logger.Interface {
+func (d *GormLogger) LogMode(l logger.LogLevel) *GormLogger {
+	newlogger := d
+	newlogger.LogLevel = l
 	return d
 }
 func (d *GormLogger) Info(ctx context.Context, s string, i ...interface{}) {
