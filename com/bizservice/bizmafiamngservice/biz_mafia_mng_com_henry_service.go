@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
@@ -16,7 +17,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
-func BrdListInq(db *gorm.DB, pRequest *bmlmafiamngcommon.BrdListInqReq) (bmlmafiamngcommon.BrdListInqReply, bool, string, string) {
+func BrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcommon.BrdListInqReq) (bmlmafiamngcommon.BrdListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcommon.BrdListInqReply
 		brds  []bmlmafiamngcommon.BrdList
@@ -48,7 +49,7 @@ func BrdListInq(db *gorm.DB, pRequest *bmlmafiamngcommon.BrdListInqReq) (bmlmafi
 		enc = enc.NewErrNCode("MmbMgntListInq --> Find(&brds)", bcnmafiamngcommon.ME000101001, bcnmafiamngcommon.ME000101001Caus, bcnmafiamngcommon.ME000101001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntListInq --> Find(&brds)", brds)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MmbMgntListInq --> Find(&brds)", brds)
 
 	reply.Brds = brds
 

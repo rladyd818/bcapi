@@ -3,6 +3,7 @@ package bizcomservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
@@ -15,7 +16,7 @@ func init() {
 // @Description :
 // @Param
 // @Return []dbmlcommon.SearchComGrpCdList, bool, string, string
-func GetComCdList(db *gorm.DB, pComGrpCd string) (bool, string, string, bmlcommon.ComCdInqReply) {
+func GetComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComGrpCd string) (bool, string, string, bmlcommon.ComCdInqReply) {
 
 	var (
 		errCd         string // 오류코드
@@ -30,7 +31,7 @@ func GetComCdList(db *gorm.DB, pComGrpCd string) (bool, string, string, bmlcommo
 	d = d.Where("use_yn = 'Y'")
 	d = d.Order("srt_seq")
 	if err := d.Scan(&comCdInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, comCdInqReply
 	}
 	comCdInqReply.ComCdList = append(comCdInqReply.ComCdList, comCdInfo)
@@ -43,7 +44,7 @@ func GetComCdList(db *gorm.DB, pComGrpCd string) (bool, string, string, bmlcommo
 // @Description :
 // @Param
 // @Return []dbmlcommon.SearchComGrpCdList, bool, string, string
-func GetMenuComCdList(db *gorm.DB, pMenuCd string) (bool, string, string, []bmlcommon.ComGrpCdList) {
+func GetMenuComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMenuCd string) (bool, string, string, []bmlcommon.ComGrpCdList) {
 
 	var (
 		errCd        string // 오류코드
@@ -67,13 +68,13 @@ func GetMenuComCdList(db *gorm.DB, pMenuCd string) (bool, string, string, []bmlc
 	rows, err := d.Scan(&comCdGrpList).Rows()
 	defer rows.Close()
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, comGrpCdList
 	}
 
 	for rows.Next() {
 		if err := db.ScanRows(rows, &comCdGrpInfo).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err)
+			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, comGrpCdList
 		}
 		d1 := db.Select("com_cd,com_cd_nm")
@@ -82,7 +83,7 @@ func GetMenuComCdList(db *gorm.DB, pMenuCd string) (bool, string, string, []bmlc
 		d1 = d1.Where("use_yn = 'Y'")
 		d1 = d1.Order("srt_seq")
 		if err := d1.Scan(&comCdList).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetComCdList-->comCdList", err.Error())
+			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdList", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, comGrpCdList
 		}
 

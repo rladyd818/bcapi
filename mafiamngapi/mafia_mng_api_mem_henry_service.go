@@ -26,6 +26,7 @@ func init() {
 // @Failure 400 {string}
 func mmbMgntListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -34,13 +35,13 @@ func mmbMgntListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -75,6 +76,7 @@ func mmbMgntListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntListExlDnld(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -83,13 +85,13 @@ func mmbMgntListExlDnld(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListExlDnldReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListExlDnld(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntListExlDnldReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntListExlDnld(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntListExlDnldReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -124,6 +126,7 @@ func mmbMgntListExlDnld(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -132,13 +135,13 @@ func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMmbDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -183,7 +186,7 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbInfoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -224,6 +227,7 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntMafCrdListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -232,13 +236,13 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -273,6 +277,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -281,13 +286,13 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -322,6 +327,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -330,13 +336,13 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -371,6 +377,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntCrdStkHistListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -379,13 +386,13 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkHistListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -420,6 +427,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -428,13 +436,13 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -469,6 +477,7 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntCartListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -477,13 +486,13 @@ func mmbMgntCartListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -518,6 +527,7 @@ func mmbMgntCartListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntCartDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -526,13 +536,13 @@ func mmbMgntCartDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -567,6 +577,7 @@ func mmbMgntCartDtlsInfoInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -575,13 +586,13 @@ func mmbMgntBltnatclListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -616,6 +627,7 @@ func mmbMgntBltnatclListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -624,13 +636,13 @@ func mmbMgntBltnatclDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -665,6 +677,7 @@ func mmbMgntBltnatclDtlsInfoInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclInfoSave(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -673,13 +686,13 @@ func mmbMgntBltnatclInfoSave(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclInfoSave(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclInfoSave(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -714,6 +727,7 @@ func mmbMgntBltnatclInfoSave(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclMvg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -722,13 +736,13 @@ func mmbMgntBltnatclMvg(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclMvgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclMvg(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclMvgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclMvg(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclMvgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -763,6 +777,7 @@ func mmbMgntBltnatclMvg(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclApndFileInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -771,13 +786,13 @@ func mmbMgntBltnatclApndFileInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclApndFileInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclApndFileInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -812,6 +827,7 @@ func mmbMgntBltnatclApndFileInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclComentListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -820,13 +836,13 @@ func mmbMgntBltnatclComentListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclComentListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclComentListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclComentListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclComentListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclComentListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -861,6 +877,7 @@ func mmbMgntBltnatclComentListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntBltnatclVotInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -869,13 +886,13 @@ func mmbMgntBltnatclVotInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclVotInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntBltnatclVotInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -910,6 +927,7 @@ func mmbMgntBltnatclVotInfoInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -918,13 +936,13 @@ func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartBltnatclScorHist(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartBltnatclScorHist(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -959,6 +977,7 @@ func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntWltListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -967,13 +986,13 @@ func mmbMgntWltListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1008,6 +1027,7 @@ func mmbMgntWltListInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -1016,13 +1036,13 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1057,6 +1077,7 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 // @Failure 400 {string}
 func mmbMgntWltTrscListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -1065,13 +1086,13 @@ func mmbMgntWltTrscListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltTrscListInq(db, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

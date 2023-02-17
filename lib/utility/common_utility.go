@@ -122,15 +122,15 @@ func GetConfig() bmlcommon.SysUseConfig {
 		panic(err)
 	}
 
-	PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0])
+	PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0])
 	if len(os.Args) > 1 {
 		config.SystemRunMode = GetOSArgInfo(1)
-		PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1])
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1])
 	}
 
 	if len(os.Args) > 2 {
 		config.SystemMode = GetOSArgInfo(2)
-		PrintLog(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
 	}
 
 	useConfig.SystemRunMode = config.SystemRunMode
@@ -139,8 +139,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 	useConfig.SystemLogMode = config.SystemLogMode
 	useConfig.SystemLogPrintMode = config.SystemLogPrintMode
 
-	PrintLog(bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
-	PrintLog(bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
+	PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
+	PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
 
 	// 시스템 모드 별 설정
 	switch config.SystemMode {
@@ -361,8 +361,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 	return useConfig
 }
 
-// PrintLog :
-func PrintLog_new(pLogMode string, pLogKey string, args ...interface{}) {
+// PrintLog_Legacy :
+func PrintLog_Legacy_new(pLogMode string, pLogKey string, args ...interface{}) {
 	// log flag
 	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
 		return
@@ -488,8 +488,13 @@ func PrintLog_new(pLogMode string, pLogKey string, args ...interface{}) {
 	}
 }
 
+// PrintLog_Legacy :
+func PrintLog_Legacy(pLogMode string, pLogKey string, args ...interface{}) {
+	PrintLog("", "", pLogMode, pLogKey, args)
+}
+
 // PrintLog :
-func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
+func PrintLog(sessionToken string, mmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			switch useConfig.SystemLogPrintMode {
@@ -520,7 +525,22 @@ func PrintLog(pLogMode string, pLogKey string, args ...interface{}) {
 
 				pc, fn, line, _ := runtime.Caller(c)
 
-				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line), "\n         ", pLogKey, args)
+				var (
+					mmbNoStr = ""
+					tokenStr = ""
+				)
+				if len(mmbNo) > 0 && len(sessionToken) > 0 {
+					mmbNoStr = "\n         mmbNo=" + mmbNo
+					tokenStr = "sessionToken=" + sessionToken
+				} else if len(mmbNo) > 0 && len(sessionToken) < 1 {
+					mmbNoStr = "\n         mmbNo=" + mmbNo
+				} else if len(mmbNo) > 0 && len(sessionToken) < 1 {
+					tokenStr = "\n         sessionToken=" + sessionToken
+				}
+
+				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
+					mmbNoStr, tokenStr,
+					"\n        ", pLogKey, args)
 			default:
 			}
 		}
@@ -538,7 +558,7 @@ func getTail(str string, div string) string {
 // SprintfLog example:
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode string, format string, a ...any) {
-	PrintLog(pLogMode, format, a)
+	PrintLog_Legacy(pLogMode, format, a)
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			s := fmt.Sprintln(a...)
@@ -639,7 +659,7 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	row := db.Raw("select now() srvr_time")
 
 	if err := row.Take(&reDb).Error; err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "Error", err.Error())
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "Error", err.Error())
 		errMessage = err.Error()
 	}
 
@@ -733,7 +753,7 @@ func RandomString(pDiv int, pLength int) string {
 		retVal[i] = letters[rand.Intn(len(letters))]
 	}
 
-	PrintLog(bcncommon.SystemLogInfo, "retVal", string(retVal))
+	PrintLog_Legacy(bcncommon.SystemLogInfo, "retVal", string(retVal))
 
 	return string(retVal)
 }

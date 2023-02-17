@@ -43,7 +43,7 @@ func ResetDb(c *gin.Context) {
 	// db 생성
 	db, err := database.Initialize(useConfig.DataBaseTarget)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
 	}
 
 	c.Set("db", db)
@@ -76,7 +76,7 @@ func AppSessTknCreReq(c *gin.Context) {
 		}
 
 		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 5)
-		utility.PrintLog(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
 
 		// 앱세션토큰 생성
 		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo.D.(*bmlmafiacommon.AppSessTknReqInfo))
@@ -117,6 +117,7 @@ func AppSessTknCreReq(c *gin.Context) {
 // @Failure 400 {string}
 func ComCdInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -132,7 +133,7 @@ func ComCdInqReq(c *gin.Context) {
 		}
 
 		// 공통코드 조회
-		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
+		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizcomservice.GetComCdList(db, mmbInfo, comCdInqReq.D.(*bmlcommon.ComCdInqReq).ComCdGrpId)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -459,6 +460,7 @@ func FrndNpotNotcSettpReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func ApndFileRegUrlReq(c *gin.Context) {
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -474,7 +476,7 @@ func ApndFileRegUrlReq(c *gin.Context) {
 		}
 
 		// 첨부파일등록URL생성
-		apndFileRegUrlReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.ApndFileRegUrl(apndFileRegUrlReqInfo.D.(*bmlmafiacommon.ApndFileRegUrlReqInfo))
+		apndFileRegUrlReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.ApndFileRegUrl(mmbInfo, apndFileRegUrlReqInfo.D.(*bmlmafiacommon.ApndFileRegUrlReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -509,6 +511,7 @@ func ApndFileRegUrlReq(c *gin.Context) {
 // @Failure 400 {string}
 func ApndFileReg(c *gin.Context) {
 	//db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -531,12 +534,12 @@ func ApndFileReg(c *gin.Context) {
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
@@ -556,7 +559,7 @@ func ApndFileReg(c *gin.Context) {
 				return
 			}
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
 

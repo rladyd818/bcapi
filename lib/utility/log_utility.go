@@ -59,7 +59,7 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		var (
 			byteBody []byte
 			reqBody  string
-			//err      error
+			err      error
 		)
 
 		// 디버그 모드일 때만 동작
@@ -68,21 +68,22 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		}
 
 		// 요청 토큰
-		PrintLog(bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
+		PrintLog_Legacy(bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
 
 		// c.Request.Body 복사
 		byteBody, _ = ioutil.ReadAll(c.Request.Body)
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(byteBody))
 
-		//if len(byteBody) > 0 {
-		//	reqBody, err = PrettyString(string(byteBody))
-		//	if err != nil {
-		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
-		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-		//	}
-		//}
-		reqBody = string(byteBody)
-		PrintLog(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+		if len(byteBody) > 0 {
+			reqBody, err = PrettyString(string(byteBody))
+			if err != nil {
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+			}
+		}
+		//reqBody = string(byteBody)
+		//PrintLog_Legacy(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+		PrintLog_Legacy(bcncommon.SystemLogDebug, "\n:::::::::::::: API Request", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", reqBody)
 	}
 }
 
@@ -92,7 +93,7 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		var (
 			res string
 			blw *bodyLogWriter
-			//err error
+			err error
 		)
 
 		// 디버그 모드일 때만 동작
@@ -103,15 +104,16 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		c.Writer = blw
 		c.Next()
 
-		//if blw.body.Len() > 0 {
-		//	res, err = PrettyString(blw.body.String())
-		//	if err != nil {
-		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-		//		PrintLog(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-		//	}
-		//}
-		res = blw.body.String()
-		PrintLog(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
+		if blw.body.Len() > 0 {
+			res, err = PrettyString(blw.body.String())
+			if err != nil {
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+			}
+		}
+		//res = blw.body.String()
+		//PrintLog_Legacy(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
+		PrintLog_Legacy(bcncommon.SystemLogDebug, "\nAPI Response ::::::::::::::", "\n", useConfig.AuthConfig.SvcURL+c.FullPath(), "\n", res, "\n")
 	}
 }
 
@@ -208,21 +210,24 @@ func InitLogger() {
 	case bcncommon.SystemModeLocal:
 		// simple format
 		Logger = zlog.Output(consoleWriter).With().
+			Timestamp().
+			Stack().
 			Caller().
-			Int("pid", os.Getpid()).
 			Logger()
 	case bcncommon.SystemModeDev:
 		// multiple format log output : both simple and json
 		multi := zerolog.MultiLevelWriter(consoleWriter, logWriter)
 		Logger = zerolog.New(multi).With().
 			Timestamp().
+			Stack().
 			Caller().
-			Int("pid", os.Getpid()).
 			Logger()
 	default:
 		// default json format
 		Logger = zerolog.New(logWriter).With().
-			Int("pid", os.Getpid()).
+			Timestamp().
+			Stack().
+			Caller().
 			Logger()
 	}
 
@@ -289,8 +294,8 @@ func Sample_log() {
 		Msg("something catastrophic happened!")
 }
 
-// PrintLog_logger :
-func PrintLog_logger(pLogMode string, pLogKey string, args ...interface{}) {
+// PrintLog_Legacy_logger :
+func PrintLog_Legacy_logger(pLogMode string, pLogKey string, args ...any) {
 
 	var (
 		div string
@@ -328,17 +333,22 @@ func PrintLog_logger(pLogMode string, pLogKey string, args ...interface{}) {
 		logEvt.Str("trx", trx)
 	}
 
-	if len(args) > 0 {
-		logEvt.Str("logMsg", fmt.Sprint(args...))
-	}
-
-	zerolog.MessageFieldName = "logKey"
-
 	if len(pLogKey) > 0 {
-		logEvt.Msg(pLogKey)
-	} else {
-		logEvt.Send()
+		logEvt.Str("logKey", pLogKey)
 	}
+
+	if len(args) > 0 {
+		//logEvt.Str("logMsg", fmt.Sprintln(args...))
+		logEvt.Msg(fmt.Sprintln(args...))
+	}
+
+	//zerolog.MessageFieldName = "logKey"
+	//
+	//if len(pLogKey) > 0 {
+	//	logEvt.Msg(pLogKey)
+	//} else {
+	//	logEvt.Send()
+	//}
 }
 
 // https://github.com/nikoksr/notify

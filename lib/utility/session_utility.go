@@ -75,8 +75,8 @@ func MakeToken(
 	byteBuff.Reset()
 	encToken = pTknType + Ase256cbcEnc(tokenSource, bcnmafiacommon.AesKey)
 
-	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
-	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
+	PrintLog_Legacy(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
+	PrintLog_Legacy(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
 
 	return tokenSource, encToken, SessHr, true, "", ""
 }
@@ -97,32 +97,32 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		// Redis 보안토큰 조회
 		err := rClient.GetKey(pTkn, redisTokenInfoData)
 		if err != nil {
-			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", pTkn)
-			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", redisTokenInfoData)
+			PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", pTkn)
+			PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", redisTokenInfoData)
 			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
 		if len(redisTokenInfo.TokenInfo) <= 0 {
-			PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "Redis 토큰 정보 없음")
+			PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "Redis 토큰 정보 없음")
 			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		} else {
 
 			// 값이 존재하면 복호화
 			aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
 			if strings.Compare(aesErr, "err") == 0 {
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pTkn)
+				PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
+				PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pTkn)
 				return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 보안토큰 문자열 구조체 변환
 			tokenInfoTmp, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
 			if !resultFlag {
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
-				PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->aesDecVal", aesDecVal)
+				PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
+				PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
+				PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
+				PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->aesDecVal", aesDecVal)
 				return tokenInfo, false, errCd, errMsg
 			}
 
@@ -134,34 +134,34 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
 				tokenTimeStamp, err := time.Parse(bcncommon.TimeFormatMili, tokenInfoTmp.TokenTimeStamp)
 				if err != nil {
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp-->err : ", err.Error())
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->tokenInfo.TokenTimeStamp : ", tokenInfoTmp.TokenTimeStamp)
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp : ", tokenTimeStamp)
+					PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp-->err : ", err.Error())
+					PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->tokenInfo.TokenTimeStamp : ", tokenInfoTmp.TokenTimeStamp)
+					PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp : ", tokenTimeStamp)
 					return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
 				tokenTimeStampUTC := tokenTimeStamp.UTC()
 				tokenTimeStampUTCGap := tokenTimeStampUTC.Sub(curTimeUTC) * -1
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(tokenTimeStampUTCGap) : ", time.Since(tokenTimeStampUTC))
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Milliseconds() : ", tokenTimeStampUTCGap.Milliseconds())
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Hours() : ", tokenTimeStampUTCGap.Hours())
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(tokenTimeStampUTCGap) : ", time.Since(tokenTimeStampUTC))
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Milliseconds() : ", tokenTimeStampUTCGap.Milliseconds())
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Hours() : ", tokenTimeStampUTCGap.Hours())
 
 				curCntnHrTime, err := time.Parse(bcncommon.TimeFormatMili, redisTokenInfo.CurCntnHr)
 				if err != nil {
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime-->err : ", err.Error())
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->redisTokenInfo.CurCntnHr : ", redisTokenInfo.CurCntnHr)
-					PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime : ", curCntnHrTime)
+					PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime-->err : ", err.Error())
+					PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->redisTokenInfo.CurCntnHr : ", redisTokenInfo.CurCntnHr)
+					PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime : ", curCntnHrTime)
 					return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
 				}
 
 				curCntnHrTimeUTC := curCntnHrTime.UTC()
 
 				curCntnHrTimeUTCGap := curCntnHrTimeUTC.Sub(curTimeUTC) * -1
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(curCntnHrTime) : ", time.Since(curCntnHrTime))
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap : ", curCntnHrTimeUTCGap)
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Milliseconds() : ", curCntnHrTimeUTCGap.Milliseconds())
-				PrintLog(bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Hours() : ", curCntnHrTimeUTCGap.Hours())
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(curCntnHrTime) : ", time.Since(curCntnHrTime))
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap : ", curCntnHrTimeUTCGap)
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Milliseconds() : ", curCntnHrTimeUTCGap.Milliseconds())
+				PrintLog_Legacy(bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Hours() : ", curCntnHrTimeUTCGap.Hours())
 
 				// 24시간 만료 체크  24, 1440
 				if tokenTimeStampUTCGap > 0 {
@@ -173,8 +173,8 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 							// 토큰 삭제
 							err = rClient.DelKey(pTkn)
 							if err != nil {
-								PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-								PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
+								PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+								PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
 							}
 
 							return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
@@ -190,9 +190,9 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 							}
 							err := rClient.SetKey(pTkn, &newRedisTokenInfo, 0) //time.Minute*1
 							if err != nil {
-								PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", err.Error())
-								PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", pTkn)
-								PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", newRedisTokenInfo)
+								PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", err.Error())
+								PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", pTkn)
+								PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", newRedisTokenInfo)
 
 								// Redis 토큰 유효 기간 재설정 오류 시 토큰 유효 기간 만료 오류 발생
 								return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
@@ -211,7 +211,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 			}
 		}
 	} else {
-		PrintLog(bcncommon.SystemLogError, "WebAppTokenCheck-->len(pTkn) > 0", "토큰 정보 없음")
+		PrintLog_Legacy(bcncommon.SystemLogError, "WebAppTokenCheck-->len(pTkn) > 0", "토큰 정보 없음")
 		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -266,8 +266,8 @@ func MakeMngToken(pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGr
 	byteBuff.Reset()
 	encToken = Ase256cbcEnc(tokenSource, bcnmafiacommon.MngAesKey)
 
-	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
-	PrintLog(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
+	PrintLog_Legacy(bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
+	PrintLog_Legacy(bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
 
 	return tokenSource, encToken, true, "", ""
 }
@@ -288,9 +288,9 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 		// 보안토큰 문자열 구조체 변환
 		tokenInfo, resultFlag, errCd, errMsg := MngTokenInfoSplit(aesDecVal)
 		if !resultFlag {
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
+			PrintLog_Legacy(bcncommon.SystemLogInfo, "WebAppTokenCheck-->resultFlag", resultFlag)
+			PrintLog_Legacy(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errCd", errCd)
+			PrintLog_Legacy(bcncommon.SystemLogInfo, "WebAppTokenCheck-->errMsg", errMsg)
 			return tokenInfo, false, errCd, errMsg
 		}
 
@@ -301,7 +301,7 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 		defer rClient.Close()
 		err := rClient.GetKey(pTkn, redisTokenInfoData)
 		if err != nil {
-			PrintLog(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			PrintLog_Legacy(bcncommon.SystemLogInfo, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
 			return tokenInfo, false, "", ""
 		}
 

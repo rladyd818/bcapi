@@ -1,6 +1,7 @@
 package mafiamngapi
 
 import (
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"
@@ -25,6 +26,7 @@ func init() {
 // @Failure 400 {string}
 func brdListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -33,13 +35,13 @@ func brdListInqReq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcommon.BrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.BrdListInq(db, reqInfo.D.(*bmlmafiamngcommon.BrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.BrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngcommon.BrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

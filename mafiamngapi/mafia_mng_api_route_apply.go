@@ -263,8 +263,8 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 
 	// 회원 정보 검색
 	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog("", pAdmnNo, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
+		utility.PrintLog("", pAdmnNo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		return admnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -278,24 +278,29 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 // Validator : 세션토큰 및 관리자 정보 확인하는 미들웨어
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		var admnInfo bmlmafiamnglgn.AdmnInfo
+		admnInfo.InitAdmnInfo()
+
 		db := c.MustGet("db").(*gorm.DB)
 
 		//utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog("", "", bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		}
 
+		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
 		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-		utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-		utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-		utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
-		utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
+		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(bcncommon.SystemLogInfo, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogInfo, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -315,7 +320,7 @@ func Validator() gin.HandlerFunc {
 		var wrapedD WrapedD
 		err := json.Unmarshal(ByteBody, &wrapedD)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 			c.AbortWithStatus(400)
 			return
 		}
@@ -323,10 +328,10 @@ func Validator() gin.HandlerFunc {
 		// 관리자 정보 조회
 		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, wrapedD.D.AdmnNo)
 		if !resultFlag {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
 			c.AbortWithStatus(400)
 			return
 		}
@@ -341,19 +346,24 @@ func Validator() gin.HandlerFunc {
 // FileValidator : 파일용 세션토큰 및 관리자정보 확인하는 미들웨어
 func FileValidator() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		var admnInfo bmlmafiamnglgn.AdmnInfo
+		admnInfo.InitAdmnInfo()
+
+		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
 		//db := c.MustGet("db").(*gorm.DB)
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+		utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) > 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-			utility.PrintLog(bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-			utility.PrintLog(bcncommon.SystemLogDebug, "errCd", errCd)
-			utility.PrintLog(bcncommon.SystemLogDebug, "errMsg", errMsg)
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+				utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 				c.AbortWithStatus(400)
 				return
 			}
@@ -362,20 +372,21 @@ func FileValidator() gin.HandlerFunc {
 			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
 			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
 
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		} else {
-			utility.PrintLog(bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			utility.PrintLog(admnInfo.SessionToken, "", bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
 
+		c.Set("admnInfo", admnInfo)
 		c.Next()
 	}
 

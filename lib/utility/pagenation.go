@@ -158,9 +158,9 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 
 	_, err = json.MarshalIndent(pageResult, "", "  ")
 	//str, err := json.MarshalIndent(pageResult, "", "  ")
-	//PrintLog(bcncommon.SystemLogDebug, "TinyDefaultPagination --> MarshalIndent str", string(str))
+	//PrintLog_Legacy(bcncommon.SystemLogDebug, "TinyDefaultPagination --> MarshalIndent str", string(str))
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "TinyDefaultPagination --> MarshalIndent err", err.Error())
+		PrintLog_Legacy(bcncommon.SystemLogError, "TinyDefaultPagination --> MarshalIndent err", err.Error())
 		return err, &SimplyPageInfo{}
 	}
 

@@ -1127,6 +1127,7 @@ func MmbLgoutReq(c *gin.Context) {
 //@Failure 400 {string}
 func MmbWtddtReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -1141,7 +1142,6 @@ func MmbWtddtReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		httpReqNRes := bmlmafiamem.HttpReqNRes{
 			Req: c.Request,
@@ -1154,7 +1154,7 @@ func MmbWtddtReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)

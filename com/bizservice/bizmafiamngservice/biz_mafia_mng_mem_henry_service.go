@@ -75,7 +75,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
-func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
+func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bmlmafiamngmem.MmbMgntListInqReply, bool, string, string) {
 	var (
 		reply   bmlmafiamngmem.MmbMgntListInqReply
 		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
@@ -177,7 +177,7 @@ func MmbMgntListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq) (bm
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnldReq
 // @Return bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string
-func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnldReq) (bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string) {
+func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListExlDnldReq) (bmlmafiamngmem.MmbMgntListExlDnldReply, bool, string, string) {
 	var (
 		reply   bmlmafiamngmem.MmbMgntListExlDnldReply
 		mmbList []bmlmafiamngmem.MmbListForMmbMgntListInq
@@ -264,7 +264,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 	crdValid = crdValid.Scan(&mmbList)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntListExlDnld --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntListExlDnld --> pRequest.MmbNtryEnddt", pRequest.MmbNtryEnddt)
 		enc = enc.NewErrNCode("MmbMgntListExlDnld --> Scan(&mmbList)", bcnmafiamngcommon.ME000301001, bcnmafiamngcommon.ME000301001Caus, bcnmafiamngcommon.ME000301001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -329,7 +329,7 @@ func MmbMgntListExlDnld(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListExlDnld
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntListInqReq
 // @Return bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReply, bool, string, string
-func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReply, bool, string, string) {
+func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply              bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReply
 		mmbInfoNCncrnNSocs []bmlmafiamngmem.MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq
@@ -373,7 +373,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMmbDtlsI
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", mmbInfoNCncrnNSocs)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbInfoNCncrnNSocs)", mmbInfoNCncrnNSocs)
 
 	if len(mmbInfoNCncrnNSocs) > 0 {
 		for _, v := range mmbInfoNCncrnNSocs {
@@ -425,7 +425,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMmbDtlsI
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
-		utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
 
 		reply.MmbMafCrdList = mmbMafCrds
 	}
@@ -564,7 +564,7 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdListInqReq
 // @Return bmlmafiamngmem.MmbMgntMafCrdListInqReply, bool, string, string
-func MmbMgntMafCrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdListInqReq) (bmlmafiamngmem.MmbMgntMafCrdListInqReply, bool, string, string) {
+func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMafCrdListInqReq) (bmlmafiamngmem.MmbMgntMafCrdListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntMafCrdListInqReply
 
@@ -623,7 +623,7 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdLis
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", mmbMafCrdList)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", mmbMafCrdList)
 
 	reply.MmbMafCrdList = mmbMafCrdList
 
@@ -639,7 +639,7 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdLis
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq
 // @Return bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply, bool, string, string
-func MmbMgntMafCrdTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq) (bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply, bool, string, string) {
+func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq) (bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply
 
@@ -740,7 +740,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCr
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq
 // @Return bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply, bool, string, string
-func MmbMgntCrdGftTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq) (bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply, bool, string, string) {
+func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq) (bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply, bool, string, string) {
 	var (
 		reply                bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply
 		mmbMafCrdGftTrscList []bmlmafiamngmem.MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq
@@ -853,7 +853,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGf
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdStkHistListInqReq
 // @Return bmlmafiamngmem.MmbMgntCrdStkHistListInqReply, bool, string, string
-func MmbMgntCrdStkHistListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdStkHistListInqReq) (bmlmafiamngmem.MmbMgntCrdStkHistListInqReply, bool, string, string) {
+func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCrdStkHistListInqReq) (bmlmafiamngmem.MmbMgntCrdStkHistListInqReply, bool, string, string) {
 	var (
 		reply                bmlmafiamngmem.MmbMgntCrdStkHistListInqReply
 		mmbMafCrdStkHistList []bmlmafiamngmem.MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq
@@ -1023,7 +1023,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq
 // @Return bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply, bool, string, string
-func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq) (bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply, bool, string, string) {
+func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq) (bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply, bool, string, string) {
 	var (
 		reply           bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply
 		stkRwrdHistList []bmlmafiamngmem.StkRwrdHistListForMmbMgntCrdStkRwrdListInq
@@ -1128,7 +1128,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdSt
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq
 // @Return bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string
-func MmbMgntCartListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq) (bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string) {
+func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartListInqReq) (bmlmafiamngmem.MmbMgntCartListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntCartListInqReply
 		carts []bmlmafiamngmem.CartForMmbMgntCartListInq
@@ -1181,7 +1181,7 @@ func MmbMgntCartListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartListInq
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq
 // @Return bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string
-func MmbMgntCartDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string) {
+func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply               bmlmafiamngmem.MmbMgntCartDtlsInfoInqReply
 		cartNUndbosAuthInfo bmlmafiamngmem.CartNUndbosAuthInfoForMmbMgntCartDtlsInfoInq
@@ -1275,7 +1275,7 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartDtl
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string
-func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq) (bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string) {
+func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclListInqReq) (bmlmafiamngmem.MmbMgntBltnatclListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclListInqReply
 		posts []bmlmafiamngmem.BltnForMmbMgntBltnatclListInq
@@ -1365,7 +1365,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatc
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string
-func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string) {
+func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReply
 
@@ -1422,7 +1422,7 @@ func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBlt
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string
-func MmbMgntBltnatclInfoSave(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq) (bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string) {
+func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq) (bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclInfoSaveReply
 
@@ -1452,7 +1452,7 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnat
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-	utility.PrintLog(bcncommon.SystemLogDebug, "MmbMgntBltnatclInfoSave --> Find(&post)", post)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MmbMgntBltnatclInfoSave --> Find(&post)", post)
 	if len(post.CartPostRegId) < 1 {
 		enc = enc.NewErrNCode("MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.ME000301040, bcnmafiamngcommon.ME000301040Caus, bcnmafiamngcommon.ME000301040Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -1495,7 +1495,7 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnat
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string
-func MmbMgntBltnatclMvg(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq) (bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string) {
+func MmbMgntBltnatclMvg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvgReq) (bmlmafiamngmem.MmbMgntBltnatclMvgReply, bool, string, string) {
 	var (
 		reply  bmlmafiamngmem.MmbMgntBltnatclMvgReply
 		brdTyp bmlmafiamngmem.BrdTypForMmbMgntBltnatclMvg
@@ -1593,7 +1593,7 @@ func MmbMgntBltnatclMvg(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclMvg
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string
-func MmbMgntBltnatclApndFileInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq) (bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string) {
+func MmbMgntBltnatclApndFileInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq) (bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntBltnatclApndFileInqReply
 		files []bmlmafiamngmem.FileForMmbMgntBltnatclApndFileInq
@@ -1646,7 +1646,7 @@ func MmbMgntBltnatclApndFileInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBlt
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string
-func MmbMgntBltnatclComentListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq) (bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string) {
+func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclComentListInqReq) (bmlmafiamngmem.MmbMgntBltnatclComentListInqReply, bool, string, string) {
 	var (
 		reply    bmlmafiamngmem.MmbMgntBltnatclComentListInqReply
 		comments []bmlmafiamngmem.ComentForMmbMgntBltnatclComentListInq
@@ -1728,7 +1728,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntB
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq
 // @Return bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string
-func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string) {
+func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq) (bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply, bool, string, string) {
 	var (
 		reply         bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReply
 		votInfoNFiles []bmlmafiamngmem.VotInfoNFilesForMmbMgntBltnatclVotInfoInq
@@ -1815,7 +1815,7 @@ func MmbMgntBltnatclVotInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntBltn
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq
 // @Return bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string
-func MmbMgntCartBltnatclScorHist(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq) (bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string) {
+func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq) (bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply, bool, string, string) {
 	var (
 		reply    bmlmafiamngmem.MmbMgntCartBltnatclScorHistReply
 		scorAcqs []bmlmafiamngmem.ScorAcqsHistForMmbMgntCartBltnatclScorHist
@@ -1908,7 +1908,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCa
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq
 // @Return bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string
-func MmbMgntWltListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq) (bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string) {
+func MmbMgntWltListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltListInqReq) (bmlmafiamngmem.MmbMgntWltListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntWltListInqReply
 		wlts  []bmlmafiamngmem.WltForMmbMgntWltListInq
@@ -1960,7 +1960,7 @@ func MmbMgntWltListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltListInqRe
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq
 // @Return bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string
-func MmbMgntWltDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string) {
+func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply
 
@@ -2036,7 +2036,7 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltDtlsI
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq
 // @Return bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string
-func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq) (bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string) {
+func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltTrscListInqReq) (bmlmafiamngmem.MmbMgntWltTrscListInqReply, bool, string, string) {
 	var (
 		reply   bmlmafiamngmem.MmbMgntWltTrscListInqReply
 		wltTrsc []bmlmafiamngmem.WltTrscForMmbMgntWltTrscListInq
@@ -2075,21 +2075,21 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltTrscL
 
 	// 내외부구분코드
 	if len(pRequest.InoutDvCd) > 0 && !utility.ContainsStringInSlice(cds, pRequest.InoutDvCd) {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
 		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301034, bcnmafiamngcommon.ME000301034Caus, bcnmafiamngcommon.ME000301034Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 전송구분코드
 	if len(pRequest.TrmsDvCd) > 0 && !utility.ContainsStringInSlice(cds, pRequest.TrmsDvCd) {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
 		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301035, bcnmafiamngcommon.ME000301035Caus, bcnmafiamngcommon.ME000301035Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 전송상태코드
 	if len(pRequest.TrmsStCd) > 0 && !utility.ContainsStringInSlice(cds, pRequest.TrmsStCd) {
-		utility.PrintLog(bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice.cds", cds)
 		enc = enc.NewErrNCode("MmbMgntWltTrscListInq --> Scan(&cds) ContainsStringInSlice", bcnmafiamngcommon.ME000301036, bcnmafiamngcommon.ME000301036Caus, bcnmafiamngcommon.ME000301036Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}

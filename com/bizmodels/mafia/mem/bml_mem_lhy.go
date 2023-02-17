@@ -4,6 +4,7 @@ import "time"
 
 // MmbInfo : 회원정보
 type MmbInfo struct {
+	SessionToken    string    `json:"session_token"`
 	MmbRegId        string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
 	MmbStCd         string    `json:"member_state_code" gorm:"column:mmb_st_cd"`                //회원상태코드
 	MmbNo           string    `json:"member_number" gorm:"column:mmb_no"`                       //회원번호
@@ -30,4 +31,33 @@ type MmbInfo struct {
 	ChgGoglOtimpKy  string    `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`        //변경구글OTP키
 	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr          string    `json:"modusr" gorm:"column:modifr"`                              //수정자
+}
+
+func (mi *MmbInfo) InitMmbInfo() {
+	mi.MmbRegId = ""
+	mi.MmbStCd = ""
+	mi.MmbNo = ""
+	mi.Nick = ""
+	mi.StMsg = ""
+	mi.KornNm = ""
+	mi.EngNm = ""
+	mi.Birthdt = ""
+	mi.GndrCd = ""
+	mi.Eml = ""
+	mi.CphoneCntyNo = ""
+	mi.CphoneNo = ""
+	mi.Ci = ""
+	mi.PinNo = ""
+	mi.MmbGrdCd = ""
+	mi.ProfNftCrdRegId = ""
+	mi.ActInfoRlseYn = ""
+	mi.SysNotiNotcYn = ""
+	mi.StkNotcYn = ""
+	mi.Ntrydt = time.Time{}
+	mi.Wtddt = time.Time{}
+	mi.Inactdt = time.Time{}
+	mi.GoglOtimpKy = ""
+	mi.ChgGoglOtimpKy = ""
+	mi.Moddt = time.Time{}
+	mi.Modifr = ""
 }

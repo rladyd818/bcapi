@@ -55,7 +55,7 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 
 		blkNum, err = klaytnsdkservice.GetLatestBlockNumber(client, nil)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->GetLatestBlockNumber", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->GetLatestBlockNumber", err)
 			return nil, err
 		}
 
@@ -64,14 +64,14 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 	} else {
 		blkNum, err = strconv.ParseUint(blkNumStr, 10, 64)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->ParseUint", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->ParseUint", err)
 			return nil, err
 		}
 	}
 
 	w, err = b.NewTimerWork(klaytnSyncPeriodFast, klaytnNodeSyncTimerFunc, workName) // use short period at the beginning
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->NewTimerWork", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnNodeSync->NewTimerWork", err)
 		return nil, err
 	}
 
@@ -94,17 +94,17 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	}
 
 	if workCtx.bcNodeCumErrNum > klaytnReconThr {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Recovering Klaytn connection...")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Recovering Klaytn connection...")
 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
 		if err == nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "klaytnNodeSyncTimerFunc", "Connection RECOVERED!")
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "klaytnNodeSyncTimerFunc", "Connection RECOVERED!")
 
 			workCtx.bcNodeCumErrNum = 0
 			w.Use("klaytn", newClient)
 		} else {
-			utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->Dial", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->Dial", err)
 			return 5 * klaytnSyncPeriodError, err
 		}
 	}
@@ -113,7 +113,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 
 	latestBlockNum, err := klaytnsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->GetLatestBlockNumber", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->GetLatestBlockNumber", err)
 		workCtx.bcNodeCumErrNum++
 		return klaytnSyncPeriodError, err
 	}
@@ -122,17 +122,17 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	latestBlockNum -= klaytnBufferBlockNum
 
 	if latestBlockNum < workCtx.blockNum {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
 		return klaytnSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
 	} else if latestBlockNum == workCtx.blockNum {
-		utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "No new block to process")
+		utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "No new block to process")
 		return klaytnSyncPeriod, nil
 	}
 
 	var delay = klaytnSyncPeriod
 	if latestBlockNum > (workCtx.blockNum + klaytnBlockNum2Process) {
 		if latestBlockNum > (workCtx.blockNum + (20 * klaytnBlockNum2Process)) {
-			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnNodeSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.blockNum)
+			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "klaytnNodeSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.blockNum)
 			latestBlockNum = workCtx.blockNum + klaytnBlockNum2ProcessFast
 		} else {
 			latestBlockNum = workCtx.blockNum + klaytnBlockNum2Process
@@ -140,27 +140,27 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		delay = klaytnSyncPeriodFast
 	}
 
-	utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "Processing Blocks", workCtx.blockNum+1, "~", latestBlockNum)
+	utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "Processing Blocks", workCtx.blockNum+1, "~", latestBlockNum)
 
 	for workCtx.blockNum < latestBlockNum {
 		var pBlock *web3.Block
 		pBlock, err = klaytnsdkservice.GetBlockByNumber(client, workCtx.blockNum+1, true, ctx)
 		if err == nil {
-			//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
+			//utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
 
 			err = klaytnProcessTransactions(w, ctx, client, pBlock.TxDetails, pBlock.Timestamp)
 			if err == nil {
 				workCtx.blockNum++
 				workCtx.bcNodeCumErrNum = 0
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->klaytnProcessTransactions", "Failed on BlockNum:", workCtx.blockNum+1, "ERR:", err)
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->klaytnProcessTransactions", "Failed on BlockNum:", workCtx.blockNum+1, "ERR:", err)
 
 				workCtx.bcNodeCumErrNum++
 				delay = klaytnSyncPeriodError
 				break
 			}
 		} else {
-			utility.PrintLog(bcncommon.SystemLogWarn, "klaytnNodeSyncTimerFunc->GetBlockByNumber", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "klaytnNodeSyncTimerFunc->GetBlockByNumber", err)
 			workCtx.bcNodeCumErrNum++
 			delay = klaytnSyncPeriodError
 			break
@@ -179,7 +179,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.Client, txList []*web3.Transaction, timestamp time.Time) error {
 	txLen := len(txList)
 	if txLen < 1 {
-		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
+		//utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
 		return nil
 	}
 
@@ -242,7 +242,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 	var bSuc bool
 	var err, errIgnr error
 	if to == nil {
-		//utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation", "From:"+from.Hex())
+		//utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnProcessTx", "TX:"+hash.Hex(), "- Contract Creation", "From:"+from.Hex())
 	} else {
 		if len(tx.Input) > 0 { // smart contract
 			// we only concern known smart contracts!
@@ -252,7 +252,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 						if isKnownTo, toMmbRegId := haveKlaytnMmbAccount(newTo); isKnownTo { // when "to" is known member
 							bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
-								utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
+								utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
 									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtCd, hash.Hex()[2:], amount, timestamp)
@@ -270,9 +270,9 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 					}
 				} else {
 					if parseErr != nil {
-						utility.PrintLog(bcncommon.SystemLogError, "klaytnProcessTx", "Failed to parse klaytn smctrt contract input: ", parseErr)
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnProcessTx", "Failed to parse klaytn smctrt contract input: ", parseErr)
 					} else {
-						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Unknown klaytn smctrt contract function detected")
+						utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnProcessTx", "Unknown klaytn smctrt contract function detected")
 					}
 				}
 			} else {
@@ -284,7 +284,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 				if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
 					bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
-						utility.PrintLog(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
+						utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
 						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value, timestamp)
 					}
 				}
@@ -303,7 +303,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 
 	receipt, err := klaytnsdkservice.GetTransactionReceipt(client, txHash.Hex(), newCtx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "klaytnCheckReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnCheckReceipt->TransactionReceipt", "TX:"+txHash.Hex(), "- Failed to get receipt. ERR:"+err.Error())
 		return false, err
 	}
 
@@ -379,7 +379,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		return dbSrch.Error
 	} else if strings.Compare(srchRslt.BizWltAddr, "") == 0 {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "insertCoinTknTrscInfo->dbSrch", "[FATAL] Failed to find biz wallet... ignoring trsnId:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertCoinTknTrscInfo->dbSrch", "[FATAL] Failed to find biz wallet... ignoring trsnId:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
 		return errors.New("failed to find biz wallet")
 	}
 
@@ -415,7 +415,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		return dbBlkGathTrsn.Error
 	} else if dbBlkGathTrsn.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogWarn, "insertCoinTknTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "insertCoinTknTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
 		return nil // nothing to do since it's duplicate
 	}
 
@@ -478,11 +478,11 @@ func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId
 		return dbNftSrch.Error
 	}
 	if strings.Compare(srchRslt.NftCrdRegId, "") == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
 		return errors.New("received NFT card is already in use")
 	}
 
@@ -541,7 +541,7 @@ func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId
 		return dbBlkGathTrsn.Error
 	} else if dbBlkGathTrsn.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogWarn, "insertUnionNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "insertUnionNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
 		return nil // nothing to do since it's duplicate
 	}
 
@@ -607,11 +607,11 @@ func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId,
 		return dbCartNftSrch.Error
 	}
 	if strings.Compare(srchRslt.CartNftRegId, "") == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
 		return errors.New("received NFT card is already in use")
 	}
 
@@ -670,7 +670,7 @@ func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId,
 		return dbBlkGathTrsn.Error
 	} else if dbBlkGathTrsn.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogWarn, "insertCartNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "insertCartNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
 		return nil // nothing to do since it's duplicate
 	}
 

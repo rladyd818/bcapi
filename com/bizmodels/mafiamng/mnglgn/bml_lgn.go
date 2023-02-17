@@ -16,16 +16,30 @@ type LgnReplyInfo struct {
 
 // AdmnInfo : 관리자정보
 type AdmnInfo struct {
-	AdmnRegId string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
-	AdmnNo    string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
-	AdmnNm    string `json:"admin_name" gorm:"column:admn_nm"`                    //관리자성명
-	LgnId     string `json:"login_id" gorm:"column:lgn_id"`                       //로그인ID
-	LgnPwd    string `json:"login_paswd" gorm:"column:lgn_pwd"`                   //로그인비밀번호
-	AdmnStCd  string `json:"admin_state_code" gorm:"column:admn_st_cd"`           //관리자상태코드
-	Eml       string `json:"email" gorm:"column:eml"`                             //이메일
-	CphoneNo  string `json:"mphone_number" gorm:"column:cphone_no"`               //휴대폰번호
-	NrstCondt string `json:"nrt_conndate" gorm:"column:nrst_condt"`               //최근접속일
-	AuthGrpCd string `json:"authority_group_code" gorm:"column:auth_grp_cd"`      //권한그룹코드
+	SessionToken string `json:"session_token"`
+	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
+	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
+	AdmnNm       string `json:"admin_name" gorm:"column:admn_nm"`                    //관리자성명
+	LgnId        string `json:"login_id" gorm:"column:lgn_id"`                       //로그인ID
+	LgnPwd       string `json:"login_paswd" gorm:"column:lgn_pwd"`                   //로그인비밀번호
+	AdmnStCd     string `json:"admin_state_code" gorm:"column:admn_st_cd"`           //관리자상태코드
+	Eml          string `json:"email" gorm:"column:eml"`                             //이메일
+	CphoneNo     string `json:"mphone_number" gorm:"column:cphone_no"`               //휴대폰번호
+	NrstCondt    string `json:"nrt_conndate" gorm:"column:nrst_condt"`               //최근접속일
+	AuthGrpCd    string `json:"authority_group_code" gorm:"column:auth_grp_cd"`      //권한그룹코드
+}
+
+func (ai *AdmnInfo) InitAdmnInfo() {
+	ai.AdmnRegId = ""
+	ai.AdmnNo = ""
+	ai.AdmnNm = ""
+	ai.LgnId = ""
+	ai.LgnPwd = ""
+	ai.AdmnStCd = ""
+	ai.Eml = ""
+	ai.CphoneNo = ""
+	ai.NrstCondt = ""
+	ai.AuthGrpCd = ""
 }
 
 // FstLgnPwdChgReqInfo : 최초로그인비밀번호변경요청정보
