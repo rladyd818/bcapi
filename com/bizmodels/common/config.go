@@ -100,6 +100,9 @@ type APIConfig struct {
 		AutoNtryCart struct {
 			CartRegIds []string `yaml:"cart_reg_ids"`
 		} `yaml:"auto_ntry_cart"`
+		PinpointInfo struct {
+			Host string `yaml:"host"`
+		} `yaml:"pinpoint_info"`
 	} `yaml:"real_service"`
 	DevService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -193,6 +196,9 @@ type APIConfig struct {
 		AutoNtryCart struct {
 			CartRegIds []string `yaml:"cart_reg_ids"`
 		} `yaml:"auto_ntry_cart"`
+		PinpointInfo struct {
+			Host string `yaml:"host"`
+		} `yaml:"pinpoint_info"`
 	} `yaml:"dev_service"`
 	LocalService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -286,6 +292,9 @@ type APIConfig struct {
 		AutoNtryCart struct {
 			CartRegIds []string `yaml:"cart_reg_ids"`
 		} `yaml:"auto_ntry_cart"`
+		PinpointInfo struct {
+			Host string `yaml:"host"`
+		} `yaml:"pinpoint_info"`
 	} `yaml:"local_service"`
 }
 
