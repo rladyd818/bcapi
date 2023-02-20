@@ -64,7 +64,11 @@ func (e *ErrNCode) SetMmbNo(mmbNo string) {
 	e.mmbNo = mmbNo
 }
 
-func (e *ErrNCode) New(sessionToken, mmbNo string) *ErrNCode {
+func (e *ErrNCode) New() *ErrNCode {
+	return &ErrNCode{}
+}
+
+func (e *ErrNCode) NewSession(sessionToken, mmbNo string) *ErrNCode {
 	return &ErrNCode{sessionToken: sessionToken, mmbNo: mmbNo}
 }
 
