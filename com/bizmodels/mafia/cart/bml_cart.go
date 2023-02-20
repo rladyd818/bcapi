@@ -1982,9 +1982,10 @@ type CartMmbGrdList struct {
 	CartMmbDvCd  string `json:"cartl_member_div_code"`     //카르텔회원구분코드
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
+	UseYn        string `json:"use_fg"`                    //사용여부
+	BaseAuthYn   string `json:"base_authority_fg"`         //기본권한여부
 	NftHoldQnt   string `json:"nft_holding_quantity"`      //NFT보유수량
 	Scor         string `json:"score"`                     //점수
-	BaseAuthYn   string `json:"base_authority_fg"`         //기본권한여부
 }
 
 // CartMmbGrdListReply : 카르텔회원등급목록회신
@@ -1992,16 +1993,22 @@ type CartMmbGrdListReply struct {
 	CartMmbGrdList []CartMmbGrdList `json:"cartl_member_grade_list"` //카르텔회원등급목록
 }
 
-// CartMmbGrdSaveReqInfo : 카르텔회원등급목록요청정보
+// 카르텔회원등급저장요청정보 : 카르텔회원등급저장목록
+type CartMmbGrdSaveList struct {
+	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`   //카르텔회원등급명
+	UseYn        string `json:"use_fg" binding:"required"`                    //사용여부
+	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`         //기본권한여부
+	NftHoldQnt   int64  `json:"nft_holding_quantity" binding:"omitempty"`     //NFT보유수량
+	Scor         int64  `json:"score" binding:"omitempty"`                    //점수
+}
+
+// CartMmbGrdSaveReqInfo : 카르텔회원등급저장요청정보
 type CartMmbGrdSaveReqInfo struct {
-	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
-	CartNo       string `json:"cartl_number" binding:"omitempty"`           //카르텔번호
-	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"required"`   //카르텔회원구분코드
-	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"` //카르텔회원등급명
-	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`       //기본권한여부
-	UseYn        string `json:"use_fg" binding:"required"`                  //사용여부
-	NftHoldQnt   string `json:"nft_holding_quantity" binding:"omitempty"`   //NFT보유수량
-	Scor         string `json:"score" binding:"omitempty"`                  //점수
+	MmbNo              string               `json:"member_number" binding:"required"`         //회원번호
+	CartNo             string               `json:"cartl_number" binding:"required"`          //카르텔번호
+	CartMmbDvCd        string               `json:"cartl_member_div_code" binding:"required"` //카르텔회원구분코드
+	CartMmbGrdSaveList []CartMmbGrdSaveList `json:"cartl_member_grade_save_list"`             //카르텔회원등급저장목록
 }
 
 // CartMmbGrdDelReqInfo : 카르텔회원등급삭제요청정보
