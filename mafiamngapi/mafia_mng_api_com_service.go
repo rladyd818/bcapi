@@ -37,6 +37,7 @@ func init() {
 // @Failure 400 {string}
 func ScrnBascInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -52,7 +53,7 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 		}
 
 		// 화면 기존 정보 조회
-		scrnBascInfoReply, resultFlag, errCd, errMsg := bizmafiamngservice.ScrnBascInfoInq(db, scrnBascInfoReq.D.(*bmlmafiamngcommon.ScrnBascInfoReq))
+		scrnBascInfoReply, resultFlag, errCd, errMsg := bizmafiamngservice.ScrnBascInfoInq(db, admnInfo, scrnBascInfoReq.D.(*bmlmafiamngcommon.ScrnBascInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -87,6 +88,7 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func ImgUpldReq(c *gin.Context) {
 	//db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -110,12 +112,12 @@ func ImgUpldReq(c *gin.Context) {
 			//bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
@@ -135,7 +137,7 @@ func ImgUpldReq(c *gin.Context) {
 				return
 			}
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
 
@@ -235,10 +237,10 @@ func SmctrtListInqReq(c *gin.Context) {
 			return
 		}
 
-		AdminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 		// 스마트컨트랙트 목록 조회
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SmctrtListInqReqInfo(db, AdminInfo, reqInfo.D.(*bmlmafiamngcommon.SmctrtListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SmctrtListInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngcommon.SmctrtListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -34,6 +34,7 @@ func init() {
 // @Failure 400 {string}
 func MmbWltListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -46,9 +47,7 @@ func MmbWltListInqReq(c *gin.Context) {
 			return
 		}
 
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltListInqReqInfo(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltListInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -82,6 +81,7 @@ func MmbWltListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbWltDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -96,7 +96,7 @@ func MmbWltDtlsInfoInqReq(c *gin.Context) {
 
 		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDtlsInfoInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDtlsInfoInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltDtlsInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -177,6 +177,7 @@ func MmbWltInfoSaveReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbWltTrscListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -191,7 +192,7 @@ func MmbWltTrscListInqReq(c *gin.Context) {
 
 		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltTrscListInqReqInfo(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltTrscListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltTrscListInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltTrscListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -225,6 +226,7 @@ func MmbWltTrscListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbWltDptwdlListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -237,9 +239,7 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 			return
 		}
 
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDptwdlListInqReqInfo(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDptwdlListInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -273,6 +273,7 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbWltDptwdlDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -285,9 +286,7 @@ func MmbWltDptwdlDtlsInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDptwdlDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDptwdlDtlsInfoInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

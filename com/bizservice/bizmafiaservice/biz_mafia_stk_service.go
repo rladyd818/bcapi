@@ -41,8 +41,8 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUn)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
@@ -50,30 +50,30 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	var isStk bool
 	dbStkHist := db.Select("CASE COUNT(reg_seq) WHEN 0 THEN false ELSE true END as is_stk").Table("mmb_nft_crd_stk_hist").Where("nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", nftCrd.NftCrdRegId, pMmbInfo.MmbRegId).Scan(&isStk)
 	if err := dbStkHist.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->Scan", "nft_crd_no", pKlytStkReq.NftCrdNo)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
 	// 스테이킹중인 카드일 때
 	if isStk {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->isStk", isStk)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->isStk", isStk)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
 	var regSeq int64
 	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
@@ -88,8 +88,8 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 
 	dbStkHistInfo := db.Omit("stk_reledt, moddt").Create(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
@@ -106,8 +106,8 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
 	dbMmbInfo := db.Table("mmb_info").Where("pin_no = ?", hashPinNo).Take(&bmlmafiamem.MmbInfo{})
 	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Take")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Take")
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
 		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg
 	}
 
@@ -117,15 +117,15 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ?", pKlytGftReq.NftCrdNo)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
 		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg
 	}
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000002)
 		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
 	}
 
@@ -139,14 +139,14 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 
 	dbStkHistInfo := db.Model(dbmlmafiastk.MmbNftCrdStkHist{}).Where("nft_crd_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001' AND mmb_reg_id = ?", nftCrd.NftCrdRegId, pMmbInfo.MmbRegId).Updates(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000002, err.Error())
 		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
 	}
 
 	if dbStkHistInfo.RowsAffected == 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates result", "업데이트 할 데이터가 존재하지 않습니다")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000002, dbStkHistInfo.RowsAffected)
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "KlytStkRlsReqInfo-->Updates result", "업데이트 할 데이터가 존재하지 않습니다")
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000002, dbStkHistInfo.RowsAffected)
 		return false, bcnmafiacommon.E001000002, bcnmafiacommon.E001000002Msg
 	}
 
@@ -164,15 +164,15 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	todayRwrdSubQuery := db.Select("SUM(rwrd_coin_qnt)").Table("mmb_nft_crd_stk_rwrd").Where(`DATE_FORMAT(regdt, "%Y-%m-%d") = CURDATE()`).Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	row := db.Select("IFNULL(SUM(rwrd_coin_qnt), '0'), IFNULL((?), '0')", todayRwrdSubQuery).Table("mmb_nft_crd_stk_rwrd").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Row()
 	if err := row.Err(); err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Row", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Row", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
 		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
 	err := row.Scan(&ret.TotRwrdTknQnt, &ret.TodyRwrdTknQnt)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
 		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
@@ -181,8 +181,8 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 	dbStkHist = dbStkHist.Table("(?) as cc", cntSubQuery)
 	dbStkHist = dbStkHist.Find(&ret.StkCoinCnt)
 	if err := dbStkHist.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkMainInfoInqReqInfo-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
 		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkMainInfoInqReply{}
 	}
 
@@ -205,8 +205,8 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	dbStkHist = dbStkHist.Scopes(utility.MblePaginate(int(pStkNftListInq.PageNo), int(pStkNftListInq.Pagerecnum), "stk_regdt"))
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdList)
 	if err := dbStkHist.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "StkNftListInqInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkNftListInqInfo-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
 		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg, bmlmafiastk.StkNftListInqReply{}
 	}
 
@@ -233,8 +233,8 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	dbStkHist = dbStkHist.Scopes(utility.MblePaginate(int(pStkHistListInq.PageNo), int(pStkHistListInq.Pagerecnum), "regdt DESC"))
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdRwrdList)
 	if err := dbStkHist.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
 		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.StkHistListInqReply{}
 	}
 

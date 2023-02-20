@@ -112,13 +112,13 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 	case web3.Client:
 		web3Client, clientOk := client.(web3.Client)
 		if !clientOk {
-			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->client.(web3.Client)")
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "CheckTxStatus-->client.(web3.Client)")
 			return false, receipt, hashStr
 		}
 
 		web3Tx, txOk := tx.(*web3.Transaction)
 		if !txOk {
-			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->tx.(*web3.Transaction)")
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "CheckTxStatus-->tx.(*web3.Transaction)")
 			return false, receipt, hashStr
 		}
 
@@ -128,8 +128,8 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 		if isChecked {
 			_receipt, err := klaytnsdkservice.GetTransactionReceiptNew(web3Tx.Hash)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->klaytnsdkservice.GetTransactionReceiptNew")
-				utility.PrintLog(bcncommon.SystemLogError, err.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "CheckTxStatus-->klaytnsdkservice.GetTransactionReceiptNew")
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, err.Error())
 				return false, receipt, hashStr
 			}
 			*status = klaytnsdkservice.CheckReceiptStatus(web3Tx.Hash.String(), _receipt, err)
@@ -139,13 +139,13 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 	case *ethclient.Client:
 		ethClient, clientOk := client.(*ethclient.Client)
 		if !clientOk {
-			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->client.(*ethclient.Client)")
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "CheckTxStatus-->client.(*ethclient.Client)")
 			return false, receipt, hashStr
 		}
 
 		ethTx, txOk := tx.(*ethTypes.Transaction)
 		if !txOk {
-			utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->tx.(*ethTypes.Transaction)")
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "CheckTxStatus-->tx.(*ethTypes.Transaction)")
 			return false, receipt, hashStr
 		}
 
@@ -158,8 +158,8 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 			// receipt.To = (*common.Address)(txByHash.To())
 			effectiveGasPrice, err := txByHash.EffectiveGasTip(nil)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "CheckTxStatus-->EffectiveGasTip")
-				utility.PrintLog(bcncommon.SystemLogError, err.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "CheckTxStatus-->EffectiveGasTip")
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, err.Error())
 				return false, &klaytnmodel.ReceiptNew{}, hashStr
 			}
 			receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
@@ -180,22 +180,22 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 // func GetCommonTxData(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
 // 	key, err := GetKey(keyPath, bucket, password)
 // 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetKey")
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxData-->GetKey")
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
 // 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
 // 	}
 
 // 	privateKey, err := GetPrivateKey(key)
 // 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey")
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey")
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
 // 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
 // 	}
 
 // 	chainID, err := client.GetChainID(context.Background())
 // 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID")
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID")
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
 // 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
 // 	}
 
@@ -210,22 +210,22 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 // func GetCommonTxDataNew(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
 // 	key, err := GetKey(keyPath, bucket, password)
 // 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetKey")
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetKey")
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
 // 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300011Msg
 // 	}
 
 // 	privateKey, err := GetPrivateKeyEth(key)
 // 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetPrivateKey")
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetPrivateKey")
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
 // 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300014Msg
 // 	}
 
 // 	chainID, err := client.GetChainID(context.Background())
 // 	if err != nil {
-// 		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetChainID")
-// 		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetChainID")
+// 		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
 // 		return klaytn_model.CommonTxData{}, bcnmafiacommon.E000300008Msg
 // 	}
 

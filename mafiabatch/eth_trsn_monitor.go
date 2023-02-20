@@ -51,7 +51,7 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4EthTrsnMoni", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthTrsnMoni", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -68,7 +68,7 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 	trackingKeys, err := rClient.Keys(bachTrackingRedisKeyPrefix + ethMoniRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
 		if len(trackingKeys) > 0 {
-			utility.PrintLog(bcncommon.SystemLogInfo, "setWork4EthTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "setWork4EthTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
 
 			firstTm := time.Now().Add(ethRetryTime1)
 			for _, trackingKey := range trackingKeys {
@@ -83,7 +83,7 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 					return nil, err
 				}
 				workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
-				utility.PrintLog(bcncommon.SystemLogError, "setWork4EthTrsnMoni", "recovering... loaded previous tracking transaction key: "+newTrsn.key)
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthTrsnMoni", "recovering... loaded previous tracking transaction key: "+newTrsn.key)
 			}
 		}
 	} else {
@@ -92,7 +92,7 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 
 	w, err = b.NewPeriodicWork(ethMoniPeriod, ethTrsnMoniPeriodicFunc, ethTrsnMoniListFunc, ethMoniMaxRoutineNum, workName, true)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4EthTrsnMoni->NewPeriodicWork", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthTrsnMoni->NewPeriodicWork", err)
 		return nil, err
 	}
 
@@ -113,13 +113,13 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 				argList = nil
 			}
 
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniListFunc", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrsnMoniListFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
 
 	if availNum <= 0 {
-		utility.PrintLog(bcncommon.SystemLogWarn, "ethTrsnMoniListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethTrsnMoniListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
@@ -155,7 +155,7 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 			keys, rErr := rClient.Keys(ethMoniRedisKeyPrefix + "*") // adding * as wildcard
 			if rErr == nil {
 				if len(keys) > 2*ethMoniMaxRoutineNum {
-					utility.PrintLog(bcncommon.SystemLogWarn, "ethTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+					utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
 				for _, key := range keys {
@@ -171,7 +171,7 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 							}
 						}
 					} else if rErr == redis.Nil {
-						utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniListFunc", "Found a transaction key, but no information in it. key name:", len(keys))
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrsnMoniListFunc", "Found a transaction key, but no information in it. key name:", len(keys))
 					}
 				}
 			}
@@ -193,7 +193,7 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 		}
 
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -213,10 +213,10 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 			trsn.info = result
 			trsn.step = moniStateUpdate
 		} else if status == statusNotFound && trsn.trialCnt >= ethTrialMax4NotFound {
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
 			trsn.step = moniStateClearOnError
 		} else if trsn.trialCnt >= ethTrialMax {
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+trsn.key)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+trsn.key)
 			trsn.step = moniStateClearOnError
 		}
 	}
@@ -226,7 +226,7 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 		if err == nil {
 			trsn.step = moniStateClear
 		} else if trsn.trialCnt >= ethTrialMax {
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
 			trsn.step = moniStateClearOnError
 		}
 	}
@@ -268,10 +268,10 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 	tx, isPending, errTrsn := client.TransactionByHash(ctx, txHash)
 	if errTrsn == nil {
 		if isPending {
-			utility.PrintLog(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- Pending")
+			utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- Pending")
 			return statusPending, nil, nil
 		} else if tx == nil {
-			utility.PrintLog(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- failed to get transaction without error")
+			utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- failed to get transaction without error")
 			return statusError, nil, errors.New("tx info is nil without error")
 		}
 
@@ -283,7 +283,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 
 			from, errTx := types.Sender(signer, tx)
 			if errTx != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "ethTrackTrsnStatus->Sender", "FAILED to get 'from' - type:", tx.Type(), "Ignoring... trsnId: 0x"+trsnId)
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrackTrsnStatus->Sender", "FAILED to get 'from' - type:", tx.Type(), "Ignoring... trsnId: 0x"+trsnId)
 				return statusError, nil, errTx
 			}
 
@@ -342,7 +342,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 			var block *types.Block
 			block, err = client.BlockByNumber(ctx, receipt.BlockNumber)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->BlockByNumber", "TX:0x"+trsnId, "Failed to get block")
+				utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->BlockByNumber", "TX:0x"+trsnId, "Failed to get block")
 				return statusError, nil, nil
 			}
 
@@ -361,15 +361,15 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 
 			return statusDone, rslt, nil
 		} else {
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrackTrsnStatus->GetTransactionReceiptNew", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrackTrsnStatus->GetTransactionReceiptNew", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+err.Error())
 			return statusPending, nil, err // returning pending status
 		}
 	} else {
 		if errTrsn == ethereum.NotFound {
-			utility.PrintLog(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- Not Found")
+			utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- Not Found")
 			return statusNotFound, nil, errTrsn
 		} else {
-			utility.PrintLog(bcncommon.SystemLogError, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- Failed to get transaction. ERR:"+errTrsn.Error())
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethTrackTrsnStatus->TransactionByHash", "TX:0x"+trsnId, "- Failed to get transaction. ERR:"+errTrsn.Error())
 			return statusError, nil, errTrsn
 		}
 	}
@@ -405,19 +405,19 @@ func ethParseReceipt(method uint32, receipt *types.Receipt, smctrtCd string) (pa
 func ethFindEventFromReceipt(receipt *types.Receipt, smctrtCd string, name2Find string) (map[string]interface{}, error) {
 	abiMap := klaytnsdkservice.GetAbiMap()
 	if abiMap == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethFindEventFromReceipt", "failed to get AbiMap")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethFindEventFromReceipt", "failed to get AbiMap")
 		return nil, errors.New("failed to get abiMap")
 	}
 
 	abi, exist := abiMap[smctrtCd]
 	if !exist {
-		utility.PrintLog(bcncommon.SystemLogError, "ethFindEventFromReceipt", "failed to get abi with smctrtCd:"+smctrtCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethFindEventFromReceipt", "failed to get abi with smctrtCd:"+smctrtCd)
 		return nil, errors.New("unknown abi with smart contract code:" + smctrtCd)
 	}
 
 	parsedAbi, abiErr := klaytnsdkutility.GetParsedAbi(abi)
 	if abiErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethFindEventFromReceipt", "failed to get parsed abi")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethFindEventFromReceipt", "failed to get parsed abi")
 		return nil, errors.New("failed to parse abi")
 	}
 
@@ -426,7 +426,7 @@ func ethFindEventFromReceipt(receipt *types.Receipt, smctrtCd string, name2Find 
 		if err == nil && strings.Compare(event.Name, name2Find) == 0 {
 			dataList, err := parsedAbi.Unpack(event.Name, log.Data)
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "ethFindEventFromReceipt-->Unpack", "failed to unpack:", abiErr)
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethFindEventFromReceipt-->Unpack", "failed to unpack:", abiErr)
 				return nil, errors.New("failed to unpack data list")
 			}
 

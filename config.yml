@@ -46,8 +46,8 @@ real_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-abi-file"
       - "mafia-r-file"
@@ -56,8 +56,8 @@ real_service:
       - "mafiarunc"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-mw-key-file"
       - "mafia-r-bw-key-file"
@@ -167,8 +167,8 @@ dev_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -177,8 +177,8 @@ dev_service:
       - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"
@@ -290,8 +290,8 @@ local_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -300,8 +300,8 @@ local_service:
       - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"

@@ -86,8 +86,8 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 
 	err := d1.Scan(&faqList).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FaqListInq-->FaqList-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000001, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqListInq-->FaqList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000001, err.Error())
 		return false, bcnmafiamngcommon.ME001000001, bcnmafiamngcommon.ME001000001Msg, bmlmafiamngfaq.FaqListReply{}
 	}
 
@@ -129,8 +129,8 @@ func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	err := d1.Find(&resp).Error
 
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FaqDtlsInfoInq-->FaqDtlsInfo-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000002, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqDtlsInfoInq-->FaqDtlsInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000002, err.Error())
 		return false, bcnmafiamngcommon.ME001000002, bcnmafiamngcommon.ME001000002Msg, bmlmafiamngfaq.FaqDtlsInfoReply{}
 	}
 
@@ -151,16 +151,16 @@ func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 	// 변경할 FAQ seq 조회
 	err := db.Select(`srt_seq`).Table(`faq_info`).Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.FaqNo, pRequest.FaqDvCd).Find(&ChgSeq).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FaqSeqChg-->ChgSeq-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000003, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSeqChg-->ChgSeq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000003, err.Error())
 		return false, bcnmafiamngcommon.ME001000003, bcnmafiamngcommon.ME001000003Msg
 	}
 
 	// 변경될 FAQ seq 조회
 	err = db.Select(`srt_seq`).Table(`faq_info`).Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.ChgFaqNo, pRequest.FaqDvCd).Find(&BeChgSeq).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FaqSeqChg-->BeChgSeq-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000004, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSeqChg-->BeChgSeq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000004, err.Error())
 		return false, bcnmafiamngcommon.ME001000004, bcnmafiamngcommon.ME001000004Msg
 	}
 
@@ -176,8 +176,8 @@ func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 		// 변경대상 seq로 업데이트
 		err = tx.Table("faq_info").Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.FaqNo, pRequest.FaqDvCd).Update("srt_seq", BeChgSeq).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSeqChg-->ChgSeq to BeCHgSeq -->Update", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000005, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSeqChg-->ChgSeq to BeCHgSeq -->Update", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000005, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000005, bcnmafiamngcommon.ME001000005Msg
 		}
@@ -185,8 +185,8 @@ func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 		// 변경전 seq로 업데이트
 		err = tx.Table("faq_info").Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.ChgFaqNo, pRequest.FaqDvCd).Update("srt_seq", ChgSeq).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSeqChg-->BeCHgSeq to ChgSeq -->Update", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000006, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSeqChg-->BeCHgSeq to ChgSeq -->Update", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000006, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000006, bcnmafiamngcommon.ME001000006Msg
 		}
@@ -194,14 +194,14 @@ func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 		// 트랜잭션 COMMIT and 오류시 Rollback
 		txErr := tx.Commit().Error
 		if txErr != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSeqChg->Commit", txErr)
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSeqChg->Commit", txErr)
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000007, bcnmafiamngcommon.ME001000007Msg
 		}
 
 	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "ChgSeq: ", ChgSeq, "BeChgSeq: ", BeChgSeq)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000007)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ChgSeq: ", ChgSeq, "BeChgSeq: ", BeChgSeq)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000007)
 		return false, bcnmafiamngcommon.ME001000007, bcnmafiamngcommon.ME001000007Msg
 	}
 	return true, "", ""
@@ -227,8 +227,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		err := d2.Find(&uPerFaqId).Error
 
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->uPerFaqId-->Find", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000008, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave-->uPerFaqId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000008, err.Error())
 			return false, bcnmafiamngcommon.ME001000008, bcnmafiamngcommon.ME001000008Msg
 		}
 	}
@@ -244,8 +244,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}).Error
 
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave->Update", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000009, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave->Update", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000009, err.Error())
 			return false, bcnmafiamngcommon.ME001000009, bcnmafiamngcommon.ME001000009Msg
 		}
 
@@ -261,8 +261,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		d1 := db.Select(`MAX(srt_seq)`).Table(`faq_info`).Where(`faq_dv_cd`, pRequest.FaqDvCd)
 		err := d1.Find(&maxSeq).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000010, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000010, err.Error())
 			return false, bcnmafiamngcommon.ME001000010, bcnmafiamngcommon.ME001000010Msg
 		}
 
@@ -270,8 +270,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		d2 := db.Select(`MAX(faq_no)`).Table(`faq_info`)
 		err = d2.Find(&maxNo).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave->Update", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000011, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave->Update", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000011, err.Error())
 			return false, bcnmafiamngcommon.ME001000011, bcnmafiamngcommon.ME001000011Msg
 		}
 
@@ -290,8 +290,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		if err := db.Create(&CreFaqMenu).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->CreFaqMenu--Create", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000012, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave-->CreFaqMenu--Create", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000012, err.Error())
 			return false, bcnmafiamngcommon.ME001000012, bcnmafiamngcommon.ME001000012Msg
 		}
 
@@ -307,8 +307,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		d1 := db.Select(`MAX(srt_seq)`).Table(`faq_info`).Where(`prts_faq_reg_id`, uPerFaqId)
 		err := d1.Find(&maxSeq).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000010, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000010, err.Error())
 			return false, bcnmafiamngcommon.ME001000010, bcnmafiamngcommon.ME001000010Msg
 		}
 
@@ -316,8 +316,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		d2 := db.Select(`MAX(faq_no)`).Table(`faq_info`)
 		d2 = d2.Find(&maxNo)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave->Update", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000011, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave->Update", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000011, err.Error())
 			return false, bcnmafiamngcommon.ME001000011, bcnmafiamngcommon.ME001000011Msg
 		}
 
@@ -336,8 +336,8 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		if err := db.Create(&CreFaq).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqSave-->CreFaq--Create", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000013, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqSave-->CreFaq--Create", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000013, err.Error())
 			return false, bcnmafiamngcommon.ME001000013, bcnmafiamngcommon.ME001000013Msg
 		}
 	}
@@ -364,8 +364,8 @@ func FaqDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 
 		err := tx.Table(`faq_info`).Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.FaqNo, pRequest.FaqDvCd).Delete(dbmlmafiafaq.FaqInfo{}).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqDel-->FAQ-->Delete", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000014, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqDel-->FAQ-->Delete", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000014, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000014, bcnmafiamngcommon.ME001000014Msg
 		}
@@ -377,24 +377,24 @@ func FaqDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 		d1 := tx.Select(`fi.faq_reg_id`).Table(`faq_info fi`).Where(`fi.faq_no = ? and fi.faq_dv_cd = ?`, pRequest.FaqNo, pRequest.FaqDvCd)
 		err := d1.Find(&prtFaqId).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqDel-->prtFaqId-->Find", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000015, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqDel-->prtFaqId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000015, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000015, bcnmafiamngcommon.ME001000015Msg
 		}
 
 		err = tx.Table(`faq_info`).Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.FaqNo, pRequest.FaqDvCd).Delete(dbmlmafiafaq.FaqInfo{}).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqDel-->prtsFAQ-->Delete", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000016, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqDel-->prtsFAQ-->Delete", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000016, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000016, bcnmafiamngcommon.ME001000016Msg
 		}
 
 		err = tx.Table(`faq_info`).Where(`faq_dv_cd = 'CR00100002' AND prts_faq_reg_id = ?`, prtFaqId).Delete(dbmlmafiafaq.FaqInfo{}).Error
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "FaqDel-->FAQ-->Delete", err.Error())
-			utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000016, err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FaqDel-->FAQ-->Delete", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000016, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME001000017, bcnmafiamngcommon.ME001000017Msg
 		}
@@ -402,7 +402,7 @@ func FaqDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 
 	txErr := tx.Commit().Error
 	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogInfo, "FaqDel->Delete", txErr)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "FaqDel->Delete", txErr)
 		tx.Rollback()
 		return false, bcnmafiamngcommon.ME001000018, bcnmafiamngcommon.ME001000018Msg
 	}
@@ -429,8 +429,8 @@ func UprFaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 		Where(`cc1.com_cd = 'CR00100001' ORDER BY srt_seq ASC`)
 	err := d1.Scan(&resp.UprFaqList).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "UprFaqListInq-->UprFaqList-->Scan", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME001000019, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "UprFaqListInq-->UprFaqList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000019, err.Error())
 		return false, bcnmafiamngcommon.ME001000019, bcnmafiamngcommon.ME001000019Msg, bmlmafiamngfaq.UprFaqListReply{}
 	}
 

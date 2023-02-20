@@ -122,7 +122,7 @@ func CalbkAuthtcn(c *gin.Context) {
 	utility.SprintfLog(bcncommon.SystemLogDebug, "CALLBACK -> req : ", req)
 	user, err := gothic.CompleteUserAuth(res, req)
 	if !reflect.ValueOf(user).IsZero() {
-		utility.PrintLog(bcncommon.SystemLogDebug, "@@@@@@@@@ AUTH callback", "provider : ", user.Provider,
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "@@@@@@@@@ AUTH callback", "provider : ", user.Provider,
 			"\nlocation : ", user.Location,
 			"\nfirstname : ", user.FirstName,
 			"\nlastname : ", user.LastName,
@@ -136,7 +136,7 @@ func CalbkAuthtcn(c *gin.Context) {
 		)
 	}
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "CALLBACK -> CompleteUserAuth.err : ", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "CALLBACK -> CompleteUserAuth.err : ", err.Error())
 		log.Println(res, err)
 		return
 	}
@@ -166,7 +166,7 @@ func CalbkAuthtcnEmpty(c *gin.Context) {
 	}
 	providerName, err = gothic.GetProviderName(req)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProviderName", goth.User{}.UserID, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProviderName", goth.User{}.UserID, err.Error())
 		return
 	}
 	slice := strings.Split(queryString, "=")
@@ -176,12 +176,12 @@ func CalbkAuthtcnEmpty(c *gin.Context) {
 		Code:     sliceCode[0],
 		State:    slice[2],
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH Code %s", authCodeSt.Code)
-	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH State %s", authCodeSt.State)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "AUTH Code %s", authCodeSt.Code)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "AUTH State %s", authCodeSt.State)
 	t, _ := template.New("foo").Parse(logoutTemplate)
 	err = t.Execute(res, authCodeSt)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "logoutTemplate Execute %+v", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "logoutTemplate Execute %+v", err)
 		return
 	}
 }
@@ -190,7 +190,7 @@ func CalbkAuthtcnEmpty(c *gin.Context) {
 func Logout(c *gin.Context) {
 	res := c.Writer
 	req := c.Request
-	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH logout", "logout provider : ", c.Param("provider"))
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "AUTH logout", "logout provider : ", c.Param("provider"))
 	err := gothic.Logout(res, req)
 	if err != nil {
 		log.Println("Logout ERROR", err.Error())
@@ -225,7 +225,7 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	res := c.Writer
 	req := c.Request
 	q := c.Request.URL.Query()
-	utility.PrintLog(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "completeUserAuth", "provider : ", c.Param("provider"))
 	q.Add("provider", c.Param("provider"))
 	c.Set("provider", c.Param("provider"))
 	c.Request.URL.Query().Set("state", c.Param("state"))
@@ -238,7 +238,7 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	//err := session.Save(req, res)
 
 	gothUser, err := gothic.CompleteUserAuth(res, req)
-	utility.PrintLog(bcncommon.SystemLogDebug, "AUTH User Info", "provider : ", gothUser.Provider,
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "AUTH User Info", "provider : ", gothUser.Provider,
 		"\nlocation : ", gothUser.Location,
 		"\nfirstname : ", gothUser.FirstName,
 		"\nlastname : ", gothUser.LastName,
@@ -280,23 +280,23 @@ func GetAuthCode(c *gin.Context) (bool, string, string) {
 
 	authUrl, err := gothic.GetAuthURL(res, req)
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "*** authUrl", authUrl)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "*** authUrl", authUrl)
 
 	providerName, err := gothic.GetProviderName(req)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProviderName", goth.User{}.UserID, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProviderName", goth.User{}.UserID, err.Error())
 		return true, goth.User{}.UserID, err.Error()
 	}
 
 	provider, err := goth.GetProvider(providerName)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProvider", goth.User{}.UserID, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetProvider", goth.User{}.UserID, err.Error())
 		return true, goth.User{}.UserID, err.Error()
 	}
 
 	value, err := gothic.GetFromSession(providerName, req)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetFromSession", goth.User{}.UserID, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.GetFromSession", goth.User{}.UserID, err.Error())
 		return true, goth.User{}.UserID, err.Error()
 	}
 	defer func(res http.ResponseWriter, req *http.Request) {
@@ -307,14 +307,14 @@ func GetAuthCode(c *gin.Context) (bool, string, string) {
 	}(res, req)
 	sess, err := provider.UnmarshalSession(value)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.UnmarshalSession", goth.User{}.UserID, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.UnmarshalSession", goth.User{}.UserID, err.Error())
 		return true, goth.User{}.UserID, err.Error()
 	}
 
 	/*
 		err = validateState(c, sess)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.validateState", goth.User{}.UserID, err.Error())
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.validateState", goth.User{}.UserID, err.Error())
 			return true, goth.User{}.UserID, err.Error()
 		}
 	*/
@@ -322,13 +322,13 @@ func GetAuthCode(c *gin.Context) (bool, string, string) {
 	user, err := provider.FetchUser(sess)
 	if err == nil {
 		// user can be found with existing session data
-		utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode.FetchUser", user.UserID, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode.FetchUser", user.UserID, err.Error())
 		return true, user.UserID, err.Error()
 	}
 
-	utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode", sess.Marshal())
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode", sess.Marshal())
 	authUrl, err = sess.GetAuthURL()
-	utility.PrintLog(bcncommon.SystemLogDebug, ">>>> GetAuthCode", authUrl)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, ">>>> GetAuthCode", authUrl)
 
 	return true, "", ""
 }
@@ -383,14 +383,14 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
-	utility.PrintLog(bcncommon.SystemLogDebug, "서버 시간", srvrTime)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "서버 시간", srvrTime)
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 	}()
 
@@ -424,7 +424,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//	// 소셜키(소셜아이디)로 회원을 조회
 	//	enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 	//	if enc != nil {
-	//		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial()", enc.Error())
+	//		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial()", enc.Error())
 	//		return reply, false, enc.Code(), enc.Msg()
 	//	}
 	//
@@ -434,7 +434,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//		enc = checkSignUpStep(db, mmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
 	//		// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
 	//		if enc != nil {
-	//			utility.PrintLog(bcncommon.SystemLogError, "SocCert --> checkSignUpStep()", enc.Code(), enc.Msg())
+	//			utility.PrintLog_Legacy(bcncommon.SystemLogError, "SocCert --> checkSignUpStep()", enc.Code(), enc.Msg())
 	//
 	//			// 회원의 상태에 따른 처리
 	//			switch mmbInfo.MmbStCd {
@@ -460,7 +460,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//						err = crdValid.Error
 	//						if err != nil {
 	//							tx.Rollback()
-	//							utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Updates(&mmbInfo) mmbInfo", mmbDvic)
+	//							utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "LgnSocCert --> Updates(&mmbInfo) mmbInfo", mmbDvic)
 	//							enc = enc.NewErrNCode("LgnSocCert --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 	//							return reply, false, enc.Code(), enc.Msg()
 	//						}
@@ -477,7 +477,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//					Limit(1).Find(&comCdInfo).Error
 	//				if err != nil {
 	//					tx.Rollback()
-	//					utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+	//					utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 	//					enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 	//					return reply, false, enc.Code(), enc.Msg()
 	//				}
@@ -487,7 +487,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//				sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 	//				if enc != nil {
 	//					tx.Rollback()
-	//					utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+	//					utility.PrintLog_Legacy(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 	//					return reply, false, enc.Code(), enc.Msg()
 	//				}
 	//
@@ -538,7 +538,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbInfo) mmbInfo", mmbInfo)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbInfo) mmbInfo", mmbInfo)
 		enc = enc.NewErrNCode("SocCert --> Create(&mmbInfo)", bcnmafiacommon.E000400018, bcnmafiacommon.E000400018Caus, bcnmafiacommon.E000400018Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -560,7 +560,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	err = crdValid.Error
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&msgi) msgi", msgi)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> Create(&msgi) msgi", msgi)
 		enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400020, bcnmafiacommon.E000400020Caus, bcnmafiacommon.E000400020Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -605,7 +605,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//err = crdValid.Error
 	//if err != nil {
 	//	tx.Rollback()
-	//	utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbStplAgrms) mmbStplAgrms", mmbStplAgrms)
+	//	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbStplAgrms) mmbStplAgrms", mmbStplAgrms)
 	//	enc = enc.NewErrNCode("SocCert --> Create(&msgi)", bcnmafiacommon.E000400007, bcnmafiacommon.E000400007Caus, bcnmafiacommon.E000400007Msg, err)
 	//	return reply, false, enc.Code(), enc.Msg()
 	//}
@@ -616,7 +616,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//}
 	//crdValid = nil
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0 {
 		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회
@@ -624,7 +624,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 			Limit(1).Find(&mmbDvic).Error
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
 			enc = enc.NewErrNCode("SocCert --> Find(&mmbDvic)", bcnmafiacommon.E000400052, bcnmafiacommon.E000400052Caus, bcnmafiacommon.E000400052Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -639,7 +639,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
 			enc = enc.NewErrNCode("SocCert --> Create(&mmbDvic)", bcnmafiacommon.E000400023, bcnmafiacommon.E000400023Caus, bcnmafiacommon.E000400023Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -651,16 +651,18 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 		crdValid = nil
 	}
 
+	pMmbInfo := bmlmafiamem.MmbInfo{}
+	pMmbInfo.InitMmbInfo()
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
-	utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> 3")
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> 3")
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken", sessTkn)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken", sessTkn)
 
 	// -------------3-5-3. 기타 상태 메시지 반환
 	err = tx.Model(&comCdInfo).
@@ -668,7 +670,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 		Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "SocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "SocCert --> Find(&comCdInfo) mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 		enc = enc.NewErrNCode("SocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -715,6 +717,8 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		rClient utility.RedisClient
 		enc     *utility.ErrNCode
 	)
+	pMmbInfo := bmlmafiamem.MmbInfo{}
+	pMmbInfo.InitMmbInfo()
 
 	tokenType = bcnmafiamem.TokenTypeB
 
@@ -727,13 +731,13 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		Select(`msgi.soc_gear_ky, msgi.mmb_reg_id, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.moddt`).
 		Find(&msgi).Error
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> Find(&socUserID)", enc.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "LgnSocCert --> Find(&socUserID)", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	enc = getMmbInfoNSocial(db, msgi.SocGearKy, msgi.MmbSocCertCd, &mmbInfo, &msgi, &mmbInfoNSocial)
+	enc = getMmbInfoNSocial(db, msgi.SocGearKy, msgi.MmbSocCertCd, &mmbInfo, &msgi, &mmbInfoNSocial, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -751,9 +755,9 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	defer rClient.Close()
 
 	// 가입 단계를 체크
-	enc = checkSignUpStep(db, mmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, mmbInfo.Wtddt.Time)
+	enc = checkSignUpStep(db, mmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {
@@ -775,16 +779,16 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 			err = db.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
 				Limit(1).Find(&comCdInfo).Error
 			if err != nil {
-				utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 				enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
 			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 			// -------------3-9. [Redis] 앱세션토큰 저장
-			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 			if enc != nil {
-				utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
@@ -804,7 +808,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 	}()
 
@@ -814,7 +818,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	}
 
 	pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
-	utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
@@ -823,7 +827,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 			Limit(1).Find(&mmbDvic).Error
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "LgnSocCert --> Find(&mmbDvic) pWebAppTokenInfo.TokenUDID", pWebAppTokenInfo.TokenUDID)
 			enc = enc.NewErrNCode("LgnSocCert --> Find(&mmbDvic)", bcnmafiacommon.E000500003, bcnmafiacommon.E000500003Caus, bcnmafiacommon.E000500003Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -838,7 +842,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "LgnSocCert --> Create(&mmbDvic) mmbDvic", mmbDvic)
 			enc = enc.NewErrNCode("LgnSocCert --> Create(&mmbDvic)", bcnmafiacommon.E000500005, bcnmafiacommon.E000500005Caus, bcnmafiacommon.E000500005Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -851,10 +855,10 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	}
 
 	// -------------3-6. [DB] 로그인 이력 저장
-	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
+	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist", enc.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -863,7 +867,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		Limit(1).Find(&comCdInfo).Error
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 		enc = enc.NewErrNCode("LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -871,10 +875,10 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
+	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -963,7 +967,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 	}()
 
@@ -978,7 +982,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			_, cleanYn, _, errMsg = CleanCartByMmbRegId(tx, v)
 			if !cleanYn {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error clean cartel", errMsg)
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Error clean cartel", errMsg)
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 
@@ -991,12 +995,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
+					utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 				if testDb.RowsAffected < 1 {
 					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
+					utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "delete mmbDvic failed", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 			}
@@ -1040,10 +1044,10 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			err = testDb.Error
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogError, "Scan(&cartNEntyList)", err.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "Scan(&cartNEntyList)", err.Error())
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "Scan(&cartNEntyList)", cartNEntyList)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Scan(&cartNEntyList)", cartNEntyList)
 			for _, w := range cartNEntyList {
 				// 마피아 탈퇴자가 언더보스인 경우 카르텔별 언더보스 nft카드 처리
 				if strings.Compare(w.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder) == 0 /*&& strings.Compare(w.UndbosAppottStCd.String, bcnmafiacart.UndbosAppottStCd) == 0*/ {
@@ -1058,12 +1062,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undBosNftCrd)", err.Error())
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "Find(&undBosNftCrd)", err.Error())
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 					if testDb.RowsAffected < 1 {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undBosNftCrd)", "failed select underboss's nft card")
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "Find(&undBosNftCrd)", "failed select underboss's nft card")
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 
@@ -1084,12 +1088,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&bosMmbInfo)", err.Error())
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "Find(&bosMmbInfo)", err.Error())
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 					if testDb.RowsAffected < 1 {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&bosMmbInfo)", "failed select boss wallet")
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "Find(&bosMmbInfo)", "failed select boss wallet")
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 
@@ -1106,12 +1110,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undbosMmbWlt)", err.Error())
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "Find(&undbosMmbWlt)", err.Error())
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 					if testDb.RowsAffected < 1 {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogError, "Find(&undbosMmbWlt)", "failed select underboss wallet")
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "Find(&undbosMmbWlt)", "failed select underboss wallet")
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 
@@ -1126,12 +1130,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 						err = testDb.Error
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Updates(&undBosNftCrd)", err.Error())
+							utility.PrintLog_Legacy(bcncommon.SystemLogError, "Updates(&undBosNftCrd)", err.Error())
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 						if testDb.RowsAffected < 1 {
 							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Updates(&undBosNftCrd)", "failed update nft card owner : underboss --> boss")
+							utility.PrintLog_Legacy(bcncommon.SystemLogError, "Updates(&undBosNftCrd)", "failed update nft card owner : underboss --> boss")
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 
@@ -1158,12 +1162,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 						err = testDb.Error
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
+							utility.PrintLog_Legacy(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 						if testDb.RowsAffected < 1 {
 							tx.Rollback()
-							utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", "failed create nft card transaction information")
+							utility.PrintLog_Legacy(bcncommon.SystemLogError, "Create(&ncti)", "failed create nft card transaction information")
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 					}
@@ -1176,7 +1180,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
+					utility.PrintLog_Legacy(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 
@@ -1187,7 +1191,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
+					utility.PrintLog_Legacy(bcncommon.SystemLogError, "Create(&ncti)", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 
@@ -1222,12 +1226,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
+					utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 				if testDb.RowsAffected < 1 {
 					tx.Rollback()
-					utility.PrintLog(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
+					utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "delete msgi failed", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 			}
@@ -1238,12 +1242,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			err = testDb.Error
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 			if testDb.RowsAffected < 1 {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "delete mmbInfo failed", err.Error())
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 
@@ -1251,7 +1255,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Error to delete redis appToken", err.Error())
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 
@@ -1263,7 +1267,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr = tx.Commit().Error
 	if txErr != nil {
-		utility.PrintLog(bcncommon.SystemLogDebug, "DelMbrReq Commit", txErr.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "DelMbrReq Commit", txErr.Error())
 		tx.Rollback()
 		return rtnMmbInfoForDels, false, "", txErr.Error()
 	}
@@ -1335,7 +1339,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 			db.Rollback()
 			return reply, false, "", err.Error()
 		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&v)", v)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&v)", v)
 		if crdValid.RowsAffected < 0 {
 			db.Rollback()
 			return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
@@ -1412,7 +1416,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 			db.Rollback()
 			return reply, false, "", err.Error()
 		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
 		if crdValid.RowsAffected < 0 {
 			db.Rollback()
 			return reply, false, "", "카르텔 댓글 상태 업데이트 삭제 실패"
@@ -1462,7 +1466,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 				db.Rollback()
 				return reply, false, "", err.Error()
 			}
-			utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
 			if crdValid.RowsAffected < 0 {
 				db.Rollback()
 				return reply, false, "", "카르텔 게시글 상태 업데이트 실패"
@@ -1507,7 +1511,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 			db.Rollback()
 			return reply, false, "", err.Error()
 		}
-		utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&v)", v)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&v)", v)
 		if crdValid.RowsAffected < 0 {
 			db.Rollback()
 			return reply, false, "", "카르텔 게시글 상태 업데이트 실패"
@@ -1547,7 +1551,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 	}()
 
@@ -1639,7 +1643,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 			}
 			if crdValid.RowsAffected < 0 {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cart)", cart)
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&cart)", cart)
 				return reply, false, "", "카르텔 상태 업데이트 폐쇄 실패"
 			}
 			// 폐쇄된 카르텔 번호 회신
@@ -1681,7 +1685,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 			}
 			if crdValid.RowsAffected < 0 {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&postComent)", postComent)
 				return reply, false, "", "카르텔 댓글 상태 업데이트 삭제 실패"
 			}
 			reply.PostComentsNo = append(reply.PostComentsNo, v.ComentNo)
@@ -1728,7 +1732,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 			}
 			if crdValid.RowsAffected < 0 {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
 				return reply, false, "", "카르텔 게시물 상태를 삭제로 변경 실패"
 			}
 			reply.CartPostDelNo = append(reply.CartPostDelNo, v.BltnNo)
@@ -1742,14 +1746,14 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 						and pc.del_yn = ?`,
 				v.CartPostRegId, bcnmafiacart.FlagN).
 			Count(&comentCnt)
-		utility.PrintLog(bcncommon.SystemLogDebug, "Count(&comentCnt)", comentCnt)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Count(&comentCnt)", comentCnt)
 		err = crdValid.Error
 		if err != nil {
 			tx.Rollback()
 			return reply, false, "", err.Error()
 		}
 		crdValid = nil
-		utility.PrintLog(bcncommon.SystemLogDebug, "Find(&cartPost)", cartPost)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Find(&cartPost)", cartPost)
 		if v.ComentTotCnt != comentCnt {
 			crdValid = tx.Model(&cartPost).Where(`cart_post_reg_id`, v.CartPostRegId).Update(`coment_tot_cnt`, comentCnt)
 			if len(v.MiMmbRegId) < 1 && v.PostStCd != bcnmafiacart.CartPostDeleted {
@@ -1763,7 +1767,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 			}
 			if crdValid.RowsAffected < 0 {
 				tx.Rollback()
-				utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+				utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
 				return reply, false, "", "카르텔 게시물 상태 업데이트 삭제 실패"
 			}
 		}
@@ -1808,7 +1812,7 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 						})
 					} else {
 						tx.Rollback()
-						utility.PrintLog(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
+						utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "Updates(&cartPost)", cartPost)
 						return reply, false, "", "공감 삭제 실패"
 					}
 					crdValid = nil

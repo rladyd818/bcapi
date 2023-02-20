@@ -80,11 +80,11 @@ func CartRegReq(c *gin.Context) {
 // @Failure 400 {string}
 func cartMainUnfySrchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartMainUnfySrchReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -130,6 +130,8 @@ func cartMainUnfySrchReq(c *gin.Context) {
 // @Failure 400 {string}
 func allMmbListSrchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -144,7 +146,7 @@ func allMmbListSrchReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.AllMmbListSrch(db, reqInfo.D.(*bmlmafiacart.AllMmbListSrchReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.AllMmbListSrch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.AllMmbListSrchReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

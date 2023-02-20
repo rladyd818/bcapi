@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
@@ -16,7 +17,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pSaleNftCrdRegId string
 // @Return bool, string, string
-func CartCaovInfoProc(db *gorm.DB, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, string, string) {
+func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, string, string) {
 	var (
 		caovSaleNftCrd dbmlmafianft.SaleNftCrd
 	)
@@ -29,8 +30,8 @@ func CartCaovInfoProc(db *gorm.DB, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, s
 		dSaleNftCrd = dSaleNftCrd.Table("sale_nft_crd")
 		dSaleNftCrd = dSaleNftCrd.Where("sale_nft_crd_reg_id = ?", pSaleNftCrd.CaovSaleNftCrdRegId)
 		if err := dSaleNftCrd.Take(&caovSaleNftCrd).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "CartCaovInfoProc-->pSaleNftCrd", pSaleNftCrd)
-			utility.PrintLog(bcncommon.SystemLogError, "CartCaovInfoProc-->caovSaleNftCrd", caovSaleNftCrd)
+			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartCaovInfoProc-->pSaleNftCrd", pSaleNftCrd)
+			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartCaovInfoProc-->caovSaleNftCrd", caovSaleNftCrd)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -49,7 +50,7 @@ func CartCaovInfoProc(db *gorm.DB, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, s
 				}).Error
 				if err != nil {
 					//db.Rollback()
-					utility.PrintLog(bcncommon.SystemLogError, "CartCaovInfoProc-->sale_nft_crd update", err.Error())
+					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartCaovInfoProc-->sale_nft_crd update", err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 			}

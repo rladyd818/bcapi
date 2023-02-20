@@ -29,10 +29,10 @@ func stkfunctionname(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// 세션토큰 체크
 	if !tokenCheck {

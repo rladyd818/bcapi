@@ -84,14 +84,14 @@ func PushTest(c *gin.Context) {
 	// Push Data 생성
 	resultFlag, errPushMsg, pushMsgData := utility.ConvertStructToMap(pushAL00100001)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errPushMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->ConvertStructToMap", errPushMsg)
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg := utility.PushFirebase(db, mmbNo, mmbRegId, "", "테스트", "테스트 내용", pushMsgData)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
 	}
 }
 
@@ -177,15 +177,15 @@ func PushModuleTest(c *gin.Context) {
 
 	resultFlag, errPushMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushAL00100002)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->ConvertStructToMap", errPushMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->ConvertStructToMap", errPushMsg)
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg := utility.MsgTrms(db, notcTypCd, sndgMmbRegId, mmbNo, mmbRegId, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", resultFlag)
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", resultFlag)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgTrms", errMsg)
 	}
 
 	// Push 대량 발송
@@ -199,14 +199,14 @@ func PushModuleTest(c *gin.Context) {
 	d1 = d1.Joins("inner join mmb_dvic md on mi.mmb_reg_id = md.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and md.dvic_st_cd = 'AP00400002'")
 
 	if err := d1.Scan(&msgTrmsList).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->MsgTrmsInfo scan", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->MsgTrmsInfo scan", err)
 	}
 
 	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, notcTypCd, msgTrmsList, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", resultFlag)
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", resultFlag)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushModuleTest->utility.AppMsgMassTrms", errMsg)
 	}
 }
 
@@ -272,8 +272,8 @@ func EvntProcReq(c *gin.Context) {
 	// 이벤트 호출
 	resultFlag, errCd, errMsg := bizmafiaservice.EvntProc(db, evntProcReqInfo)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
 	}
 }
 
@@ -299,8 +299,8 @@ func EvntVotProcReq(c *gin.Context) {
 	// 이벤트 호출
 	resultFlag, errCd, errMsg := bizmafiaservice.VotEvntProc(db, votEvntProcReqInfo)
 	if !resultFlag {
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
-		utility.PrintLog(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "PushTest->utility.PushFirebase", errMsg)
 	}
 }
 
