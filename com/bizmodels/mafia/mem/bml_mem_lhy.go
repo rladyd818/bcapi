@@ -34,6 +34,7 @@ type MmbInfo struct {
 }
 
 func (mi *MmbInfo) InitMmbInfo() {
+	mi.SessionToken = ""
 	mi.MmbRegId = ""
 	mi.MmbStCd = ""
 	mi.MmbNo = ""
