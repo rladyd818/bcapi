@@ -1854,16 +1854,16 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 	crdValid = nil
 
-	// 클레이튼 지갑 생성
-	if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnKlaytn, pMmbInfo) {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
-		//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
-	}
-	// 이더리움 지갑 생성
-	if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnEthereum, pMmbInfo) {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
-		//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
-	}
+	//// 클레이튼 지갑 생성
+	//if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnKlaytn, pMmbInfo) {
+	//	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
+	//	//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
+	//}
+	//// 이더리움 지갑 생성
+	//if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnEthereum, pMmbInfo) {
+	//	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
+	//	//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
+	//}
 
 	// 지갑생성시 발생한 오류로 인해 db 롤백되지 않도록 초기화
 	enc = enc.New()
