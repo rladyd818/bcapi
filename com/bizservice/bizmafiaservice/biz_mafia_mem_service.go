@@ -1854,6 +1854,8 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 	crdValid = nil
 
+	utility.RecastStruct(mmbInfo, &pMmbInfo)
+
 	//// 클레이튼 지갑 생성
 	//if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnKlaytn, pMmbInfo) {
 	//	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
@@ -1864,9 +1866,9 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	//	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
 	//	//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
 	//}
-
-	// 지갑생성시 발생한 오류로 인해 db 롤백되지 않도록 초기화
-	enc = enc.New()
+	//
+	//// 지갑생성시 발생한 오류로 인해 db 롤백되지 않도록 초기화
+	//enc = enc.New()
 
 	// redis client
 	rClient = *utility.RedisInit()
@@ -3430,6 +3432,8 @@ func ChkNAutoWltCre(db *gorm.DB, enc *utility.ErrNCode, blkchnDvCd string, pMmbI
 
 	// klaytn
 	klytWltCre.BlkchnDvCd = blkchnDvCd
+
+	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "ChkNAutoWltCre --> 지갑생성 요청", klytWltCre)
 
 	// 회원에 블록체인구분코드에 해당하는 지갑이 이미 생성되어있는지 확인
 	crdValid = db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, klytWltCre.BlkchnDvCd).Scan(&mmbWlts)
