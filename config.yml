@@ -129,6 +129,8 @@ real_service:
   auto_ntry_cart:
       cart_reg_ids:
         - "C20221213052329MZW5m"
+  pinpoint_info:
+    host: "10.9.20.63"
 dev_service:
   service_name: dev
   service_network:
@@ -251,6 +253,8 @@ dev_service:
     cart_reg_ids:
       - "C20221101021835IKklm"
       - "C20220922060141NqVrm"
+  pinpoint_info:
+    host: "10.9.20.63"
 local_service:
   service_name: local
   service_network:
@@ -374,3 +378,5 @@ local_service:
     cart_reg_ids:
       - "C20221101021835IKklm"
       - "C20220922060141NqVrm"
+  pinpoint_info:
+    host: "nlb-mafia-pinpoint-mgr-2c7ddf287a8d717a.elb.ap-northeast-2.amazonaws.com"

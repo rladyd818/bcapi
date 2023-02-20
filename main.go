@@ -16,6 +16,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis"
+	"github.com/pinpoint-apm/pinpoint-go-agent"
+	ppgin "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin"
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
 	"gopkg.in/yaml.v2"
@@ -27,6 +29,7 @@ import (
 
 	"bcapi/database"
 	"bcapi/lib/batch"
+	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/mafiaapi"
 	"bcapi/mafiabatch"
 	"bcapi/web"
@@ -120,7 +123,35 @@ func init() {
 
 func main() {
 
+	hostname, err := os.Hostname()
+	if err != nil {
+		log.Fatal("hostname err", err)
+	}
+
+	opts := []pinpoint.ConfigOption{
+		pinpoint.WithAppName(fmt.Sprintf("MAFIA-API-%s", SystemMode)),
+		pinpoint.WithAgentId(hostname),
+	}
+
+	switch SystemMode {
+	case bcncommon.SystemModeReal:
+		opts = append(opts, pinpoint.WithCollectorHost(config.RealService.PinpointInfo.Host))
+	case bcncommon.SystemModeDev:
+		opts = append(opts, pinpoint.WithCollectorHost(config.DevService.PinpointInfo.Host))
+	case bcncommon.SystemModeLocal:
+		opts = append(opts, pinpoint.WithCollectorHost(config.LocalService.PinpointInfo.Host))
+	}
+
+	cfg, _ := pinpoint.NewConfig(opts...)
+	agent, err := pinpoint.NewAgent(cfg)
+
+	if err != nil {
+		log.Fatal("pinpoint agent start err", err)
+	}
+	defer agent.Shutdown()
+
 	ginEngine := gin.Default() // Gin 엔진 생성
+	ginEngine.Use(ppgin.Middleware())
 
 	//  시스템 실행 모드 별 멀티파트 메모리 설정
 	// if strings.Compare(SystemRunMode, "MAPI") == 0 {
@@ -257,6 +288,19 @@ func main() {
 			utility.PrintLog_Legacy(bcncommon.SystemLogError, "database.Initialize", err)
 		}
 
+		// 서버실행시 최초 1회 실행
+		klaytnsdkservice.GetLatestAbiMap(db)
+
+		go func() {
+			ticker := time.NewTicker(time.Hour * 24)
+			for {
+				select {
+				case <-ticker.C:
+					klaytnsdkservice.GetLatestAbiMap(db)
+				}
+			}
+		}()
+
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
@@ -329,6 +373,19 @@ func main() {
 		if err != nil {
 			utility.PrintLog_Legacy(bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		// 서버실행시 최초 1회 실행
+		klaytnsdkservice.GetLatestAbiMap(db)
+
+		go func() {
+			ticker := time.NewTicker(time.Hour * 24)
+			for {
+				select {
+				case <-ticker.C:
+					klaytnsdkservice.GetLatestAbiMap(db)
+				}
+			}
+		}()
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
@@ -403,6 +460,19 @@ func main() {
 			utility.PrintLog_Legacy(bcncommon.SystemLogError, "database.Initialize", err)
 			// return
 		}
+
+		// 서버실행시 최초 1회 실행
+		klaytnsdkservice.GetLatestAbiMap(db)
+
+		go func() {
+			ticker := time.NewTicker(time.Hour * 24)
+			for {
+				select {
+				case <-ticker.C:
+					klaytnsdkservice.GetLatestAbiMap(db)
+				}
+			}
+		}()
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
