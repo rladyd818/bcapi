@@ -873,7 +873,7 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		enc    *utility.ErrNCode
 		escStr = bcnmafiacart.EscStr
 	)
-	enc = enc.New(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
+	enc = enc.NewSession(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
 
 	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
 	if len(pRequest.Srchw) < 1 {

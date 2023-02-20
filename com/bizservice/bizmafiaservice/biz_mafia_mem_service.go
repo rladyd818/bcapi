@@ -1855,13 +1855,18 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	crdValid = nil
 
 	// 클레이튼 지갑 생성
-	if !ChkNAutoWltCre(tx, enc, bcnmafiamem.BlkchnKlaytn, pMmbInfo) {
-		enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
+	if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnKlaytn, pMmbInfo) {
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
+		//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
 	}
 	// 이더리움 지갑 생성
-	if !ChkNAutoWltCre(tx, enc, bcnmafiamem.BlkchnEthereum, pMmbInfo) {
-		enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
+	if !ChkNAutoWltCre(db, enc, bcnmafiamem.BlkchnEthereum, pMmbInfo) {
+		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> ChkNAutoWltCre()", mmbInfo)
+		//enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
 	}
+
+	// 지갑생성시 발생한 오류로 인해 db 롤백되지 않도록 초기화
+	enc = enc.New()
 
 	// redis client
 	rClient = *utility.RedisInit()
@@ -3420,11 +3425,7 @@ func ChkNAutoWltCre(db *gorm.DB, enc *utility.ErrNCode, blkchnDvCd string, pMmbI
 		resultFlag    bool
 	)
 
-	resultFlag = false
-
-	return false
-
-	enc.New(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
+	enc.NewSession(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
 
 	// 지갑자동생성 요청정보
 	klytWltCre.MmbNo = pMmbInfo.MmbNo
@@ -3448,6 +3449,7 @@ func ChkNAutoWltCre(db *gorm.DB, enc *utility.ErrNCode, blkchnDvCd string, pMmbI
 			enc.ErrPrint("ChkNAutoWltCre", errCd, "지갑 생성중 오류", errMsg, nil)
 		}
 	}
+	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "ChkNAutoWltCre --> 지갑생성 완료", pMmbInfo.MmbRegId)
 
 	return resultFlag
 }
