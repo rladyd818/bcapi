@@ -3425,8 +3425,6 @@ func ChkNAutoWltCre(db *gorm.DB, enc *utility.ErrNCode, blkchnDvCd string, pMmbI
 		resultFlag    bool
 	)
 
-	enc.NewSession(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
-
 	// 지갑자동생성 요청정보
 	klytWltCre.MmbNo = pMmbInfo.MmbNo
 
