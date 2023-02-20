@@ -7,6 +7,8 @@
 package bizmafiaservice
 
 import (
+	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bytes"
 	"context"
 	"crypto/sha512"
@@ -1456,6 +1458,7 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 		SessTkn: sessTkn,
 		MmbNo:   mmbInfo.MmbNo,
 	}
+
 	return reply, true, "", ""
 }
 
@@ -1836,6 +1839,15 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	// 클레이튼 지갑 생성
+	if !ChkNAutoWltCre(tx, enc, bcnmafiamem.BlkchnKlaytn, pMmbInfo) {
+		enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
+	}
+	// 이더리움 지갑 생성
+	if !ChkNAutoWltCre(tx, enc, bcnmafiamem.BlkchnEthereum, pMmbInfo) {
+		enc.ErrPrint("ChkNAutoWltCre", enc.Code(), enc.Name(), enc.Msg(), err)
+	}
 
 	// redis client
 	rClient = *utility.RedisInit()
@@ -3355,4 +3367,47 @@ func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (e
 	}
 	enc = enc.NewErrNCode("테스트 PANIC", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, nil)
 	return
+}
+
+// 지갑 자동생성 - 클레이튼 및 이더
+func ChkNAutoWltCre(db *gorm.DB, enc *utility.ErrNCode, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo) bool {
+	var (
+		klytWltCre    bmlmafiawlt.KlytWltCre
+		mmbWlts       []dbmlmafiawlt.MmbWlt
+		crdValid      *gorm.DB
+		err           error
+		errCd, errMsg string
+		resultFlag    bool
+	)
+
+	resultFlag = false
+
+	return false
+
+	enc.New(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
+
+	// 지갑자동생성 요청정보
+	klytWltCre.MmbNo = pMmbInfo.MmbNo
+
+	// klaytn
+	klytWltCre.BlkchnDvCd = blkchnDvCd
+
+	// 회원에 블록체인구분코드에 해당하는 지갑이 이미 생성되어있는지 확인
+	crdValid = db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, klytWltCre.BlkchnDvCd).Scan(&mmbWlts)
+	err = crdValid.Error
+	if err != nil {
+		enc.ErrPrint("ChkNAutoWltCre", bcnmafiacommon.E000900003, "지갑 유무 확인 오류", bcnmafiacommon.E000900003Msg, err)
+	}
+	if crdValid.RowsAffected != 0 {
+		enc.ErrPrint("ChkNAutoWltCre", bcnmafiacommon.E000900003, "지갑 이미 생성됨", bcnmafiacommon.E000900003Msg, errors.New("조회 수 : "+strconv.FormatInt(crdValid.RowsAffected, 10)))
+		resultFlag = true
+	} else {
+		// 지갑생성
+		resultFlag, errCd, errMsg = KlytWltCreReqInfo(db, &klytWltCre, pMmbInfo)
+		if !resultFlag {
+			enc.ErrPrint("ChkNAutoWltCre", errCd, "지갑 생성중 오류", errMsg, nil)
+		}
+	}
+
+	return resultFlag
 }
