@@ -31,10 +31,10 @@ func wltfunctionname(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -172,6 +172,7 @@ func MmbWltListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbWltDptwdlListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -184,7 +185,7 @@ func MmbWltDptwdlListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbWltDptwdlListInqReqInfo(db, reqInfo.D.(*bmlmafiawlt.MmbWltDptwdlListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbWltDptwdlListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiawlt.MmbWltDptwdlListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

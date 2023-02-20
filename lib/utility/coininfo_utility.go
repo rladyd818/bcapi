@@ -66,7 +66,7 @@ func init() {
 
 	db, err := initDb(GetConfig().DataBaseTarget)
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "init(coin_utility)->initDb", err)
+		PrintLog_Legacy(bcncommon.SystemLogError, "init(coin_utility)->initDb", err)
 		return
 	}
 
@@ -78,7 +78,7 @@ func init() {
 		coinSyncCtx.selfLoadTm = coinSyncCtx.exprTm
 
 		nextSync = time.Second // need fast sync here!
-		PrintLog(bcncommon.SystemLogError, "init(coin_utility)->syncPriceInfoFromDb", err)
+		PrintLog_Legacy(bcncommon.SystemLogError, "init(coin_utility)->syncPriceInfoFromDb", err)
 	}
 
 	go func() {
@@ -114,7 +114,7 @@ func initDb(target string) (*gorm.DB, error) {
 	db.Set("gorm:table_options", "charset=utf8mb4")
 
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, "initDb", err)
+		PrintLog_Legacy(bcncommon.SystemLogError, "initDb", err)
 		panic(err)
 	}
 
@@ -130,12 +130,12 @@ func GetPrice(coinType string) (dbmlcommon.CoinInfoData, error) {
 
 	resp, err := http.Get("https://api.bithumb.com/public/ticker/" + coinType)
 	if err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "GetPrice->Get", err)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetPrice->Get", err)
 		return dbmlcommon.CoinInfoData{}, err
 	}
 	respBody, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "GetPrice->Create", err)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetPrice->Create", err)
 		return dbmlcommon.CoinInfoData{}, err
 	}
 
@@ -144,7 +144,7 @@ func GetPrice(coinType string) (dbmlcommon.CoinInfoData, error) {
 
 	err = json.Unmarshal(respBody, &coinRData)
 	if err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "GetPrice->Unmarshal", err)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetPrice->Unmarshal", err)
 		return dbmlcommon.CoinInfoData{}, err
 	}
 
@@ -153,7 +153,7 @@ func GetPrice(coinType string) (dbmlcommon.CoinInfoData, error) {
 		if len(coinRData.coinRcInfo.closingPrice) > 0 {
 			cacuClosingPrice, err := strconv.ParseFloat(coinRData.coinRcInfo.closingPrice, 32)
 			if err != nil {
-				PrintLog(bcncommon.SystemLogInfo, "GetPrice->ParseFloat", err)
+				PrintLog_Legacy(bcncommon.SystemLogInfo, "GetPrice->ParseFloat", err)
 				return dbmlcommon.CoinInfoData{}, err
 			}
 			cacuClosingPrice = cacuClosingPrice * 0.001
@@ -202,12 +202,12 @@ func CoinReg(db *gorm.DB) (bool, string, string) {
 	// 거래소 api 호출하여 코인 정보 조회
 	eth, err := GetPrice("ETH_KRW")
 	if err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "CoinReg->GetPrice(ETH_KRW)", err)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "CoinReg->GetPrice(ETH_KRW)", err)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 	klay, err := GetPrice("KLAY_KRW")
 	if err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "CoinReg->GetPrice(KLAY_KRW)", err)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "CoinReg->GetPrice(KLAY_KRW)", err)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -217,7 +217,7 @@ func CoinReg(db *gorm.DB) (bool, string, string) {
 	coinInfo = append(coinInfo, klay)
 
 	if err := tx.Create(&coinInfo).Error; err != nil {
-		PrintLog(bcncommon.SystemLogInfo, "CoinReg->Create", err)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "CoinReg->Create", err)
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -225,7 +225,7 @@ func CoinReg(db *gorm.DB) (bool, string, string) {
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
-		PrintLog(bcncommon.SystemLogInfo, "CoinReg->Commit", txErr)
+		PrintLog_Legacy(bcncommon.SystemLogInfo, "CoinReg->Commit", txErr)
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -293,7 +293,7 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 
 		if elapsed >= coinPriceSyncPeriod {
 			errMsg := "coinPrice info from db is expired"
-			PrintLog(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", errMsg)
+			PrintLog_Legacy(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", errMsg)
 			return coinPriceRetryPeriod, errors.New(errMsg)
 		}
 
@@ -318,7 +318,7 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 
 		return coinPriceSyncPeriod - elapsed + coinPriceRetryPeriod, nil
 	} else {
-		PrintLog(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", "failed to read coinPrice info from db. err:", dbPrice.Error)
+		PrintLog_Legacy(bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", "failed to read coinPrice info from db. err:", dbPrice.Error)
 		return 10 * time.Second, dbPrice.Error // moddtInLocal is not set... so default time
 	}
 }
@@ -367,7 +367,7 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 
 	defer func() {
 		if resp.Body.Close() != nil {
-			PrintLog(bcncommon.SystemLogError, "getPriceDirect", "failed to close response")
+			PrintLog_Legacy(bcncommon.SystemLogError, "getPriceDirect", "failed to close response")
 		}
 	}()
 
@@ -410,7 +410,7 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 	ctx.exprTm = now.Add(coinPriceExprPeriod)
 	ctx.selfLoadTm = now.Add(coinPriceSelfLoadThr)
 
-	//PrintLog(bcncommon.SystemLogError, "getPriceDirect", "synced priceInfo directly.", coinPriceKlayUsd.coinTknQnt, coinPriceKlayUsd.legtPrice)
+	//PrintLog_Legacy(bcncommon.SystemLogError, "getPriceDirect", "synced priceInfo directly.", coinPriceKlayUsd.coinTknQnt, coinPriceKlayUsd.legtPrice)
 
 	return nil
 }
@@ -438,13 +438,13 @@ func GetCoinLegtPriceRatio(coinTknCd, legtDvCd string) (coinTknQnt, legtPrice de
 func getMafiPriceInUsdt() (price float64, err error) {
 	resp, hErr := http.Get("https://api.mexc.com/api/v3/avgPrice?symbol=MAFUSDT")
 	if hErr != nil {
-		PrintLog(bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
+		PrintLog_Legacy(bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
 		return 0, hErr
 	}
 
 	defer func() {
 		if resp.Body.Close() != nil {
-			PrintLog(bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
+			PrintLog_Legacy(bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
 		}
 	}()
 

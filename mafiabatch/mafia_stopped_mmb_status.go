@@ -26,7 +26,7 @@ type stoppedMmbStatCtx struct {
 func setWork4StoppedMmbStat(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4StoppedMmbStat", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4StoppedMmbStat", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -38,7 +38,7 @@ func setWork4StoppedMmbStat(b *batch.Batch, workName, bachExecCd string, workArg
 
 	w, err = b.NewTimerWork(stoppedMmbStatDelay, stoppedMmbStatTimerFunc, workName)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4StoppedMmbStat->NewTimerWork", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4StoppedMmbStat->NewTimerWork", err)
 		return nil, err
 	}
 
@@ -56,7 +56,7 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 	defer func() {
 		if r := recover(); r != nil {
 			workCtx.cumErrNum++
-			utility.PrintLog(bcncommon.SystemLogError, "stoppedMmbStatTimerFunc", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "stoppedMmbStatTimerFunc", "PANIC...", r)
 			if workCtx.cumErrNum >= stoppedMmbStatMaxCumErrNum {
 				delay = 0
 				err = batch.ErrStateError
@@ -80,7 +80,7 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 	dbUpd = dbUpd.Where("cart_ntry_st_cd = 'CA00300005' AND stop_enddt < ?", workCtx.refTm)
 	dbUpd = dbUpd.Limit(limit).Updates(updStr)
 	if dbUpd.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "stoppedMmbStatTimerFunc->dbList", "failed to update... err:", dbUpd.Error)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "stoppedMmbStatTimerFunc->dbList", "failed to update... err:", dbUpd.Error)
 		workCtx.cumErrNum++
 		if workCtx.cumErrNum >= stoppedMmbStatMaxCumErrNum {
 			return 0, batch.ErrStateError

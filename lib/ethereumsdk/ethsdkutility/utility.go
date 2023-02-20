@@ -69,7 +69,7 @@ func CalcTrsnExps(pClient *ethclient.Client) ethmodel.TransactionFeeInfo {
 
 	gasPrice, err = pClient.SuggestGasPrice(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CalcTrsnExps->CalcTrsnExps", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CalcTrsnExps->CalcTrsnExps", err)
 		return rtnInfo
 	}
 
@@ -102,11 +102,11 @@ func CreKeyStore(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd strin
 	ks := keystore.NewKeyStore(pKeyStoreFilePath, keystore.StandardScryptN, keystore.StandardScryptP)
 	account, err := ks.NewAccount(pPwd)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreKeyStore->NewAccount", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreKeyStore->NewAccount", err)
 		return ""
 	}
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "CreKeyStore>account.Address.Hex()", account.Address.Hex())
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "CreKeyStore>account.Address.Hex()", account.Address.Hex())
 
 	return account.Address.Hex()
 }
@@ -119,37 +119,37 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	account := ethcommon.HexToAddress(pAddress)
 	balance, err := pClient.BalanceAt(context.Background(), account, nil)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
 		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance>balance", balance)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "GetBalance>balance", balance)
 
 	header, err := pClient.HeaderByNumber(context.Background(), nil)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->HeaderByNumber", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetBalance->HeaderByNumber", err)
 		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	blockNumber := big.NewInt(header.Number.Int64())
 	balanceAt, err := pClient.BalanceAt(context.Background(), account, blockNumber)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetBalance->BalanceAt", err)
 		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->balanceAt", balanceAt)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "GetBalance->balanceAt", balanceAt)
 
 	//fbalance := new(big.Float)
 	//fbalance.SetString(balanceAt.String())
 	//ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
-	//utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->fbalance", fbalance)
-	//utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->ethValue", ethValue)
+	//utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "GetBalance->fbalance", fbalance)
+	//utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "GetBalance->ethValue", ethValue)
 
 	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetBalance->PendingBalanceAt", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetBalance->PendingBalanceAt", err)
 		return rtnVal, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "GetBalance->PendingBalanceAt", pendingBalance)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "GetBalance->PendingBalanceAt", pendingBalance)
 
 	wei := new(big.Int)
 	wei.SetString(balanceAt.String(), 10)
@@ -163,27 +163,27 @@ func KyStoreKeyDcrpt(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd s
 
 	// 배포 account keystore 체크
 	if !filepath.IsAbs(pKeyStoreFilePath) {
-		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->IsAbs", "")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "KyStoreKeyDcrpt->IsAbs", "")
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 배포 account keystore 파일 읽기
 	data, err := ioutil.ReadFile(pKeyStoreFilePath)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->ReadFile", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "KyStoreKeyDcrpt->ReadFile", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// key 복호화
 	key, err := keystore.DecryptKey(data, pPwd)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "KyStoreKeyDcrpt->DecryptKey", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "KyStoreKeyDcrpt->DecryptKey", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 개발 완료 시 주석 처리 : 민감정보
-	utility.PrintLog(bcncommon.SystemLogDebug, "KyStoreKeyDcrpt->key.PrivateKey", key.PrivateKey)
-	utility.PrintLog(bcncommon.SystemLogDebug, "KyStoreKeyDcrpt->key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "KyStoreKeyDcrpt->key.PrivateKey", key.PrivateKey)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "KyStoreKeyDcrpt->key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
 
 	return key, "", ""
 }
@@ -193,51 +193,51 @@ func CreKeyStoreTransactOpts(pClient *ethclient.Client, pKeyStoreFilePath string
 
 	// 배포 account keystore 체크
 	if !filepath.IsAbs(pKeyStoreFilePath) {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->IsAbs", "")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->IsAbs", "")
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 배포 account keystore 파일 읽기
 	data, err := ioutil.ReadFile(pKeyStoreFilePath)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->ReadFile", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->ReadFile", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// key 복호화
 	key, err := keystore.DecryptKey(data, pPwd)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->DecryptKey", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->DecryptKey", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey", key.PrivateKey)
-	utility.PrintLog(bcncommon.SystemLogDebug, "key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "key.PrivateKey", key.PrivateKey)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "key.PrivateKey.PublicKey", key.PrivateKey.PublicKey)
 
 	// nonce 생성
 	nonce, err := pClient.PendingNonceAt(context.Background(), key.Address)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->PendingNonceAt", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->PendingNonceAt", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// gasprice 조회
 	gasPrice, err := pClient.SuggestGasPrice(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->SuggestGasPrice", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->SuggestGasPrice", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// chainid 조회
 	chainID, err := pClient.ChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->ChainID", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->ChainID", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// TransactOpts 설정
 	transactOpts, err := bind.NewKeyedTransactorWithChainID(key.PrivateKey, chainID)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreTransactOpts->NewKeyedTransactorWithChainID", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreTransactOpts->NewKeyedTransactorWithChainID", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -254,7 +254,7 @@ func GetLatestBlock(pClient *ethclient.Client) *ethmodel.Block {
 	// We add a recover function from panics to prevent our API from crashing due to an unexpected error
 	defer func() {
 		if err := recover(); err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlock", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetLatestBlock", err)
 		}
 	}()
 
@@ -263,7 +263,7 @@ func GetLatestBlock(pClient *ethclient.Client) *ethmodel.Block {
 	blockNumber := big.NewInt(header.Number.Int64())
 	block, err := pClient.BlockByNumber(context.Background(), blockNumber)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetLatestBlock->BlockByNumber", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetLatestBlock->BlockByNumber", err)
 		return nil
 	}
 
@@ -296,13 +296,13 @@ func GetTxByHash(pClient *ethclient.Client, pHash ethcommon.Hash) *ethmodel.Tran
 
 	defer func() {
 		if err := recover(); err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "GetTxByHash->recover", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetTxByHash->recover", err)
 		}
 	}()
 
 	tx, pending, err := pClient.TransactionByHash(context.Background(), pHash)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetTxByHash->TransactionByHash", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetTxByHash->TransactionByHash", err)
 		return nil
 	}
 
@@ -336,28 +336,28 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 	// 체인ID 조회
 	chainID, err := pClient.ChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->ChainID", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->ChainID", err)
 		return rtnVal, err
 	}
 
 	//fetch the last use nonce of account
 	trmsAddr := ethcommon.HexToAddress(pTrmsAddr)
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->trmsAddr", trmsAddr)
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->trmsAddr.Hex()", trmsAddr.Hex())
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->trmsAddr", trmsAddr)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->trmsAddr.Hex()", trmsAddr.Hex())
 
 	recvAddr := ethcommon.HexToAddress(pRecvAddr)
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->recvAddr", recvAddr)
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->recvAddr.Hex()", recvAddr.Hex())
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->recvAddr", recvAddr)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->recvAddr.Hex()", recvAddr.Hex())
 	nonce, err := pClient.PendingNonceAt(context.Background(), trmsAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->PendingNonceAt", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->PendingNonceAt", err)
 		return rtnVal, err
 	}
 	fmt.Println("nounce=", nonce)
 
 	gasPrice, err := hexutil.DecodeBig(pGasPrice)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->pGasPrice DecodeBig", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->pGasPrice DecodeBig", err)
 		return rtnVal, err
 	}
 
@@ -366,13 +366,13 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		// GAS 제안 값 생성
 		gasPrice, err = pClient.SuggestGasPrice(context.Background())
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->SuggestGasPrice", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->SuggestGasPrice", err)
 		}
 	}
 
 	gas, err := hexutil.DecodeUint64(pGas)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->pGas DecodeUint64", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->pGas DecodeUint64", err)
 		return rtnVal, err
 	}
 
@@ -380,7 +380,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 
 	value, err := hexutil.DecodeBig(pSendCoin)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->pSendCoin DecodeBig", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->pSendCoin DecodeBig", err)
 		return rtnVal, err
 	}
 
@@ -388,19 +388,19 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 
 	v, err := hexutil.DecodeBig("0x1")
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->0x1 DecodeBig", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->0x1 DecodeBig", err)
 		return rtnVal, err
 	}
 
 	r, err := hexutil.DecodeBig(pRecvAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->pToAddress DecodeBig", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->pToAddress DecodeBig", err)
 		return rtnVal, err
 	}
 
 	s, err := hexutil.DecodeBig(pTrmsAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->pFromAddress DecodeBig", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->pFromAddress DecodeBig", err)
 		return rtnVal, err
 	}
 
@@ -418,78 +418,78 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 
 	signedTx, err := ethtypes.SignTx(newLegacyTx, ethtypes.NewEIP155Signer(chainID), pPrivateKey)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->SignTx", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->SignTx", err)
 		return rtnVal, err
 	}
 
 	err = pClient.SendTransaction(context.Background(), signedTx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->SendTransaction", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->SendTransaction", err)
 		return rtnVal, err
 	}
 
-	utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx", signedTx)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx", signedTx)
 
 	rtnVal = signedTx.Hash()
 
 	// 최종 블록 조회
 	header, err := pClient.HeaderByNumber(context.Background(), nil)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->HeaderByNumber", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->HeaderByNumber", err)
 		return rtnVal, err
 	}
 
 	// 블록 정보 조회
 	block, err := pClient.BlockByNumber(context.Background(), header.Number)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->BlockByNumber", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->BlockByNumber", err)
 		return rtnVal, err
 	}
 
 	for _, tx := range block.Transactions() {
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Hash().Hex()", signedTx.Hash().Hex())
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Value().String()", signedTx.Value().String())
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Gas()", signedTx.Gas())
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.GasPrice().Uint64()", signedTx.GasPrice().Uint64())
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Nonce()", signedTx.Nonce())
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.Data()", signedTx.Data())
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->signedTx.To().Hex()", signedTx.To().Hex())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.Hash().Hex()", signedTx.Hash().Hex())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.Value().String()", signedTx.Value().String())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.Gas()", signedTx.Gas())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.GasPrice().Uint64()", signedTx.GasPrice().Uint64())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.Nonce()", signedTx.Nonce())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.Data()", signedTx.Data())
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->signedTx.To().Hex()", signedTx.To().Hex())
 
 		if msg, err := signedTx.AsMessage(ethtypes.NewEIP155Signer(chainID), big.NewInt(1)); err == nil {
-			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
-			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->msg.From().Hex()", msg.From().Hex())
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->msg.From().Hex()", msg.From().Hex())
 			return rtnVal, err
 		}
 
 		receipt, err := pClient.TransactionReceipt(context.Background(), tx.Hash())
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
 			return rtnVal, err
 		}
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
+		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
 	}
 
 	signer := ethtypes.NewEIP155Signer(signedTx.ChainId())
 	sender, err := signer.Sender(signedTx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
-		utility.PrintLog(bcncommon.SystemLogError, "TransferEth->sender.Hex()", sender.Hex())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->AsMessage", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->sender.Hex()", sender.Hex())
 		return rtnVal, err
 	}
 
 	////
 	//receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
 	//if err != nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
+	//	utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
 	//	return rtnVal, err
 	//}
 	//if receipt == nil {
-	//	utility.PrintLog(bcncommon.SystemLogError, "TransferEth->receipt null", receipt)
+	//	utility.PrintLog_Legacy(bcncommon.SystemLogError, "TransferEth->receipt null", receipt)
 	//	return rtnVal, err
 	//}
 	//
-	//utility.PrintLog(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
+	//utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
 
 	return rtnVal, nil
 }
@@ -675,8 +675,8 @@ func ConvertTxEth(tx *ethtypes.Transaction, from common.Address) *web3.Transacti
 // @Return string, string
 func MakeHash(ingredients ...string) (string, string) {
 	if ingredients == nil {
-		utility.PrintLog(bcncommon.SystemLogError, "MakePassword-->parameter", ingredients)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300001)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "MakePassword-->parameter", ingredients)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300001)
 		return "", bcnmafiacommon.E000300001Msg
 	}
 
@@ -701,7 +701,7 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
 	privateKey, err := crypto.HexToECDSA(privateKeyHex)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKey-->HexToECDSA", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetPrivateKey-->HexToECDSA", err.Error())
 		return &ecdsa.PrivateKey{}, err
 	}
 
@@ -718,7 +718,7 @@ func GetPrivateKeyEth(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
 	privateKey, err := ethcrypto.HexToECDSA(privateKeyHex)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetPrivateKeyEth-->HexToECDSA", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetPrivateKeyEth-->HexToECDSA", err.Error())
 		return &ecdsa.PrivateKey{}, err
 	}
 
@@ -733,22 +733,22 @@ func GetPrivateKeyEth(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 func GetCommonTxData(keyPath string, bucket int, password string, client *ethclient.Client) (ethmodel.CommonTxData, string) {
 	key, err := GetKey(keyPath, bucket, password)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetKey")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxData-->GetKey")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
 		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300011Msg
 	}
 
 	privateKey, err := GetPrivateKey(key)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxData-->GetPrivateKey")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
 		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300014Msg
 	}
 
 	chainID, err := client.ChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxData-->GetChainID")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
 		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300008Msg
 	}
 
@@ -765,7 +765,7 @@ func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
-		utility.PrintLog(bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
 		return false, err, ""
 	}
 
@@ -785,23 +785,23 @@ func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) 
 
 	resp, err := http.Get(keyFilePath)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->Get", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetKey-->Get", err.Error())
 		return &keystore.Key{}, err
 	}
 	defer resp.Body.Close()
 
 	// 결과 출력
 	keyData, err := ioutil.ReadAll(resp.Body)
-	utility.PrintLog(bcncommon.SystemLogInfo, "GetKey-->ReadAll KeyData", string(keyData))
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "GetKey-->ReadAll KeyData", string(keyData))
 
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->ReadAll", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetKey-->ReadAll", err.Error())
 		return &keystore.Key{}, err
 	}
 
 	key, err := keystore.DecryptKey(keyData, password)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetKey-->DecryptKey", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetKey-->DecryptKey", err.Error())
 		return &keystore.Key{}, err
 	}
 
@@ -816,22 +816,22 @@ func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) 
 func GetCommonTxDataNew(keyPath string, bucket int, password string, client *ethclient.Client) (ethmodel.CommonTxData, string) {
 	key, err := GetKey(keyPath, bucket, password)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetKey")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetKey")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300011, err.Error())
 		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300011Msg
 	}
 
 	privateKey, err := GetPrivateKeyEth(key)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetPrivateKey")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxDataNew-->GetPrivateKey")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300014, err.Error())
 		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300014Msg
 	}
 
 	chainID, err := client.ChainID(context.Background())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetCommonTxDataNew-->ChainID")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetCommonTxDataNew-->ChainID")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300008, err.Error())
 		return ethmodel.CommonTxData{}, bcnmafiacommon.E000300008Msg
 	}
 
@@ -847,15 +847,15 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string,
 	publicKey := privateKey.Public()
 	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
 	if !ok {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->publicKey.(*ecdsa.PublicKey)", ok)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300005)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreateTx-->publicKey.(*ecdsa.PublicKey)", ok)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300005)
 		return nil, bcnmafiacommon.E000300005Msg
 	}
 
 	gasPrice, err := client.SuggestGasPrice(context.TODO())
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->SuggestGasPrice")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300006, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreateTx-->SuggestGasPrice")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300006, err.Error())
 		return nil, bcnmafiacommon.E000300006Msg
 	}
 
@@ -864,8 +864,8 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string,
 
 	nonce, err := client.PendingNonceAt(context.Background(), fromAddress)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "CreateTx-->PendingNonceAt")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300007, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "CreateTx-->PendingNonceAt")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300007, err.Error())
 		return nil, bcnmafiacommon.E000300007Msg
 	}
 
@@ -882,21 +882,21 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string,
 func SendTx(txData ethmodel.TxData) (*ethtypes.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->CreateTx")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SendTx-->CreateTx")
 		return nil, creaTxErr
 	}
 
 	signedTx, err := ethtypes.SignTx(tx, ethtypes.NewEIP155Signer(txData.ChainID), txData.PrivateKey)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SignTx")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SendTx-->SignTx")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
 		return nil, bcnmafiacommon.E000300012Msg
 	}
 
 	err = txData.Client.SendTransaction(context.TODO(), signedTx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SendTx-->SendTransaction")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SendTx-->SendTransaction")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
 		return nil, bcnmafiacommon.E000300009Msg
 	}
 
@@ -913,7 +913,7 @@ func SendTx(txData ethmodel.TxData) (*ethtypes.Transaction, string) {
 func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*ethtypes.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->CreateTx")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SendNewTx-->CreateTx")
 		return nil, creaTxErr
 	}
 
@@ -946,15 +946,15 @@ func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*ethtypes.Tran
 
 	signedTx, err := ethtypes.SignTx(ethTx, ethtypes.LatestSignerForChainID(txData.ChainID), txData.PrivateKey)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->SignTx")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SendNewTx-->SignTx")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300012, err.Error())
 		return nil, bcnmafiacommon.E000300012Msg
 	}
 
 	err = txData.Client.SendTransaction(context.TODO(), signedTx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SendNewTx-->SendRawTransactino")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SendNewTx-->SendRawTransactino")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000300009, err.Error())
 		return nil, bcnmafiacommon.E000300009Msg
 	}
 

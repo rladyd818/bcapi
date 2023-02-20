@@ -67,6 +67,7 @@ func StartMint(c *gin.Context) {
 //@Failure 400 {string}
 func StartMafiaMint(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -75,7 +76,7 @@ func StartMafiaMint(c *gin.Context) {
 		client := c.MustGet("client").(web3.Client)
 
 		// 화면 기존 정보 조회
-		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdMing(db, client)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdMing(db, admnInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

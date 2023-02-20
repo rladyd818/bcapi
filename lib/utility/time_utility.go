@@ -38,7 +38,7 @@ func GetUTCNowToKSTNow() (kstNow time.Time, err error) {
 	}
 
 	kstNow = time.Now().In(loc)
-	PrintLog(bcncommon.SystemLogDebug, "time.Now().String()", time.Now().String())
+	PrintLog_Legacy(bcncommon.SystemLogDebug, "time.Now().String()", time.Now().String())
 
 	return
 }

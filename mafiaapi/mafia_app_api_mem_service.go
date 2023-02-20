@@ -28,11 +28,12 @@ func init() {
 // @Failure 400 {string}
 func mmbStplListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		membersTipListReply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db)
+		membersTipListReply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -66,6 +67,7 @@ func mmbStplListReq(c *gin.Context) {
 // @Failure 400 {string}
 func socCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -92,20 +94,15 @@ func socCertReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		socialCertfcReply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
-		_ = bizmafiaservice.NtryCartForNewMmb(db, mmbInfo)
-
-		utility.PrintLog(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
-		utility.PrintLog(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
-		utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-		utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+		reply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
-				bcncommon.CommonResultD:   socialCertfcReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {
@@ -132,6 +129,7 @@ func socCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func goglOtimpKyInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -141,13 +139,13 @@ func goglOtimpKyInqReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpKyInq(appTokenInfo, db)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpKyInq(mmbInfo, appTokenInfo, db)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -181,6 +179,7 @@ func goglOtimpKyInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func goglOtimpCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -200,13 +199,13 @@ func goglOtimpCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpCert(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpCert(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -240,6 +239,7 @@ func goglOtimpCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func cncrnSphrSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -259,13 +259,13 @@ func cncrnSphrSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
+		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -299,6 +299,7 @@ func cncrnSphrSaveReq(c *gin.Context) {
 // @Failure 400 {string}
 func nickSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -318,13 +319,13 @@ func nickSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NickSave(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.NickSaveReq))
+		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NickSave(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -358,6 +359,7 @@ func nickSaveReq(c *gin.Context) {
 // @Failure 400 {string}
 func pin_NoSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -373,18 +375,19 @@ func pin_NoSaveReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -418,6 +421,7 @@ func pin_NoSaveReq(c *gin.Context) {
 // @Failure 400 {string}
 func cphoneCertNoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -444,7 +448,7 @@ func cphoneCertNoReq(c *gin.Context) {
 		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -478,6 +482,7 @@ func cphoneCertNoReq(c *gin.Context) {
 // @Failure 400 {string}
 func cphoneCertNoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -505,7 +510,7 @@ func cphoneCertNoCnfmReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNoCnfm(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNoCnfm(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -539,6 +544,7 @@ func cphoneCertNoCnfmReq(c *gin.Context) {
 // @Failure 400 {string}
 func lgnSocCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -566,8 +572,8 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
-		_ = bizmafiaservice.NtryCartForNewMmb(db, mmbInfo)
+		loginSocialCertfcReply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -601,6 +607,7 @@ func lgnSocCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func lgnPin_NoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -616,19 +623,19 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
+		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -662,6 +669,8 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 // @Failure 400 {string}
 func pinNoChgPinCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -676,19 +685,19 @@ func pinNoChgPinCertReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgPinCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgPinCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgPinCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgPinCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -722,6 +731,8 @@ func pinNoChgPinCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func pinNoChgSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -736,19 +747,19 @@ func pinNoChgSaveReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgSave(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -782,11 +793,11 @@ func pinNoChgSaveReq(c *gin.Context) {
 // @Failure 400 {string}
 func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgSocCertCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -798,19 +809,19 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm(tokenKey, appTokenInfo, db, mmbInfo, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -844,6 +855,8 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 // @Failure 400 {string}
 func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -862,13 +875,13 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglPtimpChgPinNoCnfm(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglPtimpChgPinNoCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglPtimpChgPinNoCnfm(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglPtimpChgPinNoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -902,6 +915,8 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 // @Failure 400 {string}
 func goglOtimpChgKyInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -920,13 +935,13 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgKyInq(appTokenInfo, db)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgKyInq(mmbInfo, appTokenInfo, db)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -960,6 +975,8 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func goglOtimpChgCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -978,13 +995,13 @@ func goglOtimpChgCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgCert(appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgCert(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1018,6 +1035,8 @@ func goglOtimpChgCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func pinNoLostRegSocCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -1032,19 +1051,19 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1078,6 +1097,8 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -1092,19 +1113,19 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegGoglOtimpCert(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegGoglOtimpCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegGoglOtimpCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegGoglOtimpCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1138,6 +1159,8 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 // @Failure 400 {string}
 func pinNoLostSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
@@ -1152,19 +1175,19 @@ func pinNoLostSaveReq(c *gin.Context) {
 			return
 		}
 
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
 		// tokenInfo 존재 유무 확인
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostSave(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1198,6 +1221,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 // @Failure 400 {string}
 func pinNoLostCphoneCertNoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -1225,7 +1249,7 @@ func pinNoLostCphoneCertNoReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostCphoneCertNo(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostCphoneCertNoReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostCphoneCertNo(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostCphoneCertNoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

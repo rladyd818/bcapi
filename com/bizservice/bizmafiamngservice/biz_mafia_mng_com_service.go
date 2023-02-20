@@ -17,7 +17,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 // @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
-func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string) {
+func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string) {
 
 	var (
 		scrnBascInfoReply bmlmafiamngcommon.ScrnBascInfoReply // 회신정보
@@ -66,7 +66,7 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 	rows, err := d.Scan(&comCdGrpList).Rows()
 	defer rows.Close()
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdGrpList", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdGrpList", err.Error())
 		return scrnBascInfoReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -79,7 +79,7 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 
 		err := db.ScanRows(rows, &comCdGrpInfoTmp)
 		if err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdGrpInfo", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdGrpInfo", err.Error())
 			return scrnBascInfoReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -90,7 +90,7 @@ func ScrnBascInfoInq(db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 		d1 = d1.Where("use_yn = 'Y'")
 		d1 = d1.Order("srt_seq")
 		if err := d1.Scan(&comCdList).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdList", err.Error())
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdList", err.Error())
 			return scrnBascInfoReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -144,7 +144,7 @@ func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuLi
 	d1 = d1.Order("mi.srt_seq")
 
 	if err := d1.Scan(&admnMenuList).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdList", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ScrnBascInfoInq-->comCdList", err.Error())
 		return admnMenuList, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -156,14 +156,14 @@ func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuLi
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq
 // @Return bool, string, string, bmlmafiamngcommon.SmctrtListInqReply
-func SmctrtListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq) (bool, string, string, bmlmafiamngcommon.SmctrtListInqReply) {
+func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq) (bool, string, string, bmlmafiamngcommon.SmctrtListInqReply) {
 
 	var ret bmlmafiamngcommon.SmctrtListInqReply
 
 	dbSmctrtInfo := db.Select("smctrt_addr, smctrt_nm").Table("smctrt_info").Where("smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ? AND smctrt_addr IS NOT NULL", pSmctrtListInq.BlkchnDvCd)
 	dbSmctrtInfo = dbSmctrtInfo.Scan(&ret.SmctrtList)
 	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SmctrtListInqReqInfo-->dbSmctrtInfo.Scan", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "SmctrtListInqReqInfo-->dbSmctrtInfo.Scan", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.SmctrtListInqReply{}
 	}
 

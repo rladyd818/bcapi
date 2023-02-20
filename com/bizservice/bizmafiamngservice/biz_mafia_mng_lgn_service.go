@@ -19,7 +19,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
+func AdmnLgn(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
 
 	var (
 		admnInfo     bmlmafiamnglgn.AdmnInfo
@@ -58,8 +58,8 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 
 	// 관리자 정보 검색
 	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -69,11 +69,11 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 
 	// 토큰 생성
 	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()
@@ -107,7 +107,7 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 // @Description :
 // @Param db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo
 // @Return bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string
-func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo) (bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string) {
+func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo) (bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string) {
 
 	var (
 		fstLgnPwdChgReplyInfo bmlmafiamnglgn.FstLgnPwdChgReplyInfo
@@ -121,8 +121,8 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 	d1 := db.Select(`lgn_pwd`).Table(`admn_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.AdmnNo)
 	err := d1.Find(&nowAdmPwd).Error
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "FstLgnPwdChg-->nowAdmPwd-->Find", err.Error())
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiamngcommon.ME000200001, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FstLgnPwdChg-->nowAdmPwd-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000200001, err.Error())
 		return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200001, bcnmafiamngcommon.ME000200001Msg
 	}
 
@@ -132,8 +132,8 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 		// 변경 비밀번호화 입력한 현재 비밀번호가 같은지 체크
 		if pFstLgnPwdChgReqInfo.CurPwd == pFstLgnPwdChgReqInfo.ChgPwd {
 
-			utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd==ChgPwd-->Check ")
-			utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200002)
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd==ChgPwd-->Check ")
+			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200002)
 			return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200002, bcnmafiamngcommon.ME000200002Msg
 
 		} else {
@@ -150,29 +150,29 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 					"modifr":     pMngTokenInfo.TokenAdmnRegId,
 				}).Error
 				if err != nil {
-					utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->Update", err.Error())
-					utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200003, err.Error())
+					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "FstLgnPwdChg-->Update", err.Error())
+					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200003, err.Error())
 					return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200003, bcnmafiamngcommon.ME000200003Msg
 				}
 			} else {
-				utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->ChgPwd == ChgCnfmPwd-->Check")
-				utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200004)
+				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "FstLgnPwdChg-->ChgPwd == ChgCnfmPwd-->Check")
+				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200004)
 				return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200004, bcnmafiamngcommon.ME000200004Msg
 			}
 		}
 	} else {
-		utility.PrintLog(bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd == nowAdmPwd-->Check")
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200005)
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "FstLgnPwdChg-->CurPwd == nowAdmPwd-->Check")
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200005)
 		return bmlmafiamnglgn.FstLgnPwdChgReplyInfo{}, false, bcnmafiamngcommon.ME000200005, bcnmafiamngcommon.ME000200005Msg
 	}
 
 	// 세션토큰 생성
 	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()
@@ -199,7 +199,7 @@ func FstLgnPwdChg(db *gorm.DB, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFs
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgout(pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
+func AdmnLgout(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
 
 	var (
 		rClient utility.RedisClient
@@ -212,8 +212,8 @@ func AdmnLgout(pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey str
 	// 앱세션토큰삭제 레디스
 	err := rClient.DelKey(pTokenKey)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "AdmnLgout-->DelToken", err.Error())
-		utility.PrintLog(bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200006, err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "AdmnLgout-->DelToken", err.Error())
+		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000200006, err.Error())
 		return false, bcnmafiamngcommon.ME000200006, bcnmafiamngcommon.ME000200006Msg
 	}
 

@@ -41,7 +41,7 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4EthJobLauncher", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthJobLauncher", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -58,7 +58,7 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 	trackingKeys, err := rClient.Keys(bachTrackingRedisKeyPrefix + ethBachRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
 		if len(trackingKeys) > 0 {
-			utility.PrintLog(bcncommon.SystemLogInfo, "setWork4EthJobLauncher", "Found", len(trackingKeys), "redis key(s) to recover")
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "setWork4EthJobLauncher", "Found", len(trackingKeys), "redis key(s) to recover")
 
 			firstTm := time.Now().Add(ethRetryTime1)
 			var jobCtx jobItemCtx
@@ -88,12 +88,12 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 					}
 
 					workCtx.jobList = append(workCtx.jobList, &newJob)
-					utility.PrintLog(bcncommon.SystemLogTrace, "setWork4EthJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
+					utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "setWork4EthJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
 
 					fErr := loadJobItemDump(&newJob, newJob.dumpKey)
 					if fErr == nil {
 						newJob.saved = true
-						utility.PrintLog(bcncommon.SystemLogError, "setWork4EthJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
 					} else if errors.Is(fErr, os.ErrNotExist) {
 						// normal case : no dumped file... nothing to do
 					} else {
@@ -111,7 +111,7 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 
 	w, err = b.NewPeriodicWork(ethJobLauncherPeriod, ethJobLauncherPeriodicFunc, ethJobLauncherListFunc, ethJobLauncherMaxRoutineNum, workName, true)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4EthJobLauncher->NewPeriodicWork", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthJobLauncher->NewPeriodicWork", err)
 		return nil, err
 	}
 
@@ -132,13 +132,13 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 				argList = nil
 			}
 
-			utility.PrintLog(bcncommon.SystemLogError, "ethJobLauncherListFunc", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethJobLauncherListFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
 
 	if availNum <= 0 {
-		utility.PrintLog(bcncommon.SystemLogWarn, "ethJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
@@ -174,7 +174,7 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 			keys, rErr := rClient.Keys(ethBachRedisKeyPrefix + "*") // adding * as wildcard
 			if rErr == nil {
 				if len(keys) > 2*ethJobLauncherMaxRoutineNum {
-					utility.PrintLog(bcncommon.SystemLogWarn, "ethJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+					utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
 				var jobCtx jobItemCtx
@@ -233,7 +233,7 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		}
 
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -251,7 +251,7 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 
 		default:
 			// need admin alarm
-			utility.PrintLog(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "[FATAL] Unknown batch job name:"+job.bachJobNm+"... deleting redis key")
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "[FATAL] Unknown batch job name:"+job.bachJobNm+"... deleting redis key")
 
 			job.execJobCd = bachExecJobCdClearOnError
 			job.state = jobStateClear
@@ -260,17 +260,17 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 
 	if job.state == jobStateTrack && job.trialCnt >= ethTrialMax4NotFound {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
 	} else if job.trialCnt >= ethTrialMax {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
 	} else if job.txErrCnt >= ethJobLauncherMaxTxErrNum {
 		// need admin alarm
-		utility.PrintLog(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "Failed to handle this transaction. (multiple failures on BC node). Deleting redis key:"+job.key)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "Failed to handle this transaction. (multiple failures on BC node). Deleting redis key:"+job.key)
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
 	}
@@ -321,7 +321,7 @@ func ethEstimateGas(w *batch.Work, ctx context.Context, fromAddr, toAddr string,
 
 	gasPrice, err = client.SuggestGasPrice(ctx)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethEstimateGas->SuggestGasPrice", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethEstimateGas->SuggestGasPrice", err)
 		return nil, 0, err
 	}
 
@@ -335,7 +335,7 @@ func ethEstimateGas(w *batch.Work, ctx context.Context, fromAddr, toAddr string,
 
 	gasUsed, err = client.EstimateGas(ctx, msg)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "ethEstimateGas->EstimateGas", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethEstimateGas->EstimateGas", err)
 		return nil, 0, err
 	}
 
@@ -384,7 +384,7 @@ func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, 
 	if strings.Compare(errMsg, "") == 0 {
 		return trsn.Hash().Hex()[2:], err
 	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "ethBachSendCoin->SendNewTx", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethBachSendCoin->SendNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
 }
@@ -411,7 +411,7 @@ func ethSendTxReq(w *batch.Work, fromAddr, smctrtAddr string, input []byte, path
 	if strings.Compare(errMsg, "") == 0 {
 		return trsn.Hash().Hex()[2:], err
 	} else {
-		utility.PrintLog(bcncommon.SystemLogError, "ethSendTxReq->SendNewTx", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethSendTxReq->SendNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
 }

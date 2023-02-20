@@ -165,7 +165,7 @@ func SetWorks(b *batch.Batch) (err error) {
 	// create workMgr work
 	mgrWork, err = b.NewTimerWork(100*time.Millisecond, workMgrTimerFunc, "WorkMgr")
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SetWorks->NewTimerWork", err)
 		return err
 	}
 
@@ -175,10 +175,10 @@ func SetWorks(b *batch.Batch) (err error) {
 	workCtx := workMgrCtx{tm2DbQuery: time.Now(), workList: &workList}
 
 	if len(*workCtx.workList) == 0 {
-		utility.PrintLog(bcncommon.SystemLogWarn, "workMgrTimerFunc", "batch job list is empty!")
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "workMgrTimerFunc", "batch job list is empty!")
 		return errors.New("wrong batch job list")
 	} else if len(*workCtx.workList) > bachJobLimit {
-		utility.PrintLog(bcncommon.SystemLogWarn, "workMgrTimerFunc", "running", bachJobLimit, "batch jobs... ARE YOU SURE?")
+		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "workMgrTimerFunc", "running", bachJobLimit, "batch jobs... ARE YOU SURE?")
 	}
 
 	for idx := 0; idx < len(*workCtx.workList); idx++ {
@@ -200,7 +200,7 @@ func SetWorks(b *batch.Batch) (err error) {
 	dbUpdate = dbUpdate.Where(workCtx.dbWhereStr)
 	dbUpdate = dbUpdate.Update("bach_exec_st_cd", "BT00400002")
 	if dbUpdate.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
 		return dbUpdate.Error
 	}
 
@@ -212,7 +212,7 @@ func SetWorks(b *batch.Batch) (err error) {
 func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "PANIC...", r)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -243,7 +243,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 
 				if work.reqState == batch.StateRunning && work.lastState == batch.StateRunning && (curState != batch.StateRunning && curState != batch.StateDone) {
 					// need admin alarm
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->stateCheck", "unexpected-stop happened in "+work.name)
+					utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc->stateCheck", "unexpected-stop happened in "+work.name)
 				}
 
 				if len(updStr) > 0 {
@@ -272,14 +272,14 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 
 						work.lastState = curState
 					} else {
-						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 					}
 				}
 			}
 
 			if work.reqState != curState {
 				if !((work.reqState == batch.StateRunning && curState == batch.StateDone) || (work.reqState == batch.StateStopped && curState == batch.StateStopping)) {
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "something went wrong. reqState:"+strconv.Itoa(work.reqState)+" curSate:"+strconv.Itoa(curState))
+					utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc", "something went wrong. reqState:"+strconv.Itoa(work.reqState)+" curSate:"+strconv.Itoa(curState))
 				}
 			}
 		}
@@ -329,7 +329,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 							updStr["bach_exec_st_cd"] = "BT00400001"
 							updStr["execdt"] = work.tmExeced
 						} else {
-							utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to setFunc '"+work.name+"'. err:", err)
+							utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to setFunc '"+work.name+"'. err:", err)
 						}
 					} else {
 						err = work.w.Run()
@@ -341,7 +341,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 							updStr["execdt"] = work.tmExeced
 						} else {
 							work.lastState = work.w.GetState()
-							utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->Run", "failed to run '"+work.name+"'. err:", err)
+							utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc->Run", "failed to run '"+work.name+"'. err:", err)
 						}
 					}
 				}
@@ -368,7 +368,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 						work.tm2Exec = nextTm
 					} else {
 						// need admin alarm
-						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->parseBachStrHr", "failed to parse 'execStrHr'. err:"+work.name+"'. err:", parseErr)
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc->parseBachStrHr", "failed to parse 'execStrHr'. err:"+work.name+"'. err:", parseErr)
 					}
 				}
 
@@ -381,14 +381,14 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 						updStr["bach_exec_st_cd"] = "BT00400001"
 						updStr["execdt"] = work.tmExeced
 					} else if err == io.EOF {
-						utility.PrintLog(bcncommon.SystemLogWarn, "workMgrTimerFunc->setFunc", "already done! changed "+work.name+" 'exec_str_hr'?")
+						utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "workMgrTimerFunc->setFunc", "already done! changed "+work.name+" 'exec_str_hr'?")
 
 						work.tmExeced = now
 
 						updStr["execdt"] = work.tmExeced
 						updStr["bach_value"] = work.refTm.Format(timeFormatString)
 					} else {
-						utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to run '"+work.name+"'. err:", err)
+						utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc->setFunc", "failed to run '"+work.name+"'. err:", err)
 					}
 				}
 			}
@@ -398,12 +398,12 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			if work.lastState == batch.StateRunning && work.w != nil {
 				err = work.w.Stop()
 				if err != nil && err.Error() != "wrong state to stop" {
-					utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc->stop", "failed to stop '"+work.name+"'. err:", err)
+					utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc->stop", "failed to stop '"+work.name+"'. err:", err)
 				}
 			}
 
 		default:
-			utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "unknown 'BachExecInsttCd':"+job.BachExecInsttCd)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc", "unknown 'BachExecInsttCd':"+job.BachExecInsttCd)
 			continue
 		}
 
@@ -422,7 +422,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					}
 				}
 			} else {
-				utility.PrintLog(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+				utility.PrintLog_Legacy(bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 			}
 		}
 	}
@@ -454,7 +454,7 @@ func calcNextBachTm(bachExecCycCd, strHr string, lastTm time.Time) (at time.Time
 
 	dur, parseErr := time.ParseDuration(tmStr)
 	if parseErr != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "parseBachStrHr->ParseDuration", parseErr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "parseBachStrHr->ParseDuration", parseErr)
 		return at, errors.New("wrong time expression")
 	}
 

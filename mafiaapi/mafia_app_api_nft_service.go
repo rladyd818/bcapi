@@ -29,10 +29,10 @@ func nftfunctionname(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -313,6 +313,7 @@ func CartNftDtlsInfoInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func GftListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -325,7 +326,7 @@ func GftListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.GftListInqReqInfo(db, reqInfo.D.(*bmlmafianft.GftListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.GftListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafianft.GftListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -359,6 +360,7 @@ func GftListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func NftTrscListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -371,7 +373,7 @@ func NftTrscListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscListInqReqInfo(db, reqInfo.D.(*bmlmafianft.NftTrscListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.NftTrscListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafianft.NftTrscListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -405,6 +407,7 @@ func NftTrscListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func CartNftGftListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -417,7 +420,7 @@ func CartNftGftListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftGftListInqReqInfo(db, reqInfo.D.(*bmlmafianft.CartNftGftListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftGftListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafianft.CartNftGftListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -451,6 +454,7 @@ func CartNftGftListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func CartNftTrscListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -463,7 +467,7 @@ func CartNftTrscListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftTrscListInqReqInfo(db, reqInfo.D.(*bmlmafianft.CartNftTrscListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftTrscListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafianft.CartNftTrscListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -497,6 +501,7 @@ func CartNftTrscListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func KlytUtltyNftDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -509,7 +514,7 @@ func KlytUtltyNftDtlsInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftDtlsInfoInqReqInfo(db, reqInfo.D.(*bmlmafianft.KlytUtltyNftDtlsInfoInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytUtltyNftDtlsInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafianft.KlytUtltyNftDtlsInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -591,6 +596,7 @@ func NftMainInfoInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func MmbUtltyNftCrdListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -603,7 +609,7 @@ func MmbUtltyNftCrdListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbUtltyNftCrdListInqInfo(db, reqInfo.D.(*bmlmafianft.MmbUtltyNftCrdListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MmbUtltyNftCrdListInqInfo(db, mmbInfo, reqInfo.D.(*bmlmafianft.MmbUtltyNftCrdListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -827,6 +833,7 @@ func NftTrscReq(c *gin.Context) {
 // @Failure 400 {string}
 func NftCrdMingReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -841,7 +848,7 @@ func NftCrdMingReq(c *gin.Context) {
 		client := c.MustGet("client").(web3.Client)
 
 		// KNFT카드민팅
-		NftCrdMingReply, resultFlag, errCd, errMsg := bizmafiaservice.NftCrdMing(db, nftCrdMingReq.D.(*bmlmafianft.NftCrdMingReq), client)
+		NftCrdMingReply, resultFlag, errCd, errMsg := bizmafiaservice.NftCrdMing(db, mmbInfo, nftCrdMingReq.D.(*bmlmafianft.NftCrdMingReq), client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

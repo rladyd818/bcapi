@@ -59,7 +59,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	//	blkchnDvCds = []string{blkchnDvCdEth}
 
 	default:
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync", "Unknown 'SystemRunMode'")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4AccountSync", "Unknown 'SystemRunMode'")
 		return nil, errors.New("unknown 'SystemRunMode'")
 	}
 
@@ -82,7 +82,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 			blkchnDvCdStr2 += "blkchn_dv_cd = '" + blkchnDvCdEth + "'"
 
 		default:
-			utility.PrintLog(bcncommon.SystemLogWarn, "setWork4AccountSync", "unknown blkchnDvCd:", cd)
+			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "setWork4AccountSync", "unknown blkchnDvCd:", cd)
 		}
 	}
 
@@ -91,7 +91,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	// get current time
 	curdt, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4AccountSync->GetSrvrTime", errMsg)
 		return nil, errors.New(errMsg)
 	}
 
@@ -106,7 +106,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		dbMmbWlt = dbMmbWlt.Order("regdt ASC").Offset(offset).Limit(limit)
 		dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 		if dbMmbWlt.Error != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4AccountSync->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
 			return nil, dbMmbWlt.Error
 		}
 
@@ -131,7 +131,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	dbBizWlt = dbBizWlt.Where("wlt_st_cd = 'WL00100001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbBizWlt = dbBizWlt.Find(&bizWltList)
 	if dbBizWlt.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4AccountSync->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
 		return nil, dbBizWlt.Error
 	}
 
@@ -147,7 +147,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	dbSmctrt = dbSmctrt.Where("smctrt_st_cd = 'BC00400001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbSmctrt = dbSmctrt.Find(&smctrtList)
 	if dbSmctrt.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->dbSmctrt", "Failed to find smart contract", dbSmctrt.Error)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4AccountSync->dbSmctrt", "Failed to find smart contract", dbSmctrt.Error)
 		return nil, dbSmctrt.Error
 	}
 
@@ -157,7 +157,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 
 	w, err := b.NewPeriodicWork(mmbWltSyncPeriod, accountSyncFunc, nil, 1, workName, true)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4AccountSync->NewPeriodicWork", err)
 		return nil, err
 	}
 
@@ -177,7 +177,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	// query current time
 	curdt, errMsg := utility.GetSrvrTime(db)
 	if errMsg != "" {
-		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->GetSrvrTime", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "accountSyncFunc->GetSrvrTime", errMsg)
 		return errors.New(errMsg)
 	}
 
@@ -191,7 +191,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	dbMmbWlt = dbMmbWlt.Where(workCtx.blkchnDvCdStr1)
 	dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 	if dbMmbWlt.Error != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "accountSyncFunc->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
 		return dbMmbWlt.Error
 	}
 
@@ -210,7 +210,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		dbBizWlt = dbBizWlt.Where(workCtx.blkchnDvCdStr2)
 		dbBizWlt = dbBizWlt.Find(&bizWltList)
 		if dbBizWlt.Error != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "accountSyncFunc->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
 			return dbBizWlt.Error
 		}
 
@@ -226,7 +226,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		dbSmctrt = dbSmctrt.Where(workCtx.blkchnDvCdStr2)
 		dbSmctrt = dbSmctrt.Find(&smctrtList)
 		if dbSmctrt.Error != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "accountSyncFunc->dbSmctrt", "Failed to find smart contract info", dbSmctrt.Error)
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "accountSyncFunc->dbSmctrt", "Failed to find smart contract info", dbSmctrt.Error)
 			return dbSmctrt.Error
 		}
 
@@ -290,7 +290,7 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool, bLog bool) 
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Wrong wltAddr:"+wltAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertAccount", "Wrong wltAddr:"+wltAddr)
 		return
 	}
 
@@ -305,7 +305,7 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool, bLog bool) 
 		klaytnMutex.Unlock()
 
 		if bLog {
-			utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
 		}
 
 	case blkchnDvCdEth:
@@ -318,11 +318,11 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool, bLog bool) 
 		ethMutex.Unlock()
 
 		if bLog {
-			utility.PrintLog(bcncommon.SystemLogInfo, "insertAccount", "added new eth account:0x"+wltAddr)
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "insertAccount", "added new eth account:0x"+wltAddr)
 		}
 
 	default:
-		utility.PrintLog(bcncommon.SystemLogError, "insertAccount", "Unknown blockchain code:", blkchnDvCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertAccount", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 
@@ -340,7 +340,7 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool, bLog bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Wrong wltAddr:"+wltAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "removeAccount", "Wrong wltAddr:"+wltAddr)
 		return
 	}
 
@@ -355,7 +355,7 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool, bLog bool) {
 		klaytnMutex.Unlock()
 
 		if bLog {
-			utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed klaytn account:"+wltAddr)
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "removeAccount", "Removed klaytn account:"+wltAddr)
 		}
 
 	case blkchnDvCdEth:
@@ -368,11 +368,11 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool, bLog bool) {
 		ethMutex.Unlock()
 
 		if bLog {
-			utility.PrintLog(bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
 		}
 
 	default:
-		utility.PrintLog(bcncommon.SystemLogError, "removeAccount", "Unknown blockchain code:", blkchnDvCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "removeAccount", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 
@@ -432,7 +432,7 @@ func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "insertSmctrt", "Wrong smctrtAddr:"+smctrtAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertSmctrt", "Wrong smctrtAddr:"+smctrtAddr)
 		return
 	}
 
@@ -442,17 +442,17 @@ func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 		ethSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd, getSmctrtCoinTknCd(smctrtCd)}
 		ethSmctrtMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "insertSmctrt", "added new eth smart contract:0x"+smctrtAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "insertSmctrt", "added new eth smart contract:0x"+smctrtAddr)
 
 	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
 		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd, getSmctrtCoinTknCd(smctrtCd)}
 		klaytnSmctrtMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
 
 	default:
-		utility.PrintLog(bcncommon.SystemLogError, "insertSmctrt", "Unknown blockchain code:", blkchnDvCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "insertSmctrt", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 
@@ -470,7 +470,7 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
 	if err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Wrong smctrtAddr:"+smctrtAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "removeSmctrt", "Wrong smctrtAddr:"+smctrtAddr)
 		return
 	}
 
@@ -480,17 +480,17 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 		delete(ethSmctrtList, hexAddr)
 		ethSmctrtMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "removeSmctrt", "Removed eth smart contract:"+smctrtAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "removeSmctrt", "Removed eth smart contract:"+smctrtAddr)
 
 	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
 		delete(klaytnSmctrtList, hexAddr)
 		klaytnSmctrtMutex.Unlock()
 
-		utility.PrintLog(bcncommon.SystemLogInfo, "removeSmctrt", "Removed klaytn smart contract:"+smctrtAddr)
+		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "removeSmctrt", "Removed klaytn smart contract:"+smctrtAddr)
 
 	default:
-		utility.PrintLog(bcncommon.SystemLogError, "removeSmctrt", "Unknown blockchain code:", blkchnDvCd)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "removeSmctrt", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 

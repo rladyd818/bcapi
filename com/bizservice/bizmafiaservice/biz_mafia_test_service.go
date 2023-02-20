@@ -255,14 +255,14 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 		}
 
 		if err := db.Create(&newMmbDvic).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
+			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 	} else {
 		// 회원 디바이스 정보 조회
 		d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
 		if err := d1.Find(&mmbDvic).Error; err != nil {
-			utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+			utility.PrintLog_Legacy(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 	}
@@ -271,7 +271,7 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 	d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
 	d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
 	if err := d2.Find(&appVerInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
 
@@ -342,7 +342,7 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 
 	// 회원 정보 검색
 	if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "TestAppSessTknCre-->mmbInfo", err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "TestAppSessTknCre-->mmbInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
 
@@ -355,11 +355,11 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
 	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken("p", pAppSessTknReqInfo.CntnDvCd, pAppSessTknReqInfo.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()
@@ -397,14 +397,14 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 
 	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pBizWltCre.BlkchnDvCd, bizWltRegID)
 	if !isOk {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->CreateBizAccount")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, isOk, errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "BizWltCreReqInfo-->CreateBizAccount")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000900001, isOk, errMsg)
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 	address := account.Address.Hex()
 
 	LocalkeyPath := account.URL.Path
-	utility.PrintLog(bcncommon.SystemLogDebug, "BizWltCreReqInfo->account.URL.Path", LocalkeyPath)
+	utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "BizWltCreReqInfo->account.URL.Path", LocalkeyPath)
 
 	// api 성공 실패여부와 관계없이 로컬에 생성된 키파일 삭제
 	defer klaytnsdkutility.DeleteLocalKeyFile(LocalkeyPath)
@@ -413,16 +413,16 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	keyPath := filepath.Join(pBizWltCre.BlkchnDvCd, address, address+".json")
 	isOkURL, err, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyPath, bcnmafiacommon.MafiaBucketBwKeyFile)
 	if !isOkURL {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetKeyUploadURL", "keyPath", keyPath, "bucket", bcnmafiacommon.MafiaBucketBwKeyFile)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetKeyUploadURL", "keyPath", keyPath, "bucket", bcnmafiacommon.MafiaBucketBwKeyFile)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
 	// 키파일 업로드
 	ok, errMsg := klaytnsdkutility.UploadKeyFile(LocalkeyPath, uploadURL)
 	if !ok {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->UploadKeyFile", errMsg)
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "BizWltCreReqInfo-->UploadKeyFile", errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
@@ -436,8 +436,8 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetSrvrTime")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "BizWltCreReqInfo-->GetSrvrTime")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
@@ -460,8 +460,8 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 
 	// 업무지갑 생성
 	if err := db.Create(&bizWltData).Error; err != nil {
-		utility.PrintLog(bcncommon.SystemLogError, "BizWltCreReqInfo-->Create")
-		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, "BizWltCreReqInfo-->Create")
+		utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
