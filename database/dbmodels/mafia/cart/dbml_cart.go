@@ -851,7 +851,7 @@ func (CartBrdAuthInfo) TableName() string {
 // CartMmbGrd : 카르텔회원등급
 type CartMmbGrd struct {
 	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
-	CartRegId       string       `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                      //카르텔등록ID
+	CartRegId       string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                   //카르텔등록ID
 	CartMmbDvCd     string       `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`                       //카르텔회원구분코드
 	CartMmbGrdNo    string       `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"`                  //카르텔회원등급번호
 	CartMmbGrdNm    string       `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`                    //카르텔회원등급명
@@ -859,7 +859,7 @@ type CartMmbGrd struct {
 	BaseAuthYn      string       `json:"base_authority_fg" gorm:"column:base_auth_yn"`                             //기본권한여부
 	AuthSeq         int64        `json:"authority_seqen" gorm:"column:auth_seq"`                                   //권한순서
 	NftHoldQnt      int64        `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`                          //NFT보유수량
-	Scor            string       `json:"score" gorm:"column:scor"`                                                 //점수
+	Scor            int64        `json:"score" gorm:"column:scor"`                                                 //점수
 	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                                           //등록일
 	Regr            string       `json:"regusr" gorm:"column:regr"`                                                //등록자
 	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              //수정일
