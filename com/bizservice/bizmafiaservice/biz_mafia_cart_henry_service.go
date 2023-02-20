@@ -873,7 +873,7 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		enc    *utility.ErrNCode
 		escStr = bcnmafiacart.EscStr
 	)
-	enc = enc.New(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
+	enc = enc.NewSession(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
 
 	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
 	if len(pRequest.Srchw) < 1 {
@@ -932,7 +932,7 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`left join (select * from cart_post where post_st_cd = ? and date_format(regdt, '%Y-%m-%d') = curdate()) cart_post_new
 					on cart_post_new.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).
 		Group(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart_img.img_logic_path, mmb_ntry_cart.cart_ntry_st_cd`).
-		Order(`NpotCnt desc, AllAtclCnt desc, cart.cur_mmb_cnt desc, cart.regdt desc1`).
+		Order(`NpotCnt desc, AllAtclCnt desc, cart.cur_mmb_cnt desc, cart.regdt desc`).
 		Scan(&carts).Error
 	if err != nil {
 		//enc = enc.NewErrNCode("CartMainUnfySrch --> Scan(&carts)", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)

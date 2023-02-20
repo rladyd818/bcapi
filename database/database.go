@@ -1,9 +1,13 @@
 package database
 
 import (
+	"database/sql"
 	"log" // "github.com/sirupsen/logrus"
 	"strings"
 	"time"
+
+	ppgorm "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gorm"
+	_ "github.com/pinpoint-apm/pinpoint-go-agent/plugin/mysql"
 
 	// user:password@cloudsql(project:zone:instanceId)/database
 	//_ "github.com/GoogleCloudPlatform/cloudsql-proxy/proxy/dialers/mysql"
@@ -34,11 +38,17 @@ func Initialize(target string) (*gorm.DB, error) {
 	dbConfig := target
 	gormConfig := &gorm.Config{NamingStrategy: schema.NamingStrategy{SingularTable: true}}
 
+	// set mysql-pinpoint db
+	ppdb, err := sql.Open("mysql-pinpoint", dbConfig)
+	if nil != err {
+		panic(err)
+	}
+
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		gormConfig = &gorm.Config{Logger: logger.Default.LogMode(logger.Info)}
 	}
 
-	db, err := gorm.Open(mysql.Open(dbConfig), gormConfig)
+	db, err := ppgorm.Open(mysql.New(mysql.Config{Conn: ppdb}), gormConfig)
 	if err != nil {
 		log.Println("Database Initialize  Error :", err)
 		panic(err)

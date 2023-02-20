@@ -30,6 +30,10 @@ const (
 	CntnDvWeb    = "CM00500002"
 	CntnDvMblWeb = "CM00500003"
 
+	// 블록체인 구분 코드
+	BlkchnKlaytn   = "BC00100001"
+	BlkchnEthereum = "BC00100002"
+
 	MmbGrdCapo     = "MB00700001" //	카포
 	MmbGrdGangster = "MB00700002" //	갱스터
 	MmbGrdCommon   = "MB00700003" //	시민

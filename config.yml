@@ -46,8 +46,8 @@ real_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-abi-file"
       - "mafia-r-file"
@@ -56,8 +56,8 @@ real_service:
       - "mafiarunc"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-mw-key-file"
       - "mafia-r-bw-key-file"
@@ -129,6 +129,8 @@ real_service:
   auto_ntry_cart:
       cart_reg_ids:
         - "C20221213052329MZW5m"
+  pinpoint_info:
+    host: "10.9.20.63"
 dev_service:
   service_name: dev
   service_network:
@@ -167,8 +169,8 @@ dev_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -177,8 +179,8 @@ dev_service:
       - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"
@@ -251,6 +253,8 @@ dev_service:
     cart_reg_ids:
       - "C20221101021835IKklm"
       - "C20220922060141NqVrm"
+  pinpoint_info:
+    host: "10.9.20.63"
 local_service:
   service_name: local
   service_network:
@@ -290,8 +294,8 @@ local_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -300,8 +304,8 @@ local_service:
       - "mafiadunc-d"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLZG7OEQEF"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"
@@ -374,3 +378,5 @@ local_service:
     cart_reg_ids:
       - "C20221101021835IKklm"
       - "C20220922060141NqVrm"
+  pinpoint_info:
+    host: "nlb-mafia-pinpoint-mgr-2c7ddf287a8d717a.elb.ap-northeast-2.amazonaws.com"
