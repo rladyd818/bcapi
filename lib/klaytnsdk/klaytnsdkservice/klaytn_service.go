@@ -4,7 +4,6 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	"bcapi/database"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -16,7 +15,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/shopspring/decimal"
@@ -62,24 +60,6 @@ func init() {
 		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
 		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
 	}
-
-	db, err := database.Initialize(useConfig.DataBaseTarget)
-	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "getLatestAbiMap-->database.Initialize", err.Error())
-	}
-
-	// 서버실행시 최초 1회 실행
-	getLatestAbiMap(db)
-
-	go func() {
-		ticker := time.NewTicker(time.Hour * 24)
-		for {
-			select {
-			case <-ticker.C:
-				getLatestAbiMap(db)
-			}
-		}
-	}()
 
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
 	switch useConfig.SystemMode {
@@ -525,12 +505,12 @@ func ExecNewTxWithFixedFee(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client
 	return klaytnsdkutility.SendNewTx(txData, gasPrice, gasLimit)
 }
 
-// getLatestAbiMap : Get latest abi info from s3 bucket
+// GetLatestAbiMap : Get latest abi info from s3 bucket
 // @Summary : This function is automatically called by goroutin every 5minutes to get the latest abi information from the s3 bucket
 // @Description :
 // @Param db *gorm.DB
 // @Return
-func getLatestAbiMap(db *gorm.DB) {
+func GetLatestAbiMap(db *gorm.DB) {
 	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "getLatestAbiMap-->Notice", "abi최신화 시작")
 
 	// 스마트컨트랙트정보와 스마트컨트랙트구분코드에 해당하는 참조값 모두 가져옴

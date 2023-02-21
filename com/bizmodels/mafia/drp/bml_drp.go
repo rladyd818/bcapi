@@ -38,6 +38,7 @@ type MafNftCrdSaleInfoInqReply struct {
 	SaleLegtDvCd    string            `json:"sl_leglter_div_code"`          //판매법정화폐구분코드
 	SaleLegtPrice   int64             `json:"sl_leglter_price"`             //판매법정화폐가격
 	SaleImgUrl      string            `json:"sl_img_url"`                   //판매이미지URL
+	DcSaleYn        string            `json:"dc_sl_fg"`                     //할인판매여부
 	SaleCoinTknList []SaleCoinTknInfo `json:"sl_coin_token_list"  gorm:"-"` //판매코인토큰목록
 }
 
@@ -69,18 +70,20 @@ type MafNftCrdPchInfoInqReply struct {
 	SaleCoinTknNm       string `json:"sl_coin_token_name"`               //판매코인토큰명
 	DcBefSaleCoinTknQnt string `json:"dc_before_sl_coin_token_quantity"` //할인전판매코인토큰수량
 	Dcrt                int64  `json:"dicntrate"`                        //할인율
+	DcSaleYn            string `json:"dc_sl_fg"`                         //할인판매여부
 	SaleCoinTknQnt      string `json:"sl_coin_token_quantity"`           //판매코인토큰수량
 }
 
 // 마피아NFT카드구매요청 요청
 type MafNftCrdPchReq struct {
-	MmbNo            string `json:"member_number" binding:"required"`                    //회원번호
-	Pin_No           string `json:"pinnumber" binding:"required"`                        //핀번호
-	GoglOtimpCertNo  string `json:"gogle_otp_certfc_number" binding:"required"`          //구글OTP인증번호
-	NftSaleNo        string `json:"nft_sl_number" binding:"required"`                    //NFT판매번호
-	TotPchQnt        string `json:"tot_purchase_quantity" binding:"required"`            //총구매수량
-	CoinTknCd        string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
-	TotPchCoinTknQnt string `json:"tot_purchase_coin_token_quantity" binding:"required"` //총구매코인토큰수량
+	MmbNo                  string `json:"member_number" binding:"required"`                        //회원번호
+	Pin_No                 string `json:"pinnumber" binding:"required"`                            //핀번호
+	GoglOtimpCertNo        string `json:"gogle_otp_certfc_number" binding:"required"`              //구글OTP인증번호
+	NftSaleNo              string `json:"nft_sl_number" binding:"required"`                        //NFT판매번호
+	TotPchQnt              int64  `json:"tot_purchase_quantity" binding:"required"`                //총구매수량
+	CoinTknCd              string `json:"coin_token_code" binding:"required"`                      //코인토큰코드
+	TotDcBefSaleCoinTknQnt string `json:"tot_dc_before_sl_coin_token_quantity" binding:"required"` //총할인전판매코인토큰수량
+	TotPchCoinTknQnt       string `json:"tot_purchase_coin_token_quantity" binding:"required"`     //총구매코인토큰수량
 }
 
 type CartNftPch struct {
