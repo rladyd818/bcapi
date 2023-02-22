@@ -93,7 +93,7 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`left join post_file pf on pf.cart_post_reg_id = cp.cart_post_reg_id`).
 		Scan(&postNFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

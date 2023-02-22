@@ -46,7 +46,7 @@ func BrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	crdValid = crdValid.Find(&brds)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("MmbMgntListInq --> Find(&brds)", bcnmafiamngcommon.ME000101001, bcnmafiamngcommon.ME000101001Caus, bcnmafiamngcommon.ME000101001Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntListInq --> Find(&brds)", bcnmafiamngcommon.ME000101001, bcnmafiamngcommon.ME000101001Caus, bcnmafiamngcommon.ME000101001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MmbMgntListInq --> Find(&brds)", brds)

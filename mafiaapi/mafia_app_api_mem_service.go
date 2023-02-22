@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"net/http"
 	"strings"
 
@@ -33,14 +34,14 @@ func mmbStplListReq(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		membersTipListReply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db, mmbInfo)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   membersTipListReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {
@@ -265,14 +266,14 @@ func cncrnSphrSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		cncrnSphrSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   cncrnSphrSaveReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {
@@ -325,14 +326,14 @@ func nickSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		nicknameSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.NickSave(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NickSave(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   nicknameSaveReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {
@@ -387,14 +388,18 @@ func pin_NoSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		pinNumberSaveReply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		// 클레이튼 지갑 생성
+		_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
+		// 이더리움 지갑 생성
+		_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   pinNumberSaveReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {
@@ -572,7 +577,7 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		reply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 		_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
@@ -580,7 +585,7 @@ func lgnSocCertReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
-				bcncommon.CommonResultD:   loginSocialCertfcReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {
@@ -635,14 +640,14 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		loginPinNumberConfirmationReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   loginPinNumberConfirmationReply,
+				bcncommon.CommonResultD:   reply,
 			})
 			return
 		} else {

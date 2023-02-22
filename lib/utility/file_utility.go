@@ -530,7 +530,7 @@ func AwsS3DeleteFile(pAwsBucketName string, pKey string) bool {
 }
 
 // AwsS3UploadLocalFile 로컬파일을 버킷에 업로드
-func AwsS3UploadLocalFile(qrFileName string, bucket int, bucketUrl string) (url string, enc *ErrNCode) {
+func AwsS3UploadLocalFile(info interface{}, qrFileName string, bucket int, bucketUrl string) (url string, enc *ErrNCode) {
 	var (
 		s3Info       S3Info
 		uploadOutput *manager.UploadOutput
@@ -549,13 +549,13 @@ func AwsS3UploadLocalFile(qrFileName string, bucket int, bucketUrl string) (url 
 	// s3 설정
 	err = s3Info.SetConfigByKey()
 	if err != nil {
-		return url, enc.NewErrNCode("AwsS3UploadLocalFile --> AwsS3PresingnUpLoadFile", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
+		return url, enc.NewTxSuccess(info, "AwsS3UploadLocalFile --> AwsS3PresingnUpLoadFile", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
 	}
 
 	// upload file
 	uploadOutput, err = s3Info.UploadFileByFileName(qrFileName, qrFileName, bucketUrl)
 	if err != nil {
-		return url, enc.NewErrNCode("AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+		return url, enc.NewTxSuccess(info, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
 	}
 	SprintfLog(bcncommon.SystemLogDebug, "AwsS3UploadLocalFile --> s3Info.UploadFile uploadOutput.Location", uploadOutput.Location)
 

@@ -130,7 +130,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 	}
 
 	// 회원의 카르텔 개설 가능여부
-	mpagMmbInfoReply.BasicInfo.CartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo.MmbRegId)
+	mpagMmbInfoReply.BasicInfo.CartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg(), bmlmafiamem.MpagMmbInfoReply{}
 	}

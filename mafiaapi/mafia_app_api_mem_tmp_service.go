@@ -308,7 +308,7 @@ func testPanic(c *gin.Context) {
 		enc := bizmafiaservice.EventPanic(mmbInfo, reqInfo.D.(*bmlmafiamem.PanicReq))
 
 		// 정상 처리 및 오류 정보 회신
-		if !enc.Yn() {
+		if !enc.TxSucess() {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
