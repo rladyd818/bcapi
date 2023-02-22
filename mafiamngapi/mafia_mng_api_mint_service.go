@@ -77,6 +77,7 @@ func StartMafiaMint(c *gin.Context) {
 
 		// 화면 기존 정보 조회
 		resultFlag, errCd, errMsg := bizmafiamngservice.MafCrdMing(db, admnInfo, client)
+		//bizmafiamngservice.MafCrdMingCheck()
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

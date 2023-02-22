@@ -19,7 +19,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgn(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
+func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
 
 	var (
 		admnInfo     bmlmafiamnglgn.AdmnInfo
@@ -58,8 +58,8 @@ func AdmnLgn(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmaf
 
 	// 관리자 정보 검색
 	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog("", "", bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
+		utility.PrintLog("", "", bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -69,11 +69,11 @@ func AdmnLgn(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmaf
 
 	// 토큰 생성
 	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	utility.PrintLog("", "", bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog("", "", bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog("", "", bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog("", "", bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog("", "", bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()
