@@ -360,63 +360,6 @@ func GetConfig() bmlcommon.SysUseConfig {
 	return useConfig
 }
 
-// PrintLog : 앱용 로그
-func PrintAppLog(pMmbInfo bmlmafiamem.MmbInfo, pLogMode string, pLogKey string, args ...interface{}) {
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
-			switch useConfig.SystemLogPrintMode {
-			case "F":
-				logrus.Println("")
-				fmt.Println("")
-			case "P":
-				var c int
-				if args == nil || len(args) < 1 {
-					c = 1
-				} else {
-					c = len(args)
-				}
-
-				var logLvl string = ""
-				switch pLogMode {
-				case "I":
-					logLvl = "INFO"
-				case "D":
-					logLvl = "DEBUG"
-				case "T":
-					logLvl = "TRACE"
-				case "W":
-					logLvl = "WARN"
-				case "E":
-					logLvl = "ERROR"
-				}
-
-				pc, fn, line, _ := runtime.Caller(c)
-
-				var (
-					mmbNoStr = ""
-					tokenStr = ""
-				)
-
-				if !reflect.ValueOf(pMmbInfo).IsZero() {
-					if len(pMmbInfo.MmbNo) > 0 && len(pMmbInfo.SessionToken) > 0 {
-						mmbNoStr = "\n         mmbNo=" + pMmbInfo.MmbNo
-						tokenStr = "sessionToken=" + pMmbInfo.SessionToken
-					} else if len(pMmbInfo.MmbNo) > 0 && len(pMmbInfo.SessionToken) < 1 {
-						mmbNoStr = "\n         mmbNo=" + pMmbInfo.MmbNo
-					} else if len(pMmbInfo.MmbNo) > 0 && len(pMmbInfo.SessionToken) < 1 {
-						tokenStr = "\n         sessionToken=" + pMmbInfo.SessionToken
-					}
-				}
-
-				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
-					mmbNoStr, tokenStr,
-					"\n        ", pLogKey, args)
-			default:
-			}
-		}
-	}
-}
-
 func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
@@ -425,6 +368,48 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...interf
 				logrus.Println("")
 				fmt.Println("")
 			case "P":
+				var logLvl string = ""
+				switch pLogMode {
+				case "I":
+					logLvl = "INF"
+				case "D":
+					logLvl = "DBG"
+				case "T":
+					logLvl = "TRC"
+				case "W":
+					logLvl = "WRN"
+				case "E":
+					logLvl = "ERR"
+				}
+
+				// 회원번호와 토큰의 문자열이 없는 경우에 대한 처리
+				var mmbNoStr, tokenStr string
+				if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamem.MmbInfo{}) {
+					// pInfo = bmlmafiamem.MmbInfo 인 경우
+					var mmbInfo bmlmafiamem.MmbInfo
+					RecastStruct(pInfo, &mmbInfo)
+					if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) > 0 {
+						mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
+						tokenStr = "sessionToken=" + mmbInfo.SessionToken
+					} else if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) < 1 {
+						mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
+					} else if len(mmbInfo.MmbNo) < 1 && len(mmbInfo.SessionToken) > 0 {
+						tokenStr = "\n         sessionToken=" + mmbInfo.SessionToken
+					}
+				} else if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}) {
+					// pInfo = bmlmafiamnglgn.AdmnInfo 인 경우
+					var admnInfo bmlmafiamnglgn.AdmnInfo
+					RecastStruct(pInfo, &admnInfo)
+					if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) > 0 {
+						mmbNoStr = "\n         admnNo=" + admnInfo.AdmnNo
+						tokenStr = "sessionToken=" + admnInfo.SessionToken
+					} else if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) < 1 {
+						mmbNoStr = "\n         mmbNo=" + admnInfo.AdmnNo
+					} else if len(admnInfo.AdmnNo) < 1 && len(admnInfo.SessionToken) > 0 {
+						tokenStr = "\n         sessionToken=" + admnInfo.SessionToken
+					}
+				}
+
 				var c int
 				if args == nil || len(args) < 1 {
 					c = 1
@@ -432,54 +417,10 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...interf
 					c = len(args)
 				}
 
-				var logLvl string = ""
-				switch pLogMode {
-				case "I":
-					logLvl = "INFO"
-				case "D":
-					logLvl = "DEBUG"
-				case "T":
-					logLvl = "TRACE"
-				case "W":
-					logLvl = "WARN"
-				case "E":
-					logLvl = "ERROR"
-				}
-
 				pc, fn, line, _ := runtime.Caller(c)
-
-				if pInfo == nil {
-					log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
-						"\n        ", pLogKey, args)
-				} else {
-					var mmbNoStr, tokenStr string
-					if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamem.MmbInfo{}) {
-						var mmbInfo bmlmafiamem.MmbInfo
-						RecastStruct(pInfo, &mmbInfo)
-						if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) > 0 {
-							mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
-							tokenStr = "sessionToken=" + mmbInfo.SessionToken
-						} else if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) < 1 {
-							mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
-						} else if len(mmbInfo.MmbNo) < 1 && len(mmbInfo.SessionToken) > 0 {
-							tokenStr = "\n         sessionToken=" + mmbInfo.SessionToken
-						}
-					} else if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}) {
-						var admnInfo bmlmafiamnglgn.AdmnInfo
-						RecastStruct(pInfo, &admnInfo)
-						if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) > 0 {
-							mmbNoStr = "\n         admnNo=" + admnInfo.AdmnNo
-							tokenStr = "sessionToken=" + admnInfo.SessionToken
-						} else if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) < 1 {
-							mmbNoStr = "\n         mmbNo=" + admnInfo.AdmnNo
-						} else if len(admnInfo.AdmnNo) < 1 && len(admnInfo.SessionToken) > 0 {
-							tokenStr = "\n         sessionToken=" + admnInfo.SessionToken
-						}
-					}
-					log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
-						mmbNoStr, tokenStr,
-						"\n        ", pLogKey, args)
-				}
+				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
+					mmbNoStr, tokenStr,
+					"\n        ", pLogKey, args)
 
 			default:
 			}
