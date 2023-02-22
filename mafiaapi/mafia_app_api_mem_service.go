@@ -388,7 +388,7 @@ func pin_NoSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		reply, resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 		// 클레이튼 지갑 생성
 		_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
 		// 이더리움 지갑 생성

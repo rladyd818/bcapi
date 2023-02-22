@@ -1343,7 +1343,7 @@ func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
 // @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
-func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq) (bmlmafiamem.Pin_NoSaveReply, bool, string, string) {
+func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq) (bmlmafiamem.Pin_NoSaveReply, bool, string, string, bmlmafiamem.MmbInfo) {
 
 	var (
 		enc        *utility.ErrNCode
@@ -1371,26 +1371,26 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
 	if _, err = strconv.ParseInt(pRequest.Pin_No, 10, 64); err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "Pin_NoSave --> ParseInt(Pin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 
 	if _, err = strconv.ParseInt(pRequest.CnfmPin_No, 10, 64); err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "Pin_NoSave --> CParseInt(nfmPin_No)", bcnmafiacommon.E000400032, bcnmafiacommon.E000400032Caus, bcnmafiacommon.E000400032Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 
 	// 핀번호 일치 여부 확인
 	if strings.Compare(pRequest.Pin_No, pRequest.CnfmPin_No) != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> Compare pRequest.Pin_No", pRequest.Pin_No, "pRequest.CnfmPin_No", pRequest.CnfmPin_No)
 		enc = enc.NewTxSuccess(pMmbInfo, "Pin_NoSave Compare", bcnmafiacommon.E000400071, bcnmafiacommon.E000400071Caus, bcnmafiacommon.E000400071Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step4Smscompl, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Pin_NoSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 
 	utility.RecastStruct(mmbInfo, &pMmbInfo)
@@ -1420,7 +1420,7 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 
 	if err = tx.Error; err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 
 	// -------------2. 핀번호 해시 변환
@@ -1438,11 +1438,11 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
 		enc = enc.NewTxSuccess(pMmbInfo, "Pin_NoSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 	if crdValid.RowsAffected < 1 {
 		enc = enc.NewTxSuccess(pMmbInfo, "Pin_NoSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 	crdValid = nil
 
@@ -1462,7 +1462,7 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> deleteAndMakeAppSessionToken()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
 	}
 
 	reply = bmlmafiamem.Pin_NoSaveReply{
@@ -1470,7 +1470,7 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 		MmbNo:   mmbInfo.MmbNo,
 	}
 
-	return reply, true, "", ""
+	return reply, true, "", "", pMmbInfo
 }
 
 // GoglOtimpKyInq MEM-04-004 Google OTP 키 조회
