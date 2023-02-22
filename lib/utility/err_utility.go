@@ -68,7 +68,7 @@ func (e *ErrNCode) NewTxSuccess(pInfo interface{}, tag, code, name, msg string, 
 		errMsg = err.Error()
 	}
 
-	PrintLog(nil, bcncommon.SystemLogError, tag, code, name, msg, errMsg)
+	PrintLogger(pInfo, bcncommon.SystemLogError, tag, code, name, msg, errMsg)
 
 	// 에러코드가 없으면 트렌잭션 성공
 	if len(code) < 1 {

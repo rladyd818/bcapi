@@ -3,16 +3,30 @@ package utility
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
 	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"runtime/debug"
+	"strconv"
+	"sync"
 	//"github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/pkgerrors"
 	"io/ioutil"
 	"strings"
+
+	goteamsnotify "github.com/atc0005/go-teams-notify/v2"
+	"github.com/atc0005/go-teams-notify/v2/adaptivecard"
 )
 
 func init() {
-	//InitLogger()
+	InitLogger()
 }
 
 // gin 응답 본문 로그 객체
@@ -131,39 +145,13 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 	}
 }
 
-/*
+// Logger
 // GUIDE DOCS - https://betterstack.com/community/guides/logging/zerolog/
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
-// Logger
 var (
-	// Logger는 io.Writer에 대한 JSON 출력 라인을 생성하는 활성 로깅 개체를 나타냅니다.
-	// 각 로깅 작업은 작성기의 Write 메서드를 한 번 호출합니다.
-	// Writer에 대한 액세스 직렬화에 대한 보장은 없습니다.
-	// 작성기가 스레드로부터 안전하지 않은 경우 동기화 래퍼를 고려할 수 있습니다.
 	Logger zerolog.Logger
-
-	lvlMap = map[string]zerolog.Level{
-		bcncommon.SystemLogTrace: zerolog.TraceLevel,
-		bcncommon.SystemLogDebug: zerolog.DebugLevel,
-		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
-		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
-		bcncommon.SystemLogError: zerolog.ErrorLevel,
-	}
-
-	//panic (zerolog.PanicLevel, 5)
-	//fatal (zerolog.FatalLevel, 4)
-	//error (zerolog.ErrorLevel, 3)
-	//warn (zerolog.WarnLevel, 2)
-	//info (zerolog.InfoLevel, 1)
-	//debug (zerolog.DebugLevel, 0)
-	//trace (zerolog.TraceLevel, -1)
 )
-
-type ReqSession struct {
-	SessionToken string
-	MmbInfo      bmlmafiamem.MmbInfo
-}
 
 func InitLogger() {
 	// log mode 가 Y 가 아니면 초기화하지 않음
@@ -331,16 +319,69 @@ func InitLogger() {
 		Msg("SYSTEM VERSION INFORMATION")
 
 	// Hook logs
-	Logger = Logger.Hook(&TelegramHook{})
+	Logger = Logger.Hook(&TeamsHook{})
+
+	wg.Wait()
 }
 
-// PrintLog :
-func PrintLog(pSt string, pMmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
+// NOTI
+// https://github.com/nikoksr/notify
+// https://betterstack.com/community/guides/logging/zerolog/
+
+var (
+	wg        sync.WaitGroup
+	mstClient = goteamsnotify.NewTeamsClient()
+	// webhookUrls 팀즈 '서비스 개발' 팀의 'incomming webhook' 앱으로 생성한 웹훅 주소
+	webhookUrls = map[string]string{"REL": "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		"DEV": "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		"LOC": "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22",
+	}
+)
+
+type TeamsHook struct{}
+
+// Run zerolog 이벤트를 통한 후킹 실행
+func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	if level >= zerolog.ErrorLevel {
+		wg.Add(1)
+		go func() {
+			if err := notifyMSTeams("", message); err != nil {
+				Logger.Error().Err(err).Msg("WEBHOOK FAILED ..... ")
+				// 중지
+				os.Exit(1)
+			}
+			wg.Done()
+		}()
+	}
+}
+
+// notifyMSTeams 메시지 전송
+func notifyMSTeams(title, msg string) error {
+	var (
+		err     error
+		message *adaptivecard.Message
+	)
+
+	// 웹훅 주소 주소가 없으면 중지
+	if len(webhookUrls[useConfig.SystemMode]) < 1 {
+		return err
+	}
+
+	// Create message using provided formatted title and text.
+	message, err = adaptivecard.NewSimpleMessage(msg, title, true)
+	if err == nil {
+		err = mstClient.Send(webhookUrls[useConfig.SystemMode], message)
+	}
+
+	return err
+}
+
+// PrintLogger :
+func PrintLogger(pInfo interface{}, pLogMode string, pLogKey string, args ...interface{}) {
 
 	var (
-		pDiv   string
-		pTrxId string
-		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+		mmbNo, st string
+		logEvt    *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
 	)
 
 	// log level
@@ -358,28 +399,31 @@ func PrintLog(pSt string, pMmbNo string, pLogMode string, pLogKey string, args .
 		logEvt = Logger.Error()
 	}
 
-	// 로그 분류 (세션토큰)
-	if len(pSt) > 0 {
-		logEvt.Str("st", pSt)
-	}
-
-	// 로그 분류 (회원번호)
-	if len(pMmbNo) > 0 {
-		logEvt.Str("mmbNo", pMmbNo)
-	}
-
-	// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
-	if len(pDiv) > 0 {
-		logEvt.Str("div", pDiv)
-	}
-
-	// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
-	if len(pTrxId) > 0 {
-		logEvt.Str("trx", pTrxId)
-	}
-
-	if len(pLogKey) > 0 {
-		logEvt.Str("logKey", pLogKey)
+	// 회원번호와 토큰의 문자열이 없는 경우에 대한 처리
+	if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamem.MmbInfo{}) {
+		// pInfo = bmlmafiamem.MmbInfo 인 경우
+		var mmbInfo bmlmafiamem.MmbInfo
+		RecastStruct(pInfo, &mmbInfo)
+		if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) > 0 {
+			mmbNo = mmbInfo.MmbNo
+			st = mmbInfo.SessionToken
+		} else if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) < 1 {
+			mmbNo = mmbInfo.MmbNo
+		} else if len(mmbInfo.MmbNo) < 1 && len(mmbInfo.SessionToken) > 0 {
+			st = mmbInfo.SessionToken
+		}
+	} else if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}) {
+		// pInfo = bmlmafiamnglgn.AdmnInfo 인 경우
+		var admnInfo bmlmafiamnglgn.AdmnInfo
+		RecastStruct(pInfo, &admnInfo)
+		if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) > 0 {
+			mmbNo = admnInfo.AdmnNo
+			st = admnInfo.SessionToken
+		} else if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) < 1 {
+			mmbNo = admnInfo.AdmnNo
+		} else if len(admnInfo.AdmnNo) < 1 && len(admnInfo.SessionToken) > 0 {
+			st = admnInfo.SessionToken
+		}
 	}
 
 	var c int
@@ -390,135 +434,14 @@ func PrintLog(pSt string, pMmbNo string, pLogMode string, pLogKey string, args .
 	}
 	pc, fn, line, _ := runtime.Caller(c)
 
-	logEvt.Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()")
-	logEvt.Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line))
-
 	logEvt = logEvt.Stack().Caller(c)
 
-	if len(args) > 0 {
-		//logEvt.Msg(fmt.Sprint(args...))
-		//logEvt.Msgf("", args...)
-		logEvt.Msgf("", fmt.Sprint(args...))
-	} else {
-		logEvt.Send()
-	}
-}
-
-// https://github.com/nikoksr/notify
-// 텔레그램으로의 로그 후킹
-var wg sync.WaitGroup
-
-type TelegramHook struct{}
-
-func (t *TelegramHook) Run(
-	e *zerolog.Event,
-	level zerolog.Level,
-	message string,
-) {
-	if level > zerolog.TraceLevel {
-		wg.Add(1)
-		go func() {
-			_ = notifyTelegram("", message)
-			wg.Done()
-		}()
-	}
-}
-
-func notifyTelegram(title, msg string) error {
-	telegramService, err := telegram.New(
-		"<telegram bot token>",
+	// 웹훅에서는 메시지만 출력되기 때문에 이곳에 모두 넣음
+	logEvt.Msgf("",
+		" > INFO ["+mmbNo+
+			"] | TOKEN ["+st+
+			"] | ["+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "+"'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line)+
+			"] | LOGKEY ["+pLogKey+
+			"] | MSG ["+fmt.Sprint(args...)+"]",
 	)
-	if err != nil {
-		return err
-	}
-
-	telegramService.AddReceivers(5656329083)
-
-	notifier := notify.New()
-
-	notifier.UseServices(telegramService)
-
-	ctx, cancel := context.WithTimeout(
-		context.Background(),
-		30*time.Second,
-	)
-
-	defer cancel()
-
-	return notifier.Send(ctx, title, msg)
 }
-
-//func main() {
-//	logger := zerolog.New(os.Stdout).
-//		Level(zerolog.TraceLevel).
-//		With().
-//		Timestamp().
-//		Logger()
-//
-//	logger = logger.Hook(&TelegramHook{})
-//
-//	logger.Trace().Msg("trace message")
-//	logger.Debug().Msg("debug message")
-//	logger.Info().Msg("info message")
-//	logger.Warn().Msg("warn message")
-//	logger.Error().Msg("error message")
-//	logger.WithLevel(zerolog.FatalLevel).Msg("fatal message")
-//	logger.WithLevel(zerolog.PanicLevel).Msg("panic message")
-//
-//	wg.Wait()
-//}
-
-// https://www.soberkoder.com/go-gorm-logging/
-// GormLogger struct
-type GormLogger struct {
-	logger.Writer
-	logger.Config
-	infoStr, warnStr, errStr            string
-	traceStr, traceErrStr, traceWarnStr string
-}
-
-// Print - Log Formatter
-func (d *GormLogger) Print(v ...interface{}) {
-	var logEvt *zerolog.Event
-	switch v[0] {
-	case "sql":
-		logEvt.
-			Str("module", "gorm").
-			Str("type", "sql").
-			Interface("rows_returned", v[5]).
-			Interface("src", v[1]).
-			Interface("values", v[4]).
-			Interface("duration", v[2]).
-			Msg(fmt.Sprint(v[3]))
-	case "log":
-		logEvt.
-			Str("module", "gorm").
-			Str("type", "log").
-			Msg(fmt.Sprint(v[2]))
-	}
-}
-
-func (d *GormLogger) LogMode(l logger.LogLevel) *GormLogger {
-	newlogger := d
-	newlogger.LogLevel = l
-	return d
-}
-func (d *GormLogger) Info(ctx context.Context, s string, i ...interface{}) {
-	Logger.Info().Msgf(s, i)
-}
-func (d *GormLogger) Warn(ctx context.Context, s string, i ...interface{}) {
-	Logger.Warn().Msgf(s, i)
-}
-func (d *GormLogger) Error(ctx context.Context, s string, i ...interface{}) {
-	Logger.Error().Msgf(s, i)
-}
-func (d *GormLogger) Trace(ctx context.Context, begin time.Time, fc func() (sql string, rowsAffected int64), err error) {
-	sql, rowsAffected := fc()
-	Logger.Info().
-		Str("sql", sql).
-		Int64("rowsAffected", rowsAffected).
-		Str("begin", begin.Format(time.RFC3339)).
-		Err(err).
-		Send()
-}
-*/
