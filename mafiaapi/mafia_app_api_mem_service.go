@@ -96,7 +96,9 @@ func socCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 		reply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
-		_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
+		if resultFlag {
+			_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -389,10 +391,12 @@ func pin_NoSaveReq(c *gin.Context) {
 		}
 
 		reply, resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
-		// 클레이튼 지갑 생성
-		_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
-		// 이더리움 지갑 생성
-		_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
+		if resultFlag {
+			// 클레이튼 지갑 생성
+			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
+			// 이더리움 지갑 생성
+			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -578,7 +582,9 @@ func lgnSocCertReq(c *gin.Context) {
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
 		reply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
-		_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
+		if resultFlag {
+			_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
