@@ -195,7 +195,7 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 // @Description :
 // @Param db *gorm.DB
 // @Return bool, string, string
-func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, string, string) {
+func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, string, string) {
 	var (
 		evntList []dbmlmafiaevt.EvntInfo
 		isProcFg bool = false
@@ -479,7 +479,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 // @Description :
 // @Param db *gorm.DB
 // @Return bool, string, string
-func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo) (bool, string, string) {
+func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo *bmlmafiaevt.VotEvntProcReqInfo) (bool, string, string) {
 	var (
 		evntInfo dbmlmafiaevt.EvntInfo
 	)
@@ -527,11 +527,11 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		for _, votPtcnInfo := range pVotEvntProcReqInfo.VotPtcnList {
 
 			mmbVotEvntPtcnRsltInfo := dbmlmafiaevt.MmbVotEvntPtcnRslt{
-				MmbRegId:    pVotEvntProcReqInfo.MmbRegId, //회원등록ID
-				EvntRegId:   evntInfo.EvntRegId,           //이벤트등록ID
-				RegSeq:      cntVot,                       //등록SEQ
-				Votday:      srvrTime,                     //투표일
-				VotChoValue: votPtcnInfo.VotChoValue,      //투표선택값
+				MmbRegId:    pMmbInfo.MmbRegId,       //회원등록ID
+				EvntRegId:   evntInfo.EvntRegId,      //이벤트등록ID
+				RegSeq:      cntVot,                  //등록SEQ
+				Votday:      srvrTime,                //투표일
+				VotChoValue: votPtcnInfo.VotChoValue, //투표선택값
 			}
 
 			if err := tx.Create(&mmbVotEvntPtcnRsltInfo).Error; err != nil {
@@ -547,9 +547,9 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		// 회원 이벤트 참여 정보 생성
 		srvrTime, _ = utility.GetSrvrTime(db)
 		mmbEvntPtcnInfo := dbmlmafiaevt.MmbEvntPtcnInfo{
-			MmbRegId:  pVotEvntProcReqInfo.MmbRegId, //회원등록ID
-			EvntRegId: evntInfo.EvntRegId,           //이벤트등록ID
-			Regdt:     srvrTime,                     //등록일
+			MmbRegId:  pMmbInfo.MmbRegId,  //회원등록ID
+			EvntRegId: evntInfo.EvntRegId, //이벤트등록ID
+			Regdt:     srvrTime,           //등록일
 		}
 
 		// 회원 이벤트 참여 정보 저장
