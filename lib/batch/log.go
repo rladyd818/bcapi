@@ -5,11 +5,11 @@ import (
 	"fmt"
 )
 
-type LogFuncType func(mode string, key string, args ...interface{})
+type LogFuncType func(info interface{}, mode string, key string, args ...interface{})
 
 var logFunc LogFuncType = defaultLogFunc
 
-func defaultLogFunc(mode string, key string, args ...interface{}) {
+func defaultLogFunc(_ interface{}, mode string, key string, args ...interface{}) {
 	fmt.Println(mode, key, args)
 }
 
@@ -24,33 +24,33 @@ func SetKeyString(key string) {
 }
 
 func loge(args ...interface{}) {
-	logFunc(bcncommon.SystemLogError, logKey, args)
+	logFunc(nil, bcncommon.SystemLogError, logKey, args)
 }
 func logw(args ...interface{}) {
-	logFunc(bcncommon.SystemLogWarn, logKey, args)
+	logFunc(nil, bcncommon.SystemLogWarn, logKey, args)
 }
 func logt(args ...interface{}) {
-	logFunc(bcncommon.SystemLogTrace, logKey, args)
+	logFunc(nil, bcncommon.SystemLogTrace, logKey, args)
 }
 func logd(args ...interface{}) {
-	logFunc(bcncommon.SystemLogDebug, logKey, args)
+	logFunc(nil, bcncommon.SystemLogDebug, logKey, args)
 }
 func logi(args ...interface{}) {
-	logFunc(bcncommon.SystemLogInfo, logKey, args)
+	logFunc(nil, bcncommon.SystemLogInfo, logKey, args)
 }
 
 func logef(form string, args ...interface{}) {
-	logFunc(bcncommon.SystemLogError, logKey, fmt.Sprintf(form, args...))
+	logFunc(nil, bcncommon.SystemLogError, logKey, fmt.Sprintf(form, args...))
 }
 func logwf(form string, args ...interface{}) {
-	logFunc(bcncommon.SystemLogWarn, logKey, fmt.Sprintf(form, args...))
+	logFunc(nil, bcncommon.SystemLogWarn, logKey, fmt.Sprintf(form, args...))
 }
 func logtf(form string, args ...interface{}) {
-	logFunc(bcncommon.SystemLogTrace, logKey, fmt.Sprintf(form, args...))
+	logFunc(nil, bcncommon.SystemLogTrace, logKey, fmt.Sprintf(form, args...))
 }
 func logdf(form string, args ...interface{}) {
-	logFunc(bcncommon.SystemLogDebug, logKey, fmt.Sprintf(form, args...))
+	logFunc(nil, bcncommon.SystemLogDebug, logKey, fmt.Sprintf(form, args...))
 }
 func logif(form string, args ...interface{}) {
-	logFunc(bcncommon.SystemLogInfo, logKey, fmt.Sprintf(form, args...))
+	logFunc(nil, bcncommon.SystemLogInfo, logKey, fmt.Sprintf(form, args...))
 }

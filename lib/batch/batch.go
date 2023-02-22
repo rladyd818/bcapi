@@ -32,10 +32,9 @@ type Batch struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 
-	mu        sync.RWMutex
-	keys      map[string]interface{}
-	works     []*Work
-	schedules []*Schedule
+	mu    sync.RWMutex
+	keys  map[string]interface{}
+	works []*Work
 
 	state int
 	stop  chan bool
@@ -108,29 +107,6 @@ func (b *Batch) NewTimerWork(delay time.Duration, tf TimerFunc, tag string) (*Wo
 	return work, err
 }
 
-// mode: "daily", at: "09h30m10s"
-// mode: "monday", "tuesday", ..., "sunday", "monthly", at: "09h30m10s"
-// mode: "monthly", at: "15d09h30m10s"
-func (b *Batch) NewPeriodicWorkSchedule(mode string, at string, sf SetWorkFunc, tag string) (*Schedule, error) {
-	b.mu.RLock()
-	if b.state == StateStopping {
-		b.mu.RUnlock()
-		return nil, errors.New("can't add new work while batch is stopping")
-	}
-	b.mu.RUnlock()
-
-	schedule, err := NewSchedule(b, mode, at, sf, tag)
-	if err != nil {
-		return nil, err
-	}
-
-	b.mu.Lock()
-	b.schedules = append(b.schedules, schedule)
-	b.mu.Unlock()
-
-	return schedule, nil
-}
-
 func (b *Batch) Use(key string, value interface{}) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -174,13 +150,6 @@ func (b *Batch) Run() {
 		err := work.Run()
 		if err != nil {
 			logwf("Failed to run Work(%p,%s). error:%s", work, work.tag, err)
-		}
-	}
-
-	for _, schedule := range b.schedules {
-		err := schedule.Run()
-		if err != nil {
-			logwf("Failed to run Schedule(%p,%s). error:%s", schedule, schedule.tag, err)
 		}
 	}
 
@@ -251,13 +220,6 @@ func (b *Batch) Stop() {
 		}
 	}
 
-	for _, schedule := range b.schedules {
-		err := schedule.Stop()
-		if err != nil {
-			logwf("Failed to stop Schedule(%p,%s). error:%s", schedule, schedule.tag, err)
-		}
-	}
-
 	b.stop <- false // no wait
 }
 
@@ -271,11 +233,6 @@ func (b *Batch) Report() {
 	for i, work := range b.works {
 		logif(" [%d] WORK(%p,%s)", i, work, work.tag)
 		work.Report()
-	}
-
-	for i, schedule := range b.schedules {
-		logif(" [%d] SCHEDULE(%p,%s)", i, schedule, schedule.tag)
-		schedule.Report()
 	}
 
 	logi("----------------------------------------------------------------")
@@ -295,14 +252,7 @@ func (b *Batch) checkStopped() {
 				}
 			}
 
-			for _, schedule := range b.schedules { // length of b.works can't be changed while it's stopping state. so no need mutex lock here!
-				workState := schedule.GetState()
-				if workState == StateStopped || workState == StateInited || workState == StateDone || workState == StateError {
-					stoppedNum++
-				}
-			}
-
-			if stoppedNum == (len(b.works) + len(b.schedules)) {
+			if stoppedNum == len(b.works) {
 				b.mu.Lock()
 				b.state = StateStopped
 				b.mu.Unlock()
@@ -312,7 +262,7 @@ func (b *Batch) checkStopped() {
 				b.ctx = nil
 				b.cancel = nil
 
-				logt("All works and schedules are stopped --> BATCH STOPPED")
+				logt("All works are stopped --> BATCH STOPPED")
 				return
 			} else {
 				timer.Reset(200 * time.Millisecond)

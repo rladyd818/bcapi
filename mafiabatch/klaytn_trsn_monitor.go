@@ -77,7 +77,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -94,7 +94,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 	trackingKeys, err := rClient.Keys(bachTrackingRedisKeyPrefix + klaytnMoniRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
 		if len(trackingKeys) > 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "setWork4KlaytnTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "setWork4KlaytnTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
 
 			firstTm := time.Now().Add(klaytnRetryTime1)
 			for _, trackingKey := range trackingKeys {
@@ -109,7 +109,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 					return nil, err
 				}
 				workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni", "recovering... loaded previous tracking transaction key: "+newTrsn.key)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni", "recovering... loaded previous tracking transaction key: "+newTrsn.key)
 			}
 		}
 	} else {
@@ -118,7 +118,7 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 
 	w, err = b.NewPeriodicWork(klaytnMoniPeriod, klaytnTrsnMoniPeriodicFunc, klaytnTrsnMoniListFunc, klaytnMoniMaxRoutineNum, workName, true)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni->NewPeriodicWork", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni->NewPeriodicWork", err)
 		return nil, err
 	}
 
@@ -139,13 +139,13 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 				argList = nil
 			}
 
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
 
 	if availNum <= 0 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
@@ -181,7 +181,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 			keys, rErr := rClient.Keys(klaytnMoniRedisKeyPrefix + "*") // adding * as wildcard
 			if rErr == nil {
 				if len(keys) > 2*klaytnMoniMaxRoutineNum {
-					utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+					utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
 				for _, key := range keys {
@@ -197,7 +197,7 @@ func klaytnTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{},
 							}
 						}
 					} else if rErr == redis.Nil {
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "Found a transaction key, but no information in it. key name:", len(keys))
+						utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrsnMoniListFunc", "Found a transaction key, but no information in it. key name:", len(keys))
 					}
 				}
 			}
@@ -219,7 +219,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		}
 
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -239,10 +239,10 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 			trsn.info = result
 			trsn.step = moniStateUpdate
 		} else if status == statusNotFound && trsn.trialCnt >= klaytnTrialMax4NotFound {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+trsn.key)
 			trsn.step = moniStateClearOnError
 		} else if trsn.trialCnt >= klaytnTrialMax {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+trsn.key)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+trsn.key)
 			trsn.step = moniStateClearOnError
 		}
 	}
@@ -252,7 +252,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		if err == nil {
 			trsn.step = moniStateClear
 		} else if trsn.trialCnt >= klaytnTrialMax {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrsnMoniPeriodicFunc", "Have failed to update DB for a long time. Deleting redis key:"+trsn.key)
 			trsn.step = moniStateClearOnError
 		}
 	}
@@ -294,17 +294,17 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 	tx, err = client.GetTransactionByHash(ctx, txHash)
 	if err == nil {
 		if tx == nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- failed to get block without error")
+			utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- failed to get block without error")
 			return statusError, nil, errors.New("tx info is nil without error")
 		}
 
 		if tx.BlockNumber == nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Pending")
+			utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Pending")
 			return statusPending, nil, nil
 		} else {
 			block, errBlk := klaytnsdkservice.GetBlockByNumber(client, tx.BlockNumber.Uint64(), false, ctx)
 			if errBlk != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetBlockByNumber", "TX:0x"+trsnId, "- Pending - failed to get block")
+				utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetBlockByNumber", "TX:0x"+trsnId, "- Pending - failed to get block")
 				return statusPending, nil, nil //errBlk
 			}
 
@@ -375,16 +375,16 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 
 				return statusDone, rslt, nil
 			} else {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceiptNew", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+errRcpt.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionReceiptNew", "TX:0x"+trsnId, "- Failed to get receipt. ERR:"+errRcpt.Error())
 				return statusPending, nil, errRcpt // returning pending status
 			}
 		}
 	} else {
 		if err == web3.NotFoundErr {
-			utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Not Found")
+			utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Not Found")
 			return statusNotFound, nil, nil
 		} else {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Failed to get transaction. ERR:"+err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Failed to get transaction. ERR:"+err.Error())
 			return statusError, nil, err
 		}
 	}
@@ -394,20 +394,20 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 	switch rslt.trsnKindCd {
 	case trsnKindCdCoin:
 		if strings.Compare(redisVal.Function, "coinTransfer") != 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'coin' whereas redis funcName is not 'coinTransfer'")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'coin' whereas redis funcName is not 'coinTransfer'")
 		}
 		return updateCoinTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdERC20:
 		if strings.Compare(redisVal.Function, "transfer") != 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'erc20' whereas redis funcName is not 'transfer'")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'erc20' whereas redis funcName is not 'transfer'")
 		}
 		return updateTknTrsnRslt(w, ctx, trsnId, redisVal.WltRegSeq, rslt)
 
 	case trsnKindCdNft:
 		if rslt.method == 0xf242432a { // safeTransferFrom(0xf242432a)
 			if strings.Compare(redisVal.Function, "safeTransferFrom") != 0 {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-transfer' whereas redis funcName is not 'safeTransferFrom'")
+				utility.PrintLog(nil, bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-transfer' whereas redis funcName is not 'safeTransferFrom'")
 			}
 
 			if strings.Compare(rslt.smctrtCd, smctrtCdUnionERC1155) == 0 {
@@ -417,7 +417,7 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 			}
 		} else if rslt.method == 0x6112e8ac { // mint(0x6112e8ac)
 			if strings.Compare(redisVal.Function, "mint") != 0 {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-mint' whereas redis funcName is not 'mint'")
+				utility.PrintLog(nil, bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-mint' whereas redis funcName is not 'mint'")
 			}
 
 			if strings.Compare(rslt.smctrtCd, smctrtCdUnionERC1155) == 0 {
@@ -427,7 +427,7 @@ func updateDBWithTrackResult(w *batch.Work, ctx context.Context, trsnId string, 
 			}
 		} else if rslt.method == 0xf5298aca { // burn(0xf5298aca)
 			if strings.Compare(redisVal.Function, "burn") != 0 {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-burn' whereas redis funcName is not 'burn'")
+				utility.PrintLog(nil, bcncommon.SystemLogError, "updateDBWithTrackResult", "something wrong... trsnKindCd is 'nft-burn' whereas redis funcName is not 'burn'")
 			}
 
 			if strings.Compare(rslt.smctrtCd, smctrtCdUnionERC1155) == 0 {
@@ -845,7 +845,7 @@ func updateNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 			return txDel.Error
 		} else if txDel.RowsAffected < 1 {
 			// need admin alarm
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "updateNftMintRslt-->txDel", "failed to delete nft_crd_img")
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "updateNftMintRslt-->txDel", "failed to delete nft_crd_img")
 		}
 	}
 
@@ -913,7 +913,7 @@ func updateCartNftMintRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdReg
 			return txDel.Error
 		} else if txDel.RowsAffected < 1 {
 			// need admin alarm
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "updateCartNftMintRslt-->txDel", "failed to delete cart_nft_img")
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "updateCartNftMintRslt-->txDel", "failed to delete cart_nft_img")
 		}
 	}
 
@@ -1102,19 +1102,19 @@ func klaytnParseReceipt(method uint32, receipt *klaytnsdkbmlcommon.ReceiptNew, s
 func klaytnFindEventFromReceipt(receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd string, name2Find string) (map[string]interface{}, error) {
 	abiMap := klaytnsdkservice.GetAbiMap()
 	if abiMap == nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get AbiMap")
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get AbiMap")
 		return nil, errors.New("failed to get abiMap")
 	}
 
 	abi, exist := abiMap[smctrtCd]
 	if !exist {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get abi with smctrtCd:"+smctrtCd)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get abi with smctrtCd:"+smctrtCd)
 		return nil, errors.New("unknown abi with smart contract code:" + smctrtCd)
 	}
 
 	parsedAbi, abiErr := klaytnsdkutility.GetParsedAbi(abi)
 	if abiErr != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get parsed abi")
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnFindEventFromReceipt", "failed to get parsed abi")
 		return nil, errors.New("failed to parse abi")
 	}
 
@@ -1123,7 +1123,7 @@ func klaytnFindEventFromReceipt(receipt *klaytnsdkbmlcommon.ReceiptNew, smctrtCd
 		if err == nil && strings.Compare(event.Name, name2Find) == 0 {
 			dataList, err := parsedAbi.Unpack(event.Name, log.Data)
 			if err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnFindEventFromReceipt-->Unpack", "failed to unpack:", abiErr)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnFindEventFromReceipt-->Unpack", "failed to unpack:", abiErr)
 				return nil, errors.New("failed to unpack data list")
 			}
 

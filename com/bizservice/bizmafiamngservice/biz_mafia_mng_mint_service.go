@@ -64,7 +64,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 		}
 	}(rows)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "UninCrdMing-->uninCrdMingList", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdMing-->uninCrdMingList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -74,7 +74,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 		err := db.ScanRows(rows, &uninCrdMingInfo)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "UninCrdMing-->UninCrdMingInfo", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdMing-->UninCrdMingInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -106,16 +106,16 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				SmctrtAddr:      "0xe2d2f3c52b4db32525739d74f45ff74d47b55cef", //개발계 : 0x6a5256e09263cbf735fd66d5afbc72ad32f5e925   운영계 : 0xe2d2f3c52b4db32525739d74f45ff74d47b55cef
 			}
 
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMing", mafCrdMing)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMing", mafCrdMing)
 
 			//// 민팅 서비스 호출
 			//var resultFlag bool = false
 			//resultFlag = true
 			resultFlag, errCd, errMsg, mafCrdMingReply := MafCrdMingReqJob(db, pAdmnInfo, &mafCrdMing, pClient)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", resultFlag)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errCd)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errMsg)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMingReply", mafCrdMingReply)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", resultFlag)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdMing-->resultFlag", errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdMing-->mafCrdMingReply", mafCrdMingReply)
 
 			// 민팅된 카드 조회
 			err = db.Where("nft_crd_no = ?", mafCrdMingReply.NftCrdNo).First(&newNftCrd).Error
@@ -142,7 +142,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 
 				curImgUrl = uploadOutput.Location
 
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 				// NFT meta data json 파일 생성
 				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
@@ -192,7 +192,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 				// 민팅 완료건수 업데이트
 				err = db.Exec(`
@@ -262,7 +262,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 		}
 	}(rows)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingList", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -272,7 +272,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 		err := db.ScanRows(rows, &mafCrdMingInfo)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingInfo", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -295,9 +295,9 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 			dmcic = dmcic.Where("cart_nft_ctgr_reg_id = ?", mafCrdMingInfo.CartNftCtgrRegId)
 			dmcic = dmcic.Order("cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, reg_seq")
 			if err := dmcic.Take(&mafCrdMingCtgrList).Error; err != nil {
-				utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftKindRegId", mafCrdMingInfo.CartNftKindRegId)
-				utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftCtgrRegId", mafCrdMingInfo.CartNftCtgrRegId)
-				utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err", mafCrdMingCtgrList)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftKindRegId", mafCrdMingInfo.CartNftKindRegId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftCtgrRegId", mafCrdMingInfo.CartNftCtgrRegId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err", mafCrdMingCtgrList)
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 			mafCrdMingCtgrRows, err := dmcic.Scan(&mafCrdMingCtgrList).Rows()
@@ -308,7 +308,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 				}
 			}(mafCrdMingCtgrRows)
 			if err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrRows", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrRows", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
@@ -317,13 +317,13 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 				err := db.ScanRows(mafCrdMingCtgrRows, &mafCrdMingCtgrInfo)
 				if err != nil {
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrInfo", err.Error())
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrInfo", err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
 				if len(mafCrdMingCtgrInfo.CartNftKindRegId) <= 0 || len(mafCrdMingCtgrInfo.CartNftKindRegId) <= 0 || len(mafCrdMingCtgrInfo.CartNftCtgrRegId) <= 0 {
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgr is empty : mafCrdMingInfo.CartNftKindRegId", mafCrdMingCtgrInfo.CartNftKindRegId)
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgr is empty : mafCrdMingInfo.CartNftCtgrRegId", mafCrdMingCtgrInfo.CartNftCtgrRegId)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgr is empty : mafCrdMingInfo.CartNftKindRegId", mafCrdMingCtgrInfo.CartNftKindRegId)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgr is empty : mafCrdMingInfo.CartNftCtgrRegId", mafCrdMingCtgrInfo.CartNftCtgrRegId)
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
@@ -333,7 +333,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 				curImgFile, fileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.ImgPath)
 				if fileErr != nil {
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->ReadFile", fileErr.Error())
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->ReadFile", fileErr.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
@@ -341,7 +341,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 				fileHasher.Write(curImgFile)
 				imgHash := hex.EncodeToString(fileHasher.Sum(nil))
 
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgFile hash : ", imgHash)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgFile hash : ", imgHash)
 
 				// 기 등록 Hash 체크
 				var hashCnt int64 = 0
@@ -349,7 +349,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 				// 기 등록된 조합식별값(hash) 체크
 				//if hashCnt > 0 {
-				//	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->hashCnt", hashCnt)
+				//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->hashCnt", hashCnt)
 				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				//}
 
@@ -359,7 +359,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 				// 카드 설명 추출
 				jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.JsonPath)
 				if jsonFileErr != nil {
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 				json.Unmarshal(jsonFile, &jsonFileinfo)
@@ -386,10 +386,10 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 				}
 
 				resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, pAdmnInfo, cartNftMintReq, pClient)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", resultFlag)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errCd)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errMsg)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdMingReply", cartNftNo)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", resultFlag)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errCd)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdMingReply", cartNftNo)
 
 				// 민팅 성공하면 json 파일 생성하여 s3 이미지에 업로드
 				if resultFlag {
@@ -415,8 +415,8 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					curImgFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".png"      // 이미지 파일명
 					curImgJsonFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".json" // NFT Json 파일명
 
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
 
 					//로컬 카르텔 NFT 이미지 파일을 S3에 업로드 -> cartNftImgCreUrl
 					fImage, err := os.Open(cartNftImgCreUrl) // 업로드 이미지 생성
@@ -434,12 +434,12 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 
 					curImgFileUrl = uploadOutput.Location
 
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing->uploadOutput", uploadOutput)
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing->curImgFileUrl", curImgFileUrl)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing->uploadOutput", uploadOutput)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing->curImgFileUrl", curImgFileUrl)
 
 					jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.JsonPath)
 					if jsonFileErr != nil {
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					}
 
@@ -453,7 +453,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					var uploadJsonURL string = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + curImgJsonFileNm
 					fileWriteErr := ioutil.WriteFile(uploadJsonURL, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
 					if fileWriteErr != nil {
-						utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					}
 
@@ -485,8 +485,8 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 						Regr:          "",                      //등록자
 					}
 					if err := db.Create(&cartNftImg).Error; err != nil {
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->cartNftImg create err", cartNftImg)
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->cartNftImg create err", cartNftImg)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					}
 
@@ -543,7 +543,7 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 		}
 	}(rows)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingList", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -553,7 +553,7 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 
 		err := db.ScanRows(rows, &mafCrdMingInfo)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingInfo", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->MafCrdMingInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -576,11 +576,11 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 			for i := 0; i < 100; i++ {
 
 				imgCreResultFlag, imgCreErrCd, imgCreErrMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp = CartNftImgCre(db, pAdmnInfo, mafCrdMingInfo, int(issQnt), mafCrdMingInfo.NftCrdGrdCd)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->ImgCreResultFlag", imgCreResultFlag)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->imgCreErrCd", imgCreErrCd)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->imgCreErrMsg", imgCreErrMsg)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgCreUrlTmp", cartNftImgCreUrlTmp)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgHashTmp", cartNftImgHashTmp)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->ImgCreResultFlag", imgCreResultFlag)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->imgCreErrCd", imgCreErrCd)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->imgCreErrMsg", imgCreErrMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgCreUrlTmp", cartNftImgCreUrlTmp)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgHashTmp", cartNftImgHashTmp)
 
 				if !imgCreResultFlag {
 					continue
@@ -590,8 +590,8 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 					cartNftImgCreUrl = cartNftImgCreUrlTmp
 					cartNftImgHash = cartNftImgHashTmp
 
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgHash", cartNftImgHash)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->CartNftImgCre->cartNftImgHash", cartNftImgHash)
 
 					break
 				}
@@ -615,10 +615,10 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 			}
 
 			resultFlag, errCd, errMsg, cartNftNo := CartNftCre(db, pAdmnInfo, cartNftMintReq, pClient)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", resultFlag)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errCd)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errMsg)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdMingReply", cartNftNo)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", resultFlag)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->resultFlag", errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdMingReply", cartNftNo)
 
 			// 민팅 성공하면 json 파일 생성하여 s3 이미지에 업로드
 			if resultFlag {
@@ -644,8 +644,8 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 				curImgFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".png"      // 이미지 파일명
 				curImgJsonFileNm = strconv.Itoa(int(newCartNft.NftTknId)) + ".json" // NFT Json 파일명
 
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgFileNm", curImgFileNm)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->curImgJsonFileNm", curImgJsonFileNm)
 
 				//로컬 카르텔 NFT 이미지 파일을 S3에 업로드 -> cartNftImgCreUrl
 				fImage, err := os.Open(cartNftImgCreUrl) // 업로드 이미지 생성
@@ -663,8 +663,8 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 
 				curImgFileUrl = uploadOutput.Location
 
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing->uploadOutput", uploadOutput)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing->curImgFileUrl", curImgFileUrl)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing->uploadOutput", uploadOutput)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing->curImgFileUrl", curImgFileUrl)
 
 				// 카르텔 NFT meta data json 파일 생성 Start ====================================================================================================
 				// 카르텔 NFT meta data json 파일 생성
@@ -722,8 +722,8 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 					Regr:          "",                      //등록자
 				}
 				if err := db.Create(&cartNftImg).Error; err != nil {
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->cartNftImg create err", cartNftImg)
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->cartNftImg create err", cartNftImg)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
@@ -780,8 +780,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	bizWltRedisKey := "BWTX" + pCartNftMintReq.BlkchnDvCd + "BC00700003"
 	getKeyErr := rClient.GetKey(bizWltRedisKey, &idx)
 	if getKeyErr != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->GetKey", "redisKey", bizWltRedisKey)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, getKeyErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetKey", "redisKey", bizWltRedisKey)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, getKeyErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
@@ -789,14 +789,14 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	var bizWlts []dbmlmafiacommon.BizWlt
 	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Order("regdt").Scan(&bizWlts)
 	if err := dbBizWlts.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	if dbBizWlts.RowsAffected == 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan result")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, dbBizWlts.RowsAffected)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan result")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, dbBizWlts.RowsAffected)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
@@ -811,16 +811,16 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	var smctrtInfo dbmlmafianft.SmctrtInfo
 	dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", pCartNftMintReq.SmctrtAddr, pCartNftMintReq.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
 	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->dbSmctrtInfo.Take", "smartcontract_code", pCartNftMintReq.SmctrtAddr)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbSmctrtInfo.Take", "smartcontract_code", pCartNftMintReq.SmctrtAddr)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	keyPath := filepath.Join(pCartNftMintReq.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
 	password, errMsg := klaytnsdkutility.GetPassword(bizWlts[idx].WltPsw, bcnmafiacommon.Wk)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->GetPassword")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetPassword")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
@@ -837,23 +837,23 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	// 업무지갑 계정으로 민팅
 	refValueInt, parseIntErr := strconv.ParseInt(pCartNftMintReq.CartNftCtgrRefnValue, 10, 0)
 	if parseIntErr != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->ParseInt", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ParseInt", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 	var grade uint8
 	if 0 <= refValueInt && refValueInt <= math.MaxUint8 {
 		grade = uint8(refValueInt)
 	} else {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
@@ -885,11 +885,11 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 
 	// 등록ID 생성
 	nftCrdRegId := utility.MakeBizID("CN", 4)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "CartNftCre-->nftCrdRegId=", nftCrdRegId)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->nftCrdRegId=", nftCrdRegId)
 
 	// 카르텔NFT번호 생성
 	cartNftNo := utility.MakeBizNumber("CN", 18)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "CartNftCre-->cartNftNo=", cartNftNo)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->cartNftNo=", cartNftNo)
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -932,7 +932,7 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 		cartNft.CartNftStCd = "NF00300008"
 
 		hashString := txInfo.Hash.Hex()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "CartNftCre-->pending job", hashString+" is pending")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "CartNftCre-->pending job", hashString+" is pending")
 
 		rClient := utility.RedisInit()
 		defer rClient.Close()
@@ -942,8 +942,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 			Function:    "mint",
 		}
 		if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", err.Error())
 		}
 	case bcnmafiacommon.TxStatusS:
 		// 성공일 때 처리
@@ -963,8 +963,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 				if strings.Compare(param.Name, "id") == 0 {
 					_tokenId, err := strconv.ParseInt(param.Value, 0, 64)
 					if err != nil {
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->ParseInt(tokenId)", "param.Value", param.Value)
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ParseInt(tokenId)", "param.Value", param.Value)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 					}
 
@@ -984,8 +984,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	// 업무지갑 밸런스 가져옴
 	balance, err := pWeb3client.GetBalance(context.TODO(), bizWltAddr, nil)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->GetBalance", "biz_wlt_addr", bizWltAddr)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetBalance", "biz_wlt_addr", bizWltAddr)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
@@ -1004,8 +1004,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	// 체인상 실제 보유 밸런스
 	holdBalance, err := decimal.NewFromString(coinTknBalance)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->>NewFromString", "balance", coinTknBalance)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->>NewFromString", "balance", coinTknBalance)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
@@ -1018,15 +1018,15 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 
 	if err := dbBizWltUpdateTransfer.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	// 카르텔NFT 정보 생성
 	if err := tx.Create(&cartNft).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->dbmlmafianft.NftCrd", cartNft)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbmlmafianft.NftCrd", cartNft)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -1039,8 +1039,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 		Regr:             "",                               //등록자
 	}
 	if err := tx.Create(&cartNftCtgrMapp).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -1049,8 +1049,8 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->Commit Error")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->Commit Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
 		return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, ""
 	}
 
@@ -1061,7 +1061,7 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 	setKeyErr := rClient.SetKey(bizWltRedisKey, idx, 0)
 	// 에러이지만 업무지갑 분배 실패를 서비스동작 실패로 볼 이유는 없으므로 로그만 생성
 	if setKeyErr != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftCre-->SetKey", setKeyErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->SetKey", setKeyErr.Error())
 	}
 
 	return true, "", "", cartNftNo
@@ -1085,11 +1085,11 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 	dmcic = dmcic.Where("mcic.maf_crd_item_cmbn_reg_id in (select maf_crd_item_cmbn_reg_id from maf_crd_item_cmbn_apcl_crd mcicac where mcicac.nft_crd_dv_cd = ?)", pMafCrdMingInfo.NftCrdDvCd)
 	dmcic = dmcic.Order("RAND()").Limit(1)
 	if err := dmcic.Take(&mafCrdItemCmbn).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemCmbn-", mafCrdItemCmbn)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemCmbn-", mafCrdItemCmbn)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemCmbn", mafCrdItemCmbn)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemCmbn", mafCrdItemCmbn)
 
 	// 마피아카드아이템 목록 조회
 	dmci := db.Select("maf_crd_item_cmbn_reg_id, seq, maf_crd_item_ctgr_cd")
@@ -1097,11 +1097,11 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 	dmci = dmci.Where("maf_crd_item_cmbn_reg_id = ?", mafCrdItemCmbn.MafCrdItemCmbnRegId)
 	dmci = dmci.Order("seq")
 	if err := dmci.Scan(&mafCrdItemList).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemList-", mafCrdItemList)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemList-", mafCrdItemList)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemList", mafCrdItemList)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemList", mafCrdItemList)
 
 	for _, val := range mafCrdItemList {
 
@@ -1113,17 +1113,17 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 		dmci = dmci.Where("maf_crd_item_ctgr_cd = ?", val.MafCrdItemCtgrCd)
 		dmci = dmci.Order("RAND()").Limit(1)
 		if err := dmci.Take(&mafCrdItemImg).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemList->val.MafCrdItemCtgrCd", val.MafCrdItemCtgrCd)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemList->mafCrdItemImg", mafCrdItemImg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemList->val.MafCrdItemCtgrCd", val.MafCrdItemCtgrCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->mafCrdItemList->mafCrdItemImg", mafCrdItemImg)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 		}
 
 		mafCrdItemImgList = append(mafCrdItemImgList, mafCrdItemImg)
 
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImg", mafCrdItemImg)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImg", mafCrdItemImg)
 	}
 
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->mafCrdItemImgList", mafCrdItemImgList)
 
 	// 마피아카드아이템 랜덤 목록 이미지 병합 loop
 	var iCnt int = 0
@@ -1140,9 +1140,9 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 					},
 				}
 			} else {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->baseImage", baseImage)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->mergeImages", mergeImages)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->len(itemImg.ImgNm)", itemImg.ImgNm)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->baseImage", baseImage)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->mergeImages", mergeImages)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->len(itemImg.ImgNm)", itemImg.ImgNm)
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 			}
 		} else {
@@ -1162,7 +1162,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 
 	rgba, err := gim.New(baseImage, 1, 1).Merge()
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->gim", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->gim", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
@@ -1173,14 +1173,14 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 
 	err = png.Encode(file, rgba)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->gim->png.Encode", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->gim->png.Encode", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
 	// 병합 이미지 Hash 생성
 	curImgFile, fileErr := ioutil.ReadFile(curImgFileNmCreTmp)
 	if fileErr != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->ReadFile", fileErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->ReadFile", fileErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
@@ -1188,17 +1188,17 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 	fileHasher.Write(curImgFile)
 	imgHash := hex.EncodeToString(fileHasher.Sum(nil))
 
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "CartNftImgCre-->pMafCrdItemImgList->h.Sum(nil)", imgHash)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftImgCre-->pMafCrdItemImgList->h.Sum(nil)", imgHash)
 
 	// 기 등록 Hash 체크
 	var hashCnt int64 = 0
 	db.Table("cart_nft").Where("cmbn_rcgn_value = ?", imgHash).Count(&hashCnt)
 
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "CartNftImgCre-->hashCnt", hashCnt)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftImgCre-->hashCnt", hashCnt)
 
 	// 기 등록된 조합식별값(hash) 체크
 	if hashCnt > 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartNftImgCre-->hashCnt", hashCnt)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->hashCnt", hashCnt)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
 	}
 
@@ -1224,16 +1224,16 @@ func MafCrdMingCheck() {
 
 //rslt, errCd, errMsg = utility.AwsS3CopyFile("mafia-d-file", "CM00700001/C0001478121353590218/personalinfo.htm", "testmove/11111.html")
 //rslt, errCd, errMsg = utility.AwsS3CopyDeleteFile("mafia-d-file", "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700001/C0001478121353590218/personalinfo.htm", "testmove/11111.html")
-//utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CopyDeleteFile-->rslt", rslt)
-//utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CopyDeleteFile-->errCd", errCd)
-//utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdMing-->CopyDeleteFile-->errMsg", errMsg)
+//utility.PrintLog(nil,  bcncommon.SystemLogDebug, "MafCrdMing-->CopyDeleteFile-->rslt", rslt)
+//utility.PrintLog(nil,  bcncommon.SystemLogDebug, "MafCrdMing-->CopyDeleteFile-->errCd", errCd)
+//utility.PrintLog(nil,  bcncommon.SystemLogDebug, "MafCrdMing-->CopyDeleteFile-->errMsg", errMsg)
 
 // 이미지 업로드
 //var (
 //	tgtImgFldr string = "" // 이미지 업로드 대상 url
 //)
 //tgtImgFldr = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + mafCrdMingReply.NftCrdNo
-//utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "UninCrdMing-->tgtImgFldr", tgtImgFldr)
+//utility.PrintLog(nil,  bcncommon.SystemLogDebug, "UninCrdMing-->tgtImgFldr", tgtImgFldr)
 //// Copy an object to another name.
 //
 //// CopyObject is "Pull an object from the source bucket + path".

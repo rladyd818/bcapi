@@ -133,7 +133,7 @@ func convVotDtToKST(pDt string) (kst time.Time, err error) {
 // @Description :
 // @Param tx *gorm.DB, pScorDvCd string, pMmbRegId string, pCartRegId string, pSrvrTime time.Time
 // @Return rScoreInt int64, rEnc *utility.ErrNCode
-func GetScorAndAddHistory(tx *gorm.DB, pScorDvCd string, pMmbInfo bmlmafiamem.MmbInfo, pCartRegId string, pSrvrTime time.Time) (rScoreInt int64, rEnc *utility.ErrNCode) {
+func GetScorAndAddHistory(tx *gorm.DB, pScorDvCd string, pMmbInfo bmlmafiamem.MmbInfo, pCartRegId string, pSrvrTime time.Time) (rScoreInt int64, enc *utility.ErrNCode) {
 	// 점수 등록
 	var (
 		comCdInfo           dbmlcommon.ComCdInfo
@@ -148,10 +148,10 @@ func GetScorAndAddHistory(tx *gorm.DB, pScorDvCd string, pMmbInfo bmlmafiamem.Mm
 	crdValid = tx.Limit(1).Find(&comCdInfo, &comCdInfo)
 	err = crdValid.Error
 	if err != nil {
-		return rScoreInt, rEnc.NewErrNCode("GetScorAndAddHistory --> Find(&point)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+		return rScoreInt, enc.NewTxSuccess(pMmbInfo, "GetScorAndAddHistory --> Find(&point)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 	}
 	if crdValid.RowsAffected < 1 {
-		return rScoreInt, rEnc.NewErrNCode("GetScorAndAddHistory --> Find(&point)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 점수가져오기 실패"))
+		return rScoreInt, enc.NewTxSuccess(pMmbInfo, "GetScorAndAddHistory --> Find(&point)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 점수가져오기 실패"))
 	}
 	crdValid = nil
 
@@ -169,15 +169,15 @@ func GetScorAndAddHistory(tx *gorm.DB, pScorDvCd string, pMmbInfo bmlmafiamem.Mm
 	}).Create(&mmbCartScorAcqsHist)
 	err = crdValid.Error
 	if err != nil {
-		return rScoreInt, rEnc.NewErrNCode("GetScorAndAddHistory --> upsert(&mmbCartScorAcqsHist)", bcnmafiacommon.E001201117, bcnmafiacommon.E001201117Caus, bcnmafiacommon.E001201117Msg, err)
+		return rScoreInt, enc.NewTxSuccess(pMmbInfo, "GetScorAndAddHistory --> upsert(&mmbCartScorAcqsHist)", bcnmafiacommon.E001201117, bcnmafiacommon.E001201117Caus, bcnmafiacommon.E001201117Msg, err)
 	}
 	if crdValid.RowsAffected < 1 {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetScorAndAddHistory --> upsert(&mmbCartScorAcqsHist)", mmbCartScorAcqsHist)
-		return rScoreInt, rEnc.NewErrNCode("GetScorAndAddHistory --> upsert(&mmbCartScorAcqsHist)", bcnmafiacommon.E001201118, bcnmafiacommon.E001201118Caus, bcnmafiacommon.E001201118Msg, nil)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetScorAndAddHistory --> upsert(&mmbCartScorAcqsHist)", mmbCartScorAcqsHist)
+		return rScoreInt, enc.NewTxSuccess(pMmbInfo, "GetScorAndAddHistory --> upsert(&mmbCartScorAcqsHist)", bcnmafiacommon.E001201118, bcnmafiacommon.E001201118Caus, bcnmafiacommon.E001201118Msg, nil)
 	}
 	crdValid = nil
 
-	return rScoreInt, rEnc
+	return rScoreInt, enc
 }
 
 // ExistComCd 공통코드 검사
@@ -222,10 +222,10 @@ func getPushTitle(pTitle, pCtt string) (rtnStr string) {
 // @Description : 앞뒤 공백을 제거한 후 댓글로 허용되지 않는 문자열을 검사
 // @Param pComment string
 // @Return comment string, enc utility.ErrNCode
-func getValidTrimComment(pComment string) (comment string, enc *utility.ErrNCode) {
+func getValidTrimComment(pMmbInfo bmlmafiamem.MmbInfo, pComment string) (comment string, enc *utility.ErrNCode) {
 	comment = strings.TrimSpace(pComment)
 	if len(comment) < 1 {
-		enc = enc.NewErrNCode("getValidTrimComment --> TrimSpace(pComment)", bcnmafiacommon.E001201121, bcnmafiacommon.E001201121Caus, bcnmafiacommon.E001201121Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "getValidTrimComment --> TrimSpace(pComment)", bcnmafiacommon.E001201121, bcnmafiacommon.E001201121Caus, bcnmafiacommon.E001201121Msg, nil)
 	}
 	return
 }
@@ -257,7 +257,7 @@ func getCartNBrdNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string
 	// 회원가입상태 확인
 	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> checkSignUpStep()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> checkSignUpStep()", enc.Error())
 		return cartNBrdNEnty, enc
 	}
 
@@ -324,22 +324,22 @@ func getCartNBrdNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string
 		Limit(1).Find(&cartNBrdNEnty)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartNBrdNEnty)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartNBrdNEnty)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
 		return cartNBrdNEnty, enc
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartNBrdNEnty)", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartNBrdNEnty)", cartNBrdNEnty)
 	if len(cartNBrdNEnty.CartRegId) < 1 {
 		// 카르텔 정보조회
 		cart.CartNo = pCartNo
 		crdValid = db.Limit(1).Find(&cart, &cart)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 			return cartNBrdNEnty, enc
 		}
 		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart) pCartNo", pCartNo)
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart) pCartNo", pCartNo)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 			return cartNBrdNEnty, enc
 		}
 	}
@@ -363,39 +363,39 @@ func getCartNBrdNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string
 			Limit(1).Find(&cartBrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 			return cartNBrdNEnty, enc
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartBrd)", cartBrd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cartBrd)", cartBrd)
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, nil)
 			return cartNBrdNEnty, enc
 		}
 	}
 
 	// 카르텔 상태에 따른 오류 확인
-	enc = getErrorMsgForCartSt(cartNBrdNEnty.CartStCd)
+	enc = getErrorMsgForCartSt(pMmbInfo, cartNBrdNEnty.CartStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartSt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartSt()", enc.Error())
 		return cartNBrdNEnty, enc
 	}
 
 	// 카르텔 회원여부 확인
 	if len(cartNBrdNEnty.CartNtryStCd) < 1 {
-		return cartNBrdNEnty, enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+		return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
 	}
 
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, cartNBrdNEnty.Wtddt, cartNBrdNEnty.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, pMmbInfo, cartNBrdNEnty.Wtddt, cartNBrdNEnty.CartNtryStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartNtrySt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartNtrySt()", enc.Error())
 		return cartNBrdNEnty, enc
 	}
 
 	// 게시판 상태에 따른 오류 확인
-	enc = getErrorMsgForCartBrdSt(cartNBrdNEnty.CartBrdRegId, cartNBrdNEnty.BrdStCd)
+	enc = getErrorMsgForCartBrdSt(pMmbInfo, cartNBrdNEnty.CartBrdRegId, cartNBrdNEnty.BrdStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartBrdSt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartBrdSt()", enc.Error())
 		return cartNBrdNEnty, enc
 	}
 
@@ -427,17 +427,17 @@ func getCartNBrdNEntryAfterCheckBrdAuth(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 	crdValid = db.Find(&cartAuthInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 오류"))
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 오류"))
 		return cartNBrdNEnty, enc
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201122, bcnmafiacommon.E001201122Caus, bcnmafiacommon.E001201122Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 결과 없음"))
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201122, bcnmafiacommon.E001201122Caus, bcnmafiacommon.E001201122Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 결과 없음"))
 		return cartNBrdNEnty, enc
 	}
 
 	// 게시판 생성 권한을 체크하여 권한이 없으면 오류안내 - 게시판 생성 권한이 부여되었다는 것은 게시판 수정/삭제가 가능하다고 치부
 	if strings.Compare(cartAuthInfo.BrdCreYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 결과 No"))
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckBrdAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 결과 No"))
 		return cartNBrdNEnty, enc
 	}
 
@@ -468,48 +468,48 @@ func getCartNBrdNEntryAfterCheckPostAuth(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 	case bcnmafiacart.AuthTyAdm:
 		// 값이 nil 인 경우 관리자가 아님. 관리자는 N 또는 Y의 값을 항상 가짐
 		if len(cartNBrdNEnty.AdmnAuthYn) < 1 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
 		}
 		if strings.Compare(cartNBrdNEnty.AdmnAuthYn, bcnmafiacart.FlagN) == 0 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, nil)
 		}
 	case bcnmafiacart.AuthTyReg:
 		if len(cartNBrdNEnty.Reg) < 1 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
 		}
 		if strings.Compare(cartNBrdNEnty.Reg, bcnmafiacart.FlagN) == 0 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201020, bcnmafiacommon.E001201020Caus, bcnmafiacommon.E001201020Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201020, bcnmafiacommon.E001201020Caus, bcnmafiacommon.E001201020Msg, nil)
 		}
 	case bcnmafiacart.AuthTyInq:
 		if len(cartNBrdNEnty.Inq) < 1 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
 		}
 		if strings.Compare(cartNBrdNEnty.Inq, bcnmafiacart.FlagN) == 0 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg, nil)
 		}
 	case bcnmafiacart.AuthTyChg:
 		if len(cartNBrdNEnty.Chg) < 1 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
 		}
 		if strings.Compare(cartNBrdNEnty.Chg, bcnmafiacart.FlagN) == 0 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201022, bcnmafiacommon.E001201022Caus, bcnmafiacommon.E001201022Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201022, bcnmafiacommon.E001201022Caus, bcnmafiacommon.E001201022Msg, nil)
 		}
 	case bcnmafiacart.AuthTyDel:
 		// 관리자 권한이 우선시 되므로 관리 권한이 있다면 등급권한 무시됨. 그러므로 관리자 권한이 있다면 에러 없이 반환되며, 관리자 권한이 없다면 등급 권한을 체크함.
 		if strings.Compare(cartNBrdNEnty.AdmnAuthYn, bcnmafiacart.FlagY) != 0 {
 			if len(cartNBrdNEnty.Del) < 1 {
-				return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
+				return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
 			}
 			if strings.Compare(cartNBrdNEnty.Del, bcnmafiacart.FlagN) == 0 {
-				return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201023, bcnmafiacommon.E001201023Caus, bcnmafiacommon.E001201023Msg, nil)
+				return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201023, bcnmafiacommon.E001201023Caus, bcnmafiacommon.E001201023Msg, nil)
 			}
 		}
 	case bcnmafiacart.AuthTyMvg:
 		if len(cartNBrdNEnty.Mvg) < 1 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, nil)
 		}
 		if strings.Compare(cartNBrdNEnty.Mvg, bcnmafiacart.FlagN) == 0 {
-			return cartNBrdNEnty, enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201024, bcnmafiacommon.E001201024Caus, bcnmafiacommon.E001201024Msg, nil)
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201024, bcnmafiacommon.E001201024Caus, bcnmafiacommon.E001201024Msg, nil)
 		}
 	}
 
@@ -533,7 +533,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 	// 회원의 가입상태 확인
 	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> checkSignUpStep()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> checkSignUpStep()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -579,48 +579,48 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 		Limit(1).Find(&cartNEnty)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 		return cartNEnty, enc
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> Find(&cartNEnty)", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> Find(&cartNEnty)", cartNEnty)
 	if len(cartNEnty.CartRegId) < 1 {
 		cart.CartNo = pCartNo
 		crdValid = db.Limit(1).Find(&cart, &cart)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 			return cartNEnty, enc
 		}
 		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> Find(&cart) pCartNo", pCartNo)
-			enc = enc.NewErrNCode("getCartNEntryWithCheckBrdAdm", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> Find(&cart) pCartNo", pCartNo)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckBrdAdm", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 			return cartNEnty, enc
 		}
 	}
 
 	// 카르텔 상태에 따른 오류 확인
-	enc = getErrorMsgForCartSt(cartNEnty.CartStCd)
+	enc = getErrorMsgForCartSt(pMmbInfo, cartNEnty.CartStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> getErrorMsgForCartSt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> getErrorMsgForCartSt()", enc.Error())
 		return cartNEnty, enc
 	}
 
 	// 카르텔 회원여부 확인
 	if len(cartNEnty.CartNtryStCd) < 1 {
-		return cartNEnty, enc.NewErrNCode("getCartNEntryWithCheckBrdAdm --> len(cartNEnty.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+		return cartNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckBrdAdm --> len(cartNEnty.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
 	}
 
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, pMmbInfo, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> getErrorMsgForCartNtrySt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm --> getErrorMsgForCartNtrySt()", enc.Error())
 		return cartNEnty, enc
 	}
 
 	// 보스, 언더보스 권한 확인
 	if !(strings.Compare(cartNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvBoss) == 0 || strings.Compare(cartNEnty.CartMmbGrdCd, bcnmafiacart.CartMmbLvUnder) == 0) {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> Compare() cartNEnty.CartMmbGrdCd", cartNEnty.CartMmbGrdCd)
-		enc = enc.NewErrNCode("getCartNEntryWithCheckBrdAdm --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, nil)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> Compare() cartNEnty.CartMmbGrdCd", cartNEnty.CartMmbGrdCd)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckBrdAdm --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, nil)
 		return cartNEnty, enc
 	}
 
@@ -637,13 +637,13 @@ func getCartNEntryWithCheckMember(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 
 	// 카르텔 회원여부 확인
 	if len(cartNEnty.CartNtryStCd) < 1 {
-		return cartNEnty, enc.NewErrNCode("getCartNEntryWithCheckMember --> len(cartNEnty.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+		return cartNEnty, enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckMember --> len(cartNEnty.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
 	}
 
 	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, pMmbInfo, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNEntryWithCheckMember --> getErrorMsgForCartNtrySt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckMember --> getErrorMsgForCartNtrySt()", enc.Error())
 		return cartNEnty, enc
 	}
 	return
@@ -665,7 +665,7 @@ func getCartNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (c
 	// 회원의 가입상태 확인
 	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> checkSignUpStep()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> checkSignUpStep()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -710,10 +710,10 @@ func getCartNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (c
 		Limit(1).Find(&cartNEnty)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 		return cartNEnty, enc
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "getCartNEntry --> Find(&cartNEnty)", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntry --> Find(&cartNEnty)", cartNEnty)
 	// 카르텔만 조회
 	// 카르텔 등록아이디가 조회되지 않았다면, 요청한 카르텔이 존재하는지 확인
 	if len(cartNEnty.CartRegId) < 1 {
@@ -721,18 +721,18 @@ func getCartNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (c
 		crdValid = db.Limit(1).Find(&cart, &cart)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 			return cartNEnty, enc
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 			return cartNEnty, enc
 		}
 	}
 
 	// 카르텔 상태에 따른 오류 확인
-	if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartSt()", enc.Error())
+	if enc = getErrorMsgForCartSt(pMmbInfo, cartNEnty.CartStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartSt()", enc.Error())
 		return cartNEnty, enc
 	}
 
@@ -744,15 +744,15 @@ func getCartNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (c
 // @Description : 이미 카르텔이 정상적으로 존재할 때 호출되어야 하는 함수. 카르텔 상태 오류 - 카르텔 상태가 없는 경우는 이 함수 사용할 수 없음
 // @Param cartRegId string, cartStCd string
 // @Return error
-func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartSt(pMmbInfo bmlmafiamem.MmbInfo, pCartStCd string) (enc *utility.ErrNCode) {
 	// 카르텔의 상태
 	switch pCartStCd {
 	case bcnmafiacart.CartReg:
-		return enc.NewErrNCode("getErrorMsgForCartSt", bcnmafiacommon.E001201003, bcnmafiacommon.E001201003Caus, bcnmafiacommon.E001201003Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartSt", bcnmafiacommon.E001201003, bcnmafiacommon.E001201003Caus, bcnmafiacommon.E001201003Msg, nil)
 	case bcnmafiacart.CartSuspend:
-		return enc.NewErrNCode("getErrorMsgForCartSt", bcnmafiacommon.E001201004, bcnmafiacommon.E001201004Caus, bcnmafiacommon.E001201004Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartSt", bcnmafiacommon.E001201004, bcnmafiacommon.E001201004Caus, bcnmafiacommon.E001201004Msg, nil)
 	case bcnmafiacart.CartLockOut:
-		return enc.NewErrNCode("getErrorMsgForCartSt", bcnmafiacommon.E001201005, bcnmafiacommon.E001201005Caus, bcnmafiacommon.E001201005Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartSt", bcnmafiacommon.E001201005, bcnmafiacommon.E001201005Caus, bcnmafiacommon.E001201005Msg, nil)
 	case bcnmafiacart.CartUsing:
 	}
 
@@ -764,36 +764,36 @@ func getErrorMsgForCartSt(pCartStCd string) (enc *utility.ErrNCode) {
 // @Description : 카르텔 가입상태코드가 존재할 때에만 호출되어야 함.
 // @Param cartRegId string, cartStCd string
 // @Return error
-func getErrorMsgForCartNtrySt(db *gorm.DB, wtddt sql.NullTime, pCartNtryStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartNtrySt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, wtddt sql.NullTime, pCartNtryStCd string) (enc *utility.ErrNCode) {
 	// 카르텔 가입상태코드
 	switch pCartNtryStCd {
 	case bcnmafiacart.CartNtryStJoinReq:
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201007, bcnmafiacommon.E001201007Caus, bcnmafiacommon.E001201007Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201007, bcnmafiacommon.E001201007Caus, bcnmafiacommon.E001201007Msg, nil)
 	case bcnmafiacart.CartNtryStJoinReview:
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201008, bcnmafiacommon.E001201008Caus, bcnmafiacommon.E001201008Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201008, bcnmafiacommon.E001201008Caus, bcnmafiacommon.E001201008Msg, nil)
 	case bcnmafiacart.CartNtryStJoinReject:
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201009, bcnmafiacommon.E001201009Caus, bcnmafiacommon.E001201009Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201009, bcnmafiacommon.E001201009Caus, bcnmafiacommon.E001201009Msg, nil)
 	case bcnmafiacart.CartNtryStSuspended:
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201010, bcnmafiacommon.E001201010Caus, bcnmafiacommon.E001201010Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201010, bcnmafiacommon.E001201010Caus, bcnmafiacommon.E001201010Msg, nil)
 	case bcnmafiacart.CartNtryStWithdrawal:
 		// 탈퇴 7일 경과하지 않았을 때
 		if wtddt.Valid {
 			if !nowIsAfterDays(db, wtddt.Time, 7) {
-				return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201011, bcnmafiacommon.E001201011Caus,
+				return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201011, bcnmafiacommon.E001201011Caus,
 					bcnmafiacommon.E001201011Msg, errors.New("탈퇴일 : "+wtddt.Time.String()+", "+getKoreanDateString(wtddt.Time)))
 			}
 		}
 		// 탈퇴 7일 경과 후 재가입 가능 안내
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, errors.New("카르텔 탈퇴 7일 이후 회원"))
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, errors.New("카르텔 탈퇴 7일 이후 회원"))
 	case bcnmafiacart.CartNtryStBanned:
 		// 탈퇴 7일 경과하지 않았을 때
 		if wtddt.Valid {
 			if !nowIsAfterDays(db, wtddt.Time, 7) {
-				return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201011, bcnmafiacommon.E001201011Caus,
+				return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201011, bcnmafiacommon.E001201011Caus,
 					bcnmafiacommon.E001201011Msg, errors.New("탈퇴일 : "+wtddt.Time.String()+", "+getKoreanDateString(wtddt.Time)))
 			}
 		}
-		return enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, errors.New("카르텔 강제탈퇴 7일 이후 회원"))
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, errors.New("카르텔 강제탈퇴 7일 이후 회원"))
 	case bcnmafiacart.CartNtryStJoined:
 	}
 
@@ -801,39 +801,39 @@ func getErrorMsgForCartNtrySt(db *gorm.DB, wtddt sql.NullTime, pCartNtryStCd str
 }
 
 // getErrorMsgForCartPostSt 게시판 상태에 따른 오류 메시지
-func getErrorMsgForCartBrdSt(pBrdRegId string, pBrdStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartBrdSt(pMmbInfo bmlmafiamem.MmbInfo, pBrdRegId string, pBrdStCd string) (enc *utility.ErrNCode) {
 	if len(pBrdRegId) < 1 {
-		return enc.NewErrNCode("getErrorMsgForCartBrdSt", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartBrdSt", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, nil)
 	}
 
 	switch pBrdStCd {
 	case bcnmafiacart.CartBrdReg:
-		return enc.NewErrNCode("getErrorMsgForCartBrdSt", bcnmafiacommon.E001201014, bcnmafiacommon.E001201014Caus, bcnmafiacommon.E001201014Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartBrdSt", bcnmafiacommon.E001201014, bcnmafiacommon.E001201014Caus, bcnmafiacommon.E001201014Msg, nil)
 	case bcnmafiacart.CartBrdUnused:
-		return enc.NewErrNCode("getErrorMsgForCartBrdSt", bcnmafiacommon.E001201015, bcnmafiacommon.E001201015Caus, bcnmafiacommon.E001201015Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartBrdSt", bcnmafiacommon.E001201015, bcnmafiacommon.E001201015Caus, bcnmafiacommon.E001201015Msg, nil)
 	}
 
 	return enc
 }
 
 // getErrorMsgForCartPostSt 게시물 상태에 따른 오류 메시지
-func getErrorMsgForCartPostSt(pPostRegId string, pPostStCd string) (enc *utility.ErrNCode) {
+func getErrorMsgForCartPostSt(pMmbInfo bmlmafiamem.MmbInfo, pPostRegId string, pPostStCd string) (enc *utility.ErrNCode) {
 	if len(pPostRegId) < 1 {
-		return enc.NewErrNCode("getErrorMsgForCartPostSt", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
 	}
 
 	switch pPostStCd {
 	case bcnmafiacart.CartPostTempSave:
-		return enc.NewErrNCode("getErrorMsgForCartPostSt", bcnmafiacommon.E001201017, bcnmafiacommon.E001201017Caus, bcnmafiacommon.E001201017Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201017, bcnmafiacommon.E001201017Caus, bcnmafiacommon.E001201017Msg, nil)
 	case bcnmafiacart.CartPostDeleted:
-		return enc.NewErrNCode("getErrorMsgForCartPostSt", bcnmafiacommon.E001201018, bcnmafiacommon.E001201018Caus, bcnmafiacommon.E001201018Msg, nil)
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201018, bcnmafiacommon.E001201018Caus, bcnmafiacommon.E001201018Msg, nil)
 	}
 
 	return enc
 }
 
 // getCartOpenPosbYN 회원의 카르텔 개설 가능여부
-func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.ErrNCode) {
+func getCartOpenPosbYN(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (yn string, enc *utility.ErrNCode) {
 	var (
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -841,7 +841,7 @@ func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.E
 	)
 
 	subQry = db.Select(`nc.nft_crd_reg_id, c.cart_reg_id`).
-		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbRegId).
+		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbInfo.MmbRegId).
 		// nft 카드가 홀딩,스테이킹 중인 S카드를 보유하고 있어야 함.
 		Joins(`inner join (select * from nft_crd where nft_crd_st_cd IN (?, ?) AND nft_crd_dv_cd = ?) nc
                     on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking, bcnmafiamem.NftCrdGrdS).
@@ -853,7 +853,7 @@ func getCartOpenPosbYN(db *gorm.DB, pMmbRegId string) (yn string, enc *utility.E
 	err = crdValid.Find(&yn).Error
 	if err != nil {
 		db.Rollback()
-		enc = enc.NewErrNCode("getCartOpenPosbYN() -- > Find(&yn)", bcnmafiacommon.E001201002, bcnmafiacommon.E001201002Caus, bcnmafiacommon.E001201002Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartOpenPosbYN() -- > Find(&yn)", bcnmafiacommon.E001201002, bcnmafiacommon.E001201002Caus, bcnmafiacommon.E001201002Msg, err)
 	}
 
 	return
@@ -873,8 +873,6 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		enc    *utility.ErrNCode
 		escStr = bcnmafiacart.EscStr
 	)
-	enc = enc.NewSession(pMmbInfo.SessionToken, pMmbInfo.MmbNo)
-
 	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
 	if len(pRequest.Srchw) < 1 {
 		escStr = ""
@@ -892,12 +890,12 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Order(`mmb_info.nick asc`).
 		Find(&users).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartMainUnfySrch --> Find(&users) pRequest.Srchw", pRequest.Srchw)
-		//enc = enc.NewErrNCode("CartMainUnfySrch --> Find(&users)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
-		enc.ErrPrint("CartMainUnfySrch --> Find(&users)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMainUnfySrch --> Find(&users) pRequest.Srchw", pRequest.Srchw)
+		//enc = enc.NewTxSuccess(pMmbInfo, "CartMainUnfySrch --> Find(&users)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMainUnfySrch --> Find(&users)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMainUnfySrch -->  --> Find(&users) mmbInfo", users)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainUnfySrch -->  --> Find(&users) mmbInfo", users)
 
 	reply.UsrSrchRslt = users
 
@@ -935,11 +933,11 @@ func CartMainUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Order(`NpotCnt desc, AllAtclCnt desc, cart.cur_mmb_cnt desc, cart.regdt desc`).
 		Scan(&carts).Error
 	if err != nil {
-		//enc = enc.NewErrNCode("CartMainUnfySrch --> Scan(&carts)", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)
-		enc.ErrPrint("CartMainUnfySrch --> Scan(&carts)", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)
+		//enc = enc.NewTxSuccess(pMmbInfo, "CartMainUnfySrch --> Scan(&carts)", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMainUnfySrch --> Scan(&carts)", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMainUnfySrch --> Scan(&carts)", carts)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainUnfySrch --> Scan(&carts)", carts)
 
 	reply.CartSrchRslt = carts
 
@@ -964,7 +962,6 @@ func AllMmbListSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		enc    *utility.ErrNCode
 		escStr = bcnmafiacart.EscStr
 	)
-
 	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
 	if len(pRequest.Srchw) < 1 {
 		escStr = ""
@@ -985,10 +982,10 @@ func AllMmbListSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		//Joins(`left join mmb_blk mb on mb.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Find(&mmbs).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartMainUnfySrch", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMainUnfySrch", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "AllMmbListSrch --> Find(&mmbs)", mmbs)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "AllMmbListSrch --> Find(&mmbs)", mmbs)
 
 	reply.MmbList = mmbs
 
@@ -1048,11 +1045,11 @@ func AllCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		Group(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart_img.img_logic_path, mmb_ntry_cart.cart_ntry_st_cd`).
 		Scan(&carts).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "AllCartListInq --> Scan(&carts) pRequest.Srchw", pRequest.Srchw)
-		enc = enc.NewErrNCode("AllCartListInq", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AllCartListInq --> Scan(&carts) pRequest.Srchw", pRequest.Srchw)
+		enc = enc.NewTxSuccess(pMmbInfo, "AllCartListInq", bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Caus, bcnmafiacommon.E001201027Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMainUnfySrch --> Scan(&carts)", carts)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainUnfySrch --> Scan(&carts)", carts)
 
 	reply.CartList = carts
 
@@ -1096,7 +1093,7 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartUnfySrch --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> cartNEnty", cartNEnty)
 
 	// !!! 권한 체크 없이 권한에 따른 게시물을 조회해야 함. 각종 게시물 조회시 권한 테이블로 필터링
 
@@ -1119,10 +1116,10 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Order(`mi.nick asc`).
 		Find(&users).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartUnfySrch --> Find(&users)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartUnfySrch --> Find(&users)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartUnfySrch --> Find(&users)", users)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> Find(&users)", users)
 
 	reply.UsrSrchRslt = users
 
@@ -1222,11 +1219,11 @@ func CartUnfySrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Order(`a.Regdt desc, post_file.reg_seq desc`)
 	err = crdVaild.Scan(&postsNFiles).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartUnfySrch --> Scan(&postsNFiles) pRequest.CartNo", pRequest.CartNo, "pRequest.Srchw", pRequest.Srchw, "pMmbInfo.MmbRegId", pMmbInfo.MmbRegId)
-		enc = enc.NewErrNCode("CartUnfySrch --> Scan(&postsNFiles)", bcnmafiacommon.E001201028, bcnmafiacommon.E001201028Caus, bcnmafiacommon.E001201028Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> Scan(&postsNFiles) pRequest.CartNo", pRequest.CartNo, "pRequest.Srchw", pRequest.Srchw, "pMmbInfo.MmbRegId", pMmbInfo.MmbRegId)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartUnfySrch --> Scan(&postsNFiles)", bcnmafiacommon.E001201028, bcnmafiacommon.E001201028Caus, bcnmafiacommon.E001201028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartUnfySrch --> Scan(&postsNFiles)", postsNFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> Scan(&postsNFiles)", postsNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
@@ -1307,10 +1304,10 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartMmbSrch --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbSrch --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMmbSrch --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbSrch --> cartNEnty", cartNEnty)
 
 	// 카르텔 회원 검색.
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_info.nick asc`)).
@@ -1334,11 +1331,11 @@ func CartMmbSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Where(`mmb_info.nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Scan(&cartMmbs).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMmbSrch --> Scan(&cartMmbs) pRequest.Srchw", pRequest.Srchw)
-		enc = enc.NewErrNCode("CartMmbSrch --> Scan(&cartMmbs)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbSrch --> Scan(&cartMmbs) pRequest.Srchw", pRequest.Srchw)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbSrch --> Scan(&cartMmbs)", bcnmafiacommon.E001201026, bcnmafiacommon.E001201026Caus, bcnmafiacommon.E001201026Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMmbSrch --> Scan(&cartMmbs)", cartMmbs)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbSrch --> Scan(&cartMmbs)", cartMmbs)
 
 	reply.MmbList = cartMmbs
 
@@ -1381,7 +1378,7 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartPostSrch --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartPostSrch --> cartNEnty", cartNEnty)
 
 	// !!! 퀀한 체크 없이 권한에 따른 게시물을 조회해야 함. 각종 게시물 조회시 권한 테이블로 필터링
 
@@ -1477,11 +1474,11 @@ func CartPostSrch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Order(`a.Regdt desc, post_file.reg_seq desc`)
 	err = crdValid.Scan(&postsNFiles).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartPostSrch --> Scan(&postsNFiles) pRequest.Srchw", pRequest.Srchw)
-		enc = enc.NewErrNCode("CartPostSrch --> Scan(&postsNFiles)", bcnmafiacommon.E001201028, bcnmafiacommon.E001201028Caus, bcnmafiacommon.E001201028Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartPostSrch --> Scan(&postsNFiles) pRequest.Srchw", pRequest.Srchw)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartPostSrch --> Scan(&postsNFiles)", bcnmafiacommon.E001201028, bcnmafiacommon.E001201028Caus, bcnmafiacommon.E001201028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartPostSrch --> Scan(&postsNFiles)", postsNFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartPostSrch --> Scan(&postsNFiles)", postsNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
@@ -1569,10 +1566,10 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Order(`rcmd_cart.srt_seq asc`).
 		Find(&rcmdCarts).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartMainInfoInq --> Find(&rcmdCarts)", bcnmafiacommon.E001201029, bcnmafiacommon.E001201029Caus, bcnmafiacommon.E001201029Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMainInfoInq --> Find(&rcmdCarts)", bcnmafiacommon.E001201029, bcnmafiacommon.E001201029Caus, bcnmafiacommon.E001201029Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMainInfoInq --> Find(&rcmdCarts)", rcmdCarts)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainInfoInq --> Find(&rcmdCarts)", rcmdCarts)
 
 	reply.RcmdCartList = rcmdCarts
 
@@ -1611,10 +1608,10 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					  and mcsah.mmb_reg_id = mnc.mmb_reg_id`, subQ)
 	err = crdValid.Scan(&mmbCartLists).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMainInfoInq --> Scan(&mmbCartLists)", mmbCartLists)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainInfoInq --> Scan(&mmbCartLists)", mmbCartLists)
 
 	reply.MmbCartList = mmbCartLists
 
@@ -1623,7 +1620,7 @@ func CartMainInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	// 회원의 카르텔 개설 가능여부
-	cartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo.MmbRegId)
+	cartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -1677,10 +1674,10 @@ func RcmdCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Order(`rcmd_cart.srt_seq asc`).
 		Scan(&rcmdCarts).Error
 	if err != nil {
-		enc = enc.NewErrNCode("RcmdCartListInq --> Scan(&rcmdCarts)", bcnmafiacommon.E001201029, bcnmafiacommon.E001201029Caus, bcnmafiacommon.E001201029Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RcmdCartListInq --> Scan(&rcmdCarts)", bcnmafiacommon.E001201029, bcnmafiacommon.E001201029Caus, bcnmafiacommon.E001201029Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "RcmdCartListInq --> Scan(&rcmdCarts)", rcmdCarts)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RcmdCartListInq --> Scan(&rcmdCarts)", rcmdCarts)
 
 	reply.RcmdCartList = rcmdCarts
 
@@ -1696,7 +1693,7 @@ func RcmdCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description : 신규 마피아 회원 가입시 자동으로 특정 카르텔을 가입하는데 사용
 // @Param tx *gorm.DB, srvrTime time.Time, pMmbRegId, pMmbGrdCd, pCartRegId string
 // @Return enc *utility.ErrNCode
-func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSession bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
+func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 
 	// 파라미터 체크
 	if len(pMmbInfo.MmbRegId) < 1 ||
@@ -1776,10 +1773,10 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSessi
 			Limit(1).Find(&cartNEnty)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cartNEnty)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Find(&cartNEnty)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 			continue
 		}
-		utility.PrintLog(pMmbInfoSession.SessionToken, pMmbInfoSession.MmbNo, bcncommon.SystemLogDebug, "NtryCartForNewMmb --> Find(&cartNEnty)", cartNEnty)
+		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "NtryCartForNewMmb --> Find(&cartNEnty)", cartNEnty)
 
 		crdValid = nil
 
@@ -1790,25 +1787,25 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSessi
 			crdValid = db.Limit(1).Find(&cart, &cart)
 			err = crdValid.Error
 			if err != nil {
-				enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+				enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 				continue
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+				enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
 				continue
 			}
 			crdValid = nil
 		}
 
 		// 카르텔 상태에 따른 오류 확인
-		if enc = getErrorMsgForCartSt(cartNEnty.CartStCd); enc != nil {
-			utility.PrintLog(pMmbInfoSession.SessionToken, pMmbInfoSession.MmbNo, bcncommon.SystemLogError, "NtryCartForNewMmb --> getErrorMsgForCartSt()", enc.Error())
+		if enc = getErrorMsgForCartSt(pBmlMmbInfo, cartNEnty.CartStCd); enc != nil {
+			utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogError, "NtryCartForNewMmb --> getErrorMsgForCartSt()", enc.Error())
 			continue
 		}
 
 		// 카르텔에 이미 가입중이라면 다시 등록하지 않고 빠져나옴
 		if len(cartNEnty.CartNtryStCd) > 0 {
-			enc = enc.NewErrNCode("NtryCartForNewMmb --> Create(&mmbNtryCart)", bcnmafiacommon.E001201132, bcnmafiacommon.E001201132Caus, bcnmafiacommon.E001201132Msg, errors.New("이미 카르텔에 자동가입됨."))
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Create(&mmbNtryCart)", bcnmafiacommon.E001201132, bcnmafiacommon.E001201132Caus, bcnmafiacommon.E001201132Msg, errors.New("이미 카르텔에 자동가입됨."))
 			continue
 		}
 
@@ -1848,12 +1845,12 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSessi
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfoSession.SessionToken, pMmbInfoSession.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfoSession.SessionToken, pMmbInfoSession.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -1862,13 +1859,13 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSessi
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pBmlMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return
 	}
 
@@ -1877,11 +1874,11 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSessi
 		crdValid = tx.Create(&mmbNtryCarts)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("NtryCartForNewMmb --> Create(&mmbNtryCarts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, err)
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Create(&mmbNtryCarts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, err)
 			return
 		}
 		if crdValid.RowsAffected < int64(len(mmbNtryCarts)) {
-			enc = enc.NewErrNCode("NtryCartForNewMmb --> Create(&mmbNtryCarts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, errors.New("회원의 카르텔 자동가입 정보 등록 실패"))
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Create(&mmbNtryCarts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, errors.New("회원의 카르텔 자동가입 정보 등록 실패"))
 			return
 		}
 		crdValid = nil
@@ -1897,11 +1894,11 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pMmbInfoSessi
 			})
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("NtryCartForNewMmb --> Updates(&carts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, err)
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Updates(&carts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, err)
 			return
 		}
 		if crdValid.RowsAffected < int64(len(carts)) {
-			enc = enc.NewErrNCode("NtryCartForNewMmb --> Updates(&carts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, errors.New("회원의 카르텔 자동가입에 따른 회원수 업데이트 실패"))
+			enc = enc.NewTxSuccess(pBmlMmbInfo, "NtryCartForNewMmb --> Updates(&carts)", bcnmafiacommon.E001201994, bcnmafiacommon.E001201994Caus, bcnmafiacommon.E001201994Msg, errors.New("회원의 카르텔 자동가입에 따른 회원수 업데이트 실패"))
 			return
 		}
 		crdValid = nil
@@ -1958,12 +1955,12 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -1972,13 +1969,13 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1986,10 +1983,10 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	if len(cartNEnty.CartNtryStCd) > 0 {
 		// 카르텔 가입정보가 있을 때
 		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-		enc = getErrorMsgForCartNtrySt(db, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
+		enc = getErrorMsgForCartNtrySt(db, pMmbInfo, cartNEnty.Wtddt, cartNEnty.CartNtryStCd)
 		if enc == nil {
 			// 오류가 없다면 회원이므로 이미 회원임을 안내
-			enc = enc.NewErrNCode("CartNtryReq --> getErrorMsgForCartNtrySt()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> getErrorMsgForCartNtrySt()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		} else {
 			// 탈퇴 후 7일이 경과한 오류코드인 bcnmafiacommon.E001201006 코드일 때 가입이 가능
@@ -2037,11 +2034,11 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				crdValid = tx.Updates(&mmbNtryCart)
 				err = crdValid.Error
 				if err != nil {
-					enc = enc.NewErrNCode("CartNtryReq --> Updates(&mmbNtryCart)", bcnmafiacommon.E001201037, bcnmafiacommon.E001201037Caus, bcnmafiacommon.E001201037Msg, err)
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> Updates(&mmbNtryCart)", bcnmafiacommon.E001201037, bcnmafiacommon.E001201037Caus, bcnmafiacommon.E001201037Msg, err)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				if crdValid.RowsAffected < 1 {
-					enc = enc.NewErrNCode("CartNtryReq --> Updates(&mmbNtryCart)", bcnmafiacommon.E001201038, bcnmafiacommon.E001201038Caus, bcnmafiacommon.E001201038Msg, nil)
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> Updates(&mmbNtryCart)", bcnmafiacommon.E001201038, bcnmafiacommon.E001201038Caus, bcnmafiacommon.E001201038Msg, nil)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				crdValid = nil
@@ -2056,7 +2053,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		if strings.Compare(cart.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoined // 카르텔 가입 상태 코드 - 참여중
 			mmbNtryCart.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt.Time.String())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : mmbNtryCart.NtryAprdt 승인일", mmbNtryCart.NtryAprdt.Time.String())
 		} else {
 			mmbNtryCart.CartNtryStCd = bcnmafiacart.CartNtryStJoinReq // 카르텔 가입 상태 코드 - 가입신청
 		}
@@ -2065,16 +2062,16 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		mmbNtryCart.NotiNotcYn = bcnmafiacart.FlagY                       // 공지글 알림 여부
 		mmbNtryCart.ComentNotcYn = bcnmafiacart.FlagY                     // 댓글 알림 여부
 		mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[pMmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNtryReq --> Create(&mmbNtryCart)", mmbNtryCart)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNtryReq --> Create(&mmbNtryCart)", mmbNtryCart)
 
 		crdValid = tx.Create(&mmbNtryCart)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> Create(&mmbNtryCart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -2083,7 +2080,7 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	reply.NtryApvYn = cartNEnty.NtryApvYn
 
 	// 자동가입으로 인한 참여중상태라면 승인됨으로 변경
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn", cartNEnty.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cartNEnty.NtryApvYn, bcnmafiacart.FlagY))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNtryReq --> cartNEnty.NtryApvYn", cartNEnty.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cartNEnty.NtryApvYn, bcnmafiacart.FlagY))
 	// cart.NtryApvYn N이면, 가입승인이 필요 없다는 의미
 	if strings.Compare(cartNEnty.NtryApvYn, bcnmafiacart.FlagN) == 0 {
 		// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
@@ -2095,11 +2092,11 @@ func CartNtryReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			})
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, errors.New("회원의 카르텔가입에 따른 회원수 업데이트 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, errors.New("회원의 카르텔가입에 따른 회원수 업데이트 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -2167,10 +2164,10 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Order(`c.cart_nm asc`).
 		Limit(1).Find(&cartInfo).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartInfoInq --> Find(&cartInfo)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Find(&cartInfo)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&cartInfo)", cartInfo)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&cartInfo)", cartInfo)
 
 	if len(cartInfo.CartNm) < 1 {
 		return reply, true, "", ""
@@ -2211,10 +2208,10 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Order(`NotiMttrRegdt desc`)
 	err = crdValid.Scan(&notiMttrs).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartInfoInq --> Scan(&notiMttrs)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Scan(&notiMttrs)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartInfoInq --> Scan(&notiMttrs)", notiMttrs)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Scan(&notiMttrs)", notiMttrs)
 
 	for _, v := range notiMttrs {
 		// 공지사항 목록
@@ -2313,11 +2310,11 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	err = crdValid.Scan(&postNFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartInfoInq --> Scan(&postNFiles)", postNFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Scan(&postNFiles)", postNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
@@ -2375,14 +2372,14 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 가입한 사용자만 방문수 체크됨. 가입하지 않은 사용자는 체크 불가함.
 	ntryCart.CartRegId = cartNEnty.CartRegId
 	ntryCart.MmbRegId = pMmbInfo.MmbRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&ntryCart)", ntryCart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&ntryCart)", ntryCart)
 	err = db.Limit(1).Find(&ntryCart).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartInfoInq --> Find(&ntryCart) ntryCart.CartRegId, ntryCart.MmbRegId", ntryCart.CartRegId, pMmbInfo.MmbRegId)
-		enc = enc.NewErrNCode("CartInfoInq --> Find(&ntryCart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartInfoInq --> Find(&ntryCart) ntryCart.CartRegId, ntryCart.MmbRegId", ntryCart.CartRegId, pMmbInfo.MmbRegId)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Find(&ntryCart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&ntryCart)", ntryCart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&ntryCart)", ntryCart)
 	// 참여중 일 때 방문수 기록되므로 참여중인지 확인
 	if strings.Compare(ntryCart.CartNtryStCd, bcnmafiacart.CartNtryStJoined) == 0 {
 		// 최근방문일 검사
@@ -2402,12 +2399,12 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		defer func() {
 			if r := recover(); r != nil {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 			}
 
 			if enc != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-				if !enc.Yn() {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+				if !enc.TxSucess() {
 					tx.Rollback()
 					return
 				}
@@ -2416,13 +2413,13 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			txErr = tx.Commit().Error
 			if txErr != nil {
 				tx.Rollback()
-				enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+				enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 				return
 			}
 		}()
 
 		if err = tx.Error; err != nil {
-			enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -2440,15 +2437,15 @@ func CartInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		ntryCart.NrstVistdt = &sql.NullTime{Time: srvrTime, Valid: true}
 		ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
 		ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartInfoInq --> Updates(&ntryCart)", ntryCart)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Updates(&ntryCart)", ntryCart)
 		crdValid = tx.Updates(&ntryCart)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartInfoInq --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartInfoInq --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -2484,7 +2481,7 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> cartNEnty", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.
@@ -2565,10 +2562,10 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	err = crdValid.Scan(&postList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BltnAtclListInq --> Scan(&postList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BltnAtclListInq --> Scan(&postList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postList)", postList)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postList)", postList)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
@@ -2645,10 +2642,10 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartMenuInq --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMenuInq --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> cartNEnty", cartNEnty)
 
 	err = db.Select(`mmb_ntry_cart.cart_ntry_st_cd 	CartNtryStCd
 						, nft_crd_img.img_logic_path 		ProfNftCrdImgUrl
@@ -2670,10 +2667,10 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Order(`mmb_info.nick asc`).
 		Limit(1).Scan(&profile).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartMenuInq --> Scan(&profile)", bcnmafiacommon.E001201042, bcnmafiacommon.E001201042Caus, bcnmafiacommon.E001201042Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq --> Scan(&profile)", bcnmafiacommon.E001201042, bcnmafiacommon.E001201042Caus, bcnmafiacommon.E001201042Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&profile)", profile)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&profile)", profile)
 
 	reply.ProfNftCrdImgUrl = profile.ProfNftCrdImgUrl
 	reply.Nick = profile.Nick
@@ -2710,10 +2707,10 @@ func CartMenuInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Order(`cart_brd.srt_seq`).
 		Scan(&brdInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartMenuInq --> Scan(&brds)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq --> Scan(&brds)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&brdInfos)", brdInfos)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&brdInfos)", brdInfos)
 
 	for _, v := range brdInfos {
 		brdNAuths = append(brdNAuths, bmlmafiacart.BrdNAuthForCartMenuInq{
@@ -2763,10 +2760,10 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartMenuBkmkReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMenuBkmkReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 해당 게시판 즐겨찾기 조회
 	err = db.Model(&mmbCartBrdBkmk).
@@ -2780,13 +2777,13 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					and cart_brd.cart_brd_reg_id = mmb_cart_brd_bkmk.cart_brd_reg_id`, pRequest.BrdNo).
 		Find(&mmbCartBrdBkmk).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartMenuBkmkReg --> Find(&mmbCartBrdBkmk)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg --> Find(&mmbCartBrdBkmk)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Find(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Find(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
 
 	if !(strings.Compare(pRequest.BrdBkmkYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdBkmkYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("CartMenuBkmkReg --> pRequest.BrdBkmkYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdBkmkYn : "+pRequest.BrdBkmkYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg --> pRequest.BrdBkmkYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdBkmkYn : "+pRequest.BrdBkmkYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// Y 일 경우 등록요청
@@ -2802,39 +2799,39 @@ func CartMenuBkmkReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			mmbCartBrdBkmk.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 			mmbCartBrdBkmk.Regdt = srvrTime
 			mmbCartBrdBkmk.Regr = pMmbInfo.MmbRegId
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Create(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Create(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
 			crdValid = db.Create(&mmbCartBrdBkmk)
 			err = crdValid.Error
 			if err != nil {
-				enc = enc.NewErrNCode("CartMenuBkmkReg --> Create(&mmbCartBrdBkmk)", bcnmafiacommon.E001201044, bcnmafiacommon.E001201044Caus, bcnmafiacommon.E001201044Msg, err)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg --> Create(&mmbCartBrdBkmk)", bcnmafiacommon.E001201044, bcnmafiacommon.E001201044Caus, bcnmafiacommon.E001201044Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("CartMenuBkmkReg --> Create(&mmbCartBrdBkmk)", bcnmafiacommon.E001201045, bcnmafiacommon.E001201045Caus, bcnmafiacommon.E001201045Msg, nil)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg --> Create(&mmbCartBrdBkmk)", bcnmafiacommon.E001201045, bcnmafiacommon.E001201045Caus, bcnmafiacommon.E001201045Msg, nil)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
 		} else {
 			// 이미 등록되어 있었다면
-			enc = enc.NewErrNCode("CartMenuBkmkReg", bcnmafiacommon.E001201046, bcnmafiacommon.E001201046Caus, bcnmafiacommon.E001201046Msg, errors.New("이미 즐겨찾기 등록이 되어 있습니다."))
+			enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg", bcnmafiacommon.E001201046, bcnmafiacommon.E001201046Caus, bcnmafiacommon.E001201046Msg, errors.New("이미 즐겨찾기 등록이 되어 있습니다."))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	// 등록 해제
 	case bcnmafiacart.FlagN:
 		// 이전에 즐겨찾기 등록이 되어있지 않다면
 		if len(mmbCartBrdBkmk.CartBrdRegId) < 1 {
-			enc = enc.NewErrNCode("CartMenuBkmkReg", bcnmafiacommon.E001201047, bcnmafiacommon.E001201047Caus, bcnmafiacommon.E001201047Msg, errors.New("이전에 즐겨찾기 등록이 되어 있지 않았던 메뉴입니다."))
+			enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg", bcnmafiacommon.E001201047, bcnmafiacommon.E001201047Caus, bcnmafiacommon.E001201047Msg, errors.New("이전에 즐겨찾기 등록이 되어 있지 않았던 메뉴입니다."))
 			return reply, false, enc.Code(), enc.Msg()
 		} else {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Delete(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuBkmkReg --> Delete(&mmbCartBrdBkmk)", mmbCartBrdBkmk)
 			crdValid = db.Limit(1).Find(&mmbCartBrdBkmk, &mmbCartBrdBkmk).Delete(&mmbCartBrdBkmk, &mmbCartBrdBkmk)
 			err = crdValid.Error
 			if err != nil {
-				enc = enc.NewErrNCode("CartMenuBkmkReg --> Delete(&mmbCartBrdBkmk)", bcnmafiacommon.E001201048, bcnmafiacommon.E001201048Caus, bcnmafiacommon.E001201048Msg, err)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg --> Delete(&mmbCartBrdBkmk)", bcnmafiacommon.E001201048, bcnmafiacommon.E001201048Caus, bcnmafiacommon.E001201048Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("CartMenuBkmkReg --> Delete(&mmbCartBrdBkmk)", bcnmafiacommon.E001201049, bcnmafiacommon.E001201049Caus, bcnmafiacommon.E001201049Msg, errors.New("회원의 카르텔 메뉴 즐겨찾기 삭제 실패"))
+				enc = enc.NewTxSuccess(pMmbInfo, "CartMenuBkmkReg --> Delete(&mmbCartBrdBkmk)", bcnmafiacommon.E001201049, bcnmafiacommon.E001201049Caus, bcnmafiacommon.E001201049Msg, errors.New("회원의 카르텔 메뉴 즐겨찾기 삭제 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -2875,10 +2872,10 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartIvtnMmbListInq --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnMmbListInq --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnMmbListInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnMmbListInq --> cartNEnty", cartNEnty)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -2929,22 +2926,22 @@ func CartIvtnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 	err = crdValid.Scan(&mmbList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartIvtnMmbListInq --> Scan(&mmbList)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnMmbListInq --> Scan(&mmbList)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnMmbListInq --> Scan(&mmbList)", mmbList)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnMmbListInq --> Scan(&mmbList)", mmbList)
 
 	// 목록 전체 수
 	err = db.Table(`(? union ?) a`, nonMmbsQ, wtdBansQ).Count(&totListCnt).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartIvtnMmbListInq --> Count(&totListCnt)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, errors.New("초대 가능회원 전체 목록 수"))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnMmbListInq --> Count(&totListCnt)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, errors.New("초대 가능회원 전체 목록 수"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 친구 목록 수
 	err = db.Table(`(? union ?) a`, nonMmbsQ, wtdBansQ).Where(`a.FrndYn = ?`, bcnmafiacart.FlagY).Count(&frndListCnt).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartIvtnMmbListInq --> Count(&frndListCnt)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, errors.New("초대 가능 친구 목록 수"))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnMmbListInq --> Count(&frndListCnt)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, errors.New("초대 가능 친구 목록 수"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2985,26 +2982,26 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 초대자의 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartIvtnReq --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnReq --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> cartNEnty", cartNEnty)
 
 	// 초대 대상 회원정보 조회
 	crdValid = db.Limit(1).Table(`mmb_info`).Find(&frndMmbInfo, dbmlmafiamem.MmbInfo{MmbNo: pRequest.IvtnMmbNo})
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndMmbInfo)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Find(&frndMmbInfo)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndMmbInfo)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Find(&frndMmbInfo)", bcnmafiacommon.E001201050, bcnmafiacommon.E001201050Caus, bcnmafiacommon.E001201050Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
 	enc = checkSignUpStep(db, frndMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, frndMmbInfo.Wtddt, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartIvtnReq --> checkSignUpStep()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnReq --> checkSignUpStep()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3017,15 +3014,15 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	crdValid = db.Limit(1).Find(&frndIvtn, &frndIvtn)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartIvtnReq --> Find(&frndIvtn)", bcnmafiacommon.E001201051, bcnmafiacommon.E001201051Caus, bcnmafiacommon.E001201051Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Find(&frndIvtn)", bcnmafiacommon.E001201051, bcnmafiacommon.E001201051Caus, bcnmafiacommon.E001201051Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> Find(&frndIvtn)", frndIvtn)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> Find(&frndIvtn)", frndIvtn)
 	if crdValid.RowsAffected > 0 {
 		// 초대자가 7일 이내 초대대상자를 초대 했었는지 여부 확인.
 		if !nowIsAfterDays(db, frndIvtn.NrstInvdt, 7) {
 			err = errors.New("초대 후 7일이 경과되지 않아 더이상 초대할 수 없습니다. 마지막 초대일에서 7일이 경과한 후 이용 바랍니다. 마지막 초대일 :" + frndIvtn.NrstInvdt.String())
-			enc = enc.NewErrNCode("CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus,
+			enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> !nowIsAfterDays(7)", bcnmafiacommon.E001201052, bcnmafiacommon.E001201052Caus,
 				bcnmafiacommon.E001201052Msg+getKoreanDateString(frndIvtn.NrstInvdt), errors.New("마지막 초대일 : "+frndIvtn.NrstInvdt.String()+", "+getKoreanDateString(frndIvtn.NrstInvdt)))
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -3034,41 +3031,41 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	// 초대할 회원의 카르텔 참여중 여부 및 정보 확인
 	// 카르텔 맴버 여부 확인
 	frndCartNEnty, enc = getCartNEntryWithCheckMember(db, frndMmbInfo, pRequest.CartNo)
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty", frndCartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> frndCartNEnty", frndCartNEnty)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> getCartNEntry()", enc.Msg(), frndCartNEnty.CartNtryStCd, len(frndCartNEnty.CartNtryStCd) < 1)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> getCartNEntry()", enc.Msg(), frndCartNEnty.CartNtryStCd, len(frndCartNEnty.CartNtryStCd) < 1)
 
 		// 초대할 대상 회원의 상태에 따른 오류 메시지 - getCartNEntryWithCheckMember의 오류 메시지는 요청자일 경우에 대한 메시지 내용이기에 맞지 않아 이곳에서 처리
 		switch frndCartNEnty.CartNtryStCd {
 		case bcnmafiacart.CartNtryStJoinReq:
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201124, bcnmafiacommon.E001201124Caus, bcnmafiacommon.E001201124Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201124, bcnmafiacommon.E001201124Caus, bcnmafiacommon.E001201124Msg, nil)
 		case bcnmafiacart.CartNtryStJoinReview:
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201125, bcnmafiacommon.E001201125Caus, bcnmafiacommon.E001201125Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201125, bcnmafiacommon.E001201125Caus, bcnmafiacommon.E001201125Msg, nil)
 		case bcnmafiacart.CartNtryStJoinReject:
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201126, bcnmafiacommon.E001201126Caus, bcnmafiacommon.E001201126Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201126, bcnmafiacommon.E001201126Caus, bcnmafiacommon.E001201126Msg, nil)
 		case bcnmafiacart.CartNtryStSuspended:
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201128, bcnmafiacommon.E001201128Caus, bcnmafiacommon.E001201128Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201128, bcnmafiacommon.E001201128Caus, bcnmafiacommon.E001201128Msg, nil)
 		case bcnmafiacart.CartNtryStWithdrawal:
 			// 탈퇴 7일 경과하지 않았을 때
 			if frndCartNEnty.Wtddt.Valid {
 				if !nowIsAfterDays(db, frndCartNEnty.Wtddt.Time, 7) {
-					enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201129, bcnmafiacommon.E001201129Caus,
+					enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201129, bcnmafiacommon.E001201129Caus,
 						bcnmafiacommon.E001201129Msg, errors.New("탈퇴일 : "+frndCartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(frndCartNEnty.Wtddt.Time)))
 				}
 			}
 			// 탈퇴 7일 경과 후 재가입 가능 안내
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201131, bcnmafiacommon.E001201131Caus, bcnmafiacommon.E001201131Msg, errors.New("카르텔 탈퇴 7일 이후 회원"))
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201131, bcnmafiacommon.E001201131Caus, bcnmafiacommon.E001201131Msg, errors.New("카르텔 탈퇴 7일 이후 회원"))
 		case bcnmafiacart.CartNtryStBanned:
 			// 탈퇴 7일 경과하지 않았을 때
 			if frndCartNEnty.Wtddt.Valid {
 				if !nowIsAfterDays(db, frndCartNEnty.Wtddt.Time, 7) {
-					enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201130, bcnmafiacommon.E001201130Caus,
+					enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201130, bcnmafiacommon.E001201130Caus,
 						bcnmafiacommon.E001201130Msg, errors.New("탈퇴일 : "+frndCartNEnty.Wtddt.Time.String()+", "+getKoreanDateString(frndCartNEnty.Wtddt.Time)))
 				}
 			}
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201131, bcnmafiacommon.E001201131Caus, bcnmafiacommon.E001201131Msg, errors.New("카르텔 강제탈퇴 7일 이후 회원"))
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201131, bcnmafiacommon.E001201131Caus, bcnmafiacommon.E001201131Msg, errors.New("카르텔 강제탈퇴 7일 이후 회원"))
 		case bcnmafiacart.CartNtryStJoined:
-			enc = enc.NewErrNCode("getErrorMsgForCartNtrySt", bcnmafiacommon.E001201127, bcnmafiacommon.E001201127Caus, bcnmafiacommon.E001201127Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201127, bcnmafiacommon.E001201127Caus, bcnmafiacommon.E001201127Msg, nil)
 		}
 		// 가입정보가 없거나 탈퇴/강제탈퇴 7일 이후일 때에만 초대 가능
 		if !(len(frndCartNEnty.CartNtryStCd) < 1 || strings.Compare(enc.Code(), bcnmafiacommon.E001201131) == 0) {
@@ -3076,7 +3073,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 	} else {
 		// 초대 대상 회원이 이미 기존 회원임
-		enc = enc.NewErrNCode("CartIvtnReq", bcnmafiacommon.E001201056, bcnmafiacommon.E001201056Caus, bcnmafiacommon.E001201056Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq", bcnmafiacommon.E001201056, bcnmafiacommon.E001201056Caus, bcnmafiacommon.E001201056Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3090,7 +3087,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	frndIvtn.IvtnRegMmbRegId = pMmbInfo.MmbRegId
 	frndIvtn.CartRegId = cartNEnty.CartRegId
 	frndIvtn.NrstInvdt = srvrTime
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> Create(&frndIvtn)", frndIvtn)
 	// 일주일 후 재초대가 가능하므로 upsert
 	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "mmb_reg_id, cart_reg_id, ivtn_reg_mmb_reg_id"}},
@@ -3098,11 +3095,11 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}).Create(&frndIvtn)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201055, bcnmafiacommon.E001201055Caus, bcnmafiacommon.E001201055Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201055, bcnmafiacommon.E001201055Caus, bcnmafiacommon.E001201055Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3113,13 +3110,13 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> ConvertStructToMap(pushMsgData)", errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> ConvertStructToMap(pushMsgData)", errMsg)
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartIvtn, pMmbInfo.MmbRegId, frndMmbInfo.MmbNo, frndMmbInfo.MmbRegId, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartIvtnReq --> MsgMassTrms", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> MsgMassTrms", errCd, errMsg)
 	}
 
 	return reply, true, "", ""
@@ -3143,10 +3140,10 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	// 카르텔 맴버 여부 확인
 	cartNEnty, enc = getCartNEntryWithCheckMember(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdListInq --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdListInq --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdListInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdListInq --> cartNEnty", cartNEnty)
 
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_brd.srt_seq ASC`)).
 		Select(`cart_brd.brd_no 		BrdNo
@@ -3176,7 +3173,7 @@ func BrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNEnty.CartMmbGrdCd).
 		Find(&cartBrdList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdListInq --> Find(&cartBrdList)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdListInq --> Find(&cartBrdList)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3236,36 +3233,36 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
 	cartNEnty, enc = /*CART-10-002 게시판 등록 요청*/ getCartNEntryWithCheckBrdAdm(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdReg --> getCartNEntryWithCheckBrdAdm()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdReg --> getCartNEntryWithCheckBrdAdm()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> cartNEnty", cartNEnty)
 
 	// 카르텔 번호로 등록아이디 찾기
 	cart.CartNo = pRequest.CartNo
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cart)", cart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cart)", cart)
 	err = db.Limit(1).Find(&cart, &cart).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdReg --> Find(&cart)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cart)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cart)", cart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cart)", cart)
 
 	// 카르텔의 게시판 개수
 	err = db.Model(&cart).Count(&brdCount).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdReg --> Count(&brdCount)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Count(&brdCount)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> brdCount", brdCount)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> brdCount", brdCount)
 
 	// 기본 게시판 설정 정보
 	err = db.Model(&cartBaseBrd).Limit(1).Find(&cartBaseBrd).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdReg --> Find(&cartBaseBrd)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBaseBrd)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
 
 	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
@@ -3273,12 +3270,12 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -3287,13 +3284,13 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3308,21 +3305,21 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	cartBrd.ApndVideoFileCnt = cartBaseBrd.ApndVideoFileCnt                                                  //첨부동영상파일수
 	cartBrd.SrtSeq = brdCount + 1                                                                            //정렬순서 - 해당 카르텔 게시판의 수를 1만큼 증가시켜 등록함
 	if !(strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("BrdReg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrd)", cartBrd)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrd)", cartBrd)
 
 	// 카르텔 보드 생성
 	crdValid = tx.Create(&cartBrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdReg --> Create(&cartBrd)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Create(&cartBrd)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("BrdReg --> Create(&cartBrd)", bcnmafiacommon.E001201058, bcnmafiacommon.E001201058Caus, bcnmafiacommon.E001201058Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Create(&cartBrd)", bcnmafiacommon.E001201058, bcnmafiacommon.E001201058Caus, bcnmafiacommon.E001201058Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -3350,7 +3347,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 					if !(strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvGangster) == 0 ||
 						strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvCapo) == 0) {
 						if strings.Compare(v.InqYn, bcnmafiacart.FlagN) == 0 {
-							enc = enc.NewErrNCode("BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
+							enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
 							return reply, false, enc.Code(), enc.Msg()
 						}
 					}
@@ -3362,7 +3359,7 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 						// 조회, 삭제 기능이 N 이면 오류
 						if strings.Compare(v.InqYn, bcnmafiacart.FlagN) == 0 ||
 							strings.Compare(v.DelYn, bcnmafiacart.FlagN) == 0 {
-							enc = enc.NewErrNCode("BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201123, bcnmafiacommon.E001201123Caus, bcnmafiacommon.E001201123Msg, err)
+							enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201123, bcnmafiacommon.E001201123Caus, bcnmafiacommon.E001201123Msg, err)
 							return reply, false, enc.Code(), enc.Msg()
 						}
 					}
@@ -3380,10 +3377,10 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 		// 기본 게시판 권한 설정 정보
 		err = tx.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
 		if err != nil {
-			enc = enc.NewErrNCode("BrdReg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Scan(&cartBaseBrdAuths)", cartBaseBrdAuths)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Scan(&cartBaseBrdAuths)", cartBaseBrdAuths)
 
 		for _, v := range cartBaseBrdAuths {
 			cartBrdAuth.InitCartBrdAuth()
@@ -3405,13 +3402,13 @@ func BrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	crdValid = tx.Create(&cartBrdAuths)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrdAuths)", cartBrdAuths)
-		enc = enc.NewErrNCode("BrdReg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrdAuths)", cartBrdAuths)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != int64(len(cartBrdAuths)) {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrdAuths)", cartBrdAuths)
-		enc = enc.NewErrNCode("BrdReg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201058, bcnmafiacommon.E001201058Caus, bcnmafiacommon.E001201058Msg, errors.New("게시판의 권한 정책 등록 실패"))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrdAuths)", cartBrdAuths)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201058, bcnmafiacommon.E001201058Caus, bcnmafiacommon.E001201058Msg, errors.New("게시판의 권한 정책 등록 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -3445,10 +3442,10 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-10-003 게시판 수정 오청*/ getCartNBrdNEntryAfterCheckBrdAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
@@ -3456,12 +3453,12 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -3470,13 +3467,13 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3493,21 +3490,21 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 		cartBrd.ApndVideoFileCnt = cartNBrdNEnty.ApndVideoFileCnt
 		cartBrd.SrtSeq = cartNBrdNEnty.SrtSeq
 		if !(strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagN) == 0) {
-			enc = enc.NewErrNCode("BrdChg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		cartBrd.RlseYn = pRequest.BrdRlseYn //공개여부
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrd)", cartBrd)
 
 		// 카르텔 보드 업데이트
 		crdValid = tx.Updates(&cartBrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 정보 수정 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> Updates(&cartBrd)", bcnmafiacommon.E001201060, bcnmafiacommon.E001201060Caus, bcnmafiacommon.E001201060Msg, errors.New("게시판 정보 수정 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -3535,7 +3532,7 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 					if !(strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvGangster) == 0 ||
 						strings.Compare(v.CartMmbGrdCd, bcnmafiacart.CartMmbLvCapo) == 0) {
 						if strings.Compare(v.InqYn, bcnmafiacart.FlagN) == 0 {
-							enc = enc.NewErrNCode("BrdReg --> v.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
+							enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> v.InqYn", bcnmafiacommon.E001201120, bcnmafiacommon.E001201120Caus, bcnmafiacommon.E001201120Msg, err)
 							return reply, false, enc.Code(), enc.Msg()
 						}
 					}
@@ -3547,7 +3544,7 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 						// 조회, 삭제 기능이 N 이면 오류
 						if strings.Compare(v.InqYn, bcnmafiacart.FlagN) == 0 ||
 							strings.Compare(v.DelYn, bcnmafiacart.FlagN) == 0 {
-							enc = enc.NewErrNCode("BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201123, bcnmafiacommon.E001201123Caus, bcnmafiacommon.E001201123Msg, err)
+							enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> brdAuth.InqYn", bcnmafiacommon.E001201123, bcnmafiacommon.E001201123Caus, bcnmafiacommon.E001201123Msg, err)
 							return reply, false, enc.Code(), enc.Msg()
 						}
 					}
@@ -3563,12 +3560,12 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 			crdValid = tx.Updates(&cartBrdAuth)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth)", cartBrdAuths)
-				enc = enc.NewErrNCode("BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth)", cartBrdAuths)
+				enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth) 정보 동일")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth) 정보 동일")
 			}
 			crdValid = nil
 		}
@@ -3576,10 +3573,10 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 		// 기본 게시판 권한 설정 정보
 		err = tx.Model(&cartBaseBrdAuths).Scan(&cartBaseBrdAuths).Error
 		if err != nil {
-			enc = enc.NewErrNCode("BrdChg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, errors.New("기본 게시판 권한 설정 정보 조회 오류"))
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, errors.New("기본 게시판 권한 설정 정보 조회 오류"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> len(cartBaseBrdAuths)", len(cartBaseBrdAuths))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> len(cartBaseBrdAuths)", len(cartBaseBrdAuths))
 
 		// 기본권한 설정
 		for _, v := range cartBaseBrdAuths {
@@ -3597,12 +3594,12 @@ func BrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 			crdValid = tx.Updates(&cartBrdAuth)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth)", cartBrdAuths)
-				enc = enc.NewErrNCode("BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth)", cartBrdAuths)
+				enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> Create(&cartBrdAuths)", bcnmafiacommon.E001201059, bcnmafiacommon.E001201059Caus, bcnmafiacommon.E001201059Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth) 정보 동일")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> Updates(&cartBrdAuth) 정보 동일")
 			}
 			crdValid = nil
 		}
@@ -3630,25 +3627,25 @@ func BrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-10-004 게시판 삭제 오청*/ getCartNBrdNEntryAfterCheckBrdAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdDel --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> cartNBrdNEnty", cartNBrdNEnty)
 
 	if len(cartNBrdNEnty.CartBrdRegId) < 1 {
-		enc = enc.NewErrNCode("BrdDel", bcnmafiacommon.E001201061, bcnmafiacommon.E001201061Caus, bcnmafiacommon.E001201061Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel", bcnmafiacommon.E001201061, bcnmafiacommon.E001201061Caus, bcnmafiacommon.E001201061Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 공지사항, 한줄응원 게시판 삭제 불가능
 	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 || strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) == 0 {
-		enc = enc.NewErrNCode("BrdDel --> Compare()", bcnmafiacommon.E001201116, bcnmafiacommon.E001201116Caus, bcnmafiacommon.E001201116Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Compare()", bcnmafiacommon.E001201116, bcnmafiacommon.E001201116Caus, bcnmafiacommon.E001201116Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 요청자가 게시판의 권한자인지 확인
 	if strings.Compare(cartNBrdNEnty.AdmnAuthYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("BrdDel --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, errors.New("게시판 삭제 권한이 없음"))
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, errors.New("게시판 삭제 권한이 없음"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3656,31 +3653,31 @@ func BrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	cartBrd.CartRegId = cartNBrdNEnty.CartRegId
 	cartBrd.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartBrd.BrdNo = pRequest.BrdNo
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdDel --> cartBrd", cartBrd)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> cartBrd", cartBrd)
 	err = db.Limit(1).Find(&cartBrd, &cartBrd).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdDel --> Find(&cartBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Find(&cartBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdDel --> Find(&cartBrd)", cartBrd)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> Find(&cartBrd)", cartBrd)
 
 	// 동일값이어서 업데이트가 안 될 오류를 미리 체크
 	if strings.Compare(cartBrd.BrdStCd, bcnmafiacart.CartBrdUnused) == 0 {
-		enc = enc.NewErrNCode("BrdDel --> Compare(BrdStCd)", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Compare(BrdStCd)", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 게시판 스키마에 삭제코드 적용
 	cartBrd.BrdStCd = bcnmafiacart.CartBrdUnused
 	crdValid = db.Updates(&cartBrd)
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdDel --> Updates(&cartBrd)", cartBrd)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> Updates(&cartBrd)", cartBrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdDel --> Updates(&cartBrd)", bcnmafiacommon.E001201062, bcnmafiacommon.E001201062Caus, bcnmafiacommon.E001201062Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Updates(&cartBrd)", bcnmafiacommon.E001201062, bcnmafiacommon.E001201062Caus, bcnmafiacommon.E001201062Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("BrdDel --> Updates(&cartBrd)", bcnmafiacommon.E001201063, bcnmafiacommon.E001201063Caus, bcnmafiacommon.E001201063Msg, errors.New("게시판 삭제 상태코드 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Updates(&cartBrd)", bcnmafiacommon.E001201063, bcnmafiacommon.E001201063Caus, bcnmafiacommon.E001201063Msg, errors.New("게시판 삭제 상태코드 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -3706,13 +3703,13 @@ func BrdAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-10-005	게시판  권한  정책  조회*/ getCartNBrdNEntryAfterCheckBrdAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdAuthPlcyInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdAuthPlcyInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> cartNBrdNEnty", cartNBrdNEnty)
 
 	cartBrdAuth.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> Scan(&brdsAuth) cartBrdAuth", cartBrdAuth)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> Scan(&brdsAuth) cartBrdAuth", cartBrdAuth)
 	err = db.Select(`cart_brd_auth.cart_mmb_grd_cd 	CartMmbGrdCd
 						, cart_brd_auth.reg 				RegYn
 						, cart_brd_auth.inq 				InqYn
@@ -3724,10 +3721,10 @@ func BrdAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		Model(&cartBrdAuth).
 		Scan(&brdsAuth).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdAuthPlcyInq --> Scan(&brdsAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdAuthPlcyInq --> Scan(&brdsAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> Scan(&brdsAuth) cartBrdAuth", cartBrdAuth)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> Scan(&brdsAuth) cartBrdAuth", cartBrdAuth)
 
 	reply.BrdAuth = brdsAuth
 
@@ -3759,14 +3756,14 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
 	cartNEnty, enc = /*CART-10-002 게시판 등록 요청*/ getCartNEntryWithCheckBrdAdm(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdReg --> getCartNEntryWithCheckBrdAdm()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdReg --> getCartNEntryWithCheckBrdAdm()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdReg --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> cartNEnty", cartNEnty)
 
 	// 요청자가 게시판의 권한자인지 확인
 	if strings.Compare(cartNEnty.AdmnAuthYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("BrdListIdxChg --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, errors.New("게시판 관리 권한이 없음"))
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, errors.New("게시판 관리 권한이 없음"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3776,7 +3773,7 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		Order(`cart_brd.srt_seq`)
 	err = crdValid.Find(&cartBrds).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdListIdxChg --> Compare()", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, errors.New("카르텔의 게시판 목록 조회 오류"))
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Compare()", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, errors.New("카르텔의 게시판 목록 조회 오류"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -3786,12 +3783,12 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -3800,13 +3797,13 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3823,7 +3820,7 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		crdValid = tx.Updates(cartBrd)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("BrdListIdxChg --> Updates(cartBrd)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Caus, bcnmafiacommon.E001201111Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Updates(cartBrd)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Caus, bcnmafiacommon.E001201111Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -3840,7 +3837,7 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		Order(`cart_brd.srt_seq`)
 	err = crdValid.Find(&reply.BrdList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdListIdxChg --> Compare()", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, errors.New("카르텔의 게시판 목록 조회 오류"))
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Compare()", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, errors.New("카르텔의 게시판 목록 조회 오류"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -3871,10 +3868,10 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-15-001	댓글  목록  조회*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentListInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentListInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentListInq --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> cartNBrdNEnty", cartNBrdNEnty)
 
 	subQFrom = db.Select(`post_coment.coment_no      ComentNo
 							, post_coment.coment_reg_id
@@ -3974,7 +3971,7 @@ func PostComentListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 				) select * from cte order by ordstr, ComentLvl, Regdt limit ? offset ?`, subQParent, subQChild, pRequest.Pagerecnum, offset).
 		Scan(&comments).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentListInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentListInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4021,10 +4018,10 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-15-002	댓글  등록  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentReg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -4067,22 +4064,22 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 					on mb.blk_mmb_reg_id = cp.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Limit(1).Find(&postNBlk).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentReg --> Find(&postNBlk)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Find(&postNBlk)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentReg --> Find(&postNBlk)", postNBlk)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> Find(&postNBlk)", postNBlk)
 	if len(postNBlk.CartPostRegId) < 1 {
-		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 차단된 회원은 댓글을 달 수 없음 - 내가 게시자를 차단한 경우 댓글을 달 수 없음. 반대로 나는 게시자를 차단하지 않았지만, 게시자가 나를 차단했을 때는 댓글 작성이 가능하지만, 게시자는 나의 댓글을 볼 수는 없음.
 	if len(postNBlk.BlkMmbRegId) > 0 {
-		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201114, bcnmafiacommon.E001201114Caus, bcnmafiacommon.E001201114Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg", bcnmafiacommon.E001201114, bcnmafiacommon.E001201114Caus, bcnmafiacommon.E001201114Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(postNBlk.CartPostRegId, postNBlk.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentReg --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, postNBlk.CartPostRegId, postNBlk.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentReg --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(pRequest.UprComentNo) > 0 {
@@ -4090,11 +4087,11 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		err = db.Table(`(select * from post_coment where coment_no = ? and del_yn = ?) post_coment`, pRequest.UprComentNo, bcnmafiacart.FlagN).
 			Limit(1).Find(&uprComment).Error
 		if err != nil {
-			enc = enc.NewErrNCode("PostComentReg --> Find(&uprComment)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Find(&uprComment)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if len(uprComment.ComentRegId) < 1 {
-			enc = enc.NewErrNCode("PostComentReg --> Find(&uprComment)", bcnmafiacommon.E001201067, bcnmafiacommon.E001201067Caus, bcnmafiacommon.E001201067Msg, nil)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Find(&uprComment)", bcnmafiacommon.E001201067, bcnmafiacommon.E001201067Caus, bcnmafiacommon.E001201067Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 댓글 하위 답글은 동일 레빌(답글에 답글도 그 하위도 모두 동일)
@@ -4103,7 +4100,7 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	// 댓글 등록 비활성화 확인
 	if strings.Compare(postNBlk.ComentWrtgYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("PostComentReg --> Compare()", bcnmafiacommon.E001201095, bcnmafiacommon.E001201095Caus, bcnmafiacommon.E001201095Msg, errors.New("댓글 등록 비활성화된 게시물"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Compare()", bcnmafiacommon.E001201095, bcnmafiacommon.E001201095Caus, bcnmafiacommon.E001201095Msg, errors.New("댓글 등록 비활성화된 게시물"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4113,12 +4110,12 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -4127,20 +4124,20 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// insert할 댓글 초기화
 	comment.InitPostComment()
 	comment.CartPostRegId = postNBlk.CartPostRegId
-	comment.Coment, enc = getValidTrimComment(pRequest.Coment)
+	comment.Coment, enc = getValidTrimComment(pMmbInfo, pRequest.Coment)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -4152,15 +4149,15 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	comment.DelYn = bcnmafiacart.FlagN
 	comment.PrtsComentRegId = uprComment.ComentRegId
 	comment.Regdt = srvrTime
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentReg --> Create(&comment)", comment)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> Create(&comment)", comment)
 	crdValid = tx.Create(&comment)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentReg --> Create(&comment)", bcnmafiacommon.E001201068, bcnmafiacommon.E001201068Caus, bcnmafiacommon.E001201068Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Create(&comment)", bcnmafiacommon.E001201068, bcnmafiacommon.E001201068Caus, bcnmafiacommon.E001201068Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostComentReg --> Create(&comment)", bcnmafiacommon.E001201069, bcnmafiacommon.E001201069Caus, bcnmafiacommon.E001201069Msg, errors.New("댓글 등록 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Create(&comment)", bcnmafiacommon.E001201069, bcnmafiacommon.E001201069Caus, bcnmafiacommon.E001201069Msg, errors.New("댓글 등록 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -4184,15 +4181,15 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	post.Regr = postNBlk.Regr
 	post.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	post.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentReg --> Updates(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> Updates(&post)", post)
 	crdValid = tx.Updates(&post)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentReg --> Updates(&post)", bcnmafiacommon.E001201068, bcnmafiacommon.E001201068Caus, bcnmafiacommon.E001201068Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Updates(&post)", bcnmafiacommon.E001201068, bcnmafiacommon.E001201068Caus, bcnmafiacommon.E001201068Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostComentReg --> Updates(&post)", bcnmafiacommon.E001201069, bcnmafiacommon.E001201069Caus, bcnmafiacommon.E001201069Msg, errors.New("댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Updates(&post)", bcnmafiacommon.E001201069, bcnmafiacommon.E001201069Caus, bcnmafiacommon.E001201069Msg, errors.New("댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -4218,16 +4215,16 @@ func PostComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 		resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 		if !resultFlag {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentReg --> ConvertStructToMap(pushMsgData)", errMsg)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> ConvertStructToMap(pushMsgData)", errMsg)
 		}
 
 		// Push 발송
 		resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartNewComent, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
 		if !resultFlag {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentReg --> MsgMassTrms", errCd, errMsg)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> MsgMassTrms", errCd, errMsg)
 		}
 	} else {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentReg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "해당 게시물의 작성자가 참여중인 카르텔 회원이 아니므로 알림 발송하지 않음")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentReg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "해당 게시물의 작성자가 참여중인 카르텔 회원이 아니므로 알림 발송하지 않음")
 	}
 
 	return reply, true, "", ""
@@ -4255,16 +4252,16 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-15-003	댓글  수정  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentChg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	post.BltnNo = pRequest.BltnNo
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentChg --> Find(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> Find(&post)", post)
 	err = db.
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
 					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
@@ -4272,13 +4269,13 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
 		Limit(1).Find(&post, &post).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentChg --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentChg --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentChg --> Find(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> Find(&post)", post)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentChg --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, post.CartPostRegId, post.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentChg --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 댓글등록아이디 조회, 권한 : 본인만 가능
@@ -4287,38 +4284,38 @@ func PostComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 					on cp.cart_post_reg_id = post_coment.cart_post_reg_id`, post.CartPostRegId).
 		Limit(1).Find(&comment).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentChg --> Find(&comment)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentChg --> Find(&comment)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if len(comment.ComentRegId) < 1 {
-		enc = enc.NewErrNCode("PostComentChg --> Find(&comment)", bcnmafiacommon.E001201070, bcnmafiacommon.E001201070Caus, bcnmafiacommon.E001201070Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentChg --> Find(&comment)", bcnmafiacommon.E001201070, bcnmafiacommon.E001201070Caus, bcnmafiacommon.E001201070Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if strings.Compare(comment.DelYn, bcnmafiacart.FlagY) == 0 {
-		enc = enc.NewErrNCode("PostComentChg --> Find(&comment)", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentChg --> Find(&comment)", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if strings.Compare(comment.MmbRegId, pMmbInfo.MmbRegId) != 0 {
-		enc = enc.NewErrNCode("PostComentChg --> Find(&comment)", bcnmafiacommon.E001201072, bcnmafiacommon.E001201072Caus, bcnmafiacommon.E001201072Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentChg --> Find(&comment)", bcnmafiacommon.E001201072, bcnmafiacommon.E001201072Caus, bcnmafiacommon.E001201072Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	comment.Coment, enc = getValidTrimComment(pRequest.Coment)
+	comment.Coment, enc = getValidTrimComment(pMmbInfo, pRequest.Coment)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	comment.ComentImgUrl = pRequest.ComentImgUrl
 	comment.PrtsComentRegId = prtsComentRegId
 	comment.Regdt = srvrTime
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentChg --> Updates(&comment)", comment)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> Updates(&comment)", comment)
 	crdValid = db.Updates(&comment)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentReg --> Updates(&comment)", bcnmafiacommon.E001201073, bcnmafiacommon.E001201073Caus, bcnmafiacommon.E001201073Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Updates(&comment)", bcnmafiacommon.E001201073, bcnmafiacommon.E001201073Caus, bcnmafiacommon.E001201073Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostComentReg --> Updates(&comment)", bcnmafiacommon.E001201074, bcnmafiacommon.E001201074Caus, bcnmafiacommon.E001201074Msg, errors.New("댓글 수정 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> Updates(&comment)", bcnmafiacommon.E001201074, bcnmafiacommon.E001201074Caus, bcnmafiacommon.E001201074Msg, errors.New("댓글 수정 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -4349,10 +4346,10 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-15-004	댓글  삭제  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDel --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 댓글 조회
 	err = db.Select(`pc.coment_reg_id
@@ -4379,24 +4376,24 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 					on mnc.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId). // 요청자의 회원등록아이디 - 관리자 권한 확인용
 		Scan(&commentInfo).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentDel --> Scan(&commentInfo)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Scan(&commentInfo)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDel --> Scan(&commentInfo)", commentInfo)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> Scan(&commentInfo)", commentInfo)
 
 	if len(commentInfo.ComentRegId) < 1 {
-		enc = enc.NewErrNCode("PostComentDel --> Scan(&commentInfo)", bcnmafiacommon.E001201070, bcnmafiacommon.E001201070Caus, bcnmafiacommon.E001201070Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Scan(&commentInfo)", bcnmafiacommon.E001201070, bcnmafiacommon.E001201070Caus, bcnmafiacommon.E001201070Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if strings.Compare(commentInfo.DelYn, bcnmafiacart.FlagY) == 0 {
-		enc = enc.NewErrNCode("PostComentDel --> Scan(&commentInfo)", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Scan(&commentInfo)", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 요청자 본인의 댓글이 아니면 삭제 불가
 	if !(strings.Compare(commentInfo.MmbRegId, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201072, bcnmafiacommon.E001201072Caus, bcnmafiacommon.E001201072Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg", bcnmafiacommon.E001201072, bcnmafiacommon.E001201072Caus, bcnmafiacommon.E001201072Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4406,12 +4403,12 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -4420,13 +4417,13 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4445,32 +4442,32 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	postComment.Regdt = commentInfo.Regdt
 	postComment.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	postComment.ComentImgUrl = commentInfo.ComentImgUrl
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDel --> Updates(&postComment)", postComment)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> Updates(&postComment)", postComment)
 
 	crdValid = tx.Updates(&postComment)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentDel --> Updates(&postComment)", bcnmafiacommon.E001201075, bcnmafiacommon.E001201075Caus, bcnmafiacommon.E001201075Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Updates(&postComment)", bcnmafiacommon.E001201075, bcnmafiacommon.E001201075Caus, bcnmafiacommon.E001201075Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostComentDel --> Updates(&postComment)", bcnmafiacommon.E001201076, bcnmafiacommon.E001201076Caus, bcnmafiacommon.E001201076Msg, errors.New("댓글 삭제 상태코드 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Updates(&postComment)", bcnmafiacommon.E001201076, bcnmafiacommon.E001201076Caus, bcnmafiacommon.E001201076Msg, errors.New("댓글 삭제 상태코드 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
 
 	// 게시물 조회
 	post.CartPostRegId = commentInfo.CartPostRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDel --> Find(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> Find(&post)", post)
 	post.BltnNo = pRequest.BltnNo
 	err = tx.Limit(1).Find(&post, &post).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentDel --> Find(&post)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Find(&post)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDel --> Find(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> Find(&post)", post)
 	if len(post.CartPostRegId) < 1 {
-		enc = enc.NewErrNCode("PostComentDel --> Find(&post)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Find(&post)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4479,15 +4476,15 @@ func PostComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	post.ComentTotCnt = post.ComentTotCnt - 1
 	post.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	post.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDel --> Updates(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> Updates(&post)", post)
 	crdValid = tx.Updates(&post)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentDel --> Updates(&post)", bcnmafiacommon.E001201075, bcnmafiacommon.E001201075Caus, bcnmafiacommon.E001201075Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Updates(&post)", bcnmafiacommon.E001201075, bcnmafiacommon.E001201075Caus, bcnmafiacommon.E001201075Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostComentDel --> Updates(&post)", bcnmafiacommon.E001201076, bcnmafiacommon.E001201076Caus, bcnmafiacommon.E001201076Msg, errors.New("댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDel --> Updates(&post)", bcnmafiacommon.E001201076, bcnmafiacommon.E001201076Caus, bcnmafiacommon.E001201076Msg, errors.New("댓글 등록시 게시물의 총댓글 수 증가 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -4516,32 +4513,32 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-15-005	댓글  신고  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentDcl --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentDcl --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDcl --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDcl --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// 댓글번호로 댓글등록아이디 가져오기
 	comment.ComentNo = pRequest.ComentNo
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDcl --> Find(&comment)", comment)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDcl --> Find(&comment)", comment)
 	err = db.Limit(1).Find(&comment, &comment).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentListInq", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentListInq", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDcl --> Find(&comment)", comment)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDcl --> Find(&comment)", comment)
 
 	if len(comment.ComentRegId) < 1 {
-		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201070, bcnmafiacommon.E001201070Caus, bcnmafiacommon.E001201070Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg", bcnmafiacommon.E001201070, bcnmafiacommon.E001201070Caus, bcnmafiacommon.E001201070Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 삭제된 댓글은 수정할 수 없음
 	if strings.Compare(comment.DelYn, bcnmafiacart.FlagY) == 0 {
-		enc = enc.NewErrNCode("PostComentReg", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg", bcnmafiacommon.E001201071, bcnmafiacommon.E001201071Caus, bcnmafiacommon.E001201071Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4551,12 +4548,12 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// 게시물신고사유코드 검사
 	b, e := ExistComCd(db, bcnmafiacart.CdGrpIdComentDclRsn, pRequest.ComentDclRsnCd)
 	if !b {
-		enc = enc.NewErrNCode("PostComentReg --> pRequest.ComentDclRsnCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> pRequest.ComentDclRsnCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	commentDcl.ComentDclRsnCd = pRequest.ComentDclRsnCd
 	commentDcl.Rptdt = srvrTime
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentDcl --> upsert(&commentDcl)", commentDcl)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDcl --> upsert(&commentDcl)", commentDcl)
 	// 댓글신고사유코드 upsert
 	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "coment_reg_id"}, {Name: "mmb_reg_id"}},
@@ -4564,11 +4561,11 @@ func PostComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}).Create(&commentDcl)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentDcl --> upsert(&commentDcl)", bcnmafiacommon.E001201077, bcnmafiacommon.E001201077Caus, bcnmafiacommon.E001201077Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDcl --> upsert(&commentDcl)", bcnmafiacommon.E001201077, bcnmafiacommon.E001201077Caus, bcnmafiacommon.E001201077Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostComentDcl --> upsert(&commentDcl)", bcnmafiacommon.E001201078, bcnmafiacommon.E001201078Caus, bcnmafiacommon.E001201078Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentDcl --> upsert(&commentDcl)", bcnmafiacommon.E001201078, bcnmafiacommon.E001201078Caus, bcnmafiacommon.E001201078Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -4593,10 +4590,10 @@ func PostComentInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-15-006	댓글 정보 조회*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentInfoInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentInfoInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentInfoInq --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> cartNBrdNEnty", cartNBrdNEnty)
 
 	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
@@ -4605,17 +4602,17 @@ func PostComentInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
 		Limit(1).Find(&post).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentInfoInq --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostComentInfoInq --> Find(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> Find(&post)", post)
 	if len(post.CartPostRegId) < 1 {
-		enc = enc.NewErrNCode("PostComentInfoInq --> Find(&post)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&post)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostComentInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, post.CartPostRegId, post.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostComentInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4651,12 +4648,12 @@ func PostComentInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Limit(1).Find(&reply).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostComentInfoInq --> Find(&reply)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&reply)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 차단회원의 게시물은 조회 불가
 	if strings.Compare(reply.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
-		enc = enc.NewErrNCode("PostComentInfoInq --> Compare()", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Compare()", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -4689,10 +4686,10 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-16-001	공감  등록/수정  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostSymptyRegChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostSymptyRegChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	err = db.Select(`cp.cart_post_reg_id 		CartPostRegId
 						, cp.cart_brd_reg_id 		CartBrdRegId
@@ -4729,38 +4726,38 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 					on mb.blk_mmb_reg_id = cp.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Limit(1).Find(&postNBlk).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&postNBlk)", postNBlk)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&postNBlk)", postNBlk)
 	if len(postNBlk.CartPostRegId) < 1 {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 차단된 회원은 댓글을 달 수 없음
 	if len(postNBlk.BlkMmbRegId) > 0 {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201115, bcnmafiacommon.E001201115Caus, bcnmafiacommon.E001201115Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> Find(&postNBlk)", bcnmafiacommon.E001201115, bcnmafiacommon.E001201115Caus, bcnmafiacommon.E001201115Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(postNBlk.CartPostRegId, postNBlk.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostSymptyRegChg --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, postNBlk.CartPostRegId, postNBlk.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostSymptyRegChg --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
 	sympty.CartPostRegId = postNBlk.CartPostRegId
 	sympty.MmbRegId = pMmbInfo.MmbRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
 	crdValid = db.Find(&sympty)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> Find(&sympty)", bcnmafiacommon.E001201079, bcnmafiacommon.E001201079Caus, bcnmafiacommon.E001201079Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> Find(&sympty)", bcnmafiacommon.E001201079, bcnmafiacommon.E001201079Caus, bcnmafiacommon.E001201079Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> Find(&sympty)", sympty)
 	if strings.Compare(sympty.SymptyIconCd, pRequest.SymptyIconCd) == 0 {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> Compare()", bcnmafiacommon.E001201088, bcnmafiacommon.E001201088Caus, bcnmafiacommon.E001201088Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> Compare()", bcnmafiacommon.E001201088, bcnmafiacommon.E001201088Caus, bcnmafiacommon.E001201088Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// TODO : 감정 변경시에도 계속 알려야 하는지 확인 필요
@@ -4783,19 +4780,19 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 				resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 				if !resultFlag {
-					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> ConvertStructToMap(pushMsgData)", errMsg)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> ConvertStructToMap(pushMsgData)", errMsg)
 				}
 
 				// Push 발송
 				resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartNewSympty, pMmbInfo.MmbRegId, "", postNBlk.MmbRegId, pushMsgReqInfo)
 				if !resultFlag {
-					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> MsgMassTrms", errCd, errMsg)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> MsgMassTrms", errCd, errMsg)
 				}
 			} else {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostSymptyRegChg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "해당 게시물의 작성자가 참여중인 카르텔 회원이 아니므로 알림 발송하지 않음")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostSymptyRegChg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "해당 게시물의 작성자가 참여중인 카르텔 회원이 아니므로 알림 발송하지 않음")
 			}
 		} else {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostSymptyRegChg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "자신의 글에는 알림 발송하지 않음")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostSymptyRegChg --> getJoinedYNCart(postNBlk.CartNtryStCd)", "자신의 글에는 알림 발송하지 않음")
 		}
 	}
 	crdValid = nil
@@ -4810,13 +4807,13 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 공감아이콘코드 검사
 	b, e := ExistComCd(db, bcnmafiacart.CdGrpIdSymptyIcon, pRequest.SymptyIconCd)
 	if !b {
-		enc = enc.NewErrNCode("PostComentReg --> pRequest.SymptyIconCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> pRequest.SymptyIconCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	sympty.SymptyIconCd = pRequest.SymptyIconCd
 	sympty.Regdt = srvrTime
 	sympty.Regr = pMmbInfo.MmbRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> upsert(&sympty)", sympty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> upsert(&sympty)", sympty)
 	// upsert 공감아이콘
 	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "cart_post_reg_id"}, {Name: "mmb_reg_id"}},
@@ -4824,12 +4821,12 @@ func PostSymptyRegChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	}).Create(&sympty)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> upsert(&sympty)", bcnmafiacommon.E001201079, bcnmafiacommon.E001201079Caus, bcnmafiacommon.E001201079Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> upsert(&sympty)", bcnmafiacommon.E001201079, bcnmafiacommon.E001201079Caus, bcnmafiacommon.E001201079Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 이미 값이 동일한 경우 upsert되지 않아 rows 가 0이 됨
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostSymptyRegChg --> upsert(&sympty)", bcnmafiacommon.E001201080, bcnmafiacommon.E001201080Caus, bcnmafiacommon.E001201080Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyRegChg --> upsert(&sympty)", bcnmafiacommon.E001201080, bcnmafiacommon.E001201080Caus, bcnmafiacommon.E001201080Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -4854,10 +4851,10 @@ func PostSymptyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-16-002	공감  목록  조회*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostSymptyInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostSymptyInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyInq --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyInq --> cartNBrdNEnty", cartNBrdNEnty)
 
 	err = db.Select(`mi.mmb_no                MmbNo
 						 , nci.img_logic_path     MmbProfNftCrdImgUrl
@@ -4880,10 +4877,10 @@ func PostSymptyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		Order(`mps.regdt desc`).
 		Scan(&symptyList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostSymptyInq --> Scan(&symptyList)", bcnmafiacommon.E001201081, bcnmafiacommon.E001201081Caus, bcnmafiacommon.E001201081Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostSymptyInq --> Scan(&symptyList)", bcnmafiacommon.E001201081, bcnmafiacommon.E001201081Caus, bcnmafiacommon.E001201081Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostSymptyInq --> Scan(&symptyList)", symptyList)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyInq --> Scan(&symptyList)", symptyList)
 
 	reply.SymptyList = symptyList
 
@@ -4911,10 +4908,10 @@ func RegBrdInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
 	cartNEnty, enc = /*CART-17-001	등록용  게시판  목록  조회*/ getCartNEntryWithCheckBrdAdm(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "RegBrdInq --> getCartNEntryWithCheckBrdAdm()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RegBrdInq --> getCartNEntryWithCheckBrdAdm()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "RegBrdInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RegBrdInq --> cartNEnty", cartNEnty)
 
 	// 게시판 상태코드가 '등록'인 게시판 목록을 조회
 	err = db.Select(`cart_brd.brd_no 											BrdNo
@@ -4937,10 +4934,10 @@ func RegBrdInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 		Order(`cart_brd.srt_seq`).
 		Scan(&brds).Error
 	if err != nil {
-		enc = enc.NewErrNCode("RegBrdInq --> Scan(&brds)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RegBrdInq --> Scan(&brds)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "RegBrdInq --> Scan(&brds)", brds)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RegBrdInq --> Scan(&brds)", brds)
 
 	reply.BrdList = brds
 
@@ -4991,7 +4988,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> cartNEnty", cartNEnty)
 
 	// 게시물이 조회되지 않은 경우 게시판 공개여부 확인 확인
 	cardBrd.CartRegId = cartNEnty.CartRegId
@@ -4999,12 +4996,12 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	crdValid = db.Find(&cardBrd, &cardBrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -5056,20 +5053,20 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 	err = crdValid.Find(&post).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostInfoInq --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> Find(&post)", post)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Find(&post)", post)
 	crdValid = nil
 
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(post.CartPostRegId, post.CartPostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, post.CartPostRegId, post.CartPostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 차단회원의 게시물은 조회 불가
 	if strings.Compare(post.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
-		enc = enc.NewErrNCode("PostInfoInq --> Compare()", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Compare()", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5090,7 +5087,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 	// 게시물 첨부파일목록
 	postFile.CartPostRegId = post.CartPostRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFile)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFile)
 	err = db.Select(`pf.apnd_file_dv_cd 														PostApndFileDvCd
 							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	PostFileUrl
 							, pf.file_nm 															PostFileNm
@@ -5105,10 +5102,10 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Scan(&postFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostInfoInq --> Scan(&postFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Scan(&postFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFiles)
 
 	reply.PostFileList = postFiles
 
@@ -5138,10 +5135,10 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			Order(`post_vot.moddt desc, post_vot.regdt desc, post_vot_item.srt_seq asc, post_vot_item_file.reg_seq asc`).
 			Scan(&votsNItems).Error
 		if err != nil {
-			enc = enc.NewErrNCode("PostInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&votsNItems)", votsNItems)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&votsNItems)", votsNItems)
 
 		for i, v := range votsNItems {
 			if i == 0 {
@@ -5180,10 +5177,10 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Order(`mmb_post_sympty.regdt desc`).
 		Scan(&symptyList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&symptyList)", symptyList)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&symptyList)", symptyList)
 
 	reply.SymptyList = symptyList
 
@@ -5280,10 +5277,10 @@ func PostInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
 			Scan(&comments).Error
 		if err != nil {
-			enc = enc.NewErrNCode("PostInfoInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&comments)", comments)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&comments)", comments)
 	}
 
 	reply.ComentList = comments
@@ -5327,10 +5324,10 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-17-003	게시물  등록  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 트랜잭션 시작
 	// DB 트랜잭션 시작
@@ -5338,13 +5335,13 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 			return
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -5353,13 +5350,13 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5368,11 +5365,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 
 	// 요청정보 검사
 	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("PostReg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if !(strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.VotYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("PostReg --> pRequest.VotYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.VotYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> pRequest.VotYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.VotYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5393,16 +5390,16 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Create(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Create(&cartPost)", cartPost)
 
 	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostReg --> Create(&cartPost)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&cartPost)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostReg --> Create(&cartPost)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&cartPost)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -5418,7 +5415,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
-				enc = enc.NewErrNCode("PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
@@ -5429,12 +5426,12 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Create(&postFile)", postFile)
-				enc = enc.NewErrNCode("PostReg --> Create(&postFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Create(&postFile)", postFile)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("PostReg --> Create(&postFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 첨부파일 등록 실패"))
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 첨부파일 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -5446,10 +5443,10 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		// 투표정보 검사
 		switch {
 		case len(pRequest.VotInfo.VotTitle) < 1:
-			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		case len(pRequest.VotList) < 1:
-			enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -5462,19 +5459,19 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		// 투표종료시간
 		endDt, err = convVotDtToKST(pRequest.VotInfo.VotEnddt)
 		if err != nil {
-			enc = enc.NewErrNCode("PostReg --> Parse()", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Parse()", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		kstNow, err = utility.GetUTCNowToKSTNow()
 		if err != nil {
-			enc = enc.NewErrNCode("PostReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> endDt.String()", endDt.String())
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> time.Now().String()", kstNow.String())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> endDt.String()", endDt.String())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> time.Now().String()", kstNow.String())
 		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
 		if kstNow.After(endDt) {
-			enc = enc.NewErrNCode("PostReg --> endDt.After(kstNow)", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> endDt.After(kstNow)", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -5487,23 +5484,23 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		// 투표유형코드 검사
 		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
 		if !b {
-			enc = enc.NewErrNCode("PostReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
 		postVot.VotStCd = bcnmafiacart.VotInProgress
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Create(&postVot)", postVot)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Create(&postVot)", postVot)
 		// 투표정보 등록
 		crdValid = tx.Create(&postVot)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("PostReg --> Create(&postVot)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postVot)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("PostReg --> Create(&postVot)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표정보 등록 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postVot)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표정보 등록 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -5513,7 +5510,7 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			// 투표정보 검사
 			switch {
 			case len(v.VotItemNm) < 1:
-				enc = enc.NewErrNCode("PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			// 투표항목 정보
@@ -5528,12 +5525,12 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			crdValid = tx.Create(&postVotItem)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItem)", postVotItem)
-				enc = enc.NewErrNCode("PostReg --> Create(&postVotItem)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItem)", postVotItem)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postVotItem)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("PostReg --> Create(&postVotItem)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목 등록 실패"))
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postVotItem)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -5551,12 +5548,12 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 				crdValid = tx.Create(&postVotItemFile)
 				err = crdValid.Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Create(&postVotItemFile)", postVotItemFile)
+					enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				if crdValid.RowsAffected < 1 {
-					enc = enc.NewErrNCode("PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목의 첨부파일 등록 실패"))
+					enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg, errors.New("게시물 등록시 투표항목의 첨부파일 등록 실패"))
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				crdValid = nil
@@ -5576,15 +5573,15 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
 	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
 	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Updates(&ntryCart)", ntryCart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -5615,19 +5612,19 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> Scan(&pushIds)", bcnmafiacommon.E001300003, bcnmafiacommon.E001300003Msg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> Scan(&pushIds)", bcnmafiacommon.E001300003, bcnmafiacommon.E001300003Msg)
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> ConvertStructToMap(pushMsgData)", errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> ConvertStructToMap(pushMsgData)", errMsg)
 	}
 
 	// Push 대량 발송
 	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostReg --> MsgMassTrms", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> MsgMassTrms", errCd, errMsg)
 	}
 
 	reply.BrdNo = cartNBrdNEnty.BrdNo
@@ -5661,10 +5658,10 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-17-004	게시물  수정  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostChg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
 	// 게시물 상태 : 게시중
@@ -5683,18 +5680,18 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Find(&cartPost).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostChg --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostChg --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostChg --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostChg --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) != 0 {
-		enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostChg", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5702,7 +5699,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 
 	// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
 	if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 && strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 && cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
-		enc = enc.NewErrNCode("PostChg", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostChg", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5712,12 +5709,12 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -5726,28 +5723,28 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	if strings.Compare(cartPost.FileApndYn, bcnmafiacart.FlagY) == 0 {
 		// 첨부파일 목록 삭제
 		postFile.InitPostFile()
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostChg --> Delete(&postFile)", postFile)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Delete(&postFile)", postFile)
 		crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("PostChg --> Delete(&postFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Delete(&postFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("PostChg --> Delete(&postFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 첨부파일 목록 삭제 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Delete(&postFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 첨부파일 목록 삭제 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -5767,7 +5764,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
 	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("PostChg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	cartPost.FileApndYn = pRequest.FileApndYn
@@ -5780,16 +5777,16 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostChg --> Updates(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Updates(&cartPost)", cartPost)
 
 	crdValid = tx.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostChg --> Updates(&cartPost)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Updates(&cartPost)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostChg --> Updates(&cartPost)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Updates(&cartPost)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -5804,7 +5801,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
-				enc = enc.NewErrNCode("PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
@@ -5815,12 +5812,12 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostChg --> Create(&postFile)", postFile)
-				enc = enc.NewErrNCode("PostChg --> Create(&postFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Create(&postFile)", postFile)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Create(&postFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				enc = enc.NewErrNCode("PostChg --> Create(&postFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 첨부파일 등록 실패"))
+				enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> Create(&postFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 첨부파일 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -5856,10 +5853,10 @@ func PostDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-17-005	게시물  삭제  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDel --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
@@ -5873,19 +5870,19 @@ func PostDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostDel --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 자신의 글인지 확인
 	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewErrNCode("PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5896,15 +5893,15 @@ func PostDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDel --> Updates(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostDel --> Updates(&cartPost)", bcnmafiacommon.E001201086, bcnmafiacommon.E001201086Caus, bcnmafiacommon.E001201086Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Updates(&cartPost)", bcnmafiacommon.E001201086, bcnmafiacommon.E001201086Caus, bcnmafiacommon.E001201086Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostDel --> Updates(&cartPost)", bcnmafiacommon.E001201087, bcnmafiacommon.E001201087Caus, bcnmafiacommon.E001201087Msg, errors.New("게시물 삭제시 상태코드 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Updates(&cartPost)", bcnmafiacommon.E001201087, bcnmafiacommon.E001201087Caus, bcnmafiacommon.E001201087Msg, errors.New("게시물 삭제시 상태코드 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -5936,10 +5933,10 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	// TODO : 게시물 이동에 대한 별도의 권한설정 UI가 없으므로 수정권한으로 판단하도록 함. 추후 이동권한을 별도로 설정하는 경우 변경해야 함. bcnmafiacart.AuthTyChg --> bcnmafiacart.AuthTyMvg
 	cartNBrdNEnty, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostMvg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostMvg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostMvg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostMvg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 현재 게시물의 각종 등록아이디와 이동할 게시판등록아이디 가져오기
 	err = db.Select(`cart_brd.cart_brd_reg_id 	CartRegId
@@ -5964,18 +5961,18 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Find(&regIds).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostMvg --> Find(&regIds)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> Find(&regIds)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostMvg --> Find(&regIds)", regIds)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostMvg --> Find(&regIds)", regIds)
 
 	if len(regIds.CartPostRegId) < 1 {
-		enc = enc.NewErrNCode("PostMvg --> Find(&regIds)", bcnmafiacommon.E001201066, bcnmafiacommon.E001201066Caus, bcnmafiacommon.E001201066Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> Find(&regIds)", bcnmafiacommon.E001201066, bcnmafiacommon.E001201066Caus, bcnmafiacommon.E001201066Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(regIds.CartPostRegId, regIds.CartPostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostMvg --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, regIds.CartPostRegId, regIds.CartPostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostMvg --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -5986,13 +5983,13 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					on com_cd_info.com_cd = cart_brd.brd_typ_cd`, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeSingleLine).
 		Find(&brdNm).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostMvg --> Find(&brdNm)", bcnmafiacommon.E001201090, bcnmafiacommon.E001201090Caus, bcnmafiacommon.E001201090Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> Find(&brdNm)", bcnmafiacommon.E001201090, bcnmafiacommon.E001201090Caus, bcnmafiacommon.E001201090Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostMvg --> Find(&brdNm)", brdNm)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostMvg --> Find(&brdNm)", brdNm)
 
 	if len(brdNm) > 0 {
-		enc = enc.NewErrNCode("PostMvg --> Find(&brdNm)", bcnmafiacommon.E001201091, bcnmafiacommon.E001201091Caus, bcnmafiacommon.E001201091Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> Find(&brdNm)", bcnmafiacommon.E001201091, bcnmafiacommon.E001201091Caus, bcnmafiacommon.E001201091Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -6002,12 +5999,12 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -6016,13 +6013,13 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -6036,14 +6033,14 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
 		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId},
 	})
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostMvg --> UpdateColumns(post) regIds.MvgBrdRegId", regIds.MvgBrdRegId)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostMvg --> UpdateColumns(post) regIds.MvgBrdRegId", regIds.MvgBrdRegId)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostMvg --> UpdateColumns(post)", bcnmafiacommon.E001201092, bcnmafiacommon.E001201092Caus, bcnmafiacommon.E001201092Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> UpdateColumns(post)", bcnmafiacommon.E001201092, bcnmafiacommon.E001201092Caus, bcnmafiacommon.E001201092Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostMvg --> UpdateColumns(post)", bcnmafiacommon.E001201093, bcnmafiacommon.E001201093Caus, bcnmafiacommon.E001201093Msg, errors.New("게시물 이동시 게시물의 게시판 등록아이디 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> UpdateColumns(post)", bcnmafiacommon.E001201093, bcnmafiacommon.E001201093Caus, bcnmafiacommon.E001201093Msg, errors.New("게시물 이동시 게시물의 게시판 등록아이디 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -6057,7 +6054,7 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
 		Find(&reply).Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostMvg --> Find(&replyNos)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> Find(&replyNos)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -6093,7 +6090,7 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdInfoInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> cartNEnty", cartNEnty)
 
 	// 게시물이 조회되지 않은 경우 게시판 공개여부 확인 확인
 	cardBrd.CartRegId = cartNEnty.CartRegId
@@ -6101,12 +6098,12 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	crdValid = db.Find(&cardBrd, &cardBrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -6127,12 +6124,12 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 		Find(&brdInfo)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdInfoInq --> Find(&reply) cartNBrdNEnty.CartBrdRegId", cardBrd.CartBrdRegId)
-		enc = enc.NewErrNCode("BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> Find(&reply) cartNBrdNEnty.CartBrdRegId", cardBrd.CartBrdRegId)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -6149,10 +6146,10 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 		//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 		cartNBrdNEnty, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "BrdInfoInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdInfoInq --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdInfoInq --> cartNBrdNEnty", cartNBrdNEnty)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> cartNBrdNEnty", cartNBrdNEnty)
 
 		err = db.Select(`cba.cart_mmb_grd_cd CartMmbGrdCd
 							, cba.reg				RegYn
@@ -6174,10 +6171,10 @@ func BrdInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 					on cba.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, cartNBrdNEnty.CartMmbGrdCd).
 			Limit(1).Find(&brdAuth).Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> Find(&brdAuth)", brdAuth)
 
 		reply.BrdAuth = brdAuth
 	} else {
@@ -6228,7 +6225,7 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdPostListInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdPostListInq --> cartNEnty", cartNEnty)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.
@@ -6314,10 +6311,10 @@ func BrdPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		Order(`a.Regdt desc, post_file.reg_seq desc`)
 	err = crdValid.Scan(&postNFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("BrdPostListInq --> Scan(&postList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdPostListInq --> Scan(&postList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "BrdPostListInq --> Scan(&postNFiles)", postNFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdPostListInq --> Scan(&postNFiles)", postNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
@@ -6398,15 +6395,15 @@ func PostDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostDcl --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostDcl --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDcl --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrdNEnty.CartBrdRegId
 	cartPost.BltnNo = pRequest.BltnNo
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
 	err = db.Limit(1).Find(&cartPost, &cartPost).
 		Joins(`left join (select * from mmb_ntry_cart where cart_reg_id = ? and mmb_reg_id = ?) mnc
 					on mnc.cart_reg_id = c.cart_reg_id`, cartNBrdNEnty.CartRegId, pMmbInfo.MmbRegId).
@@ -6416,14 +6413,14 @@ func PostDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostDcl --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDcl --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	enc = getErrorMsgForCartPostSt(cartPost.CartPostRegId, cartPost.PostStCd)
+	enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "PostDcl --> getErrorMsgForCartPostSt()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostDcl --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -6435,12 +6432,12 @@ func PostDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	// 게시물신고사유코드 검사
 	b, e := ExistComCd(db, bcnmafiacart.CdGrpIdPostDclRsn, pRequest.PostDclRsnCd)
 	if !b {
-		enc = enc.NewErrNCode("PostComentReg --> pRequest.PostDclRsnCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> pRequest.PostDclRsnCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	mmbPostDcl.PostDclRsnCd = pRequest.PostDclRsnCd
 	mmbPostDcl.Rptdt = srvrTime
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "PostDcl --> upsert(&mmbPostDcl)", mmbPostDcl)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> upsert(&mmbPostDcl)", mmbPostDcl)
 	// 댓글신고사유코드를 변경하여 신고할 경우를 대응하기 위한 upsert
 	crdValid = db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "cart_post_reg_id"}, {Name: "mmb_reg_id"}},
@@ -6448,11 +6445,11 @@ func PostDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	}).Create(&mmbPostDcl)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("PostDcl --> upsert(&mmbPostDcl)", bcnmafiacommon.E001201053, bcnmafiacommon.E001201053Caus, bcnmafiacommon.E001201053Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDcl --> upsert(&mmbPostDcl)", bcnmafiacommon.E001201053, bcnmafiacommon.E001201053Caus, bcnmafiacommon.E001201053Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("PostDcl --> upsert(&mmbPostDcl)", bcnmafiacommon.E001201054, bcnmafiacommon.E001201054Caus, bcnmafiacommon.E001201054Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDcl --> upsert(&mmbPostDcl)", bcnmafiacommon.E001201054, bcnmafiacommon.E001201054Caus, bcnmafiacommon.E001201054Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -6492,7 +6489,7 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrListInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrListInq --> cartNEnty", cartNEnty)
 
 	// 공지사항 목록 조회
 	subQ = db.
@@ -6609,10 +6606,10 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	err = crdValid.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).Scan(&postsNFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&postsNFiles)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&postsNFiles)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrListInq --> Scan(&postsNFiles)", postsNFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrListInq --> Scan(&postsNFiles)", postsNFiles)
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
@@ -6712,7 +6709,7 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> cartNEnty", cartNEnty)
 
 	// 게시물이 조회되지 않은 경우 게시판 공개여부 확인 확인
 	cardBrd.CartRegId = cartNEnty.CartRegId
@@ -6720,20 +6717,20 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	crdValid = db.Find(&cardBrd, &cardBrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> cardBrd", cardBrd)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> cardBrd", cardBrd)
 
 	// 게시판 종류 확인
 	if strings.Compare(cardBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -6782,14 +6779,14 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 	err = crdValid.Find(&noticemttr).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Find(&noticemttr)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Find(&noticemttr)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Find(&noticemttr)", noticemttr)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Find(&noticemttr)", noticemttr)
 
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(noticemttr.CartPostRegId, noticemttr.CartPostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNotiMttrInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, noticemttr.CartPostRegId, noticemttr.CartPostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -6814,14 +6811,14 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 게시물 첨부파일목록
 	postFile.CartPostRegId = noticemttr.CartPostRegId
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&noticemttrsFiles)", postFile)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&noticemttrsFiles)", postFile)
 	err = db.Select(`post_file.apnd_file_dv_cd PostApndFileDvCd, post_file.file_logic_path PostFileUrl, post_file.file_nm PostFileNm`).
 		Model(&postFile).Scan(&noticemttrsFiles).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&noticemttrsFiles)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&noticemttrsFiles)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&noticemttrsFiles)", noticemttrsFiles)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&noticemttrsFiles)", noticemttrsFiles)
 
 	reply.PostFileList = noticemttrsFiles
 	if len(reply.PostFileList) < 1 || reply.PostFileList == nil {
@@ -6848,10 +6845,10 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 					on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`, cartNEnty.CartRegId, pMmbInfo.MmbRegId).
 		Scan(&votsNItems).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&votsNItems)", votsNItems)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&votsNItems)", votsNItems)
 
 	for i, v := range votsNItems {
 		if i == 0 {
@@ -6887,10 +6884,10 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Scan(&symptyList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&symptyList)", symptyList)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&symptyList)", symptyList)
 
 	reply.SymptyList = symptyList
 
@@ -6986,10 +6983,10 @@ func CartNotiMttrInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
 			Scan(&comments).Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartNotiMttrInfoInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&comments)", comments)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&comments)", comments)
 	}
 
 	reply.ComentList = comments
@@ -7035,14 +7032,14 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-19-003	공지사항  등록  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNotiMttrReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 종류 확인
 	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 {
-		enc = enc.NewErrNCode("CartNotiMttrReg --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7052,12 +7049,12 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -7066,13 +7063,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7081,15 +7078,15 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	// 요청정보 검사
 	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if !(strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.VotYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.VotYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.VotYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> pRequest.VotYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.VotYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if !(strings.Compare(pRequest.ComentWrtgYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.ComentWrtgYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.ComentWrtgYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.ComentWrtgYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> pRequest.ComentWrtgYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.VotYn : "+pRequest.ComentWrtgYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7110,16 +7107,16 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&cartPost)", cartPost)
 
 	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrReg", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("CartNotiMttrReg", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -7135,7 +7132,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
-				enc = enc.NewErrNCode("CartNotiMttrReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
@@ -7146,13 +7143,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postFile)", postFile)
-				enc = enc.NewErrNCode("CartNotiMttrReg", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postFile)", postFile)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postFile)", postFile)
-				enc = enc.NewErrNCode("CartNotiMttrReg", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시 첨부파일 등록 실패"))
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postFile)", postFile)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시 첨부파일 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -7164,10 +7161,10 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		// 투표정보 검사
 		switch {
 		case len(pRequest.VotInfo.VotTitle) < 1:
-			enc = enc.NewErrNCode("CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		case len(pRequest.VotList) < 1:
-			enc = enc.NewErrNCode("CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -7181,19 +7178,19 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		// 투표종료시간
 		endDt, err = convVotDtToKST(pRequest.VotInfo.VotEnddt)
 		if err != nil {
-			enc = enc.NewErrNCode("CartNotiMttrReg --> Parse()", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Parse()", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		kstNow, err = utility.GetUTCNowToKSTNow()
 		if err != nil {
-			enc = enc.NewErrNCode("CartNotiMttrReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> utility.GetKSTNow()", bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> endDt.String()", endDt.String())
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> time.Now().String()", kstNow.String())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> endDt.String()", endDt.String())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> time.Now().String()", kstNow.String())
 		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
 		if kstNow.After(endDt) {
-			enc = enc.NewErrNCode("CartNotiMttrReg --> endDt.After(kstNow)", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> endDt.After(kstNow)", bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -7206,23 +7203,23 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		// 투표유형코드 검사
 		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
 		if !b {
-			enc = enc.NewErrNCode("CartNotiMttrReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> pRequest.VotInfo.VotTypCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
 		postVot.VotStCd = bcnmafiacart.VotInProgress
 		postVot.Regdt = srvrTime
 		postVot.Regr = pMmbInfo.MmbRegId
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVot)", postVot)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVot)", postVot)
 		// 투표정보 등록
 		crdValid = tx.Create(&postVot)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVot)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Create(&postVot)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVot)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시 투표정보 등록 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Create(&postVot)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시 투표정보 등록 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -7232,7 +7229,7 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			// 투표정보 검사
 			switch {
 			case len(v.VotItemNm) < 1:
-				enc = enc.NewErrNCode("CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목명", err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			// 투표항목 정보
@@ -7247,13 +7244,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			crdValid = tx.Create(&postVotItem)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItem)", postVotItem)
-				enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItem)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItem)", postVotItem)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Create(&postVotItem)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItem)", postVotItem)
-				enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItem)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시 투표항목 등록 실패"))
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItem)", postVotItem)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Create(&postVotItem)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시 투표항목 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -7271,13 +7268,13 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 				crdValid = tx.Create(&postVotItemFile)
 				err = crdValid.Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg, err)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				if crdValid.RowsAffected < 1 {
-					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
-					enc = enc.NewErrNCode("CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시시 투표항목의 첨부파일 등록 실패"))
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVotItemFile)", postVotItemFile)
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Create(&postVotItemFile)", bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg, errors.New("공지사항 등록시시 투표항목의 첨부파일 등록 실패"))
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				crdValid = nil
@@ -7297,15 +7294,15 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
 	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
 	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Updates(&ntryCart)", ntryCart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("CartNotiMttrReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -7339,19 +7336,19 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					on sender_mi.mmb_reg_id = sender_mnc.mmb_reg_id`, pMmbInfo.MmbNo).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> ConvertStructToMap(pushMsgData)", errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> ConvertStructToMap(pushMsgData)", errMsg)
 	}
 
 	// Push 대량 발송
 	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdCartNotc, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> MsgMassTrms", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> MsgMassTrms", errCd, errMsg)
 	}
 
 	reply.BltnNo = cartPost.BltnNo
@@ -7385,14 +7382,14 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-19-004	공지사항  수정  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNotiMttrChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 종류 확인
 	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7413,19 +7410,19 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Find(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Find(&cartPost)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&cartPost)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&cartPost)", cartPost)
 
 	if len(cartPost.CartPostRegId) < 1 {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Find(&cartPost)", bcnmafiacommon.E001201066, bcnmafiacommon.E001201066Caus, bcnmafiacommon.E001201066Msg, errors.New("게시판에 권한이 없거나, 해당 게시물이 존재하지 않습니다."))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&cartPost)", bcnmafiacommon.E001201066, bcnmafiacommon.E001201066Caus, bcnmafiacommon.E001201066Msg, errors.New("게시판에 권한이 없거나, 해당 게시물이 존재하지 않습니다."))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 자신의 글인지 확인
 	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7435,12 +7432,12 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -7449,13 +7446,13 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7465,11 +7462,11 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewErrNCode("CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 목록 삭제 실패"))
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 목록 삭제 실패"))
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		crdValid = nil
@@ -7489,7 +7486,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
 	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> pRequest.FileApndYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.FileApndYn : "+pRequest.FileApndYn))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	cartPost.FileApndYn = pRequest.FileApndYn
@@ -7501,16 +7498,16 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Updates(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Updates(&cartPost)", cartPost)
 
 	crdValid = tx.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Updates(&cartPost)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Updates(&cartPost)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("CartNotiMttrChg --> Updates(&cartPost)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Updates(&cartPost)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -7525,7 +7522,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
-				enc = enc.NewErrNCode("CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
@@ -7536,13 +7533,13 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			crdValid = tx.Create(&postFile)
 			err = crdValid.Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			if crdValid.RowsAffected < 1 {
-				utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
-				enc = enc.NewErrNCode("CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			crdValid = nil
@@ -7581,14 +7578,14 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-19-005	공지사항  삭제  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNotiMttrDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 종류 확인
 	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 {
-		enc = enc.NewErrNCode("CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201113, bcnmafiacommon.E001201113Caus, bcnmafiacommon.E001201113Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7609,20 +7606,20 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Find(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrDel Find(&cartPost)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel Find(&cartPost)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> Find(&cartPost)", cartPost)
 
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartNotiMttrDel --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrDel --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 자신의 글인지 확인
 	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewErrNCode("CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7633,15 +7630,15 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> Updates(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("CartNotiMttrDel --> Updates(&cartPost)", bcnmafiacommon.E001201100, bcnmafiacommon.E001201100Caus, bcnmafiacommon.E001201100Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Updates(&cartPost)", bcnmafiacommon.E001201100, bcnmafiacommon.E001201100Caus, bcnmafiacommon.E001201100Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("CartNotiMttrDel --> Updates(&cartPost)", bcnmafiacommon.E001201101, bcnmafiacommon.E001201101Caus, bcnmafiacommon.E001201101Msg, errors.New("공지사항 삭제시 상태코드 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Updates(&cartPost)", bcnmafiacommon.E001201101, bcnmafiacommon.E001201101Caus, bcnmafiacommon.E001201101Msg, errors.New("공지사항 삭제시 상태코드 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -7681,7 +7678,7 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherListInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherListInq --> cartNEnty", cartNEnty)
 
 	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).
 		Select(`cart_brd.brd_no 													BrdNo
@@ -7737,10 +7734,10 @@ func OnlneCherListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 	err = crdValid.Scan(&posts).Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Scan(&posts)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Scan(&posts)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherListInq --> Scan(&posts)", posts)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherListInq --> Scan(&posts)", posts)
 
 	reply.PostList = posts
 
@@ -7786,7 +7783,7 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> cartNEnty", cartNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> cartNEnty", cartNEnty)
 
 	// 게시물이 조회되지 않은 경우 게시판 공개여부 확인 확인
 	cardBrd.CartRegId = cartNEnty.CartRegId
@@ -7794,19 +7791,19 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	crdValid = db.Find(&cardBrd, &cardBrd)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
 	if !getJoinedYNCart(cartNEnty.CartNtryStCd) && strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
 
 	// 게시판 종류 확인
 	if strings.Compare(cardBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Compare()", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Compare()", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -7851,18 +7848,18 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	}
 	err = crdValid.Scan(&onlneCherInfo).Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Scan(&onlneCherInfo)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Scan(&onlneCherInfo)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> onlneCherInfo", onlneCherInfo)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> onlneCherInfo", onlneCherInfo)
 	// 차단회원의 게시물은 조회 불가
 	if strings.Compare(onlneCherInfo.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Compare", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Compare", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(onlneCherInfo.CartPostRegId, onlneCherInfo.CartPostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "OnlneCherInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, onlneCherInfo.CartPostRegId, onlneCherInfo.CartPostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherInfoInq --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	reply.BrdNo = onlneCherInfo.BrdNo
@@ -7888,10 +7885,10 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
 		Scan(&symptyList).Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> Scan(&symptyList)", symptyList)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> Scan(&symptyList)", symptyList)
 
 	reply.SymptyList = symptyList
 
@@ -7988,10 +7985,10 @@ func OnlneCherInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
 			Scan(&comments).Error
 		if err != nil {
-			enc = enc.NewErrNCode("OnlneCherInfoInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Scan(&comments)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> Scan(&comments)", comments)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherInfoInq --> Scan(&comments)", comments)
 		reply.ComentList = comments
 	}
 
@@ -8031,14 +8028,14 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-20-003	한줄응원  등록  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "OnlneCherReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherReg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherReg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 한줄응원 게시판여부 확인
 	if cartNBrdNEnty.BrdTypCd != bcnmafiacart.CartBrdTypeSingleLine {
-		enc = enc.NewErrNCode("OnlneCherReg", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -8048,12 +8045,12 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
-			if !enc.Yn() {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
+			if !enc.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -8062,13 +8059,13 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewErrNCode("Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewErrNCode("tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -8092,16 +8089,16 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherReg --> Create(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg --> Create(&cartPost)", cartPost)
 
 	crdValid = tx.Create(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherReg --> Create(&cartPost)", bcnmafiacommon.E001201103, bcnmafiacommon.E001201103Caus, bcnmafiacommon.E001201103Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg --> Create(&cartPost)", bcnmafiacommon.E001201103, bcnmafiacommon.E001201103Caus, bcnmafiacommon.E001201103Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("OnlneCherReg --> Create(&cartPost)", bcnmafiacommon.E001201104, bcnmafiacommon.E001201104Caus, bcnmafiacommon.E001201104Msg, errors.New("한줄응원 등록 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg --> Create(&cartPost)", bcnmafiacommon.E001201104, bcnmafiacommon.E001201104Caus, bcnmafiacommon.E001201104Msg, errors.New("한줄응원 등록 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -8118,15 +8115,15 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	ntryCart.CartAcqsScor = cartNBrdNEnty.CartAcqsScor + scoreInt
 	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
 	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherReg --> Updates(&ntryCart)", ntryCart)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg --> Updates(&ntryCart)", ntryCart)
 	crdValid = tx.Updates(&ntryCart)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg --> Updates(&ntryCart)", bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("OnlneCherReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg --> Updates(&ntryCart)", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, errors.New("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -8157,19 +8154,19 @@ func OnlneCherReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
 	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherReg --> ConvertStructToMap(pushMsgData)", errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg --> ConvertStructToMap(pushMsgData)", errMsg)
 	}
 
 	// Push 대량 발송
 	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
 	if !resultFlag {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherReg --> MsgMassTrms", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg --> MsgMassTrms", errCd, errMsg)
 	}
 
 	reply.BrdNo = cartNBrdNEnty.BrdNo
@@ -8199,14 +8196,14 @@ func OnlneCherChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-20-004	한줄응원  수정  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "OnlneCherChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherChg --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherChg --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherChg --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 종류 확인
 	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
-		enc = enc.NewErrNCode("OnlneCherChg", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherChg", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -8226,19 +8223,19 @@ func OnlneCherChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Find(&cartPost).Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherChg --> Find(&cartPost)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherChg --> Find(&cartPost)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherChg --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherChg --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "OnlneCherChg --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherChg --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 자신의 글인지 확인
 	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewErrNCode("OnlneCherChg --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherChg --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -8265,16 +8262,16 @@ func OnlneCherChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherChg --> Updates(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherChg --> Updates(&cartPost)", cartPost)
 
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherChg --> Updates(&cartPost)", bcnmafiacommon.E001201105, bcnmafiacommon.E001201105Caus, bcnmafiacommon.E001201105Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherChg --> Updates(&cartPost)", bcnmafiacommon.E001201105, bcnmafiacommon.E001201105Caus, bcnmafiacommon.E001201105Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("OnlneCherChg --> Updates(&cartPost)", bcnmafiacommon.E001201106, bcnmafiacommon.E001201106Caus, bcnmafiacommon.E001201106Msg, errors.New("한줄응원 수정 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherChg --> Updates(&cartPost)", bcnmafiacommon.E001201106, bcnmafiacommon.E001201106Caus, bcnmafiacommon.E001201106Msg, errors.New("한줄응원 수정 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -8306,14 +8303,14 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEnty, enc = /*CART-20-005	한줄응원  삭제  요청*/ getCartNBrdNEntryAfterCheckPostAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "OnlneCherDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherDel --> getCartNBrdNEntryAfterCheckPostAuth()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherDel --> cartNBrdNEnty", cartNBrdNEnty)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherDel --> cartNBrdNEnty", cartNBrdNEnty)
 
 	// 게시판 종류 확인
 	if strings.Compare(cartNBrdNEnty.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
-		enc = enc.NewErrNCode("OnlneCherDel", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel", bcnmafiacommon.E001201109, bcnmafiacommon.E001201109Caus, bcnmafiacommon.E001201109Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -8333,19 +8330,19 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 					and cba.cart_mmb_grd_cd = mnc.cart_mmb_grd_cd`, bcnmafiacart.FlagY).
 		Find(&cartPost).Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherDel --> Find(&cartPost)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Find(&cartPost)", bcnmafiacommon.E001201102, bcnmafiacommon.E001201102Caus, bcnmafiacommon.E001201102Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherDel --> Find(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherDel --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostSt(cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "OnlneCherDel --> getErrorMsgForCartPostSt()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherDel --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 자신의 글인지 확인
 	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewErrNCode("OnlneCherDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -8356,15 +8353,15 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
-	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "OnlneCherDel --> Updates(&cartPost)", cartPost)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewErrNCode("OnlneCherDel --> Updates(&cartPost)", bcnmafiacommon.E001201107, bcnmafiacommon.E001201107Caus, bcnmafiacommon.E001201107Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Updates(&cartPost)", bcnmafiacommon.E001201107, bcnmafiacommon.E001201107Caus, bcnmafiacommon.E001201107Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewErrNCode("OnlneCherDel --> Updates(&cartPost)", bcnmafiacommon.E001201108, bcnmafiacommon.E001201108Caus, bcnmafiacommon.E001201108Msg, errors.New("한줄응원 상태 삭제 코드 업데이트 실패"))
+		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Updates(&cartPost)", bcnmafiacommon.E001201108, bcnmafiacommon.E001201108Caus, bcnmafiacommon.E001201108Msg, errors.New("한줄응원 상태 삭제 코드 업데이트 실패"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil

@@ -31,7 +31,7 @@ func GetComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComGrpCd string) (
 	d = d.Where("use_yn = 'Y'")
 	d = d.Order("srt_seq")
 	if err := d.Scan(&comCdInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, comCdInqReply
 	}
 	comCdInqReply.ComCdList = append(comCdInqReply.ComCdList, comCdInfo)
@@ -68,13 +68,13 @@ func GetMenuComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMenuCd string)
 	rows, err := d.Scan(&comCdGrpList).Rows()
 	defer rows.Close()
 	if err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, comGrpCdList
 	}
 
 	for rows.Next() {
 		if err := db.ScanRows(rows, &comCdGrpInfo).Error; err != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdGrpList", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, comGrpCdList
 		}
 		d1 := db.Select("com_cd,com_cd_nm")
@@ -83,7 +83,7 @@ func GetMenuComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMenuCd string)
 		d1 = d1.Where("use_yn = 'Y'")
 		d1 = d1.Order("srt_seq")
 		if err := d1.Scan(&comCdList).Error; err != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "GetComCdList-->comCdList", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdList", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, comGrpCdList
 		}
 

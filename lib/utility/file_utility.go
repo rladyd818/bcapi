@@ -372,7 +372,7 @@ func AwsS3Client() *s3.Client {
 		config.WithRegion(useConfig.AwsBucketInfoAwsRegion),
 	)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
 		return nil
 	}
 
@@ -386,7 +386,7 @@ func AwsS3PresignClient() *s3.PresignClient {
 		config.WithRegion(useConfig.AwsBucketInfoAwsRegion),
 	)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
 		return nil
 	}
 
@@ -408,10 +408,10 @@ func AwsS3PresingnUpLoadFile(pAwsBucketName string, pKey string) (bool, string) 
 	// presign url 생성
 	resp, err := s3Client.PresignPutObject(context.TODO(), input)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->PresignPutObject", err)
 		return false, ""
 	}
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->resp.URL", resp.URL)
 
 	return true, resp.URL
 }
@@ -431,10 +431,10 @@ func AwsS3PresingnDownLoadFile(pAwsBucketName string, pKey string) (bool, string
 	// presign url 생성
 	resp, err := s3Client.PresignGetObject(context.TODO(), input)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "PSDownLoadFile->PresignGetObject", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PSDownLoadFile->PresignGetObject", err)
 		return false, ""
 	}
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PSDownLoadFile->resp.URL", resp.URL)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PSDownLoadFile->resp.URL", resp.URL)
 
 	return true, resp.URL
 }
@@ -519,18 +519,18 @@ func AwsS3DeleteFile(pAwsBucketName string, pKey string) bool {
 	// presign url 생성
 	out, err := s3Client.DeleteObject(context.TODO(), input)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", err)
 		return false
 	}
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.DeleteMarker", out.DeleteMarker)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.RequestCharged", out.RequestCharged)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", pAwsBucketName+" 버킷의 '"+pKey+"' 파일 삭제 완료")
+	PrintLog(nil, bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.DeleteMarker", out.DeleteMarker)
+	PrintLog(nil, bcncommon.SystemLogDebug, "AwsS3DeleteFile->out.RequestCharged", out.RequestCharged)
+	PrintLog(nil, bcncommon.SystemLogDebug, "AwsS3DeleteFile->DeleteObject", pAwsBucketName+" 버킷의 '"+pKey+"' 파일 삭제 완료")
 
 	return true
 }
 
 // AwsS3UploadLocalFile 로컬파일을 버킷에 업로드
-func AwsS3UploadLocalFile(qrFileName string, bucket int, bucketUrl string) (url string, enc *ErrNCode) {
+func AwsS3UploadLocalFile(info interface{}, qrFileName string, bucket int, bucketUrl string) (url string, enc *ErrNCode) {
 	var (
 		s3Info       S3Info
 		uploadOutput *manager.UploadOutput
@@ -549,13 +549,13 @@ func AwsS3UploadLocalFile(qrFileName string, bucket int, bucketUrl string) (url 
 	// s3 설정
 	err = s3Info.SetConfigByKey()
 	if err != nil {
-		return url, enc.NewErrNCode("AwsS3UploadLocalFile --> AwsS3PresingnUpLoadFile", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
+		return url, enc.NewTxSuccess(info, "AwsS3UploadLocalFile --> AwsS3PresingnUpLoadFile", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
 	}
 
 	// upload file
 	uploadOutput, err = s3Info.UploadFileByFileName(qrFileName, qrFileName, bucketUrl)
 	if err != nil {
-		return url, enc.NewErrNCode("AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+		return url, enc.NewTxSuccess(info, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
 	}
 	SprintfLog(bcncommon.SystemLogDebug, "AwsS3UploadLocalFile --> s3Info.UploadFile uploadOutput.Location", uploadOutput.Location)
 

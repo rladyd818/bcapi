@@ -76,10 +76,10 @@ func socCertFakeReq(c *gin.Context) {
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 		socialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.SocCertFk(tokenKey, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertFakeReq))
 
-		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
-		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "resultFlag", resultFlag)
-		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
-		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogInfo, "socialCertfcReply", socialCertfcReply)
+		utility.PrintLog(nil, bcncommon.SystemLogInfo, "resultFlag", resultFlag)
+		utility.PrintLog(nil, bcncommon.SystemLogInfo, "errCd", errCd)
+		utility.PrintLog(nil, bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -173,7 +173,7 @@ func delMbrReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.DelMbrInfoReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -249,7 +249,7 @@ func revokeApple(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.RevokeAppleReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -259,7 +259,7 @@ func revokeApple(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -308,7 +308,7 @@ func testPanic(c *gin.Context) {
 		enc := bizmafiaservice.EventPanic(mmbInfo, reqInfo.D.(*bmlmafiamem.PanicReq))
 
 		// 정상 처리 및 오류 정보 회신
-		if !enc.Yn() {
+		if !enc.TxSucess() {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),

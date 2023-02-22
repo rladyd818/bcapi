@@ -658,3 +658,219 @@ type FaqInfo struct {
 	Title string `json:"title"`    // 제목
 	Ctt   string `json:"contents"` // 내용
 }
+
+/***************************** redis utility with pinpoint example ********************************/
+/**************************************************************************************************/
+package utility
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"time"
+
+	"github.com/go-redis/redis"
+	ppgoredis "github.com/pinpoint-apm/pinpoint-go-agent/plugin/goredis"
+)
+
+// 패키지 로드시 초기화
+func init() {
+	// 개발/운영모드 환경설정 가져오기
+	useConfig = GetConfig()
+}
+
+type RedisClient struct {
+	c *ppgoredis.Client
+}
+
+// RedisClusterClient : struct
+type RedisClusterClient struct {
+	c *ppgoredis.ClusterClient
+}
+
+func (rc *RedisClient) WithContext(ctx context.Context) *RedisClient {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	rc.c = rc.c.WithContext(ctx)
+
+	return rc
+}
+
+// RedisInit : get the redis client
+func RedisInit() *RedisClient {
+
+	var RClient = &RedisClient{}
+
+	if strings.Compare(useConfig.RedisMode, "S") == 0 {
+		c := ppgoredis.NewClient(&redis.Options{
+			Addr:     useConfig.RedisServerIP[0],
+			Password: useConfig.RedisServerPassword,
+			DB:       0,
+			// DialTimeout:  time.Second,
+			// ReadTimeout:  time.Second,
+			// WriteTimeout: time.Second,
+			PoolSize: 80,
+		})
+
+		if err := c.Ping().Err(); err != nil {
+			panic("Unable to connect to redis " + err.Error())
+		}
+		RClient.c = c
+	}
+
+	if strings.Compare(useConfig.RedisMode, "E") == 0 {
+
+		opt, err := redis.ParseURL("redis://mafia-prd:reappay@mafia!@#$1234@elasticache-mafia-bnd-prd-0001-001.elasticache-mafia-bnd-prd.ctxb30.apn2.cache.amazonaws.com:6379/<db>")
+		if err != nil {
+			panic("Unable to connect to redis ParseURL" + err.Error())
+		}
+
+		c := ppgoredis.NewClient(opt)
+
+		if err := c.Ping().Err(); err != nil {
+			panic("Unable to connect to redis " + err.Error())
+		}
+		RClient.c = c
+	}
+
+	// if strings.Compare(useConfig.RedisMode, "C") == 0 {
+	// 	var RClusterClient = &RedisClusterClient{}
+	// 	c := redis.NewClusterClient(&redis.ClusterOptions{
+	// 		Addrs:    useConfig.RedisServerIP,
+	// 		Password: useConfig.RedisServerPassword,
+	// 	})
+	// 	if err := c.Ping().Err(); err != nil {
+	// 		panic("Unable to connect to redis " + err.Error())
+	// 	}
+	// 	RClusterClient.c = c
+	// 	return RClusterClient
+	// }
+
+	return RClient
+}
+
+//GetKey get key
+func (pClient *RedisClient) GetKey(key string, src interface{}) error {
+	val, err := pClient.c.Get(key).Result()
+	if err == redis.Nil || err != nil {
+		return err
+	}
+	err = json.Unmarshal([]byte(val), &src)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//SetKey set key
+func (pClient *RedisClient) SetKey(key string, value interface{}, expiration time.Duration) error {
+	cacheEntry, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	err = pClient.c.Set(key, cacheEntry, expiration).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//DelKey delete key
+func (pClient *RedisClient) DelKey(key string) error {
+	err := pClient.c.Del(key).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//Keys search keys with the given pattern
+func (pClient *RedisClient) Keys(pattern string) ([]string, error) {
+	return pClient.c.Keys(pattern).Result()
+}
+
+//Rename rename key
+func (pClient *RedisClient) Rename(key string, newKey string) error {
+	return pClient.c.Rename(key, newKey).Err()
+}
+
+//Close :
+func (pClient *RedisClient) Close() {
+	pClient.c.Close()
+}
+
+// RedisClusterClientInit : get the redis client
+func RedisClusterClientInit() *RedisClusterClient {
+
+	var RClusterClient = &RedisClusterClient{}
+
+	if strings.Compare(useConfig.RedisMode, "C") == 0 {
+		c := ppgoredis.NewClusterClient(&redis.ClusterOptions{
+			Addrs:    useConfig.RedisServerIP,
+			Password: useConfig.RedisServerPassword,
+		})
+		if err := c.Ping().Err(); err != nil {
+			panic("Unable to connect to redis " + err.Error())
+		}
+		RClusterClient.c = c
+	}
+
+	return RClusterClient
+}
+
+//GetKey get key
+func (pClient *RedisClusterClient) GetKey(key string, src interface{}) error {
+	val, err := pClient.c.Get(key).Result()
+	if err == redis.Nil || err != nil {
+		return err
+	}
+	err = json.Unmarshal([]byte(val), &src)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//SetKey set key
+func (pClient *RedisClusterClient) SetKey(key string, value interface{}, expiration time.Duration) error {
+	cacheEntry, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	err = pClient.c.Set(key, cacheEntry, expiration).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//DelKey delete key
+func (pClient *RedisClusterClient) DelKey(key string) error {
+	err := pClient.c.Del(key).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+//Keys search keys with the given pattern
+func (pClient *RedisClusterClient) Keys(pattern string) ([]string, error) {
+	return pClient.c.Keys(pattern).Result()
+}
+
+//Rename rename key
+func (pClient *RedisClusterClient) Rename(key string, newKey string) error {
+	return pClient.c.Rename(key, newKey).Err()
+}
+
+//Close :
+func (pClient *RedisClusterClient) Close() {
+	pClient.c.Close()
+}
+
+// usage
+rClient := utility.RedisInit().WithContext(r.Context())
+
+/***************************** redis utility with pinpoint example ********************************/
+/**************************************************************************************************/
