@@ -54,16 +54,6 @@ type stakingRewardCtx struct {
 	cumErrNum int
 }
 
-//func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
-//	s, err = b.NewPeriodicWorkSchedule("daily", "09h00m00s", setWork4StakingReward, tag)
-//	if err != nil {
-//		utility.PrintLog(nil, bcncommon.SystemLogError, "setSchedule4StakingReward->NewPeriodicWorkSchedule", err)
-//		return nil, err
-//	}
-//
-//	return s, nil
-//}
-
 func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
 	_ = bachExecCd
 

@@ -17,8 +17,7 @@ type routineCtx struct {
 }
 
 type Work struct {
-	batch    *Batch
-	schedule *Schedule
+	batch *Batch
 
 	//-> not protected by mutex... DO NOT CHANGE in PeriodicFunc/TimerFunc!
 	tag string
@@ -52,7 +51,6 @@ func newPeriodicWork(b *Batch, period time.Duration, pf PeriodicFunc, lf ListFun
 
 	w := Work{
 		batch:       b,
-		schedule:    nil,
 		ctx:         nil,
 		cancel:      nil,
 		pf:          pf,
