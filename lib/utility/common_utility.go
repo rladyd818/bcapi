@@ -41,6 +41,7 @@ const charset = "abcdefghijklmnopqrstuvwxyz" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345
 const numberset = "0123456789"
 
 var useConfig bmlcommon.SysUseConfig
+var isLoadedConfig bool
 var seededRand *rand.Rand = rand.New(rand.NewSource(time.Now().UnixNano()))
 
 // 패키지 로드시 초기화
@@ -107,8 +108,13 @@ func MakeFileLogPathName(pLogType string, pLogPath string, pLogFileName string) 
 // GetConfig :
 func GetConfig() bmlcommon.SysUseConfig {
 
+	// 최초 한번만 로드. 이미 로드 상태이면 useConfig 반환
+	if isLoadedConfig {
+		return useConfig
+	}
+
+	//var useConfig bmlcommon.SysUseConfig
 	var config bmlcommon.APIConfig
-	var useConfig bmlcommon.SysUseConfig
 	yamlFilePath, _ := filepath.Abs("./config.yml")
 	yamlFile, err := ioutil.ReadFile(yamlFilePath)
 	if err != nil {
@@ -357,6 +363,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.CartRegIds = config.LocalService.AutoNtryCart.CartRegIds
 	default:
 	}
+
+	isLoadedConfig = true
+
 	return useConfig
 }
 
@@ -426,7 +435,6 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...interf
 			}
 		}
 	}
-
 }
 
 func getTail(str string, div string) string {
