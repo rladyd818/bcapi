@@ -81,13 +81,13 @@ type EvntProcReqInfo struct {
 
 // 투표이벤트처리요청정보
 type VotEvntProcReqInfo struct {
-	MmbRegId    string        `json:"member_reg_id"`           //회원등록ID
-	EvntCd      string        `json:"event_code"`              //이벤트코드
-	VotPtcnList []votPtcnInfo `json:"vote_participation_list"` //투표참여목록
+	MmbNo       string        `json:"member_number" binding:"required"` //회원번호
+	EvntCd      string        `json:"event_code" binding:"required"`    //이벤트코드
+	VotPtcnList []votPtcnInfo `json:"vote_participation_list"`          //투표참여목록
 }
 
 // 투표참여정보
 type votPtcnInfo struct {
-	VotOptoNo   string `json:"vote_optiop_number"` //투표선택지번호
-	VotChoValue string `json:"vote_choice_value"`  //투표선택값
+	VotOptoNo   string `json:"vote_optiop_number" binding:"required"` //투표선택지번호
+	VotChoValue string `json:"vote_choice_value" binding:"required"`  //투표선택값
 }
