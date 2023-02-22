@@ -249,11 +249,11 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -409,11 +409,11 @@ func EvntDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngevt
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -680,11 +680,11 @@ func EvntSettpScrnAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -775,11 +775,11 @@ func EvntSettpScrnDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -966,11 +966,11 @@ func EvntMmbNtryCartAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -1075,11 +1075,11 @@ func EvntMmbNtryCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -1297,11 +1297,11 @@ func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -1388,11 +1388,11 @@ func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -1553,7 +1553,7 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> len(votEvnt.VotEvntNo) > 0", len(votEvnt.VotEvntNo) > 0)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> len(votEvnt.VotEvntNo) > 0", len(votEvnt.VotEvntNo) > 0)
 
 	// 투표 번호 유무에 따른 분기
 	if len(votEvnt.VotEvntNo) > 0 {
@@ -1630,7 +1630,7 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 						votEvntOptosDel[len(votEvntOptosDel)-1] = dbmlmafiaevt.VotEvntOpto{}
 						votEvntOptosDel = votEvntOptosDel[:len(votEvntOptosDel)-1]
 
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 업데이트할 항목", votEvntOpto.ItemNm)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 업데이트할 항목", votEvntOpto.ItemNm)
 						continue
 					}
 				}
@@ -1648,7 +1648,7 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				votEvntOpto.Regdt = srvrTime
 				votEvntOpto.Regr = pAdmnInfo.AdmnRegId
 
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOpto 업데이트시 추가할 항목", votEvntOpto.ItemNm)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOpto 업데이트시 추가할 항목", votEvntOpto.ItemNm)
 
 				votEvntOptos = append(votEvntOptos, votEvntOpto)
 			}
@@ -1678,7 +1678,7 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			votEvntOpto.Regdt = srvrTime
 			votEvntOpto.Regr = pAdmnInfo.AdmnRegId
 
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 신규 항목", votEvntOpto.ItemNm)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "EvntVotInfoSave --> votEvntOptos 신규 항목", votEvntOpto.ItemNm)
 
 			votEvntOptos = append(votEvntOptos, votEvntOpto)
 		}
@@ -1693,11 +1693,11 @@ func EvntVotInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return
@@ -1834,11 +1834,11 @@ func EvntVotInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
 		if enc != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.Yn(), enc.Name(), enc.Error())
 			if !enc.Yn() {
 				tx.Rollback()
 				return

@@ -15,32 +15,32 @@ import (
 	"gorm.io/gorm"
 )
 
-func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
-
-	//// 로그인, 인증
-	//rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	//{
-	//	// 통합 로그인 api 들 - 테스트용
-	//	rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
-	//	rgAthctnAPIs.GET("/logout/:provider", logout)
-	//	rgAthctnAPIs.GET("/auth/:provider", cmpltUsrAthtcn)
-	//	// 인증코드를 요청 후 콜백되는 함수
-	//	// 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
-	//	// 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
-	//	rgAthctnAPIs.GET("/auth/:provider/callback1", getAuthCode)
-	//	rgAthctnAPIs.GET("/test", reqAuth)
-	//	rgAthctnAPIs.POST("/delmbr", delMbrReq)        // 회원 hard 삭제 - 테스트
-	//	rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)   // 삭제 회원의 카르텔 흔적 청소
-	//	rgAthctnAPIs.POST("/revokeApple", revokeApple) // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
-	//}
-	//
-	//rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
-	//{
-	//	rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
-	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
-	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
-	//}
-}
+//func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
+//
+//	// 로그인, 인증
+//	rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+//	{
+//		// 통합 로그인 api 들 - 테스트용
+//		rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
+//		rgAthctnAPIs.GET("/logout/:provider", logout)
+//		rgAthctnAPIs.GET("/auth/:provider", cmpltUsrAthtcn)
+//		// 인증코드를 요청 후 콜백되는 함수
+//		// 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
+//		// 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
+//		rgAthctnAPIs.GET("/auth/:provider/callback1", getAuthCode)
+//		rgAthctnAPIs.GET("/test", reqAuth)
+//		rgAthctnAPIs.POST("/delmbr", delMbrReq)        // 회원 hard 삭제 - 테스트
+//		rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)   // 삭제 회원의 카르텔 흔적 청소
+//		rgAthctnAPIs.POST("/revokeApple", revokeApple) // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
+//	}
+//
+//	rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+//	{
+//		rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
+//		rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
+//		rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
+//	}
+//}
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어
 func FakeValidator() gin.HandlerFunc {
@@ -77,7 +77,7 @@ func FakeValidator() gin.HandlerFunc {
 			var wrapedD WrapedD
 			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", err.Error()))
 				return
 			}
@@ -150,8 +150,8 @@ func FakeValidator() gin.HandlerFunc {
 
 			// 회원 정보 검색
 			if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 			}
 
 			if len(mmbInfo.MmbRegId) == 0 {
@@ -162,10 +162,10 @@ func FakeValidator() gin.HandlerFunc {
 			// 회원 정보 조회
 			//resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
 			//if !resultFlag {
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
 			//	c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "회원 정보 조회 실패 - 토큰의 회원등록아이디"+tokenInfo.TokenMmbRegID))
 			//  return
 			//}
@@ -177,13 +177,13 @@ func FakeValidator() gin.HandlerFunc {
 
 		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "errCd", errCd)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+				utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
 				return
 			}
@@ -191,11 +191,11 @@ func FakeValidator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
 			return
 		} else {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
 			return
 		}

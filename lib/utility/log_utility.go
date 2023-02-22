@@ -1,33 +1,18 @@
 package utility
 
 import (
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	"context"
-	"gorm.io/gorm/logger"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strconv"
-	"time"
-
 	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bytes"
 	"encoding/json"
-	"fmt"
 	//"github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
-	"github.com/nikoksr/notify"
-	"github.com/nikoksr/notify/service/telegram"
-	"github.com/rs/zerolog"
-	"github.com/rs/zerolog/pkgerrors"
 	"io/ioutil"
-	"runtime/debug"
 	"strings"
-	"sync"
 )
 
 func init() {
-	InitLogger()
+	//InitLogger()
 }
 
 // gin 응답 본문 로그 객체
@@ -63,7 +48,6 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 			err      error
 			mmbInfo  bmlmafiamem.MmbInfo
 		)
-		mmbInfo.InitMmbInfo()
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		// 디버그 모드일 때만 동작
@@ -72,7 +56,7 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		}
 
 		// 요청 토큰
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
+		PrintLog(nil, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
 
 		// c.Request.Body 복사
 		byteBody, _ = ioutil.ReadAll(c.Request.Body)
@@ -81,25 +65,25 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		if len(byteBody) > 0 {
 			reqBody, err = PrettyString(string(byteBody))
 			if err != nil {
-				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
-				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+				PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+				PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 			}
 		}
 		//reqBody = string(byteBody)
-		//PrintLog(bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+		PrintLog(mmbInfo, bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
 
-		Logger.Debug().
-			Str("sessionToken", mmbInfo.SessionToken).
-			Str("mmbNo", mmbInfo.MmbNo).
-			Str("logKey", ":::::::::::::: API Request").
-			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
-			Msg(fmt.Sprintln(reqBody))
-		Logger.Debug().
-			Str("sessionToken", mmbInfo.SessionToken).
-			Str("mmbNo", mmbInfo.MmbNo).
-			Str("logKey", ":::::::::::::: API Request").
-			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
-			Msg(string(byteBody))
+		//Logger.Debug().
+		//	Str("sessionToken", mmbInfo.SessionToken).
+		//	Str("mmbNo", mmbInfo.MmbNo).
+		//	Str("logKey", ":::::::::::::: API Request").
+		//	Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+		//	Msg(fmt.Sprintln(reqBody))
+		//Logger.Debug().
+		//	Str("sessionToken", mmbInfo.SessionToken).
+		//	Str("mmbNo", mmbInfo.MmbNo).
+		//	Str("logKey", ":::::::::::::: API Request").
+		//	Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+		//	Msg(string(byteBody))
 	}
 }
 
@@ -112,7 +96,6 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 			err     error
 			mmbInfo bmlmafiamem.MmbInfo
 		)
-		mmbInfo.InitMmbInfo()
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		// 디버그 모드일 때만 동작
@@ -126,28 +109,29 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		if blw.body.Len() > 0 {
 			res, err = PrettyString(blw.body.String())
 			if err != nil {
-				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-				PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+				PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+				PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 			}
 		}
 		//res = blw.body.String()
-		//PrintLog(bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
+		PrintLog(mmbInfo, bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
 
-		Logger.Debug().
-			Str("sessionToken", mmbInfo.SessionToken).
-			Str("mmbNo", mmbInfo.MmbNo).
-			Str("logKey", "API Response ::::::::::::::").
-			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
-			Msg(fmt.Sprintln(res))
-		Logger.Debug().
-			Str("sessionToken", mmbInfo.SessionToken).
-			Str("mmbNo", mmbInfo.MmbNo).
-			Str("logKey", "API Response ::::::::::::::").
-			Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
-			Msg(blw.body.String())
+		//Logger.Debug().
+		//	Str("sessionToken", mmbInfo.SessionToken).
+		//	Str("mmbNo", mmbInfo.MmbNo).
+		//	Str("logKey", "API Response ::::::::::::::").
+		//	Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+		//	Msg(fmt.Sprintln(res))
+		//Logger.Debug().
+		//	Str("sessionToken", mmbInfo.SessionToken).
+		//	Str("mmbNo", mmbInfo.MmbNo).
+		//	Str("logKey", "API Response ::::::::::::::").
+		//	Str("APIPath", useConfig.AuthConfig.SvcURL+c.FullPath()).
+		//	Msg(blw.body.String())
 	}
 }
 
+/*
 // GUIDE DOCS - https://betterstack.com/community/guides/logging/zerolog/
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
@@ -351,53 +335,6 @@ func InitLogger() {
 }
 
 // PrintLog :
-func PrintLog_new(pLogMode string, pLogKey string, args ...interface{}) {
-
-	var (
-		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
-	)
-
-	// log level
-	switch pLogMode {
-	case bcncommon.SystemLogInfo:
-		logEvt = Logger.Info()
-	case bcncommon.SystemLogDebug:
-		logEvt = Logger.Debug()
-	case bcncommon.SystemLogTrace:
-		logEvt = Logger.Trace()
-	case bcncommon.SystemLogWarn:
-		logEvt = Logger.Warn()
-	case bcncommon.SystemLogError:
-		// 에러인 경우 함수 콜러 스택 모두 출력
-		logEvt = Logger.Error()
-	}
-
-	if len(pLogKey) > 0 {
-		logEvt.Str("logKey", pLogKey)
-	}
-
-	var c int
-	if args == nil || len(args) < 1 {
-		c = 1
-	} else {
-		c = len(args)
-	}
-	pc, fn, line, _ := runtime.Caller(c)
-
-	logEvt.Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()")
-	logEvt.Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line))
-
-	logEvt = logEvt.Stack().Caller(c)
-
-	if len(args) > 0 {
-		//logEvt.Msg(fmt.Sprint(args...))
-		logEvt.Msgf("", args...)
-	} else {
-		logEvt.Send()
-	}
-}
-
-// PrintLog :
 func PrintLog(pSt string, pMmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
 
 	var (
@@ -584,3 +521,4 @@ func (d *GormLogger) Trace(ctx context.Context, begin time.Time, fc func() (sql 
 		Err(err).
 		Send()
 }
+*/

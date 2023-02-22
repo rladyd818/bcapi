@@ -57,7 +57,7 @@ type stakingRewardCtx struct {
 //func setSchedule4StakingReward(b *batch.Batch, tag string) (s *batch.Schedule, err error) {
 //	s, err = b.NewPeriodicWorkSchedule("daily", "09h00m00s", setWork4StakingReward, tag)
 //	if err != nil {
-//		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setSchedule4StakingReward->NewPeriodicWorkSchedule", err)
+//		utility.PrintLog(nil, bcncommon.SystemLogError, "setSchedule4StakingReward->NewPeriodicWorkSchedule", err)
 //		return nil, err
 //	}
 //
@@ -69,7 +69,7 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "SetWork4StakingReward", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -88,7 +88,7 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 
 	w, err = b.NewPeriodicWork(stakingRewardPeriod, stakingRewardPeriodicFunc, stakingRewardListFunc, stakingRewardMaxRoutineNum, workName, true)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "SetWork4StakingReward->NewPeriodicWork", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SetWork4StakingReward->NewPeriodicWork", err)
 		return nil, err
 	}
 
@@ -99,7 +99,7 @@ func setWork4StakingReward(b *batch.Batch, workName, bachExecCd string, workArg 
 
 func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, err error) {
 	if availNum < 1 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "stakingRewardListFunc", "availNum is zero... DB is abnormal? Or, network is slow?")
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "stakingRewardListFunc", "availNum is zero... DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
@@ -117,7 +117,7 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 				argList = nil
 			}
 
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardListFunc", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardListFunc", "PANIC...", r)
 
 			workCtx.cumErrNum++
 			if workCtx.cumErrNum > stakingRewardMaxCumErrNum {
@@ -148,7 +148,7 @@ func stakingRewardListFunc(w *batch.Work, availNum int) (argList []interface{}, 
 			dbMmbSrch = dbMmbSrch.Order("ntrydt ASC").Offset(workCtx.loadedNum).Limit(num2Read)
 			dbMmbSrch = dbMmbSrch.Find(&mmbList)
 			if dbMmbSrch.Error != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardListFunc->dbMmbSrch", "Failed to find member list", err)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardListFunc->dbMmbSrch", "Failed to find member list", err)
 				workCtx.cumErrNum++
 				if workCtx.cumErrNum >= stakingRewardMaxCumErrNum {
 					return nil, batch.ErrStateError
@@ -214,7 +214,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		}
 
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -253,7 +253,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		// insert staking reward records
 		for _, hist := range stkHist {
 			if _, exist := rewardCoinQnt[hist.NftCrdGrdCd]; !exist {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "unknown 'nftCrdGrdCd' found... ignore it. grdCd:", hist.NftCrdGrdCd)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "unknown 'nftCrdGrdCd' found... ignore it. grdCd:", hist.NftCrdGrdCd)
 				continue
 			}
 
@@ -285,7 +285,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 						tx.Rollback()
 					}
 
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "PANIC...", r)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardPeriodicFunc", "PANIC...", r)
 					err = errors.New("panic recovered")
 				}
 			}()
@@ -319,12 +319,12 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 		msg := bmlmafiacommon.PushMsgAL00100003{RwrdQnt: mmbInfo.pushMsg}
 		resultFlag, errCd, errMsg := utility.MsgTrms(db, bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
 		if !resultFlag {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
 			mmbInfo.pushErrCnt++
 			if mmbInfo.pushErrCnt < pushTrialMax {
 				return errors.New(errMsg)
 			} else {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
+				utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
 			}
 		}
 	}

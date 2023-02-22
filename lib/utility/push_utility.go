@@ -19,12 +19,12 @@ func init() {
 // PushFirebase :
 func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string) {
 
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->pMmbNo", pMmbNo)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->pMmbRegId", pMmbRegId)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->pPushId", pPushId)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->pTitle", pTitle)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->pCtt", pCtt)
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->pTrmsMsgData", pTrmsMsgData)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->pMmbNo", pMmbNo)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->pMmbRegId", pMmbRegId)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->pPushId", pPushId)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->pTitle", pTitle)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->pCtt", pCtt)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->pTrmsMsgData", pTrmsMsgData)
 
 	var (
 		mmbDvic    dbmlmafiamem.MmbDvic
@@ -58,7 +58,7 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 
 		// 회원 정보 검색
 		if err := dMmbInfo.Find(&mmbDvic).Error; err != nil {
-			PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebase-->mmbInfo", err.Error())
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase-->mmbInfo", err.Error())
 			return false, bcnmafiacommon.E001300001, bcnmafiacommon.E001300001Msg
 		}
 
@@ -72,13 +72,13 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 		opt := option.WithCredentialsFile(useConfig.KeyFileFirebaseServiceAuthKey)
 		app, err := firebase.NewApp(ctx, nil, opt)
 		if err != nil {
-			PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
 			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 		}
 
 		client, err := app.Messaging(ctx)
 		if err != nil {
-			PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebase->app.Messaging(ctx)", err)
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->app.Messaging(ctx)", err)
 			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 		}
 
@@ -90,14 +90,14 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 
 		response, err := client.Send(ctx, message)
 		if err != nil {
-			PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
 			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 		}
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebase->response", response)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->response", response)
 
 		return true, "", ""
 	} else {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebase->isPushFlag)", isPushFlag)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->isPushFlag)", isPushFlag)
 		return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 	}
 }
@@ -117,13 +117,13 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	config := &firebase.Config{ProjectID: useConfig.FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebaseTopic->firebase.NewApp(ctx, config, opt)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseTopic->firebase.NewApp(ctx, config, opt)", err)
 		return false, "", err.Error()
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebaseTopic->app.Messaging(ctx)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseTopic->app.Messaging(ctx)", err)
 		return false, "", err.Error()
 	}
 
@@ -141,11 +141,11 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	// Send a message to the devices subscribed to the provided topic.
 	response, err := client.Send(ctx, message)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err)
 		return false, "", err.Error()
 	}
 	// Response is a message ID string.
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebaseTopic->response", response)
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseTopic->response", response)
 	return true, "", ""
 }
 
@@ -162,13 +162,13 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 	config := &firebase.Config{ProjectID: useConfig.FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebaseBatchResponse->firebase.NewApp(ctx, config, opt)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseBatchResponse->firebase.NewApp(ctx, config, opt)", err)
 		return false, "", err.Error(), flrCnt
 	}
 
 	client, err := app.Messaging(ctx)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebaseBatchResponse->app.Messaging(ctx)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseBatchResponse->app.Messaging(ctx)", err)
 		return false, "", err.Error(), flrCnt
 	}
 
@@ -180,7 +180,7 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 
 	br, err := client.SendMulticast(context.Background(), message)
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
 		return false, "", err.Error(), flrCnt
 	}
 
@@ -193,7 +193,7 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 			}
 		}
 
-		PrintLog_Legacy(bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
 		flrCnt = br.FailureCount
 	}
 

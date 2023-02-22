@@ -49,7 +49,7 @@ func BrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		enc = enc.NewErrNCode("MmbMgntListInq --> Find(&brds)", bcnmafiamngcommon.ME000101001, bcnmafiamngcommon.ME000101001Caus, bcnmafiamngcommon.ME000101001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MmbMgntListInq --> Find(&brds)", brds)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MmbMgntListInq --> Find(&brds)", brds)
 
 	reply.Brds = brds
 

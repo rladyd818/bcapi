@@ -30,8 +30,8 @@ func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbm
 		dSaleNftCrd = dSaleNftCrd.Table("sale_nft_crd")
 		dSaleNftCrd = dSaleNftCrd.Where("sale_nft_crd_reg_id = ?", pSaleNftCrd.CaovSaleNftCrdRegId)
 		if err := dSaleNftCrd.Take(&caovSaleNftCrd).Error; err != nil {
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartCaovInfoProc-->pSaleNftCrd", pSaleNftCrd)
-			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartCaovInfoProc-->caovSaleNftCrd", caovSaleNftCrd)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartCaovInfoProc-->pSaleNftCrd", pSaleNftCrd)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartCaovInfoProc-->caovSaleNftCrd", caovSaleNftCrd)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -50,7 +50,7 @@ func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbm
 				}).Error
 				if err != nil {
 					//db.Rollback()
-					utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartCaovInfoProc-->sale_nft_crd update", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartCaovInfoProc-->sale_nft_crd update", err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 			}

@@ -22,12 +22,10 @@ require (
 	github.com/hyperledger/fabric-sdk-go v1.0.0
 	github.com/markbates/goth v1.72.0
 	github.com/morkid/paginate v1.1.4
-	github.com/nikoksr/notify v0.38.0
 	github.com/ozankasikci/go-image-merge v0.2.2
 	github.com/pinpoint-apm/pinpoint-go-agent v1.2.2
 	github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin v1.2.0
 	github.com/pquerna/otp v1.3.0
-	github.com/rs/zerolog v1.29.0
 	github.com/shopspring/decimal v1.3.1
 	github.com/sirupsen/logrus v1.9.0
 	github.com/swaggo/swag v1.8.2
@@ -44,7 +42,10 @@ require (
 	gorm.io/gorm v1.24.1
 )
 
-require github.com/go-sql-driver/mysql v1.7.0 // indirect
+require (
+	github.com/go-sql-driver/mysql v1.7.0 // indirect
+	github.com/rogpeppe/go-internal v1.8.1 // indirect
+)
 
 require (
 	cloud.google.com/go v0.105.0 // indirect
@@ -98,7 +99,6 @@ require (
 	github.com/go-playground/universal-translator v0.17.0 // indirect
 	github.com/go-playground/validator/v10 v10.4.1 // indirect
 	github.com/go-stack/stack v1.8.0 // indirect
-	github.com/go-telegram-bot-api/telegram-bot-api v4.6.4+incompatible // indirect
 	github.com/golang-jwt/jwt v3.2.2+incompatible // indirect
 	github.com/golang/groupcache v0.0.0-20210331224755-41bb18bfe9da // indirect
 	github.com/golang/mock v1.6.0 // indirect
@@ -163,7 +163,6 @@ require (
 	github.com/stretchr/testify v1.8.1 // indirect
 	github.com/subosito/gotenv v1.3.0 // indirect
 	github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7 // indirect
-	github.com/technoweenie/multipartstreamer v1.0.1 // indirect
 	github.com/tideland/golib v4.24.2+incompatible // indirect
 	github.com/tklauser/go-sysconf v0.3.10 // indirect
 	github.com/tklauser/numcpus v0.4.0 // indirect

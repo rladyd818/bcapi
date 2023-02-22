@@ -139,7 +139,7 @@ func goglOtimpKyInqReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -199,7 +199,7 @@ func goglOtimpCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -259,7 +259,7 @@ func cncrnSphrSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -319,7 +319,7 @@ func nickSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -381,7 +381,7 @@ func pin_NoSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -629,7 +629,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -691,7 +691,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -753,7 +753,7 @@ func pinNoChgSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -815,7 +815,7 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -875,7 +875,7 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -935,7 +935,7 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -995,7 +995,7 @@ func goglOtimpChgCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(c.Request.Header.Get(bcncommon.HeaderA), mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: c.Request.Header.Get(bcncommon.HeaderA), MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -1057,7 +1057,7 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -1119,7 +1119,7 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
@@ -1181,7 +1181,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(tokenKey, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)

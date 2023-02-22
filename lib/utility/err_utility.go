@@ -2,6 +2,7 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 )
 
 type HasCode interface {
@@ -73,6 +74,7 @@ func (e *ErrNCode) NewSession(sessionToken, mmbNo string) *ErrNCode {
 }
 
 func (e *ErrNCode) ErrPrint(tag, code, name, msg string, err error) {
+	var errMsg string
 
 	var yn = false
 	if len(code) < 1 {
@@ -87,24 +89,32 @@ func (e *ErrNCode) ErrPrint(tag, code, name, msg string, err error) {
 
 	//pc, fn, line, _ := runtime.Caller(1)
 
-	Logger.Error().
-		Str("sessionToken", e.SessionToken()).
-		Str("mmbNo", e.MmbNo()).
-		Str("tag", tag).
-		Str("code", code).
-		Str("name", name).
-		//Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()").
-		//Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line)).
-		Err(err).
-		Msg(msg)
+	//Logger.Error().
+	//	Str("sessionToken", e.SessionToken()).
+	//	Str("mmbNo", e.MmbNo()).
+	//	Str("tag", tag).
+	//	Str("code", code).
+	//	Str("name", name).
+	//	//Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()").
+	//	//Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line)).
+	//	Err(err).
+	//	Msg(msg)
+
+	if err != nil {
+		errMsg = err.Error()
+	}
+
+	PrintLog(bmlmafiamem.MmbInfo{}, bcncommon.SystemLogError, tag, code, name, msg, errMsg)
 }
 
 func (e *ErrNCode) NewErrNCode(tag, code, name, msg string, err error) *ErrNCode {
+	var errMsg string
+
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, tag, code, name, msg, err.Error())
-	} else {
-		PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+		errMsg = err.Error()
 	}
+
+	PrintLog(bmlmafiamem.MmbInfo{}, bcncommon.SystemLogError, tag, code, name, msg, errMsg)
 
 	var yn = false
 	if len(code) < 1 {

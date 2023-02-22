@@ -46,8 +46,8 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.BosList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
 		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, bmlmafiamngcart.BosListReply{}
 	}
 
@@ -84,8 +84,8 @@ func BosDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosDtlsInfoInq-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
 		return false, bcnmafiamngcommon.ME000700002, bcnmafiamngcommon.ME000700002Msg, bmlmafiamngcart.BosDtlsInfoReply{}
 	}
 
@@ -106,8 +106,8 @@ func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	d1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pRequest.MmbNo)
 	err := d1.Find(&donaTgtId).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
 	}
 
@@ -121,8 +121,8 @@ func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		"modifr":              pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
 		return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg
 	}
 
@@ -168,8 +168,8 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 
 	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &cardList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
 		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, bmlmafiamngcart.BosHoldCrdListReply{}
 	}
 
@@ -201,8 +201,8 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	d1 = d1.Where(`mi.mmb_no = ?`, pRequest.MmbNo)
 	err := d1.Find(&profNftCrdNo).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosHoldCrdWthd-->wthdTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700006, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosHoldCrdWthd-->wthdTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700006, err.Error())
 		return false, bcnmafiamngcommon.ME000700006, bcnmafiamngcommon.ME000700006Msg
 	}
 
@@ -232,8 +232,8 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			"modifr":              pAdmnInfo.AdmnRegId,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosHoldCrdWthd-->Update", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosHoldCrdWthd-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
 			tx.Rollback()
 			return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
 		}
@@ -247,8 +247,8 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 				"modifr":              pAdmnInfo.AdmnRegId,
 			}).Error
 			if err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosHoldCrdWthd-->ProfNftCrdDel", err.Error())
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosHoldCrdWthd-->ProfNftCrdDel", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700007, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000700007, bcnmafiamngcommon.ME000700007Msg
 			}
@@ -258,13 +258,13 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		txErr := tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 		// 사용했을때는 회수 불가
 	} else if cartRegCrdCnt != 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosHoldCrdWthd-->cartRegCrdCnt : ", cartRegCrdCnt)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700009)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosHoldCrdWthd-->cartRegCrdCnt : ", cartRegCrdCnt)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700009)
 		return false, bcnmafiamngcommon.ME000700009, bcnmafiamngcommon.ME000700009Msg
 
 	}
@@ -294,8 +294,8 @@ func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	d1 = d1.Where(`nc.blkchn_dv_cd = ? AND nc.nft_crd_dv_cd = ? AND nc.nft_crd_grd_cd = ? AND nc.nft_crd_aflt_cd = ? AND nc.nft_crd_st_cd = 'NF00300009'`, pRequest.BlkchnDvCd, pRequest.NftCrdDvCd, pRequest.NftCrdGrdCd, pRequest.NftCrdAfltCd)
 	err := d1.Scan(&resp.DonaCrdList).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "DonaCrdListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700008, err.Error())
 		return false, bcnmafiamngcommon.ME000700008, bcnmafiamngcommon.ME000700008Msg, bmlmafiamngcart.DonaCrdListReply{}
 	}
 
@@ -327,8 +327,8 @@ func RcmdTgtCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	d1 = d1.Where(`c.cart_reg_id NOT IN (SELECT rc.cart_reg_id FROM rcmd_cart rc) AND c.cart_nm LIKE ?`, "%"+strings.TrimSpace(pRequest.CartNm)+"%")
 	err := d1.Scan(&resp.RcmdTgtCartList).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
 		return false, bcnmafiamngcommon.ME000800001, bcnmafiamngcommon.ME000800001Msg, bmlmafiamngcart.RcmdTgtCartListReply{}
 	}
 
@@ -359,8 +359,8 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 	d1 = d1.Joins(`INNER JOIN cart c ON c.cart_reg_id = rc.cart_reg_id`)
 	err := d1.Scan(&resp.RcmdCartList).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartListInq-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800002, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800002, err.Error())
 		return false, bcnmafiamngcommon.ME000800002, bcnmafiamngcommon.ME000800002Msg, bmlmafiamngcart.RcmdCartListReply{}
 	}
 
@@ -393,8 +393,8 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	// 추천 카르텔 최고 등록 순번 조회
 	err := db.Select(`rc.srt_seq`).Table(`rcmd_cart rc ORDER BY rc.srt_seq DESC LIMIT 1`).Find(&maxSeq).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartReg-->MaxRcmdCartRegSeq-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800006, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->MaxRcmdCartRegSeq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800006, err.Error())
 		return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
 	}
 
@@ -408,8 +408,8 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
 		err = d1.Find(&cartRegId).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
@@ -422,8 +422,8 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	}
 
 	if err := tx.Create(&rcmdCart).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartReg-->RcmdCart-->Create", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800004, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->RcmdCart-->Create", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800004, err.Error())
 		tx.Rollback()
 		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
 	}
@@ -432,7 +432,7 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartReg->Commit Error", txErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg->Commit Error", txErr.Error())
 		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
 	}
 
@@ -466,16 +466,16 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
 		err := d1.Find(&cartRegId).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
 		}
 		rcmdCart[idx].CartRegId = cartRegId
 	}
 
 	if err := tx.Delete(&rcmdCart).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartDel-->RcmdCart-->Delete", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800005, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->RcmdCart-->Delete", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800005, err.Error())
 		tx.Rollback()
 		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
 	}
@@ -484,7 +484,7 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
 		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
 	}
 
@@ -553,8 +553,8 @@ func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ComentDclList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ComentDclListInq-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200001, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ComentDclListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200001, err.Error())
 		return false, bcnmafiamngcommon.ME001200001, bcnmafiamngcommon.ME001200001Msg, bmlmafiamngcart.ComentDclListReply{}
 	}
 
@@ -627,8 +627,8 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "ComentDclDtlsInfoInq-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200002, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ComentDclDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200002, err.Error())
 		return false, bcnmafiamngcommon.ME001200002, bcnmafiamngcommon.ME001200002Msg, bmlmafiamngcart.ComentDclDtlsInfoReply{}
 	}
 
@@ -654,8 +654,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 	d1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ?", pRequest.DclMmbNo)
 	err := d1.Find(&dclMmbRegId).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
 	}
 
@@ -669,8 +669,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 
 	err = d2.Find(&comentRegId).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
 	}
 
@@ -684,8 +684,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 
 	err = d3.Find(&comentRegMmbId).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
 	}
 
@@ -695,8 +695,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 
 	err = d4.Find(&dclProcComentSeq).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, bcnmafiamngcommon.ME000700003, bcnmafiamngcommon.ME000700003Msg
 	}
 
@@ -712,8 +712,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 			Dspsr:           pAdmnInfo.AdmnRegId,
 		}
 		if err = db.Create(&ComentDclProc).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FrndAdd-->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
 			return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
 		}
 	} else {
@@ -739,8 +739,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 				`, pRequest.CartMmbStopStrdt, pRequest.CartMmbStopEnddt, srvrTime, pAdmnInfo.AdmnRegId, comentRegId, pRequest.CartNo).Error
 
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartMmbStop-->Updates", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiacommon.E001205007, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartMmbStop-->Updates", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205007, err.Error())
 			return false, bcnmafiacommon.E001205007, bcnmafiacommon.E001205007Msg
 		}
 	// 카르텔 강제 탈퇴 - 문제는 기존의 탈퇴는 언더보스 보스 코드를 조회해서 제외하고 했는데..어쩌쓰까..
@@ -751,8 +751,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 	case "CA02000005":
 
 	default:
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartMmbStop-->CartStopTrmCd :")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiacommon.E001205020)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartMmbStop-->CartStopTrmCd :")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205020)
 		return false, bcnmafiacommon.E001205020, bcnmafiacommon.E001205020Msg
 	}
 
@@ -766,8 +766,8 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 	//	"modifr":              pAdmnInfo.AdmnRegId,
 	//}).Error
 	//if err != nil {
-	//	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
-	//	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
+	//	utility.PrintLog(nil,  bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
+	//	utility.PrintLog(nil,  bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
 	//	return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg
 	//}
 
@@ -790,8 +790,8 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 	d1 := db.Select(`mmb_reg_id`).Table(`mmb_info`).Where(`mmb_no = ?`, pRequest.MmbNo)
 	err := d1.Find(&cartOpenRegId).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, "", "", bmlmafiamngcart.CartRegReply{}
 	}
 	// 회원 정보가 있으면 카르텔 생성
@@ -810,13 +810,13 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 등록ID 생성
 		cartRegId := utility.MakeBizID("C", 5)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "cartRegId=", cartRegId)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "cartRegId=", cartRegId)
 
 		// 카르텔 번호 생성
 		var newCartNoInfo bmlmafiamngcart.NewCartNoInfo
 		if err := db.Select("cnft.fn_get_biz_no(99999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -838,7 +838,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		if err := tx.Create(&cart).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.Cart", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.Cart", err.Error())
 			tx.Rollback()
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
 		}
@@ -854,7 +854,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		if err := tx.Create(&cartImg).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg", err.Error())
 			tx.Rollback()
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
@@ -895,7 +895,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		if err != nil {
 			tx.Rollback()
-			//utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+			//utility.PrintLog(nil,  bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -905,7 +905,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		err = d1.Find(&cartRegGrdId).Error
 		if err != nil {
 			tx.Rollback()
-			//utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+			//utility.PrintLog(nil,  bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -924,7 +924,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		if err := tx.Create(&mmbNtryCartInfo).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.mmbNtryCart", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.mmbNtryCart", err.Error())
 			tx.Rollback()
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
@@ -946,7 +946,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		if err := tx.Create(&mmbNtryCartAdminInfo).Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.cartAuthInfo", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.cartAuthInfo", err.Error())
 			tx.Rollback()
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
@@ -981,7 +981,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -1014,7 +1014,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd_auth", err)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd_auth", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -1023,7 +1023,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		if txErr != nil {
 			tx.Rollback()
 
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->Commit Error", txErr.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -1094,8 +1094,8 @@ func PostDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &postDclList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "PostDclListInq-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200051, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PostDclListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200051, err.Error())
 		return false, bcnmafiamngcommon.ME001200051, bcnmafiamngcommon.ME001200051Msg, bmlmafiamngcart.PostDclListReply{}
 	}
 
@@ -1153,22 +1153,22 @@ func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	dbPostDclInfo = dbPostDclInfo.Where(`mpd.cart_post_reg_id = (?)`, subQuery).Limit(1).Find(&resp)
 
 	if err := dbPostDclInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052, err.Error())
 		return false, bcnmafiamngcommon.ME001200052, bcnmafiamngcommon.ME001200052Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
 	}
 
 	if dbPostDclInfo.RowsAffected == 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", "bltn_no: ", pRequest.BltnNo)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbPostDclInfo-->Find", "bltn_no: ", pRequest.BltnNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200052)
 		return false, bcnmafiamngcommon.ME001200052, bcnmafiamngcommon.ME001200052Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
 	}
 
 	// 게시물의 첨부파일 URL을 조회하여 응답에 추가
 	dbFileInfo := db.Select(`apnd_file_dv_cd AS DvCd, file_logic_path AS Path`).Table(`post_file`).Where(`cart_post_reg_id = (?)`, subQuery).Scan(&dvCdAndPath)
 	if err := dbFileInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbFileInfo-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200053)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PostDclDtlsInfoInq-->dbFileInfo-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200053)
 		return false, bcnmafiamngcommon.ME001200053, bcnmafiamngcommon.ME001200053Msg, bmlmafiamngcart.PostDclDtlsInfoReply{}
 	}
 
