@@ -295,9 +295,9 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 			dmcic = dmcic.Where("cart_nft_ctgr_reg_id = ?", mafCrdMingInfo.CartNftCtgrRegId)
 			dmcic = dmcic.Order("cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, reg_seq")
 			if err := dmcic.Take(&mafCrdMingCtgrList).Error; err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftKindRegId", mafCrdMingInfo.CartNftKindRegId)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftCtgrRegId", mafCrdMingInfo.CartNftCtgrRegId)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err", mafCrdMingCtgrList)
+				utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftKindRegId", mafCrdMingInfo.CartNftKindRegId)
+				utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err : mafCrdMingInfo.CartNftCtgrRegId", mafCrdMingInfo.CartNftCtgrRegId)
+				utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->mafCrdMingCtgrList err", mafCrdMingCtgrList)
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 			mafCrdMingCtgrRows, err := dmcic.Scan(&mafCrdMingCtgrList).Rows()
@@ -453,7 +453,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					var uploadJsonURL string = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + curImgJsonFileNm
 					fileWriteErr := ioutil.WriteFile(uploadJsonURL, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
 					if fileWriteErr != nil {
-						utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
+						utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					}
 
@@ -1203,6 +1203,23 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 	}
 
 	return true, "", "", curImgFileNmCreTmp, imgHash
+}
+
+// MafCrdMing : 마피아 카드 민팅
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
+// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
+func MafCrdMingCheck() {
+	for i := 2791; i <= 5179; i++ {
+		var localJson string = "./tempfile/mafiajsons/CH20230130325971jYuv/" + strconv.Itoa(i) + ".json"
+		curJsonFile, fileErr := ioutil.ReadFile(localJson)
+		if fileErr != nil {
+			utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMingCheck-->localJson:", localJson)
+		}
+
+		utility.PrintLog("", "", bcncommon.SystemLogDebug, "MafCrdMingCheck-->curJsonFile:", curJsonFile)
+	}
 }
 
 //rslt, errCd, errMsg = utility.AwsS3CopyFile("mafia-d-file", "CM00700001/C0001478121353590218/personalinfo.htm", "testmove/11111.html")
