@@ -23,7 +23,6 @@ require (
 	github.com/hyperledger/fabric-sdk-go v1.0.0
 	github.com/markbates/goth v1.72.0
 	github.com/morkid/paginate v1.1.4
-	github.com/nikoksr/notify v0.38.0
 	github.com/ozankasikci/go-image-merge v0.2.2
 	github.com/pinpoint-apm/pinpoint-go-agent v1.2.2
 	github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin v1.2.0
@@ -47,7 +46,7 @@ require (
 
 require (
 	github.com/go-sql-driver/mysql v1.7.0 // indirect
-	github.com/stretchr/objx v0.5.0 // indirect
+	github.com/rogpeppe/go-internal v1.8.1 // indirect
 )
 
 require (
