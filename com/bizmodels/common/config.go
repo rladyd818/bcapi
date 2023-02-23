@@ -103,6 +103,11 @@ type APIConfig struct {
 		PinpointInfo struct {
 			Host string `yaml:"host"`
 		} `yaml:"pinpoint_info"`
+		SecretManagerInfo struct {
+			SecretName      string `yaml:"secret_name"`
+			SecretAccessKey string `yaml:"secret_access_key"`
+			SecretSecretKey string `yaml:"secret_secret_key"`
+		} `yaml:"secret_manager_info"`
 	} `yaml:"real_service"`
 	DevService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -199,6 +204,11 @@ type APIConfig struct {
 		PinpointInfo struct {
 			Host string `yaml:"host"`
 		} `yaml:"pinpoint_info"`
+		SecretManagerInfo struct {
+			SecretName      string `yaml:"secret_name"`
+			SecretAccessKey string `yaml:"secret_access_key"`
+			SecretSecretKey string `yaml:"secret_secret_key"`
+		} `yaml:"secret_manager_info"`
 	} `yaml:"dev_service"`
 	LocalService struct {
 		ServiceName    string `yaml:"service_name"`
@@ -295,6 +305,11 @@ type APIConfig struct {
 		PinpointInfo struct {
 			Host string `yaml:"host"`
 		} `yaml:"pinpoint_info"`
+		SecretManagerInfo struct {
+			SecretName      string `yaml:"secret_name"`
+			SecretAccessKey string `yaml:"secret_access_key"`
+			SecretSecretKey string `yaml:"secret_secret_key"`
+		} `yaml:"secret_manager_info"`
 	} `yaml:"local_service"`
 }
 
@@ -356,6 +371,10 @@ type SysUseConfig struct {
 	KlaytnServer                   []string
 	AuthConfig                     authConfig
 	CartRegIds                     []string
+	Host                           string
+	SecretName                     string
+	SecretAccessKey                string
+	SecretSecretKey                string
 }
 
 // 인증 구성

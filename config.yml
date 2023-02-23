@@ -131,6 +131,10 @@ real_service:
         - "C20221213052329MZW5m"
   pinpoint_info:
     host: "10.9.20.63"
+  secret_manager_info:
+    secret_name: "secrets-payment-system"
+    secret_access_key: "AKIARIOFCQYLTBJKVSPH"
+    secret_secret_key: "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"
 dev_service:
   service_name: dev
   service_network:
@@ -255,6 +259,10 @@ dev_service:
       - "C20220922060141NqVrm"
   pinpoint_info:
     host: "10.9.20.63"
+  secret_manager_info:
+    secret_name: "secrets-payment-system"
+    secret_access_key: "AKIARIOFCQYLTBJKVSPH"
+    secret_secret_key: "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"
 local_service:
   service_name: local
   service_network:
@@ -380,3 +388,7 @@ local_service:
       - "C20220922060141NqVrm"
   pinpoint_info:
     host: "nlb-mafia-pinpoint-mgr-2c7ddf287a8d717a.elb.ap-northeast-2.amazonaws.com"
+  secret_manager_info:
+    secret_name: "secrets-payment-system"
+    secret_access_key: "AKIARIOFCQYLTBJKVSPH"
+    secret_secret_key: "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"

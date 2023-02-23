@@ -365,6 +365,15 @@ func checkFileIsExist(filename string) bool {
 	return exist
 }
 
+// aws client에서 사용할 config 가져옴
+func GetAwsConfig(accessKey string, secretKey string) (aws.Config, error) {
+	creds := credentials.NewStaticCredentialsProvider(accessKey, secretKey, "")
+	return config.LoadDefaultConfig(context.TODO(),
+		config.WithCredentialsProvider(creds),
+		config.WithRegion(useConfig.AwsBucketInfoAwsRegion),
+	)
+}
+
 // AWS s3.Client 생성
 func AwsS3Client() *s3.Client {
 	creds := credentials.NewStaticCredentialsProvider(useConfig.AwsBucketInfoAwsAccessKey, useConfig.AwsBucketInfoAwsSecretKey, "")
