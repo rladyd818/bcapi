@@ -265,7 +265,7 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 
 		feeString, gasPrice, gasUsed, err := klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
 		if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin->GetEstimateGas", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin->GetEstimateGas", err)
 			return nil, decimal.Zero, 0, 0, err
 		}
 
@@ -304,7 +304,7 @@ func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big
 	case blkchnDvCdKlaytn:
 		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachSendCoin->klaytn.GetPassword", errMsg)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachSendCoin->klaytn.GetPassword", errMsg)
 			return "", errors.New(errMsg)
 		}
 
@@ -321,7 +321,7 @@ func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big
 	case blkchnDvCdEth:
 		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachSendCoin->eth.GetPassword", errMsg)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachSendCoin->eth.GetPassword", errMsg)
 			return "", errors.New(errMsg)
 		}
 
@@ -388,7 +388,7 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 
 		feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
 		if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachCalcTrsnFee2Approve-->GetEstimateGas", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2Approve-->GetEstimateGas", err)
 			return nil, decimal.Zero, 0, 0, err
 		}
 
@@ -447,7 +447,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 
 	password, errMsg := klaytnsdkutility.GetPassword(wltInfo.WltPsw, bcnmafiacommon.MWk)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachSendApproveReq->GetPassword", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "bachSendApproveReq->GetPassword", errMsg)
 		return "", strdt, errors.New(errMsg)
 	}
 
@@ -515,7 +515,7 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 
 	password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachTransferFrom->GetPassword", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "bachTransferFrom->GetPassword", errMsg)
 		return "", strdt, errors.New(errMsg)
 	}
 

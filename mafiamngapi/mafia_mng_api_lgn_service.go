@@ -27,7 +27,6 @@ func init() {
 // @Failure 400 {string}
 func AdmnLgnReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -43,7 +42,7 @@ func AdmnLgnReq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		lgnReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgn(db, admnInfo, lgnReqInfo.D.(*bmlmafiamnglgn.LgnReqInfo))
+		lgnReplyInfo, resultFlag, errCd, errMsg := bizmafiamngservice.AdmnLgn(db, lgnReqInfo.D.(*bmlmafiamnglgn.LgnReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

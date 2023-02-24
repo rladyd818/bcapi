@@ -52,8 +52,8 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbFrndList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntMmbFrndListInq-->MmbMgntMmbFrndList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMmbFrndListInq-->MmbMgntMmbFrndList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
 		return false, bcnmafiamngcommon.ME000300001, bcnmafiamngcommon.ME000300001Msg, bmlmafiamngmem.MmbMgntMmbFrndListReply{}
 	}
 
@@ -106,8 +106,8 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbBlkFrndList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntBlkFrndListInq-->MmbMgntBlkFrndList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntBlkFrndListInq-->MmbMgntBlkFrndList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
 		return false, bcnmafiamngcommon.ME000300002, bcnmafiamngcommon.ME000300002Msg, bmlmafiamngmem.MmbMgntBlkFrndListReply{}
 	}
 
@@ -162,8 +162,8 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartFrndIvtnList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300003, err.Error())
 		return false, bcnmafiamngcommon.ME000300003, bcnmafiamngcommon.ME000300003Msg, bmlmafiamngmem.MmbMgntCartFrndIvtnListReply{}
 	}
 
@@ -206,8 +206,8 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbCntnMchryList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntCntnMchryListInq-->MmbMgntCntnMchryList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntCntnMchryListInq-->MmbMgntCntnMchryList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
 		return false, bcnmafiamngcommon.ME000300004, bcnmafiamngcommon.ME000300004Msg, bmlmafiamngmem.MmbMgntCntnMchryListReply{}
 	}
 
@@ -249,8 +249,8 @@ func MmbMgntCntnMchryDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntCntnMchryDtlsInfoInq-->MmbMgntCntnMchryDtlsInfo-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300005, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntCntnMchryDtlsInfoInq-->MmbMgntCntnMchryDtlsInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300005, err.Error())
 		return false, bcnmafiamngcommon.ME000300005, bcnmafiamngcommon.ME000300005Msg, bmlmafiamngmem.MmbMgntCntnMchryDtlsInfoReply{}
 	}
 
@@ -273,8 +273,8 @@ func MmbMgntCntnMchryDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 		"moddt":      srvrTime,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntCntnMchryDtlsInfoSave-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300006, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntCntnMchryDtlsInfoSave-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300006, err.Error())
 		return false, bcnmafiamngcommon.ME000300006, bcnmafiamngcommon.ME000300006Msg
 	}
 
@@ -308,8 +308,8 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbStplAgrmList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntStplAgrmListInq-->MmbMgntStplAgrmList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntStplAgrmListInq-->MmbMgntStplAgrmList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())
 		return false, bcnmafiamngcommon.ME000300007, bcnmafiamngcommon.ME000300007Msg, bmlmafiamngmem.MmbMgntStplAgrmListReply{}
 	}
 

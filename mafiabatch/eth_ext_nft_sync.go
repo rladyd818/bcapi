@@ -52,7 +52,7 @@ func setWork4EthExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg 
 	if strings.Compare(lastBlockNumStr, "") != 0 {
 		lastBlockNum, err = strconv.ParseUint(lastBlockNumStr, 10, 64)
 		if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthExtNftSync->ParseUint", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthExtNftSync->ParseUint", err)
 			return nil, err
 		}
 	} else {
@@ -60,7 +60,7 @@ func setWork4EthExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg 
 
 		lastBlockNum, err = ethsdkservice.GetLatestBlockNumber(client, nil)
 		if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthExtNftSync->GetLatestBlockNumber", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthExtNftSync->GetLatestBlockNumber", err)
 			return nil, err
 		}
 
@@ -70,7 +70,7 @@ func setWork4EthExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg 
 
 	w, err = b.NewTimerWork(time.Second, ethExtNftSyncTimerFunc, workName)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4EthExtNftSync->NewTimerWork", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthExtNftSync->NewTimerWork", err)
 		return w, err
 	}
 
@@ -99,7 +99,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 
 	latestBlockNum, err := ethsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethExtNftSyncTimerFunc->GetLatestBlockNumber", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncTimerFunc->GetLatestBlockNumber", err)
 		return ethExtNftSyncPeriodError, err
 	}
 
@@ -107,17 +107,17 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 	latestBlockNum -= ethExtNftSyncDelay
 
 	if latestBlockNum < workCtx.lastBlockNum {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethExtNftSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.lastBlockNum)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.lastBlockNum)
 		return ethExtNftSyncPeriod, errors.New("[FATAL] latest block number is smaller than last block number")
 	} else if latestBlockNum == workCtx.lastBlockNum {
-		utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "No new block to process")
+		utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "No new block to process")
 		return ethExtNftSyncPeriod, nil
 	}
 
 	var delay = ethExtNftSyncPeriod
 	if latestBlockNum > (workCtx.lastBlockNum + ethExtNftSyncBlockNum2Process) {
 		if latestBlockNum > (workCtx.lastBlockNum + (20 * ethExtNftSyncBlockNum2Process)) {
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.lastBlockNum)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.lastBlockNum)
 			latestBlockNum = workCtx.lastBlockNum + ethExtNftSyncBlockNum2ProcessFast
 			delay = ethExtNftSyncPeriodFast
 		} else {
@@ -143,7 +143,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 					break
 				} else if (workCtx.lastBlockNum+1) == latestBlockNum && strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
 					// need admin alarm
-					utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
+					utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
 					break
 				} else if strings.Compare(err.Error(), "query returned more than 10000 results") != 0 {
 					return ethExtNftSyncPeriodError, err
@@ -154,7 +154,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 		}
 	}
 
-	utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "Processing Blocks", workCtx.lastBlockNum+1, "~", latestBlockNum, " topicsFound:", len(eventLogs))
+	utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "Processing Blocks", workCtx.lastBlockNum+1, "~", latestBlockNum, " topicsFound:", len(eventLogs))
 
 	var from, to common.Address
 	var tknId, value [][]byte
@@ -203,7 +203,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 						value[0] = value1
 
 						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
-						utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "Tx721", msg)
+						utility.PrintLog(nil, bcncommon.SystemLogTrace, "Tx721", msg)
 
 					case ethERC1155TransferSingleHash:
 						smctrtType = smctrtTpERC1155
@@ -213,7 +213,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 						value[0] = value1
 
 						msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " tknId:" + new(big.Int).SetBytes(tknId[0]).String() + " value:" + new(big.Int).SetBytes(value[0]).String()
-						utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "TxSgl", msg)
+						utility.PrintLog(nil, bcncommon.SystemLogTrace, "TxSgl", msg)
 
 					case ethERC1155TransferBatchHash:
 						smctrtType = smctrtTpERC1155
@@ -225,7 +225,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 						valLen := new(big.Int).SetBytes(log.Data[valuePtr : valuePtr+32]).Uint64()
 
 						if idLen > 20 || valLen > 20 {
-							utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "TransferBatch: too many transfer from outside. why?? ignoring it... trsnId:", log.TxHash.String())
+							utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "TransferBatch: too many transfer from outside. why?? ignoring it... trsnId:", log.TxHash.String())
 							continue
 						}
 
@@ -234,7 +234,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 							value = make([][]byte, valLen, valLen)
 
 							msg := "BlockNum:" + strconv.FormatUint(log.BlockNumber, 10) + " [" + log.Address.String() + "] from:" + from.String() + " to:" + to.String() + " batchNum:" + strconv.Itoa(int(idLen))
-							utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "TxBat", msg)
+							utility.PrintLog(nil, bcncommon.SystemLogTrace, "TxBat", msg)
 
 							for idx := uint64(0); idx < idLen; idx++ {
 								idPtr += 32
@@ -244,7 +244,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 								value[idx] = log.Data[valuePtr : valuePtr+32]
 							}
 						} else {
-							utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "TransferBatch: ids-len and values-len are not the same... ignoring this event. trsnId:", log.TxHash.String())
+							utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "TransferBatch: ids-len and values-len are not the same... ignoring this event. trsnId:", log.TxHash.String())
 							continue
 						}
 
@@ -338,7 +338,7 @@ func ethExtNftSyncProcess(w *batch.Work, ctx context.Context, nftInfo *nftInfoTy
 			} else if strings.HasPrefix(uri, "data:image") {
 				// need admin alarm
 				// don't support embedded image in tokenUri... ignoring this case because it can't be processed
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethExtNftSyncProcess", "failed to process this event log. trsnId:"+nftInfo.trsnId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncProcess", "failed to process this event log. trsnId:"+nftInfo.trsnId)
 				nftInfo.imageUris[idx] = ""
 			} else if strings.HasPrefix(uri, "data:application/json") {
 				nftInfo.imageUris[idx], err = getImageUriFromJson(uri)
@@ -351,7 +351,7 @@ func ethExtNftSyncProcess(w *batch.Work, ctx context.Context, nftInfo *nftInfoTy
 						break
 					} else if bAccessFail == false || trialCnt >= 3 {
 						// ignoring this case because it can't be processed
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "ethExtNftSyncProcess", "failed to get image url. trsnId:"+nftInfo.trsnId)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncProcess", "failed to get image url. trsnId:"+nftInfo.trsnId)
 						break
 					}
 
@@ -408,11 +408,11 @@ func ethGetTokenUri(w *batch.Work, ctx context.Context, smctrt string, smctrtTyp
 	if errCall != nil {
 		errMsg := strings.ToLower(errCall.Error())
 		if strings.Contains(errMsg, "nonexistent token") {
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethGetTokenUri", "NO token information from BC node. Is it burnt?")
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethGetTokenUri", "NO token information from BC node. Is it burnt?")
 		} else if strings.Contains(errMsg, "execution reverted") {
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethGetTokenUri", "failed to get the token due to BC node's internal error... could be burnt")
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethGetTokenUri", "failed to get the token due to BC node's internal error... could be burnt")
 		} else {
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethGetTokenUri", "failed to get the token due to BC node's internal error. err:"+errMsg)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethGetTokenUri", "failed to get the token due to BC node's internal error. err:"+errMsg)
 		}
 
 		return nil, errCall
@@ -421,13 +421,13 @@ func ethGetTokenUri(w *batch.Work, ctx context.Context, smctrt string, smctrtTyp
 	valuePtr := new(big.Int).SetBytes(ret[0:32]).Uint64()
 	valueLen := new(big.Int).SetBytes(ret[valuePtr : valuePtr+32]).Uint64()
 	if valueLen == 0 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethGetTokenUri", "NO token information from BC node. Is it burnt?")
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethGetTokenUri", "NO token information from BC node. Is it burnt?")
 		return nil, errors.New("no token information from BC node (is it burnt?)")
 	}
 
 	tokenUriBase := string(ret[valuePtr+32 : valuePtr+32+valueLen])
 	if len(tokenUriBase) <= 0 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "ethGetTokenUri", "failed to parse tokenUri string")
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethGetTokenUri", "failed to parse tokenUri string")
 		return nil, errors.New("failed to parse tokenUri string")
 	}
 

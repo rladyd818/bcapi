@@ -29,10 +29,10 @@ func nftfunctionname(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "errCd", errCd)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {

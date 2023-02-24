@@ -43,7 +43,7 @@ func ResetDb(c *gin.Context) {
 	// db 생성
 	db, err := database.Initialize(useConfig.DataBaseTarget)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
 	}
 
 	c.Set("db", db)
@@ -76,7 +76,7 @@ func AppSessTknCreReq(c *gin.Context) {
 		}
 
 		resultFlag, errCd, errMsg, memNum := utility.GetMemScrtNoCre(db, 5)
-		utility.PrintLog_Legacy(bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->memNum", memNum)
 
 		// 앱세션토큰 생성
 		resultFlag, errCd, errMsg, appSessTknReplyInfo := bizmafiaservice.AppSessTknCre(db, appSessTknReqInfo.D.(*bmlmafiacommon.AppSessTknReqInfo))
@@ -534,12 +534,12 @@ func ApndFileReg(c *gin.Context) {
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
@@ -559,7 +559,7 @@ func ApndFileReg(c *gin.Context) {
 				return
 			}
 
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
 

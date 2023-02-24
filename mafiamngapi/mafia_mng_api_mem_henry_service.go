@@ -35,7 +35,7 @@ func mmbMgntListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -85,7 +85,7 @@ func mmbMgntListExlDnld(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntListExlDnldReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -135,7 +135,7 @@ func mmbMgntMmbDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -186,7 +186,7 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMmbInfoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -236,7 +236,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -286,7 +286,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -336,7 +336,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -386,7 +386,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkHistListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -436,7 +436,7 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -486,7 +486,7 @@ func mmbMgntCartListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -536,7 +536,7 @@ func mmbMgntCartDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -586,7 +586,7 @@ func mmbMgntBltnatclListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -636,7 +636,7 @@ func mmbMgntBltnatclDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -686,7 +686,7 @@ func mmbMgntBltnatclInfoSave(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclInfoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -736,7 +736,7 @@ func mmbMgntBltnatclMvg(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclMvgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -786,7 +786,7 @@ func mmbMgntBltnatclApndFileInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclApndFileInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -836,7 +836,7 @@ func mmbMgntBltnatclComentListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclComentListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -886,7 +886,7 @@ func mmbMgntBltnatclVotInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntBltnatclVotInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -936,7 +936,7 @@ func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -986,7 +986,7 @@ func mmbMgntWltListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -1036,7 +1036,7 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}
@@ -1086,7 +1086,7 @@ func mmbMgntWltTrscListInq(c *gin.Context) {
 		// 요청정보
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogInfo, err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			return
 		}

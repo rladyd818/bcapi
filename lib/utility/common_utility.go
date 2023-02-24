@@ -1,13 +1,11 @@
 package utility
 
 import (
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
 	"crypto/sha512"
 	"encoding/json"
 	"fmt"
-	"github.com/rs/zerolog"
-	zlog "github.com/rs/zerolog/log"
-	"github.com/rs/zerolog/pkgerrors"
 	"io"
 	"io/ioutil"
 	"log"
@@ -33,6 +31,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 
 	"github.com/hako/durafmt"
 )
@@ -42,6 +41,7 @@ const charset = "abcdefghijklmnopqrstuvwxyz" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345
 const numberset = "0123456789"
 
 var useConfig bmlcommon.SysUseConfig
+var isLoadedConfig bool
 var seededRand *rand.Rand = rand.New(rand.NewSource(time.Now().UnixNano()))
 
 // 패키지 로드시 초기화
@@ -108,8 +108,13 @@ func MakeFileLogPathName(pLogType string, pLogPath string, pLogFileName string) 
 // GetConfig :
 func GetConfig() bmlcommon.SysUseConfig {
 
+	// 최초 한번만 로드. 이미 로드 상태이면 useConfig 반환
+	if isLoadedConfig {
+		return useConfig
+	}
+
+	//var useConfig bmlcommon.SysUseConfig
 	var config bmlcommon.APIConfig
-	var useConfig bmlcommon.SysUseConfig
 	yamlFilePath, _ := filepath.Abs("./config.yml")
 	yamlFile, err := ioutil.ReadFile(yamlFilePath)
 	if err != nil {
@@ -122,15 +127,15 @@ func GetConfig() bmlcommon.SysUseConfig {
 		panic(err)
 	}
 
-	PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0])
+	PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() > os.Args[0:1]", os.Args[0])
 	if len(os.Args) > 1 {
 		config.SystemRunMode = GetOSArgInfo(1)
-		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1])
+		PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() > os.Args[1:2]", os.Args[1])
 	}
 
 	if len(os.Args) > 2 {
 		config.SystemMode = GetOSArgInfo(2)
-		PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
+		PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
 	}
 
 	useConfig.SystemRunMode = config.SystemRunMode
@@ -139,8 +144,8 @@ func GetConfig() bmlcommon.SysUseConfig {
 	useConfig.SystemLogMode = config.SystemLogMode
 	useConfig.SystemLogPrintMode = config.SystemLogPrintMode
 
-	PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
-	PrintLog_Legacy(bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
+	PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
+	PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
 
 	// 시스템 모드 별 설정
 	switch config.SystemMode {
@@ -214,6 +219,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 		useConfig.CartRegIds = config.RealService.AutoNtryCart.CartRegIds
+
+		useConfig.Host = config.RealService.PinpointInfo.Host
+
+		useConfig.SecretName = config.RealService.SecretManagerInfo.SecretName
+		useConfig.SecretAccessKey = config.RealService.SecretManagerInfo.SecretAccessKey
+		useConfig.SecretSecretKey = config.RealService.SecretManagerInfo.SecretSecretKey
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisMode = config.DevService.Redis.RedisMode
@@ -284,6 +295,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.DevService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 		useConfig.CartRegIds = config.DevService.AutoNtryCart.CartRegIds
+
+		useConfig.Host = config.DevService.PinpointInfo.Host
+
+		useConfig.SecretName = config.DevService.SecretManagerInfo.SecretName
+		useConfig.SecretAccessKey = config.DevService.SecretManagerInfo.SecretAccessKey
+		useConfig.SecretSecretKey = config.DevService.SecretManagerInfo.SecretSecretKey
 
 	case bcncommon.SystemModeLocal:
 
@@ -356,145 +373,21 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.LocalService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 		useConfig.CartRegIds = config.LocalService.AutoNtryCart.CartRegIds
+
+		useConfig.Host = config.LocalService.PinpointInfo.Host
+
+		useConfig.SecretName = config.LocalService.SecretManagerInfo.SecretName
+		useConfig.SecretAccessKey = config.LocalService.SecretManagerInfo.SecretAccessKey
+		useConfig.SecretSecretKey = config.LocalService.SecretManagerInfo.SecretSecretKey
 	default:
 	}
+
+	isLoadedConfig = true
+
 	return useConfig
 }
 
-// PrintLog_Legacy :
-func PrintLog_Legacy_new(pLogMode string, pLogKey string, args ...interface{}) {
-	// log flag
-	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
-		return
-	}
-
-	// log mode : 시스템 로그 모드와 일치할 때만 로그 출력
-	if !strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
-		return
-	}
-
-	// print mode : file(F), console(P)
-	switch useConfig.SystemLogPrintMode {
-	case "F":
-		logrus.Println("")
-		fmt.Println("")
-	case "P":
-		var (
-			e      *zerolog.Event
-			logger zerolog.Logger
-
-			div string
-			mmb string
-			trx string
-		)
-
-		// 콜러 스택 출력을 위한 설정
-		zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
-		// unix time
-		//zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
-		zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
-
-		// new default logger
-		logger = zerolog.New(os.Stdout)
-
-		// default log format
-		//consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
-		consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: "2006-01-02 15:04:05"}
-
-		// define log format : 시스템 모드에 따른 로그 출력방식 정의
-		switch useConfig.SystemMode {
-		case "LOC":
-			//partsOrder := []string{"time", "level", "caller"}
-			//
-			//if len(div) > 0 {
-			//	partsOrder = append(partsOrder, "div")
-			//}
-			//
-			//if len(mmb) > 0 {
-			//	partsOrder = append(partsOrder, "mmb")
-			//}
-			//
-			//if len(trx) > 0 {
-			//	partsOrder = append(partsOrder, "trx")
-			//}
-			//
-			//if len(pLogKey) > 0 {
-			//	partsOrder = append(partsOrder, "pLogKey")
-			//}
-			//
-			//partsOrder = append(partsOrder, "message")
-			//
-			//logger = zlog.Output(zerolog.ConsoleWriter{Out: os.Stderr, PartsOrder: partsOrder})
-
-			// simple format
-			logger = zlog.Output(consoleWriter)
-		case "DEV":
-			// multiple format log output : both simple and json
-			multi := zerolog.MultiLevelWriter(consoleWriter, os.Stdout)
-			logger = zerolog.New(multi).With().Timestamp().Logger()
-		default:
-			// default json format
-		}
-
-		// log level
-		switch pLogMode {
-		case "I":
-			e = logger.Info()
-		case "D":
-			// 콜러를 출력하고 싶은데, 이곳에서 호출하기 때문에 이 함수가 항상 출력되고 있음
-			//logger = logger.With().Caller().Logger()
-			e = logger.Debug()
-		case "T":
-			e = logger.Trace()
-		case "W":
-			e = logger.Warn()
-		case "E":
-			// 에러인 경우 함수 콜러 스택 모두 출력
-			e = logger.Error().Stack()
-		}
-
-		// 로그 분류 (식별자) : 요청 및 응답, 어플리케이션 로그, 어플리케이션 오류, 어플리케이션 예외, 데이터수집
-		if len(div) > 0 {
-			e.Str("div", div)
-		}
-
-		// 사용자 (식별자) : 플랫폼 사용자 번호
-		if len(mmb) > 0 {
-			e.Str("mmb", mmb)
-		}
-
-		// 트랜잭션 (식별자) : 트랜잭션 식별자를 어떻게 구성할지는 확인중임. gorm에서 지원하는 식별자가 있는지 또는 없다면 어떤 규칙으로 할지 등
-		if len(trx) > 0 {
-			e.Str("trx", trx)
-		}
-
-		if len(pLogKey) > 0 {
-			e.Str("logKey", pLogKey)
-		}
-
-		//_, file, no, ok := runtime.Caller(1)
-		//if ok {
-		//	e.Str("caller", fmt.Sprint(file, no))
-		//}
-		pc, fn, line, _ := runtime.Caller(1)
-		//e.Str("caller", getTail(runtime.FuncForPC(pc).Name(), "/")+"() "+"'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'")
-
-		// function name
-		e.Str("func", getTail(runtime.FuncForPC(pc).Name(), "/")+"()")
-		// file name and line
-		e.Str("file", getTail(fn, "/")+":"+strconv.Itoa(line))
-
-		e.Msg(fmt.Sprint(args...))
-	}
-}
-
-// PrintLog_Legacy :
-func PrintLog_Legacy(pLogMode string, pLogKey string, args ...interface{}) {
-	PrintLog("", "", pLogMode, pLogKey, args)
-}
-
-// PrintLog :
-func PrintLog_old(sessionToken string, mmbNo string, pLogMode string, pLogKey string, args ...interface{}) {
+func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...interface{}) {
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			switch useConfig.SystemLogPrintMode {
@@ -502,6 +395,48 @@ func PrintLog_old(sessionToken string, mmbNo string, pLogMode string, pLogKey st
 				logrus.Println("")
 				fmt.Println("")
 			case "P":
+				var logLvl string = ""
+				switch pLogMode {
+				case "I":
+					logLvl = "INF"
+				case "D":
+					logLvl = "DBG"
+				case "T":
+					logLvl = "TRC"
+				case "W":
+					logLvl = "WRN"
+				case "E":
+					logLvl = "ERR"
+				}
+
+				// 회원번호와 토큰의 문자열이 없는 경우에 대한 처리
+				var mmbNoStr, tokenStr string
+				if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamem.MmbInfo{}) {
+					// pInfo = bmlmafiamem.MmbInfo 인 경우
+					var mmbInfo bmlmafiamem.MmbInfo
+					RecastStruct(pInfo, &mmbInfo)
+					if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) > 0 {
+						mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
+						tokenStr = "sessionToken=" + mmbInfo.SessionToken
+					} else if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) < 1 {
+						mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
+					} else if len(mmbInfo.MmbNo) < 1 && len(mmbInfo.SessionToken) > 0 {
+						tokenStr = "\n         sessionToken=" + mmbInfo.SessionToken
+					}
+				} else if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}) {
+					// pInfo = bmlmafiamnglgn.AdmnInfo 인 경우
+					var admnInfo bmlmafiamnglgn.AdmnInfo
+					RecastStruct(pInfo, &admnInfo)
+					if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) > 0 {
+						mmbNoStr = "\n         admnNo=" + admnInfo.AdmnNo
+						tokenStr = "sessionToken=" + admnInfo.SessionToken
+					} else if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) < 1 {
+						mmbNoStr = "\n         mmbNo=" + admnInfo.AdmnNo
+					} else if len(admnInfo.AdmnNo) < 1 && len(admnInfo.SessionToken) > 0 {
+						tokenStr = "\n         sessionToken=" + admnInfo.SessionToken
+					}
+				}
+
 				var c int
 				if args == nil || len(args) < 1 {
 					c = 1
@@ -509,38 +444,11 @@ func PrintLog_old(sessionToken string, mmbNo string, pLogMode string, pLogKey st
 					c = len(args)
 				}
 
-				var logLvl string = ""
-				switch pLogMode {
-				case "I":
-					logLvl = "INFO"
-				case "D":
-					logLvl = "DEBUG"
-				case "T":
-					logLvl = "TRACE"
-				case "W":
-					logLvl = "WARN"
-				case "E":
-					logLvl = "ERROR"
-				}
-
 				pc, fn, line, _ := runtime.Caller(c)
-
-				var (
-					mmbNoStr = ""
-					tokenStr = ""
-				)
-				if len(mmbNo) > 0 && len(sessionToken) > 0 {
-					mmbNoStr = "\n         mmbNo=" + mmbNo
-					tokenStr = "sessionToken=" + sessionToken
-				} else if len(mmbNo) > 0 && len(sessionToken) < 1 {
-					mmbNoStr = "\n         mmbNo=" + mmbNo
-				} else if len(mmbNo) > 0 && len(sessionToken) < 1 {
-					tokenStr = "\n         sessionToken=" + sessionToken
-				}
-
 				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
 					mmbNoStr, tokenStr,
 					"\n        ", pLogKey, args)
+
 			default:
 			}
 		}
@@ -558,7 +466,7 @@ func getTail(str string, div string) string {
 // SprintfLog example:
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode string, format string, a ...any) {
-	PrintLog_Legacy(pLogMode, format, a)
+	PrintLog(nil, pLogMode, format, a)
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
 			s := fmt.Sprintln(a...)
@@ -659,7 +567,7 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	row := db.Raw("select now() srvr_time")
 
 	if err := row.Take(&reDb).Error; err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogInfo, "Error", err.Error())
+		PrintLog(nil, bcncommon.SystemLogInfo, "Error", err.Error())
 		errMessage = err.Error()
 	}
 
@@ -753,7 +661,7 @@ func RandomString(pDiv int, pLength int) string {
 		retVal[i] = letters[rand.Intn(len(letters))]
 	}
 
-	PrintLog_Legacy(bcncommon.SystemLogInfo, "retVal", string(retVal))
+	PrintLog(nil, bcncommon.SystemLogInfo, "retVal", string(retVal))
 
 	return string(retVal)
 }
