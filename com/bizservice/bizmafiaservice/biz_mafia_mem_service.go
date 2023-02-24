@@ -142,8 +142,8 @@ type User struct {
 func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 
 	var (
-		err      error
-		provider goth.Provider
+		err, errReqInfo error
+		provider        goth.Provider
 	)
 
 	// 파라미터 검사
@@ -151,6 +151,9 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// Data is not yet retrieved, since accessToken is still empty.
 		return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> SocCertCd", bcnmafiacommon.E001400005, bcnmafiacommon.E001400005Caus, bcnmafiacommon.E001400005Msg, nil)
 	}
+
+	// 오류시 소셜 인증 요청정보를 출력하기 위함
+	errReqInfo = errors.New("pPrvdrCd [" + pPrvdrCd + "] pSocCertCd [" + pSocCertCd + "]")
 
 	// 공급자 코드로부터 공급자명 얻기
 	usr.Provider = providersName[pPrvdrCd]
@@ -209,7 +212,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 
 		if resp.Error != "" {
 			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr --> VerifyAppToken : vReq", vReq)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> VerifyAppToken() response", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, errors.New("apple returned an error: "+resp.Error+" - "+resp.ErrorDescription))
+			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> VerifyAppToken() response", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, errors.New("pPrvdrCd ["+pPrvdrCd+"] pSocCertCd ["+pSocCertCd+"] "+"apple returned an error: "+resp.Error+" - "+resp.ErrorDescription))
 		}
 
 		// Get the unique user ID
@@ -284,7 +287,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
 			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "google", response.StatusCode))
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, nil)
+			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, errReqInfo)
 		}
 
 		// read response body
@@ -367,7 +370,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// check response code
 		if response.StatusCode != http.StatusOK {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, nil)
+			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, errReqInfo)
 		}
 
 		// read response body
