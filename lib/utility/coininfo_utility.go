@@ -15,10 +15,6 @@ import (
 	"time"
 
 	"github.com/shopspring/decimal"
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/schema"
-
 	"gorm.io/gorm"
 )
 
@@ -38,10 +34,10 @@ type coinReciveInfo struct {
 	coinDate         string `json:"date"`
 }
 
-const coinPriceSyncPeriod = 24 * time.Hour                       //11 * time.Minute
-const coinPriceExprPeriod = coinPriceSyncPeriod + 5*time.Minute  //20 * time.Minute
-const coinPriceSelfLoadThr = coinPriceSyncPeriod + 3*time.Minute //15 * time.Minute // db에서 가격 정보 획득 실패 또는 만료된 경우, 직접 정보 취득을 위한 대기 시간
-const coinPriceRetryPeriod = 15 * time.Second
+const coinPriceSyncPeriod = 24 * time.Hour                           // once a day
+const coinPriceExprPeriod = coinPriceSyncPeriod + (10 * time.Minute) // sync period + 10 minutes
+const coinPriceSelfLoadThr = coinPriceSyncPeriod + (7 * time.Minute) // sync period + 7 minutes
+const coinPriceRetryPeriod = 1 * time.Minute
 
 type coinSyncCtxType struct {
 	db         *gorm.DB
@@ -59,38 +55,19 @@ type coinTknMrkpInfo struct {
 
 var coinTknPriceList = make(map[string]map[string]coinTknMrkpInfo)
 
-func init() {
-	if strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaWebAPI) != 0 && strings.Compare(GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaMngWebAPI) != 0 {
-		return
-	}
-
-	db, err := initDb(GetConfig().DataBaseTarget)
-	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "init(coin_utility)->initDb", err)
-		return
-	}
-
+func RunUpdaterForCoinPriceFromDb(db *gorm.DB) {
 	coinSyncCtx.db = db
-	var nextSync time.Duration
-	nextSync, err = syncCoinPriceInfoFromDb(&coinSyncCtx)
-	if err != nil {
-		coinSyncCtx.exprTm = time.Now()
-		coinSyncCtx.selfLoadTm = coinSyncCtx.exprTm
-
-		nextSync = time.Second // need fast sync here!
-		PrintLog(nil, bcncommon.SystemLogError, "init(coin_utility)->syncPriceInfoFromDb", err)
-	}
 
 	go func() {
-		timer := time.NewTimer(nextSync)
+		timer := time.NewTimer(10 * time.Millisecond)
 
 		for {
 			select {
 			case <-timer.C:
-				nextSync, err = syncCoinPriceInfoFromDb(&coinSyncCtx)
+				nextSync, err := syncCoinPriceInfoFromDb(&coinSyncCtx)
 				if err != nil {
 					if coinSyncCtx.selfLoadTm.Before(time.Now()) {
-						_ = getPriceDirect(&coinSyncCtx, "")
+						_ = getPriceDirect(&coinSyncCtx, "") // "" for all currencies (usd, krw)
 					}
 				}
 
@@ -98,27 +75,6 @@ func init() {
 			}
 		}
 	}()
-}
-
-// due to cycle import issue, added db-init function below
-func initDb(target string) (*gorm.DB, error) {
-	dbConfig := target
-	gormConfig := &gorm.Config{NamingStrategy: schema.NamingStrategy{SingularTable: true}}
-
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		gormConfig = &gorm.Config{Logger: logger.Default.LogMode(logger.Info)}
-	}
-
-	db, err := gorm.Open(mysql.Open(dbConfig), gormConfig)
-
-	db.Set("gorm:table_options", "charset=utf8mb4")
-
-	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "initDb", err)
-		panic(err)
-	}
-
-	return db, err
 }
 
 // GetPrice 코인 openAPI
@@ -286,7 +242,7 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 
 	dbPrice := ctx.db.Table("coin_mrkp_info")
 	dbPrice = dbPrice.Select("blkchn_dv_cd, coin_tkn_cd, legt_dv_cd, coin_tkn_qnt, legt_price, moddt, now() AS curdt")
-	dbPrice = dbPrice.Limit(100).Find(&priceInfo)
+	dbPrice = dbPrice.Find(&priceInfo)
 	if dbPrice.Error == nil && len(priceInfo) > 0 {
 		// assume that moddt for all rows are the same
 		elapsed := priceInfo[0].Curdt.Sub(priceInfo[0].Moddt)
@@ -319,7 +275,7 @@ func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err 
 		return coinPriceSyncPeriod - elapsed + coinPriceRetryPeriod, nil
 	} else {
 		PrintLog(nil, bcncommon.SystemLogError, "syncCoinPriceInfoFromDb", "failed to read coinPrice info from db. err:", dbPrice.Error)
-		return 10 * time.Second, dbPrice.Error // moddtInLocal is not set... so default time
+		return coinPriceRetryPeriod, dbPrice.Error
 	}
 }
 
