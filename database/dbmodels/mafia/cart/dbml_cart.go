@@ -848,6 +848,21 @@ func (CartBrdAuthInfo) TableName() string {
 	return "cart_brd_auth_info"
 }
 
+func (i CartBrdAuthInfo) InitCartBrdAuthInfo() {
+	i.CartBrdRegId = ""
+	i.CartMmbGrdRegId = ""
+	i.Reg = ""
+	i.Inq = ""
+	i.Chg = ""
+	i.Del = ""
+	i.Mvg = ""
+	i.AdmnAuthYn = ""
+	i.Regdt = time.Time{}
+	i.Regr = ""
+	i.Moddt = sql.NullTime{}
+	i.Modifr = ""
+}
+
 // CartMmbGrd : 카르텔회원등급
 type CartMmbGrd struct {
 	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
