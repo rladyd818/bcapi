@@ -301,6 +301,9 @@ func main() {
 			}
 		}()
 
+		// 코인 시세 업데이트가 필요한 "run mode"인 경우 1회 실행
+		utility.RunUpdaterForCoinPriceFromDb(db)
+
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
@@ -386,6 +389,9 @@ func main() {
 				}
 			}
 		}()
+
+		// 코인 시세 업데이트가 필요한 "run mode"인 경우 1회 실행
+		utility.RunUpdaterForCoinPriceFromDb(db)
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {

@@ -1,6 +1,7 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
@@ -15,6 +16,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"strings"
 )
 
 var (
@@ -205,6 +207,53 @@ func PemStringToCipher(encryptedMessage string) []byte {
 	b, _ := pem.Decode([]byte(encryptedMessage))
 
 	return b.Bytes
+}
+
+func AESCBCPKCS5Encrypt(src string, key []byte, initialVector string) []byte {
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "AESCBCPKCS5Encrypt->aes.NewCipher", "key: ", string(key))
+		return nil
+	}
+	if strings.Compare(src, "") == 0 {
+		PrintLog(nil, bcncommon.SystemLogError, "AESCBCPKCS5Encrypt->compare src", "plain content empty")
+		return nil
+	}
+	ecb := cipher.NewCBCEncrypter(block, []byte(initialVector))
+	content := []byte(src)
+	content = PKCS5Padding(content, block.BlockSize())
+	crypted := make([]byte, len(content))
+	ecb.CryptBlocks(crypted, content)
+
+	return crypted
+}
+
+func AESCBCPKCS5Decrypt(crypt []byte, key []byte, initialVector string) []byte {
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "AESCBCPKCS5Encrypt->aes.NewCipher", "key: ", string(key))
+		return nil
+	}
+	if len(crypt) == 0 {
+		PrintLog(nil, bcncommon.SystemLogError, "AESCBCPKCS5Encrypt->compare crypt", "plain content empty")
+		return nil
+	}
+	ecb := cipher.NewCBCDecrypter(block, []byte(initialVector))
+	decrypted := make([]byte, len(crypt))
+	ecb.CryptBlocks(decrypted, crypt)
+
+	return PKCS5Trimming(decrypted)
+}
+
+func PKCS5Padding(ciphertext []byte, blockSize int) []byte {
+	padding := blockSize - len(ciphertext)%blockSize
+	padtext := bytes.Repeat([]byte{byte(padding)}, padding)
+	return append(ciphertext, padtext...)
+}
+
+func PKCS5Trimming(encrypt []byte) []byte {
+	padding := encrypt[len(encrypt)-1]
+	return encrypt[:len(encrypt)-int(padding)]
 }
 
 // // Ase256gcmEnc :

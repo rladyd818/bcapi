@@ -219,6 +219,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.RealService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 		useConfig.CartRegIds = config.RealService.AutoNtryCart.CartRegIds
+
+		useConfig.Host = config.RealService.PinpointInfo.Host
+
+		useConfig.SecretName = config.RealService.SecretManagerInfo.SecretName
+		useConfig.SecretAccessKey = config.RealService.SecretManagerInfo.SecretAccessKey
+		useConfig.SecretSecretKey = config.RealService.SecretManagerInfo.SecretSecretKey
 	case bcncommon.SystemModeDev:
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisMode = config.DevService.Redis.RedisMode
@@ -289,6 +295,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.DevService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 		useConfig.CartRegIds = config.DevService.AutoNtryCart.CartRegIds
+
+		useConfig.Host = config.DevService.PinpointInfo.Host
+
+		useConfig.SecretName = config.DevService.SecretManagerInfo.SecretName
+		useConfig.SecretAccessKey = config.DevService.SecretManagerInfo.SecretAccessKey
+		useConfig.SecretSecretKey = config.DevService.SecretManagerInfo.SecretSecretKey
 
 	case bcncommon.SystemModeLocal:
 
@@ -361,6 +373,12 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.AuthConfig.AuthPrvds.Apple.BidWeb = config.LocalService.AuthConfig.AuthPrvds.Apple.BidWeb
 
 		useConfig.CartRegIds = config.LocalService.AutoNtryCart.CartRegIds
+
+		useConfig.Host = config.LocalService.PinpointInfo.Host
+
+		useConfig.SecretName = config.LocalService.SecretManagerInfo.SecretName
+		useConfig.SecretAccessKey = config.LocalService.SecretManagerInfo.SecretAccessKey
+		useConfig.SecretSecretKey = config.LocalService.SecretManagerInfo.SecretSecretKey
 	default:
 	}
 
