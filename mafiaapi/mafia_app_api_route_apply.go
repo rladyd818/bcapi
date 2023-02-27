@@ -350,7 +350,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//// 테스트용
 	//rgAppApiTest := r.Group("/test")
 	//{
-	//	//rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
 	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
