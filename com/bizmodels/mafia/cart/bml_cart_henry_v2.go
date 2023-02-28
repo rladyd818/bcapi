@@ -182,6 +182,16 @@ type CartNBrdNEnty_v2 struct {
 	Mvg        string `json:"moving" gorm:"column:mvg"`                      //이동
 	AdmnAuthYn string `json:"admin_authority_fg" gorm:"column:admn_auth_yn"` //관리자권한여부
 
+	AdminAppottStCd   string    `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"`          //운영자임명상태코드
+	AdminAuthRegdt    time.Time `json:"admin_authority_registdate" gorm:"column:admin_auth_regdt"`          //운영자권한등록일
+	AdminAuthDtdissl  time.Time `json:"admin_authority_datedismsal" gorm:"column:admin_auth_dtdissl"`       //운영자권한해임일
+	CartAllAuthYn     string    `json:"cartl_all_authority_fg" gorm:"column:cart_all_auth_yn"`              //카르텔전체권한여부
+	CartAdminMgntYn   string    `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`          //카르텔운영자관리여부
+	CartMmbMgntYn     string    `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`           //카르텔회원관리여부
+	CartNotiMttrRegYn string    `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      //카르텔공지사항등록여부
+	CartBrdCreYn      string    `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string    `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` //카르텔회원등급관리여부
+
 	MmbNo    string    `json:"member_number" gorm:"column:mmb_no"` //회원번호
 	MmbStCd  string    `json:"member_state_code" gorm:"column:mmb_st_cd"`
 	MmbWtddt time.Time `json:"mmb_withddt" gorm:"column:mmb_wtddt"` //탈퇴일
@@ -215,6 +225,16 @@ type CartNEnty_v2 struct {
 	Del        string `json:"delete" gorm:"column:del"`                      //삭제
 	Mvg        string `json:"moving" gorm:"column:mvg"`                      //이동
 	AdmnAuthYn string `json:"admin_authority_fg" gorm:"column:admn_auth_yn"` //관리자권한여부
+
+	AdminAppottStCd   string    `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"`          //운영자임명상태코드
+	AdminAuthRegdt    time.Time `json:"admin_authority_registdate" gorm:"column:admin_auth_regdt"`          //운영자권한등록일
+	AdminAuthDtdissl  time.Time `json:"admin_authority_datedismsal" gorm:"column:admin_auth_dtdissl"`       //운영자권한해임일
+	CartAllAuthYn     string    `json:"cartl_all_authority_fg" gorm:"column:cart_all_auth_yn"`              //카르텔전체권한여부
+	CartAdminMgntYn   string    `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`          //카르텔운영자관리여부
+	CartMmbMgntYn     string    `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`           //카르텔회원관리여부
+	CartNotiMttrRegYn string    `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      //카르텔공지사항등록여부
+	CartBrdCreYn      string    `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string    `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` //카르텔회원등급관리여부
 
 	MmbNo    string    `json:"member_number" gorm:"column:mmb_no"`        //회원번호
 	MmbStCd  string    `json:"member_state_code" gorm:"column:mmb_st_cd"` //회원상태코드

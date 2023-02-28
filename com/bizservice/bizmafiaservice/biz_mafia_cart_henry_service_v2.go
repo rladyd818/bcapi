@@ -22,6 +22,13 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+/*
+주의!!!!!!!!
+게시판 권한의 종류
+- 게시판 자체의 CRUD는 '회원가입 카르텔 운영자 정보' 테이블에서 운영자의 '게시판 생성' 권한으로 판단
+- 게시판 내의 게시물에 대해 CRUD 등을 관리하는 것은 '카르텔 게시판 권한 정보' 테이블을 기준으로 함.
+*/
+
 // getCartMmbGrd 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 산정 후 회신
 func getCartMmbGrd(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartInfo *dbmlmafiacart.MmbNtryCartInfo) (enc *utility.ErrNCode) {
 	var (
@@ -129,6 +136,15 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo str
 							, cbai.del
 							, cbai.mvg
 							, cbai.admn_auth_yn
+							, mncai.admin_appott_st_cd
+							, mncai.admin_auth_regdt
+							, mncai.admin_auth_dtdissl
+							, mncai.cart_all_auth_yn
+							, mncai.cart_admin_mgnt_yn
+							, mncai.cart_mmb_mgnt_yn
+							, mncai.cart_noti_mttr_reg_yn
+							, mncai.cart_brd_cre_yn
+							, mncai.cart_mmb_grd_mgnt_yn
 							, mi.mmb_st_cd
 							, mi.wtddt MmbWtddt
 							`).
@@ -154,6 +170,9 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo str
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? and mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
 					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Order(`ntry_aprdt desc`).
+		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ?) mncai
+					on mncai.cart_reg_id = c.cart_reg_id
+					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Limit(1).Find(&cartNBrdNEnty_v2)
 	err = crdValid.Error
 	if err != nil {
@@ -235,48 +254,6 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo str
 	return cartNBrdNEnty_v2, enc
 }
 
-// getCartNBrdNEntryAfterCheckBrdAuth_v2
-// @Summary : 카르텔, 게시판, 카르텔 가입정보를 조회하고 게시판 수정, 삭제의 권한을 체크
-// @Description : 게시판 번호를 파라미터로 하기 때문에 게시판 번호를 요청으로 받는 곳에서 사용해야 함. 게시판 관리 권한 확인을 위하여 카르텔 권한정보를 조회함.
-// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pAction string
-// @Return bmlmafiacart.CartNBrdNEnty_v2, error
-func getCartNBrdNEntryAfterCheckBrdAuth_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string) (
-	cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2, enc *utility.ErrNCode) {
-	var (
-		cartAuthInfo dbmlmafiacart.CartAuthInfo
-		crdValid     *gorm.DB
-		err          error
-	)
-
-	// 카르텔, 게시판, 카르텔 가입정보 조회
-	cartNBrdNEnty_v2, enc = getCartNBrdNEntry_v2(db, pMmbInfo, pCartNo, pCartBrdNo)
-	if enc != nil {
-		return cartNBrdNEnty_v2, enc
-	}
-
-	// 카르텔 권한정보를 조회 - 게시판 생성 권한 확인을 위함. 게시판 생성권한이 곧 게시판 수정/삭제의 권한임.
-	cartAuthInfo.MmbRegId = pMmbInfo.MmbRegId
-	cartAuthInfo.CartRegId = cartNBrdNEnty_v2.CartRegId
-	crdValid = db.Find(&cartAuthInfo)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckBrdAuth_v2", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 오류"))
-		return cartNBrdNEnty_v2, enc
-	}
-	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckBrdAuth_v2", bcnmafiacommon.E001201122, bcnmafiacommon.E001201122Caus, bcnmafiacommon.E001201122Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 결과 없음"))
-		return cartNBrdNEnty_v2, enc
-	}
-
-	// 게시판 생성 권한을 체크하여 권한이 없으면 오류안내 - 게시판 생성 권한이 부여되었다는 것은 게시판 수정/삭제가 가능하다고 치부
-	if strings.Compare(cartAuthInfo.BrdCreYn, bcnmafiacart.FlagN) == 0 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckBrdAuth_v2", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("CartAuthInfo 게시판 생성 여부 조회 결과 No"))
-		return cartNBrdNEnty_v2, enc
-	}
-
-	return cartNBrdNEnty_v2, enc
-}
-
 // getCartNBrdNEntryAfterCheckPostAuth_v2
 // @Summary : 카르텔, 게시판, 카르텔 가입정보를 조회하고 게시물에 대한 권한을 체크
 // @Description : 회원의 게시물 권한 + 타인의 게시물 이동, 삭제 권한을 함께 체크.
@@ -349,111 +326,116 @@ func getCartNBrdNEntryAfterCheckPostAuth_v2(db *gorm.DB, pMmbInfo bmlmafiamem.Mm
 	return cartNBrdNEnty_v2, enc
 }
 
-// getCartNEntryWithCheckBrdAdm_v2
-// @Summary : 보스와 언더보스만 할 수 있는 기능에 대한 권한 체크임.
-// @Description : 게시판을 생성,수정,삭제 하는 기능에만 해당
-// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string
+// getCartNBrdNEntryNAdmnInfo
+// @Summary : 카르텔, 게시판, 카르텔 가입정보, 운영자정보 조회 후 특정 관리권한 체크
+// @Description : 게시판 번호를 파라미터로 하기 때문에 게시판 번호를 요청으로 받는 곳에서 사용해야 함. 게시판 관리 권한 확인을 위하여 카르텔 권한정보를 조회함.
+// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pCartMngAuthTy string
+// @Return bmlmafiacart.CartNBrdNEnty_v2, error
+func getCartNBrdNEntryNAdmnInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string, pCartMngAuthTy string) (cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2, enc *utility.ErrNCode) {
+
+	// 카르텔, 게시판, 카르텔 가입정보 조회
+	cartNBrdNEnty_v2, enc = getCartNBrdNEntry_v2(db, pMmbInfo, pCartNo, pCartBrdNo)
+	if enc != nil {
+		return
+	}
+
+	// 운영자 임명 상태 확인
+	if len(cartNBrdNEnty_v2.AdminAppottStCd) < 1 || strings.Compare(cartNBrdNEnty_v2.AdminAppottStCd, bcnmafiacart.AdminAppottStN) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("운영자 임명상태코드 없음"))
+		return
+	}
+
+	// 관리권한별 체크
+	switch pCartMngAuthTy {
+	case bcnmafiacart.CartMngAuthTyAll:
+		if strings.Compare(cartNBrdNEnty_v2.CartAllAuthYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 전체권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyAdmn:
+		if strings.Compare(cartNBrdNEnty_v2.CartAdminMgntYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 운영자 관리 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyMmb:
+		if strings.Compare(cartNBrdNEnty_v2.CartMmbMgntYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 회원 관리 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyNotiMttr:
+		if strings.Compare(cartNBrdNEnty_v2.CartNotiMttrRegYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 공지사항 등록 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyBrdCre:
+		if strings.Compare(cartNBrdNEnty_v2.CartBrdCreYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 게시판 생성 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyMmbGrd:
+		if strings.Compare(cartNBrdNEnty_v2.CartMmbGrdMgntYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 맴버 등급 관리 권한 없음"))
+			return
+		}
+	}
+
+	return
+}
+
+// getCartNEntryNAdmnInfo
+// @Summary : 카르텔, 카르텔가입정보, 운영자정보 조회 후 특정 관리권한 체크
+// @Description :
+// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartMngAuthTy string
 // @Return bmlmafiacart.CartNEnty_v2, error
-func getCartNEntryWithCheckBrdAdm_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (
+func getCartNEntryNAdmnInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCartMngAuthTy string) (
 	cartNEnty_v2 bmlmafiacart.CartNEnty_v2, enc *utility.ErrNCode) {
-	var (
-		err error
 
-		cart     dbmlmafiacart.Cart
-		crdValid *gorm.DB
-	)
-
-	// 회원의 가입상태 확인
-	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Step5Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
+	cartNEnty_v2, enc = getCartNEntryWithCheckMember_v2(db, pMmbInfo, pCartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm_v2 --> checkSignUpStep()", enc.Error())
-		return cartNEnty_v2, enc
+		return
 	}
 
-	crdValid = db.Select(`c.cart_reg_id
-							, c.cart_no
-							, c.cart_nm
-							, c.cart_st_cd
-							, c.cart_credt
-							, c.cur_mmb_cnt
-							, c.cart_destn
-							, c.cncrn_sphr_cd
-							, c.cart_lvl_cd
-							, c.ntry_apv_yn
-							, mnci.mmb_reg_id
-							, mnci.cart_mmb_grd_reg_id
-							, mnci.cart_ntry_st_cd
-							, mnci.ntry_reqdt
-							, mnci.ntry_aprdt
-							, mnci.stop_strdt
-							, mnci.stop_enddt
-							, mnci.stop_reledt
-							, mnci.wtddt
-							, mnci.cart_acqs_scor
-							, mnci.noti_notc_yn
-							, mnci.coment_notc_yn
-							, mnci.vist_tcnt
-							, mnci.nrst_vistdt
-							, mi.mmb_no
-							, mi.mmb_st_cd
-							, mi.wtddt MmbWtddt
-							`).
-		Table(`(select * from mmb_info where mmb_reg_id = ? or mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi`,
-			pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
-		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
-					on mnci.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`left join (select * from cart where cart_no = ?) c
-					on c.cart_reg_id = mnci.cart_reg_id`, pCartNo).
-		Order(`ntry_aprdt desc`).
-		Limit(1).Find(&cartNEnty_v2)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth_v2", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
-		return cartNEnty_v2, enc
+	// 운영자 임명 상태 확인
+	if len(cartNEnty_v2.AdminAppottStCd) < 1 || strings.Compare(cartNEnty_v2.AdminAppottStCd, bcnmafiacart.AdminAppottStN) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("운영자 임명상태코드 없음"))
+		return
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm_v2 --> Find(&cartNEnty_v2)", cartNEnty_v2)
-	if len(cartNEnty_v2.CartRegId) < 1 {
-		cart.CartNo = pCartNo
-		crdValid = db.Limit(1).Find(&cart, &cart)
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth_v2", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
-			return cartNEnty_v2, enc
+
+	// 관리권한별 체크
+	switch pCartMngAuthTy {
+	case bcnmafiacart.CartMngAuthTyAll:
+		if strings.Compare(cartNEnty_v2.CartAllAuthYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 전체권한 없음"))
+			return
 		}
-		if crdValid.RowsAffected < 1 {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm_v2 --> Find(&cart) pCartNo", pCartNo)
-			enc = enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckBrdAdm_v2", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
-			return cartNEnty_v2, enc
+	case bcnmafiacart.CartMngAuthTyAdmn:
+		if strings.Compare(cartNEnty_v2.CartAdminMgntYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 운영자 관리 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyMmb:
+		if strings.Compare(cartNEnty_v2.CartMmbMgntYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 회원 관리 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyNotiMttr:
+		if strings.Compare(cartNEnty_v2.CartNotiMttrRegYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 공지사항 등록 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyBrdCre:
+		if strings.Compare(cartNEnty_v2.CartBrdCreYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 게시판 생성 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTyMmbGrd:
+		if strings.Compare(cartNEnty_v2.CartMmbGrdMgntYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 맴버 등급 관리 권한 없음"))
+			return
 		}
 	}
 
-	// 카르텔 상태에 따른 오류 확인
-	enc = getErrorMsgForCartSt(pMmbInfo, cartNEnty_v2.CartStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm_v2 --> getErrorMsgForCartSt()", enc.Error())
-		return cartNEnty_v2, enc
-	}
-
-	// 카르텔 회원여부 확인
-	if len(cartNEnty_v2.CartNtryStCd) < 1 {
-		return cartNEnty_v2, enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckBrdAdm_v2 --> len(cartNEnty_v2.CartNtryStCd) < 1", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-	}
-
-	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt_v2(db, pMmbInfo, cartNEnty_v2.Wtddt, cartNEnty_v2.CartNtryStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNEntryWithCheckBrdAdm_v2 --> getErrorMsgForCartNtrySt_v2()", enc.Error())
-		return cartNEnty_v2, enc
-	}
-
-	// 보스, 언더보스 권한 확인
-	if strings.Compare(cartNEnty_v2.AdmnAuthYn, bcnmafiacart.FlagY) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm_v2 --> Compare() cartNEnty_v2.CartMmbGrdCd", cartNEnty_v2.AdmnAuthYn)
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartNEntryWithCheckBrdAdm_v2 --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, nil)
-		return cartNEnty_v2, enc
-	}
-
-	return cartNEnty_v2, enc
+	return
 }
 
 // getCartNEntryWithCheckMember_v2
@@ -463,6 +445,9 @@ func getCartNEntryWithCheckBrdAdm_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 // @Return bmlmafiacart.CartNEnty_v2, error
 func getCartNEntryWithCheckMember_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (cartNEnty_v2 bmlmafiacart.CartNEnty_v2, enc *utility.ErrNCode) {
 	cartNEnty_v2, enc = getCartNEntry_v2(db, pMmbInfo, pCartNo)
+	if enc != nil {
+		return
+	}
 
 	// 카르텔 회원여부 확인
 	if len(cartNEnty_v2.CartNtryStCd) < 1 {
@@ -521,6 +506,15 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string)
 							, mnci.noti_notc_yn
 							, mnci.coment_notc_yn
 							, mnci.vist_tcnt
+							, mncai.admin_appott_st_cd
+							, mncai.admin_auth_regdt
+							, mncai.admin_auth_dtdissl
+							, mncai.cart_all_auth_yn
+							, mncai.cart_admin_mgnt_yn
+							, mncai.cart_mmb_mgnt_yn
+							, mncai.cart_noti_mttr_reg_yn
+							, mncai.cart_brd_cre_yn
+							, mncai.cart_mmb_grd_mgnt_yn
 							, mi.mmb_no
 							, mi.mmb_st_cd
 							, mi.wtddt MmbWtddt
@@ -531,6 +525,9 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string)
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? or mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
 					on mi.mmb_reg_id = mnci.mmb_reg_id`,
 			pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.Step5Pinnumbersettupcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ?) mncai
+					on mncai.cart_reg_id = c.cart_reg_id
+					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Order(`ntry_aprdt desc`).
 		Limit(1).Find(&cartNEnty_v2)
 	err = crdValid.Error
@@ -2695,10 +2692,10 @@ func BrdListInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from com_cd_info) cci
 					on cci.com_cd = cart_brd.brd_typ_cd`).
-		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mmb_ntry_cart_info
-    				on mmb_ntry_cart_info.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
+    				on mnci.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
-					on mi.mmb_reg_id = mmb_ntry_cart_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
@@ -2789,7 +2786,7 @@ func BrdReg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 	pRequest.BrdRlseYn = strings.ToUpper(pRequest.BrdRlseYn)
 
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
-	cartNEnty_v2, enc = /*CART-10-002 게시판 등록 요청*/ getCartNEntryWithCheckBrdAdm_v2(db, pMmbInfo, pRequest.CartNo)
+	cartNEnty_v2, enc = /*CART-10-002 게시판 등록 요청*/ getCartNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, bcnmafiacart.CartMngAuthTyBrdCre)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdReg --> getCartNEntryWithCheckBrdAdm_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -3011,7 +3008,7 @@ func BrdChg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 	pRequest.BrdRlseYn = strings.ToUpper(pRequest.BrdRlseYn)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty_v2, enc = /*CART-10-003 게시판 수정 오청*/ getCartNBrdNEntryAfterCheckBrdAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
+	cartNBrdNEnty_v2, enc = /*CART-10-003 게시판 수정 오청*/ getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdChg --> getCartNBrdNEntryAfterCheckPostAuth_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -3206,7 +3203,7 @@ func BrdDel_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty_v2, enc = /*CART-10-004 게시판 삭제 오청*/ getCartNBrdNEntryAfterCheckBrdAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
+	cartNBrdNEnty_v2, enc = /*CART-10-004 게시판 삭제 오청*/ getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdDel --> getCartNBrdNEntryAfterCheckPostAuth_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -3282,7 +3279,7 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty_v2, enc = /*CART-10-005	게시판  권한  정책  조회*/ getCartNBrdNEntryAfterCheckBrdAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
+	cartNBrdNEnty_v2, enc = /*CART-10-005	게시판  권한  정책  조회*/ getCartNBrdNEntryAfterCheckPostAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdAuthPlcyInq --> getCartNBrdNEntryAfterCheckPostAuth_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -3336,7 +3333,7 @@ func BrdListIdxChg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	)
 
 	// 카르텔 관리자(보스, 언더보스) 여부 확인
-	cartNEnty_v2, enc = /*CART-10-006	게시판 목록 순번 수정 요청*/ getCartNEntryWithCheckBrdAdm_v2(db, pMmbInfo, pRequest.CartNo)
+	cartNEnty_v2, enc = /*CART-10-006	게시판 목록 순번 수정 요청*/ getCartNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, bcnmafiacart.CartMngAuthTyBrdCre)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdReg --> getCartNEntryWithCheckBrdAdm_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -4461,8 +4458,8 @@ func PostSymptyInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 }
 
 // RegBrdInq_v2 : CART-17-001	등록용  게시판  목록  조회
-// @Summary :
-// @Description : 관리자 권한이 있는 경우에만 조회 가능
+// @Summary : 화면번호 66 게시글 이동시 이동할 대상 게시판 목록임. 공지사항과 한줄응원은 UI상에서 항상 등록된 것으로 되어 있어 등록기능이 없다보니 항상 'N'임.
+// @Description : 게시판의 목록을 조회하는 것 자체는 권한을 확인하지 않고 조회할 수 있게 변경함. 과거에는 게시판의 등록/이동을 위한 기능으로 생각하여 권한체크가 있었음. 권한 개편 이후로는 게시판에 대한 행위 자체의 API 에서 권한을 검증하고 있으므로 여기서는 권한 체크하지 않도록 함.
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RegBrdInqReq
 // @Return bmlmafiacart.RegBrdInqReply, bool, string, string
 func RegBrdInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RegBrdInqReq) (bmlmafiacart.RegBrdInqReply, bool, string, string) {
@@ -4474,13 +4471,12 @@ func RegBrdInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		enc          *utility.ErrNCode
 	)
 
-	// 카르텔 관리자(보스, 언더보스) 여부 확인
-	cartNEnty_v2, enc = /*CART-17-001	등록용  게시판  목록  조회*/ getCartNEntryWithCheckBrdAdm_v2(db, pMmbInfo, pRequest.CartNo)
+	cartNEnty_v2, enc = getCartNEntryWithCheckMember_v2(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RegBrdInq --> getCartNEntryWithCheckBrdAdm_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RegBrdInq_v2 --> getCartNEntry_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RegBrdInq --> cartNEnty_v2", cartNEnty_v2)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RegBrdInq_v2 --> cartNEnty_v2", cartNEnty_v2)
 
 	// 게시판 상태코드가 '등록'인 게시판 목록을 조회
 	err = db.Select(`cart_brd.brd_no 											BrdNo

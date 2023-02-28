@@ -79,6 +79,18 @@ const (
 	ImgSize1 = "CM00300001" // 100*200
 	ImgSize2 = "CM00300002" // 250*300
 
+	// 운영자 임명 상태 코드
+	AdminAppottStY = "CA00500001"
+	AdminAppottStN = "CA00500002"
+
+	// 운영자 관리 권한 분류
+	CartMngAuthTyAll      = "all"
+	CartMngAuthTyAdmn     = "admn"
+	CartMngAuthTyMmb      = "mmb"
+	CartMngAuthTyNotiMttr = "notice"
+	CartMngAuthTyBrdCre   = "brdCre"
+	CartMngAuthTyMmbGrd   = "mmbGrd"
+
 	// 이용권한의 분류
 	AuthTyReg = "reg"          // 등록
 	AuthTyInq = "inq"          // 조회
