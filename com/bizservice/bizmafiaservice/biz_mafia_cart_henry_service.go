@@ -143,7 +143,7 @@ func GetScorAndAddHistory(tx *gorm.DB, pScorDvCd string, pMmbInfo bmlmafiamem.Mm
 		err      error
 	)
 
-	// 맴버 점수 증가 - 점수는 공통코드에서 가져옴
+	// 점수구분에 해당하는 부여할 점수를 공통코드에서 가져옴
 	comCdInfo.ComCd = pScorDvCd
 	crdValid = tx.Limit(1).Find(&comCdInfo, &comCdInfo)
 	err = crdValid.Error
