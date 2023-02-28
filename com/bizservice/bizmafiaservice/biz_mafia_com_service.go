@@ -684,6 +684,16 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		return true, "", "", ret
 	}
 
+	if strings.Compare(pTrsnTrmsCommInq.BlkchnDvCd, "BC00100001") == 0 {
+		ret.TrmsComm = "1" // 대표님 요청에 의해 임시 하드코딩함
+		return true, "", "", ret
+	}
+
+	if strings.Compare(pTrsnTrmsCommInq.BlkchnDvCd, "BC00100002") == 0 {
+		ret.TrmsComm = "0.01" // 대표님 요청에 의해 임시 하드코딩함
+		return true, "", "", ret
+	}
+
 	switch pTrsnTrmsCommInq.CoinTknCd {
 	case bcnmafiacommon.CoinTknEth:
 		ok, errCd, errMsg, out := EthCoinTrsnTrmsCommInq(pMmbInfo, 0, ethsdk)
