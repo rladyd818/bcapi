@@ -137,7 +137,7 @@ type BrdAuthForBrdChg_v2 = BrdAuthForReq
 
 // BrdAuthPlcyInqReply_v2 "CART-10-005	게시판 권한 정책 조회"
 type BrdAuthPlcyInqReply_v2 struct {
-	BrdAuth []BrdAuthForBrdAuthPlcyInq_v2 `json:"board_authority"` //게시판권한
+	BrdAuths []BrdAuthForBrdAuthPlcyInq_v2 `json:"board_authority"` //게시판권한
 }
 
 type BrdAuthForBrdAuthPlcyInq_v2 = BrdAuthForReply
@@ -172,6 +172,14 @@ type CartNBrdNEnty_v2 struct {
 	ComentNotcYn    string        `json:"comment_note_fg" gorm:"column:coment_notc_yn"`         //댓글알림여부
 	VistTcnt        int64         `json:"visit_times_count" gorm:"column:vist_tcnt"`            //방문횟수
 	NrstVistdt      *sql.NullTime `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`              //최근방문일
+
+	CartMmbDvCd  string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`      //카르텔회원구분코드
+	CartMmbGrdNo string `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`   //카르텔회원등급명
+	UseYn        string `json:"use_fg" gorm:"column:use_yn"`                             //사용여부
+	BaseAuthYn   string `json:"base_authority_fg" gorm:"column:base_auth_yn"`            //기본권한여부
+	AuthSeq      int64  `json:"authority_seqen" gorm:"column:auth_seq"`                  //권한순서
+	NftHoldQnt   int64  `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`         //NFT보유수량
 
 	//CartBrdRegId    string       `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"`            //카르텔게시판등록ID
 	//CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
@@ -216,6 +224,14 @@ type CartNEnty_v2 struct {
 	ComentNotcYn    string        `json:"comment_note_fg" gorm:"column:coment_notc_yn"`         //댓글알림여부
 	VistTcnt        int64         `json:"visit_times_count" gorm:"column:vist_tcnt"`            //방문횟수
 	NrstVistdt      *sql.NullTime `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`              //최근방문일
+
+	CartMmbDvCd  string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`      //카르텔회원구분코드
+	CartMmbGrdNo string `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`   //카르텔회원등급명
+	UseYn        string `json:"use_fg" gorm:"column:use_yn"`                             //사용여부
+	BaseAuthYn   string `json:"base_authority_fg" gorm:"column:base_auth_yn"`            //기본권한여부
+	AuthSeq      int64  `json:"authority_seqen" gorm:"column:auth_seq"`                  //권한순서
+	NftHoldQnt   int64  `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`         //NFT보유수량
 
 	//CartBrdRegId    string       `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"`            //카르텔게시판등록ID
 	//CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID

@@ -257,11 +257,11 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo str
 // getCartNBrdNEntryAfterCheckPostAuth_v2
 // @Summary : 카르텔, 게시판, 카르텔 가입정보를 조회하고 게시물에 대한 권한을 체크
 // @Description : 회원의 게시물 권한 + 타인의 게시물 이동, 삭제 권한을 함께 체크.
-// 등록 - 회원의 게시판 권한(cart_brd_auth.reg) 확인
-// 수정 - 회원의 게시판 권한(cart_brd_auth.chg) 확인 + 자신의 글인지 확인. 타인의 글 수정 불가
-// 삭제 - 회원의 게시판 권한(cart_brd_auth.del) 확인 + 자신의 글인지 확인. 타인의 글인 경우 회원의 게시판 관리자 권한(cart_brd_auth.admn_auth_yn) 확인
-// 이동 - 회원의 게시판 권한(cart_brd_auth.mvg) 확인 + 회원의 게시판 관리자 권한(cart_brd_auth.admn_auth_yn) 확인
-// 조회 - 회원의 게시판 권한(cart_brd_auth.inq) 확인
+// 등록 - 회원의 게시판 권한(cart_brd_auth_info.reg) 확인
+// 수정 - 회원의 게시판 권한(cart_brd_auth_info.chg) 확인 + 자신의 글인지 확인. 타인의 글 수정 불가
+// 삭제 - 회원의 게시판 권한(cart_brd_auth_info.del) 확인 + 자신의 글인지 확인. 타인의 글인 경우 회원의 게시판 관리자 권한(cart_brd_auth_info.admn_auth_yn) 확인
+// 이동 - 회원의 게시판 권한(cart_brd_auth_info.mvg) 확인 + 회원의 게시판 관리자 권한(cart_brd_auth_info.admn_auth_yn) 확인
+// 조회 - 회원의 게시판 권한(cart_brd_auth_info.inq) 확인
 // @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pAction string
 // @Return bmlmafiacart.CartNBrdNEnty_v2, error
 func getCartNBrdNEntryAfterCheckPostAuth_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string, pAction string) (
@@ -2993,6 +2993,7 @@ func BrdChg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartBrd          dbmlmafiacart.CartBrd
 		cartBrdAuthInfo  dbmlmafiacart.CartBrdAuthInfo
+		cartBaseBrdAuth  dbmlmafiacart.CartBaseBrdAuthSettpInfo
 		cartBaseBrdAuths []dbmlmafiacart.CartBaseBrdAuthSettpInfo
 		cartMmbGrd       dbmlmafiacart.CartMmbGrd
 		cartMmbGrds      []dbmlmafiacart.CartMmbGrd
@@ -3148,12 +3149,14 @@ func BrdChg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 		}
 	} else {
 		// 기본 게시판 권한 설정 정보
-		err = tx.Scan(&cartBaseBrdAuths).Error
+		//cartBaseBrdAuth.CartMmbDvCd = cartNBrdNEnty_v2.CartMmbDvCd
+		cartBaseBrdAuth.BrdTypCd = cartNBrdNEnty_v2.BrdTypCd
+		err = tx.Find(&cartBaseBrdAuth, &cartBaseBrdAuths).Error
 		if err != nil {
-			enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "BrdChg --> Find(&cartBaseBrdAuth, &cartBaseBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Scan(&cartBaseBrdAuths)", cartBaseBrdAuths)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> Find(&cartBaseBrdAuth, &cartBaseBrdAuths)", cartBaseBrdAuths)
 
 		for _, v := range cartBaseBrdAuths {
 			cartBrdAuthInfo.InitCartBrdAuthInfo()
@@ -3271,7 +3274,7 @@ func BrdDel_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart
 func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdAuthPlcyInqReq) (bmlmafiacart.BrdAuthPlcyInqReply_v2, bool, string, string) {
 	var (
 		reply            bmlmafiacart.BrdAuthPlcyInqReply_v2
-		brdsAuth         []bmlmafiacart.BrdAuthForBrdAuthPlcyInq_v2
+		brdAuths         []bmlmafiacart.BrdAuthForBrdAuthPlcyInq_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartBrdAuthInfo  dbmlmafiacart.CartBrdAuthInfo
 		err              error
@@ -3298,17 +3301,17 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		Table(`(select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg`, cartNBrdNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where cart_brd_reg_id = ?) cbai
 						on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, cartNBrdNEnty_v2.CartBrdRegId).
-		Find(&brdsAuth).Error
+		Find(&brdAuths).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "BrdAuthPlcyInq --> Scan(&brdsAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdAuthPlcyInq --> Scan(&brdAuths)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> Scan(&brdsAuth) cartBrdAuthInfo", cartBrdAuthInfo)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> Scan(&brdAuths) cartBrdAuthInfo", cartBrdAuthInfo)
 
-	reply.BrdAuth = brdsAuth
+	reply.BrdAuths = brdAuths
 
-	if len(reply.BrdAuth) < 1 || reply.BrdAuth == nil {
-		reply.BrdAuth = make([]bmlmafiacart.BrdAuthForBrdAuthPlcyInq_v2, 0)
+	if len(reply.BrdAuths) < 1 || reply.BrdAuths == nil {
+		reply.BrdAuths = make([]bmlmafiacart.BrdAuthForBrdAuthPlcyInq_v2, 0)
 	}
 
 	return reply, true, "", ""
@@ -4203,7 +4206,7 @@ func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
     				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 		Joins(`inner join (select * from cart where cart_no = ?) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
-		Joins(`inner join mmb_ntry_cart
+		Joins(`inner join mmb_ntry_cart_info
 					on cart_brd.cart_reg_id = mmb_ntry_cart_info.cart_reg_id
 					and mmb_ntry_cart_info.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`inner join mmb_info
@@ -5627,8 +5630,8 @@ func PostMvg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 }
 
 // BrdInfoInq_v2 : CART-17-007 게시판 정보 조회
-// @Summary :
-// @Description :
+// @Summary : 해당 맴버의 등급의 권한정보만을 반환. 권한정보는 배열이 아닌 해당 등급의 단건만 반환
+// @Description : 비회원 조회 가능
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdInfoInqReq
 // @Return bmlmafiacart.BrdInfoInqReply_v2, bool, string, string
 func BrdInfoInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdInfoInqReq) (bmlmafiacart.BrdInfoInqReply_v2, bool, string, string) {
@@ -5710,7 +5713,7 @@ func BrdInfoInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	// 카르텔 가입자이면 공개여부와 관계 없이 권한 조회
 	if getJoinedYNCart(cartNEnty_v2.CartNtryStCd) {
 		//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-		cartNBrdNEnty_v2, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckPostAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+		cartNBrdNEnty_v2, enc = /*CART-17-007 게시판 정보 조회*/ getCartNBrdNEntryAfterCheckPostAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 		if enc != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdInfoInq --> getCartNBrdNEntryAfterCheckPostAuth_v2()", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
@@ -5718,6 +5721,7 @@ func BrdInfoInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> cartNBrdNEnty_v2", cartNBrdNEnty_v2)
 
 		err = db.Select(`cmg.cart_mmb_grd_no CartMmbGrdNo
+							, cmg.cart_mmb_grd_nm	CartMmbGrdNm
 							, cbai.reg				RegYn
 							, cbai.inq		 		InqYn
 							, cbai.chg		 		ChgYn
@@ -5740,7 +5744,7 @@ func BrdInfoInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			Joins(`inner join (select * from cart_brd_auth_info) cbai
 					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`).
-			Limit(1).Find(&brdAuth).Error
+			Find(&brdAuth).Error
 		if err != nil {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq --> Find(&brdAuth)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
@@ -6916,21 +6920,22 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 카르텔에 가입된 회원 찾기
-		Joins(`inner join (select * from mmb_ntry_cart_info where noti_notc_yn = ?) receiver_mnc
-					on receiver_ mnci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.FlagY).
+		Joins(`inner join (select * from mmb_ntry_cart_info where noti_notc_yn = ?) receiver_mnci
+					on receiver_mnci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.FlagY).
 		// 게시자를 제외한 정상회원만 조회
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and mmb_reg_id != ?) receiver_mi
-					on receiver_mi.mmb_reg_id = receiver_ mnci.mmb_reg_id`, bcnmafiamem.Step5Pinnumbersettupcompl, pMmbInfo.MmbRegId).
+					on receiver_mi.mmb_reg_id = receiver_mnci.mmb_reg_id`, bcnmafiamem.Step5Pinnumbersettupcompl, pMmbInfo.MmbRegId).
 		// 웹으로만 사용하는 사용자는 디바이스가 없기 때문에 대량 메시지 전송함수 내에서 알림내역을 저장하고 있으므로 여기서 디바이스 없는 사용자도 함께 조회되어야 함.
 		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
-		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) sender_mnc
-					on sender_ mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) sender_mnci
+					on sender_mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_info where mmb_no = ?) sender_mi
-					on sender_mi.mmb_reg_id = sender_ mnci.mmb_reg_id`, pMmbInfo.MmbNo).
+					on sender_mi.mmb_reg_id = sender_1mnci.mmb_reg_id`, pMmbInfo.MmbNo).
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		enc = enc.SetTxCommitYn(true)
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
@@ -7749,6 +7754,7 @@ func OnlneCherReg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherReg -> Scan(&pushMsgTrmsInfos)", bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg, err)
+		enc = enc.SetTxCommitYn(true)
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 

@@ -63,9 +63,9 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		// 회원의 상태는 상관없음
 		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.InqMmbNo).
 		// 회원의 카르텔가입상태는 상관없음
-		Joins(`inner join (select * from mmb_ntry_cart where cart_reg_id = ?) mnc
-					on mnc.cart_reg_id = ?
-					and mnc.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId, cartNEnty_v2.CartRegId).
+		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ?) mnci
+					on mnci.cart_reg_id = ?
+					and mnci.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId, cartNEnty_v2.CartRegId).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
@@ -88,8 +88,8 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
-					on cmg.cart_mmb_grd_reg_id = mnc.cart_mmb_grd_reg_id
-					and cmg.cart_reg_id = mnc.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
+					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
+					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_id`, bcnmafiacart.FlagY).
