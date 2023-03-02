@@ -21,7 +21,7 @@ func init() {
 // @Description : 회원이 등록한 모든 게시물을 확인할 수 있는 API
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq
 // @Return bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string
-func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string) {
 	var (
 		reply        bmlmafiacommon.MmbNtryCartPostListInqReply

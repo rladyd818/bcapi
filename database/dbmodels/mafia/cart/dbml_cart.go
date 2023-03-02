@@ -875,7 +875,7 @@ type CartMmbGrd struct {
 	BaseAuthYn      string       `json:"base_authority_fg" gorm:"column:base_auth_yn"`                             //기본권한여부
 	AuthSeq         int64        `json:"authority_seqen" gorm:"column:auth_seq"`                                   //권한순서
 	NftHoldQnt      int64        `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`                          //NFT보유수량
-	Scor            string       `json:"score" gorm:"column:scor"`                                                 //점수
+	Scor            int64        `json:"score" gorm:"column:scor"`                                                 //점수
 	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                                           //등록일
 	Regr            string       `json:"regusr" gorm:"column:regr"`                                                //등록자
 	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              //수정일
