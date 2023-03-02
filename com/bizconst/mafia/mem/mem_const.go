@@ -19,7 +19,7 @@ const (
 	SmsSendCPoNo       = "+8216610447"
 	//SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
 	SmsSendMsg = "[MAFIA] Valid time is 3 minutes. The verification number is "
-	경
+
 	// 소셜구분코드
 	Kko = "MB00400001"
 	Apl = "MB00400002"
@@ -58,12 +58,12 @@ const (
 	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
 
-	// v2 회원가입절차 중 확인하는 상태코드
-	Step1compl = "MB00500001" //socialcertfccompl	소셜인증완료
-	Step2compl = "MB00500002" //otpcertfccompl	휴대폰인증완료
-	Step3compl = "MB00500005" //pinnumbersettupcompl	핀번호설정완료
-	Step4compl = "MB00500003" //concernsphereregcompl	관심분야등록완료
-	Step5compl = "MB00500004" //nicknameregcompl	닉네임등록완료
+	// v2 회원가입절차 중 확인하는 회원상태코드
+	Step1Compl   = "MB00500001" //socialcertfccompl	소셜인증완료
+	Step2Compl   = "MB00500002" //otpcertfccompl	휴대폰인증완료
+	Step3Compl   = "MB00500005" //pinnumbersettupcompl	핀번호설정완료
+	Step4Compl   = "MB00500003" //concernsphereregcompl	관심분야등록완료
+	StepAllCompl = "MB00500004" //nicknameregcompl	닉네임등록완료
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 

@@ -91,7 +91,7 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo str
 	)
 
 	// 회원가입상태 확인
-	enc = checkJoined(db, bcnmafiamem.Step5compl, pMmbInfo)
+	enc = checkJoined(db, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth_v2 --> checkJoined()", enc.Error())
 		return cartNBrdNEnty_v2, enc
@@ -477,7 +477,7 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string)
 	)
 
 	// 회원의 가입상태 확인
-	enc = checkJoined(db, bcnmafiamem.Step5compl, pMmbInfo)
+	enc = checkJoined(db, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "getCartNBrdNEntryAfterCheckPostAuth_v2 --> checkJoined()", enc.Error())
 		return cartNEnty_v2, enc
@@ -2525,7 +2525,7 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = checkJoined(db, bcnmafiamem.Step5compl, frndMmbInfo)
+	enc = checkJoined(db, bcnmafiamem.StepAllCompl, frndMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnReq --> checkJoined()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
