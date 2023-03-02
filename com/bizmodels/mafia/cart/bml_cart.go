@@ -14,6 +14,12 @@ type MmbGrd struct {
 	UnbsSt   string `gorm:"column:undbos_appott_st_cd"`
 }
 
+// CartMmbGrd 회원의 카르텔회원등급 V2
+type CartMmbGrd struct {
+	MmbGrdDvCd string `gorm:"column:cart_mmb_dv_cd"`
+	AdminStCd  string `gorm:"column:admin_appott_st_cd"`
+}
+
 // 회원관리여부
 type MmbMgnt struct {
 	MmbMgntYn string `gorm:"column:mmb_mgnt_yn"`
@@ -1769,10 +1775,10 @@ type ApvWatgMmbListReq struct {
 
 // 승인대기회원목록회신 : 승인대기카르텔회원목록
 type ApvWatgCartMmbList struct {
-	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                   //회원번호
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:com_cd_nm"`      //카르텔회원등급명
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` //카르텔회원등급명
 }
 
 // ApvWatgMmbListReply : 승인대기회원목록회신
@@ -1780,6 +1786,20 @@ type ApvWatgMmbListReply struct {
 	TotMmbCnt          int64                  `json:"tot_member_count"`                   //총회원수
 	ApvWatgCartMmbList []ApvWatgCartMmbList   `json:"approval_waiting_cartl_member_list"` //승인대기카르텔회원목록
 	PageInfo           bmlcommon.PageDtlsInfo `json:"page_info"`                          //페이지정보
+}
+
+// 승인대기회원목록회신V2 : 승인대기카르텔회원목록V2
+type ApvWatgCartMmbListV2 struct {
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                   //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
+}
+
+// ApvWatgMmbListReplyV2 : 승인대기회원목록회신
+type ApvWatgMmbListReplyV2 struct {
+	TotMmbCnt            int64                  `json:"tot_member_count"`                   //총회원수
+	ApvWatgCartMmbListV2 []ApvWatgCartMmbListV2 `json:"approval_waiting_cartl_member_list"` //승인대기카르텔회원목록
+	PageInfo             bmlcommon.PageDtlsInfo `json:"page_info"`                          //페이지정보
 }
 
 // CartMmbListReq : 카르텔회원목록요청
@@ -1805,6 +1825,21 @@ type CartMmbListReply struct {
 	TotMmbCnt      int64                  `json:"tot_member_count"`  //총회원수
 	CartActMmbList []CartActMmbList       `json:"cartl_member_list"` //카르텔활동회원목록
 	PageInfo       bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
+}
+
+// 카르텔회원목록회신V2 - 카르텔활동회원목록V2
+type CartActMmbListV2 struct {
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` //카르텔회원등급명
+}
+
+// CartMmbListReplyV2 : 카르텔회원목록회신
+type CartMmbListReplyV2 struct {
+	TotMmbCnt        int64                  `json:"tot_member_count"`  //총회원수
+	CartActMmbListV2 []CartActMmbListV2     `json:"cartl_member_list"` //카르텔활동회원목록
+	PageInfo         bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
 }
 
 // MmbApvInfoReq : 카르텔회원승인정보요청
@@ -1847,11 +1882,11 @@ type CartStopMmbListReq struct {
 
 // 카르텔정지회원목록회신 - 카르텔정지회원목록
 type CartStopMmbList struct {
-	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                   //회원번호
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` //프로필NFT카드이미지URL
-	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:com_cd_nm"`      //카르텔회원등급명
-	StopEnddtCnt     int64  `json:"stop_enddate_count" gorm:"column:d_day"`               //정지종료일수
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` //카르텔회원등급명
+	StopEnddtCnt     int64  `json:"stop_enddate_count" gorm:"column:d_day"`                //정지종료일수
 }
 
 // CartStopMmbListReply : 카르텔정지회원목록회신
@@ -1881,6 +1916,14 @@ type CartWtddtMmbGrdCd struct {
 	CartMmbGrdCd      string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`        //카르텔회원등급코드
 	UndbosAppottStCd  string `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"` //언더보스임명상태코드
 	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
+}
+
+// CartWtddtMmbInfo : 카르텔탈퇴회원정보
+type CartWtddtMmbInfo struct {
+	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       //카르텔등록ID
+	CartNtryStCd    string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`      //카르텔가입상태코드
+	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        //카르텔회원구분코드
+	AdminAppottStCd string `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"` //운영자임명상태코드                        //운영자임명상태코드
 }
 
 // CartClseInfoReq : 카르텔폐쇄정보요청
@@ -1935,6 +1978,24 @@ type CartSettpInfoReply struct {
 	MmbMgntYn       string `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`         //회원관리여부
 }
 
+// CartSettpInfoReplyV2 : 카르텔설정정보회신V2
+type CartSettpInfoReplyV2 struct {
+	CartImgUrl        string `json:"cartl_img_url" gorm:"column:img_logic_path"`                         //카르텔이미지URL
+	CartNm            string `json:"cartl_name" gorm:"column:cart_nm"`                                   //카르텔명
+	CartLvlNm         string `json:"cartl_level_name" gorm:"column:com_cd_nm"`                           //카르텔레벨명
+	CurMmbCnt         int64  `json:"current_member_count" gorm:"column:cur_mmb_cnt"`                     //현재회원수
+	CartCncrnSphrCd   string `json:"cartl_concern_sphere_code" gorm:"column:cncrn_sphr_cd"`              //카르텔관심분야코드
+	CartDestn         string `json:"cartl_desctn" gorm:"column:cart_destn"`                              //카르텔설명
+	NotiNotcYn        string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                          //공지글알림여부
+	ComentNotcYn      string `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                       //댓글알림여부
+	CartMmbGrdNm      string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`              //카르텔회원등급명
+	AdminMgntYn       string `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`          //카르텔운영자관리여부
+	MmbMgntYn         string `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`           //카르텔회원관리여부
+	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      //카르텔공지사항등록여부
+	BrdCreYn          string `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              //카르텔게시판생성여부
+	MmbGrdMgntYn      string `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` //키르텔회원등급관리여부
+}
+
 // CartAllMmbSrchInfoReq : 카르텔전체회원검색정보요청
 type CartAllMmbSrchInfoReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
@@ -1956,6 +2017,20 @@ type CartMmbList struct {
 type CartAllMmbSrchReply struct {
 	CartMmbList []CartMmbList          `json:"cartl_member_list"` //카르텔회원목록
 	PageInfo    bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
+}
+
+// 카르텔전체회원검색회신V2 - 카르텔회원목록V2
+type CartMmbListV2 struct {
+	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
+	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
+	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` //카르텔회원등급명
+}
+
+// CartAllMmbSrchReplyV2 : 카르텔전체회원검색회신
+type CartAllMmbSrchReplyV2 struct {
+	CartMmbListV2 []CartMmbListV2        `json:"cartl_member_list"` //카르텔회원목록
+	PageInfo      bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
 }
 
 // CartNotcInqInfoReq : 카르텔알림조회정보요청
@@ -1982,9 +2057,10 @@ type CartMmbGrdList struct {
 	CartMmbDvCd  string `json:"cartl_member_div_code"`     //카르텔회원구분코드
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
+	UseYn        string `json:"use_fg"`                    //사용여부
+	BaseAuthYn   string `json:"base_authority_fg"`         //기본권한여부
 	NftHoldQnt   string `json:"nft_holding_quantity"`      //NFT보유수량
 	Scor         string `json:"score"`                     //점수
-	BaseAuthYn   string `json:"base_authority_fg"`         //기본권한여부
 }
 
 // CartMmbGrdListReply : 카르텔회원등급목록회신
@@ -1992,16 +2068,22 @@ type CartMmbGrdListReply struct {
 	CartMmbGrdList []CartMmbGrdList `json:"cartl_member_grade_list"` //카르텔회원등급목록
 }
 
-// CartMmbGrdSaveReqInfo : 카르텔회원등급목록요청정보
+// 카르텔회원등급저장요청정보 : 카르텔회원등급저장목록
+type CartMmbGrdSaveList struct {
+	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`   //카르텔회원등급명
+	UseYn        string `json:"use_fg" binding:"required"`                    //사용여부
+	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`         //기본권한여부
+	NftHoldQnt   int64  `json:"nft_holding_quantity" binding:"omitempty"`     //NFT보유수량
+	Scor         int64  `json:"score" binding:"omitempty"`                    //점수
+}
+
+// CartMmbGrdSaveReqInfo : 카르텔회원등급저장요청정보
 type CartMmbGrdSaveReqInfo struct {
-	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
-	CartNo       string `json:"cartl_number" binding:"omitempty"`           //카르텔번호
-	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"required"`   //카르텔회원구분코드
-	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"` //카르텔회원등급명
-	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`       //기본권한여부
-	UseYn        string `json:"use_fg" binding:"required"`                  //사용여부
-	NftHoldQnt   string `json:"nft_holding_quantity" binding:"omitempty"`   //NFT보유수량
-	Scor         string `json:"score" binding:"omitempty"`                  //점수
+	MmbNo              string               `json:"member_number" binding:"required"`         //회원번호
+	CartNo             string               `json:"cartl_number" binding:"required"`          //카르텔번호
+	CartMmbDvCd        string               `json:"cartl_member_div_code" binding:"required"` //카르텔회원구분코드
+	CartMmbGrdSaveList []CartMmbGrdSaveList `json:"cartl_member_grade_save_list"`             //카르텔회원등급저장목록
 }
 
 // CartMmbGrdDelReqInfo : 카르텔회원등급삭제요청정보

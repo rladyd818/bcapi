@@ -273,6 +273,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq) // CART-09-004	카르텔 언더보스 권한 정책 조회
 		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
 
+		// 카르텔 운영자 관리
+		rgAppApiCart.POST("/cartloperatingtargeterinquiry", CartOprTgtrInqReq)          // CART-09-009 카르텔 운영 대상자 조회
+		rgAppApiCart.POST("/cartladminreg", CartAdminRegReq)                            // CART-09-010 카르텔 운영자 등록 요청
+		rgAppApiCart.POST("/cartladmindismsal", CartAdminDisslReq)                      // CART-09-011 카르텔 운영자 해임 요청
+		rgAppApiCart.POST("/cartladminauthoritypolicyinquiry", CartAdminAuthPlcyInqReq) // CART-09-012 카르텔 운영자 권한 정책 조회
+		rgAppApiCart.POST("/cartladminauthoritysave", CartAdminAuthSaveReq)             // CART-09-013 카르텔 운영자 권한 저장
+
 		// 카르텔 회원 등급 관리
 		rgAppApiCart.POST("/cartlmembergradelistinquiry", CartMmbGrdListInqReq) // CART-09-006	카르텔 회원 등급 목록 조회 요청
 		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
