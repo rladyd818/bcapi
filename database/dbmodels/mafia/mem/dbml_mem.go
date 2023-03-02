@@ -204,6 +204,12 @@ func (MmbCncrnSphr) TableName() string {
 	return "mmb_cncrn_sphr"
 }
 
+func (s *MmbCncrnSphr) InitMmbCncrnSphr() {
+	s.MmbRegId = ""
+	s.CncrnSphrCd = ""
+	s.Regdt = time.Time{}
+}
+
 // StplInfo : 회원 약관 정보
 type StplInfo struct {
 	StplRegId         string         `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"`      //약관등록ID
