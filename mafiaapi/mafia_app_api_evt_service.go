@@ -62,3 +62,50 @@ func EvntInfoInqReq(c *gin.Context) {
 		return
 	}
 }
+
+// EvntVotProcReq : 이벤트 투표 처리 요청
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func EvntVotProcReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		votEvntProcReqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiaevt.VotEvntProcReqInfo)}
+		if err := c.BindJSON(&votEvntProcReqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 이벤트 투표 처리
+		resultFlag, errCd, errMsg := bizmafiaservice.VotEvntProc(db, mmbInfo, votEvntProcReqInfo.D.(*bmlmafiaevt.VotEvntProcReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

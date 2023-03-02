@@ -15,11 +15,11 @@ func NftJsonCre(pNftCrdDvCd string, pBckNm string, pTgtUrl string, pJsonInfo ...
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pJsonInfo[0])
 	if err != nil {
-		PrintLog_Legacy(bcncommon.SystemLogError, "NftJsonCre->Marshal", "json.Marshal error")
+		PrintLog(nil, bcncommon.SystemLogError, "NftJsonCre->Marshal", "json.Marshal error")
 		return false, "json.Marshal error", "NftJsonCre->Marshal Error"
 	}
 
-	PrintLog_Legacy(bcncommon.SystemLogDebug, "NftJsonCre->bMarshVal", bMarshVal)
+	PrintLog(nil, bcncommon.SystemLogDebug, "NftJsonCre->bMarshVal", bMarshVal)
 
 	// 카드별로 json struct 적용
 	switch pNftCrdDvCd {

@@ -77,15 +77,15 @@ func init() {
 		panic(err)
 	}
 
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "os.Args[0:1]", os.Args[0])
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[0:1]", os.Args[0])
 	if len(os.Args) > 1 {
 		config.SystemRunMode = utility.GetOSArgInfo(1)
-		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "os.Args[1:2]", os.Args[1])
+		utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[1:2]", os.Args[1])
 	}
 
 	if len(os.Args) > 2 {
 		config.SystemMode = utility.GetOSArgInfo(2)
-		utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2])
+		utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2])
 	}
 
 	SystemRunMode = config.SystemRunMode           // 시스템 실행 모드
@@ -93,8 +93,8 @@ func init() {
 	SystemLogFlag = config.SystemLogFlag           // 시스템 로그 출력 여부
 	SystemLogPrintMode = config.SystemLogPrintMode // 시스템 로그 출력 모드
 
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
-	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
 
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
@@ -207,15 +207,15 @@ func main() {
 		gin.DefaultWriter = io.MultiWriter(f)
 
 		ginEngine.Use(gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "ClientIP", param.ClientIP)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "TimeStamp", param.TimeStamp.Format(time.RFC1123))
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Method", param.Method)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Path", param.Path)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Request.Proto", param.Request.Proto)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "StatusCode", param.StatusCode)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Latency", param.Latency)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "UserAgent", param.Request.UserAgent())
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "ErrorMessage", param.ErrorMessage)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "ClientIP", param.ClientIP)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "TimeStamp", param.TimeStamp.Format(time.RFC1123))
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Method", param.Method)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Path", param.Path)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Request.Proto", param.Request.Proto)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "StatusCode", param.StatusCode)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Latency", param.Latency)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "UserAgent", param.Request.UserAgent())
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "ErrorMessage", param.ErrorMessage)
 			return ""
 		}))
 
@@ -285,7 +285,7 @@ func main() {
 		// db 생성
 		db, err := database.Initialize(dbTarget)
 		if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "database.Initialize", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
 
 		// 서버실행시 최초 1회 실행
@@ -300,6 +300,9 @@ func main() {
 				}
 			}
 		}()
+
+		// 코인 시세 업데이트가 필요한 "run mode"인 경우 1회 실행
+		utility.RunUpdaterForCoinPriceFromDb(db)
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
@@ -371,7 +374,7 @@ func main() {
 		// db 생성
 		db, err := database.Initialize(dbTarget)
 		if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "database.Initialize", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
 
 		// 서버실행시 최초 1회 실행
@@ -386,6 +389,9 @@ func main() {
 				}
 			}
 		}()
+
+		// 코인 시세 업데이트가 필요한 "run mode"인 경우 1회 실행
+		utility.RunUpdaterForCoinPriceFromDb(db)
 
 		// ethereum sdk list 생성
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
@@ -449,15 +455,15 @@ func main() {
 		log.Println("----------------------------------------------------------------------")
 
 		// 배치 생성
-		batch.SetLogFunc(utility.PrintLog_Legacy) // set logger
-		b := batch.NewBatch(nil)                  // new batch
+		batch.SetLogFunc(utility.PrintLog) // set logger
+		b := batch.NewBatch(nil)           // new batch
 
 		// db 생성
 		db, err := database.Initialize(dbTarget)
 		if err == nil {
 			b.Use("db", db)
 		} else {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "database.Initialize", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 			// return
 		}
 
@@ -502,7 +508,7 @@ func main() {
 			if nodeErr == nil {
 				b.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "ChainID", nodeErr)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "ChainID", nodeErr)
 			}
 		}
 
@@ -529,8 +535,8 @@ func main() {
 		printSystemInfo(config)
 
 		if mafiabatch.SetWorks(b) != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "mafiabatch.SetWorks", err)
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "mafiabatch.SetWorks", "Failed run batch... Exiting...")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "mafiabatch.SetWorks", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "mafiabatch.SetWorks", "Failed run batch... Exiting...")
 			return
 		}
 
@@ -543,13 +549,16 @@ func main() {
 
 // printSystemInfo :
 func printSystemInfo(config bmlcommon.APIConfig) {
-	utility.Logger.Debug().
-		Str("System Run Mode", config.SystemRunMode).
-		Str("System Mode", config.SystemMode).
-		Str("System Version", config.SystemVersion).
-		Str("System Log Flag", config.SystemLogFlag).
-		Str("System Log Mode", config.SystemLogMode).
-		Send()
+	log.Println("----------------------------------------------------------------------")
+	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", PrintLogs(" + config.SystemLogFlag + " : " + config.SystemLogMode + ")")
+	log.Println("----------------------------------------------------------------------")
+	//utility.Logger.Debug().
+	//	Str("System Run Mode", config.SystemRunMode).
+	//	Str("System Mode", config.SystemMode).
+	//	Str("System Version", config.SystemVersion).
+	//	Str("System Log Flag", config.SystemLogFlag).
+	//	Str("System Log Mode", config.SystemLogMode).
+	//	Send()
 }
 
 // requestBodyLog :
@@ -804,11 +813,11 @@ func setBizWltRedisKeys() {
 		if err == redis.Nil {
 			setKeyErr := rClient.SetKey(key, 0, 0)
 			if setKeyErr != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
 				panic(setKeyErr)
 			}
 		} else if err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
 			panic(err)
 		}
 	}

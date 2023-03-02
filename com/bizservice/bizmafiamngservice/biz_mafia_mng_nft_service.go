@@ -72,8 +72,8 @@ func MafCrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 		dbMmbInfo = dbMmbInfo.Where("nick LIKE ?", "%"+pMafCrdListInq.OwnrNm+"%")
 		dbMmbInfo = dbMmbInfo.Limit(1).Find(&mmbRegId)
 		if err := dbMmbInfo.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Find", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->dbMmbInfo.Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
 		}
 	}
@@ -130,8 +130,8 @@ func MafCrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdListInqReply{}
 	}
 
@@ -179,8 +179,8 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbCrdInfo = dbCrdInfo.Where("nft_crd_no = ?", pMafCrdDtlsInfoInq.NftCrdNo)
 	dbCrdInfo = dbCrdInfo.Limit(1).Find(&nftCrdInfo)
 	if err := dbCrdInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbMmbInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbMmbInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdDtlsInfoInqReply{}
 	}
 
@@ -188,8 +188,8 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbMmbInfo := db.Select("nick").Table("mmb_info").Where("mmb_reg_id = ?", nftCrdInfo.CurOwnrMmbRegId)
 	dbMmbInfo = dbMmbInfo.Limit(1).Find(&ret.OwnrNm)
 	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbMmbInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400002, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbMmbInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400002, err.Error())
 		return false, bcnmafiamngcommon.ME000400002, bcnmafiamngcommon.ME000400002Msg, bmlmafiamngnft.MafCrdDtlsInfoInqReply{}
 	}
 
@@ -197,8 +197,8 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbSmctrtInfo := db.Select("IFNULL(smctrt_addr, '')").Table("smctrt_info").Where("smctrt_reg_id = ?", nftCrdInfo.SmctrtRegId)
 	dbSmctrtInfo = dbSmctrtInfo.Limit(1).Find(&ret.SmctrtAddr)
 	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbSmctrtInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400003, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbSmctrtInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400003, err.Error())
 		return false, bcnmafiamngcommon.ME000400003, bcnmafiamngcommon.ME000400003Msg, bmlmafiamngnft.MafCrdDtlsInfoInqReply{}
 	}
 
@@ -206,8 +206,8 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbBizWltInfo := db.Select("wlt_addr").Table("biz_wlt").Where("biz_wlt_reg_id = ?", nftCrdInfo.BizWltRegId)
 	dbBizWltInfo = dbBizWltInfo.Limit(1).Find(&ret.BizWltAddr)
 	if err := dbBizWltInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbBizWltInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400004, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbBizWltInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400004, err.Error())
 		return false, bcnmafiamngcommon.ME000400004, bcnmafiamngcommon.ME000400004Msg, bmlmafiamngnft.MafCrdDtlsInfoInqReply{}
 	}
 
@@ -215,8 +215,8 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbNftCrdImgInfo := db.Select("img_logic_path").Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId)
 	dbNftCrdImgInfo = dbNftCrdImgInfo.Limit(1).Find(&ret.NftCrdImgUrl)
 	if err := dbNftCrdImgInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbNftCrdImgInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400005, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDtlsInfoInqReqJob-->dbNftCrdImgInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400005, err.Error())
 		return false, bcnmafiamngcommon.ME000400005, bcnmafiamngcommon.ME000400005Msg, bmlmafiamngnft.MafCrdDtlsInfoInqReply{}
 	}
 
@@ -254,8 +254,8 @@ func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdI
 	dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdImgDel.NftCrdNo)
 	dbNftCrdInfo = dbNftCrdInfo.Limit(1).Find(&nftCrdRegId)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbNftCrdInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbNftCrdInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 	}
 
@@ -265,20 +265,20 @@ func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdI
 	// nft카드의 이미지url 데이터 지움
 	dbCrdImgInfo := db.Table("nft_crd_img").Where("nft_crd_reg_id = ? AND img_logic_path = ?", nftCrdRegId, pMafCrdImgDel.NftCrdImgUrl).Updates(map[string]interface{}{"img_logic_path": "", "moddt": srvrTime, "modifr": pAdmnInfo.AdmnNm})
 	if err := dbCrdImgInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
 		return false, bcnmafiamngcommon.ME000400006, bcnmafiamngcommon.ME000400006Msg
 	} else if dbCrdImgInfo.RowsAffected == 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update result", "업데이트 타겟 데이터가 없습니다.")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400005)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->dbCrdImgInfo.Update result", "업데이트 타겟 데이터가 없습니다.")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400005)
 		return false, bcnmafiamngcommon.ME000400005, bcnmafiamngcommon.ME000400005Msg
 	}
 
 	// 이미지 url 파싱
 	u, err := url.Parse(pMafCrdImgDel.NftCrdImgUrl)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->url.Parse", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->url.Parse", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 	}
 
@@ -287,8 +287,8 @@ func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdI
 	if startIdx == -1 {
 		// 이미지저장 경로가 환경구성 컨벤션에 맞지 않아서 찾을 수 없음
 		// '/버킷이름/파일업로드코드/랜덤파일고유식별번호/파일이름.확장자'
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->wrong url convention")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->wrong url convention")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
 		return false, bcnmafiamngcommon.ME000400006, bcnmafiamngcommon.ME000400006Msg
 	}
 
@@ -297,8 +297,8 @@ func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdI
 	// s3에서 이미지 지움
 	ok := utility.AwsS3DeleteFile(bucketName, imgPath)
 	if !ok {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->AwsS3DeleteFile", "이미지파일 삭제에 실패", "img url", pMafCrdImgDel.NftCrdImgUrl, "path", u.Path)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdImgDelReqJob-->AwsS3DeleteFile", "이미지파일 삭제에 실패", "img url", pMafCrdImgDel.NftCrdImgUrl, "path", u.Path)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400006)
 		return false, bcnmafiamngcommon.ME000400006, bcnmafiamngcommon.ME000400006Msg
 	}
 
@@ -321,8 +321,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		var nftCrdRegId string
 		dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_st_cd = 'NF00300001' AND nft_crd_no = ?", pMafCrdMing.NftCrdNo).Take(&nftCrdRegId)
 		if err := dbNftCrdInfo.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->duplicate check error")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400007, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->duplicate check error")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400007, err.Error())
 			return false, bcnmafiamngcommon.ME000400007, bcnmafiamngcommon.ME000400007Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 	}
@@ -335,14 +335,14 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 
 		// 등록ID 생성
 		nftCrdRegId := utility.MakeBizID("NC", 4)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "NF00100004->nftCrdRegId=", nftCrdRegId)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "NF00100004->nftCrdRegId=", nftCrdRegId)
 
 		// // 스마트컨트랙트 정보 가져옴
 		// var smctrtInfo dbmlmafianft.SmctrtInfo
 		// dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_Addr = ? AND smctrt_st_cd = 'BC00400001'", pMafCrdMing.SmctrtAddr).Order("regdt DESC").Take(&smctrtInfo)
 		// if err := dbSmctrtInfo.Error; err != nil {
-		// 	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->NftCrdMing->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
-		// 	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001Msg, err.Error())
+		// 	utility.PrintLog(nil,  bcncommon.SystemLogError, "NF00100004->NftCrdMing->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
+		// 	utility.PrintLog(nil,  bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001Msg, err.Error())
 		// 	return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.MafCrdMingReply{}
 		// }
 
@@ -383,8 +383,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			cart.CertKy = pMafCrdMing.CertKy
 
 			if err := tx.Create(&cart).Error; err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
@@ -401,13 +401,13 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Updates(cart)
 			if err := dbNftCrdUpdates.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			} else if dbNftCrdUpdates.RowsAffected == 0 {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 
@@ -415,8 +415,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Scan(&nftCrdRegId)
 			if err := dbNftCrdInfo.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 		}
@@ -427,16 +427,16 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 
 			u, err := url.Parse(pMafCrdMing.NftCrdImgUrl)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Parse")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Parse")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 			imgURL = strings.Replace(pMafCrdMing.NftCrdImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
@@ -464,8 +464,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 
 		if err := dbNftCrdImgInfo.Error; err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbNftCrdImgInfo.Clauses")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->dbNftCrdImgInfo.Clauses")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -473,8 +473,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		txErr := tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Commit Error")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Commit Error")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -490,8 +490,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		bizWltRedisKey := "BWTX" + pMafCrdMing.BlkchnDvCd + "BC00700003"
 		getKeyErr := rClient.GetKey(bizWltRedisKey, &idx)
 		if getKeyErr != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->GetKey", "redisKey", bizWltRedisKey)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, getKeyErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->GetKey", "redisKey", bizWltRedisKey)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, getKeyErr.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -499,14 +499,14 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		var bizWlts []dbmlmafiacommon.BizWlt
 		dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Order("regdt").Scan(&bizWlts)
 		if err := dbBizWlts.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbBizWlts.Scan")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbBizWlts.Scan")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
 		if dbBizWlts.RowsAffected == 0 {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbBizWlts.Scan result")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, dbBizWlts.RowsAffected)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbBizWlts.Scan result")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, dbBizWlts.RowsAffected)
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -521,8 +521,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		var smctrtInfo dbmlmafianft.SmctrtInfo
 		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", pMafCrdMing.SmctrtAddr, pMafCrdMing.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdMing.SmctrtAddr)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -533,23 +533,23 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		)
 		row := db.Select("refn_value_1, IFNULL(refn_value_2, '') as refn_value_2").Table("com_cd_info").Where("com_cd = ?", pMafCrdMing.NftCrdGrdCd).Row()
 		if err := row.Err(); err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->comCdInfo.Row")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->comCdInfo.Row")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
 		rowErr := row.Scan(&cardGrade, &prefixID)
 		if rowErr != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->comCdInfo.Row.Scan")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, rowErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->comCdInfo.Row.Scan")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, rowErr.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
 		keyPath := filepath.Join(pMafCrdMing.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
 		password, errMsg := klaytnsdkutility.GetPassword(bizWlts[idx].WltPsw, bcnmafiacommon.Wk)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->GetPassword")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->GetPassword")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -566,8 +566,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		// 업무지갑 계정으로 민팅
 		txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(bizWltAddr), big.NewInt(1), cardGrade)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", cardGrade)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", cardGrade)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -597,7 +597,7 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 
 		// 등록ID 생성
 		nftCrdRegId := utility.MakeBizID("NC", 4)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "nftCrdRegId=", nftCrdRegId)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "nftCrdRegId=", nftCrdRegId)
 
 		// 트랜잭션 Start
 		tx := db.Begin()
@@ -631,7 +631,7 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			cart.NftCrdStCd = "NF00300008"
 
 			hashString := txInfo.Hash.Hex()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "MafCrdMingReqJob-->pending job", hashString+" is pending")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "MafCrdMingReqJob-->pending job", hashString+" is pending")
 
 			rClient := utility.RedisInit()
 			defer rClient.Close()
@@ -641,8 +641,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 				Function:    "mint",
 			}
 			if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", err.Error())
 			}
 		case bcnmafiacommon.TxStatusS:
 			// 성공일 때 처리
@@ -653,8 +653,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 				var issSeq int64
 				dbNftCrdInfo := db.Select("IFNULL(MAX(nft_crd_iss_seq), 0) + 1").Table("nft_crd").Where("nft_crd_dv_cd = ? AND nft_crd_grd_cd = ?", pMafCrdMing.NftCrdDvCd, pMafCrdMing.NftCrdGrdCd).Take(&issSeq)
 				if err := dbNftCrdInfo.Error; err != nil {
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->ParseInt(tokenId)")
-					utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->ParseInt(tokenId)")
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 					return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 				}
 
@@ -678,8 +678,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 					if strings.Compare(param.Name, "id") == 0 {
 						_tokenId, err := strconv.ParseInt(param.Value, 0, 64)
 						if err != nil {
-							utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->ParseInt(tokenId)", "param.Value", param.Value)
-							utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->ParseInt(tokenId)", "param.Value", param.Value)
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 							return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 						}
 
@@ -699,8 +699,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		// 업무지갑 밸런스 가져옴
 		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -719,8 +719,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		// 체인상 실제 보유 밸런스
 		holdBalance, err := decimal.NewFromString(coinTknBalance)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->NewFromString", "balance", coinTknBalance)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->NewFromString", "balance", coinTknBalance)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -733,8 +733,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 
 		if err := dbBizWltUpdateTransfer.Error; err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -749,8 +749,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			cart.Regr = pAdmnInfo.AdmnNm
 
 			if err := tx.Create(&cart).Error; err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
@@ -762,13 +762,13 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Updates(cart)
 			if err := dbNftCrdUpdates.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			} else if dbNftCrdUpdates.RowsAffected == 0 {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 
@@ -776,8 +776,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			dbNftCrdInfo := db.Select("nft_crd_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdMing.NftCrdNo).Scan(&nftCrdRegId)
 			if err := dbNftCrdInfo.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 		}
@@ -788,16 +788,16 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->AwsS3CopyDeleteFile")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->AwsS3CopyDeleteFile")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 
 			u, err := url.Parse(pMafCrdMing.NftCrdImgUrl)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->Parse")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->Parse")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 			}
 			imgURL = strings.Replace(pMafCrdMing.NftCrdImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
@@ -825,8 +825,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 
 		if err := dbNftCrdImgInfo.Error; err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbNftCrdImgInfo.Clauses")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbNftCrdImgInfo.Clauses")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -834,8 +834,8 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		txErr := tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
 			return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngnft.MafCrdMingReply{}
 		}
 
@@ -848,7 +848,7 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 
 		// 에러이지만 업무지갑 분배 실패를 서비스동작 실패로 볼 이유는 없으므로 로그만 생성
 		if setKeyErr != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->SetKey", setKeyErr.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->SetKey", setKeyErr.Error())
 		}
 
 	}
@@ -869,7 +869,7 @@ func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg 
 
 	// 등록ID 생성
 	nftCrdRegId := utility.MakeBizID("NC", 4)
-	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogDebug, "MafCrdRegReqJob->nftCrdRegId=", nftCrdRegId)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdRegReqJob->nftCrdRegId=", nftCrdRegId)
 
 	var smctrtInfo dbmlmafianft.SmctrtInfo
 	if strings.Compare(pMafCrdReg.NftCrdDvCd, "NF00100004") == 0 {
@@ -878,8 +878,8 @@ func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg 
 		// 스마트컨트랙트 정보 가져옴
 		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_Addr = ? AND smctrt_st_cd = 'BC00400001'", pMafCrdReg.SmctrtAddr).Order("regdt DESC").Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdRegReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdReg.SmctrtAddr)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdRegReqJob->dbSmctrtInfo.Take", "smartcontract_code", pMafCrdReg.SmctrtAddr)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
 			return false, bcnmafiamngcommon.ME000400010, bcnmafiamngcommon.ME000400010Msg, bmlmafiamngnft.MafCrdRegReply{}
 		}
 	}
@@ -915,8 +915,8 @@ func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg 
 	}
 
 	if err := tx.Create(&cart).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrd")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
 		tx.Rollback()
 		return false, bcnmafiamngcommon.ME000400010, bcnmafiamngcommon.ME000400010Msg, bmlmafiamngnft.MafCrdRegReply{}
 	}
@@ -932,8 +932,8 @@ func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg 
 	}
 
 	if err := tx.Create(&cartImg).Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrdImg")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->dbmlmafianft.NftCrdImg")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, err.Error())
 		tx.Rollback()
 		return false, bcnmafiamngcommon.ME000400010, bcnmafiamngcommon.ME000400010Msg, bmlmafiamngnft.MafCrdRegReply{}
 	}
@@ -942,8 +942,8 @@ func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg 
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, txErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, txErr.Error())
 		return false, bcnmafiamngcommon.ME000400010, bcnmafiamngcommon.ME000400010Msg, bmlmafiamngnft.MafCrdRegReply{}
 	}
 
@@ -971,12 +971,12 @@ func MafCrdSaleReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdSal
 
 	dbNftCrdUpdates := db.Table("nft_crd").Where("nft_crd_no = ?", pMafCrdSale.NftCrdNo).Updates(nftCrd)
 	if err := dbNftCrdUpdates.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdSaleReqJob->dbNftCrdUpdates.Updates", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400011)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdSaleReqJob->dbNftCrdUpdates.Updates", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400011)
 		return false, bcnmafiamngcommon.ME000400011, bcnmafiamngcommon.ME000400011Msg
 	} else if dbNftCrdUpdates.RowsAffected == 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdSaleReqJob->dbNftCrdUpdates.Updates result", dbNftCrdUpdates.RowsAffected)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400011)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdSaleReqJob->dbNftCrdUpdates.Updates result", dbNftCrdUpdates.RowsAffected)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400011)
 		return false, bcnmafiamngcommon.ME000400011, bcnmafiamngcommon.ME000400011Msg
 	}
 
@@ -994,16 +994,16 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 	var nftCrdInfo dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, blkchn_dv_cd, smctrt_reg_id, biz_wlt_reg_id, nft_tkn_id").Table("nft_crd").Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pMafCrdInfoSave.NftCrdNo, pMafCrdInfoSave.NftCrdDvCd).Find(&nftCrdInfo)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Find", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 	}
 
 	// 카드구분코드 변동여부 확인
 	// 카드구분코드에 변동이 생기면 스마트 컨트랙트 부분까지 영향이 가기 때문에 변경 불가
 	if strings.Compare(nftCrdInfo.NftCrdDvCd, pMafCrdInfoSave.NftCrdDvCd) != 0 {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->nftCrdDvCd compare error", "before", nftCrdInfo.NftCrdDvCd, "request", pMafCrdInfoSave.NftCrdDvCd)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400013)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->nftCrdDvCd compare error", "before", nftCrdInfo.NftCrdDvCd, "request", pMafCrdInfoSave.NftCrdDvCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400013)
 		return false, bcnmafiamngcommon.ME000400013, bcnmafiamngcommon.ME000400013Msg
 	}
 
@@ -1035,8 +1035,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 		var nowMontYn string
 		dbNftCrdInfo := db.Select("utlty_crd_mont_yn").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdInfoSave.NftCrdNo).Limit(1).Find(&nowMontYn)
 		if err := dbNftCrdInfo.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Find", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdInfo.Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
 			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 		}
 
@@ -1062,8 +1062,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 			var smctrtInfo dbmlmafianft.SmctrtInfo
 			dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", nftCrdInfo.SmctrtRegId, nftCrdInfo.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
 			if err := dbSmctrtInfo.Error; err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbSmctrtInfo.Take", err.Error())
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbSmctrtInfo.Take", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1071,8 +1071,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 			var bizWlt dbmlmafiacommon.BizWlt
 			dbBizWlt := db.Table("biz_wlt").Where("biz_wlt_reg_id = ?", nftCrdInfo.BizWltRegId).Order("regdt").Take(&bizWlt)
 			if err := dbBizWlt.Error; err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbBizWlt.Take")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbBizWlt.Take")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1112,8 +1112,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 			keyPath := filepath.Join(nftCrdInfo.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
 			password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
 			if strings.Compare(errMsg, "") != 0 {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->GetPassword")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->GetPassword")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, errMsg)
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1130,11 +1130,11 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 			// 컨트랙트에 변경될 카드 등급 반영
 			txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, big.NewInt(nftCrdInfo.NftTknId), cardGrade)
 			if strings.Compare(errMsg, "") != 0 {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->ExecTx", "execTxInfo", execTxInfo, "id", nftCrdInfo.NftTknId, "grade", cardGrade)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, errMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->ExecTx", "execTxInfo", execTxInfo, "id", nftCrdInfo.NftTknId, "grade", cardGrade)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, errMsg)
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob->txInfo", "transaction hash", txInfo.Hash.String())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob->txInfo", "transaction hash", txInfo.Hash.String())
 
 			// // 트랜잭션 상태 확인
 			// var (
@@ -1161,30 +1161,30 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 			// case bcnmafiacommon.TxStatusP:
 			// 	// pending일 때 처리
 			// 	hashString := txInfo.Hash.Hex()
-			// 	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob-->pending job", hashString+" is pending")
+			// 	utility.PrintLog(nil,  bcncommon.SystemLogInfo, "MafCrdInfoSaveReqJob-->pending job", hashString+" is pending")
 
 			// 	rClient := utility.RedisInit()
 			// 	defer rClient.Close()
 
 			// 	if err := rClient.SetKey("K"+hashString, nftCrdInfo.NftCrdRegId, 0); err != nil {
-			// 		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
-			// 		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->SetKey", err.Error())
+			// 		utility.PrintLog(nil,  bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+			// 		utility.PrintLog(nil,  bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->SetKey", err.Error())
 			// 	}
 			// case bcnmafiacommon.TxStatusS:
 			// 	// 성공일 때 처리
 
 			// case bcnmafiacommon.TxStatusF:
 			// 	// 실패일 때 처리
-			// 	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->burn failed")
-			// 	utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, txStatus)
+			// 	utility.PrintLog(nil,  bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->burn failed")
+			// 	utility.PrintLog(nil,  bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, txStatus)
 			// 	return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			// }
 
 			// 업무지갑 밸런스 가져옴
 			balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
 			if err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1203,8 +1203,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 			// 체인상 실제 보유 밸런스
 			holdBalance, err := decimal.NewFromString(coinTknBalance)
 			if err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->NewFromString", "balance", coinTknBalance)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->NewFromString", "balance", coinTknBalance)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 
@@ -1217,8 +1217,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 
 			if err := dbBizWltUpdateTransfer.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlt.BizWltRegId, "hold_coin_qnt", holdBalance.String())
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlt.BizWltRegId, "hold_coin_qnt", holdBalance.String())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, err.Error())
 				return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 			}
 		}
@@ -1228,8 +1228,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 	var nowLogicPath string
 	dbNftCrdImgInfo := db.Select("img_logic_path").Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Take(&nowLogicPath)
 	if err := dbNftCrdImgInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgInfo.Row.Scan", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400005)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgInfo.Row.Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400005)
 		return false, bcnmafiamngcommon.ME000400005, bcnmafiamngcommon.ME000400005Msg
 	}
 
@@ -1237,8 +1237,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 	dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(nftCrd)
 	if err := dbNftCrdUpdates.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
 		return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 	}
 
@@ -1248,8 +1248,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 		dbNftCrdImgUpdates := tx.Table("nft_crd_img").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(map[string]interface{}{"img_logic_path": pMafCrdInfoSave.NftCrdImgUrl, "moddt": srvrTime, "modifr": pAdminInfo.AdmnNm})
 		if err := dbNftCrdImgUpdates.Error; err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdInfoSaveReqJob->dbNftCrdImgUpdates.Updates", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012)
 			return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 		}
 	}
@@ -1258,8 +1258,8 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, txErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400012, txErr.Error())
 		return false, bcnmafiamngcommon.ME000400012, bcnmafiamngcommon.ME000400012Msg
 	}
 
@@ -1277,8 +1277,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 	var nftCrdInfo dbmlmafianft.NftCrd
 	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_crd_dv_cd, smctrt_reg_id, biz_wlt_reg_id, blkchn_dv_cd, nft_tkn_id, cur_ownr_mmb_reg_id").Table("nft_crd").Where("nft_crd_no = ?", pMafCrdDel.NftCrdNo).Take(&nftCrdInfo)
 	if err := dbNftCrdInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdInfo.Take", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdInfo.Take", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001)
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 	}
 
@@ -1326,8 +1326,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 		var smctrtInfo dbmlmafianft.SmctrtInfo
 		dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", nftCrdInfo.SmctrtRegId, nftCrdInfo.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbSmctrtInfo.Take", err.Error())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbSmctrtInfo.Take", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1335,8 +1335,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 		var bizWlt dbmlmafiacommon.BizWlt
 		dbBizWlt := db.Table("biz_wlt").Where("biz_wlt_reg_id = ?", nftCrdInfo.BizWltRegId).Order("regdt").Take(&bizWlt)
 		if err := dbBizWlt.Error; err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbBizWlt.Take")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbBizWlt.Take")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1346,8 +1346,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 		keyPath := filepath.Join(nftCrdInfo.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
 		password, errMsg := klaytnsdkutility.GetPassword(bizWlt.WltPsw, bcnmafiacommon.Wk)
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->GetPassword")
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->GetPassword")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, errMsg)
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1364,8 +1364,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 		// 업무지갑 계정으로 버닝
 		txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, client, common.HexToAddress(bizWltAddr), big.NewInt(nftCrdInfo.NftTknId), big.NewInt(1))
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->ExecTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "id", nftCrdInfo.NftTknId)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->ExecTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "id", nftCrdInfo.NftTknId)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, errMsg)
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 		crdTrscData.PchTrsnId = txInfo.Hash.String()[2:]
@@ -1397,7 +1397,7 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 			nftCrd.NftCrdStCd = "NF00300013"       // 카드상태 폐기중으로 변경
 			crdTrscData.NftTrscStCd = "NF00700010" // 거래상태 폐기중
 			hashString := txInfo.Hash.Hex()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogInfo, "MafCrdDelReqJob-->pending job", hashString+" is pending")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "MafCrdDelReqJob-->pending job", hashString+" is pending")
 
 			rClient := utility.RedisInit()
 			defer rClient.Close()
@@ -1407,8 +1407,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 				Function:    "burn",
 			}
 			if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->SetKey", err.Error())
 			}
 		case bcnmafiacommon.TxStatusS:
 			// 성공일 때 처리
@@ -1419,8 +1419,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 			realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
 			trscCommCoinQnt, err := decimal.NewFromString(realTxFee)
 			if err != nil {
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
-				utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
 				return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 			}
 
@@ -1431,16 +1431,16 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 			// 실패일 때 처리
 			nftCrd.NftCrdStCd = "NF00300014"       // 카드상태 폐기실패로 변경
 			crdTrscData.NftTrscStCd = "NF00700011" // 거래상태 폐기실패
-			// utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->burn failed")
-			// utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, txStatus)
+			// utility.PrintLog(nil,  bcncommon.SystemLogError, "MafCrdDelReqJob->burn failed")
+			// utility.PrintLog(nil,  bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, txStatus)
 			// return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
 		// 업무지갑 밸런스 가져옴
 		balance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->GetBalance", "biz_wlt_addr", bizWltAddr)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1459,8 +1459,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 		// 체인상 실제 보유 밸런스
 		holdBalance, err := decimal.NewFromString(coinTknBalance)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "balance", coinTknBalance)
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->NewFromString", "balance", coinTknBalance)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 
@@ -1473,8 +1473,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 
 		if err := dbBizWltUpdateTransfer.Error; err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlt.BizWltRegId, "hold_coin_qnt", holdBalance.String())
-			utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlt.BizWltRegId, "hold_coin_qnt", holdBalance.String())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, err.Error())
 			return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 		}
 	}
@@ -1482,8 +1482,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 	// NFT 카드 거래 정보 테이블에 거래남김
 	if crdTrscErr := tx.Create(&crdTrscData).Error; crdTrscErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob-->Create")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, crdTrscErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob-->Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, crdTrscErr.Error())
 		return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 	}
 
@@ -1491,13 +1491,13 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 	dbNftCrdUpdates := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrdInfo.NftCrdRegId).Updates(nftCrd)
 	if err := dbNftCrdUpdates.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdUpdates.Updates", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdUpdates.Updates", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
 		return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 	} else if dbNftCrdUpdates.RowsAffected == 0 {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdUpdates.Updates result", dbNftCrdUpdates.RowsAffected)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->dbNftCrdUpdates.Updates result", dbNftCrdUpdates.RowsAffected)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014)
 		return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 	}
 
@@ -1505,8 +1505,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdDelReqJob->Commit Error")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, txErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdDelReqJob->Commit Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400014, txErr.Error())
 		return false, bcnmafiamngcommon.ME000400014, bcnmafiamngcommon.ME000400014Msg
 	}
 
@@ -1537,8 +1537,8 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	dbCrdTrscInfo = dbCrdTrscInfo.Order("regdt DESC")
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbCrdTrscInfo, pMafCrdTrscListInq.PageNo, pMafCrdTrscListInq.Pagerecnum, &ret.MafCrdTrscList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015, err.Error())
 		return false, bcnmafiamngcommon.ME000400015, bcnmafiamngcommon.ME000400015Msg, bmlmafiamngnft.MafCrdTrscListInqReply{}
 	}
 
@@ -1572,8 +1572,8 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbGftTrscInfo = dbGftTrscInfo.Where("nc.nft_crd_no = ? AND ncgti.gft_trddy BETWEEN ? AND ?", pMafCrdGftListInq.NftCrdNo, pMafCrdGftListInq.GftTrscTrmStrdt, pMafCrdGftListInq.GftTrscTrmEnddt)
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pMafCrdGftListInq.PageNo, pMafCrdGftListInq.Pagerecnum, &ret.MafCrdGftList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdGftListInqReqInfo-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400016, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdGftListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400016, err.Error())
 		return false, bcnmafiamngcommon.ME000400016, bcnmafiamngcommon.ME000400016Msg, bmlmafiamngnft.MafCrdGftListInqReply{}
 	}
 
@@ -1614,14 +1614,14 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_reledt DESC")
 	default:
 		// 스테이킹이력기간검색구분코드 에러
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->StkHistTrmSrchDvCd error", pMafCrdStkListInq.StkHistTrmSrchDvCd)
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400018)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->StkHistTrmSrchDvCd error", pMafCrdStkListInq.StkHistTrmSrchDvCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400018)
 		return false, bcnmafiamngcommon.ME000400018, bcnmafiamngcommon.ME000400018Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pMafCrdStkListInq.PageNo, pMafCrdStkListInq.Pagerecnum, &ret.StkList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400017)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400017)
 		return false, bcnmafiamngcommon.ME000400017, bcnmafiamngcommon.ME000400017Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
 
@@ -1656,8 +1656,8 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.paym_cpldt DESC")
 	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->SimplyPagination", err.Error())
-		utility.PrintLog(pAdmnInfo.SessionToken, pAdmnInfo.AdmnNo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400019)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->SimplyPagination", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400019)
 		return false, bcnmafiamngcommon.ME000400019, bcnmafiamngcommon.ME000400019Msg, bmlmafiamngnft.MafCrdStkRwrdListInqReply{}
 	}
 

@@ -1154,7 +1154,7 @@ func MmbWtddtReq(c *gin.Context) {
 		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 		val, ok := c.Get("tokenInfo")
 		if !ok || val == nil || val == "" {
-			utility.PrintLog(mmbInfo.SessionToken, mmbInfo.MmbNo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
 		} else {
 			// tokenInfo 가져오기
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)

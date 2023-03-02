@@ -112,7 +112,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -129,7 +129,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 	trackingKeys, err := rClient.Keys(bachTrackingRedisKeyPrefix + klaytnBachRedisKeyPrefix + "*") // adding * as wildcard
 	if err == nil {
 		if len(trackingKeys) > 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "setWork4KlaytnJobLauncher", "Found", len(trackingKeys), "redis key(s) to recover")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "setWork4KlaytnJobLauncher", "Found", len(trackingKeys), "redis key(s) to recover")
 
 			firstTm := time.Now().Add(klaytnRetryTime1)
 			var jobCtx jobItemCtx
@@ -160,12 +160,12 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 					}
 
 					workCtx.jobList = append(workCtx.jobList, &newJob)
-					utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
+					utility.PrintLog(nil, bcncommon.SystemLogTrace, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
 
 					fErr := loadJobItemDump(&newJob, newJob.dumpKey)
 					if fErr == nil {
 						newJob.saved = true
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
 					} else if errors.Is(fErr, os.ErrNotExist) {
 						// normal case : no dumped file... nothing to do
 					} else {
@@ -183,7 +183,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 
 	w, err = b.NewPeriodicWork(klaytnJobLauncherPeriod, klaytnJobLauncherPeriodicFunc, klaytnJobLauncherListFunc, klaytnJobLauncherMaxRoutineNum, workName, true)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4KlaytnJobLauncher->NewPeriodicWork", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnJobLauncher->NewPeriodicWork", err)
 		return nil, err
 	}
 
@@ -204,13 +204,13 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 				argList = nil
 			}
 
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnJobLauncherListFunc", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherListFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
 
 	if availNum <= 0 {
-		utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
@@ -246,7 +246,7 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 			keys, rErr := rClient.Keys(klaytnBachRedisKeyPrefix + "*") // adding * as wildcard
 			if rErr == nil {
 				if len(keys) > 2*klaytnJobLauncherMaxRoutineNum {
-					utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
+					utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
 				var jobCtx jobItemCtx
@@ -306,7 +306,7 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		}
 
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -324,7 +324,7 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 
 		default:
 			// need admin alarm
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "[FATAL] Unknown batch job name:"+job.bachJobNm+"... deleting redis key")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "[FATAL] Unknown batch job name:"+job.bachJobNm+"... deleting redis key")
 
 			job.execJobCd = bachExecJobCdClearOnError
 			job.state = jobStateClear
@@ -333,17 +333,17 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 
 	if job.state == jobStateTrack && job.trialCnt >= klaytnTrialMax4NotFound {
 		// need admin alarm
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
 	} else if job.trialCnt >= klaytnTrialMax {
 		// need admin alarm
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
 	} else if job.txErrCnt >= klaytnJobLauncherMaxTxErrNum {
 		// need admin alarm
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Failed to handle this transaction. (multiple failures on BC node). Deleting redis key:"+job.key)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Failed to handle this transaction. (multiple failures on BC node). Deleting redis key:"+job.key)
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
 	}
@@ -459,7 +459,7 @@ func bachGathTrsnJobInit(w *batch.Work, ctx context.Context, job *jobItem) error
 
 		return nil
 	} else {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobInit->dbSrch", "Unknown trsnKindCd... ignoring trsnId:"+job.trsnId+" mmbWltAddr:"+job.mmbWltAddr)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobInit->dbSrch", "Unknown trsnKindCd... ignoring trsnId:"+job.trsnId+" mmbWltAddr:"+job.mmbWltAddr)
 
 		job.execJobCd = bachExecJobCdClearOnError
 		job.state = jobStateClear
@@ -512,7 +512,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			return err
 		}
 
-		utility.PrintLog_Legacy(bcncommon.SystemLogTrace, "bachGathTrsnJobFeeCharging->SendCoin", "sending coin (From:"+job.bizWltAddr+", To:"+job.mmbWltAddr+") for coin-send/token-approve fee")
+		utility.PrintLog(nil, bcncommon.SystemLogTrace, "bachGathTrsnJobFeeCharging->SendCoin", "sending coin (From:"+job.bizWltAddr+", To:"+job.mmbWltAddr+") for coin-send/token-approve fee")
 
 		job.procTrsnId = procTrsnId
 		job.updateCtx = &dbmlmafiablk.BlkGathWltTrsnProc{
@@ -540,7 +540,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 
 		dbTrsnProc := db.Model(trsnProc).Omit("proc_enddt, comm_coin_qnt").Create(trsnProc)
 		if dbTrsnProc.Error != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->dbTrsnProc", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->dbTrsnProc", "failed to insert new 'blk_gath_wlt_trsn_proc'")
 			return dbTrsnProc.Error
 		}
 
@@ -557,7 +557,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->updateJobRedisInfo", "failed to update redis")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
@@ -578,7 +578,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 					if tx != nil {
 						tx.Rollback()
 					}
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging", "PANIC...", r)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging", "PANIC...", r)
 					err = errors.New("panic recovered")
 				}
 			}()
@@ -586,7 +586,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			err = bachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 				return err
 			}
 
@@ -658,7 +658,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 
 		txAprvTrsn := db.Model(&aprvTrsn).Omit("proc_enddt, coin_tkn_cd, trms_dv_cd, coin_tkn_qnt, comm_coin_qnt").Create(&aprvTrsn)
 		if txAprvTrsn.Error != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobApprove->txAprvTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->txAprvTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
 			return txAprvTrsn.Error
 		}
 
@@ -675,7 +675,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobApprove->updateJobRedisInfo", "failed to update redis")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
@@ -696,14 +696,14 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 					if tx != nil {
 						tx.Rollback()
 					}
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobApprove", "PANIC...", r)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove", "PANIC...", r)
 					err = errors.New("panic recovered")
 				}
 			}()
 
 			err = bachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
 			if err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobApprove->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 				tx.Rollback()
 				return err
 			}
@@ -826,7 +826,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 
 		dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
 		if dbSendTrsn.Error != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
 			return dbSendTrsn.Error
 		}
 
@@ -843,7 +843,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->updateJobRedisInfo", "failed to update redis")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
@@ -882,21 +882,21 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 						if tx != nil {
 							tx.Rollback()
 						}
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer", "PANIC...", r)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer", "PANIC...", r)
 						err = errors.New("panic recovered")
 					}
 				}()
 
 				err = bachUpdateWltTrsnProcTx(tx, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), job.trsnId, true)
 				if err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					tx.Rollback()
 					return err
 				}
 
 				err = bachUpdateMmbBizWltBal(tx, job.mmbWltAddr, job.bizWltAddr, job.coinTknCd, job.coinTknQnt, coinBal, job.trsnKindCd == trsnKindCdERC20, tknBalDec)
 				if err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->bachUpdateMmbBizWltBal", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->bachUpdateMmbBizWltBal", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					tx.Rollback()
 					return err
 				}
@@ -915,7 +915,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 				// don't need db transaction rollback here since it's failure case which needs to update a table only
 				err = bachUpdateWltTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), "", false)
 				if err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
 
@@ -973,7 +973,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 
 		dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
 		if dbSendTrsn.Error != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
 			return dbSendTrsn.Error
 		}
 
@@ -990,7 +990,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 		err = updateJobRedisInfo(job)
 		if err != nil {
 			job.state = jobStateUpdateRedis
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->updateJobRedisInfo", "failed to update redis")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->updateJobRedisInfo", "failed to update redis")
 			return err
 		}
 
@@ -1028,10 +1028,10 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 					return dbSrch.Error
 				} else if strings.Compare(srchRslt.NftCrdRegId, "") == 0 {
 					// need admin alarm
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSrch", "failed to find NFT card by smctrtAddr:"+job.smctrtAddr+" nftTknId:", job.nftTknId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSrch", "failed to find NFT card by smctrtAddr:"+job.smctrtAddr+" nftTknId:", job.nftTknId)
 				} else if strings.Compare(srchRslt.MmbRegId, "") == 0 {
 					// need admin alarm
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSrch", "failed to find mmbRegId by wltAddr:"+job.mmbWltAddr)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSrch", "failed to find mmbRegId by wltAddr:"+job.mmbWltAddr)
 				} else {
 					trmsStCd = result.trmsStCd
 				}
@@ -1042,7 +1042,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 				}
 
 				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -decimals), decimal.NewFromBigInt(coinBal, -decimals), job.trsnId, srchRslt.NftCrdRegId, srchRslt.MmbRegId, job.bizWltAddr, job.smctrtCd, true); err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
 
@@ -1050,7 +1050,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 				job.state = jobStateClear
 			} else {
 				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -18), decimal.Zero, job.trsnId, "", "", job.bizWltAddr, job.smctrtCd, job.txErrCnt >= (klaytnJobLauncherMaxTxErrNum-1)); err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
 
@@ -1092,7 +1092,7 @@ func bachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decim
 		if txNftProc.Error != nil {
 			return txNftProc.Error
 		} else if txNftProc.RowsAffected == 1 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogWarn, "bachUpdateWltTrsnProcTx->txNftProc", "something wrong... is it duplicate? need to check blk_gath_trsn with trsnId:", trsnId)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachUpdateWltTrsnProcTx->txNftProc", "something wrong... is it duplicate? need to check blk_gath_trsn with trsnId:", trsnId)
 			return nil
 		} else if txNftProc.RowsAffected == 2 { // normal case
 			return nil
@@ -1140,7 +1140,7 @@ func bachUpdateNftTrsnProcTx(db *gorm.DB, procTrsnId, trmsStCd string, fee, bizC
 			if tx != nil {
 				tx.Rollback()
 			}
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -1248,7 +1248,7 @@ func bachUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr, coinTknCd strin
 func updateJobRedisInfo(job *jobItem) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "updateJobRedisInfo", "PANIC...", r)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "updateJobRedisInfo", "PANIC...", r)
 			err = errors.New("panic recovered")
 		}
 	}()
@@ -1287,19 +1287,19 @@ func writeJobItemDump(job *jobItem, key string) (err error) {
 	file, fErr := os.Create(key)
 	if fErr != nil {
 		// need admin alarm
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "writeJobItemDump", "failed to create file. file name:", key)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "writeJobItemDump", "failed to create file. file name:", key)
 		return fErr
 	}
 
 	defer func() {
 		if file.Close() != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "writeJobItemDump", "failed to close file. file name:", key)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "writeJobItemDump", "failed to close file. file name:", key)
 		}
 
 		if !done {
 			// need admin alarm
 			if os.Remove(key) != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "writeJobItemDump", "failed to remove file. file name:", key)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "writeJobItemDump", "failed to remove file. file name:", key)
 			}
 		}
 	}()
@@ -1342,7 +1342,7 @@ func loadJobItemDump(job *jobItem, key string) (err error) {
 
 	defer func() {
 		if file.Close() != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "loadJobItemDump", "failed to close file. file name:", key)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "loadJobItemDump", "failed to close file. file name:", key)
 		}
 	}()
 
@@ -1352,7 +1352,7 @@ func loadJobItemDump(job *jobItem, key string) (err error) {
 	err = decoder.Decode(&header)
 	if err != nil {
 		// need admin alarm
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump header. file name:", key)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump header. file name:", key)
 		return
 	}
 
@@ -1384,7 +1384,7 @@ func loadJobItemDump(job *jobItem, key string) (err error) {
 			job.procTrsnId = header.ProcTrsnId
 		} else {
 			// need admin alarm
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump context. file name:", key)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump context. file name:", key)
 
 			job.updateCtx = nil
 			return err
@@ -1402,7 +1402,7 @@ func removeJobItemDump(key string) {
 	err := os.Remove(key)
 	if err != nil {
 		// need admin alarm
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "removeJobItemDump", "failed to remove file. file name:", key)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "removeJobItemDump", "failed to remove file. file name:", key)
 	}
 }
 
@@ -1420,7 +1420,7 @@ func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoin
 	if strings.Compare(errMsg, "") == 0 {
 		return trsn.Hash.Hex()[2:], err
 	} else {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnBachSendCoin->SendCoinNew", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnBachSendCoin->SendCoinNew", errMsg)
 		return "", errors.New(errMsg)
 	}
 }
@@ -1441,7 +1441,7 @@ func klaytnSendApproveReq(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxIn
 	if strings.Compare(errMsg, "") == 0 {
 		return trsn.Hash.Hex()[2:], nil
 	} else {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnSendApproveReq->ExecNewTx", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnSendApproveReq->ExecNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
 }
@@ -1463,7 +1463,7 @@ func klaytnBachTransferFrom(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTx
 	if strings.Compare(errMsg, "") == 0 {
 		return trsn.Hash.Hex()[2:], nil
 	} else {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "klaytnBachTransferFrom->ExecNewTx", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnBachTransferFrom->ExecNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
 }

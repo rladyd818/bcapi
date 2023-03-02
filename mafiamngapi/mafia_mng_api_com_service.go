@@ -112,12 +112,12 @@ func ImgUpldReq(c *gin.Context) {
 			//bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
@@ -137,7 +137,7 @@ func ImgUpldReq(c *gin.Context) {
 				return
 			}
 
-			utility.PrintLog(admnInfo.SessionToken, admnInfo.AdmnNo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
 			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
 

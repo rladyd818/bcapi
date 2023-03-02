@@ -16,9 +16,10 @@ type HasCode interface {
 
 // ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
 type ErrNCode struct {
-	yn                                   bool
-	err                                  error
-	msg, name, code, sessionToken, mmbNo string
+	success         bool // false 이면 tx.rollback()
+	err             error
+	msg, name, code string
+	info            interface{}
 }
 
 func (e *ErrNCode) Error() string {
@@ -28,8 +29,8 @@ func (e *ErrNCode) Error() string {
 	return e.err.Error()
 }
 
-func (e *ErrNCode) Yn() bool {
-	return e.yn
+func (e *ErrNCode) TxSucess() bool {
+	return e.success
 }
 
 func (e *ErrNCode) Err() error {
@@ -48,68 +49,32 @@ func (e *ErrNCode) Name() string {
 	return e.name
 }
 
-func (e *ErrNCode) SessionToken() string {
-	return e.sessionToken
+func (e *ErrNCode) Info() interface{} {
+	return e.info
 }
 
-func (e *ErrNCode) MmbNo() string {
-	return e.mmbNo
+func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
+	e.success = yn
+	return e
 }
 
-func (e *ErrNCode) SetSessionToken(sessionToken string) {
-	e.sessionToken = sessionToken
-}
+// NewTxSuccess : 에러를 출력 후 ErrNCode 를 생성. 에러코드에 따른 트랜잭션 성공여부 결정됨
+func (e *ErrNCode) NewTxSuccess(pInfo interface{}, tag, code, name, msg string, err error) *ErrNCode {
+	var (
+		errMsg string
+		txYn   = false
+	)
 
-func (e *ErrNCode) SetMmbNo(mmbNo string) {
-	e.mmbNo = mmbNo
-}
-
-func (e *ErrNCode) New() *ErrNCode {
-	return &ErrNCode{}
-}
-
-func (e *ErrNCode) NewSession(sessionToken, mmbNo string) *ErrNCode {
-	return &ErrNCode{sessionToken: sessionToken, mmbNo: mmbNo}
-}
-
-func (e *ErrNCode) ErrPrint(tag, code, name, msg string, err error) {
-
-	var yn = false
-	if len(code) < 1 {
-		yn = true
-	}
-
-	e.yn = yn
-	e.code = code
-	e.name = name
-	e.msg = msg
-	e.err = err
-
-	//pc, fn, line, _ := runtime.Caller(1)
-
-	Logger.Error().
-		Str("sessionToken", e.SessionToken()).
-		Str("mmbNo", e.MmbNo()).
-		Str("tag", tag).
-		Str("code", code).
-		Str("name", name).
-		//Str("callFunc", getTail(runtime.FuncForPC(pc).Name(), "/")+"()").
-		//Str("callFile", "'"+getTail(fn, "/")+"'"+" Line : "+strconv.Itoa(line)).
-		Err(err).
-		Msg(msg)
-}
-
-func (e *ErrNCode) NewErrNCode(tag, code, name, msg string, err error) *ErrNCode {
 	if err != nil {
-		PrintLog(bcncommon.SystemLogError, tag, code, name, msg, err.Error())
-	} else {
-		PrintLog(bcncommon.SystemLogError, tag, code, name, msg)
+		errMsg = err.Error()
 	}
 
-	var yn = false
+	PrintLogger(pInfo, bcncommon.SystemLogError, tag, code, name, msg, errMsg)
+
+	// 에러코드가 없으면 트렌잭션 성공
 	if len(code) < 1 {
-		yn = true
+		txYn = true
 	}
 
-	return &ErrNCode{yn: yn, code: code, name: name, msg: msg, err: err}
+	return &ErrNCode{info: pInfo, success: txYn, code: code, name: name, msg: msg, err: err}
 }

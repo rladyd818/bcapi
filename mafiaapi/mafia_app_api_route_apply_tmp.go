@@ -77,7 +77,7 @@ func FakeValidator() gin.HandlerFunc {
 			var wrapedD WrapedD
 			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
 				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", err.Error()))
 				return
 			}
@@ -150,8 +150,8 @@ func FakeValidator() gin.HandlerFunc {
 
 			// 회원 정보 검색
 			if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 			}
 
 			if len(mmbInfo.MmbRegId) == 0 {
@@ -162,10 +162,10 @@ func FakeValidator() gin.HandlerFunc {
 			// 회원 정보 조회
 			//resultFlag, errCd, errMsg, mmbInfo := GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
 			//if !resultFlag {
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
-			//	utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errCd", errCd)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo errMsg", errMsg)
+			//	utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
 			//	c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "회원 정보 조회 실패 - 토큰의 회원등록아이디"+tokenInfo.TokenMmbRegID))
 			//  return
 			//}
@@ -177,13 +177,13 @@ func FakeValidator() gin.HandlerFunc {
 
 		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errCd", errCd)
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "errMsg", errMsg)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "errCd", errCd)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+				utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
 				return
 			}
@@ -191,11 +191,11 @@ func FakeValidator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
 			return
 		} else {
-			utility.PrintLog_Legacy(bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "Validator(middleware)-->WebAppTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "토큰이 유효하지 않습니다."))
 			return
 		}

@@ -47,7 +47,7 @@ func setWork4CoinPriceSync(b *batch.Batch, workName, bachExecCd string, workArg 
 
 	w, err = b.NewTimerWork(100*time.Millisecond, coinPriceSyncTimerFunc, workName)
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "setWork4CoinPriceSync->NewPeriodicWork", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4CoinPriceSync->NewPeriodicWork", err)
 		return w, err
 	}
 
@@ -166,13 +166,13 @@ func getPriceListFromCoinGecko(legtDvCd string) (priceList map[string]legtPriceL
 
 	resp, hErr := http.Get("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=" + currencyStr)
 	if hErr != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "getPriceFromCoinGecko", hErr)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "getPriceFromCoinGecko", hErr)
 		return nil, hErr
 	}
 
 	defer func() {
 		if resp.Body.Close() != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "getPriceFromCoinGecko", "failed to close response")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "getPriceFromCoinGecko", "failed to close response")
 		}
 	}()
 
@@ -266,7 +266,7 @@ func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err er
 	//req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?slug=tether&convert="+convert, nil)
 	req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id="+ids+"&convert="+convert, nil)
 	if hErr != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "getPriceFromCoinMarketCap", hErr)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "getPriceFromCoinMarketCap", hErr)
 		return nil, hErr
 	}
 
@@ -276,13 +276,13 @@ func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err er
 	client := &http.Client{}
 	resp, cErr := client.Do(req)
 	if cErr != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "getPriceFromCoinMarketCap", cErr)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "getPriceFromCoinMarketCap", cErr)
 		return nil, cErr
 	}
 
 	defer func() {
 		if resp.Body.Close() != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "getPriceFromCoinMarketCap", "failed to close response")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "getPriceFromCoinMarketCap", "failed to close response")
 		}
 	}()
 
@@ -321,13 +321,13 @@ func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err er
 func getMafiPriceInUsdt() (price float64, err error) {
 	resp, hErr := http.Get("https://api.mexc.com/api/v3/avgPrice?symbol=MAFUSDT")
 	if hErr != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
 		return 0, hErr
 	}
 
 	defer func() {
 		if resp.Body.Close() != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
+			utility.PrintLog(nil, bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
 		}
 	}()
 

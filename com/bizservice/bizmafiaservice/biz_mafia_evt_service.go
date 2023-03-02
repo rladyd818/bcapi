@@ -113,7 +113,7 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 	d1 = d1.Where(`ei.evnt_cd = ?`, pEvntInqReqInfo.EvntCd)
 	err := d1.Scan(&evntInfo).Error
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->evntInfo", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->evntInfo", err.Error())
 		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -124,8 +124,8 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 	dAirdpEvntList = dAirdpEvntList.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 	dAirdpEvntList = dAirdpEvntList.Order("evnt_reg_id, reg_seq")
 	if err := dAirdpEvntList.Scan(&airdpEvntListTmp).Error; err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp", err.Error())
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->airdpEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
 		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -135,8 +135,8 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 	dCartMmbNtryEvntList = dCartMmbNtryEvntList.Joins("INNER JOIN cart ct ON cmne.cart_reg_id = ct.cart_reg_id AND ct.cart_st_cd = 'CA00100002'")
 	dCartMmbNtryEvntList = dCartMmbNtryEvntList.Where("cmne.evnt_reg_id = ?", evntInfo.EvntRegId)
 	if err := dCartMmbNtryEvntList.Scan(&cartMmbNtryEvntListTmp).Error; err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp", err.Error())
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->cartMmbNtryEvntListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
 		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -146,8 +146,8 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 	dVotEvntOptoList = dVotEvntOptoList.Where("veo.evnt_reg_id = ?", evntInfo.EvntRegId)
 	dVotEvntOptoList = dVotEvntOptoList.Order("reg_seq")
 	if err := dVotEvntOptoList.Scan(&votEvntOptoListTmp).Error; err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp", err.Error())
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
 		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -155,8 +155,8 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 	dVotEvntInfo = dVotEvntInfo.Table("vot_evnt ve")
 	dVotEvntInfo = dVotEvntInfo.Where("ve.evnt_reg_id = ?", evntInfo.EvntRegId)
 	if err := dVotEvntInfo.Find(&votEvntInfoTmp).Error; err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp", err.Error())
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
 		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -195,7 +195,7 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 // @Description :
 // @Param db *gorm.DB
 // @Return bool, string, string
-func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, string, string) {
+func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, string, string) {
 	var (
 		evntList []dbmlmafiaevt.EvntInfo
 		isProcFg bool = false
@@ -222,8 +222,8 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 	dEvntInfo = dEvntInfo.Where(`ei.evnt_cd = ?`, pEvntProcReqInfo.EvntCd)
 	err := dEvntInfo.Scan(&evntList).Error
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->evntInfo", err.Error())
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->evntInfo:pEvntProcReqInfo.EvntCd", pEvntProcReqInfo.EvntCd)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->evntInfo", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->evntInfo:pEvntProcReqInfo.EvntCd", pEvntProcReqInfo.EvntCd)
 		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
 	}
 
@@ -235,9 +235,9 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 		//dMmbEvntPtcnInfo = dMmbEvntPtcnInfo.Where("mmb_reg_id = ?", pEvntProcReqInfo.MmbRegId)
 		//dMmbEvntPtcnInfo = dMmbEvntPtcnInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 		//if err := dMmbEvntPtcnInfo.Find(&mmbEvntPtcnInfo).Error; err != nil {
-		//	utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", err.Error())
-		//	utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo:pEvntProcReqInfo.MmbRegId", pEvntProcReqInfo.MmbRegId)
-		//	utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		//	utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", err.Error())
+		//	utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo:pEvntProcReqInfo.MmbRegId", pEvntProcReqInfo.MmbRegId)
+		//	utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo:evntInfo.EvntRegId", evntInfo.EvntRegId)
 		//	return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
 		//}
 
@@ -251,13 +251,13 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 			dMmbInfo = dMmbInfo.Where("mmb_st_cd = 'MB00500005'")
 			dMmbInfo = dMmbInfo.Where("mmb_reg_id = ?", pEvntProcReqInfo.MmbRegId)
 			if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbInfo", err.Error())
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbInfo:pEvntProcReqInfo.MmbRegId", pEvntProcReqInfo.MmbRegId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbInfo", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbInfo:pEvntProcReqInfo.MmbRegId", pEvntProcReqInfo.MmbRegId)
 				return false, bcnmafiacommon.E001500003, bcnmafiacommon.E001500003Msg
 			}
 
 			if len(mmbInfo.MmbRegId) <= 0 {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbInfo not found", mmbInfo.MmbRegId)
+				utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbInfo not found", mmbInfo.MmbRegId)
 				return false, bcnmafiacommon.E001500003, bcnmafiacommon.E001500003Msg
 			}
 
@@ -271,8 +271,8 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 				dCartMmbNtryEvntInfo := db.Table("cart_mmb_ntry_evnt")
 				dCartMmbNtryEvntInfo = dCartMmbNtryEvntInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 				if err := dCartMmbNtryEvntInfo.Scan(&cartMmbNtryEvntList).Error; err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->cartMmbNtryEvntList", err.Error())
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->cartMmbNtryEvntList:evntInfo.EvntRegId", evntInfo.EvntRegId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->cartMmbNtryEvntList", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->cartMmbNtryEvntList:evntInfo.EvntRegId", evntInfo.EvntRegId)
 					return false, bcnmafiacommon.E001500004, bcnmafiacommon.E001500004Msg
 				}
 
@@ -314,14 +314,14 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 					mmbNtryCartsValid := tx.Create(&mmbNtryCarts)
 					if err := mmbNtryCartsValid.Error; err != nil {
 						tx.Rollback()
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->tx.Create(&mmbNtryCarts)", err.Error())
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->tx.Create(&mmbNtryCarts):mmbNtryCarts", mmbNtryCarts)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->tx.Create(&mmbNtryCarts)", err.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->tx.Create(&mmbNtryCarts):mmbNtryCarts", mmbNtryCarts)
 						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
 					}
 					if mmbNtryCartsValid.RowsAffected < int64(len(mmbNtryCarts)) {
 						tx.Rollback()
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbNtryCartsValid.RowsAffected", err.Error())
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbNtryCartsValid.RowsAffected:mmbNtryCarts", mmbNtryCarts)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbNtryCartsValid.RowsAffected", err.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbNtryCartsValid.RowsAffected:mmbNtryCarts", mmbNtryCarts)
 						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
 					}
 
@@ -335,14 +335,14 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 					cartUpdateValidErr := cartUpdateValid.Error
 					if cartUpdateValidErr != nil {
 						tx.Rollback()
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->Updates cart cur_mmb_cnt", cartUpdateValidErr.Error())
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->Updates cart cur_mmb_cnt:cartRegIdList", cartRegIdList)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->Updates cart cur_mmb_cnt", cartUpdateValidErr.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->Updates cart cur_mmb_cnt:cartRegIdList", cartRegIdList)
 						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
 					}
 					if cartUpdateValid.RowsAffected < int64(len(cartRegIdList)) {
 						tx.Rollback()
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected", err.Error())
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected:cartRegIdList", cartRegIdList)
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected", err.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected:cartRegIdList", cartRegIdList)
 						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
 					}
 
@@ -350,7 +350,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 					txErr := tx.Commit().Error
 					if txErr != nil {
 						tx.Rollback()
-						utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
 						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
 					}
 				}
@@ -362,8 +362,8 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 				dAirdpEvntInfo := db.Table("airdp_evnt")
 				dAirdpEvntInfo = dAirdpEvntInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 				if err := dAirdpEvntInfo.Find(&airdpEvnt).Error; err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->dAirdpEvntInfo", err.Error())
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->dAirdpEvntInfo:evntInfo.EvntRegId", evntInfo.EvntRegId)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->dAirdpEvntInfo", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->dAirdpEvntInfo:evntInfo.EvntRegId", evntInfo.EvntRegId)
 					return false, bcnmafiacommon.E001500006, bcnmafiacommon.E001500006Msg
 				}
 
@@ -376,7 +376,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 				dMmbWlt = dMmbWlt.Where("wlt_st_cd = 'WL00100001'")
 				dMmbWlt = dMmbWlt.Where("mmb_reg_id = ?", mmbInfo.MmbRegId)
 				if err := dMmbWlt.First(&mmbWlt).Error; err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "UninCrdMmbTrms-->nftCrd", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->nftCrd", err.Error())
 					return false, bcnmafiacommon.E001500007, bcnmafiacommon.E001500007Msg
 				}
 
@@ -385,7 +385,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 
 				rcvCoinQnt, err := decimal.NewFromString(airdpEvnt.AirdpQnt)
 				if err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "NewFromString-->nftCrd", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "NewFromString-->nftCrd", err.Error())
 					return false, bcnmafiacommon.E001500006, bcnmafiacommon.E001500006Msg
 				}
 
@@ -425,8 +425,8 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 				wltTrscInfoValid := tx.Create(&wltTrscInfo)
 				if err := wltTrscInfoValid.Error; err != nil {
 					tx.Rollback()
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->wltTrscInfoValid", err.Error())
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->wltTrscInfoValid", wltTrscInfoValid)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->wltTrscInfoValid", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->wltTrscInfoValid", wltTrscInfoValid)
 					return false, bcnmafiacommon.E001500008, bcnmafiacommon.E001500008Msg
 				}
 
@@ -436,7 +436,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 		`, airdpEvnt.AirdpQnt, mmbInfo.MmbRegId, airdpEvnt.BlkchnDvCd, airdpEvnt.CoinTknCd)
 				if err := dbWltInfoUpdateTransfer.Error; err != nil {
 					tx.Rollback()
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->dbWltInfoUpdateTransfer", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->dbWltInfoUpdateTransfer", err.Error())
 					return false, bcnmafiacommon.E001500006, bcnmafiacommon.E001500006Msg
 				}
 
@@ -444,7 +444,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 				txErr := tx.Commit().Error
 				if txErr != nil {
 					tx.Rollback()
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->tx.Commit()", txErr.Error())
 					return false, bcnmafiacommon.E001500006, bcnmafiacommon.E001500006Msg
 				}
 
@@ -462,8 +462,8 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 
 				// 회원 이벤트 참여 정보 저장
 				if err := db.Create(&mmbEvntPtcnInfo).Error; err != nil {
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", err.Error())
-					utility.PrintLog_Legacy(bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
 					return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
 				}
 			}
@@ -479,7 +479,7 @@ func EvntProc(db *gorm.DB, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, 
 // @Description :
 // @Param db *gorm.DB
 // @Return bool, string, string
-func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo) (bool, string, string) {
+func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo *bmlmafiaevt.VotEvntProcReqInfo) (bool, string, string) {
 	var (
 		evntInfo dbmlmafiaevt.EvntInfo
 	)
@@ -505,7 +505,7 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 	d1 = d1.Where(`ei.evnt_cd = ?`, pVotEvntProcReqInfo.EvntCd)
 	err := d1.Scan(&evntInfo).Error
 	if err != nil {
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "VotEvntProc-->evntInfo", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "VotEvntProc-->evntInfo", err.Error())
 		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
 	}
 
@@ -527,16 +527,16 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		for _, votPtcnInfo := range pVotEvntProcReqInfo.VotPtcnList {
 
 			mmbVotEvntPtcnRsltInfo := dbmlmafiaevt.MmbVotEvntPtcnRslt{
-				MmbRegId:    pVotEvntProcReqInfo.MmbRegId, //회원등록ID
-				EvntRegId:   evntInfo.EvntRegId,           //이벤트등록ID
-				RegSeq:      cntVot,                       //등록SEQ
-				Votday:      srvrTime,                     //투표일
-				VotChoValue: votPtcnInfo.VotChoValue,      //투표선택값
+				MmbRegId:    pMmbInfo.MmbRegId,       //회원등록ID
+				EvntRegId:   evntInfo.EvntRegId,      //이벤트등록ID
+				RegSeq:      cntVot,                  //등록SEQ
+				Votday:      srvrTime,                //투표일
+				VotChoValue: votPtcnInfo.VotChoValue, //투표선택값
 			}
 
 			if err := tx.Create(&mmbVotEvntPtcnRsltInfo).Error; err != nil {
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, "VotEvntProc-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
-				utility.PrintLog_Legacy(bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogError, "VotEvntProc-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
+				utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				tx.Rollback()
 				return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
 			}
@@ -547,15 +547,15 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		// 회원 이벤트 참여 정보 생성
 		srvrTime, _ = utility.GetSrvrTime(db)
 		mmbEvntPtcnInfo := dbmlmafiaevt.MmbEvntPtcnInfo{
-			MmbRegId:  pVotEvntProcReqInfo.MmbRegId, //회원등록ID
-			EvntRegId: evntInfo.EvntRegId,           //이벤트등록ID
-			Regdt:     srvrTime,                     //등록일
+			MmbRegId:  pMmbInfo.MmbRegId,  //회원등록ID
+			EvntRegId: evntInfo.EvntRegId, //이벤트등록ID
+			Regdt:     srvrTime,           //등록일
 		}
 
 		// 회원 이벤트 참여 정보 저장
 		if err := tx.Create(&mmbEvntPtcnInfo).Error; err != nil {
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", err.Error())
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
 			tx.Rollback()
 			return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
 		}
@@ -564,12 +564,12 @@ func VotEvntProc(db *gorm.DB, pVotEvntProcReqInfo bmlmafiaevt.VotEvntProcReqInfo
 		txErr := tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			utility.PrintLog_Legacy(bcncommon.SystemLogError, "VotEvntProc-->tx.Commit()", txErr.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogError, "VotEvntProc-->tx.Commit()", txErr.Error())
 			return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
 		}
 
 	default:
-		utility.PrintLog_Legacy(bcncommon.SystemLogError, "VotEvntProc-->evntInfo.EvntTypCd not found")
+		utility.PrintLog(nil, bcncommon.SystemLogError, "VotEvntProc-->evntInfo.EvntTypCd not found")
 		return false, bcnmafiacommon.E001500011, bcnmafiacommon.E001500011Msg
 	}
 
