@@ -140,7 +140,7 @@ func socCertReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		reply, _, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.SocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 		if resultFlag {
 			_, _, _ = bizmafiaservice.EvntProc(db, mmbInfo,
 				bmlmafiaevt.EvntProcReqInfo{
@@ -678,9 +678,13 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 		if resultFlag {
-			_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
+			_, _, _ = bizmafiaservice.EvntProc(db, mmbInfo,
+				bmlmafiaevt.EvntProcReqInfo{
+					MmbRegId: mmbInfo.MmbRegId,
+					EvntCd:   bcnmafiaevt.EvtCdJoinAutoCart,
+				})
 		}
 
 		// 정상 처리 및 오류 정보 회신
