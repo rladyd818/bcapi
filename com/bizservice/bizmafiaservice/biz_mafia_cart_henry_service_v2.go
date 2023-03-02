@@ -4461,7 +4461,7 @@ func PostSymptyInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 }
 
 // RegBrdInq_v2 : CART-17-001	등록용  게시판  목록  조회
-// @Summary : 화면번호 66 게시글 이동시 이동할 대상 게시판 목록임. 공지사항과 한줄응원은 UI상에서 항상 등록된 것으로 되어 있어 등록기능이 없다보니 항상 'N'임.
+// @Summary : 화면번호 66 게시글 이동시 이동할 대상 게시판 목록임. 공지사항과 한줄응원은 UI상에서 항상 등록된 것으로 되어 있어 등록기능이 없다보니 항상 즐겨찾기 여부는 'N'임.
 // @Description : 게시판의 목록을 조회하는 것 자체는 권한을 확인하지 않고 조회할 수 있게 변경함. 과거에는 게시판의 등록/이동을 위한 기능으로 생각하여 권한체크가 있었음. 권한 개편 이후로는 게시판에 대한 행위 자체의 API 에서 권한을 검증하고 있으므로 여기서는 권한 체크하지 않도록 함.
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RegBrdInqReq
 // @Return bmlmafiacart.RegBrdInqReply, bool, string, string
@@ -4474,6 +4474,7 @@ func RegBrdInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		enc          *utility.ErrNCode
 	)
 
+	// 게시물의 이동버튼에서 이미 권한 확인을 하기 때문에 여기서 권한 체크하지 않음
 	cartNEnty_v2, enc = getCartNEntryWithCheckMember_v2(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RegBrdInq_v2 --> getCartNEntry_v2()", enc.Error())
@@ -4489,7 +4490,8 @@ func RegBrdInq_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 						, if(mmb_cart_brd_bkmk.cart_brd_reg_id is null, 'N', 'Y') 	BrdBkmkYn
 						`).
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing).
+		// 일반게시판으로의 이동만 가능
+		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd = ?) cart_brd`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and (cart_st_cd = ? || cart_st_cd = ?)) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).
@@ -5498,8 +5500,7 @@ func PostMvg_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	// TODO : 게시물 이동에 대한 별도의 권한설정 UI가 없으므로 수정권한으로 판단하도록 함. 추후 이동권한을 별도로 설정하는 경우 변경해야 함. bcnmafiacart.AuthTyChg --> bcnmafiacart.AuthTyMvg
-	cartNBrdNEnty_v2, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckPostAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyChg)
+	cartNBrdNEnty_v2, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrdNEntryAfterCheckPostAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyMvg)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostMvg --> getCartNBrdNEntryAfterCheckPostAuth_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
