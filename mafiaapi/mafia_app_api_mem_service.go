@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"net/http"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiaevt "bcapi/com/bizmodels/mafia/evt"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -98,6 +100,53 @@ func socCertReq(c *gin.Context) {
 		reply, dbmmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 		if resultFlag {
 			_ = bizmafiaservice.NtryCartForNewMmb(db, dbmmbInfo, mmbInfo)
+		}
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+		reply, _, resultFlag, errCd, errMsg := bizmafiaservice.SocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		if resultFlag {
+			_, _, _ = bizmafiaservice.EvntProc(db, mmbInfo,
+				bmlmafiaevt.EvntProcReqInfo{
+					MmbRegId: mmbInfo.MmbRegId,
+					EvntCd:   bcnmafiaevt.EvtCdJoinAutoCart,
+				})
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -558,6 +607,54 @@ func lgnSocCertReq(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		reply, _, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		if resultFlag {
+			_, _, _ = bizmafiaservice.EvntProc(db, mmbInfo,
+				bmlmafiaevt.EvntProcReqInfo{
+					MmbRegId: mmbInfo.MmbRegId,
+					EvntCd:   bcnmafiaevt.EvtCdJoinAutoCart,
+				})
+		}
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
