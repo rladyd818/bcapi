@@ -867,7 +867,7 @@ func (i CartBrdAuthInfo) InitCartBrdAuthInfo() {
 // CartMmbGrd : 카르텔회원등급
 type CartMmbGrd struct {
 	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
-	CartRegId       string       `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                      //카르텔등록ID
+	CartRegId       string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                   //카르텔등록ID
 	CartMmbDvCd     string       `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`                       //카르텔회원구분코드
 	CartMmbGrdNo    string       `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"`                  //카르텔회원등급번호
 	CartMmbGrdNm    string       `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`                    //카르텔회원등급명

@@ -290,7 +290,7 @@ func ProfMafCrdSettpReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 프로필정보저장
+		// 프로필 마피아 카드 설정
 		resultFlag, errCd, errMsg := bizmafiaservice.ProfMafCrdSettpReqJob(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ProfMafCrdSettp))
 
 		// 정상 처리 및 오류 정보 회신
