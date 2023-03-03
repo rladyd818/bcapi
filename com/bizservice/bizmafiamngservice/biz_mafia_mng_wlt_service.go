@@ -616,16 +616,16 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 	}
 
-	// 트랜잭션 수수료
-	transferFee := trscInfo.TrmsCoinComm.BigFloat()
+	// // 트랜잭션 수수료
+	// transferFee := trscInfo.TrmsCoinComm.BigFloat()
 
-	// 회원 지갑 테이블에 밸런스 확인
-	isOkMmbWltTable := IsEnoughCoinTkn(pAdmnInfo, holdCoinQnt.BigFloat(), transferFee)
-	if !isOkMmbWltTable {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->IsEnoughCoinTkn", "holdCoinQnt: ", holdCoinQnt.BigFloat(), "transferFee: ", transferFee)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, isOkMmbWltTable)
-		return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
-	}
+	// // 회원 지갑 테이블에 밸런스 확인
+	// isOkMmbWltTable := IsEnoughCoinTkn(pAdmnInfo, holdCoinQnt.BigFloat(), transferFee)
+	// if !isOkMmbWltTable {
+	// 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->IsEnoughCoinTkn", "holdCoinQnt: ", holdCoinQnt.BigFloat(), "transferFee: ", transferFee)
+	// 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, isOkMmbWltTable)
+	// 	return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+	// }
 
 	var tx interface{}
 	var errCd, funcName string
