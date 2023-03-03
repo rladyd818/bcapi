@@ -37,7 +37,7 @@ var (
 // 2023.03.02 이벤트 호출 - 카르텔 자동가입은 회원가입 핀번호 저장 때에만 호출하도록 결정됨
 
 // checkJoined : pTargetStepStCd 과 회원가입상태코드가 같지 않다면 그에 해당하는 가입절차를 안내
-func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
+func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo *bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 
 	switch pMmbInfo.MmbStCd {
 	case bcnmafiamem.Memberstatestop: // 회원상태정지
@@ -237,7 +237,7 @@ func SocCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	// 이미 회원인 경우
 	if len(mmbInfo.MmbRegId) > 0 {
 		// 소셜인증요청시에는 가입상태코드가 비어 있어야 가입이 가능하므로 타겟단계는 nothing
-		enc = checkJoined(db, bcnmafiamem.Nothing, pMmbInfo)
+		enc = checkJoined(db, bcnmafiamem.Nothing, &pMmbInfo)
 		// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
 		if enc != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocCert --> checkJoined()", enc.Code(), enc.Msg())
@@ -1091,7 +1091,7 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	defer rClient.Close()
 
 	// 가입 단계를 체크
-	enc = checkJoined(db, bcnmafiamem.StepAllCompl, pMmbInfo)
+	enc = checkJoined(db, bcnmafiamem.StepAllCompl, &pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 

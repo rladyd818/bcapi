@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
@@ -368,7 +369,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMmbInfo : 회원 정보 조회
-func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
+func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbStCd string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
 	)
@@ -432,7 +433,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					stk_notc_yn
 		FROM mmb_info
 		WHERE mmb_reg_id = ?
-		AND mmb_st_cd = 'MB00500005') mi`, pTokenMmbRegID)
+		AND mmb_st_cd = ?) mi`, pTokenMmbRegID, pMmbStCd)
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
@@ -527,8 +528,15 @@ func Validator() gin.HandlerFunc {
 				return
 			}
 
+			var stCd string
+			if strings.Compare(c.Request.Header.Get(bcncommon.HeaderV), bcncommon.V100) == 0 {
+				stCd = "MB00500005"
+			} else {
+				stCd = bcnmafiamem.StepAllCompl
+			}
+
 			// 회원 정보 조회
-			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
+			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, stCd)
 			if !resultFlag {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)

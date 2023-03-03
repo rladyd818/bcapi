@@ -24,11 +24,11 @@ import (
 // @Failure 400 {string}
 func mmbNtryCartPostListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbNtryCartPostListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -59,8 +59,6 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbNtryCartPostListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
@@ -71,7 +69,7 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq_v2(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
