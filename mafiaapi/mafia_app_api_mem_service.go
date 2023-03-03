@@ -140,7 +140,7 @@ func socCertReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert_v2(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -883,7 +883,7 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert_v2(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

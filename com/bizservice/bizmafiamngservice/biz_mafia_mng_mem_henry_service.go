@@ -35,35 +35,35 @@ var (
 	xlsxColNm = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
 	// 회원상태코드명
 	mmbStCdNm = map[string]string{
-		"":           "모든회원상태",
-		"MB00500001": "소셜인증완료",
-		"MB00500002": "otp인증완료",
-		"MB00500003": "관심분야등록완료",
-		"MB00500004": "닉네임등록완료",
-		"MB00500005": "회원등록완료",
-		"MB00500006": "회원상태정지",
-		"MB00500007": "회원상태탈퇴",
-		"MB00500008": "회원상태휴면",
+		bcnmafiamngmem.Nothing:               "모든회원상태",
+		bcnmafiamngmem.Socialcertfccompl:     "소셜인증완료",
+		bcnmafiamngmem.Smscompl:              "휴대폰인증완료",
+		bcnmafiamngmem.Concernsphereregcompl: "관심분야등록완료",
+		bcnmafiamngmem.Pinnumbersettupcompl:  "핀번호설정완료",
+		bcnmafiamngmem.Nicknameregcompl:      "회원등록완료",
+		bcnmafiamngmem.Memberstatestop:       "회원상태정지",
+		bcnmafiamngmem.Memberstatewithddt:    "회원상태탈퇴",
+		bcnmafiamngmem.Memberstateinatvt:     "회원상태휴면",
 	}
 
 	// 상태변경규칙
 	stChgRul = map[string][]string{
-		// 가입전 진행 단계1 : 소셜인증 완료		MB00500001	변경불가능
-		bcnmafiamngmem.Step1Socialcertfccompl: {},
-		// 가입전 진행 단계4 : 구글OTP 등록 완료	MB00500002	변경불가능
-		bcnmafiamngmem.Step4Smscompl: {},
-		// 가입전 진행 단계2 : 관심분야 등록 완료	MB00500003	변경불가능
-		bcnmafiamngmem.Step2Concernsphereregcompl: {},
-		// 가입전 진행 단계3 : 닉네임 등록 완료		MB00500004	변경불가능
-		bcnmafiamngmem.Step3Nicknameregcompl: {},
-		// 가입완료 : 핀번호 설정 완료			MB00500005	정지, 탈퇴, 휴면
-		bcnmafiamngmem.Step5Pinnumbersettupcompl: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
-		// 정지								MB00500006	가입완료 : 핀번호 설정 완료, 탈퇴, 휴면
-		bcnmafiamngmem.Memberstatestop: {bcnmafiamngmem.Step5Pinnumbersettupcompl, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
-		// 탈퇴								MB00500007	가입완료 : 핀번호 설정 완료, 정지, 휴면
-		bcnmafiamngmem.Memberstatewithddt: {bcnmafiamngmem.Step5Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstateinatvt},
-		// 휴면								MB00500008	가입완료 : 핀번호 설정 완료, 정지, 탈퇴
-		bcnmafiamngmem.Memberstateinatvt: {bcnmafiamngmem.Step5Pinnumbersettupcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt},
+		// 가입전 진행 단계1 : 변경불가능
+		bcnmafiamngmem.Step1Compl: {},
+		// 가입전 진행 단계4 : 변경불가능
+		bcnmafiamngmem.Step2Compl: {},
+		// 가입전 진행 단계2 : 변경불가능
+		bcnmafiamngmem.Step3Compl: {},
+		// 가입전 진행 단계3 : 변경불가능
+		bcnmafiamngmem.Step4Compl: {},
+		// 가입완료 : 정지, 탈퇴, 휴면
+		bcnmafiamngmem.StepAllCompl: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		// 정지 : 핀번호 설정 완료, 탈퇴, 휴면
+		bcnmafiamngmem.Memberstatestop: {bcnmafiamngmem.Nicknameregcompl, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		// 탈퇴 : 핀번호 설정 완료, 정지, 휴면
+		bcnmafiamngmem.Memberstatewithddt: {bcnmafiamngmem.Nicknameregcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstateinatvt},
+		// 휴면 : 핀번호 설정 완료, 정지, 탈퇴
+		bcnmafiamngmem.Memberstateinatvt: {bcnmafiamngmem.Nicknameregcompl, bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt},
 	}
 )
 
