@@ -795,8 +795,8 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		wltTrscInfo.TrmsCoinComm = trmsCoinComm
 		wltTrscInfo.Trmsdt = sql.NullTime{Time: srvrTime, Valid: true} // 전송일
 
-		// 회원 지갑에서 실제 수수료만큼 차감
-		updateSenderCoin = updateSenderCoin.Sub(trmsCoinComm)
+		// // 회원 지갑에서 실제 수수료만큼 차감
+		// updateSenderCoin = updateSenderCoin.Sub(trscInfo.TrmsCoinComm)
 
 		// 외부 출금 정책 테이블에 출금횟수 +1했을 때 외부 출금 처리 상태 코드결과 조회
 		updateTcnt := extnTcnt + 1

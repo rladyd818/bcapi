@@ -53,8 +53,9 @@ func (e *ErrNCode) Info() interface{} {
 	return e.info
 }
 
-func (e *ErrNCode) SetTxCommitYn(yn bool) {
+func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
 	e.success = yn
+	return e
 }
 
 // NewTxSuccess : 에러를 출력 후 ErrNCode 를 생성. 에러코드에 따른 트랜잭션 성공여부 결정됨

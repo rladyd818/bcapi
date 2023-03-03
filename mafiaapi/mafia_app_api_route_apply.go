@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
@@ -273,6 +274,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq) // CART-09-004	카르텔 언더보스 권한 정책 조회
 		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
 
+		// 카르텔 운영자 관리
+		rgAppApiCart.POST("/cartloperatingtargeterinquiry", CartOprTgtrInqReq)          // CART-09-009 카르텔 운영 대상자 조회
+		rgAppApiCart.POST("/cartladminreg", CartAdminRegReq)                            // CART-09-010 카르텔 운영자 등록 요청
+		rgAppApiCart.POST("/cartladmindismsal", CartAdminDisslReq)                      // CART-09-011 카르텔 운영자 해임 요청
+		rgAppApiCart.POST("/cartladminauthoritypolicyinquiry", CartAdminAuthPlcyInqReq) // CART-09-012 카르텔 운영자 권한 정책 조회
+		rgAppApiCart.POST("/cartladminauthoritysave", CartAdminAuthSaveReq)             // CART-09-013 카르텔 운영자 권한 저장
+
 		// 카르텔 회원 등급 관리
 		rgAppApiCart.POST("/cartlmembergradelistinquiry", CartMmbGrdListInqReq) // CART-09-006	카르텔 회원 등급 목록 조회 요청
 		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
@@ -361,7 +369,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMmbInfo : 회원 정보 조회
-func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
+func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbStCd string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
 	)
@@ -425,7 +433,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 					stk_notc_yn
 		FROM mmb_info
 		WHERE mmb_reg_id = ?
-		AND mmb_st_cd = 'MB00500005') mi`, pTokenMmbRegID)
+		AND mmb_st_cd = ?) mi`, pTokenMmbRegID, pMmbStCd)
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB006' AND use_yn = 'Y') cc2 ON cc2.com_cd = mi.gndr_cd")
 	dMmbInfo = dMmbInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB007' AND use_yn = 'Y') cc3 ON cc3.com_cd = mi.mmb_grd_cd")
@@ -520,8 +528,15 @@ func Validator() gin.HandlerFunc {
 				return
 			}
 
+			var stCd string
+			if strings.Compare(c.Request.Header.Get(bcncommon.HeaderV), bcncommon.V100) == 0 {
+				stCd = "MB00500005"
+			} else {
+				stCd = bcnmafiamem.StepAllCompl
+			}
+
 			// 회원 정보 조회
-			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
+			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, stCd)
 			if !resultFlag {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)

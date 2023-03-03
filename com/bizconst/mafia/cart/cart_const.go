@@ -70,9 +70,26 @@ const (
 	VotInProgress = "CA01500002" // 진행중
 	VotEnded      = "CA01500003" //	종료
 
+	// 카르텔 맴버 구분 코드
+	CartMmbDvMaster = "CA02500001" // 개설자
+	CartMmbDvAdmin  = "CA02500002" // 운영자
+	CartMmbDvCommon = "CA02500003" // 회원
+
 	// 이미지 해상도
 	ImgSize1 = "CM00300001" // 100*200
 	ImgSize2 = "CM00300002" // 250*300
+
+	// 운영자 임명 상태 코드
+	AdminAppottStY = "CA00500001"
+	AdminAppottStN = "CA00500002"
+
+	// 운영자 관리 권한 분류
+	CartMngAuthTyAll      = "all"
+	CartMngAuthTyAdmn     = "admn"
+	CartMngAuthTyMmb      = "mmb"
+	CartMngAuthTyNotiMttr = "notice"
+	CartMngAuthTyBrdCre   = "brdCre"
+	CartMngAuthTyMmbGrd   = "mmbGrd"
 
 	// 이용권한의 분류
 	AuthTyReg = "reg"          // 등록

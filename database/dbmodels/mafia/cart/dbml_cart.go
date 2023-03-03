@@ -64,23 +64,24 @@ func (mnc *MmbNtryCart) InitMmbNtryCart() {
 
 // MmbNtryCartInfo : 회원가입카르텔정보
 type MmbNtryCartInfo struct {
-	CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`  //카르텔등록ID
-	MmbRegId        string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`  //회원등록ID
-	CartMmbGrdRegId string          `json:"cartl_member_grade_reg_id"`                            //카르텔회원등급등록ID
-	CartNtryStCd    string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
-	NtryReqdt       time.Time       `json:"entry_requestdate" gorm:"column:ntry_reqdt"`           //가입요청일
-	NtryAprdt       *sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`              //가입승인일
-	StopStrdt       *sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                //정지시작일
-	StopEnddt       *sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                //정지종료일
-	StopReledt      *sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`             //정지해제일
-	Wtddt           *sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                          //탈퇴일
-	CartAcqsScor    int64           `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"` //카르텔취득점수
-	NotiNotcYn      string          `json:"notice_note_fg" gorm:"column:noti_notc_yn"`            //공지글알림여부
-	ComentNotcYn    string          `json:"comment_note_fg" gorm:"column:coment_notc_yn"`         //댓글알림여부
-	VistTcnt        int64           `json:"visit_times_count" gorm:"column:vist_tcnt"`            //방문횟수
-	NrstVistdt      *sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`              //최근방문일
-	Moddt           *sql.NullTime   `json:"moddate" gorm:"column:moddt"`                          //수정일
-	Modifr          *sql.NullString `json:"modusr" gorm:"column:modifr"`                          //수정자
+	CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                //카르텔등록ID
+	MmbRegId        string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                //회원등록ID
+	CartMmbGrdRegId string          `json:"cartl_member_grade_reg_id"`                                          //카르텔회원등급등록ID
+	CartNtryStCd    string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`               //카르텔가입상태코드
+	NtryReqdt       time.Time       `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                         //가입요청일
+	NtryAprdt       *sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                            //가입승인일
+	StopStrdt       *sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                              //정지시작일
+	StopEnddt       *sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                              //정지종료일
+	StopReledt      *sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`                           //정지해제일
+	Wtddt           *sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                        //탈퇴일
+	CartAcqsScor    int64           `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"`               //카르텔취득점수
+	NotiNotcYn      string          `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                          //공지글알림여부
+	ComentNotcYn    string          `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                       //댓글알림여부
+	VistTcnt        int64           `json:"visit_times_count" gorm:"column:vist_tcnt"`                          //방문횟수
+	NrstVistdt      *sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                            //최근방문일
+	MmbGrdAgCalcYn  string          `json:"member_grade_again_calculation_fg" gorm:"column:mmb_grd_ag_calc_yn"` //회원등급재계산여부
+	Moddt           *sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                        //수정일
+	Modifr          *sql.NullString `json:"modusr" gorm:"column:modifr"`                                        //수정자
 }
 
 // TableName : mmb_ntry_cart_info
@@ -848,10 +849,25 @@ func (CartBrdAuthInfo) TableName() string {
 	return "cart_brd_auth_info"
 }
 
+func (i CartBrdAuthInfo) InitCartBrdAuthInfo() {
+	i.CartBrdRegId = ""
+	i.CartMmbGrdRegId = ""
+	i.Reg = ""
+	i.Inq = ""
+	i.Chg = ""
+	i.Del = ""
+	i.Mvg = ""
+	i.AdmnAuthYn = ""
+	i.Regdt = time.Time{}
+	i.Regr = ""
+	i.Moddt = sql.NullTime{}
+	i.Modifr = ""
+}
+
 // CartMmbGrd : 카르텔회원등급
 type CartMmbGrd struct {
 	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
-	CartRegId       string       `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                      //카르텔등록ID
+	CartRegId       string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                   //카르텔등록ID
 	CartMmbDvCd     string       `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`                       //카르텔회원구분코드
 	CartMmbGrdNo    string       `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"`                  //카르텔회원등급번호
 	CartMmbGrdNm    string       `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`                    //카르텔회원등급명
@@ -859,7 +875,7 @@ type CartMmbGrd struct {
 	BaseAuthYn      string       `json:"base_authority_fg" gorm:"column:base_auth_yn"`                             //기본권한여부
 	AuthSeq         int64        `json:"authority_seqen" gorm:"column:auth_seq"`                                   //권한순서
 	NftHoldQnt      int64        `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`                          //NFT보유수량
-	Scor            string       `json:"score" gorm:"column:scor"`                                                 //점수
+	Scor            int64        `json:"score" gorm:"column:scor"`                                                 //점수
 	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                                           //등록일
 	Regr            string       `json:"regusr" gorm:"column:regr"`                                                //등록자
 	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              //수정일
