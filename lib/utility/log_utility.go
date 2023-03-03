@@ -6,6 +6,7 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -347,8 +348,6 @@ func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 		go func() {
 			if err := notifyMSTeams("", message); err != nil {
 				Logger.Error().Err(err).Msg("WEBHOOK FAILED ..... ")
-				// 중지
-				os.Exit(1)
 			}
 			wg.Done()
 		}()
@@ -356,15 +355,14 @@ func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 }
 
 // notifyMSTeams 메시지 전송
-func notifyMSTeams(title, msg string) error {
+func notifyMSTeams(title, msg string) (err error) {
 	var (
-		err     error
 		message *adaptivecard.Message
 	)
 
-	// 웹훅 주소 주소가 없으면 중지
+	// 웹훅 주소가 없으면 중지
 	if len(webhookUrls[useConfig.SystemMode]) < 1 {
-		return err
+		return errors.New("empty webhook url")
 	}
 
 	// Create message using provided formatted title and text.
@@ -373,7 +371,7 @@ func notifyMSTeams(title, msg string) error {
 		err = mstClient.Send(webhookUrls[useConfig.SystemMode], message)
 	}
 
-	return err
+	return
 }
 
 // PrintLogger :
