@@ -478,7 +478,7 @@ func AwsS3UploadFile(c *gin.Context, pAwsBucketName string) *manager.UploadOutpu
 	})
 	if err != nil {
 		log.Fatal(err)
-		panic(err)
+		return nil
 	}
 	return result
 }
