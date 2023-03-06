@@ -202,6 +202,38 @@ func MmbInfoInqReq(c *gin.Context) {
 			})
 			return
 		}
+	// API 버전 1.1.0 처리
+	case bcncommon.V110:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbInfoReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			//회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 회원정보조회
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbInfoInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -251,6 +283,37 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 			})
 			return
 		}
+	// API 버전 1.1.0 처리
+	case bcncommon.V110:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.MmbNtryCartListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 회원가입카르텔목록조회
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNtryCartListInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)

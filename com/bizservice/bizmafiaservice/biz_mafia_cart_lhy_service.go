@@ -1587,9 +1587,8 @@ func CartAdminDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 // @Return bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string
 func CartAdminAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartAdminAuthPlcyInqReq) (bmlmafiacart.CartAdminAuthPlcyInqReply, bool, string, string) {
 	var (
-		mmbCartAuthInfo           bmlmafiacart.MmbCartAuthInfo // 회원 카르텔 권한 정보
-		cartAdminAuthPlcyInqReply bmlmafiacart.CartAdminAuthPlcyInqReply
-		//loginMmbAuth bmlmafiamem.MmbInfo
+		mmbCartAuthInfo           bmlmafiacart.MmbCartAuthInfo           // 회원 카르텔 권한 정보
+		cartAdminAuthPlcyInqReply bmlmafiacart.CartAdminAuthPlcyInqReply // 회신정보
 	)
 
 	// 로그인 회원 권한 체크

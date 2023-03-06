@@ -1224,3 +1224,301 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 
 	return true, "", "", mmbNotcListReply
 }
+
+// NotiNotcCartListInqV2 : 공지글알림카르텔목록조회V2
+// @Summary : Mafia_105 카르텔 알림 - Mafia_107
+// @Description : 해당회원이 가입한 카르텔목록
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq
+// @Return bool, string, string, bmlmafiamem.NotiNotcCartListReply
+func NotiNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
+
+	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
+
+	//공지글알림카르텔목록
+	dbNotiNotcCartList := db.Select(`
+	c.cart_no, c.cart_nm, mnci.noti_notc_yn
+	`)
+	dbNotiNotcCartList = dbNotiNotcCartList.Table("cart c")
+	dbNotiNotcCartList = dbNotiNotcCartList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
+	dbNotiNotcCartList = dbNotiNotcCartList.Joins("INNER JOIN mmb_info mi ON mnci.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ? AND mi.mmb_st_cd IN ('MB00500005')", pMmbInfo.MmbRegId)
+	dbNotiNotcCartList = dbNotiNotcCartList.Where("mi.mmb_no = ? AND c.cart_st_cd = 'CA00100002' ORDER BY ntry_aprdt ASC", pNotiNotcCartListReq.MmbNo)
+	dbNotiNotcCartList = dbNotiNotcCartList.Scan(&notiNotcCartListReply.NotiCartList)
+	if err := dbNotiNotcCartList.Scan(&notiNotcCartListReply.NotiCartList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiNotcCartListInq-->CartList MmbNo : ", pNotiNotcCartListReq.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700007, err.Error())
+		return false, bcnmafiacommon.E000700007, bcnmafiacommon.E000700007Msg, bmlmafiamem.NotiNotcCartListReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if notiNotcCartListReply.NotiCartList == nil {
+		notiNotcCartListReply.NotiCartList = make([]bmlmafiamem.NotiCartList, 0)
+	}
+
+	return true, "", "", notiNotcCartListReply
+}
+
+// ComentNotcCartListInqV2 : 댓글알림카르텔목록조회V2
+// @Summary : Mafia_105 댓글알림
+// @Description : 해당회원이 가입한 카르텔목록
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcCartListReq *bmlmafiamem.ComentNotcCartListReq
+// @Return bool, string, string, bmlmafiamem.ComentNotcCartListReply
+func ComentNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcCartListReq *bmlmafiamem.ComentNotcCartListReq) (bool, string, string, bmlmafiamem.ComentNotcCartListReply) {
+
+	var comentNotcCartListReply bmlmafiamem.ComentNotcCartListReply
+
+	// 댓글알림카르텔목록
+	dbCmtNotcCartList := db.Select(`
+	c.cart_no, c.cart_nm, mnci.coment_notc_yn
+	`)
+	dbCmtNotcCartList = dbCmtNotcCartList.Table("cart c")
+	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
+	dbCmtNotcCartList = dbCmtNotcCartList.Joins("INNER JOIN mmb_info mi ON mnci.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_reg_id = ? AND mi.mmb_st_cd IN ('MB00500005')", pMmbInfo.MmbRegId)
+	dbCmtNotcCartList = dbCmtNotcCartList.Where("mi.mmb_no = ? AND c.cart_st_cd = 'CA00100002' ORDER BY ntry_aprdt ASC", pComentNotcCartListReq.MmbNo)
+	dbCmtNotcCartList = dbCmtNotcCartList.Scan(&comentNotcCartListReply.ComentCartList)
+	if err := dbCmtNotcCartList.Scan(&comentNotcCartListReply.ComentCartList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ComentNotcCartListInq-->CartList", dbCmtNotcCartList.Error.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700007, err.Error())
+		return false, bcnmafiacommon.E000700007, bcnmafiacommon.E000700007Msg, bmlmafiamem.ComentNotcCartListReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if comentNotcCartListReply.ComentCartList == nil {
+		comentNotcCartListReply.ComentCartList = make([]bmlmafiamem.ComentCartList, 0)
+	}
+
+	return true, "", "", comentNotcCartListReply
+}
+
+// MmbWtddtV2 : 회원탈퇴V2
+// @Summary : MAF_111-2
+// @Description : MAF_111-2(체크전),(체크후)
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pHttp bmlmafiamem.HttpReqNRes
+// @Return bool, string, string
+func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
+
+	var (
+		wtddtMmbNtryCartInfosV2 []bmlmafiamem.WtddtMmbNtryCartInfosV2     // 탈퇴회원가입카르텔정보
+		cntNtryCart             int64                                 = 0 // 가입한카르텔수
+		mmbStCd                 string                                    // 회원상태코드
+	)
+
+	// 마피아 가입 상태 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d2 := db.Select("mi.mmb_st_cd").Table("mmb_info mi").Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	if err := d2.Find(&mmbStCd).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->mmbStCd-->Find", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 탈퇴회원의 가입한 카르텔 수(운영중인 카르텔)
+	d1 := db.Select("c.cart_reg_id").Table("cart c")
+	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
+	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
+	d1 = d1.Count(&cntNtryCart)
+
+	enc := SendSocAplRevoke(db, c, pWebAppTokenInfo, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
+	if enc != nil {
+		return false, enc.Code(), enc.Msg()
+	}
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 회원가입이 완료된 경우에만 회원탈퇴
+	if mmbStCd == "MB00500005" {
+
+		// 가입한 카르텔이 있을 경우
+		if cntNtryCart > 0 {
+
+			// 회원 가입 카르텔 정보 조회
+			dbSelCartMmbGrdCd := db.Select(`
+				mnci.cart_reg_id,
+				c.cart_no,
+				cmg.cart_mmb_dv_cd,
+				mncai.admin_appott_st_cd
+			`)
+			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Table("cart c")
+			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id and c.cart_st_cd = 'CA00100002'")
+			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN mmb_ntry_cart_admin_info mncai ON mnci.cart_reg_id = mncai.cart_reg_id AND mnci.mmb_reg_id = mncai.mmb_reg_id")
+			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnci.mmb_reg_id = ? AND mnci.cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
+
+			if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfosV2).Error; err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->mmbNtryCart", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			for _, wtddtMmbNtryCartInfo := range wtddtMmbNtryCartInfosV2 {
+
+				// 마피아 탈퇴자가 운영자인 경우 카르텔탈퇴 선행
+				if strings.Compare(wtddtMmbNtryCartInfo.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(wtddtMmbNtryCartInfo.AdminAppottStCd, "CA00500001") == 0 {
+
+					// 회원가입 카르텔 정보에 탈퇴 정보 업데이트
+					dMmbNtryCart := tx.Table("mmb_ntry_cart_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", wtddtMmbNtryCartInfo.CartRegId)
+					err := dMmbNtryCart.Updates(map[string]interface{}{
+						"cart_mmb_grd_reg_id": "",                // 카르텔회원등급등록ID
+						"cart_ntry_st_cd":     "CA00300006",      // 카르텔가입상태코드
+						"wtddt":               srvrTime,          // 탈퇴일
+						"cart_acqs_scor":      0,                 // 카르텔취득점수
+						"vist_tcnt":           0,                 // 방문횟수
+						"moddt":               srvrTime,          // 수정일
+						"modifr":              pMmbInfo.MmbRegId, // 수정자
+					}).Error
+					if err != nil {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->dMmbNtryCart-->Updates", err.Error())
+						tx.Rollback()
+						return false, "CM00000001", bcncommon.E000100001Msg
+					}
+
+					// 언더보스 탈퇴시 해당회원의 카르텔권한 업데이트
+					dCartAuthInfo := tx.Table("mmb_ntry_cart_admin_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", wtddtMmbNtryCartInfo.CartRegId)
+					err = dCartAuthInfo.Updates(map[string]interface{}{
+						"admin_appott_st_cd":    "CA00500002",      // 운영자임명상태코드
+						"admin_auth_dtdissl":    srvrTime,          // 운영자권한해임일
+						"cart_all_auth_yn":      "N",               // 카르텔전체권한여부
+						"cart_admin_mgnt_yn":    "N",               // 카르텔운영자관리여부
+						"cart_mmb_mgnt_yn":      "N",               // 카르텔회원관리여부
+						"cart_noti_mttr_reg_yn": "N",               // 카르텔공지사항등록여부
+						"cart_brd_cre_yn":       "N",               // 카르텔게시판생성여부
+						"cart_mmb_grd_mgnt_yn":  "N",               // 카르텔회원등급관리여부
+						"moddt":                 srvrTime,          // 수정일
+						"modifr":                pMmbInfo.MmbRegId, // 수정자
+					}).Error
+					if err != nil {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->dCartAuthInfo-->Updates", err.Error())
+						tx.Rollback()
+						return false, "CM00000001", bcncommon.E000100001Msg
+					}
+					// 탈퇴한 카르텔 멤버 수 -1
+					err = tx.Exec(`
+						UPDATE cart c
+						SET
+						c.cur_mmb_cnt = cur_mmb_cnt - 1,
+						c.moddt = ?,
+						c.modifr = ?
+						WHERE c.cart_no = ?
+					`, srvrTime, pMmbInfo.MmbRegId, wtddtMmbNtryCartInfo.CartNo).Error
+
+					if err != nil {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+						tx.Rollback()
+						return false, "", ""
+					}
+
+					// 일반회원의 경우 탈퇴
+				} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbDvCd, "CA02500003") == 0 {
+
+					// 회원가입 카르텔 정보에 탈퇴 정보 업데이트
+					dMmbNtryCart := tx.Table("mmb_ntry_cart_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", wtddtMmbNtryCartInfo.CartRegId)
+					err := dMmbNtryCart.Updates(map[string]interface{}{
+						"cart_mmb_grd_reg_id": "",                // 카르텔회원등급등록ID
+						"cart_ntry_st_cd":     "CA00300006",      // 카르텔가입상태코드
+						"wtddt":               srvrTime,          // 탈퇴일
+						"moddt":               srvrTime,          // 수정일
+						"modifr":              pMmbInfo.MmbRegId, // 수정자
+					}).Error
+					if err != nil {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->MmbNtryCart-->Updates", err.Error())
+						tx.Rollback()
+						return false, "CM00000001", bcncommon.E000100001Msg
+					}
+					// 탈퇴한 카르텔 멤버 수 -1
+					err = tx.Exec(`
+						UPDATE cart c
+						SET
+						c.cur_mmb_cnt = cur_mmb_cnt - 1,
+						c.moddt = ?,
+						c.modifr = ?
+						WHERE c.cart_no = ?
+				`, srvrTime, pMmbInfo.MmbRegId, wtddtMmbNtryCartInfo.CartNo).Error
+
+					if err != nil {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
+						tx.Rollback()
+						return false, "", ""
+					}
+
+					// 보스인 경우 카르텔 폐쇄 메시지 발송
+				} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbDvCd, "CA02500001") == 0 {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd : ", wtddtMmbNtryCartInfo.CartMmbDvCd)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbWtddt-->cartMmbGrdCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700030Msg)
+					tx.Rollback()
+					return false, bcnmafiacommon.E000700030, bcnmafiacommon.E000700030Msg
+				}
+			}
+			// 로그아웃 및 세션토큰 삭제
+			err := SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 탈퇴한 회원상태 업데이트
+			dbMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+			err = dbMmbInfo.Updates(map[string]interface{}{
+				"mmb_st_cd": "MB00500007",      // 회원상태코드
+				"korn_nm":   "*****",           // 한글 성명
+				"eml":       "*****",           // 이메일
+				"cphone_no": "*****",           // 휴대폰번호
+				"wtddt":     srvrTime,          // 탈퇴일
+				"moddt":     srvrTime,          // 수정일
+				"modifr":    pMmbInfo.MmbRegId, // 수정자
+			}).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->MmbInfo-->Updates", err.Error())
+				tx.Rollback()
+				return false, "CM00000001", bcncommon.E000100001Msg
+			}
+
+			// 카르텔 무가입자 탈퇴
+		} else {
+
+			// 탈퇴한 회원상태 업데이트
+			srvrTime, _ = utility.GetSrvrTime(db)
+			dbMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+			err := dbMmbInfo.Updates(map[string]interface{}{
+				"mmb_st_cd": "MB00500007",      // 회원상태코드
+				"korn_nm":   "*****",           // 한글 성명
+				"eml":       "*****",           // 이메일
+				"cphone_no": "*****",           // 휴대폰번호
+				"wtddt":     srvrTime,          // 탈퇴일
+				"moddt":     srvrTime,          // 수정일
+				"modifr":    pMmbInfo.MmbRegId, // 수정자
+			}).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->MmbInfo-->Updates", err.Error())
+				tx.Rollback()
+				return false, "CM00000001", bcncommon.E000100001Msg
+			}
+
+			// 로그아웃 및 세션토큰 삭제
+			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+		}
+
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700025Msg)
+		return false, bcnmafiacommon.E000700025, bcnmafiacommon.E000700025Msg
+	}
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt->Commit Error", txErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+	return true, "", ""
+}
