@@ -2497,10 +2497,10 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 // @Description : 가입한 카르텔에서 전체회원목록조회(검색최상단 본인)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq
 // @Return bool, string, string, bmlmafiacart.CartAllMmbSrchReply
-func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq) (bool, string, string, bmlmafiacart.CartAllMmbSrchReplyV2) {
+func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq) (bool, string, string, bmlmafiacart.CartAllMmbSrchReply) {
 
 	var (
-		cartAllMmbSrchReply bmlmafiacart.CartAllMmbSrchReplyV2
+		cartAllMmbSrchReply bmlmafiacart.CartAllMmbSrchReply
 		cartActSt           string // 카르텔활동상태코드
 	)
 
@@ -2511,7 +2511,7 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 	if err := d2.Find(&cartActSt).Error; err != nil {
 		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001205021, err.Error())
-		return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, bmlmafiacart.CartAllMmbSrchReplyV2{}
+		return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, cartAllMmbSrchReply
 	}
 
 	if strings.Compare(cartActSt, "CA00300004") == 0 {
@@ -2526,21 +2526,21 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+strings.TrimSpace(pCartAllMmbSrchInfoReq.Srchw)+"%", pMmbInfo.MmbNo)
 
-		if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbListV2).Error; err != nil {
+		if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbList).Error; err != nil {
 			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "CartAllMmbSrch-->CartAllMmbList", dbCartMmbList.Error.Error())
 			utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001205017, err.Error())
-			return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, bmlmafiacart.CartAllMmbSrchReplyV2{}
+			return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, cartAllMmbSrchReply
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-		if cartAllMmbSrchReply.CartMmbListV2 == nil {
-			cartAllMmbSrchReply.CartMmbListV2 = make([]bmlmafiacart.CartMmbListV2, 0)
+		if cartAllMmbSrchReply.CartMmbList == nil {
+			cartAllMmbSrchReply.CartMmbList = make([]bmlmafiacart.CartMmbList, 0)
 		}
 		return true, "", "", cartAllMmbSrchReply
 	}
 	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartAllMmbSrch-->cartAuthInfo")
 	utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogDebug, "CartAllMmbSrch-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205019Msg)
-	return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, bmlmafiacart.CartAllMmbSrchReplyV2{}
+	return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, cartAllMmbSrchReply
 }
 
 // CartNotcInqV2 : 카르텔알림조회V2

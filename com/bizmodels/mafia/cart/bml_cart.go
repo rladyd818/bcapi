@@ -2019,20 +2019,6 @@ type CartAllMmbSrchReply struct {
 	PageInfo    bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
 }
 
-// 카르텔전체회원검색회신V2 - 카르텔회원목록V2
-type CartMmbListV2 struct {
-	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
-	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
-	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
-	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` //카르텔회원등급명
-}
-
-// CartAllMmbSrchReplyV2 : 카르텔전체회원검색회신
-type CartAllMmbSrchReplyV2 struct {
-	CartMmbListV2 []CartMmbListV2        `json:"cartl_member_list"` //카르텔회원목록
-	PageInfo      bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
-}
-
 // CartNotcInqInfoReq : 카르텔알림조회정보요청
 type CartNotcInqInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
