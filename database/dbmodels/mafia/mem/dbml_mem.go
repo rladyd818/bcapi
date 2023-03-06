@@ -58,6 +58,7 @@ type MmbInfo struct {
 	Birthdt          string         `json:"birthday" gorm:"column:birthdt"`                           //생년월일
 	GndrCd           string         `json:"gendr_code" gorm:"column:gndr_cd"`                         //성별코드
 	Eml              string         `json:"email" gorm:"column:eml"`                                  //이메일
+	LgnPwd           string         `json:"login_paswd" gorm:"column:lgn_pwd"`                        //로그인비밀번호
 	CphoneCntyNo     string         `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`       //휴대폰국가번호
 	CphoneNo         string         `json:"mphone_number" gorm:"column:cphone_no"`                    //휴대폰번호
 	Ci               string         `json:"ci" gorm:"column:ci"`                                      //ci
