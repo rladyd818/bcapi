@@ -1723,7 +1723,11 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 
 			reply.SessTkn = sessTkn
 			reply.MmbStCd = mmbInfo.MmbStCd
-			reply.MmbNtryStMsg = "관심 분야를 등록하세요"
+			if strings.Compare(mmbInfo.MmbStCd, bcnmafiamem.Step3Compl) == 0 {
+				reply.MmbNtryStMsg = "관심 분야를 등록하세요"
+			} else {
+				reply.MmbNtryStMsg = comCdInfo.RefnValue1
+			}
 			return reply, true, "", ""
 		case bcnmafiamem.StepAllCompl:
 			// 정상회원이면 로그인 진행
