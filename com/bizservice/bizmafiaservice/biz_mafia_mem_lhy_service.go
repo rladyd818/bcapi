@@ -151,6 +151,10 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 			return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
+		lgnReplyReply.SessTkn = encToken
+		lgnReplyReply.MmbNo = mmbInfo.MmbNo
+		lgnReplyReply.GoglOtimpRegYn = mmbInfo.GoglOtimpKy
+
 	} else {
 		utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->lgnPwdHash", lgnPwdHash)
 		return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
