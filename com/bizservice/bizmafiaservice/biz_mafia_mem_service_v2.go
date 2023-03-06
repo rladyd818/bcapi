@@ -887,7 +887,7 @@ func SocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInf
 	mmbInfo.InitMmbInfo()
 	mmbInfo.MmbRegId = utility.MakeBizID("M", 5)
 	mmbInfo.MmbNtryTypCd = cntnToMmbNtryDvCd[pWebAppTokenInfo.TokenCntnDvCd]
-	mmbInfo.MmbStCd = bcnmafiamem.Socialcertfccompl // 소셜인증완료
+	mmbInfo.MmbStCd = bcnmafiamem.Step1Compl // 소셜인증완료
 	mmbInfo.MmbNo = utility.MakeBizNumber("M", 19)
 	mmbInfo.Nick = user.NickName
 	mmbInfo.KornNm = user.Name
@@ -1141,7 +1141,7 @@ func CncrnSphrSave_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacom
 	crdValid = nil
 
 	// 회원상태 변경
-	mmbInfo.MmbStCd = bcnmafiamem.Concernsphereregcompl
+	mmbInfo.MmbStCd = bcnmafiamem.Step4Compl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
@@ -1268,7 +1268,7 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	mmbInfo.StMsg = pRequest.StMsg
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
 	// 회원상태 변경
-	mmbInfo.MmbStCd = bcnmafiamem.Nicknameregcompl
+	mmbInfo.MmbStCd = bcnmafiamem.StepAllCompl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
@@ -1396,7 +1396,7 @@ func Pin_NoSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	mmbInfo.PinNo = pinHashStr
 
 	// -------------4. 회원상태 변경 저장
-	mmbInfo.MmbStCd = bcnmafiamem.Pinnumbersettupcompl
+	mmbInfo.MmbStCd = bcnmafiamem.Step3Compl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
@@ -1568,7 +1568,7 @@ func CphoneCertNoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 
 	// 회원정보 저장
 	// -------------4. 회원상태 변경 저장
-	mmbInfo.MmbStCd = bcnmafiamem.Smscompl
+	mmbInfo.MmbStCd = bcnmafiamem.Step2Compl
 	// 휴대폰번호
 	mmbInfo.CphoneNo = pRequest.CphoneNo
 	// SMS 인증일
@@ -1913,7 +1913,7 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	utility.SprintfLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> pTokenKey", pTokenKey, "\npTokenInfo", pWebAppTokenInfo, "\npMmbInfo", &mmbInfo, "\npMsgi", &msgi)
 
 	// -------------4. 회원상태 변경 저장
-	mmbInfo.MmbStCd = bcnmafiamem.Pinnumbersettupcompl
+	mmbInfo.MmbStCd = bcnmafiamem.Step3Compl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
