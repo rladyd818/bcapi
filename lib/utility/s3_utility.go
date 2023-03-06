@@ -128,7 +128,8 @@ func AwsS3CopyDeleteFile(pBckNm string, pOrgUrl string, pTgtUrl string) (rslt bo
 func (s *S3Info) UploadFileByFileName(originalFilename, fileName, preFix string) (*manager.UploadOutput, error) {
 	file, err := ioutil.ReadFile(originalFilename)
 	if err != nil {
-		panic(err)
+		return nil, err
+		//panic(err)
 	}
 	uploader := manager.NewUploader(s.S3Client)
 	return uploader.Upload(context.TODO(), &s3.PutObjectInput{
@@ -208,7 +209,7 @@ func (s *S3Info) GetItems(prefix string) {
 func (s *S3Info) GetBucketList() {
 	output, err := s.S3Client.ListBuckets(context.TODO(), &s3.ListBucketsInput{})
 	if err != nil {
-		panic(err)
+		//panic(err)
 	}
 	for _, bucket := range output.Buckets {
 		fmt.Println(*bucket.Name)
@@ -225,7 +226,7 @@ func (s *S3Info) CreateBucket(bucketName string, region types.BucketLocationCons
 	})
 
 	if err != nil {
-		panic(err)
+		//panic(err)
 	}
 	fmt.Println(output.Location)
 }

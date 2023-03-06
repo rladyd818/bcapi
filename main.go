@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/pinpoint-apm/pinpoint-go-agent"
 	"io"
 	"io/ioutil"
 	"log"
@@ -16,7 +17,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis"
-	"github.com/pinpoint-apm/pinpoint-go-agent"
 	ppgin "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin"
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
@@ -814,11 +814,11 @@ func setBizWltRedisKeys() {
 			setKeyErr := rClient.SetKey(key, 0, 0)
 			if setKeyErr != nil {
 				utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
-				panic(setKeyErr)
+				//panic(setKeyErr)
 			}
 		} else if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
-			panic(err)
+			//panic(err)
 		}
 	}
 }

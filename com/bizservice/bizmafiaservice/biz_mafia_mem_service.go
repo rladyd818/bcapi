@@ -2107,10 +2107,10 @@ func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		sessTkn    string // 반환할 세션 토큰
 		pinHashStr string
 
-		srvrTime time.Time
+		//srvrTime time.Time
 
-		tx       *gorm.DB
-		crdValid *gorm.DB
+		tx *gorm.DB
+		//crdValid *gorm.DB
 
 		reply bmlmafiamem.LgnPin_NoCnfmReply
 
@@ -2122,7 +2122,7 @@ func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	)
 
 	// -------------1. 회원조회 및 회원상태 확인
-	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo)
+	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Nicknameregcompl, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnPin_NoCnfm --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2146,7 +2146,7 @@ func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	}
 
 	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(db)
+	//srvrTime, _ = utility.GetSrvrTime(db)
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -2179,22 +2179,22 @@ func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 
 	utility.SprintfLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> pTokenKey", pTokenKey, "\npTokenInfo", pWebAppTokenInfo, "\npMmbInfo", &mmbInfo, "\npMsgi", &msgi)
 
-	// -------------4. 회원상태 변경 저장
-	mmbInfo.MmbStCd = bcnmafiamem.Pinnumbersettupcompl
-	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
-	crdValid = tx.Updates(&mmbInfo)
-	err = crdValid.Error
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
-		enc = enc.NewTxSuccess(pMmbInfo, "Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	crdValid = nil
+	//// -------------4. 회원상태 변경 저장 -> 회원 상태가 MB00500005 인데 업데이트 하는 이유 확인 필요
+	//mmbInfo.MmbStCd = bcnmafiamem.Nicknameregcompl
+	//mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	//mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
+	//crdValid = tx.Updates(&mmbInfo)
+	//err = crdValid.Error
+	//if err != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
+	//	enc = enc.NewTxSuccess(pMmbInfo, "Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+	//if crdValid.RowsAffected < 1 {
+	//	enc = enc.NewTxSuccess(pMmbInfo, "Updates(&mmbInfo)", bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg, nil)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+	//crdValid = nil
 
 	// 상태코드 메시지
 	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).

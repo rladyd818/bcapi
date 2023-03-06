@@ -41,7 +41,8 @@ func RedisInit() *RedisClient {
 		})
 
 		if err := c.Ping().Err(); err != nil {
-			panic("Unable to connect to redis " + err.Error())
+			//panic("Unable to connect to redis " + err.Error())
+			return nil
 		}
 		RClient.c = c
 	}
@@ -50,13 +51,15 @@ func RedisInit() *RedisClient {
 
 		opt, err := redis.ParseURL("redis://mafia-prd:reappay@mafia!@#$1234@elasticache-mafia-bnd-prd-0001-001.elasticache-mafia-bnd-prd.ctxb30.apn2.cache.amazonaws.com:6379/<db>")
 		if err != nil {
-			panic("Unable to connect to redis ParseURL" + err.Error())
+			return nil
+			//panic("Unable to connect to redis ParseURL" + err.Error())
 		}
 
 		c := redis.NewClient(opt)
 
 		if err := c.Ping().Err(); err != nil {
-			panic("Unable to connect to redis " + err.Error())
+			return nil
+			//panic("Unable to connect to redis " + err.Error())
 		}
 		RClient.c = c
 	}
@@ -138,7 +141,8 @@ func RedisClusterClientInit() *RedisClusterClient {
 			Password: useConfig.RedisServerPassword,
 		})
 		if err := c.Ping().Err(); err != nil {
-			panic("Unable to connect to redis " + err.Error())
+			return nil
+			//panic("Unable to connect to redis " + err.Error())
 		}
 		RClusterClient.c = c
 	}
