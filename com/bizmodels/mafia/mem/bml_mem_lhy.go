@@ -62,3 +62,16 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Moddt = time.Time{}
 	mi.Modifr = ""
 }
+
+// LgnReq : MEM-05-003 ID/PWD 로그인 요청
+type LgnReq struct {
+	LgnId  string `json:"login_id" binding:"required"`    //로그인ID
+	LgnPwd string `json:"login_paswd" binding:"required"` //로그인비밀번호
+}
+
+// LgnReply : MEM-05-003 ID/PWD 로그인 회신
+type LgnReply struct {
+	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
+}
