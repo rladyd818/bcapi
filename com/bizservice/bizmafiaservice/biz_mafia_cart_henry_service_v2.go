@@ -35,16 +35,19 @@ import (
 // @Description : 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 재산정 후 업데이트. 응답은 등급등록아이디 및 등급명이 필요할 수 있으므로 카르텔회원등급 테이블의 모든 컬럼을 응답
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 // @Return cartMmbGrd dbmlmafiacart.CartMmbGrd, enc *utility.ErrNCode
-func RefreshCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (cartMmbGrd dbmlmafiacart.CartMmbGrd, enc *utility.ErrNCode) {
+func RefreshCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RefreshCartMmbGrd, enc *utility.ErrNCode) {
 	var (
-		cartMmbGrds []dbmlmafiacart.CartMmbGrd
-		cartNfts    []dbmlmafiacart.CartNft
-		crdValid    *gorm.DB
-		err         error
+		cartMmbGrdInfos      []bmlmafiacart.CartMmbGrdInfo
+		resultCartMmbGrdInfo bmlmafiacart.CartMmbGrdInfo
+		cartNEnty_v2         bmlmafiacart.CartNEnty_v2
 
-		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
+		mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
 
-		total int64
+		mmbSumNftQntScor bmlmafiacart.MmbSumNftQntScor
+
+		crdValid, subQueryNftQnt *gorm.DB
+
+		err error
 	)
 
 	cartNEnty_v2, enc = getCartNEntry_v2(db, pMmbInfo, pCartNo)
@@ -67,77 +70,100 @@ func RefreshCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 					, cmg.regr
 					, cmg.moddt
 					, cmg.modifr
+					, c.cart_no
+					, cmg.nft_hold_qnt + cmg.scor as nft_hold_qnt_scor
 					`).
+		// bcnmafiacart.CartMmbDvCommon의 base auth 일 수 있으므로 포함시켜서 조회하여야 함.
 		//Table(`(select * from cart_mmb_grd where use_yn = ? and base_auth_yn = ? and cart_mmb_dv_cd = ? and cart_reg_id = ?) cmg`,
 		//	bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.CartMmbDvCommon, cartNEnty_v2.CartRegId).
 		Table(`(select * from cart_mmb_grd where use_yn = ? and cart_mmb_dv_cd = ? and cart_reg_id = ?) cmg`,
 			bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvCommon, cartNEnty_v2.CartRegId).
 		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_st_cd = ?) c
     			on c.cart_reg_id = cmg.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartUsing).
-		Order(`cmg.auth_seq asc`).
-		Find(&cartMmbGrds)
+		Order(`nft_hold_qnt_scor desc`).
+		Find(&cartMmbGrdInfos)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartMmbGrds)", bcnmafiacommon.E001201137, bcnmafiacommon.E001201137Caus, bcnmafiacommon.E001201137Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartMmbGrdInfos)", bcnmafiacommon.E001201137, bcnmafiacommon.E001201137Caus, bcnmafiacommon.E001201137Msg, err)
 		return
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartMmbGrds)", bcnmafiacommon.E001201138, bcnmafiacommon.E001201138Caus, bcnmafiacommon.E001201138Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartMmbGrdInfos)", bcnmafiacommon.E001201138, bcnmafiacommon.E001201138Caus, bcnmafiacommon.E001201138Msg, err)
 		return
 	}
 	crdValid = nil
 
-	// 회원이 보유한 카르텔 NFT 조회
-	crdValid = db.Select(`cn.cart_nft_reg_id
-							, cn.cart_reg_id
-							, cn.cart_ming_nft_reg_id
-							, cn.cart_nft_kind_reg_id
-							, cn.sale_nft_crd_reg_id
-							, cn.cart_nft_no
-							, cn.cart_nft_iss_no
-							, cn.cart_nft_iss_seq
-							, cn.cart_nft_nm
-							, cn.cart_nft_destn
-							, cn.cart_nft_st_cd
-							, cn.biz_wlt_reg_id
-							, cn.blkchn_dv_cd
-							, cn.smctrt_reg_id
-							, cn.trsn_id
-							, cn.nft_tkn_id
-							, cn.cur_ownr_mmb_reg_id
-							, cn.cmbn_rcgn_value
-							, cn.regdt
-							, cn.regr
-							, cn.moddt
-							, cn.modifr
-							, cn.lrgq_reg_seq
-							, cn.dup_cunt
-							`).
-		Table(`(select * from cart_nft where cart_reg_id = ? and cur_ownr_mmb_reg_id = ? and (cart_nft_st_cd = ? or cart_nft_st_cd = ?)) cn`,
-			cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking).
-		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_st_cd = ?) c
-    			on c.cart_reg_id = cn.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartUsing).
-		Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi
-				on mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.StepAllCompl).
-		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
-				on mnci.cart_reg_id = cn.cart_reg_id
-				and mnci.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
-		Find(&cartNfts)
-	err = crdValid.Error
+	// 맴버의 카르텔 점수 조회 및 등급등록아아디 조회
+	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
+	mmbNtryCartInfo.MmbRegId = pMmbInfo.MmbRegId
+	mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
+	crdValid = db.Find(&mmbNtryCartInfo)
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201139, bcnmafiacommon.E001201139Caus, bcnmafiacommon.E001201139Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201135, bcnmafiacommon.E001201135Caus, bcnmafiacommon.E001201135Msg, err)
 		return
 	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201136, bcnmafiacommon.E001201136Caus, bcnmafiacommon.E001201136Msg, err)
+		return
+	}
+	crdValid = nil
 
-	// 점수 + 카르텔 NFT 카드 수량
-	total = cartNEnty_v2.CartAcqsScor + crdValid.RowsAffected
-
+	// 맴버가 보유한 카르텔 NFT 조회
+	subQueryNftQnt = db.Select(`count(*)`).
+		Table(`(select * from cart_nft where cart_reg_id = ? and cur_ownr_mmb_reg_id = ? and (cart_nft_st_cd = ? or cart_nft_st_cd = ?)) cn`,
+			cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking).
+		Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi
+				on mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.StepAllCompl).
+		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_st_cd = ?) c
+    			on c.cart_reg_id = cn.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartUsing).
+		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
+				on mnci.cart_reg_id = cn.cart_reg_id
+				and mnci.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined)
+	// 맴버가 보유한 카르텔 NFT 수량 + 맴버의 카르텔 점수
+	//crdValid = db.Select(`(?) + (?)`, subQueryNftQnt, subQueryScor).
+	//	First(&mmbSumNftQntScor)
+	crdValid = db.Raw(`select (?) + (?) sum_nft_scor`, subQueryNftQnt, mmbNtryCartInfo.CartAcqsScor)
+	err = crdValid.Take(&mmbSumNftQntScor).Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> select (?) + (?) sum_nft_scor", bcnmafiacommon.E001201139, bcnmafiacommon.E001201139Caus, bcnmafiacommon.E001201139Msg, err)
+		return
+	}
 	crdValid = nil
 
 	// 등급 찾기
-	for i, v := range cartMmbGrds {
-		utility.SprintfLog(bcncommon.SystemLogDebug, "GRD----------", v, i, total)
+	for _, v := range cartMmbGrdInfos {
+		// 맴버의 nft카드와 점수의 합이 등급의 합보다 작으면 그 등급에 해당함.
+		if mmbSumNftQntScor.SumNftScor > v.SumNftHoldQntScor {
+			resultCartMmbGrdInfo = v
+			break
+		}
 	}
+
+	// 이전 등급과의 비교
+	if strings.Compare(mmbNtryCartInfo.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, err)
+		return
+	}
+
+	// 카르텔 등급 갱신
+	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
+	mmbNtryCartInfo.MmbRegId = pMmbInfo.MmbRegId
+	mmbNtryCartInfo.CartMmbGrdRegId = resultCartMmbGrdInfo.CartMmbGrdRegId
+	crdValid = db.Updates(mmbNtryCartInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201140, bcnmafiacommon.E001201140Caus, bcnmafiacommon.E001201140Msg, err)
+		return
+	}
+
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201141, bcnmafiacommon.E001201141Caus, bcnmafiacommon.E001201141Msg, err)
+		return
+	}
+
+	refreshCartMmbGrd.CartNo = resultCartMmbGrdInfo.CartNo
+	refreshCartMmbGrd.CartMmbGrdNo = resultCartMmbGrdInfo.CartMmbGrdNo
+	refreshCartMmbGrd.CartMmbGrdNm = resultCartMmbGrdInfo.CartMmbGrdNm
 
 	return
 }
@@ -1873,9 +1899,9 @@ func CartNtryReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description : 가입되지 않은 마피아 회원(시민)도 조회 가능해야 함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartInfoInqReq
 // @Return bmlmafiacart.CartInfoInqReply, bool, string, string
-func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartInfoInqReq) (bmlmafiacart.CartInfoInqReply, bool, string, string) {
+func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartInfoInqReq) (bmlmafiacart.CartInfoInqReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacart.CartInfoInqReply
+		reply        bmlmafiacart.CartInfoInqReply_v2
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		cartInfo     bmlmafiacart.CartInfoForCartInfoInq
 		notiMttrs    []bmlmafiacart.NotiMttrForCartInfoInq

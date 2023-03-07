@@ -839,8 +839,13 @@ func cartInfoInqReq(c *gin.Context) {
 		}
 
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq))
+		// 등급 갱신
 		if resultFlag {
-			bizmafiaservice.RefreshCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq).CartNo)
+			refGrd, enc := bizmafiaservice.RefreshCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq).CartNo)
+			// 등급 변경시
+			if enc == nil {
+				reply.RefreshCartMmbGrd = refGrd
+			}
 		}
 
 		// 정상 처리 및 오류 정보 회신
