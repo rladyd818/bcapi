@@ -6,6 +6,26 @@ import (
 	"time"
 )
 
+type MmbSumNftQntScor struct {
+	SumNftScor int64 `json:"-" gorm:"column:sum_nft_scor"`
+}
+
+// CartMmbGrdInfo : 카르텔 등급 변경 안내
+type CartMmbGrdInfo struct {
+	dbmlmafiacart.CartMmbGrd
+	CartNo            string `json:"cartl_number"`                                                       //카르텔번호
+	MmbRegId          string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                //회원등록ID
+	MmbNo             string `json:"member_number" gorm:"column:mmb_no"`                                 //회원번호
+	SumNftHoldQntScor int64  `json:"sum_nft_holding_quantity_score" gorm:"sum_column:nft_hold_qnt_scor"` //NFT보유수량과 카르텔점수의 합
+}
+
+// RefreshCartMmbGrd : 카르텔 등급 변경 안내
+type RefreshCartMmbGrd struct {
+	CartNo       string `json:"cartl_number"`                                            //카르텔번호
+	CartMmbGrdNo string `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`   //카르텔회원등급명
+}
+
 // CartMmbSrchReply_v2 "CART-02-002	카르텔 회원 검색"
 type CartMmbSrchReply_v2 struct {
 	MmbList []MmbForCartMmbSrch_v2 `json:"member_list"` //회원목록
@@ -18,6 +38,14 @@ type MmbForCartMmbSrch_v2 struct {
 	Nick             string `json:"nickname"`                  //닉네임
 	CartMmbGrdNo     string `json:"cartl_member_grade_number"` //카르텔회원등급번호
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`   //카르텔회원등급명
+}
+
+// CartInfoInqReq_v2 "CART-04-001	카르텔 정보 조회"
+type CartInfoInqReply_v2 struct {
+	CartInfoForCartInfoInq
+	NotiMttrList      []NotiMttrForCartInfoInq `json:"notice_mttrs_list"`    //공지사항목록
+	PostList          []PostForCartInfoInq     `json:"post_list"`            //게시물목록
+	RefreshCartMmbGrd RefreshCartMmbGrd        `json:"refresh_cart_mmb_grd"` //게시물목록
 }
 
 // CartMenuInqReply_v2 "CART-04-003	카르텔 메뉴 조회"

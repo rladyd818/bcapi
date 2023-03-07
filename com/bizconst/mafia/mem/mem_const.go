@@ -58,12 +58,18 @@ const (
 	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
 
+	v2Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
+	v2Smscompl              = "MB00500002" //otpcertfccompl	휴대폰인증완료
+	v2Pinnumbersettupcompl  = "MB00500003" //pinnumbersettupcompl	핀번호설정완료
+	v2Concernsphereregcompl = "MB00500004" //concernsphereregcompl	관심분야등록완료
+	v2Nicknameregcompl      = "MB00500005" //nicknameregcompl	닉네임등록완료
+
 	// v2 회원가입절차 중 확인하는 회원상태코드
-	Step1Compl   = Socialcertfccompl
-	Step2Compl   = Smscompl
-	Step3Compl   = Pinnumbersettupcompl
-	Step4Compl   = Concernsphereregcompl
-	StepAllCompl = Nicknameregcompl
+	Step1Compl   = v2Socialcertfccompl
+	Step2Compl   = v2Smscompl
+	Step3Compl   = v2Pinnumbersettupcompl
+	Step4Compl   = v2Concernsphereregcompl
+	StepAllCompl = v2Nicknameregcompl
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 

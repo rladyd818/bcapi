@@ -39,10 +39,10 @@ var (
 	// 회원가입 절차에서 각 단계별 허용되는 단계
 	acceptableStep = map[string][]string{
 		// 소셜 인증 단계는 가입정보 유무만 확인함. 그러므로 허용 단계라는 것이 없음.
-		bcnmafiamem.Step1Compl: []string{bcnmafiamem.Step1Compl},                           // 휴대폰 인증 단계 - 소셜인증완료 : 소셜인증완료
-		bcnmafiamem.Step2Compl: []string{bcnmafiamem.Step2Compl},                           // 핀번호 설정 단계 - 휴대폰인증완료 : 휴대폰인증완료
-		bcnmafiamem.Step3Compl: []string{bcnmafiamem.Step3Compl, bcnmafiamem.Step4Compl},   // 관심분야 등록 단계 - 핀번호설정완료 : 핀번호설정완료, 관심분야등록완료
-		bcnmafiamem.Step4Compl: []string{bcnmafiamem.Step4Compl, bcnmafiamem.StepAllCompl}, // 닉네임 등록 단계 - 관심분야등록완료 : 관심분야등록완료, 닉네임등록완료
+		bcnmafiamem.Step1Compl: {bcnmafiamem.Step1Compl},                                                 // 휴대폰 인증 단계 - 소셜인증완료 : 소셜인증완료
+		bcnmafiamem.Step2Compl: {bcnmafiamem.Step2Compl},                                                 // 핀번호 설정 단계 - 휴대폰인증완료 : 휴대폰인증완료
+		bcnmafiamem.Step3Compl: {bcnmafiamem.Step2Compl, bcnmafiamem.Step3Compl},                         // 관심분야 등록 단계 - 핀번호설정완료 : 핀번호설정완료, 관심분야등록완료
+		bcnmafiamem.Step4Compl: {bcnmafiamem.Step2Compl, bcnmafiamem.Step3Compl, bcnmafiamem.Step4Compl}, // 닉네임 등록 단계 - 관심분야등록완료 : 관심분야등록완료, 닉네임등록완료
 	}
 )
 
@@ -646,7 +646,8 @@ func checkSignUpStep_v2(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithd
 	case bcnmafiamem.Memberstateinatvt: // 회원상태휴면
 		return enc.NewTxSuccess(pMmbInfo, "checkSignUpStep", bcnmafiacommon.E000400014, bcnmafiacommon.E000400014Caus, bcnmafiacommon.E000400014Msg, nil)
 	default:
-		if !utility.ContainsStringInSlice(acceptableStep[pTargetStep], pMmbStCd) {
+		// 완료했는지 확인
+		if !utility.ContainsStringInSlice(acceptableStep[pMmbStCd], pTargetStep) {
 			switch pMmbStCd {
 			case bcnmafiamem.Nothing: // 미가입
 				return enc.NewTxSuccess(pMmbInfo, "checkSignUpStep", bcnmafiacommon.E000400054, bcnmafiacommon.E000400054Caus, bcnmafiacommon.E000400054Msg, nil)
