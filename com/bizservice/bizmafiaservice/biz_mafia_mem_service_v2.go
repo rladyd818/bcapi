@@ -1924,7 +1924,6 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	utility.SprintfLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> pTokenKey", pTokenKey, "\npTokenInfo", pWebAppTokenInfo, "\npMmbInfo", &mmbInfo, "\npMsgi", &msgi)
 
 	// -------------4. 회원상태 변경 저장
-	mmbInfo.MmbStCd = bcnmafiamem.Step3Compl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
