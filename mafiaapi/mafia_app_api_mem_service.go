@@ -53,6 +53,24 @@ func mmbStplListReq(c *gin.Context) {
 			})
 			return
 		}
+	case bcncommon.V110:
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList_v2(db, mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -1019,7 +1037,16 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func lgnReq(c *gin.Context) {
+	var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 	db := c.MustGet("db").(*gorm.DB)
+	tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+	tokenInfo, ok := c.Get("tokenInfo")
+	if !ok || tokenInfo == nil {
+		c.AbortWithStatus(400)
+		return
+	} else {
+		appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	}
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -1031,7 +1058,7 @@ func lgnReq(c *gin.Context) {
 			return
 		}
 
-		lgnReply, resultFlag, errCd, errMsg := bizmafiaservice.IdPwdLogn(db, lgnReq.D.(*bmlmafiamem.LgnReq))
+		lgnReply, resultFlag, errCd, errMsg := bizmafiaservice.IdPwdLogn(db, tokenKey, appTokenInfo, lgnReq.D.(*bmlmafiamem.LgnReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

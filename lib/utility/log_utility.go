@@ -85,7 +85,7 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 			}
 		}
 		//reqBody = string(byteBody)
-		PrintLog(mmbInfo, bcncommon.SystemLogDebug, ":::::::::::::: API Request", useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+		PrintLog(mmbInfo, bcncommon.SystemLogDebug, ":::::::::::::: API Request v."+c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
 
 		//Logger.Debug().
 		//	Str("sessionToken", mmbInfo.SessionToken).
