@@ -70,6 +70,10 @@ const (
 	VotInProgress = "CA01500002" // 진행중
 	VotEnded      = "CA01500003" //	종료
 
+	// 회원투표상태코드
+	MmbVotStNotYet = "CA01800001" //	투표전
+	MmbVotStVoted  = "CA01800002" //	투표완료
+
 	// 카르텔 맴버 구분 코드
 	CartMmbDvMaster = "CA02500001" // 개설자
 	CartMmbDvAdmin  = "CA02500002" // 운영자

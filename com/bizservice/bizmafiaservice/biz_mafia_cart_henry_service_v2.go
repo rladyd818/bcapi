@@ -1128,9 +1128,19 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					, cart_post.coment_tot_cnt																ComentCnt
 					, cart_post.regdt																		Regdt
 					, cart_post.vot_yn																		VotYn
+					, if(strcmp(mpv.mmb_vot_st_cd, ?) = 0, ?, ?) 											VotPtcnYn
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ?) 							VotEndYn
 					, cart_post.file_apnd_yn																FileApndYn
 					, mmb_blk.blkfrddt																		BlockDate
-					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.CartBrdTypeNoticemttrs).
+					`,
+		// 차단회원
+		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+		// 게시판상태코드
+		bcnmafiacart.CartBrdTypeNoticemttrs,
+		// 투표참여여부
+		bcnmafiacart.MmbVotStVoted, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		// 투표종료여부
+		bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		// 카르텔 운영중
 		Table(`(select * from cart where cart_st_cd = ? and cart.cart_no = ?) cart`, bcnmafiacart.CartUsing, pRequest.CartNo).
 		// 게시판 : 사용중
@@ -1139,6 +1149,13 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 게시물 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cart_post
 					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
+		Joins(`left join (select * from post_vot) pv
+					on pv.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		// 회원의 게시물 투표 : 투표함
+		Joins(`left join (select * from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ? and mmb_vot_st_cd = ?) mpv
+					on mpv.cart_reg_id = cart.cart_reg_id
+					and mpv.post_vot_reg_id = pv.post_vot_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.MmbVotStVoted).
 		// 게시물의 공감수
 		Joins(`left join (select distinct count(*) over (partition by cart_post_reg_id) cnt, cart_post_reg_id from mmb_post_sympty) mps_post
             		on mps_post.cart_post_reg_id = cart_post.cart_post_reg_id`).
@@ -1167,7 +1184,7 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 			Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
-					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
+					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
 	}
 	subQ = subQ.Order(`Regdt desc`)
@@ -1186,6 +1203,8 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					, a.ComentCnt					ComentCnt
 					, a.Regdt						Regdt
 					, a.VotYn						VotYn
+					, a.VotPtcnYn					VotPtcnYn
+					, a.VotEndYn					VotEndYn
 					, a.FileApndYn					FileApndYn
 					, a.BlockDate					BlockDate
 					, post_file.apnd_file_dv_cd		ApndFileDvCd
@@ -1235,6 +1254,8 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 				ComentCnt:        v.ComentCnt,
 				Regdt:            v.Regdt,
 				VotYn:            v.VotYn,
+				VotPtcnYn:        v.VotPtcnYn,
+				VotEndYn:         v.VotEndYn,
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
