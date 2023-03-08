@@ -228,7 +228,7 @@ func InitLogger() {
 	}
 
 	switch useConfig.SystemMode {
-	case bcncommon.SystemModeLocal:
+	case bcncommon.SystemModeLocal, bcncommon.SystemModeDev:
 		// multiple format log output : both simple and json
 		multi = zerolog.MultiLevelWriter(output, logWriter)
 		Logger = zerolog.New(multi)
