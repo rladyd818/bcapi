@@ -78,8 +78,11 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		byteBody, _ = ioutil.ReadAll(c.Request.Body)
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(byteBody))
 
-		// 운영에서는 개행문자를 제거
-		if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+		// 특정 로그레벨에서는 개행문자를 제거
+		if zerolog.GlobalLevel() == zerolog.WarnLevel ||
+			zerolog.GlobalLevel() == zerolog.ErrorLevel ||
+			zerolog.GlobalLevel() == zerolog.PanicLevel ||
+			zerolog.GlobalLevel() == zerolog.FatalLevel {
 			reqBody = string(byteBody)
 		} else {
 			if len(byteBody) > 0 {
@@ -114,14 +117,22 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		c.Writer = blw
 		c.Next()
 
-		if blw.body.Len() > 0 {
-			res, err = PrettyString(blw.body.String())
-			if err != nil {
-				PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-				PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+		// 특정 로그레벨에서는 개행문자를 제거
+		if zerolog.GlobalLevel() == zerolog.WarnLevel ||
+			zerolog.GlobalLevel() == zerolog.ErrorLevel ||
+			zerolog.GlobalLevel() == zerolog.PanicLevel ||
+			zerolog.GlobalLevel() == zerolog.FatalLevel {
+			res = blw.body.String()
+		} else {
+			if blw.body.Len() > 0 {
+				res, err = PrettyString(blw.body.String())
+				if err != nil {
+					PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+					PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+				}
 			}
 		}
-		//res = blw.body.String()
+
 		PrintLog(mmbInfo, bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
 	}
 }
