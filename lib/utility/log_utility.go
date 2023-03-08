@@ -78,13 +78,11 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 		byteBody, _ = ioutil.ReadAll(c.Request.Body)
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(byteBody))
 
+		reqBody = string(byteBody)
 		// 특정 로그레벨에서는 개행문자를 제거
-		if zerolog.GlobalLevel() == zerolog.WarnLevel ||
-			zerolog.GlobalLevel() == zerolog.ErrorLevel ||
-			zerolog.GlobalLevel() == zerolog.PanicLevel ||
-			zerolog.GlobalLevel() == zerolog.FatalLevel {
-			reqBody = string(byteBody)
-		} else {
+		switch zerolog.GlobalLevel() {
+		case zerolog.WarnLevel, zerolog.ErrorLevel, zerolog.PanicLevel, zerolog.FatalLevel:
+		default:
 			if len(byteBody) > 0 {
 				reqBody, err = PrettyString(string(byteBody))
 				if err != nil {
@@ -117,13 +115,11 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 		c.Writer = blw
 		c.Next()
 
+		res = blw.body.String()
 		// 특정 로그레벨에서는 개행문자를 제거
-		if zerolog.GlobalLevel() == zerolog.WarnLevel ||
-			zerolog.GlobalLevel() == zerolog.ErrorLevel ||
-			zerolog.GlobalLevel() == zerolog.PanicLevel ||
-			zerolog.GlobalLevel() == zerolog.FatalLevel {
-			res = blw.body.String()
-		} else {
+		switch zerolog.GlobalLevel() {
+		case zerolog.WarnLevel, zerolog.ErrorLevel, zerolog.PanicLevel, zerolog.FatalLevel:
+		default:
 			if blw.body.Len() > 0 {
 				res, err = PrettyString(blw.body.String())
 				if err != nil {
@@ -310,6 +306,7 @@ func InitLogger() {
 	Logger.Info().
 		Str("go_version", buildInfo.GoVersion).
 		Str("git_revision", gitRevision).
+		Str("zerolog_global_level", strconv.Itoa(int(zerolog.GlobalLevel()))).
 		Msg("SYSTEM VERSION INFORMATION")
 
 	// Hook logs
