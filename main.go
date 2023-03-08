@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/rs/zerolog"
+	"gorm.io/gorm/logger"
 	"io"
 	"io/ioutil"
 	"log"
@@ -58,6 +60,9 @@ var logPath string = ""              // 로그 경로
 var dbTarget string = ""             // db 접속 경로
 var config bmlcommon.APIConfig       // API 환경설정
 
+var systemLogMode string
+var ppLogLvl string = bcncommon.PpLogLvlFatal // 핀포인트 로그 레벨
+
 func init() {
 	// 환경설정 로드 : 미사용
 	//err := godotenv.Load()
@@ -89,10 +94,8 @@ func init() {
 		utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2])
 	}
 
-	SystemRunMode = config.SystemRunMode           // 시스템 실행 모드
-	SystemMode = config.SystemMode                 //시스템 모드
-	SystemLogFlag = config.SystemLogFlag           // 시스템 로그 출력 여부
-	SystemLogPrintMode = config.SystemLogPrintMode // 시스템 로그 출력 모드
+	SystemRunMode = config.SystemRunMode // 시스템 실행 모드
+	SystemMode = config.SystemMode       //시스템 모드
 
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
@@ -103,23 +106,66 @@ func init() {
 	// 시스템 모드 별 설정
 	switch SystemMode {
 	case bcncommon.SystemModeReal:
-		if strings.Compare(SystemLogFlag, "N") == 0 {
-			gin.SetMode(gin.ReleaseMode)
-		} else {
-			gin.SetMode(gin.DebugMode)
-		}
+		SystemLogFlag = config.RealService.SystemLogFlag           // 시스템 로그 출력 여부
+		SystemLogPrintMode = config.RealService.SystemLogPrintMode // 시스템 로그 출력 모드
+		systemLogMode = config.RealService.SystemLogMode           // 시스템 로그 모드
 		port = config.RealService.ServiceNetwork.Port
 		dbTarget = config.RealService.DataBase.Target
 	case bcncommon.SystemModeDev:
-		gin.SetMode(gin.DebugMode)
+		SystemLogFlag = config.DevService.SystemLogFlag           // 시스템 로그 출력 여부
+		SystemLogPrintMode = config.DevService.SystemLogPrintMode // 시스템 로그 출력 모드
+		systemLogMode = config.DevService.SystemLogMode           // 시스템 로그 모드
 		port = config.DevService.ServiceNetwork.Port
 		dbTarget = config.DevService.DataBase.Target
 	case bcncommon.SystemModeLocal:
-		gin.SetMode(gin.DebugMode)
+		SystemLogFlag = config.LocalService.SystemLogFlag           // 시스템 로그 출력 여부
+		SystemLogPrintMode = config.LocalService.SystemLogPrintMode // 시스템 로그 출력 모드
+		systemLogMode = config.LocalService.SystemLogMode           // 시스템 로그 모드
 		port = config.LocalService.ServiceNetwork.Port
 		dbTarget = config.LocalService.DataBase.Target
 	default:
 	}
+
+	// 각종 로그레벨 기준 설정
+
+	// API request 미들웨어 로그 기준레벨 - 시스템로그가 워닝일 때, 미들웨어 로그 출력됨
+	utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+
+	// gin 기본 모드 - release
+	gin.SetMode(gin.ReleaseMode)
+
+	// 각종 로그레벨
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
+		gin.SetMode(gin.DebugMode)
+
+		// 데이터베이스, 핀포인트 로그레벨
+		switch useConfig.SystemMode {
+		case bcncommon.SystemModeReal:
+			database.GormLogLvl = logger.Info
+			ppLogLvl = bcncommon.PpLogLvlError
+		case bcncommon.SystemModeDev:
+			database.GormLogLvl = logger.Info
+			ppLogLvl = bcncommon.PpLogLvlDebug
+		case bcncommon.SystemModeLocal:
+			database.GormLogLvl = logger.Info
+			ppLogLvl = bcncommon.PpLogLvlInfo
+		}
+	}
+
+	// zerolog level
+	utility.SystemLogModeToLevel = map[string]zerolog.Level{
+		bcncommon.SystemLogTrace: zerolog.TraceLevel,
+		bcncommon.SystemLogDebug: zerolog.DebugLevel,
+		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
+		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
+		bcncommon.SystemLogError: zerolog.ErrorLevel,
+		bcncommon.SystemLogFatal: zerolog.FatalLevel,
+		bcncommon.SystemLogPanic: zerolog.PanicLevel,
+	}
+
+	// zerolog 초기화
+	utility.InitLogger()
 }
 
 func main() {
@@ -141,6 +187,13 @@ func main() {
 		opts = append(opts, pinpoint.WithCollectorHost(config.DevService.PinpointInfo.Host))
 	case bcncommon.SystemModeLocal:
 		opts = append(opts, pinpoint.WithCollectorHost(config.LocalService.PinpointInfo.Host))
+	}
+
+	// 로그레벨
+	opts = append(opts, pinpoint.WithLogLevel(ppLogLvl))
+	// 시스템 로그를 출력하지 않을 때는 핀포인트 로그의 fatal 레벨 이상만 출력
+	if strings.Compare(SystemLogFlag, "N") == 0 {
+		opts = append(opts, pinpoint.WithLogLevel(bcncommon.PpLogLvlFatal))
 	}
 
 	cfg, _ := pinpoint.NewConfig(opts...)
@@ -284,7 +337,7 @@ func main() {
 		setBizWltRedisKeys()
 
 		// db 생성
-		db, err := database.Initialize(dbTarget)
+		db, err := database.Initialize(dbTarget, database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
@@ -373,7 +426,7 @@ func main() {
 		setBizWltRedisKeys()
 
 		// db 생성
-		db, err := database.Initialize(dbTarget)
+		db, err := database.Initialize(dbTarget, database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
@@ -460,7 +513,7 @@ func main() {
 		b := batch.NewBatch(nil)           // new batch
 
 		// db 생성
-		db, err := database.Initialize(dbTarget)
+		db, err := database.Initialize(dbTarget, database.GormLogLvl)
 		if err == nil {
 			b.Use("db", db)
 		} else {
@@ -550,16 +603,9 @@ func main() {
 
 // printSystemInfo :
 func printSystemInfo(config bmlcommon.APIConfig) {
-	log.Println("----------------------------------------------------------------------")
-	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", PrintLogs(" + config.SystemLogFlag + " : " + config.SystemLogMode + ")")
-	log.Println("----------------------------------------------------------------------")
-	//utility.Logger.Debug().
-	//	Str("System Run Mode", config.SystemRunMode).
-	//	Str("System Mode", config.SystemMode).
-	//	Str("System Version", config.SystemVersion).
-	//	Str("System Log Flag", config.SystemLogFlag).
-	//	Str("System Log Mode", config.SystemLogMode).
-	//	Send()
+	log.Println("---------------------------------------------------------------------------")
+	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", Log(Flag:" + SystemLogFlag + ", Mode:" + systemLogMode + ")")
+	log.Println("---------------------------------------------------------------------------")
 }
 
 // requestBodyLog :

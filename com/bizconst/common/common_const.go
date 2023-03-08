@@ -22,11 +22,19 @@ const (
 	AesCoopKey        = "78417350306934260623980855345156" // 제휴사용
 	AesClientShaerKey = "28564821973954268423982495534578" // 클라이언트 공유용
 
-	SystemLogInfo  = "I"
-	SystemLogDebug = "D"
-	SystemLogTrace = "T"
-	SystemLogWarn  = "W"
-	SystemLogError = "E"
+	SystemLogTrace       = "T"
+	SystemLogDebug       = "D"
+	SystemLogInfo        = "I"
+	SystemLogWarn        = "W"
+	SystemLogError       = "E"
+	SystemLogFatal       = "F"
+	SystemLogPanic       = "P"
+	SystemLogHookMSTeams = "HMST" // 팀즈 웹후킹용
+
+	PpLogLvlFatal = "FATAL"
+	PpLogLvlError = "ERROR"
+	PpLogLvlDebug = "DEBUG"
+	PpLogLvlInfo  = "INFO"
 
 	PageLimit = 10
 

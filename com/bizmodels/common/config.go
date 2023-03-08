@@ -2,15 +2,15 @@ package common
 
 // APIConfig : API 서버 환경 설정
 type APIConfig struct {
-	SystemRunMode      string `yaml:"system_run_mode"`
-	SystemVersion      string `yaml:"system_version"`
-	SystemMode         string `yaml:"system_mode"`
-	SystemLogFlag      string `yaml:"system_log_flag"`
-	SystemLogMode      string `yaml:"system_log_mode"`
-	SystemLogPrintMode string `yaml:"system_log_print_mode"`
-	RealService        struct {
-		ServiceName    string `yaml:"service_name"`
-		ServiceNetwork struct {
+	SystemRunMode string `yaml:"system_run_mode"`
+	SystemVersion string `yaml:"system_version"`
+	SystemMode    string `yaml:"system_mode"`
+	RealService   struct {
+		SystemLogFlag      string `yaml:"system_log_flag"`
+		SystemLogMode      string `yaml:"system_log_mode"`
+		SystemLogPrintMode string `yaml:"system_log_print_mode"`
+		ServiceName        string `yaml:"service_name"`
+		ServiceNetwork     struct {
 			Domain       string `yaml:"domain"`
 			TLSServerCrt string `yaml:"tls_server_crt"`
 			TLSServerKey string `yaml:"tls_server_key"`
@@ -110,8 +110,11 @@ type APIConfig struct {
 		} `yaml:"secret_manager_info"`
 	} `yaml:"real_service"`
 	DevService struct {
-		ServiceName    string `yaml:"service_name"`
-		ServiceNetwork struct {
+		SystemLogFlag      string `yaml:"system_log_flag"`
+		SystemLogMode      string `yaml:"system_log_mode"`
+		SystemLogPrintMode string `yaml:"system_log_print_mode"`
+		ServiceName        string `yaml:"service_name"`
+		ServiceNetwork     struct {
 			Domain       string `yaml:"domain"`
 			TLSServerCrt string `yaml:"tls_server_crt"`
 			TLSServerKey string `yaml:"tls_server_key"`
@@ -211,8 +214,11 @@ type APIConfig struct {
 		} `yaml:"secret_manager_info"`
 	} `yaml:"dev_service"`
 	LocalService struct {
-		ServiceName    string `yaml:"service_name"`
-		ServiceNetwork struct {
+		SystemLogFlag      string `yaml:"system_log_flag"`
+		SystemLogMode      string `yaml:"system_log_mode"`
+		SystemLogPrintMode string `yaml:"system_log_print_mode"`
+		ServiceName        string `yaml:"service_name"`
+		ServiceNetwork     struct {
 			Domain       string `yaml:"domain"`
 			TLSServerCrt string `yaml:"tls_server_crt"`
 			TLSServerKey string `yaml:"tls_server_key"`

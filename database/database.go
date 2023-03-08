@@ -3,7 +3,6 @@ package database
 import (
 	"database/sql"
 	"log" // "github.com/sirupsen/logrus"
-	"strings"
 	"time"
 
 	ppgorm "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gorm"
@@ -15,23 +14,12 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	"gorm.io/gorm/schema"
-
-	// configures mysql driver
-	bmlcommon "bcapi/com/bizmodels/common"
-	"bcapi/lib/utility"
 )
 
-// 환경설정
-var useConfig bmlcommon.SysUseConfig
-
-// 패키지 로드시 초기화
-func init() {
-	// 개발/운영모드 환경설정 가져오기
-	useConfig = utility.GetConfig()
-}
+var GormLogLvl logger.LogLevel = logger.Silent // 데이터베이스 로그 레벨
 
 // Initialize initializes the database
-func Initialize(target string) (*gorm.DB, error) {
+func Initialize(target string, lvl logger.LogLevel) (*gorm.DB, error) {
 	// log.Println("DB LOG S----------------------------------------------------------------------")
 	// log.Println("Database Initialize Start")
 
@@ -44,9 +32,7 @@ func Initialize(target string) (*gorm.DB, error) {
 		panic(err)
 	}
 
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		gormConfig = &gorm.Config{Logger: logger.Default.LogMode(logger.Info)}
-	}
+	gormConfig = &gorm.Config{Logger: logger.Default.LogMode(lvl)}
 
 	db, err := ppgorm.Open(mysql.New(mysql.Config{Conn: ppdb}), gormConfig)
 	if err != nil {
