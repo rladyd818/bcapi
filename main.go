@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/pinpoint-apm/pinpoint-go-agent"
 	"io"
 	"io/ioutil"
 	"log"
@@ -14,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/pinpoint-apm/pinpoint-go-agent"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis"
@@ -129,7 +130,7 @@ func main() {
 	}
 
 	opts := []pinpoint.ConfigOption{
-		pinpoint.WithAppName(fmt.Sprintf("MAFIA-API-%s", SystemMode)),
+		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-API-%s", SystemRunMode, SystemMode)),
 		pinpoint.WithAgentId(hostname),
 	}
 
@@ -146,7 +147,7 @@ func main() {
 	agent, err := pinpoint.NewAgent(cfg)
 
 	if err != nil {
-		log.Fatal("pinpoint agent start err", err)
+		log.Println("pinpoint agent start err", err)
 	}
 	defer agent.Shutdown()
 
