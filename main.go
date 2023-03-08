@@ -130,7 +130,7 @@ func main() {
 	}
 
 	opts := []pinpoint.ConfigOption{
-		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-API-%s", SystemRunMode, SystemMode)),
+		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", SystemRunMode, SystemMode)),
 		pinpoint.WithAgentId(hostname),
 	}
 
