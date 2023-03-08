@@ -274,7 +274,7 @@ local_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
   # system_log_mode : T(Trace) < D(Debug) < I(Info) < W(Warning) < E(Error) < F(Fatal) < P(Panic)
-  system_log_mode: "I"
+  system_log_mode: "D"
   # system_log_print_mode : F(file),P(print)
   system_log_print_mode: "P"
   service_name: local
