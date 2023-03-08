@@ -41,7 +41,7 @@ func init() {
 // @Return bool, string, string
 func ResetDb(c *gin.Context) {
 	// db 생성
-	db, err := database.Initialize(useConfig.DataBaseTarget)
+	db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
 	}

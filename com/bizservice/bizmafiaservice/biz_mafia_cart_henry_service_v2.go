@@ -2222,8 +2222,6 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		// 카르텔 점수 반영
 		cartAcqsScor = ntryCart.CartAcqsScor + scoreInt
 
-		// 카르텔 점수로 등급 산정
-
 		// 점수
 		ntryCart.CartAcqsScor = cartAcqsScor
 		// 방문회수 증가

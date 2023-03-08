@@ -1,20 +1,17 @@
 package utility
 
 import (
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
 	"crypto/sha512"
 	"encoding/json"
 	"fmt"
 	"io"
 	"io/ioutil"
-	"log"
 	"math/rand"
 	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -31,8 +28,6 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-
 	"github.com/hako/durafmt"
 )
 
@@ -140,9 +135,6 @@ func GetConfig() bmlcommon.SysUseConfig {
 
 	useConfig.SystemRunMode = config.SystemRunMode
 	useConfig.SystemMode = config.SystemMode
-	useConfig.SystemLogFlag = config.SystemLogFlag
-	useConfig.SystemLogMode = config.SystemLogMode
-	useConfig.SystemLogPrintMode = config.SystemLogPrintMode
 
 	PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() >config.SystemRunMode", config.SystemRunMode)
 	PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() >config.SystemMode", config.SystemMode)
@@ -150,6 +142,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 	// 시스템 모드 별 설정
 	switch config.SystemMode {
 	case bcncommon.SystemModeReal:
+		useConfig.SystemLogFlag = config.RealService.SystemLogFlag
+		useConfig.SystemLogMode = config.RealService.SystemLogMode
+		useConfig.SystemLogPrintMode = config.RealService.SystemLogPrintMode
 		useConfig.DataBaseTarget = config.RealService.DataBase.Target
 		useConfig.RedisMode = config.RealService.Redis.RedisMode
 		useConfig.RedisServerIP = config.RealService.Redis.ServerIP
@@ -226,6 +221,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SecretAccessKey = config.RealService.SecretManagerInfo.SecretAccessKey
 		useConfig.SecretSecretKey = config.RealService.SecretManagerInfo.SecretSecretKey
 	case bcncommon.SystemModeDev:
+		useConfig.SystemLogFlag = config.DevService.SystemLogFlag
+		useConfig.SystemLogMode = config.DevService.SystemLogMode
+		useConfig.SystemLogPrintMode = config.DevService.SystemLogPrintMode
 		useConfig.DataBaseTarget = config.DevService.DataBase.Target
 		useConfig.RedisMode = config.DevService.Redis.RedisMode
 		useConfig.RedisServerIP = config.DevService.Redis.ServerIP
@@ -303,7 +301,9 @@ func GetConfig() bmlcommon.SysUseConfig {
 		useConfig.SecretSecretKey = config.DevService.SecretManagerInfo.SecretSecretKey
 
 	case bcncommon.SystemModeLocal:
-
+		useConfig.SystemLogFlag = config.LocalService.SystemLogFlag
+		useConfig.SystemLogMode = config.LocalService.SystemLogMode
+		useConfig.SystemLogPrintMode = config.LocalService.SystemLogPrintMode
 		useConfig.DataBaseTarget = config.LocalService.DataBase.Target
 		useConfig.RedisMode = config.LocalService.Redis.RedisMode
 		useConfig.RedisServerIP = config.LocalService.Redis.ServerIP
@@ -385,74 +385,6 @@ func GetConfig() bmlcommon.SysUseConfig {
 	isLoadedConfig = true
 
 	return useConfig
-}
-
-func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...interface{}) {
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		if strings.ContainsAny(useConfig.SystemLogMode, pLogMode) {
-			switch useConfig.SystemLogPrintMode {
-			case "F":
-				logrus.Println("")
-				fmt.Println("")
-			case "P":
-				var logLvl string = ""
-				switch pLogMode {
-				case "I":
-					logLvl = "INF"
-				case "D":
-					logLvl = "DBG"
-				case "T":
-					logLvl = "TRC"
-				case "W":
-					logLvl = "WRN"
-				case "E":
-					logLvl = "ERR"
-				}
-
-				// 회원번호와 토큰의 문자열이 없는 경우에 대한 처리
-				var mmbNoStr, tokenStr string
-				if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamem.MmbInfo{}) {
-					// pInfo = bmlmafiamem.MmbInfo 인 경우
-					var mmbInfo bmlmafiamem.MmbInfo
-					RecastStruct(pInfo, &mmbInfo)
-					if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) > 0 {
-						mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
-						tokenStr = "sessionToken=" + mmbInfo.SessionToken
-					} else if len(mmbInfo.MmbNo) > 0 && len(mmbInfo.SessionToken) < 1 {
-						mmbNoStr = "\n         mmbNo=" + mmbInfo.MmbNo
-					} else if len(mmbInfo.MmbNo) < 1 && len(mmbInfo.SessionToken) > 0 {
-						tokenStr = "\n         sessionToken=" + mmbInfo.SessionToken
-					}
-				} else if reflect.TypeOf(pInfo) == reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}) {
-					// pInfo = bmlmafiamnglgn.AdmnInfo 인 경우
-					var admnInfo bmlmafiamnglgn.AdmnInfo
-					RecastStruct(pInfo, &admnInfo)
-					if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) > 0 {
-						mmbNoStr = "\n         admnNo=" + admnInfo.AdmnNo
-						tokenStr = "sessionToken=" + admnInfo.SessionToken
-					} else if len(admnInfo.AdmnNo) > 0 && len(admnInfo.SessionToken) < 1 {
-						mmbNoStr = "\n         mmbNo=" + admnInfo.AdmnNo
-					} else if len(admnInfo.AdmnNo) < 1 && len(admnInfo.SessionToken) > 0 {
-						tokenStr = "\n         sessionToken=" + admnInfo.SessionToken
-					}
-				}
-
-				var c int
-				if args == nil || len(args) < 1 {
-					c = 1
-				} else {
-					c = len(args)
-				}
-
-				pc, fn, line, _ := runtime.Caller(c)
-				log.Println("["+logLvl+"] "+getTail(runtime.FuncForPC(pc).Name(), "/")+"()", "'"+getTail(fn, "/")+"'", "Line : "+strconv.Itoa(line),
-					mmbNoStr, tokenStr,
-					"\n        ", pLogKey, args)
-
-			default:
-			}
-		}
-	}
 }
 
 func getTail(str string, div string) string {

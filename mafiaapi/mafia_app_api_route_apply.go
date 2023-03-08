@@ -30,7 +30,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAliveApib.GET("/check/:token", func(c *gin.Context) {
 			pToken := c.Param("token")
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
-				db, err := database.Initialize(useConfig.DataBaseTarget)
+				db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
 				if err != nil {
 					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize db", db)
 					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize err", err)
