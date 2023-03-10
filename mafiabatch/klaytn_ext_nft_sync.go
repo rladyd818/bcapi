@@ -28,8 +28,7 @@ import (
 const klaytnExtNftSyncPeriod = 15 * time.Second
 const klaytnExtNftSyncPeriodFast = 2 * time.Second
 const klaytnExtNftSyncPeriodError = 3 * time.Second
-const klaytnExtNftSyncBlockNum2Process = 30
-const klaytnExtNftSyncBlockNum2ProcessFast = 50
+const klaytnExtNftSyncBlockNum2Process = 50
 const klaytnExtNftSyncDelay = 60 // 60 secs
 const klaytnExtNftSyncReconThr = 30
 const klaytnExtNftSyncRtnMax = 8
@@ -207,7 +206,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 	if latestBlockNum > (workCtx.lastBlockNum + klaytnExtNftSyncBlockNum2Process) {
 		if latestBlockNum > (workCtx.lastBlockNum + (20 * klaytnExtNftSyncBlockNum2Process)) {
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.lastBlockNum)
-			latestBlockNum = workCtx.lastBlockNum + klaytnExtNftSyncBlockNum2ProcessFast
+			latestBlockNum = workCtx.lastBlockNum + klaytnExtNftSyncBlockNum2Process
 			delay = klaytnExtNftSyncPeriodFast
 		} else {
 			latestBlockNum = workCtx.lastBlockNum + klaytnExtNftSyncBlockNum2Process
@@ -215,22 +214,17 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 	}
 
 	var eventLogs []types.Log
-	eventLogs, err = klaytnsdkservice.GetLogs(workCtx.rClient, ctx, workCtx.lastBlockNum+1, latestBlockNum, nil, klaytnTopics2Search, nil)
-	if err != nil {
-		if strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
-			for {
+	for {
+		eventLogs, err = klaytnsdkservice.GetLogs(workCtx.rClient, ctx, workCtx.lastBlockNum+1, latestBlockNum, nil, klaytnTopics2Search, nil)
+		if err == nil {
+			break
+		} else if strings.Contains(err.Error(), "query returned more than ") {
+			if (workCtx.lastBlockNum + 1) == latestBlockNum {
+				// need admin alarm
+				utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
+				break
+			} else {
 				latestBlockNum -= (latestBlockNum - workCtx.lastBlockNum) / 2
-				eventLogs, err = klaytnsdkservice.GetLogs(workCtx.rClient, ctx, workCtx.lastBlockNum+1, latestBlockNum, nil, klaytnTopics2Search, nil)
-				if err == nil {
-					break
-				} else if (workCtx.lastBlockNum+1) == latestBlockNum && strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
-					// need admin alarm
-					utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
-					break
-				} else if strings.Compare(err.Error(), "query returned more than 10000 results") != 0 {
-					workCtx.bcNodeCumErrNum++
-					return klaytnExtNftSyncPeriodError, err
-				}
 			}
 		} else {
 			workCtx.bcNodeCumErrNum++

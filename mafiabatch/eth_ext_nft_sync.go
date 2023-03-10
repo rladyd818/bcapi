@@ -22,8 +22,7 @@ import (
 const ethExtNftSyncPeriod = 24 * time.Second
 const ethExtNftSyncPeriodFast = 2 * time.Second
 const ethExtNftSyncPeriodError = 3 * time.Second
-const ethExtNftSyncBlockNum2Process = 5
-const ethExtNftSyncBlockNum2ProcessFast = 8
+const ethExtNftSyncBlockNum2Process = 8
 const ethExtNftSyncDelay = 5 // 60 secs
 const ethExtNftSyncRtnMax = 8
 
@@ -118,7 +117,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 	if latestBlockNum > (workCtx.lastBlockNum + ethExtNftSyncBlockNum2Process) {
 		if latestBlockNum > (workCtx.lastBlockNum + (20 * ethExtNftSyncBlockNum2Process)) {
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc", "latestBlockNum is too big. System or Network is SLOW? - difference:", latestBlockNum-workCtx.lastBlockNum)
-			latestBlockNum = workCtx.lastBlockNum + ethExtNftSyncBlockNum2ProcessFast
+			latestBlockNum = workCtx.lastBlockNum + ethExtNftSyncBlockNum2Process
 			delay = ethExtNftSyncPeriodFast
 		} else {
 			latestBlockNum = workCtx.lastBlockNum + ethExtNftSyncBlockNum2Process
@@ -132,22 +131,18 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 		ToBlock:   new(big.Int).SetUint64(latestBlockNum),
 	}
 
-	eventLogs, err = client.FilterLogs(ctx, query)
-	if err != nil {
-		if strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
-			for {
+	for {
+		eventLogs, err = client.FilterLogs(ctx, query)
+		if err == nil {
+			break
+		} else if strings.Contains(err.Error(), "query returned more than ") {
+			if (workCtx.lastBlockNum + 1) == latestBlockNum {
+				// need admin alarm
+				utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
+				break
+			} else {
 				latestBlockNum -= (latestBlockNum - workCtx.lastBlockNum) / 2
 				query.ToBlock = new(big.Int).SetUint64(latestBlockNum)
-				eventLogs, err = client.FilterLogs(ctx, query)
-				if err == nil {
-					break
-				} else if (workCtx.lastBlockNum+1) == latestBlockNum && strings.Compare(err.Error(), "query returned more than 10000 results") == 0 {
-					// need admin alarm
-					utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethExtNftSyncTimerFunc", "Failed to process block num:", latestBlockNum, " ERR:", err)
-					break
-				} else if strings.Compare(err.Error(), "query returned more than 10000 results") != 0 {
-					return ethExtNftSyncPeriodError, err
-				}
 			}
 		} else {
 			return ethExtNftSyncPeriodError, err
