@@ -111,6 +111,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)                    // MEM-05-001 로그인 소셜 인증 요청
 		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq)        // MEM-05-002 로그인 핀번호 확인 요청
 
+		rgAppApiMem.POST("/login", lgnReq) // MEM-05-002 로그인 핀번호 확인 요청
+
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
 

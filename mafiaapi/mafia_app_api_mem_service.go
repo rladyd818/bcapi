@@ -1010,6 +1010,60 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 	}
 }
 
+// lgnReq : MEM-05-003 ID/PWD 로그인 요청
+// @Summary : 구글 앱 심사 요청에 따른 ID/PWD 로그인 처리
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func lgnReq(c *gin.Context) {
+	var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+	db := c.MustGet("db").(*gorm.DB)
+	tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+	tokenInfo, ok := c.Get("tokenInfo")
+	if !ok || tokenInfo == nil {
+		c.AbortWithStatus(400)
+		return
+	} else {
+		appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+	}
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		lgnReq := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnReq)}
+		if err := c.BindJSON(&lgnReq); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		lgnReply, resultFlag, errCd, errMsg := bizmafiaservice.IdPwdLogn(db, tokenKey, appTokenInfo, lgnReq.D.(*bmlmafiamem.LgnReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   lgnReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // pinNoChgPinCertReq : MEM-17-001 핀 번호 변경 핀 인증
 // @Summary :
 // @Description

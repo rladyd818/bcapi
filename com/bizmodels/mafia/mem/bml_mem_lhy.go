@@ -15,6 +15,7 @@ type MmbInfo struct {
 	Birthdt         string    `json:"birthday" gorm:"column:birthdt"`                           //생년월일
 	GndrCd          string    `json:"gendr_code" gorm:"column:gndr_cd"`                         //성별코드
 	Eml             string    `json:"email" gorm:"column:eml"`                                  //이메일
+	LgnPwd          string    `json:"login_paswd" gorm:"column:lgn_pwd"`                        //로그인비밀번호
 	CphoneCntyNo    string    `json:"mphone_country_number" gorm:"column:cphone_cnty_no"`       //휴대폰국가번호
 	CphoneNo        string    `json:"mphone_number" gorm:"column:cphone_no"`                    //휴대폰번호
 	Ci              string    `json:"ci" gorm:"column:ci"`                                      //ci
@@ -45,6 +46,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Birthdt = ""
 	mi.GndrCd = ""
 	mi.Eml = ""
+	mi.LgnPwd = ""
 	mi.CphoneCntyNo = ""
 	mi.CphoneNo = ""
 	mi.Ci = ""
@@ -61,4 +63,17 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.ChgGoglOtimpKy = ""
 	mi.Moddt = time.Time{}
 	mi.Modifr = ""
+}
+
+// LgnReq : MEM-05-003 ID/PWD 로그인 요청
+type LgnReq struct {
+	LgnId  string `json:"login_id" binding:"required"`    //로그인ID
+	LgnPwd string `json:"login_paswd" binding:"required"` //로그인비밀번호
+}
+
+// LgnReply : MEM-05-003 ID/PWD 로그인 회신
+type LgnReply struct {
+	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 }
