@@ -181,7 +181,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
 			bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
 		}
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr --> bid", bid)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> bid", bid)
 
 		// Generate the client secret used to authenticate with Apple's validation servers
 		// Refer to the example files to see where to get secret, teamID, clientID, keyID
