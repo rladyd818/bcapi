@@ -12,66 +12,83 @@ type APIConfig struct {
 
 // SysUseConfig : API 서버 환경 설정
 type SysUseConfig struct {
-	SystemRunMode                  string
-	SystemMode                     string
-	SystemLogFlag                  string
-	SystemLogMode                  string
-	SystemLogPrintMode             string
-	ServiceName                    string
-	ServiceNetworkDomain           string
-	ServiceNetworkTLSServerCrt     string
-	ServiceNetworkTLSServerKey     string
-	ServiceNetworkPort             string
-	DataBaseTarget                 string
-	RedisMode                      string
-	RedisServerIP                  []string
-	RedisServerPort                []string
-	RedisServerPassword            string
-	SystemLogLocalDirectory        string
-	LocalImageFilePath             string
-	LocalUploadFilePath            string
-	LocalTempFilePath              string
-	HTTPImageURL                   string
+	SystemRunMode string
+	SystemVersion string
+	SystemMode    string
+
+	SystemLogFlag      string
+	SystemLogMode      string
+	SystemLogPrintMode string
+
+	ServiceName                string
+	ServiceNetworkDomain       string
+	ServiceNetworkTLSServerCrt string
+	ServiceNetworkTLSServerKey string
+	ServiceNetworkPort         string
+
+	DataBaseTarget      string
+	RedisMode           string
+	RedisServerIP       []string
+	RedisServerPort     []string
+	RedisServerPassword string
+
+	SystemLogLocalDirectory string
+	LocalImageFilePath      string
+	HTTPImageURL            string
+	LocalUploadFilePath     string
+	LocalTempFilePath       string
+
 	GcloudInfoProjectNm            string
 	GcloudInfoProjectID            string
 	GcloudInfoStorageFileBucketNm  string
 	GcloudInfoStorageFileBucketURL string
 	GcloudInfoStorageImgBucketNm   string
 	GcloudInfoStorageImgBucketURL  string
-	AwsBucketInfoAwsRegion         string
-	AwsBucketInfoAwsAccessKey      string
-	AwsBucketInfoAwsSecretKey      string
-	AwsBucketInfoBucketName        []string
+
+	AwsBucketInfoAwsRegion    string
+	AwsBucketInfoAwsAccessKey string
+	AwsBucketInfoAwsSecretKey string
+	AwsBucketInfoBucketName   []string
+
 	AwsBlockBucketInfoAwsRegion    string
 	AwsBlockBucketInfoAwsAccessKey string
 	AwsBlockBucketInfoAwsSecretKey string
 	AwsBlockBucketInfoBucketName   []string
-	FirebaseInfoProjectID          string
-	KeyFileGcloudServiceAuthKey    string
-	KeyFileFirebaseServiceAuthKey  string
-	KeyFileEthKeyStore             string
-	KeyFileKlayKeyStore            string
-	SmsLibDirectory                string
-	SmsSvcSiteCode                 string
-	SmsSvcSitePwd                  string
-	SmsSimpleInfo                  SmsSimpleInfo
-	HlfUseYn                       string
-	HlfEnvrFilePath                string
-	HlfChnlNm                      []string
-	HlfMspOrg                      []string
-	HlfMspUsr                      []string
-	HlfCntnPeer                    []string
-	EthUseYn                       string
-	EthServer                      []string
-	EthOrign                       string
-	KlaytnUseYn                    string
-	KlaytnServer                   []string
-	AuthConfig                     AuthConfig
-	CartRegIds                     []string
-	Host                           string
-	SecretName                     string
-	SecretAccessKey                string
-	SecretSecretKey                string
+
+	FirebaseInfoProjectID string
+
+	KeyFileGcloudServiceAuthKey   string
+	KeyFileFirebaseServiceAuthKey string
+	KeyFileEthKeyStore            string
+	KeyFileKlayKeyStore           string
+
+	SmsLibDirectory string
+	SmsSvcSiteCode  string
+	SmsSvcSitePwd   string
+	SmsSimpleInfo   SmsSimpleInfo
+
+	HlfUseYn        string
+	HlfEnvrFilePath string
+	HlfChnlNm       []string
+	HlfMspOrg       []string
+	HlfMspUsr       []string
+	HlfCntnPeer     []string
+
+	EthUseYn     string
+	EthServer    []string
+	EthOrign     string
+	KlaytnUseYn  string
+	KlaytnServer []string
+
+	AuthConfig AuthConfig
+
+	CartRegIds []string
+
+	Host string
+
+	SecretName      string
+	SecretAccessKey string
+	SecretSecretKey string
 }
 
 type Service struct {
