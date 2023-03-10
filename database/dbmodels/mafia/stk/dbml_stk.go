@@ -51,20 +51,55 @@ func (MmbNftCrdStkRwrd) TableName() string {
 
 // MmbNftCrdStkRwrdPaym : 회원NFT카드스테이킹보상지급
 type MmbNftCrdStkRwrdPaym struct {
-	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`        //회원등록ID
-	NftCrdRegId    string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`  //NFT카드등록ID
-	RwrdRegId      string    `json:"reward_reg_id" gorm:"column:rwrd_reg_id"`                    //보상등록ID
-	NftTknId       string    `json:"nft_token_id" gorm:"column:nft_tkn_id"`                      //NFT토큰ID
-	TrsnId         string    `json:"transaction_id" gorm:"column:trsn_id"`                       //트랜잭션ID
-	RwrdBlkchnDvCd string    `json:"reward_blockchain_div_code" gorm:"column:rwrd_blkchn_dv_cd"` //보상블록체인구분코드
-	RwrdCoinTknCd  string    `json:"reward_coin_token_code" gorm:"column:rwrd_coin_tkn_cd"`      //보상코인토큰코드
-	RwrdCoinQnt    string    `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`           //보상코인수량
-	RwrdWltAddr    string    `json:"reward_wallet_address" gorm:"column:rwrd_wlt_addr"`          //보상지갑주소
-	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                             //등록일
-	Regr           string    `json:"regusr" gorm:"column:regr"`                                  //등록자
+	MmbRegId       string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`        //회원등록ID
+	NftCrdRegId    string          `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"`  //NFT카드등록ID
+	RwrdRegId      string          `json:"reward_reg_id" gorm:"column:rwrd_reg_id"`                    //보상등록ID
+	NftTknId       string          `json:"nft_token_id" gorm:"column:nft_tkn_id"`                      //NFT토큰ID
+	TrsnId         string          `json:"transaction_id" gorm:"column:trsn_id"`                       //트랜잭션ID
+	RwrdBlkchnDvCd string          `json:"reward_blockchain_div_code" gorm:"column:rwrd_blkchn_dv_cd"` //보상블록체인구분코드
+	RwrdCoinTknCd  string          `json:"reward_coin_token_code" gorm:"column:rwrd_coin_tkn_cd"`      //보상코인토큰코드
+	RwrdCoinQnt    decimal.Decimal `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`           //보상코인수량
+	RwrdWltAddr    string          `json:"reward_wallet_address" gorm:"column:rwrd_wlt_addr"`          //보상지갑주소
+	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                             //등록일
+	Regr           string          `json:"regusr" gorm:"column:regr"`                                  //등록자
 }
 
 // TableName : mmb_nft_crd_stk_rwrd_paym
 func (MmbNftCrdStkRwrdPaym) TableName() string {
 	return "mmb_nft_crd_stk_rwrd_paym"
+}
+
+// MmbStkRwrdHoldStat : 회원스테이킹보상보유현황
+type MmbStkRwrdHoldStat struct {
+	MmbRegId    string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`         //회원등록ID
+	BlkchnDvCd  string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"` //블록체인구분코드
+	CoinTknCd   string          `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`      //코인토큰코드
+	TotRwrdQnt  decimal.Decimal `json:"tot_reward_quantity" gorm:"column:tot_rwrd_qnt"`              //총보상수량
+	TotWitdrQnt decimal.Decimal `json:"tot_wthdwl_quantity" gorm:"column:tot_witdr_qnt"`             //총인출수량
+	Regdt       time.Time       `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr        string          `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt       sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr      sql.NullString  `json:"modusr" gorm:"column:modifr"`                                 //수정자
+}
+
+// TableName : mmb_stk_rwrd_hold_stat
+func (MmbStkRwrdHoldStat) TableName() string {
+	return "mmb_stk_rwrd_hold_stat"
+}
+
+// MmbStkRwrdWitdr : 회원스테이킹보상인출
+type MmbStkRwrdWitdr struct {
+	MmbRegId         string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`               //회원등록ID
+	RwrdWitdrSeq     int64           `json:"reward_wthdwl_seq" gorm:"primary_key; column:rwrd_witdr_seq"`       //보상인출SEQ
+	StkRwrdWitdrStCd string          `json:"stakg_reward_wthdwl_state_code" gorm:"column:stk_rwrd_witdr_st_cd"` //스테이킹보상인출상태코드
+	BlkchnDvCd       string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                    //블록체인구분코드
+	CoinTknCd        string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                         //코인토큰코드
+	WitdrCoinTknQnt  decimal.Decimal `json:"wthdwl_coin_token_quantity" gorm:"column:witdr_coin_tkn_qnt"`       //인출코인토큰수량
+	WitdrReqdt       time.Time       `json:"wthdwl_requestdate" gorm:"column:witdr_reqdt"`                      //인출요청일
+	WitdrCpldt       time.Time       `json:"wthdwl_compdt" gorm:"column:witdr_cpldt"`                           //인출완료일
+}
+
+// TableName : mmb_stk_rwrd_witdr
+func (MmbStkRwrdWitdr) TableName() string {
+	return "mmb_stk_rwrd_witdr"
 }
