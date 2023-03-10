@@ -3489,6 +3489,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 						mi.ntrydt,
 						mi.wtddt,
 						mi.inactdt,
+						mi.gogl_otimp_reg_yn,
 						mi.gogl_otimp_ky,
 						mi.chg_gogl_otimp_ky,
 						mi.moddt,
@@ -3517,6 +3518,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 						ntrydt,
 						wtddt,
 						inactdt,
+						gogl_otimp_reg_yn,
 						gogl_otimp_ky,
 						chg_gogl_otimp_ky,
 						moddt,
@@ -3593,7 +3595,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 
 		lgnReplyReply.SessTkn = encToken
 		lgnReplyReply.MmbNo = mmbInfo.MmbNo
-		lgnReplyReply.GoglOtimpRegYn = mmbInfo.GoglOtimpKy
+		lgnReplyReply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
 
 	} else {
 		utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->lgnPwdHash", lgnPwdHash)
