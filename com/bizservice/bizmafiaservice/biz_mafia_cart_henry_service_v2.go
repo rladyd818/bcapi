@@ -2759,7 +2759,10 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						on mf.mmb_frnd_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`left join (select * from mmb_cart_frnd_ivtn where cart_reg_id = ? and ivtn_reg_mmb_reg_id = ?) mcfi
     					on mcfi.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId).
-		Where(` mnci.cart_reg_id is null and Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+		// 차단 친구 제외
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
+						on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`mb.blkfrddt is null and mnci.cart_reg_id is null and Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 
 	// 카르텔 탈퇴 및 강제탈퇴회원 조회 - 탈퇴 7일 체크는 가입초대시 하게됨.
 	wtdBansQ = db.Select(`mi.mmb_no 							MmbNo
@@ -2780,7 +2783,10 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						on mf.mmb_frnd_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`left join (select * from mmb_cart_frnd_ivtn where cart_reg_id = ? and ivtn_reg_mmb_reg_id = ?) mcfi
     					on mcfi.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId).
-		Where(`Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+		// 차단 친구 제외
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
+						on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`mb.blkfrddt is null and Nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
 	crdValid = db.Raw(`? union ?`, nonMmbsQ, wtdBansQ)
 
 	crdValid = crdValid.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `FrndYn desc, Nick asc`))
@@ -2829,6 +2835,7 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		frndCartNEnty bmlmafiacart.CartNEnty_v2 // 초대 대상회원의 카르텔가입정보
 		frndMmbInfo   *bmlmafiamem.MmbInfo      // 초대 대상회원정보
 		frndIvtn      dbmlmafiacart.MmbCartFrndIvtn
+		mmbBlk        dbmlmafiamem.MmbBlk
 		err           error
 		enc           *utility.ErrNCode
 		srvrTime      time.Time
@@ -2865,6 +2872,22 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnReq --> checkJoined()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	crdValid = nil
+
+	// 초대대상 회원의 차단여부 확인
+	mmbBlk.MmbRegId = pMmbInfo.MmbRegId
+	mmbBlk.BlkMmbRegId = frndMmbInfo.MmbRegId
+	crdValid = db.Find(&mmbBlk, &mmbBlk)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Find(&mmbBlk, &mmbBlk)", bcnmafiacommon.E001201143, bcnmafiacommon.E001201143Caus, bcnmafiacommon.E001201143Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 조회가 되었다면 차단회원임.
+	if crdValid.RowsAffected > 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Find(&mmbBlk, &mmbBlk)", bcnmafiacommon.E001201144, bcnmafiacommon.E001201144Caus, bcnmafiacommon.E001201144Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 초대자가 초대대상을 초대한 이력을 조회
 	// 초대를 받은 회원
@@ -2888,6 +2911,7 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
+	crdValid = nil
 
 	// 초대할 회원의 카르텔 참여중 여부 및 정보 확인
 	// 카르텔 맴버 여부 확인
@@ -2963,6 +2987,7 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		enc = enc.NewTxSuccess(pMmbInfo, "CartIvtnReq --> Create(&frndIvtn)", bcnmafiacommon.E001201110, bcnmafiacommon.E001201110Caus, bcnmafiacommon.E001201110Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	crdValid = nil
 
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNo = cartNEnty_v2.CartNo
