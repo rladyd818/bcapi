@@ -131,6 +131,7 @@ const (
 	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
 	NotcTyCdCartNewSympty = "AL00100008" // 카르텔 게시글 감정 표현 알림
 	NotcTyCdCartMmbStStop = "AL00100009" // 카르텔 회원 정지 알림
+	NotcTyCdCartMmbGrdRnw = "AL00100010" // 카르텔 맴버 권한 변경 알림
 
 	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
 	CdGrpIdSymptyIcon     = "CA011" // 	공감아이콘 그룹코드
