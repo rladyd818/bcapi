@@ -32,7 +32,8 @@ import (
 
 // RnwCartMmbGrd
 // @Summary : 맴버의 카르텔 등급을 갱신
-// @Description : 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 재산정 후 업데이트. 응답은 등급등록아이디 및 등급명이 필요할 수 있으므로 카르텔회원등급 테이블의 모든 컬럼을 응답
+// @Description : 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 재산정 후 업데이트.
+// 운영자가 등급체계를 변경한 경우 카르텔가입정보 테이블에 모든회원들의 등급이 일괄 반영되지 않고 카르텔 번호를 요청정보로하는 모든 API에서 등급을 갱신하도록 서비스를 추가하도록 설계함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 // @Return cartMmbGrd dbmlmafiacart.CartMmbGrd, enc *utility.ErrNCode
 func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RnwCartGrdInfo) {
