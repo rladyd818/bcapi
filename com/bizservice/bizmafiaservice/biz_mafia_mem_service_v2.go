@@ -44,6 +44,9 @@ var (
 		bcnmafiamem.Step3Compl: {bcnmafiamem.Step2Compl, bcnmafiamem.Step3Compl},                         // 관심분야 등록 단계 - 핀번호설정완료 : 핀번호설정완료, 관심분야등록완료
 		bcnmafiamem.Step4Compl: {bcnmafiamem.Step2Compl, bcnmafiamem.Step3Compl, bcnmafiamem.Step4Compl}, // 닉네임 등록 단계 - 관심분야등록완료 : 관심분야등록완료, 닉네임등록완료
 	}
+
+	// 닉네임 허용 정규식
+	allowRegex = "[[:alnum:]]|[가-힣_]+"
 )
 
 // 2023.03.02 이벤트 호출 - 카르텔 자동가입은 회원가입 핀번호 저장 때에만 호출하도록 결정됨
@@ -1218,10 +1221,10 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
-	// 닉네임 허용특수문자(_)
-	yn, failedStrings = utility.NotAllowContainsString(pRequest.Nick, notAllowedString, "_")
+	// 닉네임 유일한허용특수문자(_)
+	yn, failedStrings = utility.MatchRegexString(allowRegex, pRequest.Nick)
 	if !yn {
-		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg+" "+failedStrings, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, errors.New("불허문자열 : "+failedStrings))
 		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
 	}
 

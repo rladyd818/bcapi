@@ -27,6 +27,7 @@ import (
 const klaytnSyncPeriod = 5 * time.Second
 const klaytnSyncPeriodFast = time.Second
 const klaytnSyncPeriodError = 3 * time.Second
+const klaytnSyncPeriodRecon = time.Minute
 
 const klaytnBlockNum2Process = 25
 const klaytnBlockNum2ProcessFast = 50
@@ -93,19 +94,24 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		}
 	}
 
-	if workCtx.bcNodeCumErrNum > klaytnReconThr {
+	if workCtx.bcNodeCumErrNum >= klaytnReconThr {
+		if workCtx.bcNodeCumErrNum == klaytnReconThr {
+			workCtx.bcNodeCumErrNum++
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[FATAL] no response from klaytn node server")
+		}
+
 		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Recovering Klaytn connection...")
 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
 		if err == nil {
-			utility.PrintLog(nil, bcncommon.SystemLogInfo, "klaytnNodeSyncTimerFunc", "Connection RECOVERED!")
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "Connection RECOVERED! [klaytn]")
 
 			workCtx.bcNodeCumErrNum = 0
 			w.Use("klaytn", newClient)
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->Dial", err)
-			return 5 * klaytnSyncPeriodError, err
+			return klaytnSyncPeriodRecon, err
 		}
 	}
 

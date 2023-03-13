@@ -784,28 +784,20 @@ func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) 
 	return true, "", unMarshVal
 }
 
-// NotAllowContainsString dest가 target에 하나라도 포함되어 있다면 false. 포함된 값 반환.
-func NotAllowContainsString(target string, dest string, allowStr string) (yn bool, containsDest string) {
-	var b bool
-	yn = true
-	if len(allowStr) > 0 {
-		for _, w := range dest {
-			for _, v := range allowStr {
-				if w != v {
-					b = ContainsString(target, w)
-					if b {
-						yn = false
-						if unicode.IsSpace(w) {
-							containsDest = containsDest + "공백"
-						} else {
-							containsDest = containsDest + string(w)
-						}
-					}
-				}
-			}
+// MatchRegexString input 문자열이 regex 정규식에 부합하는지 여부 확인. mismatch 문자열 'mis' 반환
+func MatchRegexString(regex string, input string) (yn bool, mis string) {
+	r, _ := regexp.Compile(regex)
+	for _, v := range input {
+		if !r.MatchString(string(v)) {
+			mis = mis + string(v)
 		}
 	}
-	return yn, containsDest
+	if len(mis) > 0 {
+		yn = false
+		return
+	}
+	yn = true
+	return
 }
 
 // ContainsString checks if a string is present in a string
