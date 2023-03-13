@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
 
@@ -35,8 +36,16 @@ func stkfunctionname(db *gorm.DB) (bool, string, string) {
 // @Return bool, string, string, string
 func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
 
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
 	var nftCrd dbmlmafianft.NftCrd
-	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
+	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id, blkchn_dv_cd")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUn)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
@@ -62,6 +71,17 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
+	var rwrdDataCnt int64
+	dbCheckRwrdHoldStat := db.Select("COUNT(*)")
+	dbCheckRwrdHoldStat = dbCheckRwrdHoldStat.Table("mmb_stk_rwrd_hold_stat")
+	dbCheckRwrdHoldStat = dbCheckRwrdHoldStat.Where("mmb_reg_id = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknKlayMafi, nftCrd.BlkchnDvCd)
+	dbCheckRwrdHoldStat = dbCheckRwrdHoldStat.Limit(1).Find(&rwrdDataCnt)
+	if err := dbCheckRwrdHoldStat.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->dbCheckRwrdHoldStat.Find(1)")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
@@ -69,9 +89,29 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
+	// 회원스테이킹보상보유현황 데이터가 없으면 생성
+	if rwrdDataCnt == 0 {
+		rwrdHoldStatInfo := dbmlmafiastk.MmbStkRwrdHoldStat{
+			MmbRegId:    pMmbInfo.MmbRegId,
+			BlkchnDvCd:  nftCrd.BlkchnDvCd,
+			CoinTknCd:   bcnmafiacommon.CoinTknKlayMafi,
+			TotRwrdQnt:  decimal.Zero,
+			TotWitdrQnt: decimal.Zero,
+			Regdt:       srvrTime,
+		}
+
+		if err := tx.Create(&rwrdHoldStatInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+			return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+		}
+	}
+
 	var regSeq int64
 	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
@@ -86,9 +126,17 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		Regdt:         srvrTime,
 	}
 
-	dbStkHistInfo := db.Omit("stk_reledt, moddt").Create(&stkHist)
+	dbStkHistInfo := tx.Omit("stk_reledt, moddt").Create(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Commit")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
