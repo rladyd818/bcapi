@@ -6,9 +6,11 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapmt "bcapi/com/bizmodels/mafia/pmt"
 	"bcapi/lib/utility"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	dbmlmafiapmt "bcapi/database/dbmodels/mafia/pmt"
@@ -28,7 +30,7 @@ func PmtMetdListInqReqInfo(db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdList
 	dbMmbLegtPmtMetdInfo := db.Select("pmt_metd_no, pmt_metd_nm, pmt_metd_reg_no, rps_pmt_metd_yn as rps_pmt_yn, srt_seq")
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Table("mmb_legt_pmt_metd_info")
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mmb_reg_id = ? AND pmt_metd_st_cd = 'PM00200002'", pMmbInfo.MmbRegId)
-	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Scopes(utility.MblePaginate(int(pPmtMetdListInq.PageNo), int(pPmtMetdListInq.Pagerecnum), "srt_seq AESC"))
+	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Scopes(utility.MblePaginate(int(pPmtMetdListInq.PageNo), int(pPmtMetdListInq.Pagerecnum), "srt_seq ASC"))
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Scan(&ret.PmtMetdList)
 	if err := dbMmbLegtPmtMetdInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PmtMetdListInqReqInfo-->Scan")
@@ -149,14 +151,14 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
 	}
 
+	legtPmtMetdInfo.PmtMetdNm = *registRes.Content.IssuerCardType
+	legtPmtMetdInfo.PmtTkn = *registRes.Content.BillingToken
+	legtPmtMetdInfo.PmtMetdStCd = "PM00200002"
+	legtPmtMetdInfo.PmtMetdRegNo = *registRes.Content.ID
+	legtPmtMetdInfo.Moddt = sql.NullTime{Valid: true, Time: srvrTime}
+
 	// 결제수단 업데이트 (사용)
-	if err := db.Table("mmb_legt_pmt_metd_info").Updates(map[string]interface{}{
-		"pmt_metd_nm":     *registRes.Content.IssuerCardType,
-		"pmt_tkn":         *registRes.Content.BillingToken,
-		"pmt_metd_st_cd":  "PM00200002",
-		"pmt_metd_reg_no": registRes.Content.ApprovalNumber,
-		"moddt":           srvrTime,
-	}).Error; err != nil {
+	if err := db.Table("mmb_legt_pmt_metd_info").Updates(legtPmtMetdInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Updates")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002, err.Error())
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
@@ -192,18 +194,44 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 		}
 	}()
 
-	// 결제수단 상태 변경 (삭제)
+	// 결제수단 상태 변경 (삭제, 대표카드 지움)
 	dbBillkeyDelete := tx.Table("mmb_legt_pmt_metd_info")
 	dbBillkeyDelete = dbBillkeyDelete.Where("mmb_reg_id = ? AND pmt_metd_no = ?", pMmbInfo.MmbRegId, pCrdtcrdDel.PmtMetdNo)
 	dbBillkeyDelete = dbBillkeyDelete.Updates(map[string]interface{}{
-		"pmt_metd_st_cd": "PM00200004",
-		"moddt":          srvrTime,
+		"pmt_metd_st_cd":  "PM00200004",
+		"rps_pmt_metd_yn": "N",
+		"moddt":           srvrTime,
 	})
 	if err := dbBillkeyDelete.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Updates")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600004, err.Error())
 		return false, bcnmafiacommon.E001600004, bcnmafiacommon.E001600004Msg
+	}
+
+	// '사용'상태로 등록되어있는 다른 신용카드가 있는지 확인
+	var pmtMetdRemainInfo dbmlmafiapmt.MmbLegtPmtMetdInfo
+	dbRemainInfo := tx.Table("mmb_legt_pmt_metd_info")
+	dbRemainInfo = dbRemainInfo.Where("mmb_reg_id = ? AND pmt_metd_no != ? AND pmt_metd_st_cd = 'PM00200002'", pMmbInfo.MmbRegId, pCrdtcrdDel.PmtMetdNo)
+	dbRemainInfo = dbRemainInfo.Order("srt_seq ASC").Limit(1).Find(&pmtMetdRemainInfo)
+	if err := dbRemainInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Find")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600003, err.Error())
+		return false, bcnmafiacommon.E001600003, bcnmafiacommon.E001600003Msg
+	}
+
+	// 삭제처리한 카드가 대표카드로 설정되어있는 경우
+	if strings.Compare(mmbLegtPmtMetdInfo.RpsPmtMetdYn, "Y") == 0 && dbRemainInfo.RowsAffected > 0 {
+
+		// '사용'상태로 등록되어 있는 카드중에 등록된 시기가 가장 빠른 카드를 대표카드로 재설정
+		pmtMetdRemainInfo.RpsPmtMetdYn = "Y"
+		if err := tx.Table("mmb_legt_pmt_metd_info").Updates(&pmtMetdRemainInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Updates")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600003, err.Error())
+			return false, bcnmafiacommon.E001600003, bcnmafiacommon.E001600003Msg
+		}
 	}
 
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
@@ -234,7 +262,7 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 
 	// pg에 등록한 빌링키 등록취소
 	cancelInfo := utility.BillKeyCancelReq{
-		BillingToken: "빌링키",
+		BillingToken: mmbLegtPmtMetdInfo.PmtTkn,
 		Payload:      "",
 	}
 	err, cancelRes := utility.BillKeyApiRequest(loginRes.Content.AccessToken, "billkeycancel", cancelInfo)
@@ -279,7 +307,7 @@ func RpsPmtMetdSettpReqJob(db *gorm.DB, pRpsPmtMetdSettp *bmlmafiapmt.RpsPmtMetd
 	}()
 
 	// 기존에 등록된 대표 결제 수단은 등록해제
-	if err := tx.Table("mmb_legt_pmt_metd_info").Where("mmb_info = ? AND rps_pmt_metd_yn = 'Y'", pMmbInfo.MmbRegId).Updates(map[string]interface{}{
+	if err := tx.Table("mmb_legt_pmt_metd_info").Where("mmb_reg_id = ? AND rps_pmt_metd_yn = 'Y'", pMmbInfo.MmbRegId).Updates(map[string]interface{}{
 		"rps_pmt_metd_yn": "N",
 		"moddt":           srvrTime,
 	}).Error; err != nil {
@@ -290,7 +318,7 @@ func RpsPmtMetdSettpReqJob(db *gorm.DB, pRpsPmtMetdSettp *bmlmafiapmt.RpsPmtMetd
 	}
 
 	// 새롭게 대표 결제 수단으로 등록
-	if err := tx.Table("mmb_legt_pmt_metd_info").Where("mmb_info = ? AND pmt_metd_no = ?", pMmbInfo.MmbRegId, pRpsPmtMetdSettp.PmtMetdNo).Updates(map[string]interface{}{
+	if err := tx.Table("mmb_legt_pmt_metd_info").Where("mmb_reg_id = ? AND pmt_metd_no = ?", pMmbInfo.MmbRegId, pRpsPmtMetdSettp.PmtMetdNo).Updates(map[string]interface{}{
 		"rps_pmt_metd_yn": "Y",
 		"moddt":           srvrTime,
 	}).Error; err != nil {

@@ -32,10 +32,11 @@ import (
 
 // RnwCartMmbGrd
 // @Summary : 맴버의 카르텔 등급을 갱신
-// @Description : 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 재산정 후 업데이트. 응답은 등급등록아이디 및 등급명이 필요할 수 있으므로 카르텔회원등급 테이블의 모든 컬럼을 응답
+// @Description : 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 재산정 후 업데이트.
+// 운영자가 등급체계를 변경한 경우 카르텔가입정보 테이블에 모든회원들의 등급이 일괄 반영되지 않고 카르텔 번호를 요청정보로하는 모든 API에서 등급을 갱신하도록 서비스를 추가하도록 설계함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 // @Return cartMmbGrd dbmlmafiacart.CartMmbGrd, enc *utility.ErrNCode
-func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RnwCartGrdInfo, enc *utility.ErrNCode) {
+func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RnwCartGrdInfo) {
 	var (
 		cartMmbGrdInfos      []bmlmafiacart.CartMmbGrdInfo
 		resultCartMmbGrdInfo bmlmafiacart.CartMmbGrdInfo
@@ -47,6 +48,7 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 
 		crdValid, subQueryNftQnt *gorm.DB
 
+		enc *utility.ErrNCode
 		err error
 	)
 
@@ -139,11 +141,22 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		}
 	}
 
+	// 응답정보 - 카르텔가입정보를 갱신하기 전 미리 응답정보를 생성
+	// 아래 로직에서 이전등급과 비교 후 달라진 경우 갱신여부를 변경. 등급비교 전후 둘다 등급정보를 동일하게 응답하기 때문
+	refreshCartMmbGrd.CartGrdRnwYn = bcnmafiacart.FlagN
+	refreshCartMmbGrd.CartNo = resultCartMmbGrdInfo.CartNo
+	refreshCartMmbGrd.MmbNo = cartNEnty_v2.MmbNo
+	refreshCartMmbGrd.CartMmbGrdNo = resultCartMmbGrdInfo.CartMmbGrdNo
+	refreshCartMmbGrd.CartMmbGrdNm = resultCartMmbGrdInfo.CartMmbGrdNm
+
 	// 이전 등급과의 비교
 	if strings.Compare(mmbNtryCartInfo.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId) == 0 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, nil)
 		return
 	}
+
+	// 카르텔 등급 갱신 여부
+	refreshCartMmbGrd.CartGrdRnwYn = bcnmafiacart.FlagY
 
 	// 카르텔 등급 갱신
 	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
@@ -160,10 +173,6 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201141, bcnmafiacommon.E001201141Caus, bcnmafiacommon.E001201141Msg, err)
 		return
 	}
-
-	refreshCartMmbGrd.CartNo = resultCartMmbGrdInfo.CartNo
-	refreshCartMmbGrd.CartMmbGrdNo = resultCartMmbGrdInfo.CartMmbGrdNo
-	refreshCartMmbGrd.CartMmbGrdNm = resultCartMmbGrdInfo.CartMmbGrdNm
 
 	return
 }
@@ -2574,9 +2583,9 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description :
 // @Paramdb *gorm.DB, pRequest *bmlmafiacart.CartMenuBkmkRegReq
 // @Return bmlmafiacart.CartMenuBkmkRegReply, bool, string, string
-func CartMenuBkmkReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMenuBkmkRegReq) (bmlmafiacart.CartMenuBkmkRegReply, bool, string, string) {
+func CartMenuBkmkReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMenuBkmkRegReq) (bmlmafiacart.CartMenuBkmkRegReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.CartMenuBkmkRegReply
+		reply            bmlmafiacart.CartMenuBkmkRegReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		mmbCartBrdBkmk   dbmlmafiacart.MmbCartBrdBkmk
 		err              error
@@ -2677,7 +2686,7 @@ func CartMenuBkmkReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 // @Paramdb *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnMmbListInqReq
 // @Return bmlmafiacart.CartIvtnMmbListInqReply, bool, string, string
-func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnMmbListInqReq) (bmlmafiacart.CartIvtnMmbListInqReply, bool, string, string) {
+func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnMmbListInqReq) (bmlmafiacart.CartIvtnMmbListInqReply_v2, bool, string, string) {
 	var (
 		srvrTime     time.Time
 		crdValid     *gorm.DB
@@ -2686,7 +2695,7 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		err          error
 		enc          *utility.ErrNCode
 		mmbList      []bmlmafiacart.MmbForCartIvtnMmbListInq
-		reply        bmlmafiacart.CartIvtnMmbListInqReply
+		reply        bmlmafiacart.CartIvtnMmbListInqReply_v2
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		escStr       = bcnmafiacart.EscStr
 
@@ -2791,9 +2800,9 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 // @Description : 초대자는 초대대상자를 1주일에 한번만 초대 가능. 초대자는 초대대상이 다를 경우 날짜 제한없이 모두 초대 가능함. 가입대기인 회원은 초대 안됨. 초대 후 알림으로 메시지 전달됨.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnReqReq
 // @Return bmlmafiacart.CartIvtnReqReply, bool, string, string
-func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnReqReq) (bmlmafiacart.CartIvtnReqReply, bool, string, string) {
+func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartIvtnReqReq) (bmlmafiacart.CartIvtnReqReply_v2, bool, string, string) {
 	var (
-		reply         bmlmafiacart.CartIvtnReqReply
+		reply         bmlmafiacart.CartIvtnReqReply_v2
 		cartNEnty_v2  bmlmafiacart.CartNEnty_v2
 		frndCartNEnty bmlmafiacart.CartNEnty_v2 // 초대 대상회원의 카르텔가입정보
 		frndMmbInfo   *bmlmafiamem.MmbInfo      // 초대 대상회원정보
@@ -3065,9 +3074,9 @@ func getCartMmbGrdFromDvCd(pCartMmbGrds []dbmlmafiacart.CartMmbGrd, pCartMmbDvCd
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdRegReq_v2
 // @Return bmlmafiacart.BrdRegReply, bool, string, string
-func BrdReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdRegReq_v2) (bmlmafiacart.BrdRegReply, bool, string, string) {
+func BrdReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdRegReq_v2) (bmlmafiacart.BrdRegReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.BrdRegReply
+		reply            bmlmafiacart.BrdRegReply_v2
 		cartNEnty_v2     bmlmafiacart.CartNEnty_v2
 		cart             dbmlmafiacart.Cart
 		cartBrd          dbmlmafiacart.CartBrd
@@ -3291,9 +3300,9 @@ func BrdReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdChgReq_v2
 // @Return bmlmafiacart.BrdChgReply, bool, string, string
-func BrdChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdChgReq_v2) (bmlmafiacart.BrdChgReply, bool, string, string) {
+func BrdChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdChgReq_v2) (bmlmafiacart.BrdChgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.BrdChgReply
+		reply            bmlmafiacart.BrdChgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartBrd          dbmlmafiacart.CartBrd
 		cartBrdAuthInfo  dbmlmafiacart.CartBrdAuthInfo
@@ -3498,9 +3507,9 @@ func BrdChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdDelReq
 // @Return bmlmafiacart.BrdDelReply, bool, string, string
-func BrdDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdDelReq) (bmlmafiacart.BrdDelReply, bool, string, string) {
+func BrdDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdDelReq) (bmlmafiacart.BrdDelReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.BrdDelReply
+		reply            bmlmafiacart.BrdDelReply_v2
 		cartBrd          dbmlmafiacart.CartBrd
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		err              error
@@ -3626,9 +3635,9 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdListIdxChgReq
 // @Return bmlmafiacart.BrdListIdxChgReply, bool, string, string
-func BrdListIdxChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdListIdxChgReq) (bmlmafiacart.BrdListIdxChgReply, bool, string, string) {
+func BrdListIdxChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdListIdxChgReq) (bmlmafiacart.BrdListIdxChgReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacart.BrdListIdxChgReply
+		reply        bmlmafiacart.BrdListIdxChgReply_v2
 		cartBrd      dbmlmafiacart.CartBrd
 		cartBrds     []dbmlmafiacart.CartBrd
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
@@ -3738,9 +3747,9 @@ func BrdListIdxChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentListInqReq
 // @Return bmlmafiacart.PostComentListInqReply, bool, string, string
-func PostComentListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentListInqReq) (bmlmafiacart.PostComentListInqReply, bool, string, string) {
+func PostComentListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentListInqReq) (bmlmafiacart.PostComentListInqReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostComentListInqReply
+		reply            bmlmafiacart.PostComentListInqReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		comments         []bmlmafiacart.ComentForPostComentListInq
 		postComent       dbmlmafiacart.PostComent
@@ -3875,9 +3884,9 @@ func PostComentListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentRegReq
 // @Return bmlmafiacart.PostComentRegReply, bool, string, string
-func PostComentReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentRegReq) (bmlmafiacart.PostComentRegReply, bool, string, string) {
+func PostComentReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentRegReq) (bmlmafiacart.PostComentRegReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostComentRegReply
+		reply            bmlmafiacart.PostComentRegReply_v2
 		postNBlk         bmlmafiacart.PostNBlk
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		comment          dbmlmafiacart.PostComent
@@ -4121,9 +4130,9 @@ func PostComentReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentChgReq
 // @Return bmlmafiacart.PostComentChgReply, bool, string, string
-func PostComentChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentChgReq) (bmlmafiacart.PostComentChgReply, bool, string, string) {
+func PostComentChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentChgReq) (bmlmafiacart.PostComentChgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostComentChgReply
+		reply            bmlmafiacart.PostComentChgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		comment          dbmlmafiacart.PostComent
 		post             dbmlmafiacart.CartPost
@@ -4214,9 +4223,9 @@ func PostComentChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentDelReq
 // @Return bmlmafiacart.PostComentDelReply, bool, string, string
-func PostComentDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentDelReq) (bmlmafiacart.PostComentDelReply, bool, string, string) {
+func PostComentDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentDelReq) (bmlmafiacart.PostComentDelReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostComentDelReply
+		reply            bmlmafiacart.PostComentDelReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		postComment      dbmlmafiacart.PostComent
 		post             dbmlmafiacart.CartPost
@@ -4370,9 +4379,9 @@ func PostComentDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentDclReq
 // @Return bmlmafiacart.PostComentDclReply, bool, string, string
-func PostComentDcl_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentDclReq) (bmlmafiacart.PostComentDclReply, bool, string, string) {
+func PostComentDcl_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentDclReq) (bmlmafiacart.PostComentDclReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostComentDclReply
+		reply            bmlmafiacart.PostComentDclReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		commentDcl       dbmlmafiacart.MmbPostComentDcl
 		comment          dbmlmafiacart.PostComent
@@ -4451,9 +4460,9 @@ func PostComentDcl_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq
 // @Return bmlmafiacart.PostComentInfoInqReply, bool, string, string
-func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq) (bmlmafiacart.PostComentInfoInqReply, bool, string, string) {
+func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq) (bmlmafiacart.PostComentInfoInqReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostComentInfoInqReply
+		reply            bmlmafiacart.PostComentInfoInqReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		post             dbmlmafiacart.CartPost
 		err              error
@@ -4538,9 +4547,9 @@ func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyRegChgReq
 // @Return bmlmafiacart.PostSymptyRegChgReply, bool, string, string
-func PostSymptyRegChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyRegChgReq) (bmlmafiacart.PostSymptyRegChgReply, bool, string, string) {
+func PostSymptyRegChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyRegChgReq) (bmlmafiacart.PostSymptyRegChgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostSymptyRegChgReply
+		reply            bmlmafiacart.PostSymptyRegChgReply_v2
 		postNBlk         bmlmafiacart.PostNBlk
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		sympty           dbmlmafiacart.MmbPostSympty
@@ -4712,9 +4721,9 @@ func PostSymptyRegChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyInqReq
 // @Return bmlmafiacart.PostSymptyInqReply, bool, string, string
-func PostSymptyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyInqReq) (bmlmafiacart.PostSymptyInqReply, bool, string, string) {
+func PostSymptyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostSymptyInqReq) (bmlmafiacart.PostSymptyInqReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostSymptyInqReply
+		reply            bmlmafiacart.PostSymptyInqReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		symptyList       []bmlmafiacart.SymptyForPostSymptyInq
 		err              error
@@ -4769,9 +4778,9 @@ func PostSymptyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Description : 게시판의 목록을 조회하는 것 자체는 권한을 확인하지 않고 조회할 수 있게 변경함. 과거에는 게시판의 등록/이동을 위한 기능으로 생각하여 권한체크가 있었음. 권한 개편 이후로는 게시판에 대한 행위 자체의 API 에서 권한을 검증하고 있으므로 여기서는 권한 체크하지 않도록 함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RegBrdInqReq
 // @Return bmlmafiacart.RegBrdInqReply, bool, string, string
-func RegBrdInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RegBrdInqReq) (bmlmafiacart.RegBrdInqReply, bool, string, string) {
+func RegBrdInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RegBrdInqReq) (bmlmafiacart.RegBrdInqReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacart.RegBrdInqReply
+		reply        bmlmafiacart.RegBrdInqReply_v2
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		brds         []bmlmafiacart.BrdForRegBrdInq
 		err          error
@@ -4827,9 +4836,9 @@ func RegBrdInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq
 // @Return bmlmafiacart.PostInfoInqReply, bool, string, string
-func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReply, bool, string, string) {
+func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacart.PostInfoInqReply
+		reply        bmlmafiacart.PostInfoInqReply_v2
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		post         bmlmafiacart.PostInfoForPostInfoInq
 		votsNItems   []bmlmafiacart.VotNItemForPostInfoInq
@@ -5171,9 +5180,9 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description :
 // @Param db *gorm.DB, mmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReq
 // @Return bmlmafiacart.PostRegReply, bool, string, string
-func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReq) (bmlmafiacart.PostRegReply, bool, string, string) {
+func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReq) (bmlmafiacart.PostRegReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostRegReply
+		reply            bmlmafiacart.PostRegReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		ntryCart         dbmlmafiacart.MmbNtryCartInfo
@@ -5512,9 +5521,9 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq
 // @Return bmlmafiacart.PostChgReply, bool, string, string
-func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq) (bmlmafiacart.PostChgReply, bool, string, string) {
+func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq) (bmlmafiacart.PostChgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostChgReply
+		reply            bmlmafiacart.PostChgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		postFile         dbmlmafiacart.PostFile
@@ -5712,9 +5721,9 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDelReq
 // @Return bmlmafiacart.PostDelReply, bool, string, string
-func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDelReq) (bmlmafiacart.PostDelReply, bool, string, string) {
+func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDelReq) (bmlmafiacart.PostDelReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostDelReply
+		reply            bmlmafiacart.PostDelReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		srvrTime         time.Time
@@ -5788,9 +5797,9 @@ func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostMvgReq
 // @Return bmlmafiacart.PostMvgReply, bool, string, string
-func PostMvg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostMvgReq) (bmlmafiacart.PostMvgReply, bool, string, string) {
+func PostMvg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostMvgReq) (bmlmafiacart.PostMvgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostMvgReply
+		reply            bmlmafiacart.PostMvgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		regIds           bmlmafiacart.RegIdsForPostMvg
 		post             *dbmlmafiacart.CartPost
@@ -6093,9 +6102,9 @@ func BrdInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdPostListInqReq
 // @Return bmlmafiacart.BrdPostListInqReply, bool, string, string
-func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdPostListInqReq) (bmlmafiacart.BrdPostListInqReply, bool, string, string) {
+func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdPostListInqReq) (bmlmafiacart.BrdPostListInqReply_v2, bool, string, string) {
 	var (
-		reply          bmlmafiacart.BrdPostListInqReply
+		reply          bmlmafiacart.BrdPostListInqReply_v2
 		cartNEnty_v2   bmlmafiacart.CartNEnty_v2
 		postNFiles     []bmlmafiacart.PostNFileForBrdPostListInq
 		err            error
@@ -6271,10 +6280,10 @@ func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDclReq
 // @Return bmlmafiacart.PostDclReply, bool, string, string
-func PostDcl_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDclReq) (bmlmafiacart.PostDclReply, bool, string, string) {
+func PostDcl_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDclReq) (bmlmafiacart.PostDclReply_v2, bool, string, string) {
 
 	var (
-		reply            bmlmafiacart.PostDclReply
+		reply            bmlmafiacart.PostDclReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 
 		mmbPostDcl dbmlmafiacart.MmbPostDcl
@@ -6577,9 +6586,9 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq
 // @Return bmlmafiacart.CartNotiMttrInfoInqReply, bool, string, string
-func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq) (bmlmafiacart.CartNotiMttrInfoInqReply, bool, string, string) {
+func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq) (bmlmafiacart.CartNotiMttrInfoInqReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.CartNotiMttrInfoInqReply
+		reply            bmlmafiacart.CartNotiMttrInfoInqReply_v2
 		cartNEnty_v2     bmlmafiacart.CartNEnty_v2
 		noticemttr       bmlmafiacart.NoticemttrsInfoForCartNotiMttrInfoInq
 		votsNItems       []bmlmafiacart.VotNItemForCartNotiMttrInfoInq
@@ -6906,10 +6915,10 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq
 // @Return bmlmafiacart.CartNotiMttrRegReply, bool, string, string
-func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq) (bmlmafiacart.CartNotiMttrRegReply, bool, string, string) {
+func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq) (bmlmafiacart.CartNotiMttrRegReply_v2, bool, string, string) {
 
 	var (
-		reply            bmlmafiacart.CartNotiMttrRegReply
+		reply            bmlmafiacart.CartNotiMttrRegReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		ntryCart         dbmlmafiacart.MmbNtryCartInfo
@@ -7265,9 +7274,9 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReq
 // @Return bmlmafiacart.CartNotiMttrChgReply, bool, string, string
-func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReq) (bmlmafiacart.CartNotiMttrChgReply, bool, string, string) {
+func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReq) (bmlmafiacart.CartNotiMttrChgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.CartNotiMttrChgReply
+		reply            bmlmafiacart.CartNotiMttrChgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		postFile         dbmlmafiacart.PostFile
@@ -7467,9 +7476,9 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrDelReq
 // @Return bmlmafiacart.CartNotiMttrDelReply, bool, string, string
-func CartNotiMttrDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrDelReq) (bmlmafiacart.CartNotiMttrDelReply, bool, string, string) {
+func CartNotiMttrDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrDelReq) (bmlmafiacart.CartNotiMttrDelReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.CartNotiMttrDelReply
+		reply            bmlmafiacart.CartNotiMttrDelReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		srvrTime         time.Time
@@ -7555,9 +7564,9 @@ func CartNotiMttrDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherListInqReq
 // @Return bmlmafiacart.OnlneCherListInqReply, bool, string, string
-func OnlneCherListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherListInqReq) (bmlmafiacart.OnlneCherListInqReply, bool, string, string) {
+func OnlneCherListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherListInqReq) (bmlmafiacart.OnlneCherListInqReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacart.OnlneCherListInqReply
+		reply        bmlmafiacart.OnlneCherListInqReply_v2
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		posts        []bmlmafiacart.PostForOnlneCherListInq
 		err          error
@@ -7657,9 +7666,9 @@ func OnlneCherListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherInfoInqReq
 // @Return bmlmafiacart.OnlneCherInfoInqReply, bool, string, string
-func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherInfoInqReq) (bmlmafiacart.OnlneCherInfoInqReply, bool, string, string) {
+func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherInfoInqReq) (bmlmafiacart.OnlneCherInfoInqReply_v2, bool, string, string) {
 	var (
-		reply         bmlmafiacart.OnlneCherInfoInqReply
+		reply         bmlmafiacart.OnlneCherInfoInqReply_v2
 		cartNEnty_v2  bmlmafiacart.CartNEnty_v2
 		onlneCherInfo bmlmafiacart.OnlneCherInfoForOnlneCherInfoInq
 		comments      []bmlmafiacart.ComentForOnlneCherInfoInq
@@ -7908,9 +7917,9 @@ func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherRegReq
 // @Return bmlmafiacart.OnlneCherRegReply, bool, string, string
-func OnlneCherReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherRegReq) (bmlmafiacart.OnlneCherRegReply, bool, string, string) {
+func OnlneCherReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherRegReq) (bmlmafiacart.OnlneCherRegReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.OnlneCherRegReply
+		reply            bmlmafiacart.OnlneCherRegReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		ntryCart         dbmlmafiacart.MmbNtryCartInfo
@@ -8086,9 +8095,9 @@ func OnlneCherReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherChgReq
 // @Return bmlmafiacart.OnlneCherChgReply, bool, string, string
-func OnlneCherChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherChgReq) (bmlmafiacart.OnlneCherChgReply, bool, string, string) {
+func OnlneCherChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherChgReq) (bmlmafiacart.OnlneCherChgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.OnlneCherChgReply
+		reply            bmlmafiacart.OnlneCherChgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		srvrTime         time.Time
@@ -8193,9 +8202,9 @@ func OnlneCherChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherDelReq
 // @Return bmlmafiacart.OnlneCherDelReply, bool, string, string
-func OnlneCherDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherDelReq) (bmlmafiacart.OnlneCherDelReply, bool, string, string) {
+func OnlneCherDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.OnlneCherDelReq) (bmlmafiacart.OnlneCherDelReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.OnlneCherDelReply
+		reply            bmlmafiacart.OnlneCherDelReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		srvrTime         time.Time

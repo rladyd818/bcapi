@@ -388,16 +388,16 @@ func (CartCtgrSaleInfo) TableName() string {
 
 // SaleLegtPriceInfo : 판매법정화폐가격정보
 type SaleLegtPriceInfo struct {
-	SaleNftCrdRegId string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
-	RegSeq          int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
-	LegtDvCd        string         `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
-	SaleStrdt       time.Time      `json:"sl_startdt" gorm:"column:sale_strdt"`                               //판매시작일
-	SaleEnddt       time.Time      `json:"sl_enddate" gorm:"column:sale_enddt"`                               //판매종료일
-	SalePrice       int64          `json:"sl_price" gorm:"column:sale_price"`                                 //판매가격
-	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    //등록일
-	Regr            string         `json:"regusr" gorm:"column:regr"`                                         //등록자
-	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
-	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
+	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	RegSeq          int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
+	LegtDvCd        string    `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
+	SaleStrdt       time.Time `json:"sl_startdt" gorm:"column:sale_strdt"`                               //판매시작일
+	SaleEnddt       time.Time `json:"sl_enddate" gorm:"column:sale_enddt"`                               //판매종료일
+	SalePrice       int64     `json:"sl_price" gorm:"column:sale_price"`                                 //판매가격
+	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string    `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자
 }
 
 // TableName : sale_legt_price_info
@@ -407,16 +407,16 @@ func (SaleLegtPriceInfo) TableName() string {
 
 // SaleLegtPriceDcInfo : 판매법정화폐가격할인정보
 type SaleLegtPriceDcInfo struct {
-	SaleNftCrdRegId string          `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
-	RegSeq          int64           `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
-	LegtDvCd        string          `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
-	DcStrdt         time.Time       `json:"dc_startdt" gorm:"column:dc_strdt"`                                 //할인시작일
-	DcEnddt         time.Time       `json:"dc_enddate" gorm:"column:dc_enddt"`                                 //할인종료일
-	Dcrt            decimal.Decimal `json:"dicntrate" gorm:"column:dcrt"`                                      //할인율
-	Regdt           time.Time       `json:"registdate" gorm:"column:regdt"`                                    //등록일
-	Regr            string          `json:"regusr" gorm:"column:regr"`                                         //등록자
-	Moddt           sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                       //수정일
-	Modifr          sql.NullString  `json:"modusr" gorm:"column:modifr"`                                       //수정자
+	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	RegSeq          int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
+	LegtDvCd        string    `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
+	DcStrdt         time.Time `json:"dc_startdt" gorm:"column:dc_strdt"`                                 //할인시작일
+	DcEnddt         time.Time `json:"dc_enddate" gorm:"column:dc_enddt"`                                 //할인종료일
+	Dcrt            int64     `json:"dicntrate" gorm:"column:dcrt"`                                      //할인율
+	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string    `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자                                    //수정자
 }
 
 // TableName : sale_legt_price_dc_info
