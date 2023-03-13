@@ -14,7 +14,7 @@ type MmbLegtPmtMetdInfo struct {
 	PmtMetdNm    string         `json:"payment_mthd_name" gorm:"column:pmt_metd_nm"`                    //결제수단명
 	PmtMetdStCd  string         `json:"payment_mthd_state_code" gorm:"column:pmt_metd_st_cd"`           //결제수단상태코드
 	PmtMetdRegNo string         `json:"payment_mthd_reg_number" gorm:"column:pmt_metd_reg_no"`          //결제수단등록번호
-	PmtTkn       int64          `json:"payment_token" gorm:"column:pmt_tkn"`                            //결제토큰
+	PmtTkn       string         `json:"payment_token" gorm:"column:pmt_tkn"`                            //결제토큰
 	RpsPmtMetdYn string         `json:"representation_payment_mthd_fg" gorm:"column:rps_pmt_metd_yn"`   //대표결제수단여부
 	SrtSeq       int64          `json:"sort_seqen" gorm:"column:srt_seq"`                               //정렬순서
 	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                                 //등록일
