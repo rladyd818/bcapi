@@ -70,6 +70,10 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 		}
 
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
+		// 등급 갱신
+		if resultFlag {
+			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq).CartNo)
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
