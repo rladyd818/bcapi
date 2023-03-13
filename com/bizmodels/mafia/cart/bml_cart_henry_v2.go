@@ -19,16 +19,24 @@ type CartMmbGrdInfo struct {
 	SumNftHoldQntScor int64  `json:"sum_nft_holding_quantity_score" gorm:"sum_column:nft_hold_qnt_scor"` //NFT보유수량과 카르텔점수의 합
 }
 
-// RefreshCartMmbGrd : 카르텔 등급 변경 안내
-type RefreshCartMmbGrd struct {
+// RnwCartGrdInfo : 카르텔 등급 변경 안내
+type RnwCartGrdInfo struct {
 	CartNo       string `json:"cartl_number"`                                            //카르텔번호
 	CartMmbGrdNo string `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`   //카르텔회원등급명
 }
 
+// CartUnfySrchReq "CART-02-001	카르텔 통합 검색"
+type CartUnfySrchReply_v2 struct {
+	UsrSrchRslt      []UsrSrchRsltForCartUnfySrch      `json:"user_search_result"`       //사용자검색결과
+	CartPostSrchRslt []CartPostSrchRsltForCartUnfySrch `json:"cartl_post_search_result"` //카르텔게시물검색결과
+	RnwCartGrdInfo   RnwCartGrdInfo                    `json:"rnwl_cartl_grade_info"`    //갱신카르텔등급정보
+}
+
 // CartMmbSrchReply_v2 "CART-02-002	카르텔 회원 검색"
 type CartMmbSrchReply_v2 struct {
-	MmbList []MmbForCartMmbSrch_v2 `json:"member_list"` //회원목록
+	MmbList        []MmbForCartMmbSrch_v2 `json:"member_list"`           //회원목록
+	RnwCartGrdInfo RnwCartGrdInfo         `json:"rnwl_cartl_grade_info"` //갱신카르텔등급정보
 }
 
 // MmbForCartMmbSrch_v2 회원목록
@@ -40,12 +48,38 @@ type MmbForCartMmbSrch_v2 struct {
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`   //카르텔회원등급명
 }
 
+// CartPostSrchReq "CART-02-003	카르텔 게시물 검색"
+type CartPostSrchReply_v2 struct {
+	PostList       []PostForCartPostSrch `json:"post_list"`             //게시물목록
+	RnwCartGrdInfo RnwCartGrdInfo        `json:"rnwl_cartl_grade_info"` //갱신카르텔등급정보
+}
+
+// CartMainInfoInqReq "CART-03-001	카르텔 메인 정보 조회"
+type CartMainInfoInqReply_v2 struct {
+	RcmdCartList   []RcmdCartForCartMainInfoInq `json:"recom_cartl_list"`       //추천카르텔목록
+	MmbCartList    []MmbCartForCartMainInfoInq  `json:"member_cartl_list"`      //회원카르텔목록
+	CartOpenPosbYn string                       `json:"cartl_open_possible_fg"` //카르텔개설가능여부
+	RnwCartGrdInfo RnwCartGrdInfo               `json:"rnwl_cartl_grade_info"`  //갱신카르텔등급정보
+}
+
+// RcmdCartListInqReq "CART-03-002	추천 카르텔 목록 조회"
+type RcmdCartListInqReply_v2 struct {
+	RcmdCartList   []RcmdCartForRcmdCartListInq `json:"recom_cartl_list"`      //추천카르텔목록
+	RnwCartGrdInfo RnwCartGrdInfo               `json:"rnwl_cartl_grade_info"` //갱신카르텔등급정보
+}
+
 // CartInfoInqReq_v2 "CART-04-001	카르텔 정보 조회"
 type CartInfoInqReply_v2 struct {
 	CartInfoForCartInfoInq
-	NotiMttrList      []NotiMttrForCartInfoInq `json:"notice_mttrs_list"`    //공지사항목록
-	PostList          []PostForCartInfoInq     `json:"post_list"`            //게시물목록
-	RefreshCartMmbGrd RefreshCartMmbGrd        `json:"refresh_cart_mmb_grd"` //게시물목록
+	NotiMttrList   []NotiMttrForCartInfoInq `json:"notice_mttrs_list"`     //공지사항목록
+	PostList       []PostForCartInfoInq     `json:"post_list"`             //게시물목록
+	RnwCartGrdInfo RnwCartGrdInfo           `json:"rnwl_cartl_grade_info"` //갱신카르텔등급정보
+}
+
+// BltnAtclListInqReq "CART-04-002	게시물 목록 조회"
+type BltnAtclListInqReply_v2 struct {
+	PostList       []PostForBltnAtclListInq `json:"post_list"`             //게시물목록
+	RnwCartGrdInfo RnwCartGrdInfo           `json:"rnwl_cartl_grade_info"` //갱신카르텔등급정보
 }
 
 // CartMenuInqReply_v2 "CART-04-003	카르텔 메뉴 조회"

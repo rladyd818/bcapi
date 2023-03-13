@@ -30,12 +30,12 @@ import (
 - 게시판 내의 게시물에 대해 CRUD 등을 관리하는 것은 '카르텔 게시판 권한 정보' 테이블을 기준으로 함.
 */
 
-// RefreshCartMmbGrd
+// RnwCartMmbGrd
 // @Summary : 맴버의 카르텔 등급을 갱신
 // @Description : 해당 카르텔의 점수제도를 조회, 맴버의 정보(카르텔 NFT 보유수량 및 카르텔 점수)를 토대로 카르텔 등급을 재산정 후 업데이트. 응답은 등급등록아이디 및 등급명이 필요할 수 있으므로 카르텔회원등급 테이블의 모든 컬럼을 응답
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 // @Return cartMmbGrd dbmlmafiacart.CartMmbGrd, enc *utility.ErrNCode
-func RefreshCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RefreshCartMmbGrd, enc *utility.ErrNCode) {
+func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RnwCartGrdInfo, enc *utility.ErrNCode) {
 	var (
 		cartMmbGrdInfos      []bmlmafiacart.CartMmbGrdInfo
 		resultCartMmbGrdInfo bmlmafiacart.CartMmbGrdInfo
@@ -1045,9 +1045,9 @@ func AllCartListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartUnfySrchReq
 // @Return bmlmafiacart.CartUnfySrchReply, bool, string, string
-func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartUnfySrchReq) (bmlmafiacart.CartUnfySrchReply, bool, string, string) {
+func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartUnfySrchReq) (bmlmafiacart.CartUnfySrchReply_v2, bool, string, string) {
 	var (
-		reply          bmlmafiacart.CartUnfySrchReply
+		reply          bmlmafiacart.CartUnfySrchReply_v2
 		cartNEnty_v2   bmlmafiacart.CartNEnty_v2
 		users          []bmlmafiacart.UsrSrchRsltForCartUnfySrch
 		postsNFiles    []bmlmafiacart.CartPostNFileForCartUnfySrch
@@ -1360,9 +1360,9 @@ func CartMmbSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartPostSrchReq
 // @Return bmlmafiacart.CartPostSrchReply, bool, string, string
-func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartPostSrchReq) (bmlmafiacart.CartPostSrchReply, bool, string, string) {
+func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartPostSrchReq) (bmlmafiacart.CartPostSrchReply_v2, bool, string, string) {
 	var (
-		reply          bmlmafiacart.CartPostSrchReply
+		reply          bmlmafiacart.CartPostSrchReply_v2
 		cartNEnty_v2   bmlmafiacart.CartNEnty_v2
 		postsNFiles    []bmlmafiacart.PostNFileForCartPostSrch
 		err            error
@@ -1556,10 +1556,10 @@ func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Description : 권한확인 필요 없음. 카르텔 메인은 누구든 열람이 가능함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq
 // @Return bmlmafiacart.CartMainInfoInqReply, bool, string, string
-func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq) (bmlmafiacart.CartMainInfoInqReply, bool, string, string) {
+func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq) (bmlmafiacart.CartMainInfoInqReply_v2, bool, string, string) {
 
 	var (
-		reply          bmlmafiacart.CartMainInfoInqReply
+		reply          bmlmafiacart.CartMainInfoInqReply_v2
 		mmbCartLists   []bmlmafiacart.MmbCartForCartMainInfoInq
 		rcmdCarts      []bmlmafiacart.RcmdCartForCartMainInfoInq
 		err            error
@@ -1649,9 +1649,9 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // @Description : rcmd_cart 테이블 조회 - 관리자가 지정한 카르텔
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RcmdCartListInqReq
 // @Return bmlmafiacart.RcmdCartListInqReply, bool, string, string
-func RcmdCartListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RcmdCartListInqReq) (bmlmafiacart.RcmdCartListInqReply, bool, string, string) {
+func RcmdCartListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.RcmdCartListInqReq) (bmlmafiacart.RcmdCartListInqReply_v2, bool, string, string) {
 	var (
-		reply     bmlmafiacart.RcmdCartListInqReply
+		reply     bmlmafiacart.RcmdCartListInqReply_v2
 		rcmdCarts []bmlmafiacart.RcmdCartForRcmdCartListInq
 		err       error
 		enc       *utility.ErrNCode
@@ -2273,9 +2273,9 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // @Description :
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BltnAtclListInqReq
 // @Return bmlmafiacart.BltnAtclListInqReply, bool, string, string
-func BltnAtclListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BltnAtclListInqReq) (bmlmafiacart.BltnAtclListInqReply, bool, string, string) {
+func BltnAtclListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BltnAtclListInqReq) (bmlmafiacart.BltnAtclListInqReply_v2, bool, string, string) {
 	var (
-		reply          bmlmafiacart.BltnAtclListInqReply
+		reply          bmlmafiacart.BltnAtclListInqReply_v2
 		cartNEnty_v2   bmlmafiacart.CartNEnty_v2
 		postList       []bmlmafiacart.PostNFileForBltnAtclListInq
 		postFileList   []bmlmafiacart.PostFileForBltnAtclListInq

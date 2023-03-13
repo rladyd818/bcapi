@@ -173,6 +173,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/pinnumberlostmphonecertfcnumberrequest", pinNoLostCphoneCertNoReq) // MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
 
 		rgAppApiMem.POST("/membernotelistinquiry", MmbNotcListInqReq) // MEM-23-001 회원 알림 목록 조회 요청
+
+		// 신용카드관리
+		rgAppApiMem.POST("/paymentmthdlistinquiry", PmtMetdListInqReq)           // MEM-24-001 결제수단 목록 조회
+		rgAppApiMem.POST("/creditcardreg", CrdtcrdRegReq)                        // MEM-24-002 신용카드 등록
+		rgAppApiMem.POST("/creditcarddelete", CrdtcrdDelReq)                     // MEM-24-003 신용카드 삭제
+		rgAppApiMem.POST("/representationpaymentmthdsettup", RpsPmtMetdSettpReq) // MEM-24-004 대표 결제 수단 설정
 	}
 
 	// 지갑

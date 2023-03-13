@@ -1,10 +1,10 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"io/ioutil"
 	"net/http"
 	"net/url"
@@ -214,25 +214,21 @@ func DoClient(req *http.Request) ([]byte, *http.Response) {
 }
 
 // Login: 인증 -> 로그인
-func Login() (error, LoginRes) {
-	var secrets Secrets
-	value := GetSecretValue(GetSecretManagerClient(), useConfig.SecretName)
-	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
-		fmt.Println(err)
-		return err, LoginRes{}
-	}
+func Login(secrets Secrets) (error, LoginRes) {
 
 	reqBody := ConvertStructToBuff(LoginReq{UserID: secrets.ID, Password: secrets.PW})
 	u, err := url.Parse(baseURL)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Parse", "baseURL: ", baseURL)
+		PrintLog(nil, bcncommon.SystemLogError, "PG login url.Parse failed", err.Error())
 		return err, LoginRes{}
 	}
 	u.Path = path.Join(u.Path, "v1", "auth", "login")
 
 	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
 		return err, LoginRes{}
 	}
 	req.Header.Add("Content-Type", "application/json")
@@ -241,7 +237,8 @@ func Login() (error, LoginRes) {
 
 	var loginRes LoginRes
 	if err := json.Unmarshal(resData, &loginRes); err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
 		return err, LoginRes{}
 	}
 
@@ -252,7 +249,8 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 	reqBody := ConvertStructToBuff(reqInfo)
 	u, err := url.Parse(baseURL)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Parse", "baseURL: ", baseURL)
+		PrintLog(nil, bcncommon.SystemLogError, "PG BillKeyApiRequest url.Parse failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
 	u.Path = path.Join(u.Path, "v1", "pay", apiName)
@@ -260,7 +258,8 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 
 	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
 	req.Header.Add("Authorization", "bearer "+token)
@@ -270,122 +269,132 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 
 	var billKeycommonRes BillKeycommonRes
 	if err := json.Unmarshal(resData, &billKeycommonRes); err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
 
 	return nil, billKeycommonRes
 }
 
-// BillKeyRegist: 빌링키 거래 -> 빌링키 등록
-func BillKeyRegist(token string, billKeyRegistInfo BillKeyRegistReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyRegistInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeyregist")
+// // BillKeyRegist: 빌링키 거래 -> 빌링키 등록
+// func BillKeyRegist(token string, billKeyRegistInfo BillKeyRegistReq) (error, BillKeycommonRes) {
+// 	reqBody := ConvertStructToBuff(billKeyRegistInfo)
+// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeyregist")
 
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
+// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
+// 	if err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
+// 	req.Header.Add("Authorization", "bearer "+token)
+// 	resData, res := DoClient(req)
+// 	defer res.Body.Close()
 
-	var billKeyRegistRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyRegistRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
+// 	var billKeyRegistRes BillKeycommonRes
+// 	if err := json.Unmarshal(resData, &billKeyRegistRes); err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
 
-	return nil, billKeyRegistRes
-}
+// 	return nil, billKeyRegistRes
+// }
 
-// BillKeyQuery: 빌링키 거래 -> 빌링키 등록확인
-func BillKeyQuery(token string, billKeyQueryInfo BillKeyQueryReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyQueryInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeyquery")
+// // BillKeyQuery: 빌링키 거래 -> 빌링키 등록확인
+// func BillKeyQuery(token string, billKeyQueryInfo BillKeyQueryReq) (error, BillKeycommonRes) {
+// 	reqBody := ConvertStructToBuff(billKeyQueryInfo)
+// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeyquery")
 
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
+// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
+// 	if err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
+// 	req.Header.Add("Authorization", "bearer "+token)
+// 	resData, res := DoClient(req)
+// 	defer res.Body.Close()
 
-	var billKeyQueryRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyQueryRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
+// 	var billKeyQueryRes BillKeycommonRes
+// 	if err := json.Unmarshal(resData, &billKeyQueryRes); err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
 
-	return nil, billKeyQueryRes
-}
+// 	return nil, billKeyQueryRes
+// }
 
-// BillKeyPay: 빌링키 거래 -> 빌링키 결제요청
-func BillKeyPay(token string, billKeyPayInfo BillKeyPayReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyPayInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeypay")
+// // BillKeyPay: 빌링키 거래 -> 빌링키 결제요청
+// func BillKeyPay(token string, billKeyPayInfo BillKeyPayReq) (error, BillKeycommonRes) {
+// 	reqBody := ConvertStructToBuff(billKeyPayInfo)
+// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeypay")
 
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
+// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
+// 	if err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
+// 	req.Header.Add("Authorization", "bearer "+token)
+// 	resData, res := DoClient(req)
+// 	defer res.Body.Close()
 
-	var billKeyPayRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyPayRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
+// 	var billKeyPayRes BillKeycommonRes
+// 	if err := json.Unmarshal(resData, &billKeyPayRes); err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
 
-	return nil, billKeyPayRes
-}
+// 	return nil, billKeyPayRes
+// }
 
-// BillKeyCancel: 빌링키 거래 -> 빌링키 등록취소
-func BillKeyCancel(token string, billKeyCancelInfo BillKeyCancelReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyCancelInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeycancel")
+// // BillKeyCancel: 빌링키 거래 -> 빌링키 등록취소
+// func BillKeyCancel(token string, billKeyCancelInfo BillKeyCancelReq) (error, BillKeycommonRes) {
+// 	reqBody := ConvertStructToBuff(billKeyCancelInfo)
+// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeycancel")
 
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
+// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
+// 	if err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
+// 	req.Header.Add("Authorization", "bearer "+token)
+// 	resData, res := DoClient(req)
+// 	defer res.Body.Close()
 
-	var billKeyCancelRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyCancelRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
+// 	var billKeyCancelRes BillKeycommonRes
+// 	if err := json.Unmarshal(resData, &billKeyCancelRes); err != nil {
+// 		fmt.Println(err)
+// 		return err, BillKeycommonRes{}
+// 	}
 
-	return nil, billKeyCancelRes
-}
+// 	return nil, billKeyCancelRes
+// }
 
 // PayCancel: 카드 승인 -> 결제 취소
 func PayCancel(token string, payCancelInfo PayCancelReq) (error, PayCancelRes) {
 	reqBody := ConvertStructToBuff(payCancelInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "cancel")
-
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
+	u, err := url.Parse(baseURL)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Parse", "baseURL: ", baseURL)
+		PrintLog(nil, bcncommon.SystemLogError, "PG PayCancel url.Parse failed", err.Error())
+		return err, PayCancelRes{}
+	}
+	u.Path = path.Join(u.Path, "v1", "pay", "cancel")
+
+	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
 		return err, PayCancelRes{}
 	}
 	req.Header.Add("Authorization", "bearer "+token)
+	req.Header.Add("Content-Type", "application/json")
 	resData, res := DoClient(req)
 	defer res.Body.Close()
 
 	var payCancelRes PayCancelRes
 	if err := json.Unmarshal(resData, &payCancelRes); err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
 		return err, PayCancelRes{}
 	}
 
@@ -407,7 +416,8 @@ func EncrypteCardInfo(id string, api string, jti string, data CardInfo) (error, 
 
 	encodedData, err := json.Marshal(&data)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "EncrypteCardInfo-->Marshal")
+		PrintLog(nil, bcncommon.SystemLogError, "CardInfo struct data marshal failed", err.Error())
 		return err, ""
 	}
 
