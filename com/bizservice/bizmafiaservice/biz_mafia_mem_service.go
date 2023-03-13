@@ -1265,10 +1265,10 @@ func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 닉네임 허용특수문자(_)
-	yn, failedStrings = utility.NotAllowContainsString(pRequest.Nick, notAllowedString, "_")
+	// 닉네임 유일한허용특수문자(_)
+	yn, failedStrings = utility.MatchRegexString(allowRegex, pRequest.Nick)
 	if !yn {
-		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg+" "+failedStrings, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, errors.New("불허문자열 : "+failedStrings))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
