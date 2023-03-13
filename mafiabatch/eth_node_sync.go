@@ -21,6 +21,7 @@ import (
 const ethSyncPeriod = 24 * time.Second
 const ethSyncPeriodFast = 2 * time.Second
 const ethSyncPeriodError = 3 * time.Second
+const ethSyncPeriodRecon = time.Minute
 
 const ethBlockNum2Process = 10
 const ethBlockNum2ProcessFast = 8
@@ -90,7 +91,12 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		}
 	}
 
-	if workCtx.bcNodeCumErrNum > ethReconThr {
+	if workCtx.bcNodeCumErrNum >= ethReconThr {
+		if workCtx.bcNodeCumErrNum == ethReconThr {
+			workCtx.bcNodeCumErrNum++
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "[FATAL] no response from eth node server")
+		}
+
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "Recovering Eth connection...")
 
 		var newClient *ethclient.Client
@@ -110,7 +116,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		if err == nil {
 			chainID, nodeErr := newClient.ChainID(ctx)
 			if nodeErr == nil {
-				utility.PrintLog(nil, bcncommon.SystemLogInfo, "ethNodeSyncTimerFunc", "Connection RECOVERED!")
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "Connection RECOVERED!")
 
 				workCtx.bcNodeCumErrNum = 0
 
@@ -118,11 +124,11 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 				w.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
 				utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->ChainID", nodeErr)
-				return 5 * ethSyncPeriodError, nodeErr
+				return ethSyncPeriodRecon, nodeErr
 			}
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->Dial", err)
-			return 5 * ethSyncPeriodError, err
+			return ethSyncPeriodRecon, err
 		}
 	}
 
