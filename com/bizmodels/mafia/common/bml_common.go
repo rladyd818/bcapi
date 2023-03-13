@@ -353,6 +353,21 @@ type PushMsgDataAL00100009 struct {
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 }
 
+// PushMsgAL00100010 : 카르텔 권한 변경 알림
+type PushMsgAL00100010 struct {
+	CartNo    string `json:"cartl_number"`          //카르텔번호
+	CartNm    string `json:"cartl_name"`            //카르텔명
+	BefAuthNm string `json:"before_authority_name"` //전권한명
+	AfAuthNm  string `json:"after_authority_name"`  //후권한명
+}
+
+// PushMsgDataAL00100010 : 카르텔 권한 변경 알림 메시지 데이터
+type PushMsgDataAL00100010 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+}
+
 // MsgTrmsList : 메시지 전송 목록
 type MsgTrmsList struct {
 	MsgTrmsInfo []MsgTrmsInfo `json:"message_tranmsn_info"` //메시지전송정보
