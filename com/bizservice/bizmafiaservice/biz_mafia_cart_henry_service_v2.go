@@ -48,6 +48,11 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 
 		crdValid, subQueryNftQnt *gorm.DB
 
+		pushMsgData    bmlmafiacommon.PushMsgAL00100010
+		pushMsgReqInfo map[string]string
+		resultFlag     bool
+		errCd, errMsg  string
+
 		enc *utility.ErrNCode
 		err error
 	)
@@ -86,11 +91,11 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		Find(&cartMmbGrdInfos)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartMmbGrdInfos)", bcnmafiacommon.E001201137, bcnmafiacommon.E001201137Caus, bcnmafiacommon.E001201137Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartMmbGrdInfos)", bcnmafiacommon.E001201137, bcnmafiacommon.E001201137Caus, bcnmafiacommon.E001201137Msg, err)
 		return
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartMmbGrdInfos)", bcnmafiacommon.E001201138, bcnmafiacommon.E001201138Caus, bcnmafiacommon.E001201138Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartMmbGrdInfos)", bcnmafiacommon.E001201138, bcnmafiacommon.E001201138Caus, bcnmafiacommon.E001201138Msg, err)
 		return
 	}
 	crdValid = nil
@@ -101,11 +106,11 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 	mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
 	crdValid = db.Find(&mmbNtryCartInfo)
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201135, bcnmafiacommon.E001201135Caus, bcnmafiacommon.E001201135Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201135, bcnmafiacommon.E001201135Caus, bcnmafiacommon.E001201135Msg, err)
 		return
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201136, bcnmafiacommon.E001201136Caus, bcnmafiacommon.E001201136Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201136, bcnmafiacommon.E001201136Caus, bcnmafiacommon.E001201136Msg, err)
 		return
 	}
 	crdValid = nil
@@ -127,7 +132,7 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 	crdValid = db.Raw(`select (?) + (?) sum_nft_scor`, subQueryNftQnt, mmbNtryCartInfo.CartAcqsScor)
 	err = crdValid.Take(&mmbSumNftQntScor).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> select (?) + (?) sum_nft_scor", bcnmafiacommon.E001201139, bcnmafiacommon.E001201139Caus, bcnmafiacommon.E001201139Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> select (?) + (?) sum_nft_scor", bcnmafiacommon.E001201139, bcnmafiacommon.E001201139Caus, bcnmafiacommon.E001201139Msg, err)
 		return
 	}
 	crdValid = nil
@@ -151,7 +156,7 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 
 	// 이전 등급과의 비교
 	if strings.Compare(mmbNtryCartInfo.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId) == 0 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, nil)
 		return
 	}
 
@@ -165,13 +170,30 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 	crdValid = db.Updates(mmbNtryCartInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201140, bcnmafiacommon.E001201140Caus, bcnmafiacommon.E001201140Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201140, bcnmafiacommon.E001201140Caus, bcnmafiacommon.E001201140Msg, err)
 		return
 	}
 
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201141, bcnmafiacommon.E001201141Caus, bcnmafiacommon.E001201141Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201141, bcnmafiacommon.E001201141Caus, bcnmafiacommon.E001201141Msg, err)
 		return
+	}
+
+	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+	pushMsgData.CartNo = cartNEnty_v2.CartNo
+	pushMsgData.CartNm = cartNEnty_v2.CartNm
+	pushMsgData.BefAuthNm = cartNEnty_v2.CartMmbGrdNm
+	pushMsgData.AfAuthNm = resultCartMmbGrdInfo.CartMmbGrdNm
+
+	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RnwCartMmbGrd --> ConvertStructToMap(pushMsgData)", errMsg)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartIvtn, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RnwCartMmbGrd --> MsgMassTrms", errCd, errMsg)
 	}
 
 	return
