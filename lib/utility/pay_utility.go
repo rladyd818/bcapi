@@ -113,12 +113,12 @@ type BillKeyQueryReq struct {
 type BillKeyPayReq struct {
 	BillingToken string `json:"billingToken"` // 빌링키
 	BuyerTel     string `json:"buyerTel"`     // 구매자 전화번호
-	CardCate     string `json:"cardCate"`     // 인증구분(02:주민번호,03:휴대폰번호,04:사업자번호)
+	CardCate     string `json:"cardCate"`     // 0: 개인, 1: 법인
 	GoodsName    string `json:"goodsName"`    // 상품명
 	Installment  string `json:"installment"`  // 할부
 	InterestFree string `json:"interestFree"` //
 	Payload      string `json:"payload"`      // 가맹점데이터
-	ProductType  int64  `json:"productType"`  // 상품 타입
+	ProductType  int64  `json:"productType"`  // 상품 타입(0: 실물, 1: 디지털콘텐츠)
 	TaxFlag      string `json:"taxFlag"`      // 과세여부(과세:00, 비과세:01)
 	TestPay      string `json:"testPay"`      // 테스트 여부(Y:테스트, N:실거래)
 	TotalAmount  string `json:"totAmt"`       // 결제금액
@@ -162,7 +162,7 @@ type PayCommonContent struct {
 type PayCancelReq struct {
 	CancelAmount string `json:"cancelAmt"`  // 취소금액
 	CancelType   string `json:"cancelType"` // 취소종류 (기본값 : 0) 0 전체취소 1 부분취소
-	RequestID    string `json:"requestId"`  // 고객사 회원id
+	RequestID    string `json:"requestId"`  // PG거래번호
 	TranSeq      string `json:"tranSeq"`    // 거래 번호
 }
 
