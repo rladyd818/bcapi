@@ -1,5 +1,10 @@
 package stk
 
+import (
+	"github.com/shopspring/decimal"
+	"time"
+)
+
 // Klaytn스테이킹요청 요청
 type KlytStkReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
@@ -61,4 +66,40 @@ type StkHistListInq struct {
 type StkHistListInqReply struct {
 	StkNftCrdRwrdList []StkNftCrdRwrdList `json:"stakg_nft_card_reward_list"` //스테이킹NFT카드보상목록
 	// bmlcommon.PageInfo                     //페이지정보
+}
+
+// 스테이킹보상인출정보요청
+type StkRwrdWitdrInfoReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 스테이킹보상인출정보회신
+type StkRwrdWitdrInfoReply struct {
+	WitdrPosbCoinTknQnt decimal.Decimal `json:"wthdwl_possible_coin_token_quantity"` //인출가능코인토큰수량
+}
+
+// 스테이킹보상인출요청정보
+type StkRwrdWitdrReqInfo struct {
+	MmbNo              string `json:"member_number" binding:"required"`                      //회원번호
+	Pin_No             string `json:"pinnumber" binding:"required"`                          //핀번호
+	WitdrReqCoinTknQnt string `json:"wthdwl_request_coin_token_quantity" binding:"required"` //인출요청코인토큰수량
+}
+
+// 스테이킹보상인출내역요청
+type StkRwrdWitdrPtclReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 스테이킹보상인출내역회신 - 보상인출내역목록
+type RwrdWitdrPtclList struct {
+	WitdrReqdt      time.Time `json:"wthdwl_requestdate"`         //인출요청일
+	WitdrCpldt      time.Time `json:"wthdwl_compdt"`              //인출완료일
+	WitdrCoinTknQnt string    `json:"wthdwl_coin_token_quantity"` //인출코인토큰수량
+}
+
+// 스테이킹보상인출내역회신
+type StkRwrdWitdrPtclReply struct {
+	RwrdWitdrPtclList []RwrdWitdrPtclList `json:"reward_wthdwl_particulars_list"` //보상인출내역목록
 }
