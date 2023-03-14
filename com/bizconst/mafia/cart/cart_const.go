@@ -69,10 +69,12 @@ const (
 	VotReg        = "CA01500001" // 등록
 	VotInProgress = "CA01500002" // 진행중
 	VotEnded      = "CA01500003" //	종료
+	VotEndedNm    = "종료"         //	종료
 
 	// 회원투표상태코드
-	MmbVotStNotYet = "CA01800001" //	투표전
-	MmbVotStVoted  = "CA01800002" //	투표완료
+	MmbVotStNotYet   = "CA01800001" //	투표전
+	MmbVotStNotYetNm = "투표전"        //	투표전
+	MmbVotStVoted    = "CA01800002" //	투표완료
 
 	// 카르텔 맴버 구분 코드
 	CartMmbDvMaster = "CA02500001" // 개설자
@@ -133,6 +135,7 @@ const (
 	NotcTyCdCartMmbStStop = "AL00100009" // 카르텔 회원 정지 알림
 	NotcTyCdCartMmbGrdRnw = "AL00100010" // 카르텔 맴버 권한 변경 알림
 
+	// 그룹코드
 	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
 	CdGrpIdSymptyIcon     = "CA011" // 	공감아이콘 그룹코드
 	CdGrpIdPostDclRsn     = "CA012" // 	게시물신고사유 그룹코드
