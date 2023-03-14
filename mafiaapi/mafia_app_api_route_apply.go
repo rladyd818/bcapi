@@ -231,11 +231,14 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// Staking
 	rgAppApiStk := r.Group("/stk").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgAppApiStk.POST("stakgrequest", KlytStkReq)                   // STK-01-001 Klaytn 스테이킹 요청
-		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)                // STK-02-001 Klaytn 스테이킹 해제
-		rgAppApiStk.POST("stakgmaininfoinquiry", StkMainInfoInqReq)    // STK-03-001 스테이킹 메인 정보 조회
-		rgAppApiStk.POST("stakgnftlistinquiry", StkNftListInqReq)      // STK-04-001 스테이킹 NFT 목록 조회
-		rgAppApiStk.POST("stakghistorylistinquiry", StkHistListInqReq) // STK-05-001 스테이킹 이력 목록 조회
+		rgAppApiStk.POST("stakgrequest", KlytStkReq)                                    // STK-01-001 Klaytn 스테이킹 요청
+		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)                                 // STK-02-001 Klaytn 스테이킹 해제
+		rgAppApiStk.POST("stakgmaininfoinquiry", StkMainInfoInqReq)                     // STK-03-001 스테이킹 메인 정보 조회
+		rgAppApiStk.POST("stakgnftlistinquiry", StkNftListInqReq)                       // STK-04-001 스테이킹 NFT 목록 조회
+		rgAppApiStk.POST("stakghistorylistinquiry", StkHistListInqReq)                  // STK-05-001 스테이킹 이력 목록 조회
+		rgAppApiStk.POST("stakgrewardwthdwlinfoinquiry", StkRwrdWitdrInfoInqReq)        // STK-06-001 스테이킹 보상 인출 정보 조회
+		rgAppApiStk.POST("stakgrewardwthdwlrequest", StkRwrdWitdrReq)                   // STK-06-002 스테이킹 보상 인출 요청
+		rgAppApiStk.POST("stakgrewardwthdwlparticularsinquiry", StkRwrdWitdrPtclInqReq) // STK-06-003 스테이킹 보상 인출 내역 조회
 	}
 
 	// 카르텔
