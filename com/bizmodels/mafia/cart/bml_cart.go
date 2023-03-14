@@ -145,8 +145,6 @@ type CartPostSrchRsltForCartUnfySrch struct {
 	SymptyIconCd     string                    `json:"sympaty_icon_code"`       //공감아이콘코드
 	Regdt            string                    `json:"registdate"`              //등록일
 	VotYn            string                    `json:"vote_fg"`                 //투표여부
-	VotPtcnYn        string                    `json:"vote_participation_fg"`   //투표참여여부
-	VotEndYn         string                    `json:"vote_end_fg"`             //투표종료여부
 	PostFileList     []PostFileForCartUnfySrch `json:"post_file_list"`          //게시물파일목록
 }
 
@@ -174,8 +172,6 @@ type CartPostNFileForCartUnfySrch struct {
 	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
 	Regdt            string `json:"registdate"`              //등록일
 	VotYn            string `json:"vote_fg"`                 //투표여부
-	VotPtcnYn        string `json:"vote_participation_fg"`   //투표참여여부
-	VotEndYn         string `json:"vote_end_fg"`             //투표종료여부
 	ApndFileDvCd     string `json:"appendix_file_div_code"`  //첨부파일구분코드
 	FileUrl          string `json:"file_url"`                //파일URL
 	BlockDate        string // 회원 차단일
