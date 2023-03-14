@@ -218,14 +218,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// Drops
 	rgAppApiDrp := r.Group("/drp").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)      // DRP-01-001 마피아 NFT 카드 판매 정보 조회
-		rgAppApiDrp.POST("/mafinftcardpurchaseinfoinquiry", MafNftCrdPchInfoInqReq) // DRP-01-002 마피아 NFT 카드 구매 정보 조회
-		rgAppApiDrp.POST("/mafinftcardpurchase", MafNftCrdPchReq)                   // DRP-02-001 마피아 NFT 카드 구매 요청
-		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq)  // DRP-03-001 유틸리티 NFT 카드 판매 정보 조회
-		rgAppApiDrp.POST("/utiltynftcardpurchase", KlytUtltyNftCrdPchReq)           // DRP-04-001 유틸리티 NFT 카드 구매 요청
-		rgAppApiDrp.POST("/slnftcardlistinquiry", SaleNftCrdListInqReq)             // DRP-05-001 판매 NFT 카드 목록 조회
-		rgAppApiDrp.POST("/slnftcardinfoinquiry", SaleNftCrdInfoInqReq)             // DRP-05-002 판매 NFT 카드 정보 조회
-		rgAppApiDrp.POST("/slnftcardpurchase", KlytSaleNftCrdPchReq)                // DRP-06-001 판매 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)              // DRP-01-001 마피아 NFT 카드 판매 정보 조회
+		rgAppApiDrp.POST("/mafinftcardpurchaseinfoinquiry", MafNftCrdPchInfoInqReq)         // DRP-01-002 마피아 NFT 카드 구매 정보 조회
+		rgAppApiDrp.POST("/mafinftcardleglterpurchaseinfoinquiry", MafNftCrdLegtPchInfoInq) // DRP-01-005 마피아 NFT 카드 법정화폐 구매 정보 조회
+		rgAppApiDrp.POST("/mafinftcardpurchase", MafNftCrdPchReq)                           // DRP-01-003 마피아 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/mafinftcardleglterpurchase", MafNftCrdLegtPchReq)                // DRP-01-005 마피아 NFT 카드 법정화폐 구매 요청
+		rgAppApiDrp.POST("/utiltynftcardslinfoinquiry", UtltyNftCrdSaleInfoInqReq)          // DRP-03-001 유틸리티 NFT 카드 판매 정보 조회
+		rgAppApiDrp.POST("/utiltynftcardpurchase", KlytUtltyNftCrdPchReq)                   // DRP-04-001 유틸리티 NFT 카드 구매 요청
+		rgAppApiDrp.POST("/slnftcardlistinquiry", SaleNftCrdListInqReq)                     // DRP-05-001 판매 NFT 카드 목록 조회
+		rgAppApiDrp.POST("/slnftcardinfoinquiry", SaleNftCrdInfoInqReq)                     // DRP-05-002 판매 NFT 카드 정보 조회
+		rgAppApiDrp.POST("/slnftcardpurchase", KlytSaleNftCrdPchReq)                        // DRP-06-001 판매 NFT 카드 구매 요청
 	}
 
 	// Staking

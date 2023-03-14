@@ -1731,7 +1731,7 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 
 	// 출금하려는 카드 정보 가져옴
 	var nftCrdInfo dbmlmafiacart.CartNft
-	dbCartNftInfo := db.Select("cn.cart_nft_reg_id, cn.nft_tkn_id, cn.biz_wlt_reg_id, cn.smctrt_reg_id")
+	dbCartNftInfo := db.Select("cn.cart_nft_reg_id, cn.nft_tkn_id, cn.biz_wlt_reg_id, cn.smctrt_reg_id, cn.sale_nft_crd_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ? AND cn.cur_ownr_mmb_reg_id = ?", pCartNftTrscReq.CartNftNo, pMmbInfo.MmbRegId)
@@ -1794,6 +1794,15 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 		TrscAmt:          0,
 		NftTknId:         nftCrdInfo.NftTknId,
 		PchTrsnId:        "",
+		NftPmtTypCd:      "NF02200001",
+		PmtMetdRegId:     "",
+		LegtPmtApvNo:     "",
+		NftTrscNo:        utility.MakeBizNumber("T", 19),
+		ItlmMmsCnt:       0,
+		CartNftSaleRegId: nftCrdInfo.SaleNftCrdRegId,
+		LegtTrsnNo:       "",
+		PgTrscNo:         "",
+		PgOrdrNo:         "",
 	}
 
 	// 트랜잭션 Start
