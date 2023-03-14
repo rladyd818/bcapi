@@ -5049,10 +5049,13 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		cardBrd    dbmlmafiacart.CartBrd
 		postFile   dbmlmafiacart.PostFile
 		postComent dbmlmafiacart.PostComent
+		postVot    dbmlmafiacart.PostVot
 
 		err            error
 		enc            *utility.ErrNCode
 		votPtcnPpleCnt int64 = 0
+
+		srvrTime, votEndDtm time.Time
 
 		crdValid   *gorm.DB
 		subQFrom   *gorm.DB
@@ -5230,10 +5233,13 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	if strings.Compare(post.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보와 항목목록 조회
-		err = db.Select(`post_vot.post_vot_no 							PostVotNo
+		err = db.Select(`post_vot.post_vot_no 						PostVotNo
+						, post_vot.post_vot_reg_id 							PostVotRegId
+						, post_vot.cart_post_reg_id 						CartPostRegId
 						, post_vot.vot_title 								VotTitle
 						, post_vot.vot_enddt 								VotEndDtm
 						, post_vot.vot_typ_cd 								VotTypCd
+						, post_vot.vot_st_cd 								VotStCd
 						, post_vot_item.vot_item_no 						VotItemNo
 						, post_vot_item.item_nm 							VotItemNm
 						, post_vot_item.vot_cnt 							VotCnt
@@ -5270,6 +5276,38 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 				VotImgUrl: v.VotImgUrl,
 			})
 			votPtcnPpleCnt = votPtcnPpleCnt + v.VotCnt
+		}
+
+		// DB 시간 조회
+		srvrTime, _ = utility.GetSrvrTime(db)
+		// 투표종료일시
+		votEndDtm, err = time.Parse(time.RFC3339, reply.VotInfo.VotEndDtm)
+		// 종료일시가 값이 없어도 오류
+		if err != nil || len(reply.VotInfo.VotEndDtm) < 1 {
+			enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> time.Parse(reply.VotInfo.VotEndDtm)", bcnmafiacommon.E001201145, bcnmafiacommon.E001201145Caus, bcnmafiacommon.E001201145Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 투표상태코드를 갱신 : 투표종료일이 지난 경우
+		if srvrTime.After(votEndDtm) {
+			// 투표상태코드가 종료가 아닌 경우 종료로 업데이트
+			if strings.Compare(votsNItems[0].VotStCd, bcnmafiacart.VotEnded) != 0 {
+				// 게시물투표 업데이트
+				postVot.PostVotRegId = votsNItems[0].PostVotRegId
+				postVot.CartPostRegId = votsNItems[0].CartPostRegId
+				postVot.VotTitle = votsNItems[0].VotTitle
+				postVot.VotTypCd = votsNItems[0].VotTypCd
+				postVot.VotStCd = bcnmafiacart.VotEnded
+				crdValid = db.Updates(&postVot)
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Updates(&postVot)", bcnmafiacommon.E001201146, bcnmafiacommon.E001201146Caus, bcnmafiacommon.E001201146Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				if crdValid.RowsAffected < 1 {
+					enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Updates(&postVot)", bcnmafiacommon.E001201147, bcnmafiacommon.E001201147Caus, bcnmafiacommon.E001201147Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+			}
 		}
 	}
 
@@ -6912,10 +6950,13 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		cardBrd    dbmlmafiacart.CartBrd
 		postFile   dbmlmafiacart.PostFile
 		postComent dbmlmafiacart.PostComent
+		postVot    dbmlmafiacart.PostVot
 
 		err            error
 		enc            *utility.ErrNCode
 		votPtcnPpleCnt int64 = 0
+
+		srvrTime, votEndDtm time.Time
 
 		crdValid   *gorm.DB
 		subQFrom   *gorm.DB
@@ -7079,47 +7120,85 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		reply.PostFileList = make([]bmlmafiacart.PostFileForCartNotiMttrInfoInq, 0)
 	}
 
-	// 투표정보와 항목목록 조회
-	err = db.Select(`post_vot.post_vot_no 						PostVotNo
-						, post_vot.vot_title 							VotTitle
-						, post_vot.vot_enddt 							VotEndDtm
-						, post_vot.vot_typ_cd 							VotTypCd
-						, post_vot_item.vot_item_no 					VotItemNo
-						, post_vot_item.item_nm 						VotItemNm
-						, post_vot_item.vot_cnt 						VotCnt
-						, post_vot_item_file.file_logic_path 			VotImgUrl
-						, if(mpv.post_vot_reg_id is not null, 'Y', 'N')	VotCpltYn
+	if strings.Compare(noticemttr.VotYn, bcnmafiacart.FlagY) == 0 {
+		// 투표정보와 항목목록 조회
+		err = db.Select(`post_vot.post_vot_no 							PostVotNo
+						, post_vot.post_vot_reg_id 							PostVotRegId
+						, post_vot.cart_post_reg_id 						CartPostRegId
+						, post_vot.vot_title 								VotTitle
+						, post_vot.vot_enddt 								VotEndDtm
+						, post_vot.vot_typ_cd 								VotTypCd
+						, post_vot.vot_st_cd 								VotStCd
+						, post_vot_item.vot_item_no 						VotItemNo
+						, post_vot_item.item_nm 							VotItemNm
+						, post_vot_item.vot_cnt 							VotCnt
+						, post_vot_item_file.file_logic_path 				VotImgUrl
+						, if(mpv.post_vot_reg_id is not null, 'Y', 'N')		VotCpltYn
 						`).
-		Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, noticemttr.CartPostRegId).
-		Joins(`inner join post_vot_item
+			Table(`(select * from post_vot where cart_post_reg_id = ?) post_vot`, noticemttr.CartPostRegId).
+			Joins(`inner join post_vot_item
 					on post_vot_item.post_vot_reg_id = post_vot.post_vot_reg_id`).
-		Joins(`left join post_vot_item_file
+			Joins(`left join post_vot_item_file
 					on post_vot_item_file.vot_item_reg_id = post_vot_item.vot_item_reg_id`).
-		Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ?) mpv
+			Joins(`left join (select distinct post_vot_reg_id from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ?) mpv
 					on post_vot.post_vot_reg_id = mpv.post_vot_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId).
-		Scan(&votsNItems).Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&votsNItems)", votsNItems)
-
-	for i, v := range votsNItems {
-		if i == 0 {
-			reply.VotInfo.PostVotNo = v.PostVotNo
-			reply.VotInfo.VotTitle = v.VotTitle
-			reply.VotInfo.VotEndDtm = v.VotEndDtm
-			reply.VotInfo.VotTypCd = v.VotTypCd
-			reply.VotInfo.VotCpltYn = v.VotCpltYn
+			Scan(&votsNItems).Error
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&votsNItems)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
-		reply.VotList = append(reply.VotList, bmlmafiacart.VotForCartNotiMttrInfoInq{
-			VotItemNo: v.VotItemNo,
-			VotItemNm: v.VotItemNm,
-			VotCnt:    v.VotCnt,
-			VotImgUrl: v.VotImgUrl,
-		})
-		votPtcnPpleCnt = votPtcnPpleCnt + v.VotCnt
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrInfoInq --> Scan(&votsNItems)", votsNItems)
+
+		for i, v := range votsNItems {
+			if i == 0 {
+				reply.VotInfo.PostVotNo = v.PostVotNo
+				reply.VotInfo.VotTitle = v.VotTitle
+				reply.VotInfo.VotEndDtm = v.VotEndDtm
+				reply.VotInfo.VotTypCd = v.VotTypCd
+				reply.VotInfo.VotCpltYn = v.VotCpltYn
+			}
+			reply.VotList = append(reply.VotList, bmlmafiacart.VotForCartNotiMttrInfoInq{
+				VotItemNo: v.VotItemNo,
+				VotItemNm: v.VotItemNm,
+				VotCnt:    v.VotCnt,
+				VotImgUrl: v.VotImgUrl,
+			})
+			votPtcnPpleCnt = votPtcnPpleCnt + v.VotCnt
+		}
+
+		// DB 시간 조회
+		srvrTime, _ = utility.GetSrvrTime(db)
+		// 투표종료일시
+		votEndDtm, err = time.Parse(time.RFC3339, reply.VotInfo.VotEndDtm)
+		// 종료일시가 값이 없어도 오류
+		if err != nil || len(reply.VotInfo.VotEndDtm) < 1 {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> time.Parse(reply.VotInfo.VotEndDtm)", bcnmafiacommon.E001201145, bcnmafiacommon.E001201145Caus, bcnmafiacommon.E001201145Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 투표상태코드를 갱신 : 투표종료일이 지난 경우
+		if srvrTime.After(votEndDtm) {
+			// 투표상태코드가 종료가 아닌 경우 종료로 업데이트
+			if strings.Compare(votsNItems[0].VotStCd, bcnmafiacart.VotEnded) != 0 {
+				// 게시물투표 업데이트
+				postVot.PostVotRegId = votsNItems[0].PostVotRegId
+				postVot.CartPostRegId = votsNItems[0].CartPostRegId
+				postVot.VotTitle = votsNItems[0].VotTitle
+				postVot.VotTypCd = votsNItems[0].VotTypCd
+				postVot.VotStCd = bcnmafiacart.VotEnded
+				crdValid = db.Updates(&postVot)
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Updates(&postVot)", bcnmafiacommon.E001201146, bcnmafiacommon.E001201146Caus, bcnmafiacommon.E001201146Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				if crdValid.RowsAffected < 1 {
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Updates(&postVot)", bcnmafiacommon.E001201147, bcnmafiacommon.E001201147Caus, bcnmafiacommon.E001201147Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+			}
+		}
 	}
+
 	if len(reply.VotList) < 1 || reply.VotList == nil {
 		reply.VotList = make([]bmlmafiacart.VotForCartNotiMttrInfoInq, 0)
 	}

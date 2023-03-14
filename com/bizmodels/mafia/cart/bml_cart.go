@@ -983,15 +983,18 @@ type VotItemForPostInfoInq struct {
 
 // VotNItemForPostInfoInq 투표정보 및 투표항목
 type VotNItemForPostInfoInq struct {
-	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle  string `json:"vote_title"`                          //투표제목
-	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
-	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
-	VotCpltYn string `json:"vote_compl_fg"`                       //투표완료여부
-	VotItemNo string `json:"vote_item_number"`                    //투표항목번호
-	VotItemNm string `json:"vote_item_name"`                      //투표항목명
-	VotCnt    int64  `json:"vote_count"`                          //투표수
-	VotImgUrl string `json:"vote_img_url"`                        //투표이미지URL
+	PostVotRegId  string `json:"post_vote_reg_id" gorm:"primary_key; column:post_vot_reg_id"` //게시물투표등록ID
+	CartPostRegId string `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`            //카르텔게시물등록ID
+	PostVotNo     string `json:"post_vote_number" binding:"required"`                         //게시물투표번호
+	VotTitle      string `json:"vote_title"`                                                  //투표제목
+	VotEndDtm     string `json:"vote_end_daytime"`                                            //투표종료일시
+	VotTypCd      string `json:"vote_type_code"`                                              //투표유형코드
+	VotStCd       string `json:"vote_state_code" gorm:"column:vot_st_cd"`                     //투표상태코드
+	VotCpltYn     string `json:"vote_compl_fg"`                                               //투표완료여부
+	VotItemNo     string `json:"vote_item_number"`                                            //투표항목번호
+	VotItemNm     string `json:"vote_item_name"`                                              //투표항목명
+	VotCnt        int64  `json:"vote_count"`                                                  //투표수
+	VotImgUrl     string `json:"vote_img_url"`                                                //투표이미지URL
 }
 
 // SymptyForPostInfoInq 공감목록
@@ -1517,15 +1520,18 @@ type VotForCartNotiMttrInfoInq struct {
 }
 
 type VotNItemForCartNotiMttrInfoInq struct {
-	PostVotNo string `json:"post_vote_number" binding:"required"` //게시물투표번호
-	VotTitle  string `json:"vote_title"`                          //투표제목
-	VotEndDtm string `json:"vote_end_daytime"`                    //투표종료일시
-	VotTypCd  string `json:"vote_type_code"`                      //투표유형코드
-	VotCpltYn string `json:"vote_compl_fg"`                       //투표완료여부
-	VotItemNo string `json:"vote_item_number"`                    //투표항목번호
-	VotItemNm string `json:"vote_item_name"`                      //투표항목명
-	VotCnt    int64  `json:"vote_count"`                          //투표수
-	VotImgUrl string `json:"vote_img_url"`                        //투표이미지URL
+	PostVotRegId  string `json:"post_vote_reg_id" gorm:"primary_key; column:post_vot_reg_id"` //게시물투표등록ID
+	CartPostRegId string `json:"cartl_post_reg_id" gorm:"column:cart_post_reg_id"`            //카르텔게시물등록ID
+	PostVotNo     string `json:"post_vote_number" binding:"required"`                         //게시물투표번호
+	VotTitle      string `json:"vote_title"`                                                  //투표제목
+	VotEndDtm     string `json:"vote_end_daytime"`                                            //투표종료일시
+	VotTypCd      string `json:"vote_type_code"`                                              //투표유형코드
+	VotStCd       string `json:"vote_state_code" gorm:"column:vot_st_cd"`                     //투표상태코드
+	VotCpltYn     string `json:"vote_compl_fg"`                                               //투표완료여부
+	VotItemNo     string `json:"vote_item_number"`                                            //투표항목번호
+	VotItemNm     string `json:"vote_item_name"`                                              //투표항목명
+	VotCnt        int64  `json:"vote_count"`                                                  //투표수
+	VotImgUrl     string `json:"vote_img_url"`                                                //투표이미지URL
 }
 
 // SymptyForCartNotiMttrInfoInq 공감목록
