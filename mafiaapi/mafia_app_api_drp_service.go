@@ -172,6 +172,56 @@ func MafNftCrdPchInfoInqReq(c *gin.Context) {
 	}
 }
 
+// MafNftCrdLegtPchInfoInq : MafNftCrdPchInfoInqReq
+// @Summary : 마피아 NFT 카드 법정화폐 구매 정보 조회
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MafNftCrdLegtPchInfoInq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.MafNftCrdLegtPchInfoInqReq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		client := c.MustGet("client").(web3.Client)
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdLegtPchInfoInq(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdLegtPchInfoInqReq), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // function name : MafNftCrdPchReq
 // @Summary : 마피아 NFT 카드 구매 요청
 // @Description
@@ -199,6 +249,56 @@ func MafNftCrdPchReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdPchReq), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// MafNftCrdLegtPchReq : MafNftCrdPchReq
+// @Summary : 마피아 NFT 카드 법정화폐 구매 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func MafNftCrdLegtPchReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.MafNftCrdLegtPch)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		client := c.MustGet("client").(web3.Client)
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdLegtPchReqJob(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdLegtPch), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
