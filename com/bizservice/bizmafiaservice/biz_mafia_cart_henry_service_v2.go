@@ -720,8 +720,7 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
 					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Order(`ntry_aprdt desc`).
-		Limit(1).Find(&cartNEnty_v2)
+		Find(&cartNEnty_v2)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrdNEntryAfterCheckPostAuth_v2", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
@@ -844,33 +843,6 @@ func getErrorMsgForCartPostSt_v2(pMmbInfo *bmlmafiamem.MmbInfo, pPostRegId strin
 	}
 
 	return enc
-}
-
-// getCartOpenPosbYN_v2 회원의 카르텔 개설 가능여부
-func getCartOpenPosbYN_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (yn string, enc *utility.ErrNCode) {
-	var (
-		crdValid *gorm.DB
-		subQry   *gorm.DB
-		err      error
-	)
-
-	subQry = db.Select(`nc.nft_crd_reg_id, c.cart_reg_id`).
-		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, pMmbInfo.MmbRegId).
-		// nft 카드가 홀딩,스테이킹 중인 S카드를 보유하고 있어야 함.
-		Joins(`inner join (select * from nft_crd where nft_crd_st_cd IN (?, ?) AND nft_crd_dv_cd = ?) nc
-                    on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking, bcnmafiamem.NftCrdGrdS).
-		Joins(`left join (select * from cart where cart_st_cd <> ?) c
-                    on c.nft_crd_reg_id = nc.nft_crd_reg_id`, bcnmafiacart.CartLockOut)
-	crdValid = db.Select(`if(count(a.nft_crd_reg_id) > 0, ?, ?)`, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
-		Table(`(?) a`, subQry).
-		Where(`a.cart_reg_id is null`)
-	err = crdValid.Find(&yn).Error
-	if err != nil {
-		db.Rollback()
-		enc = enc.NewTxSuccess(pMmbInfo, "getCartOpenPosbYN_v2() -- > Find(&yn)", bcnmafiacommon.E001201002, bcnmafiacommon.E001201002Caus, bcnmafiacommon.E001201002Msg, err)
-	}
-
-	return
 }
 
 // CartMainUnfySrch_v2
@@ -1652,7 +1624,6 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		ntryCartNrstPosts []bmlmafiacart.NtryCartNrstPost
 		err               error
 		enc               *utility.ErrNCode
-		cartOpenPosbYn    string
 		crdValid, subQ    *gorm.DB
 	)
 
@@ -1909,13 +1880,6 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if len(reply.NtryCartNrstPostList) < 1 || reply.NtryCartNrstPostList == nil {
 		reply.NtryCartNrstPostList = make([]bmlmafiacart.NtryCartNrstPostForCartMainInfoInq, 0)
 	}
-
-	// 회원의 카르텔 개설 가능여부
-	cartOpenPosbYn, enc = getCartOpenPosbYN_v2(db, pMmbInfo)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	reply.CartOpenPosbYn = cartOpenPosbYn
 
 	return reply, true, "", ""
 }
