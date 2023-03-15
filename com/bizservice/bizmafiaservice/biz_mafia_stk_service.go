@@ -460,8 +460,8 @@ func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq,
 	d1 = d1.Table("mmb_stk_rwrd_witdr")
 	d1 = d1.Where("mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")
 	if err := d1.Scan(&resp.RwrdWitdrPtclList).Error; err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkRwrdWitdrPtclInq-->RwrdWitdrPtclList-->Scan", err.Error())
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000016, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrPtclInq-->RwrdWitdrPtclList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000016, err.Error())
 		return false, bcnmafiacommon.E001000016, bcnmafiacommon.E001000016Msg, resp
 	}
 
