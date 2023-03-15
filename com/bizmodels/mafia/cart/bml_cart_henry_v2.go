@@ -375,8 +375,8 @@ type NtryCartNrstPostForCartMainInfoInq struct {
 	Ctt              string                    `json:"contents"`                //내용
 	FileApndYn       string                    `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string                    `json:"sympaty_icon_code"`       //공감아이콘코드
-	SymptyCnt        string                    `json:"sympaty_count"`           //공감수
-	ComentCnt        string                    `json:"comment_count"`           //댓글수
+	SymptyCnt        int64                     `json:"sympaty_count"`           //공감수
+	ComentCnt        int64                     `json:"comment_count"`           //댓글수
 	Regdt            string                    `json:"registdate"`              //등록일
 	PostListVotInfo                            //카르텔게시물투표정보
 	PostFileList     []PostFileForCartPostSrch `json:"post_file_list"` //게시물파일목록
@@ -401,8 +401,8 @@ type NtryCartNrstPost struct {
 	Ctt              string `json:"contents"`                //내용
 	FileApndYn       string `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
-	SymptyCnt        string `json:"sympaty_count"`           //공감수
-	ComentCnt        string `json:"comment_count"`           //댓글수
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
 	Regdt            string `json:"registdate"`              //등록일
 	PostListVotInfo         //카르텔게시물투표정보
 	ApndFileDvCd     string `json:"appendix_file_div_code"` //첨부파일구분코드
