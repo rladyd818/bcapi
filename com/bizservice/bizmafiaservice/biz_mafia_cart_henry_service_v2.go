@@ -1139,8 +1139,8 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					, cart_post.vot_yn																		VotYn
 					, if(cart_post.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 					, if(cart_post.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 					, cart_post.file_apnd_yn																FileApndYn
 					, mmb_blk.blkfrddt																		BlockDate
 					`,
@@ -1439,8 +1439,8 @@ func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 				, cart_post.vot_yn																	   VotYn
 				, if(cart_post.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 				, if(cart_post.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-				, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-				, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+				, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+				, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 				, cart_post.file_apnd_yn                                                               FileApndYn
 				, mmb_blk.blkfrddt                                                                     BlockDate
 				`,
@@ -1723,8 +1723,8 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
            , cp.vot_yn                                                                  VotYn
            , if(cp.vot_yn = ?, '', ifnull(mpv.mmb_vot_st_cd, ?))                        MmbVotStCd
            , if(cp.vot_yn = ?, '', ifnull(ccimvsc.com_cd_nm, ?))                        MmbVotStNm
-           , if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)     VotStCd
-           , if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm) VotStNm
+           , if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)     VotStCd
+           , if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm) VotStNm
 			`,
 			// 차단 맴버
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
@@ -2239,8 +2239,8 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cp.vot_yn														VotYn
 						, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 						, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-						, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-						, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 						`, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
@@ -2336,8 +2336,8 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cp.vot_yn								                                           VotYn
 						, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))							MmbVotStCd
 						, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))							MmbVotStNm
-						, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)			VotStCd
-						, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)		VotStNm
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)			VotStCd
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)		VotStNm
 						, cp.file_apnd_yn                                                                  FileApndYn
 						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 회원투표상태코드 : 투표전
@@ -2620,8 +2620,8 @@ func BltnAtclListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					, cp.vot_yn														VotYn
 					, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 					, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 					, cp.file_apnd_yn 												FileApndYn
 					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 회원투표상태코드 : 투표전
@@ -5261,8 +5261,8 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cart_post.vot_yn 													VotYn
 						, if(cart_post.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 						, if(cart_post.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-						, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-						, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 						, cart_post.file_tot_cnt 											FileTotCnt
 						, cart_post.coment_tot_cnt 											ComentTotCnt
 						, cart_post.coment_wrtg_yn 											ComentWrtgYn
@@ -6574,8 +6574,8 @@ func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 					, cp.vot_yn														VotYn
 					, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 					, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 					`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
@@ -6903,8 +6903,8 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 					, cp.vot_yn					VotYn
 					, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 					, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 					, cbai.cart_mmb_grd_reg_id 	CartMmbGrdRegId
 					, cmg.cart_mmb_grd_no 		CartMmbGrdNo
 					, cmg.cart_mmb_grd_nm 		CartMmbGrdNm
@@ -6937,8 +6937,8 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 					, cp.vot_yn				VotYn
 					, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 					, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 					`,
 				// 회원투표상태코드 : 투표전
 				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
@@ -7169,8 +7169,8 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 								, cart_post.file_apnd_yn 		FileApndYn
 								, if(cart_post.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
 								, if(cart_post.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-								, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, pv.vot_st_cd)				VotStCd
-								, if(date_format(pv.vot_enddt, '%Y-%m-%d') < curdate(), ?, ccivsc.com_cd_nm)			VotStNm
+								, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+								, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
 								, cart_post.file_tot_cnt 		FileTotCnt
 								, cart_post.coment_tot_cnt 		ComentTotCnt
 								, cart_post.coment_wrtg_yn 		ComentWrtgYn
