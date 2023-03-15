@@ -154,7 +154,7 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 	legtPmtMetdInfo.PmtMetdNm = *registRes.Content.IssuerCardType
 	legtPmtMetdInfo.PmtTkn = *registRes.Content.BillingToken
 	legtPmtMetdInfo.PmtMetdStCd = "PM00200002"
-	legtPmtMetdInfo.PmtMetdRegNo = *registRes.Content.ID
+	legtPmtMetdInfo.PmtMetdRegNo = *registRes.Content.MaskedCardNumber
 	legtPmtMetdInfo.Moddt = sql.NullTime{Valid: true, Time: srvrTime}
 
 	// 결제수단 업데이트 (사용)
