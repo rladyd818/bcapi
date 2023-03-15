@@ -1615,7 +1615,7 @@ func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Description : 권한확인 필요 없음. 카르텔 메인은 누구든 열람이 가능함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq
 // @Return bmlmafiacart.CartMainInfoInqReply, bool, string, string
-func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq) (bmlmafiacart.CartMainInfoInqReply_v2, bool, string, string) {
+func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMainInfoInqReq_v2) (bmlmafiacart.CartMainInfoInqReply_v2, bool, string, string) {
 
 	var (
 		reply             bmlmafiacart.CartMainInfoInqReply_v2
@@ -1625,6 +1625,8 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		err               error
 		enc               *utility.ErrNCode
 		crdValid, subQ    *gorm.DB
+		custBrdQ          *gorm.DB // CA00700003의 일반게시판 외 즐겨찾기 된 게시판
+		commBrdQ          *gorm.DB // CA00700003의 일반게시판만
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -1662,7 +1664,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					on sah.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId)
 	// 카르텔 목록 및 나의 카르텔과 점수
 	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mcsah.scor desc, mnci.vist_tcnt desc, mnci.ntry_reqdt desc, c.cart_nm asc`)).
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.CartListPage.PageNo), int(pRequest.CartListPage.Pagerecnum), `mcsah.scor desc, mnci.vist_tcnt desc, mnci.ntry_reqdt desc, c.cart_nm asc`)).
 		// 가입상태가 탈퇴, 강제탈퇴인 경우는 가입을 할 수 있도록 상태코드를 빈값으로 반환하도록 예외처리함
 		Select(`c.cart_no 																		CartNo
 					, ci.img_logic_path 																CartImgUrl
@@ -1694,6 +1696,40 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if len(reply.MmbCartList) < 1 || reply.MmbCartList == nil {
 		reply.MmbCartList = make([]bmlmafiacart.MmbCartForCartMainInfoInq, 0)
 	}
+
+	// CA00700003의 일반게시판 외 즐겨찾기 된 게시판
+	custBrdQ = db.Select(`cb1.cart_brd_reg_id
+								,cart_reg_id
+								,brd_typ_cd
+								,brd_no
+								,brd_nm
+								,brd_st_cd
+								,apnd_img_file_cnt
+								,apnd_video_file_cnt
+								,srt_seq
+								,rlse_yn`).
+		// 사용중인 게시판, 공지사항 제외, 한줄응원 제외, '일반게시판'이름의 게시판 제외
+		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ? and brd_typ_cd != ? and !(brd_typ_cd = ? and brd_nm = ?)) cb1`,
+			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdNormalNm).
+		// 북마크 게시판
+		Joins(`inner join mmb_cart_brd_bkmk mcbb on mcbb.cart_brd_reg_id = cb1.cart_brd_reg_id and mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+
+	// CA00700003의 일반게시판만
+	commBrdQ = db.Select(`cb2.cart_brd_reg_id
+								,cart_reg_id
+								,brd_typ_cd
+								,brd_no
+								,brd_nm
+								,brd_st_cd
+								,apnd_img_file_cnt
+								,apnd_video_file_cnt
+								,srt_seq
+								,rlse_yn`).
+		// 사용중인 게시판, '일반게시판'이름의 게시판
+		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ? and brd_nm = ?) cb2`,
+			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdNormalNm).
+		// 북마크 게시판
+		Joins(`left join mmb_cart_brd_bkmk mcbb on mcbb.cart_brd_reg_id = cb2.cart_brd_reg_id and mmb_reg_id = ?`, pMmbInfo.MmbRegId)
 
 	// 가입한 카르텔의 북마크 게시판에 대한 최근 게시글
 	subQ = db.
@@ -1739,45 +1775,58 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			// 투표상태코드명
 			bcnmafiacart.VotEndedNm,
 		).
+		// 회원가입 완료 대상자
 		Table(`(select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi`,
 			pMmbInfo.MmbRegId, bcnmafiamem.StepAllCompl).
+		// 카르텔 가입 완료 대상자
 		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = 'CA00300004') mnci
                           on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
+		// 카르텔 : 운영중
 		Joins(`inner join (select * from cart where cart_st_cd = ?) c
                           on c.cart_reg_id = mnci.cart_reg_id`, bcnmafiacart.CartUsing).
-		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and rlse_yn = ?) cb
-                          on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing, bcnmafiacart.FlagY).
-		Joins(`inner join mmb_cart_brd_bkmk mcbb
-                          on mcbb.cart_brd_reg_id = cb.cart_brd_reg_id
-                              and mcbb.mmb_reg_id = mnci.mmb_reg_id`).
+		// 게시판 : 공지사항/한줄응원 게시판 제외한 즐겨찾기 된 게시판 + 일반게시판(필수)
+		Joins(`inner join ((?) union (?)) cb
+                          on cb.cart_reg_id = c.cart_reg_id`, custBrdQ, commBrdQ).
+		// 게시물 : 정상 게시
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
                           on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		// 게시물 투표
 		Joins(`left join (select * from post_vot) pv
                          on pv.cart_post_reg_id = cp.cart_post_reg_id`).
+		// 게시물 투표 참여함
 		Joins(`left join (select * from mmb_post_vot where mmb_reg_id = ? and mmb_vot_st_cd = 'CA01800002') mpv
                          on mpv.cart_reg_id = c.cart_reg_id
                              and mpv.post_vot_reg_id = pv.post_vot_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.MmbVotStVoted).
+		// 회원투표상태코드
 		Joins(`left join com_cd_info ccimvsc
                          on mpv.mmb_vot_st_cd = ccimvsc.com_cd`).
+		// 투표상태코드
 		Joins(`left join com_cd_info ccivsc
                          on pv.vot_st_cd = ccivsc.com_cd`).
+		// 공감수
 		Joins(`left join (select distinct count(*) over (partition by cart_post_reg_id) cnt, cart_post_reg_id from mmb_post_sympty) mps_post
                          on mps_post.cart_post_reg_id = cp.cart_post_reg_id`).
+		// 게시물의 게시자
 		Joins(`inner join mmb_info micp
                           on micp.mmb_reg_id = cp.mmb_reg_id`).
+		// 나의 공감
 		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mps
                          on mps.cart_post_reg_id = cp.cart_post_reg_id`, pMmbInfo.MmbRegId).
+		// 게시자 프로필 이미지
 		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img where img_resol_cd = ?) nci
                          on nci.nft_crd_reg_id = micp.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		// 차단회원확인
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
                          on mb.blk_mmb_reg_id = micp.mmb_reg_id`, pMmbInfo.MmbRegId).
+		// 권한등급
 		Joins(`inner join (select * from cart_mmb_grd where use_yn = ?) cmg
                           on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
                               and cmg.cart_reg_id = mnci.cart_reg_id`, bcnmafiacart.FlagY).
+		// 게시판의 권한정보
 		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
                           on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
                               and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
-	crdValid = db.
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.NrstPostListPage.PageNo), int(pRequest.NrstPostListPage.Pagerecnum), `a.Regdt desc, pf.reg_seq desc`)).
 		Select(`a.CartRegId
 			, a.CartNo
 			, a.CartNm
@@ -1809,8 +1858,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			`).
 		Table(`(?) a`, subQ).
 		Joins(`left join post_file pf
-							on pf.cart_post_reg_id = a.CartPostRegId`).
-		Order(`a.Regdt desc, pf.reg_seq desc`)
+							on pf.cart_post_reg_id = a.CartPostRegId`)
 
 	err = crdValid.Find(&ntryCartNrstPosts).Limit(10).Error
 	if err != nil {
@@ -1945,7 +1993,7 @@ func RcmdCartListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 // CartNtryReq_v2 : CART-03-003	카르텔  가입  요청
 // @Summary :
-// @Description :
+// @Description : 카르텔 메인정보 조회시 즐겨찾기 등록된 게시판의 최근글 노출시 조회 조건에 즐겨찾기가 포함되어 있기에 가입하면서 '일반게시판'은 기본 즐겨찾기 되도록 함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNtryReqReq
 // @Return bmlmafiacart.CartNtryReqReply, bool, string, string
 func CartNtryReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNtryReqReq) (bmlmafiacart.CartNtryReqReply, bool, string, string) {
