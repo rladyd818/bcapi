@@ -149,12 +149,16 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->BillKeyApiRequest response err", "registRes.Status: ", registRes.Status, "registRes.Message: ", registRes.Message)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002)
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
+	} else if strings.Compare(*registRes.Content.RespCode, "0000") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->BillKeyApiRequest response err", "registRes.Message: ", registRes.Message, "registRes.Content.RespCode", *registRes.Content.RespCode)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002)
+		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
 	}
 
 	legtPmtMetdInfo.PmtMetdNm = *registRes.Content.IssuerCardType
 	legtPmtMetdInfo.PmtTkn = *registRes.Content.BillingToken
 	legtPmtMetdInfo.PmtMetdStCd = "PM00200002"
-	legtPmtMetdInfo.PmtMetdRegNo = *registRes.Content.ID
+	legtPmtMetdInfo.PmtMetdRegNo = *registRes.Content.MaskedCardNumber
 	legtPmtMetdInfo.Moddt = sql.NullTime{Valid: true, Time: srvrTime}
 
 	// 결제수단 업데이트 (사용)
