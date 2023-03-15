@@ -105,9 +105,9 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpdi.legt_dv_cd")
-	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Take(&dcrate)
+	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Limit(1).Find(&dcrate)
 	if err := dbSaleLegtPriceDcInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceDcInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceDcInfo.Find")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
@@ -117,9 +117,9 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Joins("LEFT OUTER JOIN sale_legt_price_info slpi ON slpi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpi.legt_dv_cd")
-	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Take(&ret.DcBefPmtMetdSalePrice)
+	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Limit(1).Find(&ret.DcBefPmtMetdSalePrice)
 	if err := dbSaleLegtPriceInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceInfo.Find")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100006, err.Error())
 		return false, bcnmafiacommon.E001100006, bcnmafiacommon.E001100006Msg, bmlmafiadrp.MafNftCrdSaleInfoInqReply{}
 	}
@@ -1190,6 +1190,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 		}
 	}
 
+	ret.TotPmtMetdPchPrice = totVatPmtMetdPchPrice.String()
 	ret.TotPchQnt = pMafNftCrdLegtPch.TotPchQnt
 
 	return true, "", "", ret
