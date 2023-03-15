@@ -347,7 +347,6 @@ type CartMainInfoInqReply_v2 struct {
 	RcmdCartList         []RcmdCartForCartMainInfoInq         `json:"recom_cartl_list"`          //추천카르텔목록
 	MmbCartList          []MmbCartForCartMainInfoInq          `json:"member_cartl_list"`         //회원카르텔목록
 	NtryCartNrstPostList []NtryCartNrstPostForCartMainInfoInq `json:"entry_cartl_nrt_post_list"` //가입카르텔최근게시물목록
-	CartOpenPosbYn       string                               `json:"cartl_open_possible_fg"`    //카르텔개설가능여부
 }
 
 // NtryCartNrstPostForCartMainInfoInq 가입 카르텔 최근 게시물
