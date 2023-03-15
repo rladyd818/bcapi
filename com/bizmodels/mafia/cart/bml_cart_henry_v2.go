@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+type PageReq struct {
+	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
+	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
+}
+
 type BrdAuth struct {
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
@@ -342,7 +347,12 @@ type PostNFileForCartPostSrch_v2 struct {
 	FileSeq          int    // 파일 순번
 }
 
-// CartMainInfoInqReply_v2 "CART-03-001	카르텔 메인 정보 조회"
+// CartMainInfoInqReq_v2 "CART-03-001	카르텔 메인 정보 조회"
+type CartMainInfoInqReq_v2 struct {
+	MmbNo            string  `json:"member_number" binding:"required"` //회원번호
+	CartListPage     PageReq `json:"cartl_list_page"`                  //카르텔목록페이지
+	NrstPostListPage PageReq `json:"nrt_post_list_page"`               //최근게시물목록페이지
+}
 type CartMainInfoInqReply_v2 struct {
 	RcmdCartList         []RcmdCartForCartMainInfoInq         `json:"recom_cartl_list"`          //추천카르텔목록
 	MmbCartList          []MmbCartForCartMainInfoInq          `json:"member_cartl_list"`         //회원카르텔목록

@@ -600,7 +600,7 @@ func cartMainInfoInqReq(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartMainInfoInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartMainInfoInqReq_v2)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -610,7 +610,7 @@ func cartMainInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMainInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMainInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMainInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMainInfoInqReq_v2))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

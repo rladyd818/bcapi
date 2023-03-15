@@ -1310,7 +1310,6 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 
 	reply.SessTkn = sessTkn
 	reply.MmbNo = mmbInfo.MmbNo
-	reply.MmbNtryStMsg = ""
 
 	return reply, bmlMmbInfo, true, "", ""
 }
