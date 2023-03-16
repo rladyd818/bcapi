@@ -458,6 +458,7 @@ type LgnMainPoupInfoReqInfo struct {
 
 // LgnMainPoupInfoReplyInfo : 로그인 메인 팝업 정보 요청 회신 정보
 type LgnMainPoupInfoReplyInfo struct {
-	Title string `json:"title" gorm:"column:noti_title"`  //제목
-	Ctt   string `json:"contents" gorm:"column:noti_ctt"` //내용
+	PoupId string `json:"popup_id" gorm:"column:poup_id"`  //팝업ID
+	Title  string `json:"title" gorm:"column:noti_title"`  //제목
+	Ctt    string `json:"contents" gorm:"column:noti_ctt"` //내용
 }
