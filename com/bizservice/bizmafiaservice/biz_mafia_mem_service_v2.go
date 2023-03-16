@@ -4,8 +4,10 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	bmlmafiaevt "bcapi/com/bizmodels/mafia/evt"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
@@ -28,6 +30,7 @@ import (
 	"io"
 	"io/ioutil"
 	"net/http"
+	"net/mail"
 	"net/url"
 	"strconv"
 	"strings"
@@ -45,11 +48,32 @@ var (
 		bcnmafiamem.Step4Compl: {bcnmafiamem.Step2Compl, bcnmafiamem.Step3Compl, bcnmafiamem.Step4Compl}, // 닉네임 등록 단계 - 관심분야등록완료 : 관심분야등록완료, 닉네임등록완료
 	}
 
-	// 닉네임 허용 정규식
-	allowRegex = "[[:alnum:]]|[가-힣_]+"
+	// 닉네임 허용 정규식 유일한허용특수문자(_)
+	allowNickRegexExp = `[[:alnum:]]|[가-힣_]+`
 )
 
 // 2023.03.02 이벤트 호출 - 카르텔 자동가입은 회원가입 핀번호 저장 때에만 호출하도록 결정됨
+
+// ExeAfterJoined 가입시 자동 수행되는 서비스 일괄 처리
+func ExeAfterJoined(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) {
+	var (
+		suc           bool
+		errCd, errMsg string
+	)
+	// 카르텔 자동가입 이벤트 호출
+	suc, errCd, errMsg = EvntProc(db, pMmbInfo,
+		bmlmafiaevt.EvntProcReqInfo{
+			MmbRegId: pMmbInfo.MmbRegId,
+			EvntCd:   bcnmafiaevt.EvtCdJoinAutoCart,
+		})
+	if !suc {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ExeAfterJoined --> Failed!! EvntProc", errCd, errMsg)
+	}
+	// 클레이튼 지갑 생성
+	suc, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, pMmbInfo)
+	// 이더리움 지갑 생성
+	suc, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, pMmbInfo)
+}
 
 // checkJoined : pTargetStepStCd 과 회원가입상태코드가 같지 않다면 그에 해당하는 가입절차를 안내
 func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo *bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
@@ -87,7 +111,7 @@ func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo *bmlmafiamem.MmbI
 	return enc
 }
 
-// GetSocFetchUsr 소셜 공급자별 사용자정보 가져오기
+// GetSocFetchUsr_v2 소셜 공급자별 사용자정보 가져오기
 // @Summary : 소셜 유저정보를 가져오고 오류를 반환
 // @Description : 앱에서 소셜 공급자로부터 소셜엑세스토큰을 받은 후 백엔드로 소셜엑세스토큰을 이용하여 인증을 요청하면 이 함수에서 소셜엑세스토큰을 이용(애플은 인증코드를 이용)하여 각 공급자별 유저정보를 가져옴
 // @Param pProvider, pSocCertCd string
@@ -1175,7 +1199,7 @@ func CncrnSphrSave_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacom
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.NickSaveReq
 // @Return bmlmafiamem.NickSaveReply_v2, bool, string, string
-func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiamem.NickSaveReq) (bmlmafiamem.NickSaveReply_v2, bmlmafiamem.MmbInfo, bool, string, string) {
+func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiamem.NickSaveReq_v2) (bmlmafiamem.NickSaveReply_v2, bmlmafiamem.MmbInfo, bool, string, string) {
 
 	var (
 		enc           *utility.ErrNCode
@@ -1186,9 +1210,10 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 		yn            bool
 		sessTkn       string
 		failedStrings string
+		eml           string
+		emlAdd        *mail.Address
 
-		reply      bmlmafiamem.NickSaveReply_v2
-		bmlMmbInfo bmlmafiamem.MmbInfo
+		reply bmlmafiamem.NickSaveReply_v2
 
 		mmbInfo        dbmlmafiamem.MmbInfo
 		mmbInfoForNick dbmlmafiamem.MmbInfo
@@ -1201,7 +1226,7 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step4Compl, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
 	utility.RecastStruct(mmbInfo, &pMmbInfo)
@@ -1211,21 +1236,21 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	if utf8.RuneCountInString(pRequest.Nick) > nickRuneSizeMax {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", utf8.RuneCountInString(pRequest.Nick), pRequest.Nick)
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", bcnmafiacommon.E000400055, bcnmafiacommon.E000400055Caus, bcnmafiacommon.E000400055Msg+" "+failedStrings, err)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
 	// 상태메시지 길이 검사
 	if utf8.RuneCountInString(pRequest.StMsg) > stMsgRuneSizeMax {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> utf8.RuneCountInString(pRequest.StMsg)", utf8.RuneCountInString(pRequest.StMsg), pRequest.StMsg)
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utf8.RuneCountInString(pRequest.StMsg)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg+" "+failedStrings, err)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
-	// 닉네임 유일한허용특수문자(_)
-	yn, failedStrings = utility.MatchRegexString(allowRegex, pRequest.Nick)
+	// 닉네임 유효성 검사
+	yn, failedStrings = utility.MatchRegexString(allowNickRegexExp, pRequest.Nick)
 	if !yn {
-		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, errors.New("불허문자열 : "+failedStrings))
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.MatchRegexString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, errors.New("불허문자열 : "+failedStrings))
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
 	// 닉네임 중복 확인
@@ -1235,12 +1260,30 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Select(nick)", bcnmafiacommon.E000400036, bcnmafiacommon.E000400036Caus, bcnmafiacommon.E000400036Msg, err)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected > 0 {
 		// 이미 있는 닉네임
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Select(nick)", bcnmafiacommon.E000400048, bcnmafiacommon.E000400048Caus, bcnmafiacommon.E000400048Msg, err)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+	}
+
+	// 소셜에서 수집된 이메일로 기본 설정. 요청정보의 이메일 유효성 검사 후 변경
+	eml = mmbInfo.Eml
+	if len(pRequest.Eml) > 0 {
+		// email 유효성 검사
+		emlAdd, err = mail.ParseAddress(pRequest.Eml)
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.MatchRegexString", bcnmafiacommon.E000400072, bcnmafiacommon.E000400072Caus, bcnmafiacommon.E000400072Msg, errors.New("불허이메일 : "+pRequest.Eml))
+			return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+		}
+		eml = emlAdd.Address
+		//var emailRegexp = regexp.MustCompile("^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+		//if !emailRegexp.MatchString(pRequest.Eml) {
+		//	enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.MatchRegexString", bcnmafiacommon.E000400072, bcnmafiacommon.E000400072Caus, bcnmafiacommon.E000400072Msg, errors.New("불허이메일 : "+pRequest.Eml))
+		//	return reply, pMmbInfo, false, "", ""
+		//}
+		//eml = pRequest.Eml
 	}
 
 	// DB 시간 조회
@@ -1271,11 +1314,13 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 
 	if err = tx.Error; err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
 	mmbInfo.Nick = pRequest.Nick
 	mmbInfo.StMsg = pRequest.StMsg
+	// TODO 소셜에서 수집된 이메일은 무시하고, 새로 받은 이메일로 덮어 씌움. 추후 고객이 자신의 이메일을 알고 싶어 한다라면 이메일 주소를 일부만 노출하는걸로 협의됨. 이메일 재설정(이메일 인증 포함)하는 것도 필요할 듯 함.
+	mmbInfo.Eml = eml
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
 	// 회원상태 변경
 	mmbInfo.MmbStCd = bcnmafiamem.StepAllCompl
@@ -1286,11 +1331,11 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbInfo)
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400030, bcnmafiacommon.E000400030Caus, bcnmafiacommon.E000400030Msg, err)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400031, bcnmafiacommon.E000400031Caus, bcnmafiacommon.E000400031Msg, nil)
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
 
@@ -1305,13 +1350,13 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pMmbInfo.SessionToken, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> deleteAndMakeAppSessionToken_v2()", enc.Error())
-		return reply, bmlMmbInfo, false, enc.Code(), enc.Msg()
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
 	reply.SessTkn = sessTkn
 	reply.MmbNo = mmbInfo.MmbNo
 
-	return reply, bmlMmbInfo, true, "", ""
+	return reply, pMmbInfo, true, "", ""
 }
 
 // Pin_NoSave_v2 MEM-04-003 핀번호 저장 요청

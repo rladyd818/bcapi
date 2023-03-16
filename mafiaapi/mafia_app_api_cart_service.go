@@ -364,7 +364,7 @@ func cartUnfySrchReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartUnfySrch_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartUnfySrchReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartUnfySrchReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartUnfySrchReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -447,7 +447,7 @@ func cartMmbSrchReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMmbSrch_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbSrchReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbSrchReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbSrchReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -530,7 +530,7 @@ func cartPostSrchReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartPostSrch_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartPostSrchReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartPostSrchReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartPostSrchReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -850,7 +850,7 @@ func cartInfoInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -933,7 +933,7 @@ func bltnAtclListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1016,7 +1016,7 @@ func cartMenuInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1099,7 +1099,7 @@ func cartMenuBkmkRegReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuBkmkReg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1182,7 +1182,7 @@ func cartIvtnMmbListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartIvtnMmbListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnMmbListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnMmbListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnMmbListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1265,7 +1265,7 @@ func cartIvtnReqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartIvtnReq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnReqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnReqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartIvtnReqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1348,7 +1348,7 @@ func brdListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1431,7 +1431,7 @@ func brdRegReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdReg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdRegReq_v2))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdRegReq_v2).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdRegReq_v2).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1514,7 +1514,7 @@ func brdChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdChgReq_v2))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdChgReq_v2).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdChgReq_v2).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1597,7 +1597,7 @@ func brdDelReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdDel_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdDelReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdDelReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdDelReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1680,7 +1680,7 @@ func brdAuthPlcyInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdAuthPlcyInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdAuthPlcyInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdAuthPlcyInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdAuthPlcyInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1763,7 +1763,7 @@ func brdListIdxChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdListIdxChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListIdxChgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListIdxChgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdListIdxChgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1846,7 +1846,7 @@ func postComentListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -1929,7 +1929,7 @@ func postComentRegReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentReg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentRegReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentRegReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentRegReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2012,7 +2012,7 @@ func postComentChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentChgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentChgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentChgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2095,7 +2095,7 @@ func postComentDelReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentDel_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDelReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDelReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDelReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2178,7 +2178,7 @@ func postComentDclReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentDcl_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDclReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDclReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentDclReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2261,7 +2261,7 @@ func postComentInfoInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostComentInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentInfoInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentInfoInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostComentInfoInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2344,7 +2344,7 @@ func postSymptyRegChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostSymptyRegChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyRegChgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyRegChgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyRegChgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2427,7 +2427,7 @@ func postSymptyInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostSymptyInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostSymptyInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2510,7 +2510,7 @@ func regBrdInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.RegBrdInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.RegBrdInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.RegBrdInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.RegBrdInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2593,7 +2593,7 @@ func postInfoInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostInfoInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostInfoInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostInfoInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2676,7 +2676,7 @@ func postRegReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostReg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2759,7 +2759,7 @@ func postChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2842,7 +2842,7 @@ func postDelReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDel_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostDelReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostDelReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostDelReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -2925,7 +2925,7 @@ func postMvgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostMvg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostMvgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostMvgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostMvgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3008,7 +3008,7 @@ func brdInfoInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdInfoInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdInfoInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdInfoInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3091,7 +3091,7 @@ func brdPostListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdPostListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdPostListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdPostListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdPostListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3174,7 +3174,7 @@ func postDclReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostDcl_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostDclReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostDclReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostDclReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3257,7 +3257,7 @@ func cartNotiMttrListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3340,7 +3340,7 @@ func cartNotiMttrInfoInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrInfoInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrInfoInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrInfoInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3423,7 +3423,7 @@ func cartNotiMttrRegReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrReg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3506,7 +3506,7 @@ func cartNotiMttrChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3589,7 +3589,7 @@ func cartNotiMttrDelReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrDel_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrDelReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrDelReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrDelReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3672,7 +3672,7 @@ func onlneCherListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherListInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3754,7 +3754,7 @@ func onlneCherInfoInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherInfoInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherInfoInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherInfoInqReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherInfoInqReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3837,7 +3837,7 @@ func onlneCherRegReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherReg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherRegReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherRegReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherRegReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -3920,7 +3920,7 @@ func onlneCherChgReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherChg_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherChgReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherChgReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherChgReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4003,7 +4003,7 @@ func onlneCherDelReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.OnlneCherDel_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherDelReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherDelReq).CartNo)
+			reply.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.OnlneCherDelReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4093,7 +4093,7 @@ func ApvWatgMmbListInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.ApvWatgMmbListReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.ApvWatgMmbListReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4185,7 +4185,7 @@ func CartMmbListInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbListReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbListReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4275,7 +4275,7 @@ func CartMmbApvReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbApvInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbApvInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4364,7 +4364,7 @@ func CartMmbApvDelReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbApvDelInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbApvDelInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4453,7 +4453,7 @@ func CartMmbStopReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbStopInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbStopInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4542,7 +4542,7 @@ func CartMmbCmplsWtddtReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbCmplsWtddtInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.MmbCmplsWtddtInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4632,7 +4632,7 @@ func CartStopMmbListInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartStopMmbListReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartStopMmbListReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -4722,7 +4722,7 @@ func CartStopMmbRlsReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbStopRlsReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbStopRlsReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -5114,7 +5114,7 @@ func CartSettpInfoInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartSettpInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartSettpInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -5171,7 +5171,7 @@ func CartAllMmbSrchReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -5296,7 +5296,7 @@ func CartNotcInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -5353,7 +5353,7 @@ func CartMmbGrdListInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbGrdListReq).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbGrdListReq).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -5410,7 +5410,7 @@ func CartMmbGrdSaveReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbGrdSaveReqInfo).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbGrdSaveReqInfo).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -5466,7 +5466,7 @@ func CartMmbGrdDelReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbGrdDelReqInfo).CartNo)
+			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMmbGrdDelReqInfo).CartNo)
 		}
 
 		// 정상 처리 및 오류 정보 회신

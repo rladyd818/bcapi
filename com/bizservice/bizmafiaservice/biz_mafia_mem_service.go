@@ -1265,8 +1265,8 @@ func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 닉네임 유일한허용특수문자(_)
-	yn, failedStrings = utility.MatchRegexString(allowRegex, pRequest.Nick)
+	// 닉네임 유효성 검사
+	yn, failedStrings = utility.MatchRegexString(allowNickRegexExp, pRequest.Nick)
 	if !yn {
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, errors.New("불허문자열 : "+failedStrings))
 		return reply, false, enc.Code(), enc.Msg()
@@ -3409,7 +3409,7 @@ func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (e
 	return
 }
 
-// 지갑 자동생성 - 클레이튼 및 이더
+// ChkNAutoWltCre 지갑 자동생성 - 클레이튼 및 이더
 func ChkNAutoWltCre(db *gorm.DB, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo) (resultFlag bool, enc *utility.ErrNCode) {
 	var (
 		klytWltCre    bmlmafiawlt.KlytWltCre
