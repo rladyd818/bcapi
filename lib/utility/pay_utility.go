@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"strings"
 )
 
 const (
@@ -133,8 +134,8 @@ type BillKeyCancelReq struct {
 
 // PayCommonContent: pg관련 api중에 카드 승인 관련 api에서 공통으로 사용하는 응답 json 구조체
 type PayCommonContent struct {
-	Code           *string `json:"payResponseCode"`           // pay 결과 코드
-	Message        *string `json:"payResponseMsg"`            // pay 결과 메세지
+	RespCode       *string `json:"payResponseCode"`           // pay 결과 코드
+	RespMessage    *string `json:"payResponseMsg"`            // pay 결과 메세지
 	PayDate        *string `json:"payResponsePayDate"`        // pay 날짜
 	PayTime        *string `json:"payResponsePayTime"`        // pay 시간
 	Amount         *string `json:"payResponseAmt"`            // pay 금액
@@ -170,6 +171,65 @@ type PayCancelReq struct {
 type PayCancelRes struct {
 	CommonRes
 	Content *PayCommonContent `json:"content"`
+}
+
+func (r *PayCancelRes) ResValid() bool {
+	if !r.CommonResValid() {
+		return false
+	}
+
+	if !r.Content.CommonContentValid() {
+		return false
+	}
+
+	return true
+}
+
+type ResValidator interface {
+	ResValid() bool
+}
+
+func (c *CommonRes) CommonResValid() bool {
+	if c.Status != http.StatusOK {
+		PrintLog(nil, bcncommon.SystemLogError, "valid-->BillKeyApiRequest response err", "Status: ", c.Status, "Message: ", c.Message)
+		return false
+	}
+
+	return true
+}
+
+func (r *LoginRes) ResValid() bool {
+	return r.CommonResValid()
+}
+
+func (cc *BillKeyCommonContent) CommonContentValid() bool {
+	if strings.Compare(*cc.RespCode, "0000") != 0 {
+		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespCode", *cc.RespCode)
+		return false
+	}
+
+	return true
+}
+
+func (r *BillKeycommonRes) ResValid() bool {
+	if !r.CommonResValid() {
+		return false
+	}
+
+	if !r.Content.CommonContentValid() {
+		return false
+	}
+
+	return true
+}
+
+func (cc *PayCommonContent) CommonContentValid() bool {
+	if strings.Compare(*cc.RespCode, "0000") != 0 {
+		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespCode", *cc.RespCode)
+		return false
+	}
+
+	return true
 }
 
 // ConvertArrayToBuff : 배열(슬라이스)을 buffer로 변환해주는 함수
@@ -276,98 +336,6 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 
 	return nil, billKeycommonRes
 }
-
-// // BillKeyRegist: 빌링키 거래 -> 빌링키 등록
-// func BillKeyRegist(token string, billKeyRegistInfo BillKeyRegistReq) (error, BillKeycommonRes) {
-// 	reqBody := ConvertStructToBuff(billKeyRegistInfo)
-// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeyregist")
-
-// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-// 	if err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-// 	req.Header.Add("Authorization", "bearer "+token)
-// 	resData, res := DoClient(req)
-// 	defer res.Body.Close()
-
-// 	var billKeyRegistRes BillKeycommonRes
-// 	if err := json.Unmarshal(resData, &billKeyRegistRes); err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-
-// 	return nil, billKeyRegistRes
-// }
-
-// // BillKeyQuery: 빌링키 거래 -> 빌링키 등록확인
-// func BillKeyQuery(token string, billKeyQueryInfo BillKeyQueryReq) (error, BillKeycommonRes) {
-// 	reqBody := ConvertStructToBuff(billKeyQueryInfo)
-// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeyquery")
-
-// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-// 	if err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-// 	req.Header.Add("Authorization", "bearer "+token)
-// 	resData, res := DoClient(req)
-// 	defer res.Body.Close()
-
-// 	var billKeyQueryRes BillKeycommonRes
-// 	if err := json.Unmarshal(resData, &billKeyQueryRes); err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-
-// 	return nil, billKeyQueryRes
-// }
-
-// // BillKeyPay: 빌링키 거래 -> 빌링키 결제요청
-// func BillKeyPay(token string, billKeyPayInfo BillKeyPayReq) (error, BillKeycommonRes) {
-// 	reqBody := ConvertStructToBuff(billKeyPayInfo)
-// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeypay")
-
-// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-// 	if err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-// 	req.Header.Add("Authorization", "bearer "+token)
-// 	resData, res := DoClient(req)
-// 	defer res.Body.Close()
-
-// 	var billKeyPayRes BillKeycommonRes
-// 	if err := json.Unmarshal(resData, &billKeyPayRes); err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-
-// 	return nil, billKeyPayRes
-// }
-
-// // BillKeyCancel: 빌링키 거래 -> 빌링키 등록취소
-// func BillKeyCancel(token string, billKeyCancelInfo BillKeyCancelReq) (error, BillKeycommonRes) {
-// 	reqBody := ConvertStructToBuff(billKeyCancelInfo)
-// 	reqURL := path.Join(baseURL, "v1", "pay", "billkeycancel")
-
-// 	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-// 	if err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-// 	req.Header.Add("Authorization", "bearer "+token)
-// 	resData, res := DoClient(req)
-// 	defer res.Body.Close()
-
-// 	var billKeyCancelRes BillKeycommonRes
-// 	if err := json.Unmarshal(resData, &billKeyCancelRes); err != nil {
-// 		fmt.Println(err)
-// 		return err, BillKeycommonRes{}
-// 	}
-
-// 	return nil, billKeyCancelRes
-// }
 
 // PayCancel: 카드 승인 -> 결제 취소
 func PayCancel(token string, payCancelInfo PayCancelReq) (error, PayCancelRes) {
