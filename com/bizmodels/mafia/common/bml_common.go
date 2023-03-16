@@ -450,3 +450,14 @@ type MmbNrstNotcInfoReply struct {
 	Ctt       string `json:"nrt_note_receive_fg"`    //최근알림수신여부
 	SymptyCnt int64  `json:"nrt_note_receive_count"` //최근알림수신수
 }
+
+// LgnMainPoupInfoReqInfo : 로그인 메인 팝업 정보 요청 정보
+type LgnMainPoupInfoReqInfo struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// LgnMainPoupInfoReplyInfo : 로그인 메인 팝업 정보 요청 회신 정보
+type LgnMainPoupInfoReplyInfo struct {
+	Title string `json:"title" gorm:"column:noti_title"`  //제목
+	Ctt   string `json:"contents" gorm:"column:noti_ctt"` //내용
+}

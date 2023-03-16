@@ -86,6 +86,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
 		rgAppApiCom.POST("/eventinfoinquiry", EvntInfoInqReq)                           // COM-05-007 이벤트 정보 조회
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
+		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
@@ -367,17 +368,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)            // CART-26-001	카르텔 알림 조회 요청
 	}
 
-	//// 테스트용
-	//rgAppApiTest := r.Group("/test")
-	//{
-	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
-	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
-	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
-	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
-	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
-	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
-	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	//}
+	// 테스트용
+	rgAppApiTest := r.Group("/test")
+	{
+		rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+		//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
+		//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
+		//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+		//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
+		//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
+		//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
+	}
 }
 
 // GetMmbInfo : 회원 정보 조회
