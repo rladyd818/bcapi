@@ -1675,3 +1675,23 @@ func MmbNtryCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCar
 
 	return true, "", "", mmbNtryCartListReply
 }
+
+// LgnMainPoupInfoInq : 로그인 메인 팝업 정보 조회
+// @Summary :
+// @Description : 로그인 메인 화면 공지 팝업용
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq
+// @Return bool, string, string, bmlmafiamem.NotiMttrInfoReply
+func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupInfoReqInfo *bmlmafiacommon.LgnMainPoupInfoReqInfo) (bmlmafiacommon.LgnMainPoupInfoReplyInfo, bool, string, string) {
+
+	var lgnMainPoupInfoReplyInfo bmlmafiacommon.LgnMainPoupInfoReplyInfo
+
+	dbNotiMttrInfo := db.Select("noti_no as poup_id, noti_title, noti_ctt").Table("noti_mttr").Where("noti_strdt <= now()").Where("noti_enddt >= now()").Where("main_bltn_yn = 'Y'")
+
+	if err := dbNotiMttrInfo.Find(&lgnMainPoupInfoReplyInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnMainPoupInfoInq-->noti_mttr", dbNotiMttrInfo.Error.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+		return lgnMainPoupInfoReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	return lgnMainPoupInfoReplyInfo, true, "", ""
+}
