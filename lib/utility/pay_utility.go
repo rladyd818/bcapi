@@ -5,10 +5,12 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"io/ioutil"
 	"net/http"
 	"net/url"
 	"path"
+	"strconv"
 	"strings"
 )
 
@@ -173,20 +175,54 @@ type PayCancelRes struct {
 	Content *PayCommonContent `json:"content"`
 }
 
-func (r *PayCancelRes) ResValid() bool {
-	if !r.CommonResValid() {
-		return false
-	}
-
-	if !r.Content.CommonContentValid() {
-		return false
-	}
-
-	return true
-}
-
 type ResValidator interface {
 	ResValid() bool
+}
+
+// api/pay/cancel(결제 취소) 응답의 status가 string 혹은 float64로 떨어지고 있어서 임시처리해둠
+func (c *PayCancelRes) UnmarshalJSON(data []byte) error {
+	type parseBeforeCommonRes struct {
+		Code      *string           `json:"code"`
+		Status    interface{}       `json:"status"`
+		Message   string            `json:"message"`
+		Timestamp int64             `json:"timestamp"`
+		Content   *PayCommonContent `json:"content"`
+	}
+
+	var parsedData parseBeforeCommonRes
+	if err := json.Unmarshal(data, &parsedData); err != nil {
+		return err
+	}
+
+	c.Code = parsedData.Code
+	c.Message = parsedData.Message
+	c.Timestamp = parsedData.Timestamp
+	c.Content = parsedData.Content
+
+	switch parsedData.Status.(type) {
+	case string:
+		parsedStatus, ok := parsedData.Status.(string)
+		if !ok {
+			return errors.New("Type assertion 'status' type string failed")
+		}
+
+		status, err := strconv.ParseInt(parsedStatus, 10, 0)
+		if err != nil {
+			return err
+		}
+
+		c.Status = status
+
+	case float64:
+		parsedStatus, ok := parsedData.Status.(float64)
+		if !ok {
+			return errors.New("Type assertion 'status' type float64 failed")
+		}
+
+		c.Status = int64(parsedStatus)
+	}
+
+	return nil
 }
 
 func (c *CommonRes) CommonResValid() bool {
@@ -226,6 +262,18 @@ func (r *BillKeycommonRes) ResValid() bool {
 func (cc *PayCommonContent) CommonContentValid() bool {
 	if strings.Compare(*cc.RespCode, "0000") != 0 {
 		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespCode", *cc.RespCode)
+		return false
+	}
+
+	return true
+}
+
+func (r *PayCancelRes) ResValid() bool {
+	if !r.CommonResValid() {
+		return false
+	}
+
+	if !r.Content.CommonContentValid() {
 		return false
 	}
 
