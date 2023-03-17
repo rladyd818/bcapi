@@ -8,7 +8,6 @@ import (
 	"bcapi/lib/utility"
 	"database/sql"
 	"encoding/json"
-	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -106,7 +105,7 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
 	}
 
-	if loginRes.Status != http.StatusOK {
+	if !utility.ResValidator(&loginRes).ResValid() {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Login response err", "loginRes.Status: ", loginRes.Status, "loginRes.Message: ", loginRes.Message)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002)
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
@@ -145,12 +144,7 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
 	}
 
-	if registRes.Status != http.StatusOK {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->BillKeyApiRequest response err", "registRes.Status: ", registRes.Status, "registRes.Message: ", registRes.Message)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002)
-		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
-	} else if strings.Compare(*registRes.Content.RespCode, "0000") != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->BillKeyApiRequest response err", "registRes.Message: ", registRes.Message, "registRes.Content.RespCode", *registRes.Content.RespCode)
+	if !utility.ResValidator(&registRes).ResValid() {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002)
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
 	}
@@ -257,7 +251,7 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 		return false, bcnmafiacommon.E001600004, bcnmafiacommon.E001600004Msg
 	}
 
-	if loginRes.Status != http.StatusOK {
+	if !utility.ResValidator(&loginRes).ResValid() {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Login response err", "loginRes.Status: ", loginRes.Status, "loginRes.Message: ", loginRes.Message)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600004)
@@ -277,7 +271,7 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 		return false, bcnmafiacommon.E001600004, bcnmafiacommon.E001600004Msg
 	}
 
-	if cancelRes.Status != http.StatusOK {
+	if !utility.ResValidator(&cancelRes).ResValid() {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->BillKeyApiRequest response err", "cancelRes.Status: ", cancelRes.Status, "cancelRes.Message: ", cancelRes.Message)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600004)
