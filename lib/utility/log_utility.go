@@ -155,7 +155,7 @@ func InitLogger() {
 		logWriter, file *os.File
 		err             error
 		output          zerolog.ConsoleWriter
-		multi           zerolog.LevelWriter
+		//multi           zerolog.LevelWriter
 		//partsOrder []string
 	)
 
@@ -231,13 +231,13 @@ func InitLogger() {
 	}
 
 	switch useConfig.SystemMode {
-	case bcncommon.SystemModeLocal: //, bcncommon.SystemModeDev:
+	case bcncommon.SystemModeLocal, bcncommon.SystemModeDev:
 		// simple format
 		Logger = zerolog.New(output)
-	case bcncommon.SystemModeDev:
-		// multiple format log output : both simple and json
-		multi = zerolog.MultiLevelWriter(output, logWriter)
-		Logger = zerolog.New(multi)
+	//case bcncommon.SystemModeDev:
+	//	// multiple format log output : both simple and json
+	//	multi = zerolog.MultiLevelWriter(output, logWriter)
+	//	Logger = zerolog.New(multi)
 	default:
 		// new default logger
 		Logger = zerolog.New(logWriter)
