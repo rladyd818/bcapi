@@ -39,7 +39,7 @@ import (
 // 운영자가 등급체계를 변경한 경우 카르텔가입정보 테이블에 모든회원들의 등급이 일괄 반영되지 않고 카르텔 번호를 요청정보로하는 모든 API에서 등급을 갱신하도록 서비스를 추가하도록 설계함.
 // @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 // @Return cartMmbGrd dbmlmafiacart.CartMmbGrd, enc *utility.ErrNCode
-func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.RnwCartGrdInfo) {
+func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (refreshCartMmbGrd bmlmafiacart.CartMmbGrdChgInfo) {
 	var (
 		cartMmbGrdInfos      []bmlmafiacart.CartMmbGrdInfo
 		resultCartMmbGrdInfo bmlmafiacart.CartMmbGrdInfo
@@ -49,7 +49,7 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 
 		mmbSumNftQntScor bmlmafiacart.MmbSumNftQntScor
 
-		crdValid, subQueryNftQnt *gorm.DB
+		crdValid, subQueryNftQnt, subQueryScor *gorm.DB
 
 		pushMsgData    bmlmafiacommon.PushMsgAL00100010
 		pushMsgReqInfo map[string]string
@@ -102,21 +102,13 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		return
 	}
 	crdValid = nil
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RnwCartMmbGrd --> cartMmbGrdInfos", cartMmbGrdInfos)
 
 	// 맴버의 카르텔 점수 조회 및 등급등록아아디 조회
 	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
 	mmbNtryCartInfo.MmbRegId = pMmbInfo.MmbRegId
 	mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
-	crdValid = db.Find(&mmbNtryCartInfo)
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201135, bcnmafiacommon.E001201135Caus, bcnmafiacommon.E001201135Msg, err)
-		return
-	}
-	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&mmbNtryCartInfo)", bcnmafiacommon.E001201136, bcnmafiacommon.E001201136Caus, bcnmafiacommon.E001201136Msg, err)
-		return
-	}
-	crdValid = nil
+	subQueryScor = db.Select(`cart_acqs_scor`).Model(&mmbNtryCartInfo)
 
 	// 맴버가 보유한 카르텔 NFT 조회
 	subQueryNftQnt = db.Select(`count(*)`).
@@ -130,10 +122,8 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 				on mnci.cart_reg_id = cn.cart_reg_id
 				and mnci.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined)
 	// 맴버가 보유한 카르텔 NFT 수량 + 맴버의 카르텔 점수
-	//crdValid = db.Select(`(?) + (?)`, subQueryNftQnt, subQueryScor).
-	//	First(&mmbSumNftQntScor)
-	crdValid = db.Raw(`select (?) + (?) sum_nft_scor`, subQueryNftQnt, mmbNtryCartInfo.CartAcqsScor)
-	err = crdValid.Take(&mmbSumNftQntScor).Error
+	crdValid = db.Raw(`select (?) + (?) sum_nft_scor`, subQueryNftQnt, subQueryScor)
+	err = crdValid.Find(&mmbSumNftQntScor).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> select (?) + (?) sum_nft_scor", bcnmafiacommon.E001201139, bcnmafiacommon.E001201139Caus, bcnmafiacommon.E001201139Msg, err)
 		return
@@ -149,22 +139,24 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		}
 	}
 
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RnwCartMmbGrd --> match grd info", resultCartMmbGrdInfo)
+
 	// 응답정보 - 카르텔가입정보를 갱신하기 전 미리 응답정보를 생성
 	// 아래 로직에서 이전등급과 비교 후 달라진 경우 갱신여부를 변경. 등급비교 전후 둘다 등급정보를 동일하게 응답하기 때문
-	refreshCartMmbGrd.CartGrdRnwYn = bcnmafiacart.FlagN
-	refreshCartMmbGrd.CartNo = resultCartMmbGrdInfo.CartNo
-	refreshCartMmbGrd.MmbNo = cartNEnty_v2.MmbNo
-	refreshCartMmbGrd.CartMmbGrdNo = resultCartMmbGrdInfo.CartMmbGrdNo
-	refreshCartMmbGrd.CartMmbGrdNm = resultCartMmbGrdInfo.CartMmbGrdNm
+	refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagN
+	refreshCartMmbGrd.ChgCartMmbGrdNo = resultCartMmbGrdInfo.CartMmbGrdNo
+	refreshCartMmbGrd.ChgCartMmbGrdNm = resultCartMmbGrdInfo.CartMmbGrdNm
+
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "RnwCartMmbGrd --> Compare 이전 등급과의 비교", cartNEnty_v2.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId)
 
 	// 이전 등급과의 비교
-	if strings.Compare(mmbNtryCartInfo.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId) == 0 {
+	if strings.Compare(cartNEnty_v2.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, nil)
 		return
 	}
 
 	// 카르텔 등급 갱신 여부
-	refreshCartMmbGrd.CartGrdRnwYn = bcnmafiacart.FlagY
+	refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagY
 
 	// 카르텔 등급 갱신
 	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
@@ -181,6 +173,7 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201141, bcnmafiacommon.E001201141Caus, bcnmafiacommon.E001201141Msg, err)
 		return
 	}
+	crdValid = nil
 
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNo = cartNEnty_v2.CartNo
@@ -1155,10 +1148,10 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
 		).
 		// 카르텔 운영중
-		Table(`(select * from cart where cart_st_cd = ? and cart.cart_no = ?) cart`, bcnmafiacart.CartUsing, pRequest.CartNo).
+		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ? and cart_no = ?) cart`, cartNEnty_v2.CartRegId, bcnmafiacart.CartUsing, pRequest.CartNo).
 		// 게시판 : 사용중
-		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and rlse_yn like ?) cart_brd
-					on cart_brd.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and rlse_yn like ?) cart_brd
+					on cart_brd.cart_reg_id = cart.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cart_post
 					on cart_post.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, bcnmafiacart.CartPosting).

@@ -446,7 +446,7 @@ func nickSaveReq(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq_v2)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -466,18 +466,10 @@ func nickSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSave_v2(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq))
+		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSave_v2(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq_v2))
 		if resultFlag {
-			// 카르텔 자동가입 이벤트 호출
-			_, _, _ = bizmafiaservice.EvntProc(db, mmbInfo,
-				bmlmafiaevt.EvntProcReqInfo{
-					MmbRegId: mmbInfo.MmbRegId,
-					EvntCd:   bcnmafiaevt.EvtCdJoinAutoCart,
-				})
-			// 클레이튼 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
-			// 이더리움 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
+			// 가입 후 일괄 처리되어야 하는 서비스 호출
+			bizmafiaservice.ExeAfterJoined(db, mmbInfo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
