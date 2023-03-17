@@ -987,7 +987,7 @@ func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDissl
 func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthPlcyInqReq *bmlmafiacart.CartUndbosAuthPlcyInqReq) (bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string) {
 	var (
 		mmbCartAuthInfo            bmlmafiacart.MmbCartAuthInfo // 회원 카르텔 권한 정보
-		cartAuthInfo               dbmlmafiacart.CartAuthInfo   // 카르텔 권한 정보
+		undbosCartAuthInfo         dbmlmafiacart.CartAuthInfo   // 언더보스 카르텔 권한 정보
 		cartUndbosAuthPlcyInqReply bmlmafiacart.CartUndbosAuthPlcyInqReply
 	)
 
@@ -1023,7 +1023,7 @@ func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbo
 		}
 
 		// 언더보스 카르텔 권한 정보 조회
-		dMmbCartAuthInfo := db.Select(`
+		dMmbCartAuthInfo = db.Select(`
 		cai.cart_reg_id,
 		cai.all_auth_yn,
 		cai.undbos_mgnt_yn,
@@ -1039,18 +1039,18 @@ func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbo
 		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join mmb_ntry_cart mnc on mnc.mmb_reg_id = mi.mmb_reg_id and mnc.cart_ntry_st_cd = 'CA00300004'")
 		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart ct on ct.cart_reg_id = mnc.cart_reg_id and ct.cart_st_cd = 'CA00100002' and ct.cart_no = ?", pCartUndbosAuthPlcyInqReq.CartNo)
 		dMmbCartAuthInfo = dMmbCartAuthInfo.Joins("inner join cart_auth_info cai on cai.mmb_reg_id = mi.mmb_reg_id and cai.cart_reg_id = mnc.cart_reg_id ")
-		if err := dMmbCartAuthInfo.Find(&cartAuthInfo).Error; err != nil {
+		if err := dMmbCartAuthInfo.Find(&undbosCartAuthInfo).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartUndbosAuthPlcyInq-->mmbCartAuthInfo", err.Error())
 			return cartUndbosAuthPlcyInqReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
 		// 게시판 목록 조회--> 권한 정책 이슈 미해결로 구현 보류
 
-		cartUndbosAuthPlcyInqReply.AllAuthYn = cartAuthInfo.AllAuthYn
-		cartUndbosAuthPlcyInqReply.UndbosMgntYn = cartAuthInfo.UndbosMgntYn
-		cartUndbosAuthPlcyInqReply.MmbMgntYn = cartAuthInfo.MmbMgntYn
-		cartUndbosAuthPlcyInqReply.NotiMttrRegYn = cartAuthInfo.NotiMttrRegYn
-		cartUndbosAuthPlcyInqReply.BrdCreYn = cartAuthInfo.BrdCreYn
+		cartUndbosAuthPlcyInqReply.AllAuthYn = undbosCartAuthInfo.AllAuthYn
+		cartUndbosAuthPlcyInqReply.UndbosMgntYn = undbosCartAuthInfo.UndbosMgntYn
+		cartUndbosAuthPlcyInqReply.MmbMgntYn = undbosCartAuthInfo.MmbMgntYn
+		cartUndbosAuthPlcyInqReply.NotiMttrRegYn = undbosCartAuthInfo.NotiMttrRegYn
+		cartUndbosAuthPlcyInqReply.BrdCreYn = undbosCartAuthInfo.BrdCreYn
 
 		//cartUndbosAuthPlcyInqReply.BrdDelAuthList = --> 권한 정책 이슈 미해결로 구현 보류
 
@@ -1342,6 +1342,16 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 		cartOprTgtrInqReply.CurAdminList = curAdminList
 		cartOprTgtrInqReply.OprTgtrList = oprTgtrList
+
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if cartOprTgtrInqReply.CurAdminList == nil {
+			cartOprTgtrInqReply.CurAdminList = make([]bmlmafiacart.CurAdminList, 0)
+		}
+
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if cartOprTgtrInqReply.OprTgtrList == nil {
+			cartOprTgtrInqReply.OprTgtrList = make([]bmlmafiacart.OprTgtrList, 0)
+		}
 	}
 	return cartOprTgtrInqReply, true, "", ""
 }

@@ -5294,10 +5294,10 @@ func CartNotcInqReq(c *gin.Context) {
 		// 카르텔전체회원검색
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartNotcInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq))
 
-		// 등급 갱신
-		if resultFlag {
-			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq).CartNo)
-		}
+		//// 등급 갱신
+		//if resultFlag {
+		//	resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq).CartNo)
+		//}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -1,7 +1,5 @@
 package mem
 
-import bmlcommon "bcapi/com/bizmodels/common"
-
 // MpagMainInfoReq : 마이페이지메인정보요청
 type MpagMainInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -73,8 +71,7 @@ type NftCrdList struct {
 
 // NftCrdListReply : NFT카드목록회신
 type NftCrdListReply struct {
-	NftCrdList []NftCrdList           `json:"nft_card_list"` //NFT카드목록
-	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`     //페이지정보
+	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
 }
 
 // 프로필정보 저장요청 - 관심분야목록
@@ -116,8 +113,7 @@ type FrndListReq struct {
 
 // FrndListReply : 친구목록정보회신
 type FrndListReply struct {
-	FrndList []FrndList             `json:"friend_list"` //친구목록
-	PageInfo bmlcommon.PageDtlsInfo `json:"page_info"`   //페이지정보
+	FrndList []FrndList `json:"friend_list"` //친구목록
 }
 
 // NotiMttrNotcReq : 공지사항 알림 요청
@@ -203,8 +199,7 @@ type BlkMmbList struct {
 
 // BlkMmbListReply : 차단회원목록회신
 type BlkMmbListReply struct {
-	BlkMmbList []BlkMmbList           `json:"blok_member_list"` //차단회원목록
-	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`        //페이지정보
+	BlkMmbList []BlkMmbList `json:"blok_member_list"` //차단회원목록
 }
 
 // BlkMmbSettpReq : 차단회원설정요청
@@ -222,7 +217,7 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    int64  `json:"notice_number" gorm:"column:noti_no"`   //공지번호
+	NotiNo    string `json:"notice_number" gorm:"column:noti_no"`   //공지번호
 	NotiTitle string `json:"notice_title" gorm:"column:noti_title"` //공지제목
 	Regdt     string `json:"registdate" gorm:"column:regdt"`        //등록일
 	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
@@ -230,14 +225,13 @@ type NotiMttrList struct {
 
 // NotiMttrListReply : 공지사항목록회신
 type NotiMttrListReply struct {
-	NotiMttrList []NotiMttrList         `json:"notice_mttrs_list"` //공지사항목록
-	PageInfo     bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
+	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
 }
 
 // NotiMttrInfoReq : 공지사항정보요청
 type NotiMttrInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	NotiNo int64  `json:"notice_number" binding:"required"` //공지번호
+	NotiNo string `json:"notice_number" binding:"required"` //공지번호
 }
 
 // NotiMttrInfoReply : 공지사항정보회신
