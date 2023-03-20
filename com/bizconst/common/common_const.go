@@ -31,11 +31,6 @@ const (
 	SystemLogPanic       = "P"
 	SystemLogHookMSTeams = "HMST" // 팀즈 웹후킹용
 
-	PpLogLvlFatal = "FATAL"
-	PpLogLvlError = "ERROR"
-	PpLogLvlDebug = "DEBUG"
-	PpLogLvlInfo  = "INFO"
-
 	PageLimit = 10
 
 	SystemEthKeyStorePwd = "5uper53cr3t"

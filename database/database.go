@@ -25,7 +25,7 @@ const (
 	DBTypePinpoint = "1"
 )
 
-var GormLogLvl logger.LogLevel = logger.Silent // 데이터베이스 로그 레벨
+var GormLogLvl logger.LogLevel // 데이터베이스 로그 레벨
 
 type GormManager struct {
 	db     *gorm.DB
@@ -79,6 +79,10 @@ func (g *GormManager) SetPureSql(target string) bool {
 }
 
 func (g *GormManager) Initialize(lvl logger.LogLevel) error {
+	if lvl == 0 {
+		lvl = logger.Error
+	}
+
 	gormConfig := &gorm.Config{
 		NamingStrategy: schema.NamingStrategy{SingularTable: true},
 		Logger:         logger.Default.LogMode(lvl),

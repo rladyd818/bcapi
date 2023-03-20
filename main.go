@@ -38,8 +38,7 @@ import (
 	utility "bcapi/lib/utility"
 )
 
-var useConfig bmlcommon.SysUseConfig          // 환경설정
-var ppLogLvl string = bcncommon.PpLogLvlFatal // 핀포인트 로그 레벨
+var useConfig bmlcommon.SysUseConfig // 환경설정
 
 func init() {
 
@@ -48,41 +47,57 @@ func init() {
 
 	// 각종 로그레벨 기준 설정
 
-	// API request 미들웨어 로그 기준레벨 - 시스템로그가 워닝일 때, 미들웨어 로그 출력됨
-	utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
-
 	// gin 기본 모드 - release
-	gin.SetMode(gin.ReleaseMode)
-	gin.ForceConsoleColor()
-
-	// 각종 로그레벨
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
 		gin.SetMode(gin.DebugMode)
-
-		// 데이터베이스, 핀포인트 로그레벨
-		switch useConfig.SystemMode {
-		case bcncommon.SystemModeReal:
-			database.GormLogLvl = logger.Info
-			ppLogLvl = bcncommon.PpLogLvlError
-		case bcncommon.SystemModeDev:
-			database.GormLogLvl = logger.Info
-			ppLogLvl = bcncommon.PpLogLvlDebug
-		case bcncommon.SystemModeLocal:
-			database.GormLogLvl = logger.Info
-			ppLogLvl = bcncommon.PpLogLvlInfo
-		}
+	} else {
+		gin.SetMode(gin.ReleaseMode)
 	}
+	gin.ForceConsoleColor()
 
-	// zerolog level
-	utility.SystemLogModeToLevel = map[string]zerolog.Level{
-		bcncommon.SystemLogTrace: zerolog.TraceLevel,
-		bcncommon.SystemLogDebug: zerolog.DebugLevel,
-		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
-		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
-		bcncommon.SystemLogError: zerolog.ErrorLevel,
-		bcncommon.SystemLogFatal: zerolog.FatalLevel,
-		bcncommon.SystemLogPanic: zerolog.PanicLevel,
+	// 로그 모드에 따른 각종 로그 기준레벨 - PrintLog()는 레벨이 warning 이상부터 json 로그 출력됨. 이하는 일반문자열 출력
+	switch useConfig.SystemLogMode {
+	case bcncommon.SystemLogTrace:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug // API request 미들웨어 로그 기준레벨
+		database.GormLogLvl = logger.Info                       // gorm log level
+		utility.PpLogLvl = utility.PpLogLvlInfo                 // pin-point log level
+		utility.ZeroLogLvl = zerolog.TraceLevel                 // zerolog level
+	case bcncommon.SystemLogDebug:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlDebug
+		utility.ZeroLogLvl = zerolog.DebugLevel
+	case bcncommon.SystemLogInfo:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlDebug
+		utility.ZeroLogLvl = zerolog.InfoLevel
+	case bcncommon.SystemLogWarn:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.WarnLevel
+	case bcncommon.SystemLogError:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.ErrorLevel
+	case bcncommon.SystemLogFatal:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.FatalLevel
+	case bcncommon.SystemLogPanic:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlFatal
+		utility.ZeroLogLvl = zerolog.TraceLevel
+	default:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Error
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.ErrorLevel
 	}
 
 	// zerolog 초기화

@@ -1,13 +1,21 @@
 package utility
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
 	"fmt"
 	"os"
 	"strings"
 
 	"github.com/pinpoint-apm/pinpoint-go-agent"
 )
+
+const (
+	PpLogLvlFatal = "FATAL"
+	PpLogLvlError = "ERROR"
+	PpLogLvlDebug = "DEBUG"
+	PpLogLvlInfo  = "INFO"
+)
+
+var PpLogLvl string
 
 type ApmConfig interface {
 	SetDefaultOpts() error
@@ -35,26 +43,16 @@ func (c *PinpointConfig) SetDefaultOpts() error {
 	}
 
 	// 데이터베이스, 핀포인트 로그레벨
-	ppLogLvl := bcncommon.PpLogLvlFatal
-	switch useConfig.SystemMode {
-	case bcncommon.SystemModeReal:
-		ppLogLvl = bcncommon.PpLogLvlError
-	case bcncommon.SystemModeDev:
-		ppLogLvl = bcncommon.PpLogLvlDebug
-	case bcncommon.SystemModeLocal:
-		ppLogLvl = bcncommon.PpLogLvlInfo
-	}
-
 	c.configuration = []pinpoint.ConfigOption{
 		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", useConfig.SystemRunMode, useConfig.SystemMode)),
 		pinpoint.WithAgentId(hostname),
 		pinpoint.WithCollectorHost(useConfig.Host),
-		pinpoint.WithLogLevel(ppLogLvl),
+		pinpoint.WithLogLevel(PpLogLvl),
 	}
 
 	// 시스템 로그를 출력하지 않을 때는 핀포인트 로그의 fatal 레벨 이상만 출력
 	if strings.Compare(useConfig.SystemLogFlag, "N") == 0 {
-		c.configuration = append(c.configuration, pinpoint.WithLogLevel(bcncommon.PpLogLvlFatal))
+		c.configuration = append(c.configuration, pinpoint.WithLogLevel(PpLogLvlFatal))
 	}
 
 	cfg, err := pinpoint.NewConfig(c.configuration...)
