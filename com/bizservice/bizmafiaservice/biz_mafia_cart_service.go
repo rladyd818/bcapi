@@ -2462,6 +2462,7 @@ func CartNtryApvCnfmV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvIn
 func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoReq *bmlmafiacart.CartSettpInfoReq) (bool, string, string, bmlmafiacart.CartSettpInfoReplyV2) {
 
 	var (
+		cartSettpInfoRep   bmlmafiacart.CartSettpInfoRepV2   // 카르텔설정정보회신
 		cartSettpInfoReply bmlmafiacart.CartSettpInfoReplyV2 // 카르텔설정정보회신
 		cartActSt          string                            // 카르텔활동상태코드
 	)
@@ -2502,11 +2503,27 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 		d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND mnci.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 		d1 = d1.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		d1 = d1.Joins("LEFT OUTER JOIN mmb_ntry_cart_admin_info mncai ON mncai.cart_reg_id = c.cart_reg_id AND mncai.mmb_reg_id = mnci.mmb_reg_id")
-		if err := d1.Find(&cartSettpInfoReply).Error; err != nil {
+		if err := d1.Find(&cartSettpInfoRep).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205016, err.Error())
 			return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReplyV2{}
 		}
+
+		cartSettpInfoReply.CartImgUrl = cartSettpInfoRep.CartImgUrl
+		cartSettpInfoReply.CartNm = cartSettpInfoRep.CartNm
+		cartSettpInfoReply.CartLvlNm = cartSettpInfoRep.CartLvlNm
+		cartSettpInfoReply.CurMmbCnt = cartSettpInfoRep.CurMmbCnt
+		cartSettpInfoReply.CartCncrnSphrCd = cartSettpInfoRep.CartCncrnSphrCd
+		cartSettpInfoReply.CartDestn = cartSettpInfoRep.CartDestn
+		cartSettpInfoReply.NotiNotcYn = cartSettpInfoRep.NotiNotcYn
+		cartSettpInfoReply.ComentNotcYn = cartSettpInfoRep.ComentNotcYn
+		cartSettpInfoReply.CartMmbGrdNm = cartSettpInfoRep.CartMmbGrdNm
+		cartSettpInfoReply.AdminMgntYn = cartSettpInfoRep.AdminMgntYn
+		cartSettpInfoReply.MmbMgntYn = cartSettpInfoRep.MmbMgntYn
+		cartSettpInfoReply.CartNotiMttrRegYn = cartSettpInfoRep.CartNotiMttrRegYn
+		cartSettpInfoReply.BrdCreYn = cartSettpInfoRep.BrdCreYn
+		cartSettpInfoReply.MmbGrdMgntYn = cartSettpInfoRep.MmbGrdMgntYn
+		cartSettpInfoRep.CartMmbGrdChgInfo = RnwCartMmbGrd(db, &pMmbInfo, pCartSettpInfoReq.CartNo)
 
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo")

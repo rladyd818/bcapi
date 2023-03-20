@@ -2006,6 +2006,25 @@ type CartSettpInfoReply struct {
 	MmbMgntYn       string `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`         //회원관리여부
 }
 
+// 카르텔설정정보회신V2 - 카르텔설정정회신구조체
+type CartSettpInfoRepV2 struct {
+	CartImgUrl        string `json:"cartl_img_url" gorm:"column:img_logic_path"`                         //카르텔이미지URL
+	CartNm            string `json:"cartl_name" gorm:"column:cart_nm"`                                   //카르텔명
+	CartLvlNm         string `json:"cartl_level_name" gorm:"column:com_cd_nm"`                           //카르텔레벨명
+	CurMmbCnt         int64  `json:"current_member_count" gorm:"column:cur_mmb_cnt"`                     //현재회원수
+	CartCncrnSphrCd   string `json:"cartl_concern_sphere_code" gorm:"column:cncrn_sphr_cd"`              //카르텔관심분야코드
+	CartDestn         string `json:"cartl_desctn" gorm:"column:cart_destn"`                              //카르텔설명
+	NotiNotcYn        string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                          //공지글알림여부
+	ComentNotcYn      string `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                       //댓글알림여부
+	CartMmbGrdNm      string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`              //카르텔회원등급명
+	AdminMgntYn       string `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`          //카르텔운영자관리여부
+	MmbMgntYn         string `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`           //카르텔회원관리여부
+	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      //카르텔공지사항등록여부
+	BrdCreYn          string `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              //카르텔게시판생성여부
+	MmbGrdMgntYn      string `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` //키르텔회원등급관리여부
+	CartMmbGrdChgInfo        //카르텔회원등급변경정보
+}
+
 // CartSettpInfoReplyV2 : 카르텔설정정보회신V2
 type CartSettpInfoReplyV2 struct {
 	CartImgUrl        string            `json:"cartl_img_url" gorm:"column:img_logic_path"`                         //카르텔이미지URL
