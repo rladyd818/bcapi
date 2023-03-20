@@ -2490,6 +2490,7 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 			c.cart_destn,
 			mnci.noti_notc_yn,
 			mnci.coment_notc_yn,
+			cmg.cart_mmb_dv_cd,
 			cmg.cart_mmb_grd_nm,
 			IFNULL(mncai.cart_admin_mgnt_yn, 'N') as cart_admin_mgnt_yn,
 			IFNULL(mncai.cart_mmb_mgnt_yn, 'N') as cart_mmb_mgnt_yn,
@@ -2517,6 +2518,7 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 		cartSettpInfoReply.CartDestn = cartSettpInfoRep.CartDestn
 		cartSettpInfoReply.NotiNotcYn = cartSettpInfoRep.NotiNotcYn
 		cartSettpInfoReply.ComentNotcYn = cartSettpInfoRep.ComentNotcYn
+		cartSettpInfoReply.CartMmbDvCd = cartSettpInfoRep.CartMmbDvCd
 		cartSettpInfoReply.CartMmbGrdNm = cartSettpInfoRep.CartMmbGrdNm
 		cartSettpInfoReply.AdminMgntYn = cartSettpInfoRep.AdminMgntYn
 		cartSettpInfoReply.MmbMgntYn = cartSettpInfoRep.MmbMgntYn
@@ -2539,10 +2541,10 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 // @Description : 가입한 카르텔에서 전체회원목록조회(검색최상단 본인)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq
 // @Return bool, string, string, bmlmafiacart.CartAllMmbSrchReply
-func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq) (bool, string, string, bmlmafiacart.CartAllMmbSrchReply) {
+func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq) (bool, string, string, bmlmafiacart.CartAllMmbSrchReplyV2) {
 
 	var (
-		cartAllMmbSrchReply bmlmafiacart.CartAllMmbSrchReply
+		cartAllMmbSrchReply bmlmafiacart.CartAllMmbSrchReplyV2
 		cartActSt           string // 카르텔활동상태코드
 	)
 
@@ -2568,15 +2570,15 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+strings.TrimSpace(pCartAllMmbSrchInfoReq.Srchw)+"%", pMmbInfo.MmbNo)
 
-		if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbList).Error; err != nil {
+		if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbListV2).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartAllMmbSrch-->CartAllMmbList", dbCartMmbList.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205017, err.Error())
 			return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, cartAllMmbSrchReply
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-		if cartAllMmbSrchReply.CartMmbList == nil {
-			cartAllMmbSrchReply.CartMmbList = make([]bmlmafiacart.CartMmbList, 0)
+		if cartAllMmbSrchReply.CartMmbListV2 == nil {
+			cartAllMmbSrchReply.CartMmbListV2 = make([]bmlmafiacart.CartMmbListV2, 0)
 		}
 		return true, "", "", cartAllMmbSrchReply
 	}
