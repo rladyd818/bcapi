@@ -65,6 +65,17 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		return
 	}
 
+	// 개설자는 등급과 무관
+	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201150, bcnmafiacommon.E001201150Caus, bcnmafiacommon.E001201150Msg, err)
+		return
+	}
+	// 운영자는 등급과 무관
+	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvAdmin) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201149, bcnmafiacommon.E001201149Caus, bcnmafiacommon.E001201149Msg, err)
+		return
+	}
+
 	// 카르텔의 등급 체계 조회 - 등급 기준 조회 목적
 	crdValid = db.Select(`cmg.cart_mmb_grd_reg_id
 					, cmg.cart_reg_id
@@ -3216,6 +3227,7 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	// 초대 대상 회원의 가입상태 확인
 	enc = checkJoined(db, bcnmafiamem.StepAllCompl, frndMmbInfo)
 	if enc != nil {
+		// TODO 오류메시지가 대상자가 아닌 조회자 기준의 메시지로 출력되고 있음
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnReq --> checkJoined()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -5788,11 +5800,11 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보 검사
-		switch {
-		case len(pRequest.VotInfo.VotTitle) < 1:
+		if len(pRequest.VotInfo.VotTitle) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
-		case len(pRequest.VotList) < 1:
+		}
+		if len(pRequest.VotList) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -7686,11 +7698,11 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보 검사
-		switch {
-		case len(pRequest.VotInfo.VotTitle) < 1:
+		if len(pRequest.VotInfo.VotTitle) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
-		case len(pRequest.VotList) < 1:
+		}
+		if len(pRequest.VotList) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}

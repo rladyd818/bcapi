@@ -40,11 +40,20 @@ func init() {
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func ResetDb(c *gin.Context) {
-	// db 생성
-	db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
-	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
+	// sqlDB 생성
+	var gormManager database.GormManager
+	ok := gormManager.SetSql(useConfig.DataBaseTarget)
+	if !ok {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 	}
+
+	// gormDB 생성
+	err := gormManager.Initialize(database.GormLogLvl)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
+	}
+
+	db := gormManager.GetDB()
 
 	c.Set("db", db)
 	c.Next()
