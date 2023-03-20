@@ -5,8 +5,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/rs/zerolog"
-	"gorm.io/gorm/logger"
 	"io"
 	"io/ioutil"
 	"log"
@@ -15,7 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pinpoint-apm/pinpoint-go-agent"
+	"github.com/rs/zerolog"
+	"gorm.io/gorm/logger"
 
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
@@ -91,33 +90,11 @@ func init() {
 }
 
 func main() {
+	var apmManager utility.PinpointManager
+	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
+	utility.ApmManager(&apmManager).NewAgent()
 
-	hostname, err := os.Hostname()
-	if err != nil {
-		log.Fatal("hostname err", err)
-	}
-
-	opts := []pinpoint.ConfigOption{
-		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", useConfig.SystemRunMode, useConfig.SystemMode)),
-		pinpoint.WithAgentId(hostname),
-	}
-
-	opts = append(opts, pinpoint.WithCollectorHost(useConfig.Host))
-
-	// 로그레벨
-	opts = append(opts, pinpoint.WithLogLevel(ppLogLvl))
-	// 시스템 로그를 출력하지 않을 때는 핀포인트 로그의 fatal 레벨 이상만 출력
-	if strings.Compare(useConfig.SystemLogFlag, "N") == 0 {
-		opts = append(opts, pinpoint.WithLogLevel(bcncommon.PpLogLvlFatal))
-	}
-
-	cfg, _ := pinpoint.NewConfig(opts...)
-	agent, err := pinpoint.NewAgent(cfg)
-
-	if err != nil {
-		log.Println("pinpoint agent start err", err)
-	}
-	defer agent.Shutdown()
+	defer apmManager.Agent.Shutdown()
 
 	ginEngine := gin.Default() // Gin 엔진 생성
 	ginEngine.Use(ppgin.Middleware())
@@ -242,11 +219,20 @@ func main() {
 		// 초기 업무지갑용 키 설정
 		setBizWltRedisKeys()
 
-		// db 생성
-		db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		db := gormManager.GetDB()
 
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
@@ -301,7 +287,7 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		ginEngine.Use(database.Inject(&gormManager))
 		mafiaapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
@@ -331,11 +317,20 @@ func main() {
 		// 초기 업무지갑용 키 설정
 		setBizWltRedisKeys()
 
-		// db 생성
-		db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		db := gormManager.GetDB()
 
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
@@ -388,7 +383,7 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		ginEngine.Use(database.Inject(&gormManager))
 		mafiamngapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
@@ -418,15 +413,23 @@ func main() {
 		batch.SetLogFunc(utility.PrintLog) // set logger
 		b := batch.NewBatch(nil)           // new batch
 
-		// db 생성
-		db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err == nil {
-			b.Use("db", db)
+			b.Use("db", gormManager.GetDB())
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 			// return
 		}
 
+		db := gormManager.GetDB()
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
 
