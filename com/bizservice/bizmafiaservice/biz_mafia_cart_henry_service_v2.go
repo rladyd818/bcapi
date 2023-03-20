@@ -68,11 +68,13 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 	// 개설자는 등급과 무관
 	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201150, bcnmafiacommon.E001201150Caus, bcnmafiacommon.E001201150Msg, err)
+		refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagN
 		return
 	}
 	// 운영자는 등급과 무관
 	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvAdmin) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201149, bcnmafiacommon.E001201149Caus, bcnmafiacommon.E001201149Msg, err)
+		refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagN
 		return
 	}
 
