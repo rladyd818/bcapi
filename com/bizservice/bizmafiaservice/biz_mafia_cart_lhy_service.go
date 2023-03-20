@@ -1352,6 +1352,10 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		if cartOprTgtrInqReply.OprTgtrList == nil {
 			cartOprTgtrInqReply.OprTgtrList = make([]bmlmafiacart.OprTgtrList, 0)
 		}
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartOprTgtrInq-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartOprTgtrInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
+		return cartOprTgtrInqReply, false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
 	}
 	return cartOprTgtrInqReply, true, "", ""
 }

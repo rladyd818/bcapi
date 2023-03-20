@@ -2061,6 +2061,8 @@ type CartNotcInqInfoReply struct {
 	ComentNotcYn      string            `json:"comment_note_fg" gorm:"column:coment_notc_yn"` //댓글알림여부
 	CartMmbGrdChgInfo CartMmbGrdChgInfo `json:"cartl_member_grade_chg_info"`                  //카르텔회원등급변경정보
 }
+
+// 카르텔알림조회정보회신 - 회신 구조체
 type CartNotcInqInfoRep struct {
 	CartNm            string `json:"cartl_name" gorm:"column:cart_nm"`             //카르텔명
 	NotiNotcYn        string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    //공지알림여부
