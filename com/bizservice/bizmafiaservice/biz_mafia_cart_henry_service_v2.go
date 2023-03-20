@@ -65,6 +65,17 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		return
 	}
 
+	// 개설자는 등급과 무관
+	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201150, bcnmafiacommon.E001201150Caus, bcnmafiacommon.E001201150Msg, err)
+		return
+	}
+	// 운영자는 등급과 무관
+	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvAdmin) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201149, bcnmafiacommon.E001201149Caus, bcnmafiacommon.E001201149Msg, err)
+		return
+	}
+
 	// 카르텔의 등급 체계 조회 - 등급 기준 조회 목적
 	crdValid = db.Select(`cmg.cart_mmb_grd_reg_id
 					, cmg.cart_reg_id
