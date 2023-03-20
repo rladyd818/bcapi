@@ -6,17 +6,28 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/pinpoint-apm/pinpoint-go-agent"
 	_ "github.com/pinpoint-apm/pinpoint-go-agent/plugin/mysql"
-	"gorm.io/gorm"
 )
 
 // Inject injects database to gin context
-func Inject(db *gorm.DB) gin.HandlerFunc {
+func Inject(gormManager *GormManager) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		tracer := pinpoint.FromContext(c.Request.Context())
-		ctx := pinpoint.NewContext(context.Background(), tracer)
-		ppDB := db.WithContext(ctx)
+		db := gormManager.GetDB()
 
-		c.Set("db", ppDB)
+		switch gormManager.GetDBType() {
+		case DBTypePure:
+			// nothing to do
+
+		case DBTypePinpoint:
+			// pinpoint db
+			tracer := pinpoint.FromContext(c.Request.Context())
+			ctx := pinpoint.NewContext(context.Background(), tracer)
+			db = db.WithContext(ctx)
+
+		default:
+			// error
+		}
+
+		c.Set("db", db)
 		c.Next()
 	}
 }
