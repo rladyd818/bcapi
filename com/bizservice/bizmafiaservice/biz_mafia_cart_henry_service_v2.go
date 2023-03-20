@@ -3216,6 +3216,7 @@ func CartIvtnReq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	// 초대 대상 회원의 가입상태 확인
 	enc = checkJoined(db, bcnmafiamem.StepAllCompl, frndMmbInfo)
 	if enc != nil {
+		// TODO 오류메시지가 대상자가 아닌 조회자 기준의 메시지로 출력되고 있음
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartIvtnReq --> checkJoined()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}

@@ -1472,7 +1472,7 @@ func brdChgReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BrdChgReq_v2)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BrdChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
