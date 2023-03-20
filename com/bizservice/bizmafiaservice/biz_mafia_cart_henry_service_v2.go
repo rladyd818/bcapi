@@ -5789,11 +5789,11 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보 검사
-		switch {
-		case len(pRequest.VotInfo.VotTitle) < 1:
+		if len(pRequest.VotInfo.VotTitle) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
-		case len(pRequest.VotList) < 1:
+		}
+		if len(pRequest.VotList) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -7687,11 +7687,11 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보 검사
-		switch {
-		case len(pRequest.VotInfo.VotTitle) < 1:
+		if len(pRequest.VotInfo.VotTitle) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
-		case len(pRequest.VotList) < 1:
+		}
+		if len(pRequest.VotList) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}

@@ -95,9 +95,11 @@ func convVotDtToKST(pDt string) (kst time.Time, err error) {
 		} else if t > bcnmafiacart.Add12PM {
 			err = errors.New("올바르지 않은 시간 - AM일 때 12보다 클 수 없음")
 			return
-		} else {
-			// 한자리 시간을 앞에 0을 붙여 두자리로
+		} else if t < 10 {
+			// 한자리 시간에는 앞에 0을 붙여 두자리 문자열로
 			hourStr = bcnmafiacart.HourZero + strconv.Itoa(t)
+		} else {
+			hourStr = strconv.Itoa(t)
 		}
 	}
 
@@ -5439,11 +5441,11 @@ func PostReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보 검사
-		switch {
-		case len(pRequest.VotInfo.VotTitle) < 1:
+		if len(pRequest.VotInfo.VotTitle) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
-		case len(pRequest.VotList) < 1:
+		}
+		if len(pRequest.VotList) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -7157,11 +7159,11 @@ func CartNotiMttrReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	//-- 투표여부에 따른 투표정보 등록
 	if strings.Compare(pRequest.VotYn, bcnmafiacart.FlagY) == 0 {
 		// 투표정보 검사
-		switch {
-		case len(pRequest.VotInfo.VotTitle) < 1:
+		if len(pRequest.VotInfo.VotTitle) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표제목", err)
 			return reply, false, enc.Code(), enc.Msg()
-		case len(pRequest.VotList) < 1:
+		}
+		if len(pRequest.VotList) < 1 {
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> check vot params", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg+"투표항목", err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
