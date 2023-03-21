@@ -2125,8 +2125,8 @@ type CartMmbGrdList struct {
 	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
 	UseYn        string `json:"use_fg"`                    //사용여부
 	BaseAuthYn   string `json:"base_authority_fg"`         //기본권한여부
-	NftHoldQnt   string `json:"nft_holding_quantity"`      //NFT보유수량
-	Scor         string `json:"score"`                     //점수
+	NftHoldQnt   int64  `json:"nft_holding_quantity"`      //NFT보유수량
+	Scor         int64  `json:"score"`                     //점수
 }
 
 // CartMmbGrdListReply : 카르텔회원등급목록회신
