@@ -136,6 +136,9 @@ real_service:
     secret_name: "secrets-payment-system"
     secret_access_key: "AKIARIOFCQYLTBJKVSPH"
     secret_secret_key: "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"
+  pg_info:
+    pg_base_url: "https://api-pg.reappay.net/api"
+    pg_test_yn: "N"
 dev_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
@@ -270,6 +273,9 @@ dev_service:
     secret_name: "secrets-payment-system"
     secret_access_key: "AKIARIOFCQYLTBJKVSPH"
     secret_secret_key: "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"
+  pg_info:
+    pg_base_url: "https://api-dev-pg.reappay.net/api"
+    pg_test_yn: "Y"
 local_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
@@ -405,3 +411,6 @@ local_service:
     secret_name: "secrets-payment-system"
     secret_access_key: "AKIARIOFCQYLTBJKVSPH"
     secret_secret_key: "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"
+  pg_info:
+    pg_base_url: "https://api-dev-pg.reappay.net/api"
+    pg_test_yn: "Y"

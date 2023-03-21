@@ -1134,7 +1134,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 		Payload:      nftCrdRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      "Y",
+		TestPay:      useConfig.PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}
