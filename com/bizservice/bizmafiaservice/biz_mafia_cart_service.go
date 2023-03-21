@@ -1460,7 +1460,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					creIdx = creIdx + 1
 					cartMmbGrd.CartMmbGrdRegId = utility.MakeBizID("CG", 6)
 					cartMmbGrd.CartRegId = res.CartRegId
-					cartMmbGrd.CartMmbDvCd = pRequest.CartMmbDvCd
+					cartMmbGrd.CartMmbDvCd = "CA02500003"
 					cartMmbGrd.CartMmbGrdNo = utility.MakeBizNumber("CG", 18)
 					cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
 					cartMmbGrd.UseYn = value.UseYn

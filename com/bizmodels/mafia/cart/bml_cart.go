@@ -2147,10 +2147,9 @@ type CartMmbGrdSaveList struct {
 
 // CartMmbGrdSaveReqInfo : 카르텔회원등급저장요청정보
 type CartMmbGrdSaveReqInfo struct {
-	MmbNo              string               `json:"member_number" binding:"required"`         //회원번호
-	CartNo             string               `json:"cartl_number" binding:"required"`          //카르텔번호
-	CartMmbDvCd        string               `json:"cartl_member_div_code" binding:"required"` //카르텔회원구분코드
-	CartMmbGrdSaveList []CartMmbGrdSaveList `json:"cartl_member_grade_save_list"`             //카르텔회원등급저장목록
+	MmbNo              string               `json:"member_number" binding:"required"` //회원번호
+	CartNo             string               `json:"cartl_number" binding:"required"`  //카르텔번호
+	CartMmbGrdSaveList []CartMmbGrdSaveList `json:"cartl_member_grade_save_list"`     //카르텔회원등급저장목록
 }
 
 // CartMmbGrdSaveReplyInfo : 카르텔회원등급저장회신정보
