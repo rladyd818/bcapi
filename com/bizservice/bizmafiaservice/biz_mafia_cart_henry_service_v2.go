@@ -60,6 +60,9 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		err error
 	)
 
+	// 등급변경 여부의 기본값 : N
+	refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagN
+
 	cartNEnty_v2, enc = getCartNEntry_v2(db, pMmbInfo, pCartNo)
 	if enc != nil {
 		return
@@ -68,13 +71,11 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 	// 개설자는 등급과 무관
 	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201150, bcnmafiacommon.E001201150Caus, bcnmafiacommon.E001201150Msg, err)
-		refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagN
 		return
 	}
 	// 운영자는 등급과 무관
 	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvAdmin) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> CartMmbDvMaster", bcnmafiacommon.E001201149, bcnmafiacommon.E001201149Caus, bcnmafiacommon.E001201149Msg, err)
-		refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagN
 		return
 	}
 
@@ -168,9 +169,6 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		return
 	}
 
-	// 카르텔 등급 갱신 여부
-	refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagY
-
 	// 카르텔 등급 갱신
 	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
 	mmbNtryCartInfo.MmbRegId = pMmbInfo.MmbRegId
@@ -181,12 +179,14 @@ func RnwCartMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string) (
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201140, bcnmafiacommon.E001201140Caus, bcnmafiacommon.E001201140Msg, err)
 		return
 	}
-
 	if crdValid.RowsAffected < 1 {
 		enc = enc.NewTxSuccess(pMmbInfo, "RnwCartMmbGrd --> Find(&cartNfts)", bcnmafiacommon.E001201141, bcnmafiacommon.E001201141Caus, bcnmafiacommon.E001201141Msg, err)
 		return
 	}
 	crdValid = nil
+
+	// 카르텔 등급 갱신 여부
+	refreshCartMmbGrd.ChgYn = bcnmafiacart.FlagY
 
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNo = cartNEnty_v2.CartNo
