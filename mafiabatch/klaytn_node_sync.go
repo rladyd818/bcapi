@@ -254,7 +254,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 			// we only concern known smart contracts!
 			if isKnownSmctrt, smctrtRegId, smctrtCd, coinTknCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&from)); parsed == parsingSuc {
-					if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
+					if isKnownFrom, _, isBizWlt := haveKlaytnAccount(newFrom); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMmbRegId := haveKlaytnMmbAccount(newTo); isKnownTo { // when "to" is known member
 							bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
@@ -273,6 +273,10 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 								}
 							}
 						}
+					} else if isBizWlt { // when "from" is biz wallet
+						//if isKnownTo, _, _ := haveKlaytnAccount(newTo); !isKnownTo { // when "to" is unknown member
+						//	errIgnr = checkInternalTranInfo(w, blkchnDvCdKlaytn, trsnKindCd, smctrtCd, hash.Hex()[2:], newFrom.String())
+						//}
 					}
 				} else {
 					if parseErr != nil {
@@ -294,6 +298,10 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value, timestamp)
 					}
 				}
+			} else {
+				//if isKnownFrom, _, isBizWlt := haveKlaytnAccount((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
+				//	errIgnr = checkInternalTranInfo(w, blkchnDvCdKlaytn, trsnKindCdCoin, "", hash.Hex()[2:], from.Hex()[2:])
+				//}
 			}
 		}
 	}
@@ -714,3 +722,62 @@ func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId,
 
 	return nil
 }
+
+//func checkInternalTranInfo(w *batch.Work, blkchnDvCd, trsnKindCd, smctrtCd, trsnId, from string) error {
+//	db := w.MustGet("db").(*gorm.DB)
+//
+//	var trscInfo struct {
+//		TrscRegId string `gorm:"column:trsc_reg_id"`
+//		TrmsStCd  string `gorm:"column:trms_st_cd"`
+//	}
+//
+//	switch trsnKindCd {
+//	case trsnKindCdCoin, trsnKindCdERC20:
+//		dbSrch := db.Table("mmb_wlt_trsc_info")
+//		dbSrch = dbSrch.Select("trsc_reg_id, trms_st_cd")
+//		dbSrch = dbSrch.Where("trsn_id = ? AND blkchn_dv_cd = ?", trsnId, blkchnDvCd)
+//		dbSrch = dbSrch.Limit(1).Find(&trscInfo)
+//		if dbSrch.Error != nil {
+//			return dbSrch.Error
+//		}
+//
+//		if strings.Compare(trscInfo.TrscRegId, "") == 0 { // not found
+//			// 일단은 알림만 발생
+//			// 추후 복구할 수 있는 방식추가 (내부전송배치 활용)
+//			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "checkInternalTranInfo", "NO trscInfo with TxID:", trsnId)
+//		}
+//
+//		return nil
+//
+//	case trsnKindCdNft:
+//		var tableNm string
+//		var regIdNm string
+//
+//		if strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0 {
+//			tableNm = "nft_crd_trsc_info"
+//			regIdNm = "nft_trsc_reg_id"
+//		} else {
+//			tableNm = "cart_nft_trsc_info"
+//			regIdNm = "cart_nft_trsc_reg_id"
+//		}
+//
+//		dbSrch := db.Table(tableNm)
+//		dbSrch = dbSrch.Select("? AS trsc_reg_id, nft_trsc_st_cd AS trms_st_cd", regIdNm)
+//		dbSrch = dbSrch.Where("pch_trsn_id = ? AND trsc_blkchn_dv_cd = ?", trsnId, blkchnDvCd)
+//		dbSrch = dbSrch.Limit(1).Find(&trscInfo)
+//		if dbSrch.Error != nil {
+//			return dbSrch.Error
+//		}
+//
+//		if strings.Compare(trscInfo.TrscRegId, "") == 0 { // not found
+//			// 일단은 알림만 발생
+//			// 추후 복구할 수 있는 방식추가 (내부전송배치 활용)
+//			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "checkInternalTranInfo", "NO trscInfo with TxID:", trsnId)
+//		}
+//
+//		return nil
+//
+//	default:
+//		return errors.New("unknown trsnKindCd")
+//	}
+//}
