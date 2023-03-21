@@ -280,6 +280,7 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 				}
 			}()
 
+			// 카드별 보상내역 생성
 			txRwrd := tx.Table("mmb_nft_crd_stk_rwrd").Omit("paym_reqdt, paym_cpldt, paym_chgdt").Create(rwrdList)
 			if txRwrd.Error != nil {
 				tx.Rollback()
@@ -287,6 +288,45 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 			} else if txRwrd.RowsAffected != int64(len(rwrdList)) {
 				tx.Rollback()
 				return errors.New("failed to insert staking reward list properly (not all columns were inserted")
+			}
+
+			// 회원 스테이킹 보상 보유 현황 테이블 변경 (보유수량 증가)
+			// 현재는 klaytn - maf 토큰만 보상
+			// 추후 다른 블록체인, 토큰 보상이 생기면 아래 과정을 블록체인-토큰별로 각각 처리해야 함
+			updStr := map[string]interface{}{
+				"tot_rwrd_qnt": gorm.Expr("tot_rwrd_qnt + ?", rwrdTotal),
+				"moddt":        gorm.Expr("now()"),
+				"modifr":       "",
+			}
+
+			txHoldStat := tx.Table("mmb_stk_rwrd_hold_stat")
+			txHoldStat = txHoldStat.Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbInfo.MmbRegId, blkchnDvCdKlaytn, coinTknCdMafi)
+			txHoldStat = txHoldStat.Updates(updStr)
+			if txHoldStat.Error != nil {
+				tx.Rollback()
+				return txHoldStat.Error
+			} else if txHoldStat.RowsAffected > 1 {
+				tx.Rollback()
+				return errors.New("rows affected num should be 1. (not " + strconv.FormatInt(txHoldStat.RowsAffected, 10) + ")")
+			} else if txHoldStat.RowsAffected == 0 { // no rows to update... insert new one
+				holdStat := dbmlmafiastk.MmbStkRwrdHoldStat{
+					MmbRegId:    mmbInfo.MmbRegId,
+					BlkchnDvCd:  blkchnDvCdKlaytn,
+					CoinTknCd:   coinTknCdMafi,
+					TotRwrdQnt:  decimal.NewFromFloat(rwrdTotal),
+					TotWitdrQnt: decimal.Zero,
+					Regdt:       workCtx.endTm,
+				}
+
+				txNewHoldStat := tx.Model(holdStat)
+				txNewHoldStat = txNewHoldStat.Create(holdStat)
+				if txNewHoldStat.Error != nil {
+					tx.Rollback()
+					return txNewHoldStat.Error
+				} else if txNewHoldStat.RowsAffected != 1 {
+					tx.Rollback()
+					return errors.New("failed to insert new mmbStkRwrdHoldStat row")
+				}
 			}
 
 			tx = tx.Commit()

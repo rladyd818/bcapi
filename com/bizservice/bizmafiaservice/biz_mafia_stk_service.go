@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/gochain/web3"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
 
@@ -35,8 +36,16 @@ func stkfunctionname(db *gorm.DB) (bool, string, string) {
 // @Return bool, string, string, string
 func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
 
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
 	var nftCrd dbmlmafianft.NftCrd
-	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id")
+	dbNftCrdInfo := db.Select("nft_crd_reg_id, nft_tkn_id, blkchn_dv_cd")
 	dbNftCrdInfo = dbNftCrdInfo.Table("nft_crd")
 	dbNftCrdInfo = dbNftCrdInfo.Where("nft_crd_no = ? AND nft_crd_dv_cd = ?", pKlytStkReq.NftCrdNo, bcnmafiacommon.CardUn)
 	dbNftCrdInfo = dbNftCrdInfo.Take(&nftCrd)
@@ -62,6 +71,17 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
+	var rwrdDataCnt int64
+	dbCheckRwrdHoldStat := db.Select("COUNT(*)")
+	dbCheckRwrdHoldStat = dbCheckRwrdHoldStat.Table("mmb_stk_rwrd_hold_stat")
+	dbCheckRwrdHoldStat = dbCheckRwrdHoldStat.Where("mmb_reg_id = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknKlayMafi, nftCrd.BlkchnDvCd)
+	dbCheckRwrdHoldStat = dbCheckRwrdHoldStat.Limit(1).Find(&rwrdDataCnt)
+	if err := dbCheckRwrdHoldStat.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->dbCheckRwrdHoldStat.Find(1)")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->GetSrvrTime")
@@ -69,9 +89,29 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
+	// 회원스테이킹보상보유현황 데이터가 없으면 생성
+	if rwrdDataCnt == 0 {
+		rwrdHoldStatInfo := dbmlmafiastk.MmbStkRwrdHoldStat{
+			MmbRegId:    pMmbInfo.MmbRegId,
+			BlkchnDvCd:  nftCrd.BlkchnDvCd,
+			CoinTknCd:   bcnmafiacommon.CoinTknKlayMafi,
+			TotRwrdQnt:  decimal.Zero,
+			TotWitdrQnt: decimal.Zero,
+			Regdt:       srvrTime,
+		}
+
+		if err := tx.Create(&rwrdHoldStatInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
+			return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+		}
+	}
+
 	var regSeq int64
 	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001)
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
@@ -86,9 +126,17 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 		Regdt:         srvrTime,
 	}
 
-	dbStkHistInfo := db.Omit("stk_reledt, moddt").Create(&stkHist)
+	dbStkHistInfo := tx.Omit("stk_reledt, moddt").Create(&stkHist)
 	if err := dbStkHistInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Create", err.Error())
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
+		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Commit")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
@@ -216,6 +264,213 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 	}
 
 	return true, "", "", ret
+}
+
+// StkRwrdWitdrInfoInq : 스테이킹 보상 인출 정보 조회(스테이킹 보상 인출 가능 수량)
+// @Summary : Mafia_019-2
+// @Description :
+// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
+// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
+func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrInfoReply) {
+	var (
+		resp bmlmafiastk.StkRwrdWitdrInfoReply // 회신정보
+
+		rwrdQntSum  decimal.Decimal // 보상수량합계
+		witdrQntSum decimal.Decimal // 인출수량합계
+		totRwrdQnt  decimal.Decimal // 총 보상 수량
+		totWitdrQnt decimal.Decimal // 총 인출 수량
+
+		witdrPosbQnt decimal.Decimal // 인출 가능 수량
+	)
+
+	// 보상 합계
+	d1 := db.Select("IFNULL(SUM(rwrd_coin_qnt), '0')").Table("mmb_nft_crd_stk_rwrd").Where("mmb_reg_id = ? AND stk_rwrd_st_cd = ? AND rwrd_blkchn_dv_cd = ? AND rwrd_coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF01200001", "BC00100001", "BC00200003")
+	if err := d1.Find(&rwrdQntSum).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->rwrdQntSum-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000006, err.Error())
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+	}
+
+	// 인출 합계
+	d2 := db.Select("IFNULL(SUM(witdr_coin_tkn_qnt), '0')").Table("mmb_stk_rwrd_witdr").Where("mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")
+	if err := d2.Find(&witdrQntSum).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->witdrQntSum-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000007, err.Error())
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+	}
+
+	// 총 보상 수량
+	d3 := db.Select("IFNULL(tot_rwrd_qnt, '0')").Table("mmb_stk_rwrd_hold_stat").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+	if err := d3.Find(&totRwrdQnt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->totRwrdQnt-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000008, err.Error())
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+	}
+
+	// 총 인출 수량
+	d4 := db.Select("IFNULL(tot_witdr_qnt, '0')").Table("mmb_stk_rwrd_hold_stat").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+	if err := d4.Find(&totWitdrQnt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->totWitdrQnt-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000009, err.Error())
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+	}
+
+	// 합계 == 총 수량이 같을 때 '총보상수량 - 총인출수량'
+	if (totRwrdQnt.Cmp(rwrdQntSum) == 0) && (totWitdrQnt.Cmp(witdrQntSum) == 0) {
+		witdrPosbQnt = totRwrdQnt.Sub(totWitdrQnt)
+
+		resp.WitdrPosbCoinTknQnt = witdrPosbQnt
+	} else {
+
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->tot != Sum")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000010)
+		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+	}
+
+	return true, "", "", resp
+}
+
+// StkRwrdWitdr : 스테이킹 보상 인출
+// @Summary : Mafia_019-2
+// @Description :
+// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
+// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
+func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+
+	var (
+		maxSeq       int64
+		totRwrdQnt   decimal.Decimal // 총 보상 수량
+		totWitdrQnt  decimal.Decimal // 총 지급 수량
+		witdrPosbQnt decimal.Decimal // 인출 가능 수량
+	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// pin_no 체크
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
+
+	// pin체크
+	var mmbRegId string
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_reg_id = ? AND pin_no = ?", pMmbInfo.MmbRegId, hashPinNo).Take(&mmbRegId)
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->dbMmbInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100007, err.Error())
+		return false, bcnmafiacommon.E001100007, bcnmafiacommon.E001100007Msg
+	}
+
+	// 마지막 인출 시퀀스 정보
+	d3 := db.Select(`IFNULL(MAX(rwrd_witdr_seq), 0)`).Table(`mmb_stk_rwrd_witdr`).Where(`mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?`, pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")
+	if err := d3.Find(&maxSeq).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->Find-->maxSeq", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000012, err.Error())
+		return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+	}
+
+	// 총 보상 수량
+	d4 := db.Select("tot_rwrd_qnt").Table("mmb_stk_rwrd_hold_stat").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+	if err := d4.Find(&totRwrdQnt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->totRwrdQnt-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000008, err.Error())
+		return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+	}
+
+	// 총 인출 수량
+	d5 := db.Select("tot_witdr_qnt").Table("mmb_stk_rwrd_hold_stat").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+	if err := d5.Find(&totWitdrQnt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->totWitdrQnt-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000009, err.Error())
+		return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+	}
+
+	// 인출요청코인토큰수량 파싱
+	witdrReqCoinTknQnt, _ := decimal.NewFromString(pRequest.WitdrReqCoinTknQnt)
+
+	// 인출가능토큰수량
+	witdrPosbQnt = totRwrdQnt.Sub(totWitdrQnt)
+
+	// 인출가능토큰수량 >= 인출요청코인토큰수량 인 경우에만 인출가능
+	if (witdrPosbQnt.Cmp(witdrReqCoinTknQnt) == 0) || (witdrPosbQnt.Cmp(witdrReqCoinTknQnt) == 1) {
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		// 회원 스테이킹 보상 인출 정보 생성
+		d1 := dbmlmafiastk.MmbStkRwrdWitdr{
+			MmbRegId:         pMmbInfo.MmbRegId,
+			RwrdWitdrSeq:     maxSeq + 1,
+			StkRwrdWitdrStCd: "NF02100004",
+			BlkchnDvCd:       bcnmafiacommon.ChainKlaytn,
+			CoinTknCd:        "BC00200003",
+			WitdrCoinTknQnt:  witdrReqCoinTknQnt,
+			WitdrReqdt:       srvrTime,
+		}
+
+		if err := tx.Create(&d1).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->Create-->MmbStkRwrdWitdrInfo", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000013, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+		}
+
+		// 기존 총인출수량에서 새로인출한 수량만큼 더해서 업데이트
+		d2 := tx.Table("mmb_stk_rwrd_hold_stat").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+		err := d2.Updates(map[string]interface{}{
+			"tot_witdr_qnt": totWitdrQnt.Add(witdrReqCoinTknQnt),
+			"moddt":         srvrTime,          // 수정일
+			"modifr":        pMmbInfo.MmbRegId, // 수정자
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->mmbstkRwrdHoldStat-->Updates", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000014, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr->Commit Error", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->witdrPosbQnt < witdrReqCoinTknQnt")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000015)
+		return false, bcnmafiacommon.E001000015, bcnmafiacommon.E001000015Msg
+	}
+
+	return true, "", ""
+}
+
+// StkRwrdWitdrPtclInq : 스테이킹 보상 인출 내역 조회
+// @Summary : Mafia_019-1
+// @Description :
+// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
+// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
+func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrPtclReply) {
+	var resp bmlmafiastk.StkRwrdWitdrPtclReply
+
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq ASC"))
+	d1 = d1.Select("witdr_reqdt, witdr_cpldt, witdr_coin_tkn_qnt")
+	d1 = d1.Table("mmb_stk_rwrd_witdr")
+	d1 = d1.Where("mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")
+	if err := d1.Scan(&resp.RwrdWitdrPtclList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrPtclInq-->RwrdWitdrPtclList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000016, err.Error())
+		return false, bcnmafiacommon.E001000016, bcnmafiacommon.E001000016Msg, resp
+	}
+
+	// null반환 방지 코드
+	if resp.RwrdWitdrPtclList == nil {
+		resp.RwrdWitdrPtclList = make([]bmlmafiastk.RwrdWitdrPtclList, 0)
+	}
+
+	return true, "", "", resp
 }
 
 // StkHistListInqReqInfo : 스테이킹 이력 목록 조회

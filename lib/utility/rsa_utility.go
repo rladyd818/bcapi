@@ -89,7 +89,8 @@ func RsaDec(pPrivateKey string, pCipherMessage string, pLabel string) (bool, str
 
 	decryptedBytes, err := rsa.DecryptPKCS1v15(rand.Reader, privateKey, byteHexDecode)
 	if err != nil {
-		panic(err)
+		return false, ""
+		//panic(err)
 	}
 
 	return true, string(decryptedBytes)
@@ -109,7 +110,8 @@ func RsaSign(pPrivateKey string, pCipherMessage string, pLabel string) (bool, st
 
 	signBytes, err := rsa.SignPKCS1v15(rand.Reader, privateKey, crypto.SHA256, digest)
 	if err != nil {
-		panic(err)
+		return false, ""
+		//panic(err)
 	}
 
 	return true, base64.StdEncoding.EncodeToString(signBytes)

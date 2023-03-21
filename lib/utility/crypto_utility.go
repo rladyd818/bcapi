@@ -70,7 +70,7 @@ func Ase256cbcEnc(pText string, pKey string) string {
 	iv := ciphertext[:aes.BlockSize]
 
 	if _, err := io.ReadFull(rand.Reader, iv); err != nil {
-		panic(err)
+		return ""
 	}
 
 	mode := cipher.NewCBCEncrypter(block, iv)

@@ -3,12 +3,13 @@ system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
-# system_log_flag : Y,N
-system_log_flag: "Y"
-system_log_mode: "I,D,T,W,E"
-# system_log_print_mode : F(file),P(print)
-system_log_print_mode: "P"
 real_service:
+  # system_log_flag : Y,N
+  system_log_flag: "Y"
+  # system_log_mode : T(Trace) < D(Debug) < I(Info) < W(Warning) < E(Error) < F(Fatal) < P(Panic)
+  system_log_mode: "W"
+  # system_log_print_mode : F(file),P(print)
+  system_log_print_mode: "P"
   service_name: real
   service_network:
     domain: ""
@@ -136,6 +137,12 @@ real_service:
     secret_access_key: "AKIARIOFCQYLTBJKVSPH"
     secret_secret_key: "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"
 dev_service:
+  # system_log_flag : Y,N
+  system_log_flag: "Y"
+  # system_log_mode : T(Trace) < D(Debug) < I(Info) < W(Warning) < E(Error) < F(Fatal) < P(Panic)
+  system_log_mode: "D"
+  # system_log_print_mode : F(file),P(print)
+  system_log_print_mode: "P"
   service_name: dev
   service_network:
     domain: ""
@@ -264,6 +271,12 @@ dev_service:
     secret_access_key: "AKIARIOFCQYLTBJKVSPH"
     secret_secret_key: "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"
 local_service:
+  # system_log_flag : Y,N
+  system_log_flag: "Y"
+  # system_log_mode : T(Trace) < D(Debug) < I(Info) < W(Warning) < E(Error) < F(Fatal) < P(Panic)
+  system_log_mode: "D"
+  # system_log_print_mode : F(file),P(print)
+  system_log_print_mode: "P"
   service_name: local
   service_network:
     domain: ""

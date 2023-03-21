@@ -10,22 +10,21 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/gin-gonic/gin"
-	"github.com/go-redis/redis"
-	"github.com/pinpoint-apm/pinpoint-go-agent"
-	ppgin "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin"
-	"github.com/sirupsen/logrus"
-	"github.com/vasiliyaltunin/gorobots"
-	"gopkg.in/yaml.v2"
+	"github.com/rs/zerolog"
+	"gorm.io/gorm/logger"
 
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	ethrpc "github.com/ethereum/go-ethereum/rpc"
+	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis"
 	"github.com/gochain/web3"
+	ppgin "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin"
+	"github.com/sirupsen/logrus"
+	"github.com/vasiliyaltunin/gorobots"
 
 	"bcapi/database"
 	"bcapi/lib/batch"
@@ -39,119 +38,82 @@ import (
 	utility "bcapi/lib/utility"
 )
 
-// SystemRunMode : 시스템 실행 모드 : WEB(관리자웹), WAPI(앱용), AAPI(앱용), MAPI(관리자시스템용), BATCH
-var SystemRunMode string = ""
-
-// SystemMode : 시스템 모드 : LOC(로컬), DEV(개발), REL(운영)
-var SystemMode string = ""
-
-// SystemLogFlag : 로그 출력 여부 : Y(사용), N(미사용)
-var SystemLogFlag string = ""
-
-//SystemLogPrintMode : 로그 출력 모드 : F(파일), P(출력)
-var SystemLogPrintMode string = ""
-
 var useConfig bmlcommon.SysUseConfig // 환경설정
-var port string = ""                 // 서버 포트
-var logPath string = ""              // 로그 경로
-var dbTarget string = ""             // db 접속 경로
-var config bmlcommon.APIConfig       // API 환경설정
 
 func init() {
-	// 환경설정 로드 : 미사용
-	//err := godotenv.Load()
-	//if err != nil {
-	//	panic(err)
-	//}
-
-	// 환경 YML 파일 로드
-	yamlFilePath, _ := filepath.Abs("./config.yml")
-	yamlFile, err := ioutil.ReadFile(yamlFilePath)
-	if err != nil {
-		panic(err)
-	}
-
-	// 환경 YML 마샬
-	err = yaml.Unmarshal(yamlFile, &config)
-	if err != nil {
-		panic(err)
-	}
-
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[0:1]", os.Args[0])
-	if len(os.Args) > 1 {
-		config.SystemRunMode = utility.GetOSArgInfo(1)
-		utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[1:2]", os.Args[1])
-	}
-
-	if len(os.Args) > 2 {
-		config.SystemMode = utility.GetOSArgInfo(2)
-		utility.PrintLog(nil, bcncommon.SystemLogInfo, "os.Args[2:3]", os.Args[2])
-	}
-
-	SystemRunMode = config.SystemRunMode           // 시스템 실행 모드
-	SystemMode = config.SystemMode                 //시스템 모드
-	SystemLogFlag = config.SystemLogFlag           // 시스템 로그 출력 여부
-	SystemLogPrintMode = config.SystemLogPrintMode // 시스템 로그 출력 모드
-
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "config.SystemRunMode", config.SystemRunMode)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "config.SystemMode", config.SystemMode)
 
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
 
-	// 시스템 모드 별 설정
-	switch SystemMode {
-	case bcncommon.SystemModeReal:
-		if strings.Compare(SystemLogFlag, "N") == 0 {
-			gin.SetMode(gin.ReleaseMode)
-		} else {
-			gin.SetMode(gin.DebugMode)
-		}
-		port = config.RealService.ServiceNetwork.Port
-		dbTarget = config.RealService.DataBase.Target
-	case bcncommon.SystemModeDev:
+	// 각종 로그레벨 기준 설정
+
+	// gin 기본 모드 - release
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
 		gin.SetMode(gin.DebugMode)
-		port = config.DevService.ServiceNetwork.Port
-		dbTarget = config.DevService.DataBase.Target
-	case bcncommon.SystemModeLocal:
-		gin.SetMode(gin.DebugMode)
-		port = config.LocalService.ServiceNetwork.Port
-		dbTarget = config.LocalService.DataBase.Target
-	default:
+	} else {
+		gin.SetMode(gin.ReleaseMode)
 	}
+	gin.ForceConsoleColor()
+
+	// 로그 모드에 따른 각종 로그 기준레벨 - PrintLog()는 레벨이 warning 이상부터 json 로그 출력됨. 이하는 일반문자열 출력
+	switch useConfig.SystemLogMode {
+	case bcncommon.SystemLogTrace:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug // API request 미들웨어 로그 기준레벨
+		database.GormLogLvl = logger.Info                       // gorm log level
+		utility.PpLogLvl = utility.PpLogLvlInfo                 // pin-point log level
+		utility.ZeroLogLvl = zerolog.TraceLevel                 // zerolog level
+	case bcncommon.SystemLogDebug:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlDebug
+		utility.ZeroLogLvl = zerolog.DebugLevel
+	case bcncommon.SystemLogInfo:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlDebug
+		utility.ZeroLogLvl = zerolog.InfoLevel
+	case bcncommon.SystemLogWarn:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.WarnLevel
+	case bcncommon.SystemLogError:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.ErrorLevel
+	case bcncommon.SystemLogFatal:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.FatalLevel
+	case bcncommon.SystemLogPanic:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlFatal
+		utility.ZeroLogLvl = zerolog.TraceLevel
+	default:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Error
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.ErrorLevel
+	}
+
+	// zerolog 초기화
+	utility.InitLogger()
 }
 
 func main() {
+	var apmManager utility.PinpointManager
+	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
+	utility.ApmManager(&apmManager).NewAgent()
 
-	hostname, err := os.Hostname()
-	if err != nil {
-		log.Fatal("hostname err", err)
-	}
-
-	opts := []pinpoint.ConfigOption{
-		pinpoint.WithAppName(fmt.Sprintf("MAFIA-API-%s", SystemMode)),
-		pinpoint.WithAgentId(hostname),
-	}
-
-	switch SystemMode {
-	case bcncommon.SystemModeReal:
-		opts = append(opts, pinpoint.WithCollectorHost(config.RealService.PinpointInfo.Host))
-	case bcncommon.SystemModeDev:
-		opts = append(opts, pinpoint.WithCollectorHost(config.DevService.PinpointInfo.Host))
-	case bcncommon.SystemModeLocal:
-		opts = append(opts, pinpoint.WithCollectorHost(config.LocalService.PinpointInfo.Host))
-	}
-
-	cfg, _ := pinpoint.NewConfig(opts...)
-	agent, err := pinpoint.NewAgent(cfg)
-
-	if err != nil {
-		log.Fatal("pinpoint agent start err", err)
-	}
-	defer agent.Shutdown()
+	defer apmManager.Agent.Shutdown()
 
 	ginEngine := gin.Default() // Gin 엔진 생성
 	ginEngine.Use(ppgin.Middleware())
+	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 
 	//  시스템 실행 모드 별 멀티파트 메모리 설정
 	// if strings.Compare(SystemRunMode, "MAPI") == 0 {
@@ -167,7 +129,7 @@ func main() {
 	})
 
 	// 개발 모드일 경우 로그 환경 설정
-	if strings.Compare(SystemLogFlag, "Y") == 0 && strings.Compare(SystemLogPrintMode, "F") == 0 {
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 && strings.Compare(useConfig.SystemLogPrintMode, "F") == 0 {
 
 		var logFileName string = ""
 		var logFilePath string = ""
@@ -175,18 +137,8 @@ func main() {
 
 		gin.SetMode(gin.DebugMode)
 
-		if strings.Compare(SystemMode, bcncommon.SystemModeReal) == 0 {
-			logPath = config.RealService.SystemLog.LocalDirectory
-		}
-		if strings.Compare(SystemMode, bcncommon.SystemModeDev) == 0 {
-			logPath = config.DevService.SystemLog.LocalDirectory
-		}
-		if strings.Compare(SystemMode, bcncommon.SystemModeLocal) == 0 {
-			logPath = config.LocalService.SystemLog.LocalDirectory
-		}
-
 		if _, err := os.Stat(logFileName); err != nil {
-			logFilePath = utility.MakeFileLogPathName("SYS_LOG", logPath, logFileName)
+			logFilePath = utility.MakeFileLogPathName("SYS_LOG", useConfig.SystemLogLocalDirectory, logFileName)
 			lfile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_APPEND|os.O_RDWR|os.O_SYNC, 0644)
 			if err != nil {
 				lfile, _ = os.Create(logFilePath)
@@ -236,11 +188,11 @@ func main() {
 	// }
 
 	// WEB/API 환경 설정
-	switch SystemRunMode {
+	switch useConfig.SystemRunMode {
 	case bcncommon.SystemRunModeWeb:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("bcapi Web System [" + SystemMode + "]")
+		log.Println("bcapi Web System [" + useConfig.SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		ginEngine.Delims("{{", "}}")
@@ -252,7 +204,7 @@ func main() {
 
 		ginEngine.Use(gorobots.New("./view/robots.txt"))
 
-		ginEngine.Run(":" + port)
+		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off
 		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
@@ -260,11 +212,11 @@ func main() {
 		//}
 
 		srvWeb := &http.Server{
-			Addr:    ":" + port,
+			Addr:    ":" + useConfig.ServiceNetworkPort,
 			Handler: ginEngine,
 		}
 
-		printSystemInfo(config)
+		printSystemInfo()
 
 		go func() {
 			// service connections
@@ -276,17 +228,26 @@ func main() {
 	case bcncommon.SystemRunModeMafiaWebAPI:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI API System [" + SystemMode + "]")
+		log.Println("MAFI API System [" + useConfig.SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 초기 업무지갑용 키 설정
 		setBizWltRedisKeys()
 
-		// db 생성
-		db, err := database.Initialize(dbTarget)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		db := gormManager.GetDB()
 
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
@@ -308,7 +269,7 @@ func main() {
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
 			var ethUrl string
-			switch SystemMode {
+			switch useConfig.SystemMode {
 			case bcncommon.SystemModeReal:
 				ethUrl = useConfig.EthServer[1]
 			default:
@@ -330,7 +291,7 @@ func main() {
 		// klaytn sdk list 생성
 		var klaytnclient web3.Client
 		if strings.Compare(useConfig.KlaytnUseYn, "Y") == 0 {
-			switch SystemMode {
+			switch useConfig.SystemMode {
 			case bcncommon.SystemModeReal:
 				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
 			default:
@@ -341,10 +302,10 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		ginEngine.Use(database.Inject(&gormManager))
 		mafiaapi.ApplyRoutes(ginEngine)
-		printSystemInfo(config)
-		ginEngine.Run(":" + port)
+		printSystemInfo()
+		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off
 		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
@@ -352,7 +313,7 @@ func main() {
 		//}
 
 		srvAPI := &http.Server{
-			Addr:    ":" + port,
+			Addr:    ":" + useConfig.ServiceNetworkPort,
 			Handler: ginEngine,
 		}
 
@@ -365,17 +326,26 @@ func main() {
 	case bcncommon.SystemRunModeMafiaMngWebAPI:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI Mng API System [" + SystemMode + "]")
+		log.Println("MAFI Mng API System [" + useConfig.SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 초기 업무지갑용 키 설정
 		setBizWltRedisKeys()
 
-		// db 생성
-		db, err := database.Initialize(dbTarget)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		db := gormManager.GetDB()
 
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
@@ -397,7 +367,7 @@ func main() {
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
 			var ethUrl string
-			switch SystemMode {
+			switch useConfig.SystemMode {
 			case bcncommon.SystemModeReal:
 				ethUrl = useConfig.EthServer[1]
 			default:
@@ -418,7 +388,7 @@ func main() {
 
 		var klaytnclient web3.Client
 
-		switch SystemMode {
+		switch useConfig.SystemMode {
 		case bcncommon.SystemModeReal:
 			klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
 		default:
@@ -428,10 +398,10 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		ginEngine.Use(database.Inject(&gormManager))
 		mafiamngapi.ApplyRoutes(ginEngine)
-		printSystemInfo(config)
-		ginEngine.Run(":" + port)
+		printSystemInfo()
+		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off
 		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
@@ -439,7 +409,7 @@ func main() {
 		//}
 
 		srvAPI := &http.Server{
-			Addr:    ":" + port,
+			Addr:    ":" + useConfig.ServiceNetworkPort,
 			Handler: ginEngine,
 		}
 
@@ -451,22 +421,30 @@ func main() {
 	case bcncommon.SystemRunModeMafiaBatch:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI Batch System [" + SystemMode + "]")
+		log.Println("MAFI Batch System [" + useConfig.SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 배치 생성
 		batch.SetLogFunc(utility.PrintLog) // set logger
 		b := batch.NewBatch(nil)           // new batch
 
-		// db 생성
-		db, err := database.Initialize(dbTarget)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err == nil {
-			b.Use("db", db)
+			b.Use("db", gormManager.GetDB())
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 			// return
 		}
 
+		db := gormManager.GetDB()
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
 
@@ -484,7 +462,7 @@ func main() {
 		if strings.Compare(useConfig.EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
 			var ethUrl string
-			switch SystemMode {
+			switch useConfig.SystemMode {
 			case bcncommon.SystemModeReal:
 				ethUrl = useConfig.EthServer[1]
 			default:
@@ -519,7 +497,7 @@ func main() {
 				klaytnUrl    string
 			)
 
-			switch SystemMode {
+			switch useConfig.SystemMode {
 			case bcncommon.SystemModeReal:
 				klaytnclient, err = web3.Dial(useConfig.KlaytnServer[1])
 				klaytnUrl = useConfig.KlaytnServer[1]
@@ -532,7 +510,7 @@ func main() {
 			b.Use("klaytn", klaytnclient)
 		}
 
-		printSystemInfo(config)
+		printSystemInfo()
 
 		if mafiabatch.SetWorks(b) != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "mafiabatch.SetWorks", err)
@@ -548,17 +526,10 @@ func main() {
 }
 
 // printSystemInfo :
-func printSystemInfo(config bmlcommon.APIConfig) {
-	log.Println("----------------------------------------------------------------------")
-	log.Println("Started System - " + config.SystemRunMode + "(" + config.SystemMode + "), v." + config.SystemVersion + ", PrintLogs(" + config.SystemLogFlag + " : " + config.SystemLogMode + ")")
-	log.Println("----------------------------------------------------------------------")
-	//utility.Logger.Debug().
-	//	Str("System Run Mode", config.SystemRunMode).
-	//	Str("System Mode", config.SystemMode).
-	//	Str("System Version", config.SystemVersion).
-	//	Str("System Log Flag", config.SystemLogFlag).
-	//	Str("System Log Mode", config.SystemLogMode).
-	//	Send()
+func printSystemInfo() {
+	log.Println("---------------------------------------------------------------------------")
+	log.Println("Started System - " + useConfig.SystemRunMode + "(" + useConfig.SystemMode + "), v." + useConfig.SystemVersion + ", Log(Flag:" + useConfig.SystemLogFlag + ", Mode:" + useConfig.SystemLogMode + ")")
+	log.Println("---------------------------------------------------------------------------")
 }
 
 // requestBodyLog :
@@ -624,12 +595,19 @@ func corsHeader() gin.HandlerFunc {
 		domainParts := strings.Split(c.Request.Host, ".")
 		isACRH := c.Request.Header.Get("Access-Control-Request-Headers")
 
-		fmt.Println("c.Request.Header Content-Type:", contentType)
-		fmt.Println("c.Request.Header Access-Control-Request-Method:", requestMehtod)
-		fmt.Println("c.Request.Header Access-Origin:", accessOrigin)
-		fmt.Println("c.Request.Header Referer:", referer)
-		fmt.Println("c.Request.Header Request.Host:", domainParts)
-		fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
+		//fmt.Println("c.Request.Header Content-Type:", contentType)
+		//fmt.Println("c.Request.Header Access-Control-Request-Method:", requestMehtod)
+		//fmt.Println("c.Request.Header Access-Origin:", accessOrigin)
+		//fmt.Println("c.Request.Header Referer:", referer)
+		//fmt.Println("c.Request.Header Request.Host:", domainParts)
+		//fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
+		logEvt := utility.Logger.Info().
+			Str("Content-Type", contentType).
+			Str("Access-Control-Request-Method", requestMehtod).
+			Str("Access-Origin", accessOrigin).
+			Str("Referer", referer).
+			Strs("Request.Host", domainParts).
+			Str("Access-Control-Request-Headers", isACRH)
 
 		//var allowURL string = ""
 		//for _, url := range allowURLList {
@@ -651,12 +629,14 @@ func corsHeader() gin.HandlerFunc {
 				c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
 				c.Header("Access-Control-Allow-Credentials", "true")
 				c.Header("Content-Type", "multipart/form-data")
-				fmt.Println("OPTIONS multipart/form-data Set")
+				//fmt.Println("OPTIONS multipart/form-data Set")
+				logEvt.Str("Content-Type", "OPTIONS multipart/form-data Set")
 			} else {
 				c.Header("Access-Control-Allow-Methods", "*")
 				c.Header("Access-Control-Allow-Headers", "*")
 				c.Header("Content-Type", "application/json")
-				fmt.Println("OPTIONS application/json Set")
+				//fmt.Println("OPTIONS application/json Set")
+				logEvt.Str("Content-Type", "OPTIONS application/json Set")
 			}
 			fmt.Println("OPTIONS Set")
 		} else {
@@ -665,14 +645,18 @@ func corsHeader() gin.HandlerFunc {
 				c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
 				c.Header("Access-Control-Allow-Credentials", "true")
 				c.Header("Content-Type", "multipart/form-data")
-				fmt.Println("multipart/form-data Set")
+				//fmt.Println("multipart/form-data Set")
+				logEvt.Str("Content-Type", "multipart/form-data Set")
 			} else {
 				c.Header("Access-Control-Allow-Methods", "*")
 				c.Header("Access-Control-Allow-Headers", "*")
 				c.Header("Content-Type", "application/json")
-				fmt.Println("application/json Set")
+				//fmt.Println("application/json Set")
+				logEvt.Str("Content-Type", "application/json Set")
 			}
 		}
+
+		logEvt.Msg("c.Request.Header")
 
 		c.Header("Access-Control-Max-Age", "3600")
 
@@ -814,11 +798,11 @@ func setBizWltRedisKeys() {
 			setKeyErr := rClient.SetKey(key, 0, 0)
 			if setKeyErr != nil {
 				utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
-				panic(setKeyErr)
+				//panic(setKeyErr)
 			}
 		} else if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
-			panic(err)
+			//panic(err)
 		}
 	}
 }

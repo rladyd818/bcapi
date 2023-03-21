@@ -22,9 +22,9 @@ func init() {
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq
 // @Return bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string
 func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string) {
+	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacommon.MmbNtryCartPostListInqReply
+		reply        bmlmafiacommon.MmbNtryCartPostListInqReply_v2
 		postNFiles   []bmlmafiacommon.PostNFilesForMmbNtryCartPostListInqReq
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		err          error
@@ -92,7 +92,7 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
-					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_id`, bcnmafiacart.FlagY).
+					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
 		// 해당 게시물의 첨부파일
 		Joins(`left join post_file pf on pf.cart_post_reg_id = cp.cart_post_reg_id`).
 		Scan(&postNFiles).Error

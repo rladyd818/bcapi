@@ -86,7 +86,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	// 가입 단계를 체크
 	enc = checkSignUpStep_v2(db, mmbInfo.MmbStCd, bcnmafiamem.StepAllCompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {

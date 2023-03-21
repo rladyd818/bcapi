@@ -24,22 +24,25 @@ type MafNftCrdSaleInfoInqReq struct {
 
 // 마피아NFT카드판매정보조회 회신
 type MafNftCrdSaleInfoInqReply struct {
-	NftSaleNo       string            `json:"nft_sl_number"`                //NFT판매번호
-	NftCrdDvCd      string            `json:"nft_card_div_code"`            //NFT카드구분코드
-	NftCrdDvNm      string            `json:"nft_card_div_name"`            //NFT카드구분명
-	NftCrdGrdCd     string            `json:"nft_card_grade_code"`          //NFT카드등급코드
-	NftCrdGrdNm     string            `json:"nft_card_grade_name"`          //NFT카드등급명
-	SaleQnt         int64             `json:"sl_quantity"`                  //판매수량
-	SaleCpltQnt     int64             `json:"sl_compl_quantity"`            //판매완료수량
-	NftNm           string            `json:"nft_name"`                     //NFT명
-	NftDestn        string            `json:"nft_desctn"`                   //NFT설명
-	SaleStCd        string            `json:"sl_state_code"`                //판매상태코드
-	SaleStNm        string            `json:"sl_state_name"`                //판매상태명
-	SaleLegtDvCd    string            `json:"sl_leglter_div_code"`          //판매법정화폐구분코드
-	SaleLegtPrice   int64             `json:"sl_leglter_price"`             //판매법정화폐가격
-	SaleImgUrl      string            `json:"sl_img_url"`                   //판매이미지URL
-	DcSaleYn        string            `json:"dc_sl_fg"`                     //할인판매여부
-	SaleCoinTknList []SaleCoinTknInfo `json:"sl_coin_token_list"  gorm:"-"` //판매코인토큰목록
+	NftSaleNo             string            `json:"nft_sl_number"`                   //NFT판매번호
+	NftCrdDvCd            string            `json:"nft_card_div_code"`               //NFT카드구분코드
+	NftCrdDvNm            string            `json:"nft_card_div_name"`               //NFT카드구분명
+	NftCrdGrdCd           string            `json:"nft_card_grade_code"`             //NFT카드등급코드
+	NftCrdGrdNm           string            `json:"nft_card_grade_name"`             //NFT카드등급명
+	SaleQnt               int64             `json:"sl_quantity"`                     //판매수량
+	SaleCpltQnt           int64             `json:"sl_compl_quantity"`               //판매완료수량
+	NftNm                 string            `json:"nft_name"`                        //NFT명
+	NftDestn              string            `json:"nft_desctn"`                      //NFT설명
+	SaleStCd              string            `json:"sl_state_code"`                   //판매상태코드
+	SaleStNm              string            `json:"sl_state_name"`                   //판매상태명
+	SaleLegtDvCd          string            `json:"sl_leglter_div_code"`             //판매법정화폐구분코드
+	SaleLegtPrice         int64             `json:"sl_leglter_price"`                //판매법정화폐가격
+	SaleImgUrl            string            `json:"sl_img_url"`                      //판매이미지URL
+	DcSaleYn              string            `json:"dc_sl_fg"`                        //할인판매여부
+	SaleCoinTknList       []SaleCoinTknInfo `json:"sl_coin_token_list"  gorm:"-"`    //판매코인토큰목록
+	PmtMetdSalePrice      int64             `json:"payment_mthd_sl_price"`           //결제수단판매가격
+	DcBefPmtMetdSalePrice int64             `json:"dc_before_payment_mthd_sl_price"` //할인전결제수단판매가격
+	PmtMetdSalePriceDcrt  int64             `json:"payment_mthd_sl_price_dicntrate"` //결제수단판매가격할인율
 }
 
 // 마피아NFT카드구매정보조회 요청
@@ -74,6 +77,41 @@ type MafNftCrdPchInfoInqReply struct {
 	SaleCoinTknQnt      string `json:"sl_coin_token_quantity"`           //판매코인토큰수량
 }
 
+// 마피아NFT카드구매정보조회 요청
+type MafNftCrdLegtPchInfoInqReq struct {
+	MmbNo     string `json:"member_number" binding:"required"` //회원번호
+	NftSaleNo string `json:"nft_sl_number" binding:"required"` //NFT판매번호
+}
+
+type PmtMetd struct {
+	PmtMetdNm    string `json:"payment_mthd_name"`              //결제수단명
+	PmtMetdNo    string `json:"payment_mthd_number"`            //결제수단번호
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`        //결제수단등록번호
+	RpsPmtMetdYn string `json:"representation_payment_mthd_fg"` //대표결제수단여부
+}
+
+// 마피아NFT카드구매정보조회 회신
+type MafNftCrdLegtPchInfoInqReply struct {
+	NftCrdDvCd            string    `json:"nft_card_div_code"`               //NFT카드구분코드
+	NftCrdDvNm            string    `json:"nft_card_div_name"`               //NFT카드구분명
+	NftCrdGrdCd           string    `json:"nft_card_grade_code"`             //NFT카드등급코드
+	NftCrdGrdNm           string    `json:"nft_card_grade_name"`             //NFT카드등급명
+	SaleQnt               int64     `json:"sl_quantity"`                     //판매수량
+	SaleCpltQnt           int64     `json:"sl_compl_quantity"`               //판매완료수량
+	NftNm                 string    `json:"nft_name"`                        //NFT명
+	NftDestn              string    `json:"nft_desctn"`                      //NFT설명
+	SaleStCd              string    `json:"sl_state_code"`                   //판매상태코드
+	SaleStNm              string    `json:"sl_state_name"`                   //판매상태명
+	SaleLegtDvCd          string    `json:"sl_leglter_div_code"`             //판매법정화폐구분코드
+	SaleLegtPrice         int64     `json:"sl_leglter_price"`                //판매법정화폐가격
+	SaleImgUrl            string    `json:"sl_img_url"`                      //판매이미지URL
+	DcSaleYn              string    `json:"dc_sl_fg"`                        //할인판매여부
+	PmtMetdSalePrice      int64     `json:"payment_mthd_sl_price"`           //결제수단판매가격
+	DcBefPmtMetdSalePrice int64     `json:"dc_before_payment_mthd_sl_price"` //할인전결제수단판매가격
+	PmtMetdSalePriceDcrt  int64     `json:"payment_mthd_sl_price_dicntrate"` //결제수단판매가격할인율
+	PmtMetdList           []PmtMetd `json:"payment_mthd_list"  gorm:"-"`     //결제수단목록
+}
+
 // 마피아NFT카드구매요청 요청
 type MafNftCrdPchReq struct {
 	MmbNo                  string `json:"member_number" binding:"required"`                        //회원번호
@@ -103,6 +141,35 @@ type MafNftCrdPchReqReply struct {
 	PchCoinTknCd     string       `json:"purchase_coin_token_code"`         //구매코인토큰코드
 	TotPchCoinTknQnt string       `json:"tot_purchase_coin_token_quantity"` //총구매코인토큰수량
 	CartNftPchList   []CartNftPch `json:"cartl_nft_purchase_list"`          //카르텔NFT구매목록
+}
+
+// 마피아NFT카드법정화폐구매 요청
+type MafNftCrdLegtPch struct {
+	MmbNo                 string `json:"member_number" binding:"required"`                       //회원번호
+	Pin_No                string `json:"pinnumber" binding:"required"`                           //핀번호
+	GoglOtimpCertNo       string `json:"gogle_otp_certfc_number" binding:"required"`             //구글OTP인증번호
+	NftSaleNo             string `json:"nft_sl_number" binding:"required"`                       //NFT판매번호
+	PmtMetdNo             string `json:"payment_mthd_number" binding:"required"`                 //결제수단번호
+	TotPchQnt             int64  `json:"tot_purchase_quantity" binding:"required"`               //총구매수량
+	TotPmtMetdPchPrice    int64  `json:"tot_payment_mthd_purchase_price" binding:"required"`     //총결제수단구매가격
+	TotVatPmtMetdPchPrice int64  `json:"tot_vat_payment_mthd_purchase_price" binding:"required"` //총VAT결제수단구매가격
+}
+
+type CartNftLegtPch struct {
+	CartNftNo              string `json:"cartl_nft_number"`                      //카르텔NFT번호
+	CartNftImgUrl          string `json:"cartl_nft_img_url"`                     //카르텔NFT이미지URL
+	CartNftKindNm          string `json:"cartl_nft_kind_name"`                   //카르텔NFT종류명
+	CartNftKindImgUrl      string `json:"cartl_nft_kind_img_url"`                //카르텔NFT종류이미지URL
+	CartNftCtgrNm          string `json:"cartl_nft_catgy_name"`                  //카르텔NFT카테고리명
+	CartNftCtgrImgUrl      string `json:"cartl_nft_catgy_img_url"`               //카르텔NFT카테고리이미지URL
+	CartNftPmtMetdPchPrice int64  `json:"cartl_nft_payment_mthd_purchase_price"` //카르텔NFT결제수단구매가격
+}
+
+// 마피아NFT카드법정화폐구매 회신
+type MafNftCrdLegtPchReply struct {
+	TotPchQnt          int64            `json:"tot_purchase_quantity"`           //총구매수량
+	TotPmtMetdPchPrice string           `json:"tot_payment_mthd_purchase_price"` //총결제수단구매가격
+	CartNftPchList     []CartNftLegtPch `json:"cartl_nft_purchase_list"`
 }
 
 // 유틸리티NFT카드판매정보조회 요청

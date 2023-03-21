@@ -53,17 +53,23 @@ const (
 	Smscompl              = "MB00500002" //otpcertfccompl	휴대폰인증완료
 	Concernsphereregcompl = "MB00500003" //concernsphereregcompl	관심분야등록완료
 	Nicknameregcompl      = "MB00500004" //nicknameregcompl	닉네임등록완료
-	Pinnumbersettupcompl  = "MB00500005" //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
+	Pinnumbersettupcompl  = "MB00500005" //pinnumbersettupcompl	핀번호설정완료
 	Memberstatestop       = "MB00500006" //memberstatestop	회원상태정지
 	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
 
+	v2Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
+	v2Smscompl              = "MB00500002" //otpcertfccompl	휴대폰인증완료
+	v2Pinnumbersettupcompl  = "MB00500003" //pinnumbersettupcompl	핀번호설정완료
+	v2Concernsphereregcompl = "MB00500004" //concernsphereregcompl	관심분야등록완료
+	v2Nicknameregcompl      = "MB00500005" //nicknameregcompl	닉네임등록완료
+
 	// v2 회원가입절차 중 확인하는 회원상태코드
-	Step1Compl   = "MB00500001" //socialcertfccompl	소셜인증완료
-	Step2Compl   = "MB00500002" //otpcertfccompl	휴대폰인증완료
-	Step3Compl   = "MB00500005" //pinnumbersettupcompl	핀번호설정완료
-	Step4Compl   = "MB00500003" //concernsphereregcompl	관심분야등록완료
-	StepAllCompl = "MB00500004" //nicknameregcompl	닉네임등록완료
+	Step1Compl   = v2Socialcertfccompl
+	Step2Compl   = v2Smscompl
+	Step3Compl   = v2Pinnumbersettupcompl
+	Step4Compl   = v2Concernsphereregcompl
+	StepAllCompl = v2Nicknameregcompl
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 

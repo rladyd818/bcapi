@@ -53,6 +53,24 @@ func mmbStplListReq(c *gin.Context) {
 			})
 			return
 		}
+	case bcncommon.V110:
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList_v2(db, mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -140,7 +158,7 @@ func socCertReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert_v2(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -428,7 +446,7 @@ func nickSaveReq(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq_v2)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -448,18 +466,10 @@ func nickSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSave_v2(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq))
+		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSave_v2(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq_v2))
 		if resultFlag {
-			// 카르텔 자동가입 이벤트 호출
-			_, _, _ = bizmafiaservice.EvntProc(db, mmbInfo,
-				bmlmafiaevt.EvntProcReqInfo{
-					MmbRegId: mmbInfo.MmbRegId,
-					EvntCd:   bcnmafiaevt.EvtCdJoinAutoCart,
-				})
-			// 클레이튼 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
-			// 이더리움 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
+			// 가입 후 일괄 처리되어야 하는 서비스 호출
+			bizmafiaservice.ExeAfterJoined(db, mmbInfo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -883,7 +893,7 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert_v2(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -1,7 +1,5 @@
 package mem
 
-import bmlcommon "bcapi/com/bizmodels/common"
-
 // MpagMainInfoReq : 마이페이지메인정보요청
 type MpagMainInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -73,8 +71,7 @@ type NftCrdList struct {
 
 // NftCrdListReply : NFT카드목록회신
 type NftCrdListReply struct {
-	NftCrdList []NftCrdList           `json:"nft_card_list"` //NFT카드목록
-	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`     //페이지정보
+	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
 }
 
 // 프로필정보 저장요청 - 관심분야목록
@@ -116,8 +113,7 @@ type FrndListReq struct {
 
 // FrndListReply : 친구목록정보회신
 type FrndListReply struct {
-	FrndList []FrndList             `json:"friend_list"` //친구목록
-	PageInfo bmlcommon.PageDtlsInfo `json:"page_info"`   //페이지정보
+	FrndList []FrndList `json:"friend_list"` //친구목록
 }
 
 // NotiMttrNotcReq : 공지사항 알림 요청
@@ -203,8 +199,7 @@ type BlkMmbList struct {
 
 // BlkMmbListReply : 차단회원목록회신
 type BlkMmbListReply struct {
-	BlkMmbList []BlkMmbList           `json:"blok_member_list"` //차단회원목록
-	PageInfo   bmlcommon.PageDtlsInfo `json:"page_info"`        //페이지정보
+	BlkMmbList []BlkMmbList `json:"blok_member_list"` //차단회원목록
 }
 
 // BlkMmbSettpReq : 차단회원설정요청
@@ -222,7 +217,7 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    int64  `json:"notice_number" gorm:"column:noti_no"`   //공지번호
+	NotiNo    string `json:"notice_number" gorm:"column:noti_no"`   //공지번호
 	NotiTitle string `json:"notice_title" gorm:"column:noti_title"` //공지제목
 	Regdt     string `json:"registdate" gorm:"column:regdt"`        //등록일
 	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
@@ -230,14 +225,13 @@ type NotiMttrList struct {
 
 // NotiMttrListReply : 공지사항목록회신
 type NotiMttrListReply struct {
-	NotiMttrList []NotiMttrList         `json:"notice_mttrs_list"` //공지사항목록
-	PageInfo     bmlcommon.PageDtlsInfo `json:"page_info"`         //페이지정보
+	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
 }
 
 // NotiMttrInfoReq : 공지사항정보요청
 type NotiMttrInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	NotiNo int64  `json:"notice_number" binding:"required"` //공지번호
+	NotiNo string `json:"notice_number" binding:"required"` //공지번호
 }
 
 // NotiMttrInfoReply : 공지사항정보회신
@@ -308,6 +302,14 @@ type WtddtMmbNtryCartInfos struct {
 	CartMmbGrdCd      string `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`        //카르텔회원등급코드
 	UndbosAppottStCd  string `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"` //언더보스임명상태코드
 	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
+}
+
+// WtddtMmbNtryCartInfoV2 : 탈퇴회원가입카르텔정보V2
+type WtddtMmbNtryCartInfosV2 struct {
+	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       //카르텔등록ID
+	CartNo          string `json:"cartl_number" gorm:"column:cart_no"`                        //카르텔번호
+	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        //카르텔회원구분코드
+	AdminAppottStCd string `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"` //언더보스임명상태코드
 }
 
 // MmbNotcListReq : 회원알림목록요청
