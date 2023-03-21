@@ -60,6 +60,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Ntrydt = time.Time{}
 	mi.Wtddt = time.Time{}
 	mi.Inactdt = time.Time{}
+	mi.GoglOtimpRegYn = ""
 	mi.GoglOtimpKy = ""
 	mi.ChgGoglOtimpKy = ""
 	mi.Moddt = time.Time{}
