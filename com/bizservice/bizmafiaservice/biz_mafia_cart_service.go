@@ -1324,7 +1324,6 @@ func CartNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq 
 
 	var (
 		cartNotcInqInfoReply bmlmafiacart.CartNotcInqInfoReply // 회신정보
-		cartNotcInqInfoRep   bmlmafiacart.CartNotcInqInfoRep   // 카르텔알림회신구조체
 		cartActSt            string                            // 카르텔활동상태코드
 	)
 
@@ -1343,16 +1342,11 @@ func CartNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq 
 		d1 := db.Select("c.cart_nm, mnc.noti_notc_yn, mnc.coment_notc_yn").Table("cart c")
 		d1 = d1.Joins("INNER JOIN mmb_ntry_cart mnc ON mnc.cart_reg_id = c.cart_reg_id AND c.cart_no = ?", pCartNotcInqInfoReq.CartNo)
 		d1 = d1.Where("mnc.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-		if err := d1.Find(&cartNotcInqInfoRep).Error; err != nil {
+		if err := d1.Find(&cartNotcInqInfoReply).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotcInq-->cartNo : ", pCartNotcInqInfoReq.CartNo, d1.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205018, err.Error())
 			return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, bmlmafiacart.CartNotcInqInfoReply{}
 		}
-
-		cartNotcInqInfoReply.CartNm = cartNotcInqInfoRep.CartNm
-		cartNotcInqInfoReply.NotiNotcYn = cartNotcInqInfoRep.NotiNotcYn
-		cartNotcInqInfoReply.ComentNotcYn = cartNotcInqInfoRep.ComentNotcYn
-		cartNotcInqInfoRep.CartMmbGrdChgInfo = RnwCartMmbGrd(db, &pMmbInfo, pCartNotcInqInfoReq.CartNo)
 
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo")
@@ -2592,11 +2586,11 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 // @Description : 개별카르텔에서의 알림(댓글, 공지) 확인
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartNotcInqInfoReq
 // @Return bool, string, string, bmlmafiacart.CartNotcInqInfoReply
-func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq *bmlmafiacart.CartNotcInqInfoReq) (bool, string, string, bmlmafiacart.CartNotcInqInfoReply) {
+func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq *bmlmafiacart.CartNotcInqInfoReq) (bool, string, string, bmlmafiacart.CartNotcInqInfoReplyV2) {
 
 	var (
-		cartNotcInqInfoReply bmlmafiacart.CartNotcInqInfoReply
-		cartNotcInqInfoRep   bmlmafiacart.CartNotcInqInfoRep
+		cartNotcInqInfoReply bmlmafiacart.CartNotcInqInfoReplyV2
+		cartNotcInqInfoRep   bmlmafiacart.CartNotcInqInfoRepV2
 		cartActSt            string // 카르텔활동상태코드
 	)
 
@@ -2607,18 +2601,18 @@ func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoRe
 	if err := d2.Find(&cartActSt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205021, err.Error())
-		return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, bmlmafiacart.CartNotcInqInfoReply{}
+		return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, cartNotcInqInfoReply
 	}
 	// 활동상태가 활동중일때만 알림조회
 	if strings.Compare(cartActSt, "CA00300004") == 0 {
 
 		d1 := db.Select("c.cart_nm, mnci.noti_notc_yn, mnci.coment_notc_yn").Table("cart c")
 		d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_no = ?", pCartNotcInqInfoReq.CartNo)
-		d1 = d1.Where("mnci.mmb_reg_id = ?", pMmbInfo.MmbRegId).Find(&cartNotcInqInfoReply)
+		d1 = d1.Where("mnci.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 		if err := d1.Find(&cartNotcInqInfoRep).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotcInq-->cartNo : ", pCartNotcInqInfoReq.CartNo, d1.Error.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotcInq-->cartNo : ", pCartNotcInqInfoReq.CartNo, err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205018, err.Error())
-			return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, bmlmafiacart.CartNotcInqInfoReply{}
+			return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, cartNotcInqInfoReply
 		}
 
 		cartNotcInqInfoReply.CartNm = cartNotcInqInfoRep.CartNm
@@ -2629,7 +2623,7 @@ func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoRe
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205019Msg)
-		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, bmlmafiacart.CartNotcInqInfoReply{}
+		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, cartNotcInqInfoReply
 	}
 	return true, "", "", cartNotcInqInfoReply
 }

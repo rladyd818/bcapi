@@ -2091,6 +2091,13 @@ type CartNotcInqInfoReq struct {
 
 // CartNotcInqInfoReply : 카르텔알림조회정보회신
 type CartNotcInqInfoReply struct {
+	CartNm       string `json:"cartl_name" gorm:"column:cart_nm"`             //카르텔명
+	NotiNotcYn   string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    //공지알림여부
+	ComentNotcYn string `json:"comment_note_fg" gorm:"column:coment_notc_yn"` //댓글알림여부
+}
+
+// CartNotcInqInfoReplyV2 : 카르텔알림조회정보회신V2
+type CartNotcInqInfoReplyV2 struct {
 	CartNm            string            `json:"cartl_name" gorm:"column:cart_nm"`             //카르텔명
 	NotiNotcYn        string            `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    //공지알림여부
 	ComentNotcYn      string            `json:"comment_note_fg" gorm:"column:coment_notc_yn"` //댓글알림여부
@@ -2098,7 +2105,7 @@ type CartNotcInqInfoReply struct {
 }
 
 // 카르텔알림조회정보회신 - 회신 구조체
-type CartNotcInqInfoRep struct {
+type CartNotcInqInfoRepV2 struct {
 	CartNm            string `json:"cartl_name" gorm:"column:cart_nm"`             //카르텔명
 	NotiNotcYn        string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    //공지알림여부
 	ComentNotcYn      string `json:"comment_note_fg" gorm:"column:coment_notc_yn"` //댓글알림여부
