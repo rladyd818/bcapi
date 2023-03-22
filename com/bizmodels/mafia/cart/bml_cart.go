@@ -2138,12 +2138,13 @@ type CartMmbGrdListReply struct {
 
 // 카르텔회원등급저장요청정보 : 카르텔회원등급저장목록
 type CartMmbGrdSaveList struct {
-	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
-	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`   //카르텔회원등급명
-	UseYn        string `json:"use_fg" binding:"required"`                    //사용여부
-	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`         //기본권한여부
-	NftHoldQnt   int64  `json:"nft_holding_quantity" binding:"omitempty"`     //NFT보유수량
-	Scor         int64  `json:"score" binding:"omitempty"`                    //점수
+	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"required"`      //카르텔회원구분코드
+	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"omitempty"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`    //카르텔회원등급명
+	UseYn        string `json:"use_fg" binding:"required"`                     //사용여부
+	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`          //기본권한여부
+	NftHoldQnt   int64  `json:"nft_holding_quantity" binding:"omitempty"`      //NFT보유수량
+	Scor         int64  `json:"score" binding:"omitempty"`                     //점수
 }
 
 // CartMmbGrdSaveReqInfo : 카르텔회원등급저장요청정보

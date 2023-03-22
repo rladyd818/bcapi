@@ -586,6 +586,37 @@ func NotiAtclNotcSettpReq(c *gin.Context) {
 			})
 			return
 		}
+
+	// API 버전 1.1.0 처리
+	case bcncommon.V110:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NotiAtclNotcReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 공지글알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.NotiAtclNotcSettpV2(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiAtclNotcReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -703,6 +734,36 @@ func ComentNotcSettpReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 댓글알림설정
 		resultFlag, errCd, errMsg := bizmafiaservice.ComentNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	// API 버전 1.0.0 처리
+	case bcncommon.V110:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ComentNotcReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 댓글알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.ComentNotcSettpV2(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
