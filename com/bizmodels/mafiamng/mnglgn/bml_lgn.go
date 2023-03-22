@@ -16,7 +16,8 @@ type LgnReplyInfo struct {
 
 // AdmnInfo : 관리자정보
 type AdmnInfo struct {
-	SessionToken string `json:"session_token"`
+	ReqId        string `json:"request_id"`                                          // gin request id
+	SessionToken string `json:"session_token"`                                       // session token
 	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
 	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
 	AdmnNm       string `json:"admin_name" gorm:"column:admn_nm"`                    //관리자성명

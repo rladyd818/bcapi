@@ -1321,7 +1321,7 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	mmbInfo.StMsg = pRequest.StMsg
 	// TODO 소셜에서 수집된 이메일은 무시하고, 새로 받은 이메일로 덮어 씌움. 추후 고객이 자신의 이메일을 알고 싶어 한다라면 이메일 주소를 일부만 노출하는걸로 협의됨. 이메일 재설정(이메일 인증 포함)하는 것도 필요할 듯 함.
 	mmbInfo.Eml = eml
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
 	// 회원상태 변경
 	mmbInfo.MmbStCd = bcnmafiamem.StepAllCompl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -2472,8 +2472,6 @@ func GoglOtimpChgCert_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafia
 	}
 	crdValid = nil
 
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Valid passcode!")
-
 	return reply, true, "", ""
 }
 
@@ -2599,8 +2597,6 @@ func PinNoLostRegGoglOtimpCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo
 		enc = enc.NewTxSuccess(pMmbInfo, "PinNoLostRegGoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Valid passcode!")
 
 	// redis client
 	rClient = *utility.RedisInit()

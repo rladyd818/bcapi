@@ -1320,7 +1320,7 @@ func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 
 	mmbInfo.Nick = pRequest.Nick
 	mmbInfo.StMsg = pRequest.StMsg
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> mmbInfo.StMsg", mmbInfo.StMsg)
 	// 회원상태 변경
 	mmbInfo.MmbStCd = bcnmafiamem.Nicknameregcompl
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -1578,8 +1578,6 @@ func GoglOtimpCert(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon
 		enc = enc.NewTxSuccess(pMmbInfo, "GoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Valid passcode!")
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -2681,8 +2679,6 @@ func GoglOtimpChgCert(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacom
 	}
 	crdValid = nil
 
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Valid passcode!")
-
 	return reply, true, "", ""
 }
 
@@ -2809,8 +2805,6 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, p
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Valid passcode!")
-
 	// redis client
 	rClient = *utility.RedisInit()
 	defer rClient.Close()
@@ -2924,7 +2918,6 @@ func PinNoLostSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostSave --> Updates(mmbInfo)", mmbInfo)
 		enc = enc.NewTxSuccess(pMmbInfo, "PinNoLostSave --> Updates(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Caus, bcnmafiacommon.E000400033Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -3219,14 +3212,14 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	if err != nil {
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut", err)
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpRequestOut REQUEST:", string(dump))
 
 	// 응답정보
 	dump, err = httputil.DumpResponse(res, true)
 	if err != nil {
 		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
 	}
-	utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
 
 	// 연동 결과 코드 200이면 정상 처리. body 는 없음
 	if res.StatusCode != 200 {
@@ -3237,7 +3230,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		if err != nil {
 			return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke() --> Decode(result)", bcnmafiacommon.E001400002, bcnmafiacommon.E001400002Caus, bcnmafiacommon.E001400002Msg, err)
 		}
-		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> result", result)
+		utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> result", result)
 
 		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke() --> client.Do(request) res.StatusCode", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, errors.New(strconv.Itoa(res.StatusCode)))
 	}
@@ -3371,20 +3364,20 @@ func verifySMSSimpleCert(srvrTime time.Time, pTokenKey string, pMmbInfo bmlmafia
 		enc = enc.NewTxSuccess(pMmbInfo, "verifySMSSimpleCert --> GetKey(authKey, &authNumStr)", bcnmafiacommon.E000400061, bcnmafiacommon.E000400061Caus, bcnmafiacommon.E000400061Msg, err)
 		return
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "verifySMSSimpleCert --> authNumStr", authNumStr)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "verifySMSSimpleCert --> authNumStr", authNumStr)
 
 	// 3분 후의 시간, 인증번호 추출
 	verifyCertNum = authNumStr[len(bcncommon.TimeFormatHHMMSECNOH):]
 	verifyCertExpireTimeStr = authNumStr[:len(bcncommon.TimeFormatHHMMSECNOH)]
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "verifySMSSimpleCert --> verifyCertNum", verifyCertNum)
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "verifySMSSimpleCert --> verifyCertExpireTimeStr", verifyCertExpireTimeStr)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "verifySMSSimpleCert --> verifyCertNum", verifyCertNum)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "verifySMSSimpleCert --> verifyCertExpireTimeStr", verifyCertExpireTimeStr)
 
 	// 유효시간 내인지 확인 - 상단의 인증키의 일치여부 확인이 되었으므로 오류가 발생할 수 없으므로 시간 변환시 에러 체크하지 않음
 	curTime, _ = time.Parse(bcncommon.TimeFormatHHMMSECNOH, srvrTime.Format(bcncommon.TimeFormatHHMMSECNOH))
 	limitTime, _ = time.Parse(bcncommon.TimeFormatHHMMSECNOH, verifyCertExpireTimeStr)
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "verifySMSSimpleCert --> curTime", curTime)
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "verifySMSSimpleCert --> limitTime", limitTime)
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "verifySMSSimpleCert --> curTime.After(limitTime)", curTime.After(limitTime))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "verifySMSSimpleCert --> curTime", curTime)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "verifySMSSimpleCert --> limitTime", limitTime)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "verifySMSSimpleCert --> curTime.After(limitTime)", curTime.After(limitTime))
 	// 현재 시간이 제한 시간보다 크면 시간제한 종료되어 오류
 	if curTime.After(limitTime) {
 		enc = enc.NewTxSuccess(pMmbInfo, "verifySMSSimpleCert --> curTime.After(limitTime)", bcnmafiacommon.E000400070, bcnmafiacommon.E000400070Caus, bcnmafiacommon.E000400070Msg, err)
@@ -3397,15 +3390,6 @@ func verifySMSSimpleCert(srvrTime time.Time, pTokenKey string, pMmbInfo bmlmafia
 		return
 	}
 	sucs = true
-	return
-}
-
-func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (enc *utility.ErrNCode) {
-	if pRequest.PanicBool {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TEST", "!!!   P A N I C   !!! "+pMmbInfo.Nick)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "!!!   P A N I C   !!!", enc.Err())
-	}
-	enc = enc.NewTxSuccess(pMmbInfo, "테스트 PANIC", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, nil)
 	return
 }
 
@@ -3533,7 +3517,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 
 		// 회원 정보 검색
 		if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-			utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->mmbInfo", err.Error())
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->mmbInfo", err.Error())
 			return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -3541,7 +3525,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 		rClient := utility.RedisInit()
 		err := rClient.DelKey(pTokenKey)
 		if err != nil {
-			utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->delete pTokenKey", pTokenKey)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->delete pTokenKey", pTokenKey)
 			return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -3572,9 +3556,9 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 			newWebAppTokenInfo.TokenCphoneNo,
 		)
 		if resultVal != true {
-			utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->MakeToken->token", token)
-			utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->MakeToken->errCd", errCd)
-			utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->MakeToken->errMsg", errMsg)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->MakeToken->token", token)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->MakeToken->errCd", errCd)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->MakeToken->errMsg", errMsg)
 			return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -3589,7 +3573,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 		}
 		err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 		if err != nil {
-			utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->RedisTokenInfo", newRedisTokenInfo)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->RedisTokenInfo", newRedisTokenInfo)
 			return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -3598,7 +3582,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 		lgnReplyReply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
 
 	} else {
-		utility.PrintLog(lgnID, bcncommon.SystemLogError, "IdPwdLogn-->lgnPwdHash", lgnPwdHash)
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "IdPwdLogn-->lgnPwdHash", lgnPwdHash)
 		return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 

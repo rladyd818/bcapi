@@ -756,7 +756,7 @@ func MakeHashForSignup(mmbRegId string, target string) string {
 	return hexutil.Encode(pinHash[:])[2:]
 }
 
-// recast struct a to b
+// RecastStruct recast struct a to b
 func RecastStruct(a, b interface{}) error {
 	js, err := json.Marshal(a)
 	if err != nil {
