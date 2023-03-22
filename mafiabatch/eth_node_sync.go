@@ -277,7 +277,7 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 			// we only concern known smart contracts!
 			if isKnownSmctrt, smctrtRegId, smctrtCd, coinTknCd := haveEthSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Data(), (*blkchnAddr)(&from)); parsed == parsingSuc {
-					if isKnownFrom, _, _ := haveEthAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
+					if isKnownFrom, _, isBizWlt := haveEthAccount(newFrom); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMmbRegId := haveEthMmbAccount(newTo); isKnownTo { // when "to" is known member
 							bSuc, err = ethCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
@@ -296,6 +296,10 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 								}
 							}
 						}
+					} else if isBizWlt { // when "from" is biz wallet
+						//if isKnownTo, _, _ := haveEthAccount(newTo); !isKnownTo { // when "to" is unknown member
+						//	errIgnr = checkInternalTranInfo(w, blkchnDvCdEth, trsnKindCd, smctrtCd, hash.Hex()[2:], newFrom.String())
+						//}
 					}
 				} else {
 					if parseErr != nil {
@@ -317,6 +321,10 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCdEth, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value(), timestamp)
 					}
 				}
+			} else {
+				//if isKnownFrom, _, isBizWlt := haveEthAccount((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
+				//	errIgnr = checkInternalTranInfo(w, blkchnDvCdEth, trsnKindCdCoin, "", hash.Hex()[2:], from.Hex()[2:])
+				//}
 			}
 		}
 	}

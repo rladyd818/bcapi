@@ -4,10 +4,11 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"fmt"
-	"gopkg.in/yaml.v2"
 	"io/ioutil"
 	"os"
 	"path/filepath"
+
+	"gopkg.in/yaml.v2"
 )
 
 var useConfig bmlcommon.SysUseConfig
@@ -162,6 +163,9 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.SecretName = service.SecretManagerInfo.SecretName
 	useConfig.SecretAccessKey = service.SecretManagerInfo.SecretAccessKey
 	useConfig.SecretSecretKey = service.SecretManagerInfo.SecretSecretKey
+
+	useConfig.PgBaseUrl = service.PgInfo.PgBaseUrl
+	useConfig.PgTestYn = service.PgInfo.PgTestYn
 
 	return *useConfig
 }

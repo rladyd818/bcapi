@@ -1417,6 +1417,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	var (
 		resp bmlmafiacart.CartMmbGrdSaveReplyInfo // 회신정보
+		//mmbGrdList []bmlmafiacart.CartMmbGrdSaveList
 	)
 
 	// 로그인한 회원의 권한체크
@@ -1428,6 +1429,15 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
+
+	//mmbGrdList = pRequest.CartMmbGrdSaveList
+	//sort.SliceStable(mmbGrdList, func(i, j int) bool {
+	//	sort.SliceIsSorted(mmbGrdList, func(i, j int) bool {
+	//		return mmbGrdList[i].Scor < mmbGrdList[j].Scor
+	//	})
+	//	return mmbGrdList[i].NftHoldQnt < mmbGrdList[j].NftHoldQnt
+	//})
+	//fmt.Println(mmbGrdList)
 
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급저장
 	if (strings.Compare(res.CartAllAuthYn, "Y") == 0) || (strings.Compare(res.CartMmbDvCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
@@ -1442,7 +1452,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				creIdx          = 0
 			)
 
-			// 게시판 목록 조회
+			// 카르텔 게시판 조회
 			d1 := db.Select(`cart_brd_reg_id`).Table(`cart_brd`).Where(`cart_reg_id = ?`, res.CartRegId)
 			err = d1.Scan(&cartBrdRegId).Error
 			if err != nil {
@@ -1452,6 +1462,15 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			}
 
 			err = db.Select(`MAX(auth_seq)`).Table(`cart_mmb_grd`).Where(`cart_reg_id = ?`, res.CartRegId).Find(&authSeq).Error
+
+			// 트랜잭션 Start
+			tx := db.Begin()
+			defer func() {
+				if r := recover(); r != nil {
+					tx.Rollback()
+				}
+			}()
+
 			for _, value := range pRequest.CartMmbGrdSaveList {
 				cartMmbGrd := dbmlmafiacart.CartMmbGrd{}
 
@@ -1460,7 +1479,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					creIdx = creIdx + 1
 					cartMmbGrd.CartMmbGrdRegId = utility.MakeBizID("CG", 6)
 					cartMmbGrd.CartRegId = res.CartRegId
-					cartMmbGrd.CartMmbDvCd = pRequest.CartMmbDvCd
+					cartMmbGrd.CartMmbDvCd = "CA02500003"
 					cartMmbGrd.CartMmbGrdNo = utility.MakeBizNumber("CG", 18)
 					cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
 					cartMmbGrd.UseYn = value.UseYn
@@ -1486,9 +1505,9 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						cartBrdAuthInfo[idx].Regr = pMmbInfo.MmbRegId
 					}
 
-					if err = db.Create(&cartBrdAuthInfo).Error; err != nil {
+					if err = tx.Create(&cartBrdAuthInfo).Error; err != nil {
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
-						//tx.Rollback()
+						tx.Rollback()
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
 						return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg, resp
 					}
@@ -1505,7 +1524,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				}
 				cartMmbGrdList = append(cartMmbGrdList, cartMmbGrd)
 			}
-			cartMmbGrdUpSert := db.Clauses(clause.OnConflict{
+			cartMmbGrdUpSert := tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_mmb_grd_no"}},
 				UpdateAll: true,
 			}).Create(&cartMmbGrdList)
@@ -1514,6 +1533,14 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", cartMmbGrdUpSert.Error.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, cartMmbGrdUpSert.Error.Error())
 				return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+			}
+
+			// 트랜잭션 COMMIT and 오류시 Rollback
+			txErr := tx.Commit().Error
+			if txErr != nil {
+				tx.Rollback()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave->Commit Error", txErr.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg, resp
 			}
 		}
 	}
@@ -1652,7 +1679,7 @@ func CartMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq
 
 		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.MblePaginate(int(pCartMmbListReq.PageNo), int(pCartMmbListReq.Pagerecnum), "cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC"))
-		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_grd_nm")
+		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_nm")
 		dbCartMmbList = dbCartMmbList.Table("(?) as mi", subQuery)
 		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")

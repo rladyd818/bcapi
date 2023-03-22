@@ -89,6 +89,9 @@ type SysUseConfig struct {
 	SecretName      string
 	SecretAccessKey string
 	SecretSecretKey string
+
+	PgBaseUrl string
+	PgTestYn  string
 }
 
 type Service struct {
@@ -117,6 +120,7 @@ type Service struct {
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
 	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
+	PgInfo             PgInfo             `yaml:"pg_info"`
 }
 
 type ServiceNetwork struct {
@@ -239,4 +243,9 @@ type SecretManagerInfo struct {
 	SecretName      string `yaml:"secret_name"`
 	SecretAccessKey string `yaml:"secret_access_key"`
 	SecretSecretKey string `yaml:"secret_secret_key"`
+}
+
+type PgInfo struct {
+	PgBaseUrl string `yaml:"pg_base_url"`
+	PgTestYn  string
 }
