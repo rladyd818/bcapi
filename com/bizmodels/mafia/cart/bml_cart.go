@@ -1835,6 +1835,7 @@ type CartActMmbListV2 struct {
 	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    //회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  //프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                           //닉네임
+	CartMmbDvCd      string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`    //카르텔회원구분코드
 	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` //카르텔회원등급명
 }
 
