@@ -24,9 +24,9 @@ func UninCrdAutoStk(db *gorm.DB) (bool, string, string) {
 
 	// MmbNftInfo : 회원 NFT 정보
 	type MmbNftInfo struct {
-		MmbRegId    string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`       //회원등록ID
-		NftCrdRegId string `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
-		BlkchnDvCd  string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`            //블록체인구분코드
+		MmbRegId    string `json:"member_reg_id" gorm:"column:mmb_reg_id"`         //회원등록ID
+		NftCrdRegId string `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`   //NFT카드등록ID
+		BlkchnDvCd  string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"` //블록체인구분코드
 
 	}
 
@@ -37,8 +37,28 @@ func UninCrdAutoStk(db *gorm.DB) (bool, string, string) {
 
 	// 유니온카드 보유 회원 중 스테이킹이 안된 회원 목록 조회
 	// 민팅 현황 테이블 조회
-	d := db.Select("")
-	d = d.Table("")
+	d := db.Select(`
+	nc.cur_ownr_mmb_reg_id as mmb_reg_id
+	,nc.nft_crd_reg_id
+	,nc.blkchn_dv_cd
+	`)
+	d = d.Table("nft_crd nc")
+	d = d.Where(`
+				nc.nft_crd_dv_cd = 'NF00100005'
+				and nc.nft_crd_st_cd = 'NF00300004'
+				and length(nc.cur_ownr_mmb_reg_id) > 0
+				and concat(nc.cur_ownr_mmb_reg_id, nc.nft_crd_reg_id) not in (
+				select concat(mncsh.mmb_reg_id, mncsh.nft_crd_reg_id) as isnft  
+				from mmb_nft_crd_stk_hist mncsh
+				where mncsh.nft_crd_stk_st_cd = 'NF00400001'
+				)
+				and nc.nft_crd_reg_id not in (
+						select nft_crd_reg_id
+						from mmb_info mi inner join nft_crd nc on mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id
+						where mi.mmb_reg_id in ('M202211300716278hhm0','M202211300719318GNj3','M20221130075624gg9W8','M20221209065918LWPWl','M20221130083632KgT6R', 'M20221216044202S9xOm')
+						)
+	`)
+	d = d.Order("nc.cur_ownr_mmb_reg_id")
 	rows, err := d.Scan(&mmbNftList).Rows()
 	defer func(rows *sql.Rows) {
 		err := rows.Close()
