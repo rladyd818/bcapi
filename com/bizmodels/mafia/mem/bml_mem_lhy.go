@@ -4,7 +4,8 @@ import "time"
 
 // MmbInfo : 회원정보
 type MmbInfo struct {
-	SessionToken    string    `json:"session_token"`
+	ReqId           string    `json:"request_id"`                                               // gin request id
+	SessionToken    string    `json:"session_token"`                                            // session token
 	MmbRegId        string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
 	MmbStCd         string    `json:"member_state_code" gorm:"column:mmb_st_cd"`                //회원상태코드
 	MmbNo           string    `json:"member_number" gorm:"column:mmb_no"`                       //회원번호

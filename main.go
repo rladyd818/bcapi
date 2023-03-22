@@ -19,6 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	ethrpc "github.com/ethereum/go-ethereum/rpc"
+	"github.com/gin-contrib/requestid"
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis"
 	"github.com/gochain/web3"
@@ -111,7 +112,8 @@ func main() {
 
 	defer apmManager.Agent.Shutdown()
 
-	ginEngine := gin.Default() // Gin 엔진 생성
+	ginEngine := gin.Default()     // Gin 엔진 생성
+	ginEngine.Use(requestid.New()) // gin request id
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 

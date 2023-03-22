@@ -59,12 +59,16 @@ func GetConfig() bmlcommon.SysUseConfig {
 	useConfig.SystemMode = config.SystemMode       // 시스템 모드
 
 	// 시스템 모드 별 설정
-	var targetService = map[string]bmlcommon.Service{
-		bcncommon.SystemModeReal:  config.RealService,
-		bcncommon.SystemModeDev:   config.DevService,
-		bcncommon.SystemModeLocal: config.LocalService,
+	var targetService bmlcommon.Service
+	switch config.SystemMode {
+	case bcncommon.SystemModeReal:
+		targetService = config.RealService
+	case bcncommon.SystemModeDev:
+		targetService = config.DevService
+	case bcncommon.SystemModeLocal:
+		targetService = config.LocalService
 	}
-	useConfig = convertService(targetService[config.SystemMode], &useConfig)
+	useConfig = convertService(targetService, &useConfig)
 
 	// 시스템 환경변수 다시적용 - 위 convertService()에서 로드한 값들을 덮어씌움
 	useConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드

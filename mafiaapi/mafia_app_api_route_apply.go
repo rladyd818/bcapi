@@ -8,6 +8,7 @@ import (
 	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
+	"github.com/gin-contrib/requestid"
 	"io/ioutil"
 	"net/http"
 	"strings"
@@ -587,6 +588,7 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
+		mmbInfo.ReqId = requestid.Get(c)
 		c.Set("mmbInfo", mmbInfo)
 		c.Next()
 	}
@@ -650,6 +652,7 @@ func FileValidator() gin.HandlerFunc {
 			return
 		}
 
+		mmbInfo.ReqId = requestid.Get(c)
 		c.Set("mmbInfo", mmbInfo)
 		c.Next()
 	}

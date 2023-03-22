@@ -1257,6 +1257,41 @@ func NotiNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcC
 	return true, "", "", notiNotcCartListReply
 }
 
+// NotiAtclNotcSettpV2 : 공지글알림설정/해제V2
+// @Summary : Mafia_107
+// @Description : 가입한 카르텔별 공지사항알림 on/off
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcReq *bmlmafiamem.NotiAtclNotcReq
+// @Return bool, string, string
+func NotiAtclNotcSettpV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
+
+	// 알림여부
+	notiNotcYn := strings.ToUpper(strings.TrimSpace(pNotiAtclNotcReq.NotiNotcYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(notiNotcYn, "Y") != 0 && strings.Compare(notiNotcYn, "N") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "notiNotcYn-->Compare, notiNotcYn : ", pNotiAtclNotcReq.NotiNotcYn, "'notiNotcYn' is not Y or N")
+		return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
+	}
+	// 공지글알림설정
+	srvrTime, _ := utility.GetSrvrTime(db)
+	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pNotiAtclNotcReq.CartNo)
+	dbNotiAtclNotc := db.Table("mmb_ntry_cart_info")
+	dbNotiAtclNotc = dbNotiAtclNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
+	err := dbNotiAtclNotc.Updates(map[string]interface{}{
+		"noti_notc_yn": notiNotcYn,
+		"moddt":        srvrTime,
+		"modifr":       pMmbInfo.MmbRegId,
+	}).Error
+
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiAtclNotcSettp-->Updates", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700006, err.Error())
+		return false, bcnmafiacommon.E000700006, bcnmafiacommon.E000700006Msg
+	}
+
+	return true, "", ""
+}
+
 // ComentNotcCartListInqV2 : 댓글알림카르텔목록조회V2
 // @Summary : Mafia_105 댓글알림
 // @Description : 해당회원이 가입한 카르텔목록
@@ -1287,6 +1322,41 @@ func ComentNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentN
 	}
 
 	return true, "", "", comentNotcCartListReply
+}
+
+// ComentNotcSettpV2 : 댓글알림설정/해제V2
+// @Summary : Mafia_107(댓글알림)
+// @Description : 가입한 카르텔별 댓글아림 on/off
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq
+// @Return bool, string, string
+func ComentNotcSettpV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
+
+	// 알림여부
+	comentNotcYn := strings.ToUpper(strings.TrimSpace(pComentNotcReq.ComentNotcYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(comentNotcYn, "Y") != 0 && strings.Compare(comentNotcYn, "N") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "comentNotcYn-->Compare, comentNotcYn : ", pComentNotcReq.ComentNotcYn, "'comentNotcYn' is not Y or N")
+		return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
+	}
+
+	// 댓글알림설정
+	srvrTime, _ := utility.GetSrvrTime(db)
+	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pComentNotcReq.CartNo)
+	dbComentNotc := db.Table("mmb_ntry_cart_info")
+	dbComentNotc = dbComentNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
+	err := dbComentNotc.Updates(map[string]interface{}{
+		"coment_notc_yn": comentNotcYn,
+		"moddt":          srvrTime,
+		"modifr":         pMmbInfo.MmbRegId,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ComentNotcSettp-->Updates", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700006, err.Error())
+		return false, bcnmafiacommon.E000700006, bcnmafiacommon.E000700006Msg
+	}
+
+	return true, "", ""
 }
 
 // MmbWtddtV2 : 회원탈퇴V2

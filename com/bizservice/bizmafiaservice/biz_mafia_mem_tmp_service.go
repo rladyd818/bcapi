@@ -1830,3 +1830,12 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 
 	return reply, true, "", ""
 }
+
+func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (enc *utility.ErrNCode) {
+	if pRequest.PanicBool {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TEST", "!!!   P A N I C   !!! "+pMmbInfo.Nick)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "!!!   P A N I C   !!!", enc.Err())
+	}
+	enc = enc.NewTxSuccess(pMmbInfo, "테스트 PANIC", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, nil)
+	return
+}

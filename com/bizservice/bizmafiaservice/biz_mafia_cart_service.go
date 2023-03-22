@@ -1417,7 +1417,8 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	var (
 		resp bmlmafiacart.CartMmbGrdSaveReplyInfo // 회신정보
-		//mmbGrdList []bmlmafiacart.CartMmbGrdSaveList
+		//mmbAdminList []bmlmafiacart.CartMmbGrdSaveList
+		//mmbMemList []bmlmafiacart.CartMmbGrdSaveList
 	)
 
 	// 로그인한 회원의 권한체크
@@ -1428,14 +1429,20 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
 	}
 
+	//for pRequest.CartMmbGrdSaveList
+	//
 	srvrTime, _ := utility.GetSrvrTime(db)
-
+	//
 	//mmbGrdList = pRequest.CartMmbGrdSaveList
 	//sort.SliceStable(mmbGrdList, func(i, j int) bool {
-	//	sort.SliceIsSorted(mmbGrdList, func(i, j int) bool {
+	//	sort.SliceStable(mmbGrdList, func(i, j int) bool {
 	//		return mmbGrdList[i].Scor < mmbGrdList[j].Scor
 	//	})
 	//	return mmbGrdList[i].NftHoldQnt < mmbGrdList[j].NftHoldQnt
+	//})
+
+	//sort.SliceStable(mmbGrdList, func(i, j int) bool {
+	//	return mmbGrdList[i].Scor < mmbGrdList[j].Scor
 	//})
 	//fmt.Println(mmbGrdList)
 

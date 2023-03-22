@@ -3,6 +3,7 @@ package mafiamngapi
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/gin-contrib/requestid"
 	"io/ioutil"
 	"strings"
 
@@ -341,6 +342,7 @@ func Validator() gin.HandlerFunc {
 		// 관리자 정보 조회시 사라진 세션토큰 다시 입력
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
+		admnInfo.ReqId = requestid.Get(c)
 		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
 
@@ -389,6 +391,7 @@ func FileValidator() gin.HandlerFunc {
 			return
 		}
 
+		admnInfo.ReqId = requestid.Get(c)
 		c.Set("admnInfo", admnInfo)
 		c.Next()
 	}
