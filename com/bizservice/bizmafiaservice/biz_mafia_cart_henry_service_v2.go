@@ -73,6 +73,13 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	refreshCartMmbGrd.ChgCartMmbGrdNo = cartNEnty_v2.CartMmbGrdNo
 	refreshCartMmbGrd.ChgCartMmbGrdNm = cartNEnty_v2.CartMmbGrdNm
 
+	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
+	enc = getErrorMsgForCartNtrySt_v2(db, pMmbInfo, cartNEnty_v2.Wtddt, cartNEnty_v2.CartNtryStCd)
+	if enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdInfoInq --> getErrorMsgForCartNtrySt_v2()", enc.Error())
+		return refreshCartMmbGrd, false, enc.Code(), enc.Msg()
+	}
+
 	// 개설자는 등급과 무관
 	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbGrdInfoInq --> CartMmbDvMaster", bcnmafiacommon.E001201150, bcnmafiacommon.E001201150Caus, bcnmafiacommon.E001201150Msg, err)
@@ -126,7 +133,6 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	// 맴버의 카르텔 점수 조회 및 등급등록아아디 조회
 	mmbNtryCartInfo.CartRegId = cartNEnty_v2.CartRegId
 	mmbNtryCartInfo.MmbRegId = pMmbInfo.MmbRegId
-	mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
 	subQueryScor = db.Select(`cart_acqs_scor`).Model(&mmbNtryCartInfo)
 
 	// 맴버가 보유한 카르텔 NFT 조회
@@ -152,7 +158,7 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	// 등급 찾기
 	for _, v := range cartMmbGrdInfos {
 		// 맴버의 nft카드와 점수의 합이 등급의 합보다 작으면 그 등급에 해당함.
-		if mmbSumNftQntScor.SumNftScor > v.SumNftHoldQntScor {
+		if mmbSumNftQntScor.SumNftScor >= v.SumNftHoldQntScor {
 			resultCartMmbGrdInfo = v
 			break
 		}
