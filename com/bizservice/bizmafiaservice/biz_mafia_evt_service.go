@@ -12,9 +12,10 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 	"database/sql"
+	"strings"
+
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
-	"strings"
 )
 
 func init() {
@@ -406,26 +407,27 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 
 				// 지갑 거래 정보 생성
 				wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
-					TrscRegId:    utility.MakeBizID("T", 5),
-					BlkchnDvCd:   airdpEvnt.BlkchnDvCd,
-					CoinTknCd:    airdpEvnt.CoinTknCd,
-					WltTrscDvCd:  "WL00700004",
-					TrmsDvCd:     bcnmafiacommon.SendTypeToken,
-					TrmsStCd:     bcnmafiacommon.TxStatusS,
-					WdrwMmbRegId: "",
-					WdrwWltAddr:  "",
-					RcvMmbRegId:  mmbInfo.MmbRegId,
-					RcvWltAddr:   mmbWlt.WltAddr,
-					SmctrtAddr:   "",
-					TrmsCoin:     rcvCoinQnt,
-					TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
-					TrsnId:       "",
-					MmbRegId:     mmbInfo.MmbRegId,
-					WltTrscNo:    utility.MakeBizNumber("W", 19),
-					WltRegSeq:    0,
-					InoutDvCd:    "CM00600001",
-					TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
-					Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
+					TrscRegId:     utility.MakeBizID("T", 5),
+					BlkchnDvCd:    airdpEvnt.BlkchnDvCd,
+					CoinTknCd:     airdpEvnt.CoinTknCd,
+					WltTrscDvCd:   "WL00700004",
+					TrmsDvCd:      bcnmafiacommon.SendTypeToken,
+					TrmsStCd:      bcnmafiacommon.TxStatusS,
+					WdrwMmbRegId:  "",
+					WdrwWltAddr:   "",
+					RcvMmbRegId:   mmbInfo.MmbRegId,
+					RcvWltAddr:    mmbWlt.WltAddr,
+					SmctrtAddr:    "",
+					TrmsCoin:      rcvCoinQnt,
+					TrmsCoinComm:  decimal.Zero,
+					TrsnId:        "",
+					MmbRegId:      mmbInfo.MmbRegId,
+					WltTrscNo:     utility.MakeBizNumber("W", 19),
+					WltRegSeq:     0,
+					InoutDvCd:     "CM00600001",
+					TrmsReqdt:     sql.NullTime{Time: srvrTime, Valid: true},
+					Trmsdt:        sql.NullTime{Time: srvrTime, Valid: true},
+					PlfrmTrmsComm: decimal.Zero,
 				}
 
 				// 지갑 거래 정보 저장

@@ -845,7 +845,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		wltTrscInfo.TrmsCoinComm = trmsCoinComm
 
 		// 수수료만큼 밸런스를 차감하고 전송자의 코인 혹은 토큰 다시 돌려줌
-		updateSenderCoin = holdCoinQnt.Add(trscInfo.TrmsCoin).Sub(trmsCoinComm)
+		updateSenderCoin = holdCoinQnt.Add(trscInfo.TrmsCoin).Add(trscInfo.PlfrmTrmsComm)
 	}
 
 	// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
@@ -1229,7 +1229,7 @@ func SendCoin2(pAdmnInfo bmlmafiamnglgn.AdmnInfo, sendCoinInfo klaytnsdkbmlcommo
 
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SendCoin2-->result", errMsg)
-		return &web3.Transaction{}, decimal.Decimal{}, errMsg
+		return &web3.Transaction{}, decimal.Zero, errMsg
 	}
 	coin := decimal.RequireFromString(sendCoinInfo.Value)
 
@@ -1742,7 +1742,7 @@ func ReapWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (b
 			WltStCd:          bcnmafiacommon.WltStatusUse,
 			WltAddr:          wltInfo.WltAddr,
 			WltPsw:           password,
-			HoldCoinQnt:      decimal.Decimal{},
+			HoldCoinQnt:      decimal.Zero,
 			BizWltRegId:      wltInfo.BizWltRegId,
 			ExtnWdrwTcnt:     0,
 			ExtnWdrwProcStCd: "WL00500001",
