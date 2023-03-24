@@ -1867,6 +1867,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			, a.ProfNftCrdImgUrl
 			, a.Nick
 			, a.Ctt
+			, a.FileApndYn
 			, a.SymptyIconCd
 			, a.SymptyCnt
 			, a.ComentCnt
@@ -1945,6 +1946,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			}
 		} else {
 			// 첨부파일이 존재하지 않을 경우 첨부파일 목록을 비우고 게시물 번호 증가
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "postNum", postNum)
 			reply.NtryCartNrstPostList[postNum].PostFileList = make([]bmlmafiacart.PostFileForCartPostSrch, 0)
 			postNum++
 		}
