@@ -4418,6 +4418,7 @@ func CartMmbApvReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -4510,6 +4511,7 @@ func CartMmbApvDelReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -4602,6 +4604,7 @@ func CartMmbStopReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -4694,6 +4697,7 @@ func CartMmbCmplsWtddtReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -4880,6 +4884,7 @@ func CartStopMmbRlsReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -5322,14 +5327,6 @@ func CartAllMmbSrchReq(c *gin.Context) {
 		// 카르텔전체회원검색
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartAllMmbSrch(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq))
 
-		// 등급 갱신
-		if resultFlag {
-			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
-				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq).CartNo,
-			})
-		}
-
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
@@ -5363,6 +5360,14 @@ func CartAllMmbSrchReq(c *gin.Context) {
 
 		// 카르텔전체회원검색
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartAllMmbSrchV2(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq))
+
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.CartAllMmbSrchInfoReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -5502,10 +5507,13 @@ func CartNotcInqReq(c *gin.Context) {
 		// 카르텔전체회원검색
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartNotcInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq))
 
-		//// 등급 갱신
-		//if resultFlag {
-		//	resp.CartMmbGrdInfoInqReply, _, _, _  = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq).CartNo)
-		//}
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.CartNotcInqInfoReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -5632,6 +5640,7 @@ func CartMmbGrdSaveReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -5691,6 +5700,7 @@ func CartMmbGrdDelReq(c *gin.Context) {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {

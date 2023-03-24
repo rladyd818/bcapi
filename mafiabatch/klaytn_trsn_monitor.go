@@ -667,10 +667,11 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 }
 
 func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trsnInfo) (err error) {
+	// 코인 decimal 값은 해당 블록체인의 coinTknCd로 조회
+	coinDecimals := coinTknDecimals[blkchnCoinCd[rslt.blkchnDvCd]]
+
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
-
-	coinDecimals := coinTknDecimals[blkchnCoinCd[rslt.blkchnDvCd]]
 
 	// get coin balance
 	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
@@ -678,15 +679,15 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		return errBal
 	}
 
-	// update string for all tables
-	updTrscStr := map[string]interface{}{
-		"trsc.trsc_comm_coin_qnt": decimal.NewFromBigInt(rslt.fee, -coinDecimals),
-		"trsc.trsc_cpldt":         rslt.timestamp,
-		"nft.modifr":              "",
-		"nft.moddt":               gorm.Expr("now()"),
+	// update strings to biz_wlt, nft_crd, nft_crd_trsc_info
+	updStr := map[string]interface{}{
 		"biz.hold_coin_qnt":       decimal.NewFromBigInt(coinBal, -coinDecimals),
 		"biz.modifr":              "",
 		"biz.moddt":               gorm.Expr("now()"),
+		"nft.modifr":              "",
+		"nft.moddt":               gorm.Expr("now()"),
+		"trsc.trsc_comm_coin_qnt": decimal.NewFromBigInt(rslt.fee, -coinDecimals),
+		"trsc.trsc_cpldt":         rslt.timestamp,
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
@@ -702,27 +703,44 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
+		updStr["nft.nft_crd_st_cd"] = "NF00300012" // 출금완료
+		updStr["nft.cur_ownr_mmb_reg_id"] = ""
+		updStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
 
-		updTrscStr["nft.nft_crd_st_cd"] = "NF00300012" // 출금완료
-		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
+		txUpd := tx.Table("nft_crd_trsc_info trsc, nft_crd nft, biz_wlt biz")
+		txUpd = txUpd.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
+		txUpd = txUpd.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300011'", nftCrdRegId)                                            // NF00300011: 출금중
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Updates(updStr)
+		if txUpd.Error != nil {
+			tx.Rollback()
+			return txUpd.Error
+		} else if txUpd.RowsAffected != 3 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
 	} else {
-		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
+		updStr["nft.nft_crd_st_cd"] = "NF00300004"   // 보유중
+		updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
 
-		updTrscStr["nft.nft_crd_st_cd"] = "NF00300004" // 보유중
-	}
+		// 출금 실패 시, 수수료와 금액 반환
+		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + trsc.plfrm_trms_comm")
+		updStr["wlt.modifr"] = ""
+		updStr["wlt.moddt"] = gorm.Expr("now()")
 
-	txUpdTrsc := tx.Table("nft_crd_trsc_info trsc, nft_crd nft, biz_wlt biz")
-	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
-	txUpdTrsc = txUpdTrsc.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300011'", nftCrdRegId)                                            // NF00300011: 출금중
-	txUpdTrsc = txUpdTrsc.Where("biz.wlt_addr = ?", bizWltAddr)
-	txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
-	if txUpdTrsc.Error != nil {
-		tx.Rollback()
-		return txUpdTrsc.Error
-	} else if txUpdTrsc.RowsAffected != 3 {
-		tx.Rollback()
-		return errors.New("failed to update")
+		txUpd := tx.Table("mmb_wlt wlt, nft_crd_trsc_info trsc, nft_crd nft, biz_wlt biz")
+		txUpd = txUpd.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
+		txUpd = txUpd.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300011'", nftCrdRegId)                                            // NF00300011: 출금중
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = ?", blkchnCoinCd[rslt.blkchnDvCd]) // nft 카드의 소유자 mmb_reg_id와 coinTknCd로 mmb_wlt 특정
+		txUpd = txUpd.Updates(updStr)
+		if txUpd.Error != nil {
+			tx.Rollback()
+			return txUpd.Error
+		} else if txUpd.RowsAffected != 4 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
 	}
 
 	tx = tx.Commit()
@@ -737,10 +755,11 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 }
 
 func updateCartNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId string, rslt *trsnInfo) (err error) {
+	// 코인 decimal 값은 해당 블록체인의 coinTknCd로 조회
+	coinDecimals := coinTknDecimals[blkchnCoinCd[rslt.blkchnDvCd]]
+
 	// assume this transaction is withdrawal to an external account
 	bizWltAddr := rslt.from.String()
-
-	coinDecimals := coinTknDecimals[blkchnCoinCd[rslt.blkchnDvCd]]
 
 	// get coin balance
 	coinBal, errBal := bachCoinBalance(w, ctx, rslt.blkchnDvCd, bizWltAddr, nil)
@@ -749,14 +768,14 @@ func updateCartNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdReg
 	}
 
 	// update string for all tables
-	updTrscStr := map[string]interface{}{
-		"trsc.trsc_comm_coin_qnt": decimal.NewFromBigInt(rslt.fee, -coinDecimals),
-		"trsc.trsc_cpldt":         rslt.timestamp,
-		"nft.modifr":              "",
-		"nft.moddt":               gorm.Expr("now()"),
+	updStr := map[string]interface{}{
 		"biz.hold_coin_qnt":       decimal.NewFromBigInt(coinBal, -coinDecimals),
 		"biz.modifr":              "",
 		"biz.moddt":               gorm.Expr("now()"),
+		"nft.modifr":              "",
+		"nft.moddt":               gorm.Expr("now()"),
+		"trsc.trsc_comm_coin_qnt": decimal.NewFromBigInt(rslt.fee, -coinDecimals),
+		"trsc.trsc_cpldt":         rslt.timestamp,
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
@@ -772,27 +791,44 @@ func updateCartNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdReg
 	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
+		updStr["nft.cart_nft_st_cd"] = "NF00300012" // 출금완료
+		updStr["nft.cur_ownr_mmb_reg_id"] = ""
+		updStr["trsc.nft_trsc_st_cd"] = "NF00700008" // 소유권이전완료
 
-		updTrscStr["nft.cart_nft_st_cd"] = "NF00300012" // 출금완료
-		updTrscStr["nft.cur_ownr_mmb_reg_id"] = ""
+		txUpd := tx.Table("cart_nft_trsc_info trsc, cart_nft nft, biz_wlt biz")
+		txUpd = txUpd.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
+		txUpd = txUpd.Where("nft.cart_nft_reg_id = ? AND nft.cart_nft_st_cd = 'NF00300011'", nftCrdRegId)                                          // NF00300011: 출금중
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Updates(updStr)
+		if txUpd.Error != nil {
+			tx.Rollback()
+			return txUpd.Error
+		} else if txUpd.RowsAffected != 3 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
 	} else {
-		updTrscStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
+		updStr["nft.cart_nft_st_cd"] = "NF00300004"  // 보유중
+		updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
 
-		updTrscStr["nft.cart_nft_st_cd"] = "NF00300004" // 보유중
-	}
+		// 출금 실패 시, 수수료 반환
+		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + trsc.plfrm_trms_comm")
+		updStr["wlt.modifr"] = ""
+		updStr["wlt.moddt"] = gorm.Expr("now()")
 
-	txUpdTrsc := tx.Table("cart_nft_trsc_info trsc, cart_nft nft, biz_wlt biz")
-	txUpdTrsc = txUpdTrsc.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
-	txUpdTrsc = txUpdTrsc.Where("nft.cart_nft_reg_id = ? AND nft.cart_nft_st_cd = 'NF00300011'", nftCrdRegId)                                          // NF00300011: 출금중
-	txUpdTrsc = txUpdTrsc.Where("biz.wlt_addr = ?", bizWltAddr)
-	txUpdTrsc = txUpdTrsc.Updates(updTrscStr)
-	if txUpdTrsc.Error != nil {
-		tx.Rollback()
-		return txUpdTrsc.Error
-	} else if txUpdTrsc.RowsAffected != 3 {
-		tx.Rollback()
-		return errors.New("failed to update")
+		txUpd := tx.Table("mmb_wlt wlt, cart_nft_trsc_info trsc, cart_nft nft, biz_wlt biz")
+		txUpd = txUpd.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
+		txUpd = txUpd.Where("nft.cart_nft_reg_id = ? AND nft.cart_nft_st_cd = 'NF00300011'", nftCrdRegId)                                          // NF00300011: 출금중
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = ?", blkchnCoinCd[rslt.blkchnDvCd]) // nft 카드의 소유자 mmb_reg_id와 coinTknCd로 mmb_wlt 특정
+		txUpd = txUpd.Updates(updStr)
+		if txUpd.Error != nil {
+			tx.Rollback()
+			return txUpd.Error
+		} else if txUpd.RowsAffected != 4 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
 	}
 
 	tx = tx.Commit()
