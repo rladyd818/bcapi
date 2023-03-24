@@ -2693,7 +2693,10 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 		cartSettpInfoReply.CartNotiMttrRegYn = cartSettpInfoRep.CartNotiMttrRegYn
 		cartSettpInfoReply.BrdCreYn = cartSettpInfoRep.BrdCreYn
 		cartSettpInfoReply.MmbGrdMgntYn = cartSettpInfoRep.MmbGrdMgntYn
-		cartSettpInfoRep.CartMmbGrdChgInfo = RnwCartMmbGrd(db, &pMmbInfo, pCartSettpInfoReq.CartNo)
+		cartSettpInfoRep.CartMmbGrdInfoInqReply, _, _, _ = CartMmbGrdInfoInq(db, &pMmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+			MmbNo:  pMmbInfo.MmbNo,
+			CartNo: pCartSettpInfoReq.CartNo,
+		})
 
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo")
@@ -2792,7 +2795,10 @@ func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoRe
 		cartNotcInqInfoReply.CartNm = cartNotcInqInfoRep.CartNm
 		cartNotcInqInfoReply.NotiNotcYn = cartNotcInqInfoRep.NotiNotcYn
 		cartNotcInqInfoReply.ComentNotcYn = cartNotcInqInfoRep.ComentNotcYn
-		cartNotcInqInfoRep.CartMmbGrdChgInfo = RnwCartMmbGrd(db, &pMmbInfo, pCartNotcInqInfoReq.CartNo)
+		cartNotcInqInfoRep.CartMmbGrdInfoInqReply, _, _, _ = CartMmbGrdInfoInq(db, &pMmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+			MmbNo:  pMmbInfo.MmbNo,
+			CartNo: pCartNotcInqInfoReq.CartNo,
+		})
 
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo")
