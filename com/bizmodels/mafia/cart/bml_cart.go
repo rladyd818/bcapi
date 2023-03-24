@@ -2138,7 +2138,7 @@ type CartMmbGrdListReply struct {
 
 // 카르텔회원등급저장요청정보 : 카르텔회원등급저장목록
 type CartMmbGrdSaveList struct {
-	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"omitempty"`     //카르텔회원구분코드
+	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"required"`      //카르텔회원구분코드
 	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"omitempty"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`    //카르텔회원등급명
 	UseYn        string `json:"use_fg" binding:"required"`                     //사용여부

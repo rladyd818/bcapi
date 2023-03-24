@@ -162,7 +162,7 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 				utility.PrintLog(nil, bcncommon.SystemLogError, err.Error())
 				return false, &klaytnmodel.ReceiptNew{}, hashStr
 			}
-			receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
+			_receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
 			*status = klaytnsdkservice.CheckReceiptStatus(ethTx.Hash().String(), _receipt, err)
 
 			receipt = _receipt

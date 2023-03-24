@@ -543,7 +543,7 @@ func ToDecimal(ivalue interface{}, decimals int) decimal.Decimal {
 
 // ToWei decimals to wei
 func ToWei(iamount interface{}, decimals int) *big.Int {
-	amount := decimal.NewFromFloat(0)
+	amount := decimal.Zero
 	switch v := iamount.(type) {
 	case string:
 		amount, _ = decimal.NewFromString(v)

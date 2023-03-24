@@ -453,8 +453,8 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 		WltStCd:     "WL00100001",
 		WltAddr:     address[2:],
 		WltPsw:      password,
-		HoldCoinQnt: decimal.Decimal{},
-		HoldTknQnt:  decimal.Decimal{},
+		HoldCoinQnt: decimal.Zero,
+		HoldTknQnt:  decimal.Zero,
 		Regdt:       srvrTime,
 	}
 

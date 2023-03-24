@@ -497,26 +497,27 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		cartNftPch.CartNftPchCoinTknQnt = crdPrice.String()
 
 		wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
-			TrscRegId:    utility.MakeBizID("T", 5),
-			BlkchnDvCd:   wltInfo.BlkchnDvCd,
-			CoinTknCd:    pMafNftCrdPchReq.CoinTknCd,
-			WltTrscDvCd:  "WL00700002",
-			TrmsDvCd:     trmsStCd,
-			TrmsStCd:     bcnmafiacommon.TxStatusS,
-			WdrwMmbRegId: pMmbInfo.MmbRegId,
-			WdrwWltAddr:  wltInfo.WltAddr,
-			RcvMmbRegId:  "",
-			RcvWltAddr:   "",
-			SmctrtAddr:   "",
-			TrmsCoin:     crdPrice,
-			TrmsCoinComm: decimal.NewFromFloat(0), // 테이블 거래는 수수료 0
-			TrsnId:       "",
-			MmbRegId:     pMmbInfo.MmbRegId,
-			WltTrscNo:    utility.MakeBizNumber("W", 19),
-			WltRegSeq:    wltInfo.WltRegSeq,
-			InoutDvCd:    "CM00600001",
-			TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
-			Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
+			TrscRegId:     utility.MakeBizID("T", 5),
+			BlkchnDvCd:    wltInfo.BlkchnDvCd,
+			CoinTknCd:     pMafNftCrdPchReq.CoinTknCd,
+			WltTrscDvCd:   "WL00700002",
+			TrmsDvCd:      trmsStCd,
+			TrmsStCd:      bcnmafiacommon.TxStatusS,
+			WdrwMmbRegId:  pMmbInfo.MmbRegId,
+			WdrwWltAddr:   wltInfo.WltAddr,
+			RcvMmbRegId:   "",
+			RcvWltAddr:    "",
+			SmctrtAddr:    "",
+			TrmsCoin:      crdPrice,
+			TrmsCoinComm:  decimal.Zero, // 테이블 거래는 수수료 0
+			TrsnId:        "",
+			MmbRegId:      pMmbInfo.MmbRegId,
+			WltTrscNo:     utility.MakeBizNumber("W", 19),
+			WltRegSeq:     wltInfo.WltRegSeq,
+			InoutDvCd:     "CM00600001",
+			TrmsReqdt:     sql.NullTime{Time: srvrTime, Valid: true},
+			Trmsdt:        sql.NullTime{Time: srvrTime, Valid: true},
+			PlfrmTrmsComm: decimal.Zero,
 		}
 
 		// nft_crd테이블에 카드 소유주 변경 및 보유구분코드를 NFT카드구매로 변경
@@ -550,7 +551,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 			TrscBlkchnDvCd:   wltInfo.BlkchnDvCd,
 			TrscCoinTknCd:    pMafNftCrdPchReq.CoinTknCd,
 			TrscCoinQnt:      crdPrice,
-			TrscCommCoinQnt:  decimal.NewFromFloat(0),
+			TrscCommCoinQnt:  decimal.Zero,
 			TrscAmt:          0,
 			NftTknId:         nftTknId,
 			PchTrsnId:        "",
@@ -978,7 +979,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 			TrscBlkchnDvCd:   blkchnDvCd,
 			TrscCoinTknCd:    "",
 			TrscCoinQnt:      decimal.Zero,
-			TrscCommCoinQnt:  decimal.NewFromFloat(0),
+			TrscCommCoinQnt:  decimal.Zero,
 			TrscAmt:          withVatPrice.BigInt().Int64(),
 			NftTknId:         nftTknId,
 			PchTrsnId:        "",
@@ -1429,23 +1430,24 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 	}
 
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
-		TrscRegId:    utility.MakeBizID("T", 5),
-		BlkchnDvCd:   blkchnDvCd,
-		CoinTknCd:    pKlytMafNftCrdPchReq.CoinTknCd,
-		WltTrscDvCd:  "WL00700002",
-		TrmsDvCd:     trmsStCd,
-		TrmsStCd:     bcnmafiacommon.TxStatusS,
-		WdrwMmbRegId: pMmbInfo.MmbRegId,
-		WdrwWltAddr:  wltAddr[2:],
-		RcvMmbRegId:  "",
-		RcvWltAddr:   "",
-		SmctrtAddr:   "",
-		TrmsCoin:     crdPrice.SaleCoinQnt,
-		TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
-		TrsnId:       "",
-		InoutDvCd:    "CM00600001",
-		TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
-		Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
+		TrscRegId:     utility.MakeBizID("T", 5),
+		BlkchnDvCd:    blkchnDvCd,
+		CoinTknCd:     pKlytMafNftCrdPchReq.CoinTknCd,
+		WltTrscDvCd:   "WL00700002",
+		TrmsDvCd:      trmsStCd,
+		TrmsStCd:      bcnmafiacommon.TxStatusS,
+		WdrwMmbRegId:  pMmbInfo.MmbRegId,
+		WdrwWltAddr:   wltAddr[2:],
+		RcvMmbRegId:   "",
+		RcvWltAddr:    "",
+		SmctrtAddr:    "",
+		TrmsCoin:      crdPrice.SaleCoinQnt,
+		TrmsCoinComm:  decimal.Zero, // 코인전송 수수료는 고정
+		TrsnId:        "",
+		InoutDvCd:     "CM00600001",
+		TrmsReqdt:     sql.NullTime{Time: srvrTime, Valid: true},
+		Trmsdt:        sql.NullTime{Time: srvrTime, Valid: true},
+		PlfrmTrmsComm: decimal.Zero,
 	}
 
 	// 지갑거래정보 테이블에 거래남김
@@ -1480,8 +1482,8 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 		Trddy:           srvrTime,
 		TrscBlkchnDvCd:  blkchnDvCd,
 		TrscCoinTknCd:   pKlytMafNftCrdPchReq.CoinTknCd,
-		TrscCoinQnt:     crdPrice.SaleCoinQnt,    // 코인혹은 토큰
-		TrscCommCoinQnt: decimal.NewFromFloat(0), // 고정
+		TrscCoinQnt:     crdPrice.SaleCoinQnt, // 코인혹은 토큰
+		TrscCommCoinQnt: decimal.Zero,         // 고정
 		TrscCpldt:       sql.NullTime{Time: srvrTime, Valid: true},
 		TrscDvCd:        "NF00800001",
 		NftTrscStCd:     "NF00700006",
@@ -1830,26 +1832,27 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 		}
 
 		wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
-			TrscRegId:    utility.MakeBizID("T", 5),
-			BlkchnDvCd:   wltInfo.BlkchnDvCd,
-			CoinTknCd:    pSaleNftCrdPch.CoinTknCd,
-			WltTrscDvCd:  "WL00700002",
-			TrmsDvCd:     trmsStCd,
-			TrmsStCd:     bcnmafiacommon.TxStatusS,
-			WdrwMmbRegId: pMmbInfo.MmbRegId,
-			WdrwWltAddr:  wltInfo.WltAddr,
-			RcvMmbRegId:  "",
-			RcvWltAddr:   "",
-			SmctrtAddr:   "",
-			TrmsCoin:     crdPrice,
-			TrmsCoinComm: decimal.NewFromFloat(0), // 코인전송 수수료는 고정
-			TrsnId:       "",
-			MmbRegId:     pMmbInfo.MmbRegId,
-			WltTrscNo:    utility.MakeBizNumber("W", 19),
-			WltRegSeq:    wltInfo.WltRegSeq,
-			InoutDvCd:    "CM00600001",
-			TrmsReqdt:    sql.NullTime{Time: srvrTime, Valid: true},
-			Trmsdt:       sql.NullTime{Time: srvrTime, Valid: true},
+			TrscRegId:     utility.MakeBizID("T", 5),
+			BlkchnDvCd:    wltInfo.BlkchnDvCd,
+			CoinTknCd:     pSaleNftCrdPch.CoinTknCd,
+			WltTrscDvCd:   "WL00700002",
+			TrmsDvCd:      trmsStCd,
+			TrmsStCd:      bcnmafiacommon.TxStatusS,
+			WdrwMmbRegId:  pMmbInfo.MmbRegId,
+			WdrwWltAddr:   wltInfo.WltAddr,
+			RcvMmbRegId:   "",
+			RcvWltAddr:    "",
+			SmctrtAddr:    "",
+			TrmsCoin:      crdPrice,
+			TrmsCoinComm:  decimal.Zero, // 코인전송 수수료는 고정
+			TrsnId:        "",
+			MmbRegId:      pMmbInfo.MmbRegId,
+			WltTrscNo:     utility.MakeBizNumber("W", 19),
+			WltRegSeq:     wltInfo.WltRegSeq,
+			InoutDvCd:     "CM00600001",
+			TrmsReqdt:     sql.NullTime{Time: srvrTime, Valid: true},
+			Trmsdt:        sql.NullTime{Time: srvrTime, Valid: true},
+			PlfrmTrmsComm: decimal.Zero,
 		}
 
 		// nft_crd테이블에 카드 소유주 변경 및 보유구분코드를 NFT카드구매로 변경
@@ -1877,8 +1880,8 @@ func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch,
 			Trddy:           srvrTime,
 			TrscBlkchnDvCd:  wltInfo.BlkchnDvCd,
 			TrscCoinTknCd:   pSaleNftCrdPch.CoinTknCd,
-			TrscCoinQnt:     crdPrice,                // 코인혹은 토큰
-			TrscCommCoinQnt: decimal.NewFromFloat(0), // 내부거래이므로 수수료 0으로 고정
+			TrscCoinQnt:     crdPrice,     // 코인혹은 토큰
+			TrscCommCoinQnt: decimal.Zero, // 내부거래이므로 수수료 0으로 고정
 			TrscCpldt:       sql.NullTime{Time: srvrTime, Valid: true},
 			TrscDvCd:        "NF00800001",
 			NftTrscStCd:     "NF00700006",
@@ -2075,7 +2078,10 @@ func VoidTransaction(token string, pMmbInfo bmlmafiamem.MmbInfo, withVatPrice de
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VoidTransaction-->망 취소 ", i+1, "회차 실패")
 		} else {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "VoidTransaction-->망 취소 ", i+1, "회차 성공")
-			break
+			return
 		}
 	}
+
+	// 결제취소 3회 시도가 모두 실패했을 때 teams로 알람
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "VoidTransaction-->망 취소 ", "최종 실패")
 }

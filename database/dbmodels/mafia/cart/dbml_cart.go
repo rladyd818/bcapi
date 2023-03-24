@@ -776,6 +776,7 @@ type CartNftTrscInfo struct {
 	LegtTrsnNo       string          `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                        //법정화폐트랜잭션번호
 	PgTrscNo         string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                               //PG거래번호
 	PgOrdrNo         string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                     //PG주문번호
+	PlfrmTrmsComm    decimal.Decimal `json:"platform_tranmsn_commis" gorm:"column:plfrm_trms_comm"`                        //플랫폼전송수수료
 }
 
 // TableName : cart_nft_trsc_info
