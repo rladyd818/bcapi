@@ -2,7 +2,9 @@ package bizmafiaservice
 
 import (
 	"database/sql"
+	"fmt"
 	"gorm.io/gorm/clause"
+	"sort"
 	"strings"
 	"time"
 
@@ -1397,7 +1399,7 @@ func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205000)
-		return false, bcnmafiacommon.E001205024, bcnmafiacommon.E001205024Msg, bmlmafiacart.CartMmbGrdListReply{}
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, bmlmafiacart.CartMmbGrdListReply{}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -1416,10 +1418,14 @@ func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMmbGrdSaveReqInfo) (bool, string, string, bmlmafiacart.CartMmbGrdSaveReplyInfo) {
 
 	var (
-		resp bmlmafiacart.CartMmbGrdSaveReplyInfo // 회신정보
-		//mmbAdminList []bmlmafiacart.CartMmbGrdSaveList
-		//mmbMemList []bmlmafiacart.CartMmbGrdSaveList
+		resp            bmlmafiacart.CartMmbGrdSaveReplyInfo // 회신정보
+		reqAddGrdList   []bmlmafiacart.CartMmbGrdSaveList    // 요청추가등급목록
+		curAddGrdList   []bmlmafiacart.CartMmbGrdSaveList    // 현재추가등급목록
+		finalAddGrdList []bmlmafiacart.CartMmbGrdSaveList    // 최종추가등급목록
+
 	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
@@ -1429,128 +1435,189 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
 	}
 
-	//for pRequest.CartMmbGrdSaveList
-	//
-	srvrTime, _ := utility.GetSrvrTime(db)
-	//
-	//mmbGrdList = pRequest.CartMmbGrdSaveList
-	//sort.SliceStable(mmbGrdList, func(i, j int) bool {
-	//	sort.SliceStable(mmbGrdList, func(i, j int) bool {
-	//		return mmbGrdList[i].Scor < mmbGrdList[j].Scor
-	//	})
-	//	return mmbGrdList[i].NftHoldQnt < mmbGrdList[j].NftHoldQnt
-	//})
-
-	//sort.SliceStable(mmbGrdList, func(i, j int) bool {
-	//	return mmbGrdList[i].Scor < mmbGrdList[j].Scor
-	//})
-	//fmt.Println(mmbGrdList)
-
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급저장
-	if (strings.Compare(res.CartAllAuthYn, "Y") == 0) || (strings.Compare(res.CartMmbDvCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
+	if (strings.Compare(res.CartAllAuthYn, "Y") != 0) || (strings.Compare(res.CartMmbDvCd, "CA00500001") != 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") != 0) {
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, resp
+	}
 
-		if len(pRequest.CartMmbGrdSaveList) > 0 {
+	// 현재등급목록 조회
+	d3 := db.Select(`cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_no, cmg.cart_mmb_grd_nm, cmg.use_yn, cmg.base_auth_yn, cmg.nft_hold_qnt, cmg.scor`)
+	d3 = d3.Table(`cart_mmb_grd cmg`).Where(`cmg.cart_reg_id = ? and cmg.use_yn = "Y"`, res.CartRegId)
+	if err = d3.Scan(&curAddGrdList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->mmbGrdList-->Scan", err.Error())
+		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
+		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+	}
 
-			var (
-				cartMmbGrdList  []dbmlmafiacart.CartMmbGrd
-				cartBrdAuthInfo []dbmlmafiacart.CartBrdAuthInfo
-				cartBrdRegId    []string
-				authSeq         int64
-				creIdx          = 0
-			)
+	// 요청추가등급목록
+	for _, reqAddGrd := range pRequest.CartMmbGrdSaveList {
+		reqAddGrdList = append(reqAddGrdList, reqAddGrd)
+	}
 
-			// 카르텔 게시판 조회
-			d1 := db.Select(`cart_brd_reg_id`).Table(`cart_brd`).Where(`cart_reg_id = ?`, res.CartRegId)
-			err = d1.Scan(&cartBrdRegId).Error
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
-				return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
-			}
+	// 회원구분코드로 정렬
+	sort.Slice(reqAddGrdList, func(i, j int) bool {
+		return reqAddGrdList[i].CartMmbDvCd < reqAddGrdList[j].CartMmbDvCd
+	})
+	// 카드갯수가 같을경우 획득점수 내림차수 -> 카드 갯수 낮은수부터 내림차수
+	sort.Slice(reqAddGrdList, func(i, j int) bool {
+		if reqAddGrdList[i].NftHoldQnt == reqAddGrdList[j].NftHoldQnt {
+			return reqAddGrdList[i].Scor < reqAddGrdList[j].Scor
+		}
+		return reqAddGrdList[i].NftHoldQnt < reqAddGrdList[j].NftHoldQnt
+	})
 
-			err = db.Select(`MAX(auth_seq)`).Table(`cart_mmb_grd`).Where(`cart_reg_id = ?`, res.CartRegId).Find(&authSeq).Error
+	fmt.Println(reqAddGrdList)
 
-			// 트랜잭션 Start
-			tx := db.Begin()
-			defer func() {
-				if r := recover(); r != nil {
-					tx.Rollback()
-				}
-			}()
-
-			for _, value := range pRequest.CartMmbGrdSaveList {
-				cartMmbGrd := dbmlmafiacart.CartMmbGrd{}
-
-				// 등급추가
-				if len(value.CartMmbGrdNo) == 0 {
-					creIdx = creIdx + 1
-					cartMmbGrd.CartMmbGrdRegId = utility.MakeBizID("CG", 6)
-					cartMmbGrd.CartRegId = res.CartRegId
-					cartMmbGrd.CartMmbDvCd = "CA02500003"
-					cartMmbGrd.CartMmbGrdNo = utility.MakeBizNumber("CG", 18)
-					cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
-					cartMmbGrd.UseYn = value.UseYn
-					cartMmbGrd.BaseAuthYn = value.BaseAuthYn
-					cartMmbGrd.AuthSeq = authSeq + int64(creIdx)
-					cartMmbGrd.NftHoldQnt = value.NftHoldQnt
-					cartMmbGrd.Scor = value.Scor
-					cartMmbGrd.Regdt = srvrTime
-					cartMmbGrd.Regr = pMmbInfo.MmbRegId
-
-					// 각 게시판 별 회원등급에 따른 권한 create
-					cartBrdAuthInfo = make([]dbmlmafiacart.CartBrdAuthInfo, len(cartBrdRegId))
-					for idx, value := range cartBrdRegId {
-						cartBrdAuthInfo[idx].CartBrdRegId = value
-						cartBrdAuthInfo[idx].CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
-						cartBrdAuthInfo[idx].Reg = "Y"
-						cartBrdAuthInfo[idx].Inq = "Y"
-						cartBrdAuthInfo[idx].Chg = "Y"
-						cartBrdAuthInfo[idx].Del = "Y"
-						cartBrdAuthInfo[idx].Mvg = "N"
-						cartBrdAuthInfo[idx].AdmnAuthYn = "N"
-						cartBrdAuthInfo[idx].Regdt = srvrTime
-						cartBrdAuthInfo[idx].Regr = pMmbInfo.MmbRegId
-					}
-
-					if err = tx.Create(&cartBrdAuthInfo).Error; err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
-						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-						return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg, resp
-					}
-
-					// 수정
-				} else {
-					cartMmbGrd.CartMmbGrdNo = value.CartMmbGrdNo
-					db.Find(&cartMmbGrd, &cartMmbGrd)
-					cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
-					cartMmbGrd.NftHoldQnt = value.NftHoldQnt
-					cartMmbGrd.Scor = value.Scor
-					cartMmbGrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-					cartMmbGrd.Modifr = pMmbInfo.MmbRegId
-				}
-				cartMmbGrdList = append(cartMmbGrdList, cartMmbGrd)
-			}
-			cartMmbGrdUpSert := tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "cart_mmb_grd_no"}},
-				UpdateAll: true,
-			}).Create(&cartMmbGrdList)
-
-			if cartMmbGrdUpSert.Error != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", cartMmbGrdUpSert.Error.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, cartMmbGrdUpSert.Error.Error())
-				return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
-			}
-
-			// 트랜잭션 COMMIT and 오류시 Rollback
-			txErr := tx.Commit().Error
-			if txErr != nil {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave->Commit Error", txErr.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg, resp
-			}
+	var valid = true
+	for i := 3; i < len(reqAddGrdList)-1; i++ {
+		// 3번까지는 기본등급으로 정렬됐으니 4번째부터 비교
+		// 정렬된 순서중 앞과 뒤의 카드갯수와, 획득점수가 같으면 false
+		if (reqAddGrdList[i].NftHoldQnt == reqAddGrdList[i+1].NftHoldQnt) && (reqAddGrdList[i].Scor == reqAddGrdList[i+1].Scor) {
+			valid = false
+			break
+		}
+		// 정렬된 순서중 앞의 카드갯수가 뒤에보다 많으나 획득점수가 높으면 false
+		if (reqAddGrdList[i].NftHoldQnt < reqAddGrdList[i+1].NftHoldQnt) && (reqAddGrdList[i].Scor > reqAddGrdList[i+1].Scor) {
+			valid = false
+			break
 		}
 	}
+
+	if !valid {
+		return false, bcnmafiacommon.E001205041, bcnmafiacommon.E001205041Msg, resp
+	}
+
+	// 요청등급과 현재등급비교해서 업데이트와 생성구분
+	for _, reqAddGrdInfo := range reqAddGrdList {
+		var isUpdate bool
+
+		if reqAddGrdInfo.BaseAuthYn == "Y" {
+			finalAddGrdList = append(finalAddGrdList, reqAddGrdInfo)
+			continue
+		}
+		for _, curAddGrdInfo := range curAddGrdList {
+			if reqAddGrdInfo.CartMmbGrdNo == curAddGrdInfo.CartMmbGrdNo {
+				isUpdate = true
+
+				curAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
+				curAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
+				curAddGrdInfo.Scor = reqAddGrdInfo.Scor
+				finalAddGrdList = append(finalAddGrdList, curAddGrdInfo)
+				break
+			}
+		}
+		if !isUpdate {
+			var newAddGrdInfo bmlmafiacart.CartMmbGrdSaveList // 추가할새로운등급정보
+
+			newAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
+			newAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
+			newAddGrdInfo.Scor = reqAddGrdInfo.Scor
+			finalAddGrdList = append(finalAddGrdList, newAddGrdInfo)
+		}
+	}
+
+	// 요청정보가있을때
+	if len(pRequest.CartMmbGrdSaveList) > 0 {
+
+		var (
+			cartMmbGrdList  []dbmlmafiacart.CartMmbGrd      //카르텔회원등급목록
+			cartBrdAuthInfo []dbmlmafiacart.CartBrdAuthInfo //카르텔게시판권한정보
+			cartBrdRegId    []string                        // 카르텔게시판등록ID
+		)
+
+		// 카르텔 게시판 전체 조회
+		d1 := db.Select(`cart_brd_reg_id`).Table(`cart_brd`).Where(`cart_reg_id = ?`, res.CartRegId)
+		err = d1.Scan(&cartBrdRegId).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
+			return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+		}
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		for i, value := range finalAddGrdList {
+			cartMmbGrd := dbmlmafiacart.CartMmbGrd{}
+
+			// upsert 등급생성
+			if len(value.CartMmbGrdNo) == 0 {
+				cartMmbGrd.CartMmbGrdRegId = utility.MakeBizID("CG", 6)
+				cartMmbGrd.CartRegId = res.CartRegId
+				cartMmbGrd.CartMmbDvCd = "CA02500003"
+				cartMmbGrd.CartMmbGrdNo = utility.MakeBizNumber("CG", 18)
+				cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
+				cartMmbGrd.UseYn = value.UseYn
+				cartMmbGrd.BaseAuthYn = value.BaseAuthYn
+				cartMmbGrd.AuthSeq = 1 + int64(i)
+				cartMmbGrd.NftHoldQnt = value.NftHoldQnt
+				cartMmbGrd.Scor = value.Scor
+				cartMmbGrd.Regdt = srvrTime
+				cartMmbGrd.Regr = pMmbInfo.MmbRegId
+
+				// 각 게시판 별 회원등급에 따른 권한 create
+				cartBrdAuthInfo = make([]dbmlmafiacart.CartBrdAuthInfo, len(cartBrdRegId))
+				for idx, value := range cartBrdRegId {
+					cartBrdAuthInfo[idx].CartBrdRegId = value
+					cartBrdAuthInfo[idx].CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
+					cartBrdAuthInfo[idx].Reg = "Y"
+					cartBrdAuthInfo[idx].Inq = "Y"
+					cartBrdAuthInfo[idx].Chg = "Y"
+					cartBrdAuthInfo[idx].Del = "Y"
+					cartBrdAuthInfo[idx].Mvg = "N"
+					cartBrdAuthInfo[idx].AdmnAuthYn = "N"
+					cartBrdAuthInfo[idx].Regdt = srvrTime
+					cartBrdAuthInfo[idx].Regr = pMmbInfo.MmbRegId
+					cartBrdAuthInfo[idx].Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+					cartBrdAuthInfo[idx].Modifr = pMmbInfo.MmbRegId
+				}
+
+				if err = tx.Create(&cartBrdAuthInfo).Error; err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+					return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg, resp
+				}
+
+				// upsert - 등급수정
+			} else {
+				cartMmbGrd.CartMmbGrdNo = value.CartMmbGrdNo
+				db.Find(&cartMmbGrd, &cartMmbGrd)
+				cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
+				cartMmbGrd.AuthSeq = 1 + int64(i)
+				cartMmbGrd.NftHoldQnt = value.NftHoldQnt
+				cartMmbGrd.Scor = value.Scor
+				cartMmbGrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+				cartMmbGrd.Modifr = pMmbInfo.MmbRegId
+			}
+			cartMmbGrdList = append(cartMmbGrdList, cartMmbGrd)
+		}
+
+		cartMmbGrdUpSert := tx.Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "cart_mmb_grd_no"}},
+			UpdateAll: true,
+		}).Create(&cartMmbGrdList)
+
+		if cartMmbGrdUpSert.Error != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", cartMmbGrdUpSert.Error.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, cartMmbGrdUpSert.Error.Error())
+			return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+		}
+
+		// 트랜잭션 COMMIT and 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave->Commit Error", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, resp
+		}
+	}
+
 	return true, "", "", resp
 }
 
@@ -2163,7 +2230,18 @@ func CartWtddtV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *b
 			err := dMmbNtryCart.Updates(map[string]interface{}{
 				"cart_mmb_grd_reg_id": "",                // 카르텔회원등급등록ID
 				"cart_ntry_st_cd":     "CA00300006",      // 카르텔가입상태코드
+				"ntry_reqdt":          &time.Time{},      // 가입요청일
+				"ntry_aprdt":          &sql.NullTime{},   // 가입승인일
+				"stop_strdt":          &sql.NullTime{},   // 정지시작일
+				"stop_enddt":          &sql.NullTime{},   // 정지종료일
+				"stop_reledt":         &sql.NullTime{},   // 정지해제일
 				"wtddt":               srvrTime,          // 탈퇴일
+				"cart_acqs_scor":      int64(0),          // 카르텔취득점수
+				"noti_notc_yn":        "",                // 공지글알림여부
+				"coment_notc_yn":      "",                // 댓글알림여부
+				"vist_tcnt":           int64(0),          //방문횟수
+				"nrst_vistdt":         &sql.NullTime{},   //최근방문일
+				"mmb_grd_ag_calc_yn":  "",                //회원등급재계산여부
 				"moddt":               srvrTime,          // 수정일
 				"modifr":              pMmbInfo.MmbRegId, // 수정자
 			}).Error
@@ -2231,7 +2309,18 @@ func CartWtddtV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *b
 			err := dMmbNtryCart.Updates(map[string]interface{}{
 				"cart_mmb_grd_reg_id": "",                // 카르텔회원등급등록ID
 				"cart_ntry_st_cd":     "CA00300006",      // 카르텔가입상태코드
+				"ntry_reqdt":          &time.Time{},      // 가입요청일
+				"ntry_aprdt":          &sql.NullTime{},   // 가입승인일
+				"stop_strdt":          &sql.NullTime{},   // 정지시작일
+				"stop_enddt":          &sql.NullTime{},   // 정지종료일
+				"stop_reledt":         &sql.NullTime{},   // 정지해제일
 				"wtddt":               srvrTime,          // 탈퇴일
+				"cart_acqs_scor":      int64(0),          // 카르텔취득점수
+				"noti_notc_yn":        "",                // 공지글알림여부
+				"coment_notc_yn":      "",                // 댓글알림여부
+				"vist_tcnt":           int64(0),          //방문횟수
+				"nrst_vistdt":         &sql.NullTime{},   //최근방문일
+				"mmb_grd_ag_calc_yn":  "",                //회원등급재계산여부
 				"moddt":               srvrTime,          // 수정일
 				"modifr":              pMmbInfo.MmbRegId, // 수정자
 			}).Error

@@ -537,6 +537,11 @@ func getCartNBrdNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCar
 		return
 	}
 
+	// 개설자이면 모든 권한을 가졌기 때문에 더 이상 권한 체크하지 않음.
+	if strings.Compare(cartNBrdNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
+		return
+	}
+
 	// 운영자 임명 상태 확인
 	if len(cartNBrdNEnty_v2.AdminAppottStCd) < 1 || strings.Compare(cartNBrdNEnty_v2.AdminAppottStCd, bcnmafiacart.AdminAppottStN) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("운영자 임명상태코드 없음"))
@@ -590,6 +595,11 @@ func getCartNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo 
 
 	cartNEnty_v2, enc = getCartNEntryWithCheckMember_v2(db, pMmbInfo, pCartNo)
 	if enc != nil {
+		return
+	}
+
+	// 개설자이면 모든 권한을 가졌기 때문에 더 이상 권한 체크하지 않음.
+	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
 		return
 	}
 
@@ -1857,6 +1867,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			, a.ProfNftCrdImgUrl
 			, a.Nick
 			, a.Ctt
+			, a.FileApndYn
 			, a.SymptyIconCd
 			, a.SymptyCnt
 			, a.ComentCnt
@@ -1935,6 +1946,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			}
 		} else {
 			// 첨부파일이 존재하지 않을 경우 첨부파일 목록을 비우고 게시물 번호 증가
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "postNum", postNum)
 			reply.NtryCartNrstPostList[postNum].PostFileList = make([]bmlmafiacart.PostFileForCartPostSrch, 0)
 			postNum++
 		}

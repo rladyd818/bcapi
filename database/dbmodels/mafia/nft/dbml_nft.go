@@ -93,6 +93,8 @@ type NftCrdTrscInfo struct {
 	TrscAmt         int64           `json:"transaction_amount" gorm:"column:trsc_amt"`                         //거래금액
 	NftTknId        int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`                             //NFT토큰ID
 	PchTrsnId       string          `json:"purchase_transaction_id" gorm:"column:pch_trsn_id"`                 //구매트랜잭션ID
+	PlfrmTrmsComm   decimal.Decimal `json:"platform_tranmsn_commis" gorm:"column:plfrm_trms_comm"`             //플랫폼전송수수료
+
 }
 
 // TableName : nft_crd_trsc_info
