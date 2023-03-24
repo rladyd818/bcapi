@@ -1510,11 +1510,14 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			var newAddGrdInfo bmlmafiacart.CartMmbGrdSaveList // 추가할새로운등급정보
 
 			newAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
+			newAddGrdInfo.BaseAuthYn = reqAddGrdInfo.BaseAuthYn
+			newAddGrdInfo.UseYn = reqAddGrdInfo.UseYn
 			newAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
 			newAddGrdInfo.Scor = reqAddGrdInfo.Scor
 			finalAddGrdList = append(finalAddGrdList, newAddGrdInfo)
 		}
 	}
+	fmt.Println(finalAddGrdList)
 
 	// 요청정보가있을때
 	if len(pRequest.CartMmbGrdSaveList) > 0 {
