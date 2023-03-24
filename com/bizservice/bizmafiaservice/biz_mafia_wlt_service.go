@@ -574,7 +574,7 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 			switch txStatus {
 			case bcnmafiacommon.TxStatusP:
 				// 전송중일 때, 고정 수수료만큼 임시 차감
-				updateSenderCoin = updateSenderCoin.Sub(trmsCommQnt)
+				updateSenderCoin = updateSenderCoin.Sub(fixedFee)
 
 				passToBatch(pMmbInfo, hashStr, wdrwWltInfo.WltRegSeq, "coinTransfer", "K")
 
@@ -591,7 +591,7 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 				wltTrscInfo.TrmsCoinComm = trmsCoinComm
 
 				// 회원 지갑에서 실제 수수료 + 전송 수량만큼 차감
-				updateSenderCoin = updateSenderCoin.Sub(trmsCoinComm)
+				updateSenderCoin = updateSenderCoin.Sub(fixedFee)
 
 				// 회원 지갑의 외부 출금 정책 업데이트
 				ok, errCd, errMsg := updateWltExtn(db, pMmbInfo, wdrwWltInfo, originExtnStCd, srvrTime, pWltWdrwReq.CoinTknCd, pMmbInfo.MmbRegId)
@@ -887,7 +887,7 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 			switch txStatus {
 			case bcnmafiacommon.TxStatusP:
 				// 전송중일 때, 예측한 수수료만큼 임시 차감
-				updateSenderCoin = updateSenderCoin.Sub(trmsCommQnt)
+				updateSenderCoin = updateSenderCoin.Sub(fixedFee)
 
 				passToBatch(pMmbInfo, hashStr, wdrwWltInfo.WltRegSeq, "coinTransfer", "E")
 
@@ -904,7 +904,7 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 				wltTrscInfo.TrmsCoinComm = trmsCoinComm
 
 				// 회원 지갑에서 실제 수수료 + 전송 수량만큼 차감
-				updateSenderCoin = updateSenderCoin.Sub(trmsCoinComm)
+				updateSenderCoin = updateSenderCoin.Sub(fixedFee)
 
 				// 회원 지갑의 외부 출금 정책 업데이트
 				ok, errCd, errMsg := updateWltExtn(db, pMmbInfo, wdrwWltInfo, originExtnStCd, srvrTime, pWltWdrwReq.CoinTknCd, pMmbInfo.MmbRegId)
@@ -1253,7 +1253,7 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 			}
 
 			// 전송자의 지갑에 업데이트할 토큰 보유수량
-			updateSenderCoin := wdrwTknWlt.HoldCoinQnt.Sub(rcvCoinQnt.Add(trmsCommQnt))
+			updateSenderCoin := wdrwTknWlt.HoldCoinQnt.Sub(rcvCoinQnt.Add(fixedFee))
 
 			switch txStatus {
 			case bcnmafiacommon.TxStatusP:
@@ -1647,7 +1647,7 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 			}
 
 			// 전송자의 지갑에 업데이트할 토큰 보유수량
-			updateSenderTkn := wdrwTknWlt.HoldCoinQnt.Sub(rcvCoinQnt.Add(trmsCommQnt))
+			updateSenderTkn := wdrwTknWlt.HoldCoinQnt.Sub(rcvCoinQnt.Add(fixedFee))
 
 			switch txStatus {
 			case bcnmafiacommon.TxStatusP:
