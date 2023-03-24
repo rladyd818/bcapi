@@ -16,6 +16,7 @@ const (
 	PrefixRegIdComment     = "CM" //댓글등록ID
 	PrefixRegIdVot         = "V"  //게시물투표등록ID
 	PrefixRegIdVotItem     = "VC" //투포항목등록ID
+	PrefixRegIdCartChat    = "CI" //카르텔채팅방등록ID
 
 	SuffixRegIdNoticemttrs = 4 //공지사항등록ID
 	SuffixRegIdCarBrd      = 4 //카르텔게시판등록ID
@@ -23,10 +24,14 @@ const (
 	SuffixRegIdComment     = 4 //댓글등록ID
 	SuffixRegIdVot         = 5 //게시물투표등록ID
 	SuffixRegIdVotItem     = 4 //투포항목등록ID
+	SuffixRegIdCartChat    = 3 //카르텔채팅방등록ID
 
-	// rules : Number
-	PrefixString = ""
-	SuffixNumber = 20
+	// rules : no
+	PrefixString     = ""
+	PrefixNoChatRoom = "CCR" //카르텔채팅방번호
+
+	SuffixNumber     = 20
+	SuffixNoChatRoom = 17
 
 	// 카르텔 상태코드
 	CartReg     = "CA00100001" // 등록
@@ -80,6 +85,12 @@ const (
 	CartMmbDvMaster = "CA02500001" // 개설자
 	CartMmbDvAdmin  = "CA02500002" // 운영자
 	CartMmbDvCommon = "CA02500003" // 회원
+
+	// 카르텔 채팅방 상태 코드
+	CartChatReg       = "CA02600001" // 등록
+	CartChatUsing     = "CA02600002" // 사용중
+	CartChatSuspended = "CA02600003" // 사용중지
+	CartChatDeleted   = "CA02600004" // 삭제
 
 	// 이미지 해상도
 	ImgSize1 = "CM00300001" // 100*200
@@ -141,4 +152,5 @@ const (
 	CdGrpIdPostDclRsn     = "CA012" // 	게시물신고사유 그룹코드
 	CdGrpIdComentDclRsn   = "CA013" // 	게시물댓글신고사유 그룹코드
 	CdGrpIdVotTyp         = "CA014" // 	투표유형 그룹코드
+	CdGrpCartChat         = "CA026" //  카르텔채팅방 그룹코드
 )
