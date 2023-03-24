@@ -537,6 +537,11 @@ func getCartNBrdNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCar
 		return
 	}
 
+	// 개설자이면 모든 권한을 가졌기 때문에 더 이상 권한 체크하지 않음.
+	if strings.Compare(cartNBrdNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
+		return
+	}
+
 	// 운영자 임명 상태 확인
 	if len(cartNBrdNEnty_v2.AdminAppottStCd) < 1 || strings.Compare(cartNBrdNEnty_v2.AdminAppottStCd, bcnmafiacart.AdminAppottStN) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("운영자 임명상태코드 없음"))
@@ -590,6 +595,11 @@ func getCartNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo 
 
 	cartNEnty_v2, enc = getCartNEntryWithCheckMember_v2(db, pMmbInfo, pCartNo)
 	if enc != nil {
+		return
+	}
+
+	// 개설자이면 모든 권한을 가졌기 때문에 더 이상 권한 체크하지 않음.
+	if strings.Compare(cartNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
 		return
 	}
 
