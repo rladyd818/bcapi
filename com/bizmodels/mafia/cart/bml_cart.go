@@ -2,6 +2,7 @@ package cart
 
 import (
 	"database/sql"
+	"encoding/json"
 	"time"
 
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -2194,4 +2195,39 @@ type RedisChatPtcnTknInfo struct {
 	CartChatRoomNo     string    `json:"cartl_chttg_room_number"`         //카르텔채팅방번호
 	CartChatRoomRcgnId string    `json:"cartl_chttg_room_recognition_id"` //카르텔채팅방식별ID
 	IssTm              time.Time `json:"issue_time"`                      //발행시각
+}
+
+// Message : 채팅방에 사용되는 메시지 entity
+type Message struct {
+	Command     string   `json:"cmm"`
+	MessageType string   `json:"mt"`
+	Message     string   `json:"msg"`
+	Nickname    string   `json:"nick"`
+	Jwt         string   `json:"tk"`
+	Urls        []string `json:"urls"`
+}
+
+func NewMessage(cmm, mt, msg, nick, tk string, urls []string) Message {
+	return Message{
+		Command:     cmm,
+		MessageType: mt,
+		Message:     msg,
+		Nickname:    nick,
+		Jwt:         tk,
+		Urls:        urls,
+	}
+}
+
+func NewByteMessage(cmm, mt, msg, nick, tk string, urls []string) []byte {
+	m := Message{
+		Command:     cmm,
+		MessageType: mt,
+		Message:     msg,
+		Nickname:    nick,
+		Jwt:         tk,
+		Urls:        urls,
+	}
+
+	bMsg, _ := json.Marshal(m)
+	return bMsg
 }

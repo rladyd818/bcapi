@@ -9,7 +9,6 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 	"database/sql"
-	"fmt"
 	"gorm.io/gorm"
 )
 
@@ -433,7 +432,9 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	ivsClient := utility.IvsInit()
 	if err := ivsClient.SetConfigByKey(); err != nil {
-		fmt.Println(err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> ivsClient.SetConfigByKey() --> ivsClient : ", ivsClient)
+		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+
 	}
 
 	channelName := "ivs-mafia-channel-" + cartChatInfo.CartChatRoomNo
@@ -460,10 +461,17 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}
 
+	// 송출을 위해 송출자에게 송출 URL과 스트림 Key 제공
 	reply.CartLiveStrmUrl = "rtmps://" + ivsChannelInfo.StreamUrl + ":443/app/"
 	reply.CartLiveStrmTkn = ivsChannelInfo.StreamKey
 
-	//kClient := utility.KafkaInit()
+	// 수신을 위해 채팅방 참여 중인 회원에게 Playback 엔드포인트를 Broadcast
+	kClient := utility.KafkaInit()
+	byteMsg := bmlmafiacart.NewByteMessage("s", "CT00100004", "", "", "", []string{ivsChannelInfo.PlaybackEndpoint})
+	if err := kClient.Produce(cartChatInfo.CartChatRoomNo, byteMsg); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> kClient.Produce() --> err: ", err.Error())
+		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	}
 
 	return reply, true, "", ""
 }
