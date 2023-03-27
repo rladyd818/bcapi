@@ -947,6 +947,13 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.NftTrscReqReply{}
 	}
+
+	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+	ok, errCd, errMsg := checkRcvWlt(db, pMmbInfo, targetWltAddr[2:], bcnmafiacommon.CoinTknKlay)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafianft.NftTrscReqReply{}
+	}
+
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001'", nftCrdInfo.SmctrtRegId)
 	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
@@ -1785,6 +1792,13 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
 	}
+
+	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+	ok, errCd, errMsg := checkRcvWlt(db, pMmbInfo, targetWltAddr[2:], bcnmafiacommon.CoinTknKlay)
+	if !ok {
+		return ok, errCd, errMsg, bmlmafianft.CartNftTrscReqReply{}
+	}
+
 	smctrtSubQuery := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001'", nftCrdInfo.SmctrtRegId)
 	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, blkchn_dv_cd, (?)", smctrtSubQuery)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
