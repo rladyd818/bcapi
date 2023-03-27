@@ -245,6 +245,7 @@ type ComentDclSaveReqInfo struct {
 
 // CartRegReq : 카르텔등록요청
 type CartRegReq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
 	CartNm      string `json:"cartl_name" binding:"required"`          //카르텔명
 	CartDestn   string `json:"cartl_desctn" binding:"required"`        //카르텔설명

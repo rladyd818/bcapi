@@ -223,10 +223,11 @@ type NotiMttrList struct {
 	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
 }
 
-// NotiMttrListReply : 공지사항목록회신
-type NotiMttrListReply struct {
-	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
-}
+//// NotiMttrListReply : 공지사항목록회신
+//type NotiMttrListReply struct {
+//	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
+//	PageInfo     *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
+//}
 
 // NotiMttrInfoReq : 공지사항정보요청
 type NotiMttrInfoReq struct {
