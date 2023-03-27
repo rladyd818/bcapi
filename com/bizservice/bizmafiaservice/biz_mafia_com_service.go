@@ -1314,6 +1314,14 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 		return false, bcnmafiacommon.E000700019, bcnmafiacommon.E000700019Msg
 	}
 
+	// 차단회원이 친구추가 되어있으면 친구삭제
+	err := db.Where("mmb_reg_id = ? AND mmb_frnd_reg_id = ?", pMmbInfo.MmbRegId, BlkRegId).Delete(dbmlmafiamem.MmbFrnd{}).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BlkMmbSettp-->frndList-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700031, err.Error())
+		return false, bcnmafiacommon.E000700019, bcnmafiacommon.E000700019Msg
+	}
+
 	return true, "", ""
 }
 
