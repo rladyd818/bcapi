@@ -519,7 +519,7 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 			return
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 공지글알림카르텔목록조회
+		// 공지글알림카르텔목록조회V2
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.NotiNotcCartListInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NotiNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -668,7 +668,7 @@ func ComentNotcCartListInqReq(c *gin.Context) {
 			})
 			return
 		}
-	// API 버전 1.0.0 처리
+	// API 버전 1.1.0 처리
 	case bcncommon.V110:
 
 		// 요청 정보
@@ -682,7 +682,7 @@ func ComentNotcCartListInqReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 마이페이지 회원정보조회
+		// 댓글알림카르텔목록조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.ComentNotcCartListInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
