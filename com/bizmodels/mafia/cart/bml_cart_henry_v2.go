@@ -211,16 +211,16 @@ type PostListVotInfo struct {
 	VotStNm    string `json:"vote_state_name"`        //투표상태명
 }
 
-// MmbSumNftQntScor 회원의 카르텔 NFT 보유수량 + 카르텔 점수
-type MmbSumNftQntScor struct {
-	SumNftScor int64 `json:"-" gorm:"column:sum_nft_scor"`
+// MmbCartNftQntNScor 회원의 카르텔 NFT 보유수량, 카르텔 점수
+type MmbCartNftQntNScor struct {
+	CartNftQnt int64 `json:"-" gorm:"column:cartl_nft_qnt"`
+	CartScor   int64 `json:"-" gorm:"column:cartl_scor"`
 }
 
 // CartMmbGrdInfo : 카르텔 등급 정보
 type CartMmbGrdInfo struct {
 	dbmlmafiacart.CartMmbGrd
-	CartNo            string `json:"cartl_number"`                                                       //카르텔번호
-	SumNftHoldQntScor int64  `json:"sum_nft_holding_quantity_score" gorm:"sum_column:nft_hold_qnt_scor"` //NFT보유수량과 카르텔점수의 합
+	CartNo string `json:"cartl_number"` //카르텔번호
 }
 
 // CartUnfySrchReply_v2 "CART-02-001	카르텔 통합 검색"

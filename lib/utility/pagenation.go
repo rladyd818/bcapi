@@ -161,17 +161,16 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 	//PrintLog(nil, bcncommon.SystemLogDebug, "TinyDefaultPagination --> MarshalIndent str", string(str))
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogError, "TinyDefaultPagination --> MarshalIndent err", err.Error())
-		return err, &SimplyPageInfo{}
+		return err, sp
 	}
 
-	return err, &SimplyPageInfo{
-		Page:       pageResult.Page + 1,
-		Size:       pageResult.Size,
-		TotalPages: pageResult.TotalPages,
-		Total:      pageResult.Total,
-		Last:       pageResult.Last,
-		First:      pageResult.First,
-		Visible:    pageResult.Visible,
-		//MaxPage:    pageResult.MaxPage,
-	}
+	sp.Page = pageResult.Page + 1
+	sp.Size = pageResult.Size
+	sp.TotalPages = pageResult.TotalPages
+	sp.Total = pageResult.Total
+	sp.Last = pageResult.Last
+	sp.First = pageResult.First
+	sp.Visible = pageResult.Visible
+	//sp.MaxPage = pageResult.MaxPage
+	return err, sp
 }
