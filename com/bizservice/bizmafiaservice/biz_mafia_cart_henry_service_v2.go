@@ -45,7 +45,6 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		resultNftQntCartMmbGrdInfo bmlmafiacart.CartMmbGrdInfo
 		resultScorCartMmbGrdInfo   bmlmafiacart.CartMmbGrdInfo
 		resultCartMmbGrdInfo       bmlmafiacart.CartMmbGrdInfo
-		baseCartMmbGrdInfo         bmlmafiacart.CartMmbGrdInfo
 		cartNEnty_v2               bmlmafiacart.CartNEnty_v2
 
 		mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
@@ -118,7 +117,7 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 			bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvCommon, cartNEnty_v2.CartRegId).
 		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_st_cd = ?) c
     			on c.cart_reg_id = cmg.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartUsing).
-		Order(`cmg.auth_seq asc`).
+		Order(`cmg.auth_seq desc`).
 		Find(&cartMmbGrdInfos)
 	err = crdValid.Error
 	if err != nil {
@@ -160,17 +159,15 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbGrdInfoInq --> mmbCartNftQntNScor", mmbCartNftQntNScor)
 
 	// cart_mmb_grd 의 auth_seq 는 ui 상에 보이는 순번임
-	// 실질적인 등급 순서는 개설자가 1이고, 높은 수가 가장 낮은 등급임. 그러므로 auth_seq 3이 항상 가장 낮은 등급이 됨. auth_seq 3이 카르텔 가입 직후 기본 등급이기 때문.
-
-	// 등급 찾기
+	// 등급을 등수로 따지자면, 개설자, 운영자를 제외하고, auth_seq 3번은 카르텔 가입시 기본 등급이 되며, 나머지 일반등급들은 카르텔 카드수와 점수로 등수를 정하게 됨.
+	// 등수는 등급이 높을수록 등수가 높음
 	var (
 		nftOk  bool
 		scorOk bool
 	)
-	// cartMmbGrdInfos 는 맴버등급 내림차순으로 정렬되어 있음
 	for _, v := range cartMmbGrdInfos {
-		// 기본등급이 아닌 등급에 대해서만 체크
-		if strings.Compare(v.BaseAuthYn, bcnmafiacart.FlagN) == 0 {
+		// 운영자, 개설자는 제외
+		if v.AuthSeq > 2 {
 			// 맴버의 nft카드와 점수가 해당 등급보다 크면 그 등급에 해당함.
 			if !nftOk && mmbCartNftQntNScor.CartNftQnt >= v.NftHoldQnt {
 				resultNftQntCartMmbGrdInfo = v
@@ -181,22 +178,13 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 				scorOk = true
 			}
 		}
-		// 카르텔 가입 기본등급
-		if v.AuthSeq == 3 {
-			baseCartMmbGrdInfo = v
-		}
 	}
 
-	// 어느 하나라도 일치하는 등급이 없다면 기본등급으로 설정
-	if !nftOk || !scorOk {
-		resultCartMmbGrdInfo = baseCartMmbGrdInfo
+	// 점수와 카르텔 nft 카드 수에 해당하는 등급 중 작은 등급을 최종 등급으로 설정
+	if resultNftQntCartMmbGrdInfo.AuthSeq <= resultScorCartMmbGrdInfo.AuthSeq {
+		resultCartMmbGrdInfo = resultNftQntCartMmbGrdInfo
 	} else {
-		// 점수와 카르텔 nft 카드 수에 해당하는 등급 중 작은 등급을 최종 등급으로 설정
-		if resultNftQntCartMmbGrdInfo.AuthSeq <= resultScorCartMmbGrdInfo.AuthSeq {
-			resultCartMmbGrdInfo = resultNftQntCartMmbGrdInfo
-		} else {
-			resultCartMmbGrdInfo = resultScorCartMmbGrdInfo
-		}
+		resultCartMmbGrdInfo = resultScorCartMmbGrdInfo
 	}
 
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbGrdInfoInq --> resultCartMmbGrdInfo", resultCartMmbGrdInfo)
