@@ -1061,7 +1061,7 @@ func MmbWltDptwdlWdrwCanReqJob(db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 전송자의 코인 혹은 토큰 다시 돌려줌
-	transferQntReturn := holdCoinQnt.Add(trscInfo.TrmsCoin)
+	transferQntReturn := holdCoinQnt.Add(trscInfo.TrmsCoin).Add(trscInfo.PlfrmTrmsComm)
 
 	// 회원 지갑에 보유코인수량 변경 반영(코인 전송자)
 	dbWltInfoUpdateTransfer := tx.Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", mmbRegId, trscInfo.CoinTknCd).UpdateColumns(map[string]interface{}{
