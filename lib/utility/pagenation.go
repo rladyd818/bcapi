@@ -121,11 +121,26 @@ type SimplyPageInfo struct {
 	Last       bool  `json:"last_page_fg"`              // 최종	페이지	여부 - 마지막 페이지 여부
 	First      bool  `json:"first_page_fg"`             // 첫번째	페이지	여부 - 첫 페이지 여부
 	Visible    int64 `json:"current_page_record_count"` // 현재	페이지	레코드	수 - 현재 페이지의 레코드 수
-	//MaxPage    int64 `json:"max_page_no"`            // 최대 페이지 번호 - request에서 1부터 요청하고, 쿼리 요청전에 데이터를 만들 때 1을 빼서 적용하기 때문에 필요 없음
+	//MaxPage    int64 `json:"max_page_no"`               // 최대 페이지 번호 - request에서 1부터 요청하고, 쿼리 요청전에 데이터를 만들 때 1을 빼서 적용하기 때문에 필요 없음
 }
 
+func (sp *SimplyPageInfo) NewSp(page int64, size int64) {
+	sp.SetPage(page)
+	sp.SetSize(size)
+}
+
+func (sp *SimplyPageInfo) GetPage() int64 {
+	return sp.Page
+}
 func (sp *SimplyPageInfo) SetPage(page int64) {
 	sp.Page = page
+}
+
+func (sp *SimplyPageInfo) GetSize() int64 {
+	return sp.Size
+}
+func (sp *SimplyPageInfo) SetSize(size int64) {
+	sp.Size = size
 }
 
 func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
@@ -136,6 +151,13 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 		req         *http.Request
 	)
 
+	if sp == nil {
+		sp = new(SimplyPageInfo)
+	}
+
+	sp.SetPage(pageNo - 1)
+	sp.SetSize(pageRecNum)
+
 	data = `
 		{
 			"page": "%d",
@@ -145,7 +167,7 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 		}
 	`
 	// pageNo를 1부터 시작하는 숫자로 정했으므로 이 모듈에 맞춰 1을 빼줌
-	query = fmt.Sprintf(data, pageNo-1, pageRecNum, "", "")
+	query = fmt.Sprintf(data, sp.GetPage(), sp.GetSize(), "", "")
 
 	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
 
@@ -171,6 +193,6 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 	sp.Last = pageResult.Last
 	sp.First = pageResult.First
 	sp.Visible = pageResult.Visible
-	//sp.MaxPage = pageResult.MaxPage
+	//sp.MaxPage = pageResult.MaxPage + 1
 	return err, sp
 }
