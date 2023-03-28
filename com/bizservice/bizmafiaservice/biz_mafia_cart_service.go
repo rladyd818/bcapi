@@ -1371,11 +1371,11 @@ func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 
 	// 로그인한 회원의 카르텔 활동상태
 	d1 := db.Select(`
-				mnci.cart_ntry_st_cd,
+				mnci.cart_ntry_st_cd
 			`)
 	d1 = d1.Table(`mmb_ntry_cart_info mnci`).Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
 	d1 = d1.Where(`mnci.cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ? AND c.cart_st_cd = 'CA00100002')`, pRequest.CartNo)
-	if err := d1.Scan(&ntryStCd).Error; err != nil {
+	if err := d1.Find(&ntryStCd).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdListInq-->ntryStCd-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
 		return false, bcnmafiacommon.E001205024, bcnmafiacommon.E001205024Msg, bmlmafiacart.CartMmbGrdListReply{}
