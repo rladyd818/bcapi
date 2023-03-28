@@ -12,6 +12,11 @@ const (
 	DateSpecifiersYMDHIS = "%Y-%m-%d %H:%i:%s"
 	DateSpecifiersYMD    = "%Y-%m-%d"
 
+	// 회원일자검색구분코드
+	MmbDtSrchDvNtrydt  = "MB00900001" // 가입일
+	MmbDtSrchDvWtddt   = "MB00900002" // 탈퇴일
+	MmbDtSrchDvInactdt = "MB00900003" // 휴면일
+
 	// blockchain domain names
 	KltnMainNetDomain = "https://scope.klaytn.com/"
 	KltnTestNetDomain = "https://baobab.scope.klaytn.com/"

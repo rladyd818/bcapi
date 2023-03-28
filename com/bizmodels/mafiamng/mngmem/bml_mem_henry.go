@@ -6,13 +6,16 @@ import (
 
 // MmbMgntListInqReq : W-MNG-MEM-01-001	회원 관리 목록 조회
 type MmbMgntListInqReq struct {
-	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
-	Nick         string `json:"nickname" binding:"omitempty"`             //닉네임
-	MmbStCd      string `json:"member_state_code" binding:"omitempty"`    //회원상태코드
-	MmbNtryStrdt string `json:"member_entry_startdt" binding:"omitempty"` //회원가입시작일
-	MmbNtryEnddt string `json:"member_entry_enddate" binding:"omitempty"` //회원가입종료일
-	PageNo       int64  `json:"page_number" binding:"required"`           //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+	AdmnNo        string `json:"admin_number" binding:"required"`                 //관리자번호
+	Nick          string `json:"nickname" binding:"omitempty"`                    //닉네임
+	MmbStCd       string `json:"member_state_code" binding:"omitempty"`           //회원상태코드
+	MmbDtSrchDvCd string `json:"member_date_search_div_code" binding:"omitempty"` //회원일자검색구분코드
+	MmbNtryStrdt  string `json:"member_entry_startdt" binding:"omitempty"`        //회원가입시작일
+	MmbNtryEnddt  string `json:"member_entry_enddate" binding:"omitempty"`        //회원가입종료일
+	Eml           string `json:"email" binding:"omitempty"`                       //이메일
+	CphoneNo      string `json:"mphone_number" binding:"omitempty"`               //휴대폰번호
+	PageNo        int64  `json:"page_number" binding:"required"`                  //페이지번호
+	Pagerecnum    int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수
 }
 type MmbMgntListInqReply struct {
 	MmbList  []MmbListForMmbMgntListInq `json:"member_list"` //회원목록

@@ -14,6 +14,7 @@ import (
 	"bcapi/lib/utility"
 	"database/sql"
 	"errors"
+	"fmt"
 	excelize "github.com/xuri/excelize/v2"
 	"github.com/xuri/nfp"
 	"gorm.io/gorm"
@@ -86,8 +87,8 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 		srvrTime time.Time
 
-		crdValid *gorm.DB
-		testDB   *gorm.DB
+		crdValid, subQ *gorm.DB
+		testDB         *gorm.DB
 
 		sp  *utility.SimplyPageInfo
 		enc *utility.ErrNCode
@@ -101,22 +102,46 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		escStr = ""
 	}
 
+	subQ = db.Model(&mmbInfo)
+	if len(pRequest.Nick) > 0 {
+		subQ = subQ.Where(`nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr)
+	}
+	if len(pRequest.Eml) > 0 {
+		subQ = subQ.Where(`eml like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Eml, escStr), escStr)
+	}
+	// 시작일
+	if len(pRequest.MmbNtryStrdt) > 0 {
+		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
+		if len(pRequest.MmbNtryEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		subQ = subQ.Where(`date_format(if(strcmp(?, ?) = 0, inactdt, if(strcmp(?, ?) = 0, wtddt, ntrydt)), '%Y-%m-%d') >= ?
+										and date_format(if(strcmp(?, ?) = 0, inactdt, if(strcmp(?, ?) = 0, wtddt, ntrydt)), '%Y-%m-%d') <= ?`,
+			pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvInactdt,
+			pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvWtddt,
+			pRequest.MmbNtryStrdt,
+			pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvInactdt,
+			pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvWtddt,
+			pRequest.MmbNtryEnddt)
+	}
+
 	// 회원 목록 조회
 	crdValid = db.
 		Select(`mmb_info.mmb_no 					MmbNo,
 					mmb_info.nick 						MmbNick,
 					ccist.com_cd_nm 					MmbStNm,
 					ccigrd.com_cd_nm 					MmbGrdNm,
-					date_format(mmb_info.Ntrydt, ?) 	Ntrydt,
-					date_format(mmb_info.Wtddt, ?) 		Wtddt,
-					date_format(mmb_info.Inactdt, ?) 	Inactdt
+					date_format(mmb_info.ntrydt, ?) 	Ntrydt,
+					date_format(mmb_info.wtddt, ?) 		Wtddt,
+					date_format(mmb_info.inactdt, ?) 	Inactdt
 					`, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS, bcnmafiamngmem.DateSpecifiersYMDHIS).
-		Model(&mmbInfo).
+		Table(`(?) mmb_info`, subQ).
 		Joins(`inner join com_cd_info ccist
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
-                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`).
-		Where(`nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr)
+                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`) //.
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
@@ -143,18 +168,10 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
 	}
-	// 시작일
-	if len(pRequest.MmbNtryStrdt) > 0 {
-		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
-		if len(pRequest.MmbNtryEnddt) < 1 {
-			// DB 시간 조회
-			srvrTime, _ = utility.GetSrvrTime(db)
-			pRequest.MmbNtryEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
-		}
-		crdValid = crdValid.Where(`date_format(ntrydt, '%Y-%m-%d') >= ? and date_format(ntrydt, '%Y-%m-%d') <= ?
-										`, pRequest.MmbNtryStrdt, pRequest.MmbNtryEnddt)
-	}
-	crdValid = crdValid.Order(`mmb_info.Ntrydt desc`)
+	order := fmt.Sprintf("case '%s' when '%s' then ntrydt when '%s' then wtddt when '%s' then inactdt end desc",
+		pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvNtrydt, bcnmafiamngmem.MmbDtSrchDvWtddt, bcnmafiamngmem.MmbDtSrchDvInactdt,
+	)
+	crdValid = crdValid.Order(order)
 
 	err, sp = sp.SimplyPagination(crdValid, pRequest.PageNo, pRequest.Pagerecnum, &mmbList)
 	if err != nil {
