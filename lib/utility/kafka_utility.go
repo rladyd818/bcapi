@@ -6,8 +6,6 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-// 서버 주소 임시 하드코딩
-
 type KafkaClient struct {
 	c    *kafka.Client
 	addr []string
@@ -15,15 +13,9 @@ type KafkaClient struct {
 
 func KafkaInit() *KafkaClient {
 
-	var (
-		kafkaServerIp1 = "ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9093"
-		kafkaServerIp2 = "ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9103"
-		kafkaServerIp3 = "ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9113"
-	)
-
 	kc := &KafkaClient{
 		c:    &kafka.Client{},
-		addr: []string{kafkaServerIp1, kafkaServerIp2, kafkaServerIp3},
+		addr: useConfig.KafkaNodes,
 	}
 
 	return kc
@@ -33,8 +25,8 @@ func (kc *KafkaClient) CreateTopic(newTopic string) error {
 
 	topicConfig := kafka.TopicConfig{
 		Topic:             newTopic,
-		NumPartitions:     1,
-		ReplicationFactor: 1,
+		NumPartitions:     3,
+		ReplicationFactor: 3,
 	}
 
 	createTopicRequest := &kafka.CreateTopicsRequest{
@@ -60,7 +52,7 @@ func (kc *KafkaClient) CreateTopic(newTopic string) error {
 func (kc *KafkaClient) DeleteTopic(targetTopic string) error {
 
 	deleteTopicsRequest := &kafka.DeleteTopicsRequest{
-		//Addr:   kafka.TCP(kafkaServerIp),
+		Addr:   kafka.TCP(kc.addr...),
 		Topics: []string{targetTopic},
 	}
 

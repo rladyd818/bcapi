@@ -2,7 +2,6 @@ package cart
 
 import (
 	"database/sql"
-	"encoding/json"
 	"time"
 
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -2176,6 +2175,26 @@ type CartRtimeStrmStrReply struct {
 	CartLiveStrmTkn string `json:"cartl_live_stremg_token"` //카르텔라이브스트리밍토큰
 }
 
+// CartRtimeStrmEndReqInfo : 카르텔실시간스트리밍종료요청정보
+type CartRtimeStrmEndReqInfo struct {
+	MmbNo          string `json:"member_number" binding:"required"`           //회원번호
+	CartNo         string `json:"cartl_number" binding:"required"`            //카르텔번호
+	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` //카르텔채팅방번호
+}
+
+// CartChatRoomEndReqInfo : 카르텔채팅방종료요청정보
+type CartChatRoomEndReqInfo struct {
+	MmbNo          string `json:"member_number" binding:"required"`           //회원번호
+	CartNo         string `json:"cartl_number" binding:"required"`            //카르텔번호
+	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` //카르텔채팅방번호
+}
+
+// CartChatRoomEndReply : 카르텔채팅방종료회신
+type CartChatRoomEndReply struct {
+	CartLiveStrmUrl string `json:"cartl_live_stremg_url"`   //카르텔라이브스트리밍URL
+	CartLiveStrmTkn string `json:"cartl_live_stremg_token"` //카르텔라이브스트리밍토큰
+}
+
 // RedisCartChatInfo : Redis 저장용 채팅방정보
 type RedisCartChatInfo struct {
 	CartNo           string    `json:"cartl_number"`               //카르텔번호
@@ -2205,29 +2224,4 @@ type Message struct {
 	Nickname    string   `json:"nick"`
 	Jwt         string   `json:"tk"`
 	Urls        []string `json:"urls"`
-}
-
-func NewMessage(cmm, mt, msg, nick, tk string, urls []string) Message {
-	return Message{
-		Command:     cmm,
-		MessageType: mt,
-		Message:     msg,
-		Nickname:    nick,
-		Jwt:         tk,
-		Urls:        urls,
-	}
-}
-
-func NewByteMessage(cmm, mt, msg, nick, tk string, urls []string) []byte {
-	m := Message{
-		Command:     cmm,
-		MessageType: mt,
-		Message:     msg,
-		Nickname:    nick,
-		Jwt:         tk,
-		Urls:        urls,
-	}
-
-	bMsg, _ := json.Marshal(m)
-	return bMsg
 }

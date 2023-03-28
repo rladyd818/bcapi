@@ -49,7 +49,7 @@ func (i *IvsInfo) SetConfigByKey() error {
 	return nil
 }
 
-func (i *IvsInfo) CreateChannel(channelName string) (*IvsChannelInfo, error) {
+func (i *IvsInfo) CreateIvsChannel(channelName string) (*IvsChannelInfo, error) {
 
 	cci := &ivs.CreateChannelInput{
 		LatencyMode: types.ChannelLatencyModeLowLatency,
@@ -74,4 +74,25 @@ func (i *IvsInfo) CreateChannel(channelName string) (*IvsChannelInfo, error) {
 	}
 
 	return ivsChannelInfo, nil
+}
+
+func GetIvsChannelArn(channelName string) (string, error) {
+
+	ivsInfo := IvsInit()
+	if err := ivsInfo.SetConfigByKey(); err != nil {
+		log.Println("GetChannelArn -> SetConfigByKey -> ivsInfo :", ivsInfo)
+		return "", err
+	}
+
+	input := &ivs.ListChannelsInput{
+		FilterByName: aws.String(channelName),
+	}
+
+	output, err := ivsInfo.IvsClient.ListChannels(context.Background(), input)
+	if err != nil || len(output.Channels) != 1 {
+		log.Println("GetChannelArn -> ListChannels -> len(output):", len(output.Channels))
+		return "", errors.New(channelName + " find error..")
+	}
+
+	return *output.Channels[0].Arn, nil
 }

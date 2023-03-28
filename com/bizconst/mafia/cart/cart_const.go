@@ -33,6 +33,9 @@ const (
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
 
+	// 실시간스트리밍 채널명
+	PrefixIvsChannelName = "ivs-mafia-channel-"
+
 	// 카르텔 상태코드
 	CartReg     = "CA00100001" // 등록
 	CartUsing   = "CA00100002" // 운영중
@@ -91,6 +94,15 @@ const (
 	CartChatUsing     = "CA02600002" // 사용중
 	CartChatSuspended = "CA02600003" // 사용중지
 	CartChatDeleted   = "CA02600004" // 삭제
+
+	// 채팅 메시지 구분 코드
+	MsgErr       = "CT00100001" // 오류
+	MsgToSrvr    = "CT00100002" // 메시지전송
+	MsgToClnt    = "CT00100003" // 메시지수신
+	MsgStrmStr   = "CT00100004" // 실시간스트리밍시작
+	MsgStrmEnd   = "CT00100005" // 실시간스트리밍종료
+	MsgAbNormEnd = "CT00100006" // 비정상채팅종료
+	MsgAdmnEnd   = "CT00100007" // 관리자채팅종료
 
 	// 이미지 해상도
 	ImgSize1 = "CM00300001" // 100*200

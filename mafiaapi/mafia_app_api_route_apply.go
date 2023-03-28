@@ -372,9 +372,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchttgroomlistinquiry", CartChatRoomListInqReq)  // CART-28-004  카르텔 채팅 방 목록 조회
 		rgAppApiCart.POST("/cartlchttgparticipationrequest", CartChatPtcnReq)    // CART-28-005  카르텔 채팅 참여 요청
 		rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmStrReq) // CART-28-006  카르텔 실시간 스트리밍 시작 요청
+		rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmEndReq) // CART-28-007  카르텔 실시간 스트리밍 종료 요청
 		//rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmRstrtReq) // CART-28-008  카르텔 실시간 스트리밍 재시작 요청
-		//rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmEndReq)   // CART-28-007  카르텔 실시간 스트리밍 종료 요청
-		//rgAppApiCart.POST("/cartlretimestremgstartrequest", CartChatnReq)          // CART-28-009  카르텔 채팅 방 종료 요청
+		rgAppApiCart.POST("/cartlretimestremgstartrequest", CartChatRoomEndReq) // CART-28-009  카르텔 채팅 방 종료 요청
 	}
 
 	//// 테스트용
