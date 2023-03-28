@@ -2,7 +2,6 @@ package bizmafiaservice
 
 import (
 	"database/sql"
-	"fmt"
 	"gorm.io/gorm/clause"
 	"sort"
 	"strings"
@@ -1466,8 +1465,6 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return reqAddGrdList[i].NftHoldQnt < reqAddGrdList[j].NftHoldQnt
 	})
 
-	fmt.Println(reqAddGrdList)
-
 	var valid = true
 	for i := 3; i < len(reqAddGrdList)-1; i++ {
 		// 3번까지는 기본등급으로 정렬됐으니 4번째부터 비교
@@ -1510,6 +1507,8 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			var newAddGrdInfo bmlmafiacart.CartMmbGrdSaveList // 추가할새로운등급정보
 
 			newAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
+			newAddGrdInfo.BaseAuthYn = reqAddGrdInfo.BaseAuthYn
+			newAddGrdInfo.UseYn = reqAddGrdInfo.UseYn
 			newAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
 			newAddGrdInfo.Scor = reqAddGrdInfo.Scor
 			finalAddGrdList = append(finalAddGrdList, newAddGrdInfo)
@@ -1522,7 +1521,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		var (
 			cartMmbGrdList  []dbmlmafiacart.CartMmbGrd      //카르텔회원등급목록
 			cartBrdAuthInfo []dbmlmafiacart.CartBrdAuthInfo //카르텔게시판권한정보
-			cartBrdRegId    []string                        // 카르텔게시판등록ID
+			cartBrdRegId    []string                        //카르텔게시판등록ID
 		)
 
 		// 카르텔 게시판 전체 조회
@@ -2471,6 +2470,87 @@ func CartClseV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bml
 	return true, "", ""
 }
 
+// CartChgV2 : 카르텔수정V2
+// @Summary : MAF_74(설정1, 설정2)
+// @Description : 카르텔 수정(카르텔명, 카르텔설명, 가입승인여부, 카르텔관심사)
+// @Param db *gorm.DB,
+// @Return bool, string, string
+func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafiacart.CartChgInfoReq) (bool, string, string) {
+
+	// 가입승인여부
+	ntryApvYn := strings.ToUpper(strings.TrimSpace(pCartChgInfoReq.NtryApvYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(ntryApvYn, "Y") != 0 && strings.Compare(ntryApvYn, "N") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ntryApvYn-->Compare", "'ntryApvYn' is not Y or N")
+		return false, bcnmafiacommon.E001205013, bcnmafiacommon.E001205013Msg
+	}
+
+	// 로그인한 회원의 권한체크
+	resp, err := cartAdminAuthInfo(db, pCartChgInfoReq.CartNo, pMmbInfo)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "cartAuthInfo-->loginMmbAuth", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
+		return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+	// 보스인 경우만 카르텔 수정
+	if strings.Compare(resp.CartAllAuthYn, "Y") == 0 && strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 {
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		// 카르텔이름, 카르텔설명, 가입승인여부, 수정일, 수정자 업데이트
+		//subquery := db.Select("ci.img_logic_path").Table("cart c").Joins("INNER JOIN cart_img ci ON c.cart_reg_id = ci.cart_reg_id AND c.cart_no = ?").Where("nft_crd_no = ? AND cur_ownr_mmb_reg_id = ? AND nft_crd_dv_cd = 'NF00100001' AND nft_crd_st_cd = 'NF00300004'", pProfInfoSaveReq.NftCrdNo, pMmbInfo.MmbRegId)
+		dbCartChg := tx.Table("cart").Where("cart_no = ?", pCartChgInfoReq.CartNo)
+		err = dbCartChg.Updates(map[string]interface{}{
+			"cart_nm":       pCartChgInfoReq.CartNm,
+			"cart_destn":    pCartChgInfoReq.CartDestn,
+			"ntry_apv_yn":   pCartChgInfoReq.NtryApvYn,
+			"cncrn_sphr_cd": pCartChgInfoReq.CncrnSphrCd,
+			"moddt":         srvrTime,
+			"modifr":        pMmbInfo.MmbRegId,
+		}).Error
+		// 에러
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CartInfoChg-->Updates", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205014, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+		}
+
+		// 카르텔 이미지 업데이트
+		subQuery2 := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pCartChgInfoReq.CartNo)
+		dbCrtImgSett := tx.Table("cart_img").Where("cart_reg_id = (?)", subQuery2)
+		if err = dbCrtImgSett.Update("img_logic_path", pCartChgInfoReq.CartImgUrl).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CrtImgSett-->Update", dbCrtImgSett.Error.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205014, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->Commit Error", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
+	}
+	return true, "", ""
+}
+
 // CartNtryApvCnfmV2 : 카르텔가입승인확인V2
 // @Summary : MAF_74(설정1)
 // @Description : MAF_091 승인대기회원이 있을경우 승인여부가 off 되지않음
@@ -2642,7 +2722,10 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 		cartSettpInfoReply.CartNotiMttrRegYn = cartSettpInfoRep.CartNotiMttrRegYn
 		cartSettpInfoReply.BrdCreYn = cartSettpInfoRep.BrdCreYn
 		cartSettpInfoReply.MmbGrdMgntYn = cartSettpInfoRep.MmbGrdMgntYn
-		cartSettpInfoRep.CartMmbGrdChgInfo = RnwCartMmbGrd(db, &pMmbInfo, pCartSettpInfoReq.CartNo)
+		cartSettpInfoRep.CartMmbGrdInfoInqReply, _, _, _ = CartMmbGrdInfoInq(db, &pMmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+			MmbNo:  pMmbInfo.MmbNo,
+			CartNo: pCartSettpInfoReq.CartNo,
+		})
 
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo")
@@ -2741,7 +2824,10 @@ func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoRe
 		cartNotcInqInfoReply.CartNm = cartNotcInqInfoRep.CartNm
 		cartNotcInqInfoReply.NotiNotcYn = cartNotcInqInfoRep.NotiNotcYn
 		cartNotcInqInfoReply.ComentNotcYn = cartNotcInqInfoRep.ComentNotcYn
-		cartNotcInqInfoRep.CartMmbGrdChgInfo = RnwCartMmbGrd(db, &pMmbInfo, pCartNotcInqInfoReq.CartNo)
+		cartNotcInqInfoRep.CartMmbGrdInfoInqReply, _, _, _ = CartMmbGrdInfoInq(db, &pMmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+			MmbNo:  pMmbInfo.MmbNo,
+			CartNo: pCartNotcInqInfoReq.CartNo,
+		})
 
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo")

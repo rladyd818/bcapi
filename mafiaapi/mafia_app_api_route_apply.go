@@ -372,9 +372,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchange", CartChgReq)                            // CART-23-001	카르텔 수정 요청
 		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq) // CART-23-002 카르텔 가입 승인 확인 요청
 
-		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq) // CART-24-001	카르텔 설정 정보 조회
-		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)     // CART-25-001	카르텔 전체 회원 검색 요청
-		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)            // CART-26-001	카르텔 알림 조회 요청
+		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq)       // CART-24-001	카르텔 설정 정보 조회
+		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)           // CART-25-001	카르텔 전체 회원 검색 요청
+		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
+		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
 	}
 
 	//// 테스트용

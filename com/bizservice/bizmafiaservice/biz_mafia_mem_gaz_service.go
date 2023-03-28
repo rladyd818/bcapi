@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"strings"
 
@@ -9,12 +10,17 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
-
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
 
 func init() {
+}
+
+// NotiMttrListReply : 공지사항목록회신
+type NotiMttrListReply struct {
+	NotiMttrList []bmlmafiamem.NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
+	PageInfo     *utility.SimplyPageInfo    `json:"page_info"`         //페이지정보
 }
 
 // function name :
@@ -643,20 +649,35 @@ func BlkMmbSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq
 // @Description : 마피아 공지사항 조회
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq
 // @Return bool, string, string, bmlmafiamem.NotiMttrListReply
-func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq) (bool, string, string, bmlmafiamem.NotiMttrListReply) {
+func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq *bmlmafiamem.NotiMttrListReq) (bool, string, string, NotiMttrListReply) {
 
 	var (
-		notiMttrListReply bmlmafiamem.NotiMttrListReply
+		notiMttrListReply NotiMttrListReply
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
-	dbNotiMttrList := db.Scopes(utility.MblePaginate(int(pNotiMttrListReq.PageNo), int(pNotiMttrListReq.Pagerecnum), "nm.regdt DESC"))
-	dbNotiMttrList = dbNotiMttrList.Select("nm.noti_no, nm.noti_title, DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm")
+	//dbNotiMttrList := db.Scopes(utility.MblePaginate(int(pNotiMttrListReq.PageNo), int(pNotiMttrListReq.Pagerecnum), "nm.regdt DESC"))
+	dbNotiMttrList := db.Select("nm.noti_no, nm.noti_title, DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm")
 	if err := dbNotiMttrList.Scan(&notiMttrListReply.NotiMttrList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList", dbNotiMttrList.Error.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700011, err.Error())
-		return false, bcnmafiacommon.E000700011, bcnmafiacommon.E000700011Msg, bmlmafiamem.NotiMttrListReply{}
+		return false, bcnmafiacommon.E000700011, bcnmafiacommon.E000700011Msg, NotiMttrListReply{}
 	}
+
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNotiMttrList, pNotiMttrListReq.PageNo, pNotiMttrListReq.Pagerecnum, &notiMttrListReply.NotiMttrList)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
+		return false, bcnmafiacommon.E000700011, bcnmafiacommon.E000700011Msg, NotiMttrListReply{}
+	}
+
+	notiMttrListReply.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if notiMttrListReply.NotiMttrList == nil {
+		notiMttrListReply.NotiMttrList = make([]bmlmafiamem.NotiMttrList, 0)
+	}
+
 	return true, "", "", notiMttrListReply
 }
 

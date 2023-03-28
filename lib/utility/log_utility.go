@@ -2,10 +2,6 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
-	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
-	dbmlmafiamnglgn "bcapi/database/dbmodels/mafia/mng"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -13,7 +9,6 @@ import (
 	"github.com/gin-contrib/requestid"
 	"os"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"runtime"
 	"runtime/debug"
@@ -152,8 +147,12 @@ var (
 )
 
 type RequestInfo struct {
-	ReqId        string
-	SessionToken string
+	ReqId        string `json:"request_id"`                                          // gin request id
+	SessionToken string `json:"session_token"`                                       // session token
+	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	MmbNo        string `json:"member_number" gorm:"column:mmb_no"`                  //회원번호
+	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
+	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
 }
 
 func InitLogger() {
@@ -402,6 +401,7 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 
 	var (
 		reqId, mmbNo, st, argsStr string
+		ri                        RequestInfo
 	)
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
@@ -422,30 +422,18 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 		logEvt = Logger.Panic()
 	}
 
-	// 계정정보 타입에 따른 분기로 회원번호 및 세션토큰 가져오기
-	switch reflect.TypeOf(pInfo) {
-	// 앱 회원정보
-	case reflect.TypeOf(bmlmafiamem.MmbInfo{}), reflect.TypeOf(dbmlmafiamem.MmbInfo{}), reflect.TypeOf(&bmlmafiamem.MmbInfo{}), reflect.TypeOf(&dbmlmafiamem.MmbInfo{}):
-		var mmbInfo bmlmafiamem.MmbInfo
-		RecastStruct(pInfo, &mmbInfo)
-		reqId = mmbInfo.ReqId
-		mmbNo = mmbInfo.MmbNo
-		st = mmbInfo.SessionToken
-	// 관리자 정보
-	case reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}), reflect.TypeOf(dbmlmafiamnglgn.AdmnInfo{}), reflect.TypeOf(&bmlmafiamnglgn.AdmnInfo{}), reflect.TypeOf(&dbmlmafiamnglgn.AdmnInfo{}):
-		var admnInfo bmlmafiamnglgn.AdmnInfo
-		RecastStruct(pInfo, &admnInfo)
-		reqId = admnInfo.ReqId
-		mmbNo = admnInfo.AdmnNo
-		st = admnInfo.SessionToken
-	case reflect.TypeOf(RequestInfo{}):
-		var reqInfo RequestInfo
-		reqInfo = pInfo.(RequestInfo)
-		reqId = reqInfo.ReqId
-		st = reqInfo.SessionToken
-	default:
+	// 계정정보에서 회원번호 및 세션토큰 가져오기
+	info, _ := json.Marshal(pInfo)
+	json.Unmarshal(info, &ri)
 
+	reqId = ri.ReqId
+	if len(ri.MmbNo) > 0 {
+		mmbNo = ri.MmbNo
 	}
+	if len(ri.AdmnNo) > 0 {
+		mmbNo = ri.AdmnNo
+	}
+	st = ri.SessionToken
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("LK", pLogKey)

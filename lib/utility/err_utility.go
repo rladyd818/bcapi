@@ -6,12 +6,12 @@ import (
 
 type HasCode interface {
 	Error() string
-	Yn() bool
+	SetTxSucess(s bool)
+	TxSucess() bool
 	Err() error
 	Code() string
 	Msg() string
 	Name() string
-	NewErrNCode() *ErrNCode
 }
 
 // ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
@@ -27,6 +27,10 @@ func (e *ErrNCode) Error() string {
 		return ""
 	}
 	return e.err.Error()
+}
+
+func (e *ErrNCode) SetTxSucess(s bool) {
+	e.success = s
 }
 
 func (e *ErrNCode) TxSucess() bool {
@@ -54,7 +58,7 @@ func (e *ErrNCode) Info() interface{} {
 }
 
 func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
-	e.success = yn
+	e.SetTxSucess(yn)
 	return e
 }
 

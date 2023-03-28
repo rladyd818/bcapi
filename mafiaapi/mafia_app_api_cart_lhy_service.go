@@ -328,7 +328,10 @@ func CartOprTgtrInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, cartOprTgtrInqReq.D.(*bmlmafiacart.CartOprTgtrInqReq).CartNo)
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartOprTgtrInqReq.D.(*bmlmafiacart.CartOprTgtrInqReq).CartNo,
+			})
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -381,7 +384,10 @@ func CartAdminRegReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, cartAdminRegReq.D.(*bmlmafiacart.CartAdminRegReq).CartNo)
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartAdminRegReq.D.(*bmlmafiacart.CartAdminRegReq).CartNo,
+			})
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -434,7 +440,10 @@ func CartAdminDisslReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &targetMmbInfo, cartAdminDisslReq.D.(*bmlmafiacart.CartAdminDisslReq).CartNo)
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &targetMmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  targetMmbInfo.MmbNo,
+				CartNo: cartAdminDisslReq.D.(*bmlmafiacart.CartAdminDisslReq).CartNo,
+			})
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -487,7 +496,10 @@ func CartAdminAuthPlcyInqReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, cartAdminAuthPlcyInqReq.D.(*bmlmafiacart.CartAdminAuthPlcyInqReq).CartNo)
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartAdminAuthPlcyInqReq.D.(*bmlmafiacart.CartAdminAuthPlcyInqReq).CartNo,
+			})
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -540,7 +552,10 @@ func CartAdminAuthSaveReq(c *gin.Context) {
 
 		// 등급 갱신
 		if resultFlag {
-			resp.CartMmbGrdChgInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, cartAdminAuthSaveReq.D.(*bmlmafiacart.CartAdminAuthSaveReq).CartNo)
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartAdminAuthSaveReq.D.(*bmlmafiacart.CartAdminAuthSaveReq).CartNo,
+			})
 		}
 
 		// 정상 처리 및 오류 정보 회신
