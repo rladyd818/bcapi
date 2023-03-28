@@ -1365,19 +1365,25 @@ func CartNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq 
 func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartMmbGrdListReq) (bool, string, string, bmlmafiacart.CartMmbGrdListReply) {
 
 	var (
-		resp bmlmafiacart.CartMmbGrdListReply
+		resp     bmlmafiacart.CartMmbGrdListReply
+		ntryStCd string
 	)
 
-	// 로그인한 회원의 권한체크
-	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
+	// 로그인한 회원의 카르텔 활동상태
+	d1 := db.Select(`
+				mnci.cart_ntry_st_cd,
+			`)
+	d1 = d1.Table(`mmb_ntry_cart_info mnci`).Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+	d1 = d1.Where(`mnci.cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ? AND c.cart_st_cd = 'CA00100002')`, pRequest.CartNo)
+	if err := d1.Scan(&ntryStCd).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdListInq-->ntryStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
 		return false, bcnmafiacommon.E001205024, bcnmafiacommon.E001205024Msg, bmlmafiacart.CartMmbGrdListReply{}
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 등급목록조회
-	if (strings.Compare(res.CartAllAuthYn, "Y") == 0) || (strings.Compare(res.CartMmbDvCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
+	if strings.Compare(ntryStCd, "CA00300004") == 0 {
+
 		d1 := db.Select(`
 				cart_mmb_dv_cd,
 				cart_mmb_grd_no,
@@ -1388,8 +1394,8 @@ func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 				scor
 			`)
 		d1 = d1.Table(`cart_mmb_grd`)
-		d1 = d1.Where(`cart_reg_id = ? AND use_yn = 'Y' ORDER BY cart_mmb_dv_cd ASC, auth_seq ASC, nft_hold_qnt DESC, scor DESC`, res.CartRegId)
-		if err = d1.Scan(&resp.CartMmbGrdList).Error; err != nil {
+		d1 = d1.Where(`cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?) AND use_yn = 'Y' ORDER BY cart_mmb_dv_cd ASC, auth_seq ASC, nft_hold_qnt DESC, scor DESC`, pRequest.CartNo)
+		if err := d1.Scan(&resp.CartMmbGrdList).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdListInq-->CartMmbGrdList-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
 			return false, bcnmafiacommon.E001205024, bcnmafiacommon.E001205024Msg, bmlmafiacart.CartMmbGrdListReply{}
