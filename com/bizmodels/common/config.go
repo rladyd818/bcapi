@@ -89,6 +89,12 @@ type SysUseConfig struct {
 	SecretName      string
 	SecretAccessKey string
 	SecretSecretKey string
+
+	KafkaNodes []string
+
+	AwsIvsRegion    string
+	AwsIvsAccessKey string
+	AwsIvsSecretKey string
 }
 
 type Service struct {
@@ -117,6 +123,8 @@ type Service struct {
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
 	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
+	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
+	IvsInfo            IvsInfo            `yaml:"ivs_info"`
 }
 
 type ServiceNetwork struct {
@@ -239,4 +247,14 @@ type SecretManagerInfo struct {
 	SecretName      string `yaml:"secret_name"`
 	SecretAccessKey string `yaml:"secret_access_key"`
 	SecretSecretKey string `yaml:"secret_secret_key"`
+}
+
+type KafkaInfo struct {
+	KafkaNodes []string `yaml:"kafka_nodes"`
+}
+
+type IvsInfo struct {
+	AwsRegion    string `yaml:"aws_region"`
+	AwsAccessKey string `yaml:"aws_access_key"`
+	AwsSecretKey string `yaml:"aws_secret_key"`
 }

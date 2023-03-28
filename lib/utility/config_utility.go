@@ -163,5 +163,11 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.SecretAccessKey = service.SecretManagerInfo.SecretAccessKey
 	useConfig.SecretSecretKey = service.SecretManagerInfo.SecretSecretKey
 
+	useConfig.KafkaNodes = service.KafkaInfo.KafkaNodes
+
+	useConfig.AwsIvsRegion = service.IvsInfo.AwsRegion
+	useConfig.AwsIvsAccessKey = service.IvsInfo.AwsAccessKey
+	useConfig.AwsIvsSecretKey = service.IvsInfo.AwsSecretKey
+
 	return *useConfig
 }
