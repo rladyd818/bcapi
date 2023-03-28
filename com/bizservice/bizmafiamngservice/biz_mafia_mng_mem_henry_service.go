@@ -350,7 +350,7 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	var (
 		reply              bmlmafiamngmem.MmbMgntMmbDtlsInfoInqReply
 		mmbInfoNCncrnNSocs []bmlmafiamngmem.MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq
-		mmbMafCrds         []bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq
+		mmbMafCrds         []bmlmafiamngmem.MmbUninCrdListForMmbMgntMmbDtlsInfoInq
 
 		crdValid *gorm.DB
 
@@ -367,6 +367,8 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 					, ccist.com_cd_nm 								MmbStNm
 					, mi.mmb_grd_cd 								MmbGrdCd
 					, ccigrd.com_cd_nm 								MmbGrdNm
+					, mi.eml 										MmbEml
+					, mi.cphone_no 									MmbCphoneNo
 					, date_format(mi.ntrydt, '%Y-%m-%d %h:%i:%s') 	Ntrydt
 					, date_format(mi.wtddt, '%Y-%m-%d %h:%i:%s') 	Wtddt
 					, date_format(mi.inactdt, '%Y-%m-%d %h:%i:%s') 	Inactdt
@@ -411,16 +413,16 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		}
 
 		// 회원의 마피아 카드 목록 조회
-		crdValid = db.Select(`nc.nft_crd_no 										NftCrdNo
+		crdValid = db.Select(`nc.nft_crd_no 										UninCrdNo
 								, nc.nft_crd_dv_cd
-								, ccidv.com_cd_nm 									NftCrdDvNm
+								, ccidv.com_cd_nm 									UninCrdDvNm
 								, nc.nft_crd_grd_cd
-								, ccigrd.com_cd_nm 									NftCrdGrdNm
+								, ccigrd.com_cd_nm 									UninCrdGrdNm
 								, nc.nft_crd_aflt_cd
-								, cciaflt.com_cd_nm 									NftCrdAfltNm
-								, nc.nft_crd_nm 									NftCrdNm
+								, cciaflt.com_cd_nm 									UninCrdAfltNm
+								, nc.nft_crd_nm 									UninCrdNm
 								, nc.nft_crd_st_cd
-								, ccist.com_cd_nm 									NftCrdStNm
+								, ccist.com_cd_nm 									UninCrdStNm
 								, nc.utlty_crd_mont_yn
 								, if(nc.utlty_crd_mont_yn = ?, '장착됨', '장착되지 않음') UtltyCrdMontYnNm
 								, nc.blkchn_dv_cd
@@ -444,15 +446,15 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		crdValid = nil
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MmbMgntMmbDtlsInfoInq --> Scan(&mmbMafCrds)", mmbMafCrds)
 
-		reply.MmbMafCrdList = mmbMafCrds
+		reply.MmbUninCrdList = mmbMafCrds
 	}
 
 	if len(reply.MmbCncrnSphrList) < 1 || reply.MmbCncrnSphrList == nil {
 		reply.MmbCncrnSphrList = make([]bmlmafiamngmem.MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq, 0)
 	}
 
-	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
-		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMmbDtlsInfoInq, 0)
+	if len(reply.MmbUninCrdList) < 1 || reply.MmbUninCrdList == nil {
+		reply.MmbUninCrdList = make([]bmlmafiamngmem.MmbUninCrdListForMmbMgntMmbDtlsInfoInq, 0)
 	}
 
 	return reply, true, "", ""

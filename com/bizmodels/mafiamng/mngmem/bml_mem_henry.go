@@ -49,19 +49,21 @@ type MmbMgntMmbDtlsInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 }
 type MmbMgntMmbDtlsInfoInqReply struct {
-	MmbNo    string `json:"member_number"`     //회원번호
-	MmbNick  string `json:"member_nickname"`   //회원닉네임
-	MmbStCd  string `json:"member_state_code"` //회원상태코드
-	MmbStNm  string `json:"member_state_name"` //회원상태명
-	MmbGrdCd string `json:"member_grade_code"` //회원등급코드
-	MmbGrdNm string `json:"member_grade_name"` //회원등급명
-	Ntrydt   string `json:"entrydate"`         //가입일
-	Wtddt    string `json:"withddt"`           //탈퇴일
-	Inactdt  string `json:"inatvtdt"`          //휴면일
+	MmbNo       string `json:"member_number"`        //회원번호
+	MmbNick     string `json:"member_nickname"`      //회원닉네임
+	MmbStCd     string `json:"member_state_code"`    //회원상태코드
+	MmbStNm     string `json:"member_state_name"`    //회원상태명
+	MmbGrdCd    string `json:"member_grade_code"`    //회원등급코드
+	MmbGrdNm    string `json:"member_grade_name"`    //회원등급명
+	MmbEml      string `json:"member_email"`         //회원이메일
+	MmbCphoneNo string `json:"member_mphone_number"` //회원휴대폰번호
+	Ntrydt      string `json:"entrydate"`            //가입일
+	Wtddt       string `json:"withddt"`              //탈퇴일
+	Inactdt     string `json:"inatvtdt"`             //휴면일
 
 	MmbCncrnSphrList []MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq `json:"member_concern_sphere_list"` //회원관심분야목록
 	MmbSocCertList   []MmbSocCertListForMmbMgntMmbDtlsInfoInq   `json:"member_social_certfc_list"`  //회원소셜인증목록
-	MmbMafCrdList    []MmbMafCrdListForMmbMgntMmbDtlsInfoInq    `json:"member_mafi_card_list"`      //회원마피아카드목록
+	MmbUninCrdList   []MmbUninCrdListForMmbMgntMmbDtlsInfoInq   `json:"member_union_card_list"`     //회원유니온카드목록
 }
 type MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq struct {
 	MmbCncrnSphrNm string `json:"member_concern_sphere_name"` //회원관심분야명
@@ -69,13 +71,13 @@ type MmbCncrnSphrListForMmbMgntMmbDtlsInfoInq struct {
 type MmbSocCertListForMmbMgntMmbDtlsInfoInq struct {
 	MmbSocCertNm string `json:"member_social_certfc_name"` //회원소셜인증명
 }
-type MmbMafCrdListForMmbMgntMmbDtlsInfoInq struct {
-	NftCrdNo         string `json:"nft_card_number"`           //NFT카드번호
-	NftCrdDvNm       string `json:"nft_card_div_name"`         //NFT카드구분명
-	NftCrdGrdNm      string `json:"nft_card_grade_name"`       //NFT카드등급명
-	NftCrdAfltNm     string `json:"nft_card_affiliate_name"`   //NFT카드계열명
-	NftCrdNm         string `json:"nft_card_name"`             //NFT카드명
-	NftCrdStNm       string `json:"nft_card_state_name"`       //NFT카드상태명
+type MmbUninCrdListForMmbMgntMmbDtlsInfoInq struct {
+	UninCrdNo        string `json:"union_card_number"`         //유니온카드번호
+	UninCrdDvNm      string `json:"union_card_div_name"`       //유니온카드구분명
+	UninCrdGrdNm     string `json:"union_card_grade_name"`     //유니온카드등급명
+	UninCrdAfltNm    string `json:"union_card_affiliate_name"` //유니온카드계열명
+	UninCrdNm        string `json:"union_card_name"`           //유니온카드명
+	UninCrdStNm      string `json:"union_card_state_name"`     //유니온카드상태명
 	UtltyCrdMontYnNm string `json:"utilty_card_mount_fg_name"` //유틸리티카드장착여부명
 	BlkchnNm         string `json:"blockchain_name"`           //블록체인명
 	BlkchnInfoLnkUrl string `json:"blockchain_info_lnk_url"`   //블록체인정보링크URL
