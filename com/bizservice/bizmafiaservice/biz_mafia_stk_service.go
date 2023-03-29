@@ -342,6 +342,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 		totRwrdQnt   decimal.Decimal // 총 보상 수량
 		totWitdrQnt  decimal.Decimal // 총 지급 수량
 		witdrPosbQnt decimal.Decimal // 인출 가능 수량
+		baseDec      int64           = 0
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -388,6 +389,15 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 	// 인출가능토큰수량
 	witdrPosbQnt = totRwrdQnt.Sub(totWitdrQnt)
 
+	// 0 decimal 파싱
+	zeroWon := decimal.NewFromInt(baseDec)
+
+	// 인출가능토큰수량이 0보다 클때만 인출가능
+	if witdrReqCoinTknQnt.Cmp(zeroWon) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->witdrPosbQnt < witdrReqCoinTknQnt")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000017)
+		return false, bcnmafiacommon.E001000017, bcnmafiacommon.E001000017Msg
+	}
 	// 인출가능토큰수량 >= 인출요청코인토큰수량 인 경우에만 인출가능
 	if (witdrPosbQnt.Cmp(witdrReqCoinTknQnt) == 0) || (witdrPosbQnt.Cmp(witdrReqCoinTknQnt) == 1) {
 
