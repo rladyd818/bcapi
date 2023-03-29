@@ -495,7 +495,7 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkHist = dbStkHist.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
 	dbStkHist = dbStkHist.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbStkHist = dbStkHist.Scopes(utility.MblePaginate(int(pStkHistListInq.PageNo), int(pStkHistListInq.Pagerecnum), "regdt DESC"))
+	dbStkHist = dbStkHist.Scopes(utility.MblePaginate(int(pStkHistListInq.PageNo), int(pStkHistListInq.Pagerecnum), "regdt ASC"))
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdRwrdList)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
