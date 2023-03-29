@@ -1,8 +1,9 @@
 package stk
 
 import (
-	"github.com/shopspring/decimal"
 	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 // Klaytn스테이킹요청 요청
@@ -28,6 +29,21 @@ type StkMainInfoInqReply struct {
 	TotRwrdTknQnt  string `json:"tot_reward_token_quantity"`   //총보상토큰수량
 	TodyRwrdTknQnt string `json:"today_reward_token_quantity"` //오늘보상토큰수량
 	StkCoinCnt     string `json:"stakg_coin_count"`            //스테이킹코인수
+}
+
+// 스테이킹메인정보조회_v2 요청
+type StkMainInfoInq_v2 struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 스테이킹메인정보조회_v2 응답
+type StkMainInfoInqReply_v2 struct {
+	TotRwrdTknQnt  string          `json:"tot_reward_token_quantity"`   //총보상토큰수량
+	TodyRwrdTknQnt string          `json:"today_reward_token_quantity"` //오늘보상토큰수량
+	StkCoinCnt     string          `json:"stakg_coin_count"`            //스테이킹코인수
+	StkNftCrdList  []StkNftCrdList `json:"stakg_nft_card_list"`         //스테이킹NFT카드목록
 }
 
 // 스테이킹NFT목록조회 - 스테이킹NFT카드목록
