@@ -71,16 +71,17 @@ func UninCrdAutoStk(db *gorm.DB) (bool, string, string) {
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	tx := db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->Transaction rollback", UninCrdAutoStk)
-		}
-	}()
-
 	// 회원 NFT loop
 	for rows.Next() {
+
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+				utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->Transaction rollback", UninCrdAutoStk)
+			}
+		}()
+
 		var mmbNftInfo MmbNftInfo // 회원 NFT 정보
 
 		err := db.ScanRows(rows, &mmbNftInfo)
@@ -148,14 +149,15 @@ func UninCrdAutoStk(db *gorm.DB) (bool, string, string) {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdAutoStk-->MmbNftCrdStkHist create", err.Error())
 			return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdAutoStk->Commit Error", txErr.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 	}
 
-	// 트랜잭션 COMMIT or 오류시 Rollback
-	txErr := tx.Commit().Error
-	if txErr != nil {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdAutoStk->Commit Error", txErr.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
 	return true, "", ""
 }
