@@ -578,16 +578,16 @@ func MmbMgntMmbInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	return reply, true, "", ""
 }
 
-// MmbMgntMafCrdListInq : W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
+// MmbMgntMafCrdListInq : W-MNG-MEM-02-001	회원 관리 유니온  카드 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdListInqReq
-// @Return bmlmafiamngmem.MmbMgntMafCrdListInqReply, bool, string, string
-func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMafCrdListInqReq) (bmlmafiamngmem.MmbMgntMafCrdListInqReply, bool, string, string) {
+// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntUninCrdListInqReq
+// @Return bmlmafiamngmem.MmbMgntUninMafCrdListInqReply, bool, string, string
+func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntUninCrdListInqReq) (bmlmafiamngmem.MmbMgntUninMafCrdListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntMafCrdListInqReply
+		reply bmlmafiamngmem.MmbMgntUninMafCrdListInqReply
 
-		mmbMafCrdList []bmlmafiamngmem.MmbMafCrdListForMmbMgntMafCrdListInq
+		mmbMafCrdList []bmlmafiamngmem.MmbUninCrdListForMmbMgntUninMafCrdListInq
 
 		mmbInfo dbmlmafiamem.MmbInfo
 
@@ -627,14 +627,15 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 								, if(nc.trsn_id is not null && nc.trsn_id != '', concat(?, nc.trsn_id, ?), null)	BlkchnInfoLnkUrl
 								`, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
-		Joins(`inner join (select * from nft_crd where cur_ownr_mmb_reg_id = ?) nc
-					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, mmbInfo.MmbRegId).
-		Joins(`inner join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
-		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
-		Joins(`inner join com_cd_info cciaflt on cciaflt.com_cd = nc.nft_crd_aflt_cd`).
-		Joins(`inner join com_cd_info ccist on ccist.com_cd = nc.nft_crd_st_cd`).
+		// 유니온 카드만 조회
+		Joins(`inner join (select * from nft_crd where cur_ownr_mmb_reg_id = ? and nft_crd_dv_cd = ?) nc
+					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, mmbInfo.MmbRegId, bcnmafiamngmem.NftCrdGrdUno).
+		Joins(`left join com_cd_info ccidv on ccidv.com_cd = nc.nft_crd_dv_cd`).
+		Joins(`left join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
+		Joins(`left join com_cd_info cciaflt on cciaflt.com_cd = nc.nft_crd_aflt_cd`).
+		Joins(`left join com_cd_info ccist on ccist.com_cd = nc.nft_crd_st_cd`).
 		Joins(`left join com_cd_info cciutyn on cciutyn.com_cd = nc.utlty_crd_mont_yn`).
-		Joins(`inner join com_cd_info ccibcn on ccibcn.com_cd = nc.blkchn_dv_cd`).
+		Joins(`left join com_cd_info ccibcn on ccibcn.com_cd = nc.blkchn_dv_cd`).
 		Scan(&mmbMafCrdList)
 	err = crdValid.Error
 	if err != nil {
@@ -644,33 +645,35 @@ func MmbMgntMafCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	crdValid = nil
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MmbMgntMafCrdListInq --> Scan(&mmbMafCrdList)", mmbMafCrdList)
 
-	reply.MmbMafCrdList = mmbMafCrdList
+	reply.MmbUninCrdList = mmbMafCrdList
 
-	if len(reply.MmbMafCrdList) < 1 || reply.MmbMafCrdList == nil {
-		reply.MmbMafCrdList = make([]bmlmafiamngmem.MmbMafCrdListForMmbMgntMafCrdListInq, 0)
+	if len(reply.MmbUninCrdList) < 1 || reply.MmbUninCrdList == nil {
+		reply.MmbUninCrdList = make([]bmlmafiamngmem.MmbUninCrdListForMmbMgntUninMafCrdListInq, 0)
 	}
 
 	return reply, true, "", ""
 }
 
-// MmbMgntMafCrdTrscListInq : W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
+// MmbMgntMafCrdTrscListInq : W-MNG-MEM-02-002	회원 관리 유니온 카드 거래 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq
-// @Return bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply, bool, string, string
-func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq) (bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply, bool, string, string) {
+// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntUninCrdTrscListInqReq
+// @Return bmlmafiamngmem.MmbMgntUninMafCrdTrscListInqReply, bool, string, string
+func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntUninCrdTrscListInqReq) (bmlmafiamngmem.MmbMgntUninMafCrdTrscListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntMafCrdTrscListInqReply
+		reply bmlmafiamngmem.MmbMgntUninMafCrdTrscListInqReply
 
-		mmbMafCrdTrscList []bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq
+		mmbMafCrdTrscList []bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq
 
 		mmbInfo dbmlmafiamem.MmbInfo
 		nftCrd  dbmlmafianft.NftCrd
 
-		sp       *utility.SimplyPageInfo
-		enc      *utility.ErrNCode
-		crdValid *gorm.DB
-		err      error
+		sp             *utility.SimplyPageInfo
+		enc            *utility.ErrNCode
+		crdValid, subQ *gorm.DB
+		err            error
+
+		srvrTime time.Time
 	)
 
 	// 회원정보 조회
@@ -687,7 +690,10 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	crdValid = nil
 
 	// 카드가 회원 소유인지 확인
-	crdValid = db.Where(`cur_ownr_mmb_reg_id = ?`, mmbInfo.MmbRegId).Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
+	crdValid = db.Where(`cur_ownr_mmb_reg_id = ?`, mmbInfo.MmbRegId).
+		Where(`nft_crd_no = ?`, pRequest.NftCrdNo).
+		Where(`nft_crd_dv_cd = ?`, bcnmafiamngmem.NftCrdGrdUno).
+		Limit(1).Find(&nftCrd)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
@@ -696,7 +702,9 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	if crdValid.RowsAffected < 1 {
 		crdValid = nil
 		// 유효한 카드인지 확인
-		crdValid = db.Where(`nft_crd_no = ?`, pRequest.NftCrdNo).Limit(1).Find(&nftCrd)
+		crdValid = db.Where(`nft_crd_no = ?`, pRequest.NftCrdNo).
+			Where(`nft_crd_dv_cd = ?`, bcnmafiamngmem.NftCrdGrdUno).
+			Limit(1).Find(&nftCrd)
 		err = crdValid.Error
 		if err != nil {
 			enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntMafCrdTrscListInq --> Find(&nftCrd)", bcnmafiamngcommon.ME000301009, bcnmafiamngcommon.ME000301009Caus, bcnmafiamngcommon.ME000301009Msg, err)
@@ -712,12 +720,25 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	}
 	crdValid = nil
 
+	subQ = db.Model(&nftCrd)
+
+	// 시작일
+	if len(pRequest.CrdTrscStrdt) > 0 {
+		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
+		if len(pRequest.CrdTrscEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.CrdTrscEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+		subQ = subQ.Where(`date_format(trddy, '%Y-%m-%d') >= ?
+								and date_format(trddy, '%Y-%m-%d') <= ?`,
+			pRequest.CrdTrscStrdt, pRequest.CrdTrscEnddt)
+	}
+
 	// 거래내역 조회
 	crdValid = db.Select(`ncti.trddy 				Trddy
 								, ncti.nft_trsc_st_cd
 								, ccist.com_cd_nm 			TrscStNm
-								, mit.mmb_reg_id
-								, mit.mmb_no
 								, mit.nick 					TnsfMmbNick
 								, miu.mmb_reg_id
 								, miu.mmb_no
@@ -730,8 +751,8 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 								, if(ncti.pch_trsn_id is not null && ncti.pch_trsn_id != '', concat(?, ncti.pch_trsn_id, ?), null) 			PchTrsnLnkUrl
 								`, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
 		Table(`(select * from mmb_info where mmb_reg_id = ?) mi`, mmbInfo.MmbRegId).
-		Joins(`inner join (select * from nft_crd where nft_crd_no = ? and cur_ownr_mmb_reg_id = ?) nc
-					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, pRequest.NftCrdNo, mmbInfo.MmbRegId).
+		Joins(`inner join (?) nc
+					on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id`, subQ).
 		Joins(`inner join nft_crd_trsc_info ncti on ncti.nft_crd_reg_id = nc.nft_crd_reg_id`).
 		Joins(`inner join com_cd_info ccigrd on ccigrd.com_cd = nc.nft_crd_grd_cd`).
 		Joins(`inner join com_cd_info ccist on ccist.com_cd = ncti.nft_trsc_st_cd`).
@@ -748,21 +769,21 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	reply.PageInfo = sp
 
 	if len(reply.MmbMafCrdTrscList) < 1 || reply.MmbMafCrdTrscList == nil {
-		reply.MmbMafCrdTrscList = make([]bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq, 0)
+		reply.MmbMafCrdTrscList = make([]bmlmafiamngmem.MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq, 0)
 	}
 
 	return reply, true, "", ""
 }
 
-// MmbMgntCrdGftTrscListInq : W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
+// MmbMgntCrdGftTrscListInq : W-MNG-MEM-02-003	회원 관리 유니온 카드 선물 거래 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq
-// @Return bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply, bool, string, string
-func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq) (bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply, bool, string, string) {
+// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbUninCrdGftTrscListInqReq
+// @Return bmlmafiamngmem.MmbUninCrdGftTrscListInqReply, bool, string, string
+func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbUninCrdGftTrscListInqReq) (bmlmafiamngmem.MmbUninCrdGftTrscListInqReply, bool, string, string) {
 	var (
-		reply                bmlmafiamngmem.MmbMgntCrdGftTrscListInqReply
-		mmbMafCrdGftTrscList []bmlmafiamngmem.MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq
+		reply                bmlmafiamngmem.MmbUninCrdGftTrscListInqReply
+		mmbMafCrdGftTrscList []bmlmafiamngmem.MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq
 
 		mmbInfo           dbmlmafiamem.MmbInfo
 		nftCrd            dbmlmafianft.NftCrd
@@ -861,21 +882,21 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	reply.PageInfo = sp
 
 	if len(reply.MmbMafCrdGftTrscList) < 1 || reply.MmbMafCrdGftTrscList == nil {
-		reply.MmbMafCrdGftTrscList = make([]bmlmafiamngmem.MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq, 0)
+		reply.MmbMafCrdGftTrscList = make([]bmlmafiamngmem.MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq, 0)
 	}
 
 	return reply, true, "", ""
 }
 
-// MmbMgntCrdStkHistListInq : W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
+// MmbMgntCrdStkHistListInq : W-MNG-MEM-02-004	회원 관리 유니온 카드 스테이킹 이력 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdStkHistListInqReq
-// @Return bmlmafiamngmem.MmbMgntCrdStkHistListInqReply, bool, string, string
-func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCrdStkHistListInqReq) (bmlmafiamngmem.MmbMgntCrdStkHistListInqReply, bool, string, string) {
+// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbUninCrdStkHistListInqReq
+// @Return bmlmafiamngmem.MmbUninCrdStkHistListInqReply, bool, string, string
+func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbUninCrdStkHistListInqReq) (bmlmafiamngmem.MmbUninCrdStkHistListInqReply, bool, string, string) {
 	var (
-		reply                bmlmafiamngmem.MmbMgntCrdStkHistListInqReply
-		mmbMafCrdStkHistList []bmlmafiamngmem.MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq
+		reply                bmlmafiamngmem.MmbUninCrdStkHistListInqReply
+		mmbMafCrdStkHistList []bmlmafiamngmem.MmbMafCrdStkHistListForMmbUninCrdStkHistListInq
 
 		mmbInfo          dbmlmafiamem.MmbInfo
 		nftCrd           dbmlmafianft.NftCrd
@@ -1032,20 +1053,20 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	reply.PageInfo = sp
 
 	if len(reply.MmbMafCrdStkHistList) < 1 || reply.MmbMafCrdStkHistList == nil {
-		reply.MmbMafCrdStkHistList = make([]bmlmafiamngmem.MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq, 0)
+		reply.MmbMafCrdStkHistList = make([]bmlmafiamngmem.MmbMafCrdStkHistListForMmbUninCrdStkHistListInq, 0)
 	}
 	return reply, true, "", ""
 }
 
-// MmbMgntCrdStkRwrdListInq : W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
+// MmbMgntCrdStkRwrdListInq : W-MNG-MEM-02-005	회원 관리 유니온 카드 스테이킹 보상 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq
-// @Return bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply, bool, string, string
-func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq) (bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply, bool, string, string) {
+// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbUninCrdStkRwrdListInqReq
+// @Return bmlmafiamngmem.MmbUninCrdStkRwrdListInqReply, bool, string, string
+func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbUninCrdStkRwrdListInqReq) (bmlmafiamngmem.MmbUninCrdStkRwrdListInqReply, bool, string, string) {
 	var (
-		reply           bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReply
-		stkRwrdHistList []bmlmafiamngmem.StkRwrdHistListForMmbMgntCrdStkRwrdListInq
+		reply           bmlmafiamngmem.MmbUninCrdStkRwrdListInqReply
+		stkRwrdHistList []bmlmafiamngmem.StkRwrdHistListForMmbUninCrdStkRwrdListInq
 
 		mmbInfo          dbmlmafiamem.MmbInfo
 		nftCrd           dbmlmafianft.NftCrd
@@ -1136,7 +1157,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 	reply.PageInfo = sp
 
 	if len(reply.StkRwrdHistList) < 1 || reply.StkRwrdHistList == nil {
-		reply.StkRwrdHistList = make([]bmlmafiamngmem.StkRwrdHistListForMmbMgntCrdStkRwrdListInq, 0)
+		reply.StkRwrdHistList = make([]bmlmafiamngmem.StkRwrdHistListForMmbUninCrdStkRwrdListInq, 0)
 	}
 
 	return reply, true, "", ""

@@ -108,15 +108,15 @@ type MmbMgntMmbInfoSaveReq struct {
 type MmbMgntMmbInfoSaveReply struct {
 }
 
-// MmbMgntMafCrdListInqReq : W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
-type MmbMgntMafCrdListInqReq struct {
+// MmbMgntUninCrdListInqReq : W-MNG-MEM-02-001	회원 관리 유니온  카드 목록 조회
+type MmbMgntUninCrdListInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 }
-type MmbMgntMafCrdListInqReply struct {
-	MmbMafCrdList []MmbMafCrdListForMmbMgntMafCrdListInq `json:"member_mafi_card_list"` //회원마피아카드목록
+type MmbMgntUninMafCrdListInqReply struct {
+	MmbUninCrdList []MmbUninCrdListForMmbMgntUninMafCrdListInq `json:"member_union_card_list"` //회원마피아카드목록
 }
-type MmbMafCrdListForMmbMgntMafCrdListInq struct {
+type MmbUninCrdListForMmbMgntUninMafCrdListInq struct {
 	NftCrdNo         string `json:"nft_card_number"`           //NFT카드번호
 	NftCrdDvNm       string `json:"nft_card_div_name"`         //NFT카드구분명
 	NftCrdGrdNm      string `json:"nft_card_grade_name"`       //NFT카드등급명
@@ -128,19 +128,21 @@ type MmbMafCrdListForMmbMgntMafCrdListInq struct {
 	BlkchnInfoLnkUrl string `json:"blockchain_info_lnk_url"`   //블록체인정보링크URL
 }
 
-// MmbMgntMafCrdTrscListInqReq : W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
-type MmbMgntMafCrdTrscListInqReq struct {
-	AdmnNo     string `json:"admin_number" binding:"required"`    //관리자번호
-	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
-	NftCrdNo   string `json:"nft_card_number" binding:"required"` //NFT카드번호
-	PageNo     int64  `json:"page_number" binding:"required"`     //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
+// MmbMgntUninCrdTrscListInqReq : W-MNG-MEM-02-002	회원 관리 유니온 카드 거래 목록 조회
+type MmbMgntUninCrdTrscListInqReq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`              //관리자번호
+	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
+	NftCrdNo     string `json:"nft_card_number" binding:"required"`           //NFT카드번호
+	CrdTrscStrdt string `json:"card_transaction_startdt" binding:"omitempty"` //카드거래시작일
+	CrdTrscEnddt string `json:"card_transaction_enddate" binding:"omitempty"` //카드거래종료일
+	PageNo       int64  `json:"page_number" binding:"required"`               //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
-type MmbMgntMafCrdTrscListInqReply struct {
-	MmbMafCrdTrscList []MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
-	PageInfo          *utility.SimplyPageInfo                        `json:"page_info"`                         //페이지정보
+type MmbMgntUninMafCrdTrscListInqReply struct {
+	MmbMafCrdTrscList []MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
+	PageInfo          *utility.SimplyPageInfo                            `json:"page_info"`                         //페이지정보
 }
-type MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq struct {
+type MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq struct {
 	Trddy           string `json:"trdigday"`                         //거래일
 	TrscStNm        string `json:"transaction_state_name"`           //거래상태명
 	TnsfMmbNick     string `json:"transfer_member_nickname"`         //양도회원닉네임
@@ -153,8 +155,8 @@ type MmbMafCrdTrscListForMmbMgntMafCrdTrscListInq struct {
 	PchTrsnLnkUrl   string `json:"purchase_transaction_lnk_url"`     //구매트랜잭션링크URL
 }
 
-// MmbMgntCrdGftTrscListInqReq : W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
-type MmbMgntCrdGftTrscListInqReq struct {
+// MmbUninCrdGftTrscListInqReq : W-MNG-MEM-02-003	회원 관리 유니온 카드 선물 거래 목록 조회
+type MmbUninCrdGftTrscListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`              //관리자번호
 	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
 	NftCrdNo     string `json:"nft_card_number" binding:"required"`           //NFT카드번호
@@ -163,11 +165,11 @@ type MmbMgntCrdGftTrscListInqReq struct {
 	PageNo       int64  `json:"page_number" binding:"required"`               //페이지번호
 	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
-type MmbMgntCrdGftTrscListInqReply struct {
-	MmbMafCrdGftTrscList []MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
+type MmbUninCrdGftTrscListInqReply struct {
+	MmbMafCrdGftTrscList []MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
 	PageInfo             *utility.SimplyPageInfo                           `json:"page_info"`                              //페이지정보
 }
-type MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq struct {
+type MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq struct {
 	GftTrddy    string `json:"gift_trdigday"`               //선물거래일
 	GftTrscNo   string `json:"gift_transaction_number"`     //선물거래번호
 	GftTrscStNm string `json:"gift_transaction_state_name"` //선물거래상태명
@@ -175,8 +177,8 @@ type MmbMafCrdGftTrscListForMmbMgntCrdGftTrscListInq struct {
 	UdtkMmbNick string `json:"undertake_member_nickname"`   //양수회원닉네임
 }
 
-// MmbMgntCrdStkHistListInqReq : W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
-type MmbMgntCrdStkHistListInqReq struct {
+// MmbUninCrdStkHistListInqReq : W-MNG-MEM-02-004	회원 관리 유니온 카드 스테이킹 이력 목록 조회
+type MmbUninCrdStkHistListInqReq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                        //관리자번호
 	MmbNo              string `json:"member_number" binding:"required"`                       //회원번호
 	NftCrdNo           string `json:"nft_card_number" binding:"required"`                     //NFT카드번호
@@ -187,18 +189,18 @@ type MmbMgntCrdStkHistListInqReq struct {
 	PageNo             int64  `json:"page_number" binding:"required"`                         //페이지번호
 	Pagerecnum         int64  `json:"pagerecnum" binding:"required"`                          //페이지당출력레코드수
 }
-type MmbMgntCrdStkHistListInqReply struct {
-	MmbMafCrdStkHistList []MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
+type MmbUninCrdStkHistListInqReply struct {
+	MmbMafCrdStkHistList []MmbMafCrdStkHistListForMmbUninCrdStkHistListInq `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
 	PageInfo             *utility.SimplyPageInfo                           `json:"page_info"`                           //페이지정보
 }
-type MmbMafCrdStkHistListForMmbMgntCrdStkHistListInq struct {
+type MmbMafCrdStkHistListForMmbUninCrdStkHistListInq struct {
 	Regdt   string `json:"registdate"`       //등록일
 	Reledt  string `json:"relesdate"`        //해제일
 	StkStNm string `json:"stakg_state_name"` //스테이킹상태명
 }
 
-// MmbMgntCrdStkRwrdListInqReq : W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
-type MmbMgntCrdStkRwrdListInqReq struct {
+// MmbUninCrdStkRwrdListInqReq : W-MNG-MEM-02-005	회원 관리 유니온 카드 스테이킹 보상 목록 조회
+type MmbUninCrdStkRwrdListInqReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`               //관리자번호
 	MmbNo           string `json:"member_number" binding:"required"`              //회원번호
 	NftCrdNo        string `json:"nft_card_number" binding:"required"`            //NFT카드번호
@@ -207,16 +209,16 @@ type MmbMgntCrdStkRwrdListInqReq struct {
 	PageNo          int64  `json:"page_number" binding:"required"`                //페이지번호
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                 //페이지당출력레코드수
 }
-type MmbMgntCrdStkRwrdListInqReply struct {
-	StkRwrdHistList []StkRwrdHistListForMmbMgntCrdStkRwrdListInq `json:"stakg_reward_history_list"` //스테이킹보상이력목록
+type MmbUninCrdStkRwrdListInqReply struct {
+	StkRwrdHistList []StkRwrdHistListForMmbUninCrdStkRwrdListInq `json:"stakg_reward_history_list"` //스테이킹보상이력목록
 	PageInfo        *utility.SimplyPageInfo                      `json:"page_info"`                 //페이지정보
 }
-type StkRwrdHistListForMmbMgntCrdStkRwrdListInq struct {
+type StkRwrdHistListForMmbUninCrdStkRwrdListInq struct {
 	StkRwrddt string `json:"stakg_rewarddate"` //스테이킹보상일
 	RwrdQnt   string `json:"reward_quantity"`  //보상수량
 }
 
-//MmbMgntCartListInqReq : W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
+// MmbMgntCartListInqReq : W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
 type MmbMgntCartListInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -225,7 +227,7 @@ type MmbMgntCartListInqReply struct {
 	CartList []CartForMmbMgntCartListInq `json:"cartl_list"` //카르텔목록
 }
 
-//CartForMmbMgntCartListInq 카르텔목록
+// CartForMmbMgntCartListInq 카르텔목록
 type CartForMmbMgntCartListInq struct {
 	CartNo       string `json:"cartl_number"`            //카르텔번호
 	CartNm       string `json:"cartl_name"`              //카르텔명
@@ -238,7 +240,7 @@ type CartForMmbMgntCartListInq struct {
 	VistTcnt     int64  `json:"visit_times_count"`       //방문횟수
 }
 
-//MmbMgntCartDtlsInfoInqReq : W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
+// MmbMgntCartDtlsInfoInqReq : W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
 type MmbMgntCartDtlsInfoInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -267,7 +269,7 @@ type MmbMgntCartDtlsInfoInqReply struct {
 	Moddt             string                                     `json:"moddate"`                     //수정일
 }
 
-//BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq 보스언더보스권한정보
+// BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq 보스언더보스권한정보
 type BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	UndbosMgntYn  string `json:"undrbos_mangement_fg"` //언더보스관리여부
 	MmbMgntYn     string `json:"member_mangement_fg"`  //회원관리여부
@@ -300,7 +302,7 @@ type CartNUndbosAuthInfoForMmbMgntCartDtlsInfoInq struct {
 	Moddt            string `json:"moddate"`                    //수정일
 }
 
-//MmbMgntBltnatclListInqReq : W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
+// MmbMgntBltnatclListInqReq : W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
 type MmbMgntBltnatclListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
 	MmbNo        string `json:"member_number" binding:"required"`         //회원번호
@@ -319,7 +321,7 @@ type MmbMgntBltnatclListInqReply struct {
 	PageInfo *utility.SimplyPageInfo         `json:"page_info"`     //페이지정보
 }
 
-//BltnForMmbMgntBltnatclListInq 게시목록
+// BltnForMmbMgntBltnatclListInq 게시목록
 type BltnForMmbMgntBltnatclListInq struct {
 	BrdNo  string `json:"board_number"`    //게시판번호
 	BrdNm  string `json:"board_name"`      //게시판명
@@ -332,7 +334,7 @@ type BltnForMmbMgntBltnatclListInq struct {
 	Moddt  string `json:"moddate"`         //수정일
 }
 
-//MmbMgntBltnatclDtlsInfoInqReq : W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
+// MmbMgntBltnatclDtlsInfoInqReq : W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
 type MmbMgntBltnatclDtlsInfoInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`    //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
@@ -357,7 +359,7 @@ type MmbMgntBltnatclDtlsInfoInqReply struct {
 	Moddt        string `json:"moddate"`            //수정일
 }
 
-//MmbMgntBltnatclInfoSaveReq : W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
+// MmbMgntBltnatclInfoSaveReq : W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
 type MmbMgntBltnatclInfoSaveReq struct {
 	AdmnNo   string `json:"admin_number" binding:"required"`    //관리자번호
 	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
@@ -371,7 +373,7 @@ type MmbMgntBltnatclInfoSaveReq struct {
 type MmbMgntBltnatclInfoSaveReply struct {
 }
 
-//MmbMgntBltnatclMvgReq : W-MNG-MEM-04-004 회원 관리 게시글 이동
+// MmbMgntBltnatclMvgReq : W-MNG-MEM-04-004 회원 관리 게시글 이동
 type MmbMgntBltnatclMvgReq struct {
 	AdmnNo   string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo    string `json:"member_number" binding:"required"`       //회원번호
@@ -389,7 +391,7 @@ type BrdTypForMmbMgntBltnatclMvg struct {
 	MvgBrdTypCd     string // 이동 대상 게시판유형코드
 }
 
-//MmbMgntBltnatclApndFileInqReq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
+// MmbMgntBltnatclApndFileInqReq : W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
 type MmbMgntBltnatclApndFileInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`    //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
@@ -401,7 +403,7 @@ type MmbMgntBltnatclApndFileInqReply struct {
 	FileList []FileForMmbMgntBltnatclApndFileInq `json:"file_list"` //파일목록
 }
 
-//FileForMmbMgntBltnatclApndFileInq 파일목록
+// FileForMmbMgntBltnatclApndFileInq 파일목록
 type FileForMmbMgntBltnatclApndFileInq struct {
 	FileDvNm   string `json:"file_div_name"` //파일구분명
 	FileNm     string `json:"file_name"`     //파일명
@@ -410,7 +412,7 @@ type FileForMmbMgntBltnatclApndFileInq struct {
 	Regdt      string `json:"registdate"`    //등록일
 }
 
-//MmbMgntBltnatclComentListInqReq : W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
+// MmbMgntBltnatclComentListInqReq : W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
 type MmbMgntBltnatclComentListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
 	MmbNo        string `json:"member_number" binding:"required"`         //회원번호
@@ -429,7 +431,7 @@ type MmbMgntBltnatclComentListInqReply struct {
 	PageInfo   *utility.SimplyPageInfo                 `json:"page_info"`    //페이지정보
 }
 
-//ComentForMmbMgntBltnatclComentListInq 댓글목록
+// ComentForMmbMgntBltnatclComentListInq 댓글목록
 type ComentForMmbMgntBltnatclComentListInq struct {
 	ComentNo     string `json:"comment_number"`   //댓글번호
 	Wrtr         string `json:"writer"`           //작성자
@@ -440,7 +442,7 @@ type ComentForMmbMgntBltnatclComentListInq struct {
 	Moddt        string `json:"moddate"`          //수정일
 }
 
-//MmbMgntBltnatclVotInfoInqReq : W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
+// MmbMgntBltnatclVotInfoInqReq : W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
 type MmbMgntBltnatclVotInfoInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`    //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
@@ -460,7 +462,7 @@ type MmbMgntBltnatclVotInfoInqReply struct {
 	VotItemList []VotItemForMmbMgntBltnatclVotInfoInq `json:"vote_item_list"`  //투표항목목록
 }
 
-//VotItemForMmbMgntBltnatclVotInfoInq 투표항목목록
+// VotItemForMmbMgntBltnatclVotInfoInq 투표항목목록
 type VotItemForMmbMgntBltnatclVotInfoInq struct {
 	VotItemNm string `json:"vote_item_name"` //투표항목명
 	VotImgUrl string `json:"vote_img_url"`   //투표이미지URL
@@ -484,7 +486,7 @@ type VotInfoNFilesForMmbMgntBltnatclVotInfoInq struct {
 	VotSeq    int    // 파일 순번
 }
 
-//MmbMgntCartBltnatclScorHistReq : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
+// MmbMgntCartBltnatclScorHistReq : W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
 type MmbMgntCartBltnatclScorHistReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`              //관리자번호
 	MmbNo           string `json:"member_number" binding:"required"`             //회원번호
@@ -500,14 +502,14 @@ type MmbMgntCartBltnatclScorHistReply struct {
 	PageInfo         *utility.SimplyPageInfo                      `json:"page_info"`                      //페이지정보
 }
 
-//ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
+// ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
 type ScorAcqsHistForMmbMgntCartBltnatclScorHist struct {
 	Acqtdt string `json:"acqstdate"` //취득일
 	DvNm   string `json:"div_name"`  //구분명
 	Scor   int64  `json:"score"`     //점수
 }
 
-//MmbMgntWltListInqReq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
+// MmbMgntWltListInqReq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
 type MmbMgntWltListInqReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
@@ -516,7 +518,7 @@ type MmbMgntWltListInqReply struct {
 	WltList []WltForMmbMgntWltListInq `json:"wallet_list"` //지갑목록
 }
 
-//WltForMmbMgntWltListInq 지갑목록
+// WltForMmbMgntWltListInq 지갑목록
 type WltForMmbMgntWltListInq struct {
 	BlkchnDvCd  string `json:"blockchain_div_code"`   //블록체인구분코드
 	BlkchnDvNm  string `json:"blockchain_div_name"`   //블록체인구분명
@@ -530,7 +532,7 @@ type WltForMmbMgntWltListInq struct {
 	Moddt       string `json:"moddate"`               //수정일
 }
 
-//MmbMgntWltDtlsInfoInqReq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
+// MmbMgntWltDtlsInfoInqReq : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
 type MmbMgntWltDtlsInfoInqReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
@@ -554,7 +556,7 @@ type MmbMgntWltDtlsInfoInqReply struct {
 	Moddt                string `json:"moddate"`                                //수정일
 }
 
-//MmbMgntWltTrscListInqReq : W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
+// MmbMgntWltTrscListInqReq : W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
 type MmbMgntWltTrscListInqReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                        //관리자번호
 	MmbNo           string `json:"member_number" binding:"required"`                       //회원번호
@@ -574,7 +576,7 @@ type MmbMgntWltTrscListInqReply struct {
 	PageInfo    *utility.SimplyPageInfo           `json:"page_info"`               //페이지정보
 }
 
-//WltTrscForMmbMgntWltTrscListInq 지갑거래목록
+// WltTrscForMmbMgntWltTrscListInq 지갑거래목록
 type WltTrscForMmbMgntWltTrscListInq struct {
 	Trmsdt          string `json:"tranmsndt"`                        //전송일
 	CoinTknDvNm     string `json:"coin_token_div_name"`              //코인토큰구분명

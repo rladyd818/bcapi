@@ -75,11 +75,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/membermangementmemberdetilinfoinquiry", mmbMgntMmbDtlsInfoInq) // W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
 		rgMngApiMem.POST("/membermangementmemberinfosave", mmbMgntMmbInfoSave)            // W-MNG-MEM-01-004	회원 관리 회원 정보 저장
 		// 마피아	카드
-		rgMngApiMem.POST("/membermangementmaficardlistinquiry", mmbMgntMafCrdListInq)                // W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
-		rgMngApiMem.POST("/membermangementmaficardtransactionlistinquiry", mmbMgntMafCrdTrscListInq) // W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
-		rgMngApiMem.POST("/membermangementcardgifttransactionlistinquiry", mmbMgntCrdGftTrscListInq) // W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
-		rgMngApiMem.POST("/membermangementcardstakghistorylistinquiry", mmbMgntCrdStkHistListInq)    // W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
-		rgMngApiMem.POST("/membermangementcardstakgrewardlistinquiry", mmbMgntCrdStkRwrdListInq)     // W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
+		rgMngApiMem.POST("/membermangementunioncardlistinquiry", mmbMgntUninCrdListInq)                // W-MNG-MEM-02-001	회원 관리 유니온 카드 목록 조회
+		rgMngApiMem.POST("/membermangementunioncardtransactionlistinquiry", mmbMgntUninCrdTrscListInq) // W-MNG-MEM-02-002	회원 관리 유니온 카드 거래 목록 조회
+		rgMngApiMem.POST("/memberunioncardgifttransactionlistinquiry", mmbUninCrdGftTrscListInq)       // W-MNG-MEM-02-003	회원 관리 유니온 카드 선물 거래 목록 조회
+		rgMngApiMem.POST("/memberunioncardstakghistorylistinquiry", mmbUninCrdStkHistListInq)          // W-MNG-MEM-02-004	회원 관리 유니온 카드 스테이킹 이력 목록 조회
+		rgMngApiMem.POST("/memberunioncardstakgrewardlistinquiry", mmbUninCrdStkRwrdListInq)           // W-MNG-MEM-02-005	회원 관리 유니온 카드 스테이킹 보상 목록 조회
 		// 카르텔
 		rgMngApiMem.POST("/membermangementcartllistinquiry", mmbMgntCartListInq)          //W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
 		rgMngApiMem.POST("/membermangementcartldetilinfoinquiry", mmbMgntCartDtlsInfoInq) //W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
