@@ -2,17 +2,13 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
-	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
-	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
-	dbmlmafiamnglgn "bcapi/database/dbmodels/mafia/mng"
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/gin-contrib/requestid"
 	"os"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"runtime"
 	"runtime/debug"
@@ -65,12 +61,14 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 			byteBody []byte
 			reqBody  string
 			err      error
-			mmbInfo  bmlmafiamem.MmbInfo
+			reqInfo  RequestInfo
 		)
-		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
+		reqInfo.ReqId = requestid.Get(c)
+		reqInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		// 요청 토큰
-		PrintLog(nil, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
+		PrintLog(reqInfo, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
 
 		// c.Request.Body 복사
 		byteBody, _ = ioutil.ReadAll(c.Request.Body)
@@ -78,8 +76,8 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 
 		reqBody = string(byteBody)
 		// 특정 로그레벨에서는 개행문자를 제거
-		switch zerolog.GlobalLevel() {
-		case zerolog.WarnLevel, zerolog.ErrorLevel, zerolog.PanicLevel, zerolog.FatalLevel:
+		switch useConfig.SystemLogMode {
+		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 			reqBody = regexp.MustCompile(`\n`).ReplaceAllString(reqBody, "")
 			reqBody = regexp.MustCompile(`\r`).ReplaceAllString(reqBody, "")
 			reqBody = regexp.MustCompile(`\"`).ReplaceAllString(reqBody, "'")
@@ -88,13 +86,13 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 			if len(byteBody) > 0 {
 				reqBody, err = PrettyString(string(byteBody))
 				if err != nil {
-					PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
-					PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 				}
 			}
 		}
 
-		PrintLog(mmbInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
 	}
 }
 
@@ -105,9 +103,11 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 			res     string
 			blw     *bodyLogWriter
 			err     error
-			mmbInfo bmlmafiamem.MmbInfo
+			reqInfo RequestInfo
 		)
-		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
+		reqInfo.ReqId = requestid.Get(c)
+		reqInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
 		blw = &bodyLogWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
 		c.Writer = blw
@@ -115,8 +115,8 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 
 		res = blw.body.String()
 		// 특정 로그레벨에서는 개행문자를 제거
-		switch zerolog.GlobalLevel() {
-		case zerolog.WarnLevel, zerolog.ErrorLevel, zerolog.PanicLevel, zerolog.FatalLevel:
+		switch useConfig.SystemLogMode {
+		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 			res = regexp.MustCompile(`\n`).ReplaceAllString(blw.body.String(), "")
 			res = regexp.MustCompile(`\r`).ReplaceAllString(blw.body.String(), "")
 			res = regexp.MustCompile(`\"`).ReplaceAllString(blw.body.String(), "'")
@@ -125,13 +125,13 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 			if blw.body.Len() > 0 {
 				res, err = PrettyString(blw.body.String())
 				if err != nil {
-					PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-					PrintLog(mmbInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
+					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
+					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 				}
 			}
 		}
 
-		PrintLog(mmbInfo, bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
+		PrintLog(reqInfo, bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
 	}
 }
 
@@ -140,10 +140,20 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
 var (
-	Logger               zerolog.Logger
-	SystemLogModeToLevel map[string]zerolog.Level
-	logEvt               *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+	Logger     zerolog.Logger
+	ZeroLogLvl zerolog.Level
+	logEvt     *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+	hook       TeamsHook
 )
+
+type RequestInfo struct {
+	ReqId        string `json:"request_id"`                                          // gin request id
+	SessionToken string `json:"session_token"`                                       // session token
+	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	MmbNo        string `json:"member_number" gorm:"column:mmb_no"`                  //회원번호
+	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
+	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
+}
 
 func InitLogger() {
 	// log mode 가 Y 가 아니면 초기화하지 않음
@@ -155,7 +165,7 @@ func InitLogger() {
 		logWriter, file *os.File
 		err             error
 		output          zerolog.ConsoleWriter
-		//multi           zerolog.LevelWriter
+		multi           zerolog.LevelWriter
 		//partsOrder []string
 	)
 
@@ -183,7 +193,7 @@ func InitLogger() {
 	zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
 
 	// set log level from config
-	zerolog.SetGlobalLevel(SystemLogModeToLevel[useConfig.SystemLogMode])
+	zerolog.SetGlobalLevel(ZeroLogLvl)
 
 	// custom field name
 	//zerolog.TimestampFieldName = "t"
@@ -230,17 +240,18 @@ func InitLogger() {
 		//PartsOrder: partsOrder,
 	}
 
-	switch useConfig.SystemMode {
-	case bcncommon.SystemModeLocal, bcncommon.SystemModeDev:
-		// simple format
-		Logger = zerolog.New(output)
-	//case bcncommon.SystemModeDev:
-	//	// multiple format log output : both simple and json
-	//	multi = zerolog.MultiLevelWriter(output, logWriter)
-	//	Logger = zerolog.New(multi)
-	default:
+	// 로그 모드에 따른 io 설정 - simple or json format
+	switch useConfig.SystemLogMode {
+	case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 		// new default logger
 		Logger = zerolog.New(logWriter)
+	case bcncommon.SystemLogInfo, bcncommon.SystemLogDebug, bcncommon.SystemLogTrace:
+		// simple format
+		Logger = zerolog.New(output)
+	default:
+		// multiple format log output : both simple and json
+		multi = zerolog.MultiLevelWriter(output, logWriter)
+		Logger = zerolog.New(multi)
 	}
 	Logger = Logger.With().
 		Timestamp().
@@ -314,7 +325,10 @@ func InitLogger() {
 		Msg("SYSTEM VERSION INFORMATION")
 
 	// Hook logs
-	Logger = Logger.Hook(&TeamsHook{})
+	hook = TeamsHook{
+		hookYn: false,
+	}
+	Logger = Logger.Hook(&hook)
 
 	wg.Wait()
 }
@@ -335,16 +349,28 @@ var (
 	targetUrl string
 )
 
-type TeamsHook struct{}
+type HookInterface interface {
+	SetHookYn()
+}
+
+type TeamsHook struct {
+	hookYn bool
+	HookInterface
+}
+
+func (t *TeamsHook) SetHookYn(yn bool) {
+	t.hookYn = yn
+}
 
 // Run zerolog 이벤트를 통한 후킹 실행
 func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
-	if level >= zerolog.ErrorLevel {
+	if t.hookYn {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams("", message); err != nil {
 				fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK Error() FAILED ..... : " + err.Error())
 			}
+			t.SetHookYn(false)
 			wg.Done()
 		}()
 	}
@@ -374,43 +400,46 @@ func notifyMSTeams(title, msg string) (err error) {
 func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 
 	var (
-		mmbNo, st, argsStr string
-		evtLogLvl          map[string]*zerolog.Event
+		reqId, mmbNo, st, argsStr string
+		ri                        RequestInfo
 	)
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
-	evtLogLvl = map[string]*zerolog.Event{
-		bcncommon.SystemLogTrace:       Logger.Trace(),
-		bcncommon.SystemLogDebug:       Logger.Debug(),
-		bcncommon.SystemLogInfo:        Logger.Info(),
-		bcncommon.SystemLogWarn:        Logger.Warn(),
-		bcncommon.SystemLogError:       Logger.Error(),
-		bcncommon.SystemLogHookMSTeams: Logger.Error(),
-		bcncommon.SystemLogFatal:       Logger.Fatal(),
-		bcncommon.SystemLogPanic:       Logger.Panic(),
+	switch pLogMode {
+	case bcncommon.SystemLogTrace:
+		logEvt = Logger.Trace()
+	case bcncommon.SystemLogDebug:
+		logEvt = Logger.Debug()
+	case bcncommon.SystemLogInfo:
+		logEvt = Logger.Info()
+	case bcncommon.SystemLogWarn:
+		logEvt = Logger.Warn()
+	case bcncommon.SystemLogError, bcncommon.SystemLogHookMSTeams:
+		logEvt = Logger.Error()
+	case bcncommon.SystemLogFatal:
+		logEvt = Logger.Fatal()
+	case bcncommon.SystemLogPanic:
+		logEvt = Logger.Panic()
 	}
-	logEvt = evtLogLvl[pLogMode]
 
-	// 계정정보 타입에 따른 분기로 회원번호 및 세션토큰 가져오기
-	switch reflect.TypeOf(pInfo) {
-	// 앱 회원정보
-	case reflect.TypeOf(bmlmafiamem.MmbInfo{}), reflect.TypeOf(dbmlmafiamem.MmbInfo{}), reflect.TypeOf(&bmlmafiamem.MmbInfo{}), reflect.TypeOf(&dbmlmafiamem.MmbInfo{}):
-		var mmbInfo bmlmafiamem.MmbInfo
-		RecastStruct(pInfo, &mmbInfo)
-		mmbNo = mmbInfo.MmbNo
-		st = mmbInfo.SessionToken
-	// 관리자 정보
-	case reflect.TypeOf(bmlmafiamnglgn.AdmnInfo{}), reflect.TypeOf(dbmlmafiamnglgn.AdmnInfo{}), reflect.TypeOf(&bmlmafiamnglgn.AdmnInfo{}), reflect.TypeOf(&dbmlmafiamnglgn.AdmnInfo{}):
-		var admnInfo bmlmafiamnglgn.AdmnInfo
-		RecastStruct(pInfo, &admnInfo)
-		mmbNo = admnInfo.AdmnNo
-		st = admnInfo.SessionToken
+	// 계정정보에서 회원번호 및 세션토큰 가져오기
+	info, _ := json.Marshal(pInfo)
+	json.Unmarshal(info, &ri)
+
+	reqId = ri.ReqId
+	if len(ri.MmbNo) > 0 {
+		mmbNo = ri.MmbNo
 	}
+	if len(ri.AdmnNo) > 0 {
+		mmbNo = ri.AdmnNo
+	}
+	st = ri.SessionToken
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("LK", pLogKey)
 	logEvt.Str("NO", mmbNo)
 	logEvt.Str("TK", st)
+	logEvt.Str("REQID", reqId)
 
 	// args 가 nil 일 때 오류를 방지하기 위해 길이를 확인하여 문자열로 반환
 	if len(args) > 0 {
@@ -421,6 +450,7 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 	targetUrl = webhookUrls[useConfig.SystemMode]
 
 	if strings.Compare(pLogMode, bcncommon.SystemLogHookMSTeams) == 0 {
+		hook.SetHookYn(true)
 		// 에러 후크 주소
 		targetUrl = webhookUrls[bcncommon.SystemLogHookMSTeams]
 		// 메시지를 회원번호 및 토큰정보를 포함하여 웹훅이 될 수 있도록 메시지를 통합 - msg 키의 값으로 들어가므로 aws athena 에서는 msg 로 쿼리하여 볼 수 있음

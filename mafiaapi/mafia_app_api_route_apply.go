@@ -8,6 +8,7 @@ import (
 	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
+	"github.com/gin-contrib/requestid"
 	"io/ioutil"
 	"net/http"
 	"strings"
@@ -30,9 +31,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAliveApib.GET("/check/:token", func(c *gin.Context) {
 			pToken := c.Param("token")
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
-				db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+				// sqlDB 생성
+				var gormManager database.GormManager
+				ok := gormManager.SetSql(useConfig.DataBaseTarget)
+				if !ok {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+				}
+
+				// gormDB 생성
+				err := gormManager.Initialize(database.GormLogLvl)
 				if err != nil {
-					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize db", db)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize db", gormManager.GetDB())
 					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize err", err)
 					c.AbortWithStatus(400)
 					return
@@ -86,6 +95,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
 		rgAppApiCom.POST("/eventinfoinquiry", EvntInfoInqReq)                           // COM-05-007 이벤트 정보 조회
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
+		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
@@ -110,7 +120,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)                    // MEM-05-001 로그인 소셜 인증 요청
 		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq)        // MEM-05-002 로그인 핀번호 확인 요청
 
-		rgAppApiMem.POST("/login", lgnReq) // MEM-05-002 로그인 핀번호 확인 요청
+		rgAppApiMem.POST("/login", lgnReq) // MEM-05-003 ID/PWD 로그인 요청
 
 		// 마이페이지
 		rgAppApiMem.POST("/mypagmaininfoinquiry", MpagMainInfoInqReq) // MEM-06-001 마이페이지메인정보조회요청
@@ -362,9 +372,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchange", CartChgReq)                            // CART-23-001	카르텔 수정 요청
 		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq) // CART-23-002 카르텔 가입 승인 확인 요청
 
-		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq) // CART-24-001	카르텔 설정 정보 조회
-		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)     // CART-25-001	카르텔 전체 회원 검색 요청
-		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)            // CART-26-001	카르텔 알림 조회 요청
+		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq)       // CART-24-001	카르텔 설정 정보 조회
+		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)           // CART-25-001	카르텔 전체 회원 검색 요청
+		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
+		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
 
 		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)     // CART-28-001	카르텔 채팅 방 개설 요청
 		rgAppApiCart.POST("/cartlchttgroominfoinquiry", CartChatRoomInfoInqReq)  // CART-28-002	카르텔 채팅 방 정보 조회
@@ -376,11 +387,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		//rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmRstrtReq) // CART-28-008  카르텔 실시간 스트리밍 재시작 요청
 		rgAppApiCart.POST("/cartlretimestremgstartrequest", CartChatRoomEndReq) // CART-28-009  카르텔 채팅 방 종료 요청
 	}
+	}
 
 	//// 테스트용
 	//rgAppApiTest := r.Group("/test")
 	//{
-	//	//rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
 	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
@@ -588,6 +600,7 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
+		mmbInfo.ReqId = requestid.Get(c)
 		c.Set("mmbInfo", mmbInfo)
 		c.Next()
 	}
@@ -651,6 +664,7 @@ func FileValidator() gin.HandlerFunc {
 			return
 		}
 
+		mmbInfo.ReqId = requestid.Get(c)
 		c.Set("mmbInfo", mmbInfo)
 		c.Next()
 	}

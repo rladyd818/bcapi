@@ -5,6 +5,10 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math/big"
+	"strconv"
+	"strings"
+
 	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
@@ -13,9 +17,6 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
-	"math/big"
-	"strconv"
-	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -629,12 +630,12 @@ func EthTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, from string, to string, va
 	return true, "", "", out
 }
 
-// function name : TrsnTrmsCommInqReqInfo
-// @Summary : 가스수수료를 예측한다
+// TrsnTrmsCommInqReqInfo : 가스수수료를 예측한다
+// @Summary : 가스수수료를 예측한다(체인o)
 // @Description :
 // @Param db *gorm.DB, client web3.Client
 // @Return bool, string, string, string
-func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
+func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
 
 	var (
 		value   = hexutil.EncodeUint64(0)
@@ -681,16 +682,6 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
 	if strings.Compare(targetRegId, "") != 0 {
 		ret.TrmsComm = "0"
-		return true, "", "", ret
-	}
-
-	if strings.Compare(pTrsnTrmsCommInq.BlkchnDvCd, "BC00100001") == 0 {
-		ret.TrmsComm = "1" // 대표님 요청에 의해 임시 하드코딩함
-		return true, "", "", ret
-	}
-
-	if strings.Compare(pTrsnTrmsCommInq.BlkchnDvCd, "BC00100002") == 0 {
-		ret.TrmsComm = "0.01" // 대표님 요청에 의해 임시 하드코딩함
 		return true, "", "", ret
 	}
 
@@ -852,6 +843,68 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 	}
 	ret.TrmsComm = out
+
+	return true, "", "", ret
+}
+
+// TrsnTrmsCommInqReqInfo : 가스수수료를 예측한다
+// @Summary : 가스수수료를 예측한다(고정 수수료 정책용, 체인과 관련x)
+// @Description :
+// @Param db *gorm.DB, client web3.Client
+// @Return bool, string, string, string
+func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
+
+	var (
+		wltAddr string
+		ret     bmlmafiacommon.TrsnTrmsCommInqReply
+	)
+
+	// 회원 지갑에 맵핑된 업무지갑 가져옴
+	wltSubQuery := db.Select("biz_wlt_reg_id").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd)
+	dbBizWltInfo := db.Select("wlt_addr").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = (?)", pTrsnTrmsCommInq.BlkchnDvCd, wltSubQuery).Take(&wltAddr)
+	if err := dbBizWltInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbBizWltInfo.Take", "mmb_reg_id", pMmbInfo.MmbRegId, "blockchain_div_code", pTrsnTrmsCommInq.BlkchnDvCd, "coin_token_code", pTrsnTrmsCommInq.CoinTknCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+
+	if dbBizWltInfo.RowsAffected == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbBizWltInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, dbBizWltInfo.RowsAffected)
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+
+	// from
+	wltAddr = "0x" + wltAddr
+
+	prefixedAddr := pTrsnTrmsCommInq.RcvWltAddr
+	if !strings.HasPrefix(prefixedAddr, "0x") {
+		prefixedAddr = "0x" + prefixedAddr
+	}
+
+	// 입금대상자 회원정보 찾음
+	var targetRegId string
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd).Scan(&targetRegId)
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", "wlt_addr", prefixedAddr[2:], "blockchain_div_code", pTrsnTrmsCommInq.BlkchnDvCd, "coin_token_code", pTrsnTrmsCommInq.CoinTknCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+
+	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+	if strings.Compare(targetRegId, "") != 0 {
+		ret.TrmsComm = "0"
+		return true, "", "", ret
+	}
+
+	var fixedFee string
+	dbFixedFeeInfo := db.Select("refn_value_1").Table("com_cd_info").Where("com_cd = ?", pTrsnTrmsCommInq.CoinTknCd).Take(&fixedFee)
+	if err := dbFixedFeeInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->dbMmbInfo.Scan", "wlt_addr", prefixedAddr[2:], "blockchain_div_code", pTrsnTrmsCommInq.BlkchnDvCd, "coin_token_code", pTrsnTrmsCommInq.CoinTknCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+	ret.TrmsComm = fixedFee
 
 	return true, "", "", ret
 }
@@ -1258,6 +1311,14 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 	if err := db.Create(&MmbBlk).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbBlk-->Create", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700019, err.Error())
+		return false, bcnmafiacommon.E000700019, bcnmafiacommon.E000700019Msg
+	}
+
+	// 차단회원이 친구추가 되어있으면 친구삭제
+	err := db.Where("mmb_reg_id = ? AND mmb_frnd_reg_id = ?", pMmbInfo.MmbRegId, BlkRegId).Delete(dbmlmafiamem.MmbFrnd{}).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BlkMmbSettp-->frndList-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700031, err.Error())
 		return false, bcnmafiacommon.E000700019, bcnmafiacommon.E000700019Msg
 	}
 
@@ -1674,4 +1735,24 @@ func MmbNtryCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCar
 	}
 
 	return true, "", "", mmbNtryCartListReply
+}
+
+// LgnMainPoupInfoInq : 로그인 메인 팝업 정보 조회
+// @Summary :
+// @Description : 로그인 메인 화면 공지 팝업용
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq
+// @Return bool, string, string, bmlmafiamem.NotiMttrInfoReply
+func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupInfoReqInfo *bmlmafiacommon.LgnMainPoupInfoReqInfo) (bmlmafiacommon.LgnMainPoupInfoReplyInfo, bool, string, string) {
+
+	var lgnMainPoupInfoReplyInfo bmlmafiacommon.LgnMainPoupInfoReplyInfo
+
+	dbNotiMttrInfo := db.Select("noti_no as poup_id, noti_title, noti_ctt").Table("noti_mttr").Where("noti_strdt <= now()").Where("noti_enddt >= now()").Where("main_bltn_yn = 'Y'")
+
+	if err := dbNotiMttrInfo.Find(&lgnMainPoupInfoReplyInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnMainPoupInfoInq-->noti_mttr", dbNotiMttrInfo.Error.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+		return lgnMainPoupInfoReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	return lgnMainPoupInfoReplyInfo, true, "", ""
 }

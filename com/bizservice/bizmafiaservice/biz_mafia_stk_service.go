@@ -342,6 +342,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 		totRwrdQnt   decimal.Decimal // 총 보상 수량
 		totWitdrQnt  decimal.Decimal // 총 지급 수량
 		witdrPosbQnt decimal.Decimal // 인출 가능 수량
+		baseDec      int64           = 0
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -388,6 +389,15 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 	// 인출가능토큰수량
 	witdrPosbQnt = totRwrdQnt.Sub(totWitdrQnt)
 
+	// 0 decimal 파싱
+	zeroWon := decimal.NewFromInt(baseDec)
+
+	// 인출가능토큰수량이 0보다 클때만 인출가능
+	if witdrReqCoinTknQnt.Cmp(zeroWon) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->witdrPosbQnt < witdrReqCoinTknQnt")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000017)
+		return false, bcnmafiacommon.E001000017, bcnmafiacommon.E001000017Msg
+	}
 	// 인출가능토큰수량 >= 인출요청코인토큰수량 인 경우에만 인출가능
 	if (witdrPosbQnt.Cmp(witdrReqCoinTknQnt) == 0) || (witdrPosbQnt.Cmp(witdrReqCoinTknQnt) == 1) {
 
@@ -455,13 +465,13 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrPtclReply) {
 	var resp bmlmafiastk.StkRwrdWitdrPtclReply
 
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq ASC"))
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq DESC"))
 	d1 = d1.Select("witdr_reqdt, witdr_cpldt, witdr_coin_tkn_qnt")
 	d1 = d1.Table("mmb_stk_rwrd_witdr")
 	d1 = d1.Where("mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")
 	if err := d1.Scan(&resp.RwrdWitdrPtclList).Error; err != nil {
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, "StkRwrdWitdrPtclInq-->RwrdWitdrPtclList-->Scan", err.Error())
-		utility.PrintLog(pMmbInfo.SessionToken, pMmbInfo.MmbNo, bcncommon.SystemLogError, bcnmafiacommon.E001000016, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrPtclInq-->RwrdWitdrPtclList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000016, err.Error())
 		return false, bcnmafiacommon.E001000016, bcnmafiacommon.E001000016Msg, resp
 	}
 

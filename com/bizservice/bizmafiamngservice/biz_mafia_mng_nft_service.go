@@ -1302,8 +1302,8 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 		Trddy:           srvrTime,
 		TrscBlkchnDvCd:  nftCrdInfo.BlkchnDvCd,
 		TrscCoinTknCd:   "",
-		TrscCoinQnt:     decimal.Decimal{},       // 코인혹은 토큰
-		TrscCommCoinQnt: decimal.NewFromFloat(0), // 고정
+		TrscCoinQnt:     decimal.Zero, // 코인혹은 토큰
+		TrscCommCoinQnt: decimal.Zero, // 고정
 		TrscAmt:         0,
 		NftTknId:        nftCrdInfo.NftTknId,
 		PchTrsnId:       "",

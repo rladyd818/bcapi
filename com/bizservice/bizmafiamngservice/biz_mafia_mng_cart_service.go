@@ -603,8 +603,8 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		cp.ctt BltnCtt,
 		pc.coment Coment,
 		cc6.com_cd_nm ComentDclProcCd,
-		mnc.stop_strdt CartMmbStopStrdt,
-		mnc.stop_enddt CartMmbStopEnddt,
+		mnci.stop_strdt CartMmbStopStrdt,
+		mnci.stop_enddt CartMmbStopEnddt,
 		mpcdp.proc_ctt ProcCtt
 	`)
 	d1 = d1.Table(`post_coment pc`)
@@ -616,7 +616,7 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mpcd.mmb_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi2 ON mi2.mmb_reg_id = cp.mmb_reg_id`)
 	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi3 ON mi3.mmb_reg_id = pc.mmb_reg_id`)
-	d1 = d1.Joins(`LEFT OUTER JOIN mmb_ntry_cart mnc ON mi3.mmb_reg_id = mnc.mmb_reg_id AND mnc.cart_reg_id = cb.cart_reg_id `)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_ntry_cart mnci ON mi3.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_reg_id = cb.cart_reg_id `)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA013' AND use_yn = 'Y') cc1 ON cc1.com_cd = mpcd.coment_dcl_rsn_cd`)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA021' AND use_yn = 'Y') cc2 ON cc2.com_cd = mpcd.coment_dcl_st_cd`)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA009' AND use_yn = 'Y') cc3 ON cc3.com_cd = cp.post_st_cd`)
@@ -728,14 +728,14 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 	// 카르텔 회원 정지 - 기존 정지는 언더보스, 보스 공통코드를 제외한 카르텔정지 였다 정책이 필요함
 	case "CA02000002":
 		err = db.Exec(`
-				UPDATE mmb_ntry_cart mnc
+				UPDATE mmb_ntry_cart mnci
 				SET
-				mnc.cart_ntry_st_cd = 'CA00300005',
-				mnc.stop_strdt = DATE(?),
-				mnc.stop_enddt = DATE_ADD(DATE(?), INTERVAL 1 DAY),
-				mnc.moddt = ?,
-				mnc.modifr = ?
-				WHERE mnc.mmb_reg_id = ? AND mnc.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
+				mnci.cart_ntry_st_cd = 'CA00300005',
+				mnci.stop_strdt = DATE(?),
+				mnci.stop_enddt = DATE_ADD(DATE(?), INTERVAL 1 DAY),
+				mnci.moddt = ?,
+				mnci.modifr = ?
+				WHERE mnci.mmb_reg_id = ? AND mnci.cart_reg_id = (SELECT cart_reg_id FROM cart WHERE cart_no = ?)
 				`, pRequest.CartMmbStopStrdt, pRequest.CartMmbStopEnddt, srvrTime, pAdmnInfo.AdmnRegId, comentRegId, pRequest.CartNo).Error
 
 		if err != nil {
@@ -1137,8 +1137,8 @@ func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		mi2.ntrydt AS BltnMmbNtrydt,
 		cp.ctt AS BltnCtt,
 		mpdp.post_dcl_proc_cd AS PostDclProcCd,
-		mnc.stop_strdt AS CartMmbStopStrdt,
-		mnc.stop_enddt AS CartMmbStopEnddt,
+		mnci.stop_strdt AS CartMmbStopStrdt,
+		mnci.stop_enddt AS CartMmbStopEnddt,
 		mpdp.proc_ctt AS ProcCtt,
 		(SELECT com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = mi2.mmb_st_cd AND use_yn = "Y")       AS BltnMmbSt,
 		(SELECT com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cb.brd_st_cd AND use_yn = "Y")        AS PostSt,
@@ -1150,7 +1150,7 @@ func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN cart_brd cb ON cp.cart_brd_reg_id = cb.cart_brd_reg_id`)
 	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN cart c ON c.cart_reg_id = cb.cart_reg_id`)
 	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN mmb_info mi2 ON cp.mmb_reg_id = mi2.mmb_reg_id`)
-	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN mmb_ntry_cart mnc ON mnc.mmb_reg_id = mi2.mmb_reg_id AND mnc.cart_reg_id = c.cart_reg_id`)
+	dbPostDclInfo = dbPostDclInfo.Joins(`JOIN mmb_ntry_cart_info mnci ON mnci.mmb_reg_id = mi2.mmb_reg_id AND mnci.cart_reg_id = c.cart_reg_id`)
 	dbPostDclInfo = dbPostDclInfo.Joins(`LEFT OUTER JOIN mmb_post_dcl_proc mpdp ON cp.cart_post_reg_id = mpdp.cart_post_reg_id`)
 	dbPostDclInfo = dbPostDclInfo.Where(`mpd.cart_post_reg_id = (?)`, subQuery).Limit(1).Find(&resp)
 

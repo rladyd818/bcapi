@@ -5,8 +5,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/rs/zerolog"
-	"gorm.io/gorm/logger"
 	"io"
 	"io/ioutil"
 	"log"
@@ -15,11 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pinpoint-apm/pinpoint-go-agent"
+	"github.com/rs/zerolog"
+	"gorm.io/gorm/logger"
 
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	ethrpc "github.com/ethereum/go-ethereum/rpc"
+	"github.com/gin-contrib/requestid"
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis"
 	"github.com/gochain/web3"
@@ -39,8 +39,7 @@ import (
 	utility "bcapi/lib/utility"
 )
 
-var useConfig bmlcommon.SysUseConfig          // 환경설정
-var ppLogLvl string = bcncommon.PpLogLvlFatal // 핀포인트 로그 레벨
+var useConfig bmlcommon.SysUseConfig // 환경설정
 
 func init() {
 
@@ -49,41 +48,57 @@ func init() {
 
 	// 각종 로그레벨 기준 설정
 
-	// API request 미들웨어 로그 기준레벨 - 시스템로그가 워닝일 때, 미들웨어 로그 출력됨
-	utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
-
 	// gin 기본 모드 - release
-	gin.SetMode(gin.ReleaseMode)
-	gin.ForceConsoleColor()
-
-	// 각종 로그레벨
 	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
 		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
 		gin.SetMode(gin.DebugMode)
-
-		// 데이터베이스, 핀포인트 로그레벨
-		switch useConfig.SystemMode {
-		case bcncommon.SystemModeReal:
-			database.GormLogLvl = logger.Info
-			ppLogLvl = bcncommon.PpLogLvlError
-		case bcncommon.SystemModeDev:
-			database.GormLogLvl = logger.Info
-			ppLogLvl = bcncommon.PpLogLvlDebug
-		case bcncommon.SystemModeLocal:
-			database.GormLogLvl = logger.Info
-			ppLogLvl = bcncommon.PpLogLvlInfo
-		}
+	} else {
+		gin.SetMode(gin.ReleaseMode)
 	}
+	gin.ForceConsoleColor()
 
-	// zerolog level
-	utility.SystemLogModeToLevel = map[string]zerolog.Level{
-		bcncommon.SystemLogTrace: zerolog.TraceLevel,
-		bcncommon.SystemLogDebug: zerolog.DebugLevel,
-		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
-		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
-		bcncommon.SystemLogError: zerolog.ErrorLevel,
-		bcncommon.SystemLogFatal: zerolog.FatalLevel,
-		bcncommon.SystemLogPanic: zerolog.PanicLevel,
+	// 로그 모드에 따른 각종 로그 기준레벨 - PrintLog()는 레벨이 warning 이상부터 json 로그 출력됨. 이하는 일반문자열 출력
+	switch useConfig.SystemLogMode {
+	case bcncommon.SystemLogTrace:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug // API request 미들웨어 로그 기준레벨
+		database.GormLogLvl = logger.Info                       // gorm log level
+		utility.PpLogLvl = utility.PpLogLvlInfo                 // pin-point log level
+		utility.ZeroLogLvl = zerolog.TraceLevel                 // zerolog level
+	case bcncommon.SystemLogDebug:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlDebug
+		utility.ZeroLogLvl = zerolog.DebugLevel
+	case bcncommon.SystemLogInfo:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlDebug
+		utility.ZeroLogLvl = zerolog.InfoLevel
+	case bcncommon.SystemLogWarn:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.WarnLevel
+	case bcncommon.SystemLogError:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.ErrorLevel
+	case bcncommon.SystemLogFatal:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.FatalLevel
+	case bcncommon.SystemLogPanic:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Info
+		utility.PpLogLvl = utility.PpLogLvlFatal
+		utility.ZeroLogLvl = zerolog.TraceLevel
+	default:
+		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
+		database.GormLogLvl = logger.Error
+		utility.PpLogLvl = utility.PpLogLvlError
+		utility.ZeroLogLvl = zerolog.ErrorLevel
 	}
 
 	// zerolog 초기화
@@ -91,35 +106,14 @@ func init() {
 }
 
 func main() {
+	var apmManager utility.PinpointManager
+	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
+	utility.ApmManager(&apmManager).NewAgent()
 
-	hostname, err := os.Hostname()
-	if err != nil {
-		log.Fatal("hostname err", err)
-	}
+	defer apmManager.Agent.Shutdown()
 
-	opts := []pinpoint.ConfigOption{
-		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", useConfig.SystemRunMode, useConfig.SystemMode)),
-		pinpoint.WithAgentId(hostname),
-	}
-
-	opts = append(opts, pinpoint.WithCollectorHost(useConfig.Host))
-
-	// 로그레벨
-	opts = append(opts, pinpoint.WithLogLevel(ppLogLvl))
-	// 시스템 로그를 출력하지 않을 때는 핀포인트 로그의 fatal 레벨 이상만 출력
-	if strings.Compare(useConfig.SystemLogFlag, "N") == 0 {
-		opts = append(opts, pinpoint.WithLogLevel(bcncommon.PpLogLvlFatal))
-	}
-
-	cfg, _ := pinpoint.NewConfig(opts...)
-	agent, err := pinpoint.NewAgent(cfg)
-
-	if err != nil {
-		log.Println("pinpoint agent start err", err)
-	}
-	defer agent.Shutdown()
-
-	ginEngine := gin.Default() // Gin 엔진 생성
+	ginEngine := gin.Default()     // Gin 엔진 생성
+	ginEngine.Use(requestid.New()) // gin request id
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 
@@ -242,11 +236,20 @@ func main() {
 		// 초기 업무지갑용 키 설정
 		setBizWltRedisKeys()
 
-		// db 생성
-		db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		db := gormManager.GetDB()
 
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
@@ -301,7 +304,7 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		ginEngine.Use(database.Inject(&gormManager))
 		mafiaapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
@@ -331,11 +334,20 @@ func main() {
 		// 초기 업무지갑용 키 설정
 		setBizWltRedisKeys()
 
-		// db 생성
-		db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
+
+		db := gormManager.GetDB()
 
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
@@ -388,7 +400,7 @@ func main() {
 
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
-		ginEngine.Use(database.Inject(db))
+		ginEngine.Use(database.Inject(&gormManager))
 		mafiamngapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
@@ -418,15 +430,23 @@ func main() {
 		batch.SetLogFunc(utility.PrintLog) // set logger
 		b := batch.NewBatch(nil)           // new batch
 
-		// db 생성
-		db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
+		// sqlDB 생성
+		var gormManager database.GormManager
+		ok := gormManager.SetSql(useConfig.DataBaseTarget)
+		if !ok {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
+		}
+
+		// gormDB 생성
+		err := gormManager.Initialize(database.GormLogLvl)
 		if err == nil {
-			b.Use("db", db)
+			b.Use("db", gormManager.GetDB())
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 			// return
 		}
 
+		db := gormManager.GetDB()
 		// 서버실행시 최초 1회 실행
 		klaytnsdkservice.GetLatestAbiMap(db)
 

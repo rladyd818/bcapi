@@ -1141,26 +1141,29 @@ func MmbMgntCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	crdValid = db.Select(`c.cart_reg_id
 								, c.cart_no 			CartNo
 								, c.cart_nm 			CartNm
-								, mnc.cart_ntry_st_cd
+								, mnci.cart_ntry_st_cd
 								, ccist.com_cd_nm 		NtryStNm
-								, mnc.cart_mmb_grd_cd
-								, ccigrd.com_cd_nm 		CartMmbGrdNm
-								, mnc.cart_acqs_scor 	AcqsScor
-								, mnc.ntry_aprdt 		NtryAprdt
-								, mnc.wtddt Wtddt
-								, mnc.nrst_vistdt 		NrstVistdt
-								, mnc.vist_tcnt 		VistTcnt
+								, mnci.cart_mmb_grd_reg_id
+								, cmg.cart_mmb_dv_cd
+								, cmg.cart_mmb_grd_no
+							 	, cmg.cart_mmb_grd_nm	CartMmbGrdNm
+								, mnci.cart_acqs_scor 	AcqsScor
+								, mnci.ntry_aprdt 		NtryAprdt
+								, mnci.wtddt Wtddt
+								, mnci.nrst_vistdt 		NrstVistdt
+								, mnci.vist_tcnt 		VistTcnt
+								, cmg.use_yn
 								`).
 		Table(`mmb_info mi`).
-		Joins(`inner join mmb_ntry_cart mnc
-					on mi.mmb_reg_id = mnc.mmb_reg_id
+		Joins(`inner join mmb_ntry_cart_info mnci
+					on mi.mmb_reg_id = mnci.mmb_reg_id
 					and mi.mmb_no = ?`, pRequest.MmbNo).
+		Joins(`inner join cart_mmb_grd cmg
+                    on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
 		Joins(`inner join cart c
-					on c.cart_reg_id = mnc.cart_reg_id`).
+					on c.cart_reg_id = mnci.cart_reg_id`).
 		Joins(`inner join com_cd_info ccist
-					on ccist.com_cd = mnc.cart_ntry_st_cd`).
-		Joins(`inner join com_cd_info ccigrd
-					on ccigrd.com_cd = mnc.cart_mmb_grd_cd`)
+					on ccist.com_cd = mnci.cart_ntry_st_cd`)
 	err = crdValid.Scan(&carts).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartListInq --> Scan(&carts)", bcnmafiamngcommon.ME000301018, bcnmafiamngcommon.ME000301018Caus, bcnmafiamngcommon.ME000301018Msg, err)
@@ -1307,12 +1310,12 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 								, date_format(cp.moddt, '%Y-%m-%d') Moddt
 								`).
 		Table(`mmb_info mi`).
-		Joins(`inner join mmb_ntry_cart mnc
-					on mi.mmb_reg_id = mnc.mmb_reg_id
+		Joins(`inner join mmb_ntry_cart_info mnci
+					on mi.mmb_reg_id = mnci.mmb_reg_id
 					and mi.mmb_no = ?
 					and mi.nick like ? escape ?`, pRequest.MmbNo, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`inner join cart c
-					on c.cart_reg_id = mnc.cart_reg_id
+					on c.cart_reg_id = mnci.cart_reg_id
 					and c.cart_no = ?`, pRequest.CartNo).
 		Joins(`inner join cart_brd cb
 					on cb.cart_reg_id = c.cart_reg_id
@@ -1391,11 +1394,11 @@ func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 								, date_format(cp.moddt, '%Y-%m-%d') Moddt
 								`).
 		Table(`mmb_info mi`).
-		Joins(`inner join mmb_ntry_cart mnc
-					on mi.mmb_reg_id = mnc.mmb_reg_id
+		Joins(`inner join mmb_ntry_cart mnci
+					on mi.mmb_reg_id = mnci.mmb_reg_id
 					and mi.mmb_no = ?`, pRequest.MmbNo).
 		Joins(`inner join cart c
-					on c.cart_reg_id = mnc.cart_reg_id
+					on c.cart_reg_id = mnci.cart_reg_id
 					and c.cart_no = ?`, pRequest.CartNo).
 		Joins(`inner join cart_brd cb
 					on cb.cart_reg_id = c.cart_reg_id
@@ -1830,7 +1833,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		err      error
 	)
 
-	crdValid = db.Select(`mnc.mmb_reg_id
+	crdValid = db.Select(`mnci.mmb_reg_id
 								, mi.nick
 								, date_format(mcsah.acqtdt, '%Y-%m-%d') Acqtdt
 								, mcsah.scor_acqs_cd
@@ -1838,11 +1841,11 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 								, mcsah.acqs_scor 						Scor
 								`).
 		Table(`mmb_info mi`).
-		Joins(`inner join mmb_ntry_cart mnc
-					on mi.mmb_reg_id = mnc.mmb_reg_id
+		Joins(`inner join mmb_ntry_cart mnci
+					on mi.mmb_reg_id = mnci.mmb_reg_id
 					and mi.mmb_no = ?`, pRequest.MmbNo).
 		Joins(`inner join cart c
-					on c.cart_reg_id = mnc.cart_reg_id
+					on c.cart_reg_id = mnci.cart_reg_id
 					and c.cart_no = ?`, pRequest.CartNo).
 		Joins(`inner join mmb_cart_scor_acqs_hist mcsah
 					on c.cart_reg_id = mcsah.cart_reg_id
@@ -1883,13 +1886,13 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 			totScor = "0"
 		}
 	} else {
-		crdValid = db.Select(`mnc.cart_acqs_scor`).
+		crdValid = db.Select(`mnci.cart_acqs_scor`).
 			Table(`mmb_info mi`).
-			Joins(`inner join mmb_ntry_cart mnc
-					on mi.mmb_reg_id = mnc.mmb_reg_id
+			Joins(`inner join mmb_ntry_cart mnci
+					on mi.mmb_reg_id = mnci.mmb_reg_id
 					and mi.mmb_no = ?`, pRequest.MmbNo).
 			Joins(`inner join cart c
-					on c.cart_reg_id = mnc.cart_reg_id
+					on c.cart_reg_id = mnci.cart_reg_id
 					and c.cart_no = ?`, pRequest.CartNo)
 		err = crdValid.Limit(1).Find(&totScor).Error
 		if err != nil {

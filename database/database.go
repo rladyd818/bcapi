@@ -1,8 +1,10 @@
 package database
 
 import (
+	"bcapi/lib/utility"
 	"database/sql"
 	"log" // "github.com/sirupsen/logrus"
+	"strings"
 	"time"
 
 	ppgorm "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gorm"
@@ -10,41 +12,112 @@ import (
 
 	// user:password@cloudsql(project:zone:instanceId)/database
 	//_ "github.com/GoogleCloudPlatform/cloudsql-proxy/proxy/dialers/mysql"
+	bcncommon "bcapi/com/bizconst/common"
+
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	"gorm.io/gorm/schema"
 )
 
-var GormLogLvl logger.LogLevel = logger.Silent // 데이터베이스 로그 레벨
+const (
+	DBTypePure     = "0"
+	DBTypePinpoint = "1"
+)
 
-// Initialize initializes the database
-func Initialize(target string, lvl logger.LogLevel) (*gorm.DB, error) {
-	// log.Println("DB LOG S----------------------------------------------------------------------")
-	// log.Println("Database Initialize Start")
+var GormLogLvl logger.LogLevel // 데이터베이스 로그 레벨
 
-	dbConfig := target
-	gormConfig := &gorm.Config{NamingStrategy: schema.NamingStrategy{SingularTable: true}}
+type GormManager struct {
+	db     *gorm.DB
+	sqlDB  *sql.DB
+	dbType string // "0":normal gorm, "1":pinpoint-gorm
+	target string
+}
 
+func (g *GormManager) SetSql(target string) bool {
 	// set mysql-pinpoint db
-	ppdb, err := sql.Open("mysql-pinpoint", dbConfig)
-	if nil != err {
-		panic(err)
+	ppSqlOk := g.SetPPSql(target)
+	if !ppSqlOk {
+		// set mysql db
+		pureSqlOk := g.SetPureSql(target)
+		if !pureSqlOk {
+			return false
+		}
 	}
 
-	gormConfig = &gorm.Config{Logger: logger.Default.LogMode(lvl)}
+	return true
+}
 
-	db, err := ppgorm.Open(mysql.New(mysql.Config{Conn: ppdb}), gormConfig)
+func (g *GormManager) SetPPSql(target string) bool {
+	var sqlDB *sql.DB
+	sqlDB, err := sql.Open("mysql-pinpoint", target)
 	if err != nil {
-		log.Println("Database Initialize  Error :", err)
-		panic(err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SetSql->sql.Open(mysql-pinpoint)", err.Error())
+		return false
+	}
+
+	g.SetDBType(DBTypePinpoint)
+	g.target = target
+	g.sqlDB = sqlDB
+
+	return true
+}
+
+func (g *GormManager) SetPureSql(target string) bool {
+	var sqlDB *sql.DB
+	sqlDB, err := sql.Open("mysql", target)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SetSql->sql.Open(mysql)", err.Error())
+		return false
+	}
+
+	g.SetDBType(DBTypePure)
+	g.target = target
+	g.sqlDB = sqlDB
+
+	return true
+}
+
+func (g *GormManager) Initialize(lvl logger.LogLevel) error {
+	if lvl == 0 {
+		lvl = logger.Error
+	}
+
+	gormConfig := &gorm.Config{
+		NamingStrategy: schema.NamingStrategy{SingularTable: true},
+		Logger:         logger.Default.LogMode(lvl),
+	}
+
+	recoverFn := g.makeInitRecover(lvl)
+
+	defer func() {
+		if r := recover(); r != nil {
+			recoverFn()
+		}
+	}()
+
+	var db *gorm.DB
+	switch g.GetDBType() {
+	case DBTypePure:
+		puredb, err := gorm.Open(mysql.New(mysql.Config{Conn: g.sqlDB}), gormConfig)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "Initialize->gorm.Open", err.Error())
+			return err
+		}
+		db = puredb
+	case DBTypePinpoint:
+		ppdb, err := ppgorm.Open(mysql.New(mysql.Config{Conn: g.sqlDB}), gormConfig)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "Initialize->ppgorm.Open", err.Error())
+			return err
+		}
+		db = ppdb
+	default:
 	}
 
 	sqlDB, err := db.DB()
-
 	if err != nil {
-		log.Println("Database sqlDB  Error :", err)
-		panic(err)
+		return err
 	}
 
 	sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
@@ -55,8 +128,89 @@ func Initialize(target string, lvl logger.LogLevel) (*gorm.DB, error) {
 
 	db.Set("gorm:table_options", "charset=utf8mb4")
 
-	// log.Println("Database Initialize End")
-	// log.Println("DBL LOG E----------------------------------------------------------------------")
+	g.db = db
 
-	return db, err
+	return err
 }
+
+func (g *GormManager) GetDBType() string {
+	return g.dbType
+}
+
+func (g *GormManager) SetDBType(dbType string) bool {
+	if strings.Compare(g.dbType, dbType) == 0 {
+		return true
+	}
+
+	switch dbType {
+	case DBTypePure:
+	case DBTypePinpoint:
+	default:
+		return false
+	}
+
+	g.dbType = dbType
+	return true
+}
+
+func (g *GormManager) GetDB() *gorm.DB {
+	return g.db
+}
+
+func (g *GormManager) makeInitRecover(lvl logger.LogLevel) func() {
+	return func() {
+		if strings.Compare(g.GetDBType(), DBTypePinpoint) == 0 {
+			sqlDB, err := sql.Open("mysql", g.target)
+			if err != nil {
+				log.Println("GormManager initialize recover failed", err.Error())
+			}
+
+			g.sqlDB = sqlDB
+			g.SetDBType(DBTypePure)
+			g.Initialize(lvl)
+		}
+	}
+}
+
+// // Initialize initializes the database
+// func Initialize(target string, lvl logger.LogLevel) (*gorm.DB, error) {
+// 	// log.Println("DB LOG S----------------------------------------------------------------------")
+// 	// log.Println("Database Initialize Start")
+
+// 	dbConfig := target
+// 	gormConfig := &gorm.Config{NamingStrategy: schema.NamingStrategy{SingularTable: true}}
+
+// 	// set mysql-pinpoint db
+// 	ppdb, err := sql.Open("mysql-pinpoint", dbConfig)
+// 	if nil != err {
+// 		panic(err)
+// 	}
+
+// 	gormConfig = &gorm.Config{Logger: logger.Default.LogMode(lvl)}
+
+// 	db, err := ppgorm.Open(mysql.New(mysql.Config{Conn: ppdb}), gormConfig)
+// 	if err != nil {
+// 		log.Println("Database Initialize  Error :", err)
+// 		panic(err)
+// 	}
+
+// 	sqlDB, err := db.DB()
+
+// 	if err != nil {
+// 		log.Println("Database sqlDB  Error :", err)
+// 		panic(err)
+// 	}
+
+// 	sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
+// 	sqlDB.SetMaxIdleConns(10)
+// 	sqlDB.SetMaxOpenConns(100)
+
+// 	log.Println("Database Initialize  sqlDB.Stats() :", sqlDB.Stats())
+
+// 	db.Set("gorm:table_options", "charset=utf8mb4")
+
+// 	// log.Println("Database Initialize End")
+// 	// log.Println("DBL LOG E----------------------------------------------------------------------")
+
+// 	return db, err
+// }

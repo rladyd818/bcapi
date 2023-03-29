@@ -3,6 +3,7 @@ package mafiamngapi
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/gin-contrib/requestid"
 	"io/ioutil"
 	"strings"
 
@@ -224,6 +225,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiEvt.POST("/eventvoteinfosave", evntVotInfoSave)                                  // W-MNG-EVT-05-002	이벤트 투표 정보 저장
 	}
 
+	//rgUninCrdAutoStk := r.Group("/unioncardautomationstakg").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	//{
+	//	rgUninCrdAutoStk.POST("/manualstk", UninCrdAutoStkReq) // 유니온카드 자동 스테이킹 작업
+	//}
 }
 
 // GetMngMemInfo : 관리자 정보 조회
@@ -337,6 +342,7 @@ func Validator() gin.HandlerFunc {
 		// 관리자 정보 조회시 사라진 세션토큰 다시 입력
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
+		admnInfo.ReqId = requestid.Get(c)
 		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
 
@@ -385,6 +391,7 @@ func FileValidator() gin.HandlerFunc {
 			return
 		}
 
+		admnInfo.ReqId = requestid.Get(c)
 		c.Set("admnInfo", admnInfo)
 		c.Next()
 	}

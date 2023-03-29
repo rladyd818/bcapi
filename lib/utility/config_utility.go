@@ -4,10 +4,11 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"fmt"
-	"gopkg.in/yaml.v2"
 	"io/ioutil"
 	"os"
 	"path/filepath"
+
+	"gopkg.in/yaml.v2"
 )
 
 var useConfig bmlcommon.SysUseConfig
@@ -58,12 +59,16 @@ func GetConfig() bmlcommon.SysUseConfig {
 	useConfig.SystemMode = config.SystemMode       // 시스템 모드
 
 	// 시스템 모드 별 설정
-	var targetService = map[string]bmlcommon.Service{
-		bcncommon.SystemModeReal:  config.RealService,
-		bcncommon.SystemModeDev:   config.DevService,
-		bcncommon.SystemModeLocal: config.LocalService,
+	var targetService bmlcommon.Service
+	switch config.SystemMode {
+	case bcncommon.SystemModeReal:
+		targetService = config.RealService
+	case bcncommon.SystemModeDev:
+		targetService = config.DevService
+	case bcncommon.SystemModeLocal:
+		targetService = config.LocalService
 	}
-	useConfig = convertService(targetService[config.SystemMode], &useConfig)
+	useConfig = convertService(targetService, &useConfig)
 
 	// 시스템 환경변수 다시적용 - 위 convertService()에서 로드한 값들을 덮어씌움
 	useConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
@@ -162,6 +167,9 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.SecretName = service.SecretManagerInfo.SecretName
 	useConfig.SecretAccessKey = service.SecretManagerInfo.SecretAccessKey
 	useConfig.SecretSecretKey = service.SecretManagerInfo.SecretSecretKey
+
+	useConfig.PgBaseUrl = service.PgInfo.PgBaseUrl
+	useConfig.PgTestYn = service.PgInfo.PgTestYn
 
 	useConfig.KafkaNodes = service.KafkaInfo.KafkaNodes
 

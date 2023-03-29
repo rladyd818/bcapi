@@ -6,6 +6,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
@@ -72,7 +73,10 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
 		// 등급 갱신
 		if resultFlag {
-			reply.RnwCartGrdInfo = bizmafiaservice.RnwCartMmbGrd(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq).CartNo)
+			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq).CartNo,
+			})
 		}
 
 		// 정상 처리 및 오류 정보 회신
