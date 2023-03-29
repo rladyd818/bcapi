@@ -1638,7 +1638,7 @@ func sendSmsForJoin(pMmbInfo bmlmafiamem.MmbInfo, cphoneNo string, authKey strin
 	// 요청생성
 	request, err = http.NewRequest(http.MethodPost, authCnfgrn.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
-		return enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E001400016, bcnmafiacommon.E001400016Caus, bcnmafiacommon.E001400016Msg, err)
+		return enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E000400069, bcnmafiacommon.E000400069Caus, bcnmafiacommon.E000400069Msg, err)
 	}
 
 	// 요청경로
@@ -1659,7 +1659,7 @@ func sendSmsForJoin(pMmbInfo bmlmafiamem.MmbInfo, cphoneNo string, authKey strin
 	defer func(Body io.ReadCloser) {
 		err := Body.Close()
 		if err != nil {
-			enc = enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> client.Do(request)", bcnmafiacommon.E001400015, bcnmafiacommon.E001400015Caus, bcnmafiacommon.E001400015Msg, err)
+			enc = enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> client.Do(request)", bcnmafiacommon.E000400069, bcnmafiacommon.E000400069Caus, bcnmafiacommon.E000400069Msg, err)
 			return
 		}
 	}(res.Body)

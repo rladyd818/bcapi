@@ -180,6 +180,8 @@ func KlytStkRlsReq(c *gin.Context) {
 // @Failure 400 {string}
 func StkMainInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	client := c.MustGet("client").(web3.Client)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -192,11 +194,32 @@ func StkMainInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		client := c.MustGet("client").(web3.Client)
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.StkMainInfoInqReqInfo(db, reqInfo.D.(*bmlmafiastk.StkMainInfoInq), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiastk.StkMainInfoInq_v2)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.StkMainInfoInqReqInfo_v2(db, reqInfo.D.(*bmlmafiastk.StkMainInfoInq_v2), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -278,6 +301,7 @@ func StkNftListInqReq(c *gin.Context) {
 // @Failure 400 {string}
 func StkHistListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -290,9 +314,32 @@ func StkHistListInqReq(c *gin.Context) {
 			return
 		}
 
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.StkHistListInqReqInfo(db, reqInfo.D.(*bmlmafiastk.StkHistListInq), mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiastk.StkHistListInq_v2)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.StkHistListInqReqInfo_v2(db, reqInfo.D.(*bmlmafiastk.StkHistListInq_v2), mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
