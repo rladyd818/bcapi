@@ -465,7 +465,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrPtclReply) {
 	var resp bmlmafiastk.StkRwrdWitdrPtclReply
 
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq ASC"))
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq DESC"))
 	d1 = d1.Select("witdr_reqdt, witdr_cpldt, witdr_coin_tkn_qnt")
 	d1 = d1.Table("mmb_stk_rwrd_witdr")
 	d1 = d1.Where("mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")
@@ -495,7 +495,7 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	dbStkHist = dbStkHist.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkHist = dbStkHist.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
 	dbStkHist = dbStkHist.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbStkHist = dbStkHist.Scopes(utility.MblePaginate(int(pStkHistListInq.PageNo), int(pStkHistListInq.Pagerecnum), "regdt ASC"))
+	dbStkHist = dbStkHist.Scopes(utility.MblePaginate(int(pStkHistListInq.PageNo), int(pStkHistListInq.Pagerecnum), "regdt DESC"))
 	dbStkHist = dbStkHist.Scan(&ret.StkNftCrdRwrdList)
 	if err := dbStkHist.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkHistListInqReqInfo-->Scan", err.Error())
