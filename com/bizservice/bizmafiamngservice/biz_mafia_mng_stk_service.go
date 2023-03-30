@@ -263,3 +263,39 @@ func UninCrdStkRwrdWitdrListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.Admn
 
 	return true, "", "", ret
 }
+
+// StkRwrdHistListInqReqInfo : 스테이킹 보상 이력 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkRwrdHistListInq *bmlmafiamngstk.StkRwrdHistListInq
+// @Return bool, string, string, bmlmafiamngstk.StkRwrdHistListInqReply
+func StkRwrdHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkRwrdHistListInq *bmlmafiamngstk.StkRwrdHistListInq) (bool, string, string, bmlmafiamngstk.StkRwrdHistListInqReply) {
+	var ret bmlmafiamngstk.StkRwrdHistListInqReply
+
+	dbStkHistInfo := db.Select(`
+		nc.nft_crd_no,
+		DATE_FORMAT(mncsr.paym_cpldt, '%Y-%m-%d %H:%i') as paym_cpldt,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mncsr.rwrd_blkchn_dv_cd) as blkchn_dv_nm,
+		mncsr.rwrd_coin_qnt as paym_coin_tkn_qnt
+	`)
+	dbStkHistInfo = dbStkHistInfo.Table("mmb_nft_crd_stk_rwrd mncsr")
+	dbStkHistInfo = dbStkHistInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mncsr.mmb_reg_id")
+	dbStkHistInfo = dbStkHistInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
+	dbStkHistInfo = dbStkHistInfo.Where("mi.mmb_no = ? AND mncsr.rwrd_blkchn_dv_cd = ? AND mncsr.rwrd_coin_tkn_cd = ?", pStkRwrdHistListInq.MmbNo, pStkRwrdHistListInq.BlkchnDvCd, pStkRwrdHistListInq.CoinTknCd)
+	dbStkHistInfo = dbStkHistInfo.Order("mncsr.regdt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pStkRwrdHistListInq.PageNo, pStkRwrdHistListInq.Pagerecnum, &ret.StkRwrdHistList)
+	if err != nil {
+		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, "StkRwrdHistListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001, err.Error())
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngstk.StkRwrdHistListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.StkRwrdHistList == nil {
+		ret.StkRwrdHistList = make([]bmlmafiamngstk.StkRwrdHist, 0)
+	}
+
+	return true, "", "", ret
+}
