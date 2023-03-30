@@ -1,0 +1,90 @@
+package kafkasdkservice
+
+import (
+	bmlcommon "bcapi/com/bizmodels/common"
+	kfkbmlcommon "bcapi/lib/kafkasdk/bizmodels/common"
+	"bcapi/lib/utility"
+	"context"
+	"github.com/segmentio/kafka-go"
+	"log"
+	"time"
+)
+
+var useConfig bmlcommon.SysUseConfig
+
+func init() {
+	useConfig = utility.GetConfig()
+}
+
+// NewKafkaReadWriter : pub/sub용 클라이언트 생성 / 클라이언트 생성 이후 발행된 메시지부터 소비
+func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
+	var kc = &kfkbmlcommon.KafkaReadWriter{}
+
+	kw := &kfkbmlcommon.KafkaWriter{
+		Writer: &kafka.Writer{
+			Addr:                   kafka.TCP(useConfig.KafkaNodes...),
+			AllowAutoTopicCreation: false,
+			Topic:                  topic,
+			BatchTimeout:           50 * time.Millisecond, // default 1s -> 100ms
+		},
+		Send: make(chan kafka.Message),
+	}
+
+	kr := &kfkbmlcommon.KafkaReader{
+		Reader: kafka.NewReader(kafka.ReaderConfig{
+			Brokers:  useConfig.KafkaNodes,
+			Topic:    topic,
+			MinBytes: 10e3,                  // 10KB
+			MaxBytes: 10e6,                  // 10MB
+			MaxWait:  50 * time.Millisecond, // default 10s -> 100ms (MinBytes 이하인 경우 polling 최대 대기 시간)
+		}),
+	}
+
+	// 입장 이후의 메시지를 소비할 수 있도록 offset 최신화
+	if err := SetOffsetAtLast(kr); err != nil {
+		log.Println("NewKafkaReadWriter -> SetOffsetAtLast error : ", err)
+		return nil, err
+	}
+
+	kc.KafkaWriter = kw
+	kc.KafkaReader = kr
+
+	return kc, nil
+}
+
+func Consume(kr *kfkbmlcommon.KafkaReader) kafka.Message {
+	kMsg, _ := kr.Reader.ReadMessage(context.Background())
+	return kMsg
+}
+
+func Produce(kw *kfkbmlcommon.KafkaWriter, kMsg kafka.Message) {
+	kw.Writer.WriteMessages(context.Background(), kMsg)
+}
+
+// Close : NewKafkaReadWriter 종료
+func Close(kc *kfkbmlcommon.KafkaReadWriter) {
+	if err := kc.KafkaReader.Reader.Close(); err != nil {
+		log.Println("KafkaReader Close error", err)
+
+	}
+
+	if err := kc.KafkaWriter.Writer.Close(); err != nil {
+		log.Println("KafkaWriter Close error", err)
+	}
+}
+
+// SetOffsetAtFirst : 토픽의 첫번째 레코드 부터 소비하도록 offset 설정
+func SetOffsetAtFirst(kr *kfkbmlcommon.KafkaReader) error {
+	if err := kr.Reader.SetOffset(kafka.FirstOffset); err != nil {
+		return err
+	}
+	return nil
+}
+
+// SetOffsetAtLast : 토픽의 마지막 레코드 이후부터 소비하도록 offset 설정
+func SetOffsetAtLast(kr *kfkbmlcommon.KafkaReader) error {
+	if err := kr.Reader.SetOffset(kafka.LastOffset); err != nil {
+		return err
+	}
+	return nil
+}
