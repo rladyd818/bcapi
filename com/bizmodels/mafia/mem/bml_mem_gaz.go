@@ -1,5 +1,7 @@
 package mem
 
+import "bcapi/lib/utility"
+
 // MpagMainInfoReq : 마이페이지메인정보요청
 type MpagMainInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -223,11 +225,11 @@ type NotiMttrList struct {
 	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
 }
 
-//// NotiMttrListReply : 공지사항목록회신
-//type NotiMttrListReply struct {
-//	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
-//	PageInfo     *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
-//}
+// NotiMttrListReply : 공지사항목록회신
+type NotiMttrListReply struct {
+	NotiMttrList []NotiMttrList          `json:"notice_mttrs_list"` //공지사항목록
+	PageInfo     *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
+}
 
 // NotiMttrInfoReq : 공지사항정보요청
 type NotiMttrInfoReq struct {
@@ -258,8 +260,10 @@ type CtgrListReply struct {
 
 // FaqCtgrListReq : FAQ카테고리별FAQ목록요청
 type FaqCtgrListReq struct {
-	MmbNo string `json:"member_number" binding:"required"` //회원번호
-	FaqNo int64  `json:"faq_number" binding:"required"`    //FAQ번호
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	FaqNo      int64  `json:"faq_number" binding:"required"`    //FAQ번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
 // FAQ카테고리별FAQ정보회신 : FAQ목록
@@ -270,7 +274,8 @@ type FaqList struct {
 
 // FaqCtgrListReply : FAQ카테고리별FAQ목록회신
 type FaqCtgrListReply struct {
-	FaqList []FaqList `json:"faq_list"` //FAQ목록
+	FaqList  []FaqList               `json:"faq_list"`  //FAQ목록
+	PageInfo *utility.SimplyPageInfo `json:"page_info"` //페이지정보
 }
 
 // FaqCtgrInfoReq : FAQ카테고리별FAQ정보요청
@@ -335,5 +340,6 @@ type MmbNotcList struct {
 
 // MmbNotcListReply : 회원알림목록회신
 type MmbNotcListReply struct {
-	MmbNotcList []MmbNotcList `json:"member_note_list"` //회원알림목록
+	MmbNotcList []MmbNotcList           `json:"member_note_list"` //회원알림목록
+	PageInfo    *utility.SimplyPageInfo `json:"page_info"`        //페이지정보
 }
