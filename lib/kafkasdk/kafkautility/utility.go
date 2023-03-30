@@ -56,14 +56,16 @@ func (kc *KafkaClient) DeleteTopic(targetTopic string) error {
 	return nil
 }
 
-func (kc *KafkaClient) Produce(topic string, msg string) {
+func (kc *KafkaClient) Produce(topic string, msg []byte) error {
 	kMsg := kafka.Message{
 		Topic: topic,
-		Value: []byte(msg),
+		Value: msg,
 	}
 	if _, err := kc.c.WriteMessages(kMsg); err != nil {
-		log.Println()
+		log.Println("Produce -> WriteMessages error : ", err)
+		return err
 	}
+	return nil
 }
 
 func getConnection() (*kafka.Conn, int) {

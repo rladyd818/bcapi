@@ -26,9 +26,9 @@ type IvsChannelInfo struct {
 
 func IvsInit() *IvsInfo {
 	return &IvsInfo{
-		AwsIvsRegion: "ap-northeast-2",
-		AwsAccessKey: "AKIARIOFCQYLUAGSZCAG",
-		AwsSecretKey: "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",
+		AwsIvsRegion: useConfig.AwsIvsRegion,
+		AwsAccessKey: useConfig.AwsIvsAccessKey,
+		AwsSecretKey: useConfig.AwsIvsSecretKey,
 		IvsClient:    &ivs.Client{},
 	}
 }
@@ -50,6 +50,11 @@ func (i *IvsInfo) SetConfigByKey() error {
 }
 
 func (i *IvsInfo) CreateIvsChannel(channelName string) (*IvsChannelInfo, error) {
+
+	if err := i.SetConfigByKey(); err != nil {
+		log.Println("CreateIvsChannel -> SetConfigByKey -> ivsInfo :", i)
+		return nil, err
+	}
 
 	cci := &ivs.CreateChannelInput{
 		LatencyMode: types.ChannelLatencyModeLowLatency,
@@ -76,11 +81,10 @@ func (i *IvsInfo) CreateIvsChannel(channelName string) (*IvsChannelInfo, error) 
 	return ivsChannelInfo, nil
 }
 
-func GetIvsChannelArn(channelName string) (string, error) {
+func (i *IvsInfo) GetIvsChannelArn(channelName string) (string, error) {
 
-	ivsInfo := IvsInit()
-	if err := ivsInfo.SetConfigByKey(); err != nil {
-		log.Println("GetChannelArn -> SetConfigByKey -> ivsInfo :", ivsInfo)
+	if err := i.SetConfigByKey(); err != nil {
+		log.Println("GetChannelArn -> SetConfigByKey -> ivsInfo :", i)
 		return "", err
 	}
 
@@ -88,11 +92,28 @@ func GetIvsChannelArn(channelName string) (string, error) {
 		FilterByName: aws.String(channelName),
 	}
 
-	output, err := ivsInfo.IvsClient.ListChannels(context.Background(), input)
-	if err != nil || len(output.Channels) != 1 {
+	output, err := i.IvsClient.ListChannels(context.Background(), input)
+	if err != nil || output == nil {
 		log.Println("GetChannelArn -> ListChannels -> len(output):", len(output.Channels))
 		return "", errors.New(channelName + " find error..")
 	}
 
 	return *output.Channels[0].Arn, nil
+}
+
+func (i *IvsInfo) DeleteIvsChannel(channelName string) error {
+
+	arn, err := i.GetIvsChannelArn(channelName)
+
+	input := &ivs.DeleteChannelInput{
+		Arn: aws.String(arn),
+	}
+
+	_, err = i.IvsClient.DeleteChannel(context.Background(), input)
+	if err != nil {
+		log.Printf("error: %v", err)
+		return err
+	}
+
+	return nil
 }
