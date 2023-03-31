@@ -844,6 +844,8 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
 		}
 
+		//rsut, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700002/"+newCartNoInfo.NewCartNo+"")
+
 		// 카르텔 이미지 정보 생성
 		cartImg := dbmlmafiacart.CartImg{
 			CartRegId:    cartRegId,           //카르텔등록ID
@@ -1031,11 +1033,10 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartReg-->cartOpenRegId-->nil", resp)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartReg-->cartOpenRegId", bcncommon.E000100001+":"+bcnmafiacommon.E001200001Msg)
 		return false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg, bmlmafiamngcart.CartRegReply{}
 	}
-	//else {
-	//	return cartRegReply, false, bcnmafiacommon.E001200001, bcnmafiacommon.E001200001Msg
-	//}
 
 	return true, "", "", resp
 }
