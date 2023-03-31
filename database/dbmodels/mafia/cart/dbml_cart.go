@@ -964,8 +964,8 @@ func (CartChat) TableName() string {
 type CartChatImg struct {
 	CartChatRoomRegId string       `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"` //카르텔채팅방등록ID
 	ImgResolCd        string       `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"`                  //이미지해상도코드
-	FilePhycPath      string       `json:"file_physl_path" gorm:"column:file_phyc_path"`                             //파일물리경로
-	FileLogicPath     string       `json:"file_logic_path" gorm:"column:file_logic_path"`                            //파일논리경로
+	ImgPhycPath       string       `json:"img_physl_path" gorm:"column:img_phyc_path"`                               //이미지물리경로
+	ImgLogicPath      string       `json:"img_logic_path" gorm:"column:img_logic_path"`                              //이미지논리경로
 	Regdt             time.Time    `json:"registdate" gorm:"column:regdt"`                                           //등록일
 	Regr              string       `json:"regusr" gorm:"column:regr"`                                                //등록자
 	Moddt             sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              //수정일

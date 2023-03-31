@@ -1,12 +1,12 @@
 package kafkasdkservice
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	kfkbmlcommon "bcapi/lib/kafkasdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"context"
 	"github.com/segmentio/kafka-go"
-	"log"
 	"time"
 )
 
@@ -18,7 +18,7 @@ func init() {
 
 // NewKafkaReadWriter : pub/sub용 클라이언트 생성 / 클라이언트 생성 이후 발행된 메시지부터 소비
 func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
-	var kc = &kfkbmlcommon.KafkaReadWriter{}
+	var krw = &kfkbmlcommon.KafkaReadWriter{}
 
 	kw := &kfkbmlcommon.KafkaWriter{
 		Writer: &kafka.Writer{
@@ -42,14 +42,14 @@ func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 
 	// 입장 이후의 메시지를 소비할 수 있도록 offset 최신화
 	if err := SetOffsetAtLast(kr); err != nil {
-		log.Println("NewKafkaReadWriter -> SetOffsetAtLast error : ", err)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "NewKafkaReadWriter() -> SetOffsetAtLast()", "err:", err)
 		return nil, err
 	}
 
-	kc.KafkaWriter = kw
-	kc.KafkaReader = kr
+	krw.KafkaWriter = kw
+	krw.KafkaReader = kr
 
-	return kc, nil
+	return krw, nil
 }
 
 func Consume(kr *kfkbmlcommon.KafkaReader) kafka.Message {
@@ -62,14 +62,13 @@ func Produce(kw *kfkbmlcommon.KafkaWriter, kMsg kafka.Message) {
 }
 
 // Close : NewKafkaReadWriter 종료
-func Close(kc *kfkbmlcommon.KafkaReadWriter) {
-	if err := kc.KafkaReader.Reader.Close(); err != nil {
-		log.Println("KafkaReader Close error", err)
-
+func Close(krw *kfkbmlcommon.KafkaReadWriter) {
+	if err := krw.KafkaReader.Reader.Close(); err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "Close()", "err:", err)
 	}
 
-	if err := kc.KafkaWriter.Writer.Close(); err != nil {
-		log.Println("KafkaWriter Close error", err)
+	if err := krw.KafkaWriter.Writer.Close(); err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "Close()", "err:", err)
 	}
 }
 
