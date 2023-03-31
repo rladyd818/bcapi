@@ -176,6 +176,15 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 		Body:   body,
 	}
 
+	// cache 설정
+	db = db.Session(&gorm.Session{PrepareStmt: true})
+
+	// paginate 패키지에서 에러 반환이 안되기 때문에 비효율적이지만 별 수 없이 쿼리를 먼저 한번 돌려서 에러체크
+	err = db.Limit(int(sp.GetSize())).Offset(int(sp.GetPage())).Find(res).Error
+	if err != nil {
+		return err, sp
+	}
+
 	pageResult = paginate.New().With(db).Request(req).Response(res)
 
 	_, err = json.MarshalIndent(pageResult, "", "  ")
