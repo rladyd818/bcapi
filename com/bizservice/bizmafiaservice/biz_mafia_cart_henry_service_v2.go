@@ -4060,6 +4060,7 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		cartBrdAuthInfo  dbmlmafiacart.CartBrdAuthInfo
 		err              error
 		enc              *utility.ErrNCode
+		crdValid         *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4070,9 +4071,11 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> cartNBrdNEnty_v2", cartNBrdNEnty_v2)
 
-	err = db.Select(`cmg.cart_mmb_grd_no CartMmbGrdNo
+	crdValid = db.Select(`cmg.cart_mmb_dv_cd CartMmbDvCd
+						, cmg.cart_mmb_grd_no CartMmbGrdNo
 						, cmg.cart_mmb_grd_nm 	CartMmbGrdNm
-						, if(cmg.auth_seq = 3, (select max(auth_seq) from cart_mmb_grd where cart_reg_id = ?), cmg.auth_seq) auth_seq
+						, cmg.base_auth_yn 		BaseAuthYn
+						, if(cmg.auth_seq = 3, (select max(auth_seq) + 1 from cart_mmb_grd where cart_reg_id = ?), cmg.auth_seq) auth_seq
 						, cbai.reg 				RegYn
 						, cbai.inq 				InqYn
 						, cbai.chg 				ChgYn
@@ -4083,8 +4086,24 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		Table(`(select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg`, cartNBrdNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where cart_brd_reg_id = ?) cbai
 						on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, cartNBrdNEnty_v2.CartBrdRegId).
-		Order(`cmg.auth_seq asc`).
-		Find(&brdAuths).Error
+		// 등급 순번 정렬 - 등급 3은 최하위 등급으로 강제 설정
+		Order(`auth_seq asc`)
+
+	// 강제설정으로 인하여 3번이 빠진 1, 2, 4, 5.... 로 반환되는 것을 3이 포함된 순차번호로 반환하기 위해 번호를 다시 부여
+	crdValid = db.Select(`a.CartMmbDvCd
+							, a.CartMmbGrdNo
+							, a.CartMmbGrdNm
+							, a.BaseAuthYn
+							, row_number() over (order by a.auth_seq) 	RowNum
+							, a.RegYn
+							, a.InqYn
+							, a.ChgYn
+							, a.DelYn
+							, a.MvgYn
+							, a.AdmnAuthYn
+							`).
+		Table(`(?) a`, crdValid)
+	err = crdValid.Find(&brdAuths).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdAuthPlcyInq --> Scan(&brdAuths)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 		return reply, false, enc.Code(), enc.Msg()

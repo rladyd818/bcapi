@@ -11,17 +11,6 @@ type PageReq struct {
 	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
 }
 
-type BrdAuth struct {
-	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
-	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
-	RegYn        string `json:"reg_fg"`                    //등록여부
-	InqYn        string `json:"inquiry_fg"`                //조회여부
-	ChgYn        string `json:"change_fg"`                 //수정여부
-	DelYn        string `json:"delete_fg"`                 //삭제여부
-	MvgYn        string `json:"moving_fg"`                 //이동여부
-	AdmnAuthYn   string `json:"admin_authority_fg"`        //관리자권한여부
-}
-
 type BrdAuthForReply struct {
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
@@ -617,7 +606,12 @@ type BrdAuthPlcyInqReply_v2 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply        `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
-type BrdAuthForBrdAuthPlcyInq_v2 = BrdAuthForReply
+type BrdAuthForBrdAuthPlcyInq_v2 struct {
+	CartMmbDvCd string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"` //카르텔회원구분코드
+	BaseAuthYn  string `json:"base_authority_fg" gorm:"column:base_auth_yn"`       //기본권한여부
+	RowNum      int64  `json:"row_number"`                                         //순번
+	BrdAuthForReply
+}
 
 // BrdListIdxChgReply_v2 "CART-10-006 게시판	목록	순번	수정	요청"
 type BrdListIdxChgReply_v2 struct {
