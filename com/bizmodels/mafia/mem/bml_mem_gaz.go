@@ -1,6 +1,8 @@
 package mem
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // MpagMainInfoReq : 마이페이지메인정보요청
 type MpagMainInfoReq struct {
@@ -26,7 +28,7 @@ type MpagMainInfoReply struct {
 	MyCncrnSphrList []MyCncrnSphrList `json:"concern_sphere_list"` //관심분야목록
 }
 
-//	MpagMmbInfoReq : 마이페이지 회원 정보 요청
+// MpagMmbInfoReq : 마이페이지 회원 정보 요청
 type MpagMmbInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
@@ -227,8 +229,8 @@ type NotiMttrList struct {
 
 // NotiMttrListReply : 공지사항목록회신
 type NotiMttrListReply struct {
-	NotiMttrList []NotiMttrList          `json:"notice_mttrs_list"` //공지사항목록
-	PageInfo     *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
+	NotiMttrList []NotiMttrList       `json:"notice_mttrs_list"` //공지사항목록
+	PageInfo     *page.SimplyPageInfo `json:"page_info"`         //페이지정보
 }
 
 // NotiMttrInfoReq : 공지사항정보요청
@@ -274,8 +276,8 @@ type FaqList struct {
 
 // FaqCtgrListReply : FAQ카테고리별FAQ목록회신
 type FaqCtgrListReply struct {
-	FaqList  []FaqList               `json:"faq_list"`  //FAQ목록
-	PageInfo *utility.SimplyPageInfo `json:"page_info"` //페이지정보
+	FaqList  []FaqList            `json:"faq_list"`  //FAQ목록
+	PageInfo *page.SimplyPageInfo `json:"page_info"` //페이지정보
 }
 
 // FaqCtgrInfoReq : FAQ카테고리별FAQ정보요청
@@ -340,6 +342,6 @@ type MmbNotcList struct {
 
 // MmbNotcListReply : 회원알림목록회신
 type MmbNotcListReply struct {
-	MmbNotcList []MmbNotcList           `json:"member_note_list"` //회원알림목록
-	PageInfo    *utility.SimplyPageInfo `json:"page_info"`        //페이지정보
+	MmbNotcList []MmbNotcList        `json:"member_note_list"` //회원알림목록
+	PageInfo    *page.SimplyPageInfo `json:"page_info"`        //페이지정보
 }

@@ -1684,7 +1684,7 @@ func ApvWatgMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbL
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 승인대기회원목록조회
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbGrdMgntYn, "Y") == 0) {
+	if strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 
 		// 가입대기인원 Cnt
 		d1 := db.Select("mnci.mmb_reg_id").Table("cart c")

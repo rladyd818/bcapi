@@ -12,6 +12,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -90,7 +91,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		crdValid, subQ *gorm.DB
 		testDB         *gorm.DB
 
-		sp  *utility.SimplyPageInfo
+		sp  *page.SimplyPageInfo
 		enc *utility.ErrNCode
 		err error
 
@@ -668,7 +669,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		mmbInfo dbmlmafiamem.MmbInfo
 		nftCrd  dbmlmafianft.NftCrd
 
-		sp             *utility.SimplyPageInfo
+		sp             *page.SimplyPageInfo
 		enc            *utility.ErrNCode
 		crdValid, subQ *gorm.DB
 		err            error
@@ -791,7 +792,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -905,7 +906,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		stCds    []string
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -1074,7 +1075,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 
 		//srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -1325,7 +1326,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1696,7 +1697,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1867,7 +1868,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		totScorInt int64
 		srvrTime   time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -2087,7 +2088,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		cds      []string
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error

@@ -8,6 +8,7 @@ import (
 	bmlmafiamngstk "bcapi/com/bizmodels/mafiamng/mngstk"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"database/sql"
 	"strings"
 
@@ -247,7 +248,7 @@ func UninCrdStkRwrdWitdrListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.Admn
 	}
 
 	dbStkInfo = dbStkInfo.Order("regdt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkInfo, pUninCrdStkRwrdWitdrListInq.PageNo, pUninCrdStkRwrdWitdrListInq.Pagerecnum, &ret.StkRwrdWitdrList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkInfo, pUninCrdStkRwrdWitdrListInq.PageNo, pUninCrdStkRwrdWitdrListInq.Pagerecnum, &ret.StkRwrdWitdrList)
 	if err != nil {
 		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, "UninCrdStkRwrdWitdrListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001, err.Error())
@@ -283,7 +284,7 @@ func StkRwrdHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pS
 	dbStkHistInfo = dbStkHistInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
 	dbStkHistInfo = dbStkHistInfo.Where("mi.mmb_no = ? AND mncsr.rwrd_blkchn_dv_cd = ? AND mncsr.rwrd_coin_tkn_cd = ?", pStkRwrdHistListInq.MmbNo, pStkRwrdHistListInq.BlkchnDvCd, pStkRwrdHistListInq.CoinTknCd)
 	dbStkHistInfo = dbStkHistInfo.Order("mncsr.regdt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pStkRwrdHistListInq.PageNo, pStkRwrdHistListInq.Pagerecnum, &ret.StkRwrdHistList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pStkRwrdHistListInq.PageNo, pStkRwrdHistListInq.Pagerecnum, &ret.StkRwrdHistList)
 	if err != nil {
 		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, "StkRwrdHistListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001, err.Error())
@@ -319,7 +320,7 @@ func StkWitdrHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, p
 	dbStkWdrwInfo = dbStkWdrwInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = msrw.mmb_reg_id")
 	dbStkWdrwInfo = dbStkWdrwInfo.Where("mi.mmb_no = ? AND msrw.blkchn_dv_cd = ? AND msrw.coin_tkn_cd = ?", pStkWitdrHistListInq.MmbNo, pStkWitdrHistListInq.BlkchnDvCd, pStkWitdrHistListInq.CoinTknCd)
 	dbStkWdrwInfo = dbStkWdrwInfo.Order("witdr_reqdt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkWdrwInfo, pStkWitdrHistListInq.PageNo, pStkWitdrHistListInq.Pagerecnum, &ret.StkWitdrHistList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkWdrwInfo, pStkWitdrHistListInq.PageNo, pStkWitdrHistListInq.Pagerecnum, &ret.StkWitdrHistList)
 	if err != nil {
 		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, "StkWitdrHistListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001, err.Error())

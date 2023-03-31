@@ -1,7 +1,7 @@
 package mngmem
 
 import (
-	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 )
 
 // MmbMgntListInqReq : W-MNG-MEM-01-001	회원 관리 목록 조회
@@ -19,7 +19,7 @@ type MmbMgntListInqReq struct {
 }
 type MmbMgntListInqReply struct {
 	MmbList  []MmbListForMmbMgntListInq `json:"member_list"` //회원목록
-	PageInfo *utility.SimplyPageInfo    `json:"page_info"`   //페이지정보
+	PageInfo *page.SimplyPageInfo       `json:"page_info"`   //페이지정보
 }
 type MmbListForMmbMgntListInq struct {
 	MmbNo    string `json:"member_number"`     //회원번호
@@ -140,7 +140,7 @@ type MmbMgntUninCrdTrscListInqReq struct {
 }
 type MmbMgntUninMafCrdTrscListInqReply struct {
 	MmbMafCrdTrscList []MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
-	PageInfo          *utility.SimplyPageInfo                            `json:"page_info"`                         //페이지정보
+	PageInfo          *page.SimplyPageInfo                               `json:"page_info"`                         //페이지정보
 }
 type MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq struct {
 	Trddy           string `json:"trdigday"`                         //거래일
@@ -167,7 +167,7 @@ type MmbUninCrdGftTrscListInqReq struct {
 }
 type MmbUninCrdGftTrscListInqReply struct {
 	MmbMafCrdGftTrscList []MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
-	PageInfo             *utility.SimplyPageInfo                           `json:"page_info"`                              //페이지정보
+	PageInfo             *page.SimplyPageInfo                              `json:"page_info"`                              //페이지정보
 }
 type MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq struct {
 	GftTrddy    string `json:"gift_trdigday"`               //선물거래일
@@ -191,7 +191,7 @@ type MmbUninCrdStkHistListInqReq struct {
 }
 type MmbUninCrdStkHistListInqReply struct {
 	MmbMafCrdStkHistList []MmbMafCrdStkHistListForMmbUninCrdStkHistListInq `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
-	PageInfo             *utility.SimplyPageInfo                           `json:"page_info"`                           //페이지정보
+	PageInfo             *page.SimplyPageInfo                              `json:"page_info"`                           //페이지정보
 }
 type MmbMafCrdStkHistListForMmbUninCrdStkHistListInq struct {
 	Regdt   string `json:"registdate"`       //등록일
@@ -211,7 +211,7 @@ type MmbUninCrdStkRwrdListInqReq struct {
 }
 type MmbUninCrdStkRwrdListInqReply struct {
 	StkRwrdHistList []StkRwrdHistListForMmbUninCrdStkRwrdListInq `json:"stakg_reward_history_list"` //스테이킹보상이력목록
-	PageInfo        *utility.SimplyPageInfo                      `json:"page_info"`                 //페이지정보
+	PageInfo        *page.SimplyPageInfo                         `json:"page_info"`                 //페이지정보
 }
 type StkRwrdHistListForMmbUninCrdStkRwrdListInq struct {
 	StkRwrddt string `json:"stakg_rewarddate"` //스테이킹보상일
@@ -318,7 +318,7 @@ type MmbMgntBltnatclListInqReq struct {
 }
 type MmbMgntBltnatclListInqReply struct {
 	BltnList []BltnForMmbMgntBltnatclListInq `json:"bulletin_list"` //게시목록
-	PageInfo *utility.SimplyPageInfo         `json:"page_info"`     //페이지정보
+	PageInfo *page.SimplyPageInfo            `json:"page_info"`     //페이지정보
 }
 
 // BltnForMmbMgntBltnatclListInq 게시목록
@@ -428,7 +428,7 @@ type MmbMgntBltnatclComentListInqReq struct {
 }
 type MmbMgntBltnatclComentListInqReply struct {
 	ComentList []ComentForMmbMgntBltnatclComentListInq `json:"comment_list"` //댓글목록
-	PageInfo   *utility.SimplyPageInfo                 `json:"page_info"`    //페이지정보
+	PageInfo   *page.SimplyPageInfo                    `json:"page_info"`    //페이지정보
 }
 
 // ComentForMmbMgntBltnatclComentListInq 댓글목록
@@ -499,7 +499,7 @@ type MmbMgntCartBltnatclScorHistReq struct {
 type MmbMgntCartBltnatclScorHistReply struct {
 	TotAcqsScor      string                                       `json:"tot_acquisition_score"`          //총취득점수
 	ScorAcqsHistList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_history_list"` //점수취득이력목록
-	PageInfo         *utility.SimplyPageInfo                      `json:"page_info"`                      //페이지정보
+	PageInfo         *page.SimplyPageInfo                         `json:"page_info"`                      //페이지정보
 }
 
 // ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
@@ -573,7 +573,7 @@ type MmbMgntWltTrscListInqReq struct {
 }
 type MmbMgntWltTrscListInqReply struct {
 	WltTrscList []WltTrscForMmbMgntWltTrscListInq `json:"wallet_transaction_list"` //지갑거래목록
-	PageInfo    *utility.SimplyPageInfo           `json:"page_info"`               //페이지정보
+	PageInfo    *page.SimplyPageInfo              `json:"page_info"`               //페이지정보
 }
 
 // WltTrscForMmbMgntWltTrscListInq 지갑거래목록

@@ -1,6 +1,8 @@
 package mngnft
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // 마피아카드목록조회 요청
 type MafCrdListInq struct {
@@ -39,8 +41,8 @@ type MafCrd struct {
 
 // 마피아카드목록조회 응답
 type MafCrdListInqReply struct {
-	MafCrdList []MafCrd                `json:"mafi_card_list"` //마피아카드목록
-	PageInfo   *utility.SimplyPageInfo `json:"page_info"`      //페이지정보
+	MafCrdList []MafCrd             `json:"mafi_card_list"` //마피아카드목록
+	PageInfo   *page.SimplyPageInfo `json:"page_info"`      //페이지정보
 }
 
 // 마피아카드상세정보조회 요청
@@ -168,8 +170,8 @@ type MafCrdTrsc struct {
 
 // 마피아카드거래목록조회 회신
 type MafCrdTrscListInqReply struct {
-	MafCrdTrscList []MafCrdTrsc            `json:"mafi_card_transaction_list"` //마피아카드거래목록
-	PageInfo       *utility.SimplyPageInfo `json:"page_info"`                  //페이지정보
+	MafCrdTrscList []MafCrdTrsc         `json:"mafi_card_transaction_list"` //마피아카드거래목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`                  //페이지정보
 }
 
 // 마피아카드선물목록조회 요청
@@ -192,8 +194,8 @@ type MafCrdGft struct {
 
 // 마피아카드선물목록조회 회신
 type MafCrdGftListInqReply struct {
-	MafCrdGftList []MafCrdGft             `json:"mafi_card_gift_list"` //마피아카드선물목록
-	PageInfo      *utility.SimplyPageInfo `json:"page_info"`           //페이지정보
+	MafCrdGftList []MafCrdGft          `json:"mafi_card_gift_list"` //마피아카드선물목록
+	PageInfo      *page.SimplyPageInfo `json:"page_info"`           //페이지정보
 }
 
 // 마피아카드스테이킹목록조회 요청
@@ -218,8 +220,8 @@ type Stk struct {
 
 // 마피아카드스테이킹목록조회 회신
 type MafCrdStkListInqReply struct {
-	StkList  []Stk                   `json:"stakg_list"` //스테이킹목록
-	PageInfo *utility.SimplyPageInfo `json:"page_info"`  //페이지정보
+	StkList  []Stk                `json:"stakg_list"` //스테이킹목록
+	PageInfo *page.SimplyPageInfo `json:"page_info"`  //페이지정보
 }
 
 // 마피아카드스테이킹보상목록조회 요청
@@ -242,8 +244,8 @@ type StkRwrd struct {
 
 // 마피아카드스테이킹보상목록조회 회신
 type MafCrdStkRwrdListInqReply struct {
-	StkRwrdList []StkRwrd               `json:"stakg_reward_list"` //스테이킹보상목록
-	PageInfo    *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
+	StkRwrdList []StkRwrd            `json:"stakg_reward_list"` //스테이킹보상목록
+	PageInfo    *page.SimplyPageInfo `json:"page_info"`         //페이지정보
 }
 
 // NFT 1155 Type Json

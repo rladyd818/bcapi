@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	"bcapi/lib/utility/page"
 	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -658,7 +659,7 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 		return false, bcnmafiacommon.E000700011, bcnmafiacommon.E000700011Msg, bmlmafiamem.NotiMttrListReply{}
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNotiMttrList, pNotiMttrListReq.PageNo, pNotiMttrListReq.Pagerecnum, &notiMttrListReply.NotiMttrList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbNotiMttrList, pNotiMttrListReq.PageNo, pNotiMttrListReq.Pagerecnum, &notiMttrListReply.NotiMttrList)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
@@ -731,7 +732,7 @@ func FaqListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlm
 			return false, bcnmafiacommon.E000700014, bcnmafiacommon.E000700014Msg, bmlmafiamem.FaqCtgrListReply{}
 		}
 
-		err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbFaqCtgrList, pFaqCtgrListReq.PageNo, pFaqCtgrListReq.Pagerecnum, &faqCtgrListReply.FaqList)
+		err, sp := new(page.SimplyPageInfo).SimplyPagination(dbFaqCtgrList, pFaqCtgrListReq.PageNo, pFaqCtgrListReq.Pagerecnum, &faqCtgrListReply.FaqList)
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
@@ -749,7 +750,7 @@ func FaqListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFaqCtgrListReq *bmlm
 			return false, bcnmafiacommon.E000700014, bcnmafiacommon.E000700014Msg, bmlmafiamem.FaqCtgrListReply{}
 		}
 
-		err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbFaqCtgrList, pFaqCtgrListReq.PageNo, pFaqCtgrListReq.Pagerecnum, &faqCtgrListReply.FaqList)
+		err, sp := new(page.SimplyPageInfo).SimplyPagination(dbFaqCtgrList, pFaqCtgrListReq.PageNo, pFaqCtgrListReq.Pagerecnum, &faqCtgrListReply.FaqList)
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
@@ -1250,7 +1251,7 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 		return false, bcnmafiacommon.E000700026, bcnmafiacommon.E000700026Msg, bmlmafiamem.MmbNotcListReply{}
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pMmbNotcListReq.PageNo, pMmbNotcListReq.Pagerecnum, &mmbNotcListReply.MmbNotcList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pMmbNotcListReq.PageNo, pMmbNotcListReq.Pagerecnum, &mmbNotcListReply.MmbNotcList)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())

@@ -1,6 +1,8 @@
 package mngwlt
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // 회원지갑목록조회 요청
 type MmbWltListInq struct {
@@ -40,8 +42,8 @@ type MmbWlt struct {
 
 // 회원지갑목록조회 회신
 type MmbWltListInqReply struct {
-	MmbWltList []MmbWlt                `json:"member_wallet_list"` //회원지갑목록
-	PageInfo   *utility.SimplyPageInfo `json:"page_info"`          //페이지정보
+	MmbWltList []MmbWlt             `json:"member_wallet_list"` //회원지갑목록
+	PageInfo   *page.SimplyPageInfo `json:"page_info"`          //페이지정보
 }
 
 // 회원지갑상세정보조회 요청
@@ -118,8 +120,8 @@ type MmbWltTrsc struct {
 
 // 회원지갑거래목록조회 회신
 type MmbWltTrscListInqReply struct {
-	MmbWltTrscList []MmbWltTrsc            `json:"member_wallet_transaction_list"` //회원지갑거래목록
-	PageInfo       *utility.SimplyPageInfo `json:"page_info"`                      //페이지정보
+	MmbWltTrscList []MmbWltTrsc         `json:"member_wallet_transaction_list"` //회원지갑거래목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`                      //페이지정보
 }
 
 // 회원지갑입출금목록조회 요청
@@ -165,8 +167,8 @@ type MmbWltDptwd struct {
 
 // 회원지갑입출금목록조회 회신
 type MmbWltDptwdlListInqReply struct {
-	MmbWltDptwdlList []MmbWltDptwd           `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
-	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                    //페이지정보
+	MmbWltDptwdlList []MmbWltDptwd        `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`                    //페이지정보
 }
 
 // 회원지갑입출금상세정보조회 요청
