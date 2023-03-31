@@ -61,3 +61,27 @@ type StkRwrdHistListInqReply struct {
 	StkRwrdHistList []StkRwrdHist           `json:"stakg_reward_history_list"` //스테이킹보상이력목록
 	PageInfo        *utility.SimplyPageInfo `json:"page_info"`                 //페이지정보
 }
+
+// 스테이킹인출이력목록조회 요청
+type StkWitdrHistListInq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	PageNo     int64  `json:"page_number" binding:"required"`         //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`          //페이지당출력레코드수
+}
+
+type StkWitdrHist struct {
+	WitdrReqdt     string `json:"wthdwl_requestdate"`      //인출요청일
+	WitdrCpldt     string `json:"wthdwl_compdt"`           //인출완료일
+	WitdrStNm      string `json:"wthdwl_state_name"`       //인출상태명
+	BlkchnDvNm     string `json:"blockchain_div_name"`     //블록체인구분명
+	PaymCoinTknQnt string `json:"pmt_coin_token_quantity"` //지급코인토큰수량
+}
+
+// 스테이킹인출이력목록조회 회신
+type StkWitdrHistListInqReply struct {
+	StkWitdrHistList []StkWitdrHist          `json:"stakg_wthdwl_history_list"` //스테이킹인출이력목록
+	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                 //페이지정보
+}

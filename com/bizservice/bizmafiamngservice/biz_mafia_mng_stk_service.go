@@ -299,3 +299,39 @@ func StkRwrdHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pS
 
 	return true, "", "", ret
 }
+
+// StkWitdrHistListInqReqInfo : 스테이킹 인출 이력 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkWitdrHistListInq *bmlmafiamngstk.StkWitdrHistListInq
+// @Return bool, string, string, bmlmafiamngstk.StkWitdrHistListInqReply
+func StkWitdrHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkWitdrHistListInq *bmlmafiamngstk.StkWitdrHistListInq) (bool, string, string, bmlmafiamngstk.StkWitdrHistListInqReply) {
+	var ret bmlmafiamngstk.StkWitdrHistListInqReply
+
+	dbStkWdrwInfo := db.Select(`
+		DATE_FORMAT(witdr_reqdt, '%Y-%m-%d %H:%i') as witdr_reqdt,
+		DATE_FORMAT(witdr_cpldt, '%Y-%m-%d %H:%i') as witdr_cpldt,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = stk_rwrd_witdr_st_cd) as witdr_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = blkchn_dv_cd) as blkchn_dv_nm,
+		witdr_coin_tkn_qnt as paym_coin_tkn_qnt
+	`)
+	dbStkWdrwInfo = dbStkWdrwInfo.Table("mmb_stk_rwrd_witdr msrw")
+	dbStkWdrwInfo = dbStkWdrwInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = msrw.mmb_reg_id")
+	dbStkWdrwInfo = dbStkWdrwInfo.Where("mi.mmb_no = ? AND msrw.blkchn_dv_cd = ? AND msrw.coin_tkn_cd = ?", pStkWitdrHistListInq.MmbNo, pStkWitdrHistListInq.BlkchnDvCd, pStkWitdrHistListInq.CoinTknCd)
+	dbStkWdrwInfo = dbStkWdrwInfo.Order("witdr_reqdt DESC")
+	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkWdrwInfo, pStkWitdrHistListInq.PageNo, pStkWitdrHistListInq.Pagerecnum, &ret.StkWitdrHistList)
+	if err != nil {
+		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, "StkWitdrHistListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001, err.Error())
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngstk.StkWitdrHistListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.StkWitdrHistList == nil {
+		ret.StkWitdrHistList = make([]bmlmafiamngstk.StkWitdrHist, 0)
+	}
+
+	return true, "", "", ret
+}
