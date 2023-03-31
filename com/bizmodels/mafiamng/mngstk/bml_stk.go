@@ -1,6 +1,8 @@
 package mngstk
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // 유니온카드스테이킹보상인출목록조회 요청
 type UninCrdStkRwrdWitdrListInq struct {
@@ -35,8 +37,8 @@ type StkRwrdWitdr struct {
 
 // 유니온카드스테이킹보상인출목록조회 회신
 type UninCrdStkRwrdWitdrListInqReply struct {
-	StkRwrdWitdrList []StkRwrdWitdr          `json:"stakg_reward_wthdwl_list"` //스테이킹보상인출목록
-	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                //페이지정보
+	StkRwrdWitdrList []StkRwrdWitdr       `json:"stakg_reward_wthdwl_list"` //스테이킹보상인출목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`                //페이지정보
 }
 
 // 스테이킹보상이력목록조회 요청
@@ -58,8 +60,8 @@ type StkRwrdHist struct {
 
 // 스테이킹보상이력목록조회 회신
 type StkRwrdHistListInqReply struct {
-	StkRwrdHistList []StkRwrdHist           `json:"stakg_reward_history_list"` //스테이킹보상이력목록
-	PageInfo        *utility.SimplyPageInfo `json:"page_info"`                 //페이지정보
+	StkRwrdHistList []StkRwrdHist        `json:"stakg_reward_history_list"` //스테이킹보상이력목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
 }
 
 // 스테이킹인출이력목록조회 요청
@@ -82,6 +84,6 @@ type StkWitdrHist struct {
 
 // 스테이킹인출이력목록조회 회신
 type StkWitdrHistListInqReply struct {
-	StkWitdrHistList []StkWitdrHist          `json:"stakg_wthdwl_history_list"` //스테이킹인출이력목록
-	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                 //페이지정보
+	StkWitdrHistList []StkWitdrHist       `json:"stakg_wthdwl_history_list"` //스테이킹인출이력목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
 }

@@ -10,6 +10,7 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"strings"
 
 	"gorm.io/gorm"
@@ -44,7 +45,7 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	d1 = d1.Order(`mi.ntrydt ASC`)
 	d1 = d1.Group(`mi.mmb_no, mi.nick, cc1.com_cd_nm, mi.ntrydt`)
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.BosList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.BosList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
@@ -138,7 +139,7 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	var (
 		resp     bmlmafiamngcart.BosHoldCrdListReply
 		cardList []bmlmafiamngcart.BosHoldCrdList
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 	)
 
 	// 보스 보유 카드 목록 조회
@@ -551,7 +552,7 @@ func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		d1 = d1.Where(`mpcd.rptdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ComentDclList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ComentDclList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ComentDclListInq-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001200001, err.Error())
@@ -1048,7 +1049,7 @@ func PostDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	var (
 		resp        bmlmafiamngcart.PostDclListReply
 		postDclList []bmlmafiamngcart.PostDclList
-		sp          *utility.SimplyPageInfo
+		sp          *page.SimplyPageInfo
 
 		escStr = bcnmafiacart.EscStr
 	)

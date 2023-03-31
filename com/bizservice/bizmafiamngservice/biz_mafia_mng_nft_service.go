@@ -8,6 +8,7 @@ import (
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
+	"bcapi/lib/utility/page"
 	"context"
 	"database/sql"
 	"math/big"
@@ -128,7 +129,7 @@ func MafCrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("utlty_crd_istdt DESC")
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
@@ -1535,7 +1536,7 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	dbCrdTrscInfo = dbCrdTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncti.nft_crd_reg_id")
 	dbCrdTrscInfo = dbCrdTrscInfo.Where("nc.nft_crd_no = ? AND ncti.trddy BETWEEN ? AND ?", pMafCrdTrscListInq.NftCrdNo, pMafCrdTrscListInq.TrscTrmStrdt, pMafCrdTrscListInq.TrscTrmEnddt)
 	dbCrdTrscInfo = dbCrdTrscInfo.Order("regdt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbCrdTrscInfo, pMafCrdTrscListInq.PageNo, pMafCrdTrscListInq.Pagerecnum, &ret.MafCrdTrscList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCrdTrscInfo, pMafCrdTrscListInq.PageNo, pMafCrdTrscListInq.Pagerecnum, &ret.MafCrdTrscList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdTrscListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400015, err.Error())
@@ -1570,7 +1571,7 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	dbGftTrscInfo = dbGftTrscInfo.Table("nft_crd_gft_trsc_info ncgti")
 	dbGftTrscInfo = dbGftTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncgti.nft_crd_reg_id")
 	dbGftTrscInfo = dbGftTrscInfo.Where("nc.nft_crd_no = ? AND ncgti.gft_trddy BETWEEN ? AND ?", pMafCrdGftListInq.NftCrdNo, pMafCrdGftListInq.GftTrscTrmStrdt, pMafCrdGftListInq.GftTrscTrmEnddt)
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pMafCrdGftListInq.PageNo, pMafCrdGftListInq.Pagerecnum, &ret.MafCrdGftList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pMafCrdGftListInq.PageNo, pMafCrdGftListInq.Pagerecnum, &ret.MafCrdGftList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdGftListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400016, err.Error())
@@ -1618,7 +1619,7 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400018)
 		return false, bcnmafiamngcommon.ME000400018, bcnmafiamngcommon.ME000400018Msg, bmlmafiamngnft.MafCrdStkListInqReply{}
 	}
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pMafCrdStkListInq.PageNo, pMafCrdStkListInq.Pagerecnum, &ret.StkList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkHistInfo, pMafCrdStkListInq.PageNo, pMafCrdStkListInq.Pagerecnum, &ret.StkList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->SimplyPagination")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400017)
@@ -1654,7 +1655,7 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbStkRwrdInfo = dbStkRwrdInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
 	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.paym_cpldt BETWEEN ? AND ?", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
 	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.paym_cpldt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->SimplyPagination", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400019)

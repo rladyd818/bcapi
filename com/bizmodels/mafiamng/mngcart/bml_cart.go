@@ -1,6 +1,8 @@
 package mngcart
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // BosListReq - 보스목록요청
 type BosListReq struct {
@@ -24,8 +26,8 @@ type BosList struct {
 
 // BosListReply - 보스목록회신
 type BosListReply struct {
-	BosList  []BosList               `json:"boss_list"` //보스목록
-	PageInfo *utility.SimplyPageInfo `json:"page_info"` //페이지정보
+	BosList  []BosList            `json:"boss_list"` //보스목록
+	PageInfo *page.SimplyPageInfo `json:"page_info"` //페이지정보
 }
 
 // BosDtlsInfoReq - 보스상세정보요청
@@ -75,8 +77,8 @@ type BosHoldCrdList struct {
 
 // BosHoldCrdListReply - 보스보유카드목록회신
 type BosHoldCrdListReply struct {
-	BosHoldCrdList []BosHoldCrdList        `json:"boss_holding_card_list"` //보스보유카드목록
-	PageInfo       *utility.SimplyPageInfo `json:"page_info"`              //페이지정보
+	BosHoldCrdList []BosHoldCrdList     `json:"boss_holding_card_list"` //보스보유카드목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`              //페이지정보
 }
 
 // BosHoldCrdWthdReq - 보스보유카드회수요청
@@ -185,8 +187,8 @@ type ComentDclList struct {
 
 // ComentDclListReply - 댓글신고목록회신
 type ComentDclListReply struct {
-	ComentDclList []ComentDclList         `json:"comment_declaration_list"` //댓글신고목록
-	PageInfo      *utility.SimplyPageInfo `json:"page_info"`                //페이지정보
+	ComentDclList []ComentDclList      `json:"comment_declaration_list"` //댓글신고목록
+	PageInfo      *page.SimplyPageInfo `json:"page_info"`                //페이지정보
 }
 
 // ComentDclDtlsInfoReq - 댓글신고상세정보요청
@@ -279,8 +281,8 @@ type PostDclListReq struct {
 
 // PostDclListReply - 게시물신고목록회신
 type PostDclListReply struct {
-	PostDclList []PostDclList           `json:"post_declaration_list"` //게시물신고목록
-	PageInfo    *utility.SimplyPageInfo `json:"page_info"`             //페이지정보
+	PostDclList []PostDclList        `json:"post_declaration_list"` //게시물신고목록
+	PageInfo    *page.SimplyPageInfo `json:"page_info"`             //페이지정보
 }
 
 // PostDclList - 게시물신고목록

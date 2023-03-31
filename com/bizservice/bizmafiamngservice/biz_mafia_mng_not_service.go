@@ -8,6 +8,7 @@ import (
 	bmlmafiamngnot "bcapi/com/bizmodels/mafiamng/mngnot"
 	dbmlmafianot "bcapi/database/dbmodels/mafia/not"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"database/sql"
 	"gorm.io/gorm"
 	"strings"
@@ -26,7 +27,7 @@ func NotiMttrListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	var (
 		resp         bmlmafiamngnot.NotiMttrListReply
 		notiMttrList []bmlmafiamngnot.NotiMttrList
-		sp           *utility.SimplyPageInfo
+		sp           *page.SimplyPageInfo
 	)
 
 	// 공지 사항 목록 조회
