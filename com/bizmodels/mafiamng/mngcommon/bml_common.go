@@ -98,3 +98,18 @@ type SmctrtInfo struct {
 type SmctrtListInqReply struct {
 	SmctrtList []SmctrtInfo `json:"smartcontract_list"` //스마트컨트랙트목록
 }
+
+// 카르텔목록조회 요청
+type CartListInq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}
+
+type CartList struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
+}
+
+// 카르텔목록조회 회신
+type CartListInqReply struct {
+	CartList []CartList `json:"cartl_list"` //카르텔목록
+}
