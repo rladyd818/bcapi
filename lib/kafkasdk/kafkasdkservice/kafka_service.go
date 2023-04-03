@@ -3,11 +3,11 @@ package kafkasdkservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	kfkbcnchat "bcapi/lib/kafkasdk/bizconst/chat"
 	kfkbmlcommon "bcapi/lib/kafkasdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"context"
 	"github.com/segmentio/kafka-go"
-	"time"
 )
 
 var useConfig bmlcommon.SysUseConfig
@@ -25,7 +25,7 @@ func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 			Addr:                   kafka.TCP(useConfig.KafkaNodes...),
 			AllowAutoTopicCreation: false,
 			Topic:                  topic,
-			BatchTimeout:           50 * time.Millisecond, // default 1s -> 100ms
+			BatchTimeout:           kfkbcnchat.WritePeriod,
 		},
 		Send: make(chan kafka.Message),
 	}
@@ -34,9 +34,9 @@ func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 		Reader: kafka.NewReader(kafka.ReaderConfig{
 			Brokers:  useConfig.KafkaNodes,
 			Topic:    topic,
-			MinBytes: 10e3,                  // 10KB
-			MaxBytes: 10e6,                  // 10MB
-			MaxWait:  50 * time.Millisecond, // default 10s -> 100ms (MinBytes 이하인 경우 polling 최대 대기 시간)
+			MinBytes: 10e3, // 10KB
+			MaxBytes: 10e6, // 10MB
+			MaxWait:  kfkbcnchat.ReadPeriod,
 		}),
 	}
 
@@ -70,6 +70,26 @@ func Close(krw *kfkbmlcommon.KafkaReadWriter) {
 	if err := krw.KafkaWriter.Writer.Close(); err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "Close()", "err:", err)
 	}
+}
+
+func ProduceOnce(topic string, msg string) error {
+	w := &kafka.Writer{
+		Addr:     kafka.TCP(useConfig.KafkaNodes...),
+		Topic:    topic,
+		Balancer: &kafka.LeastBytes{},
+	}
+
+	kMsg := kafka.Message{
+		Value: []byte(msg),
+	}
+
+	err := w.WriteMessages(context.Background(), kMsg)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "ProduceOnce()", "err:", err)
+		return err
+	}
+
+	return nil
 }
 
 // SetOffsetAtFirst : 토픽의 첫번째 레코드 부터 소비하도록 offset 설정
