@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"bcapi/lib/utility/page"
 	"bytes"
 	"context"
 	"crypto/sha512"
@@ -84,9 +85,24 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 	dbNftCrdInfo = dbNftCrdInfo.Table("mmb_wlt")
 	dbNftCrdInfo = dbNftCrdInfo.Joins("LEFT OUTER JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
 
+	// 회원번호 확인
+	if strings.Compare(pMmbWltListInq.MmbNo, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.mmb_no LIKE ?", "%"+pMmbWltListInq.MmbNo+"%")
+	}
+
+	// 이메일 확인
+	if strings.Compare(pMmbWltListInq.Eml, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.eml LIKE ?", "%"+pMmbWltListInq.Eml+"%")
+	}
+
+	// 휴대폰번호 확인
+	if strings.Compare(pMmbWltListInq.CphoneNo, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.cphone_no LIKE ?", "%"+pMmbWltListInq.CphoneNo+"%")
+	}
+
 	// 회원 확인
-	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
+	if strings.Compare(pMmbWltListInq.Nick, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.Nick+"%")
 	}
 
 	// 지갑 상태 코드 확인
@@ -128,7 +144,7 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 
 	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
 	dbNftCrdInfo = dbNftCrdInfo.Order("regdt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMmbWltListInq.PageNo, pMmbWltListInq.Pagerecnum, &ret.MmbWltList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMmbWltListInq.PageNo, pMmbWltListInq.Pagerecnum, &ret.MmbWltList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
@@ -347,8 +363,9 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	// 전송 시작일과 종료일
 	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
+	dbWltTrscInfo = dbWltTrscInfo.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
 	dbWltTrscInfo = dbWltTrscInfo.Order("trmsdt DESC")
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltTrscListInq.PageNo, pMmbWltTrscListInq.Pagerecnum, &ret.MmbWltTrscList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltTrscListInq.PageNo, pMmbWltTrscListInq.Pagerecnum, &ret.MmbWltTrscList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->SimplyPagination", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500003)
@@ -392,15 +409,31 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	`)
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr AND mw.coin_tkn_cd = mwti.coin_tkn_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.mmb_reg_id")
 
 	// 지갑 주소 확인
 	if strings.Compare(pMmbWltDptwdlListInq.WltAddr, "") != 0 {
 		dbWltTrscInfo = dbWltTrscInfo.Where("mw.wlt_addr = ?", pMmbWltDptwdlListInq.WltAddr)
 	}
 
-	// 회원명 확인
-	if strings.Compare(pMmbWltDptwdlListInq.MmbNm, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE nick = ?)", pMmbWltDptwdlListInq.MmbNm)
+	// 닉네임 확인
+	if strings.Compare(pMmbWltDptwdlListInq.Nick, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltDptwdlListInq.Nick+"%")
+	}
+
+	// 회원번호 확인
+	if strings.Compare(pMmbWltDptwdlListInq.MmbNo, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.mmb_no LIKE ?", "%"+pMmbWltDptwdlListInq.MmbNo+"%")
+	}
+
+	// 이메일 확인
+	if strings.Compare(pMmbWltDptwdlListInq.Eml, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.eml LIKE ?", "%"+pMmbWltDptwdlListInq.Eml+"%")
+	}
+
+	// 휴대폰번호 확인
+	if strings.Compare(pMmbWltDptwdlListInq.CphoneNo, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.cphone_no LIKE ?", "%"+pMmbWltDptwdlListInq.CphoneNo+"%")
 	}
 
 	// 거래(전송) 상태 코드 확인
@@ -455,7 +488,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		dbWltTrscInfo = dbWltTrscInfo.Where("mwti.trsn_id = ?", pMmbWltDptwdlListInq.TrsnId)
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltDptwdlListInq.PageNo, pMmbWltDptwdlListInq.Pagerecnum, &ret.MmbWltDptwdlList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltDptwdlListInq.PageNo, pMmbWltDptwdlListInq.Pagerecnum, &ret.MmbWltDptwdlList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->SimplyPagination", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500004)
@@ -481,7 +514,7 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	var ret bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply
 
 	dbWltTrscInfo := db.Select(`
-	mw.extn_wdrw_tcnt,
+		mw.extn_wdrw_tcnt,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.extn_wdrw_proc_st_cd) as extn_wdrw_st_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.blkchn_dv_cd) as blkchn_dv_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,

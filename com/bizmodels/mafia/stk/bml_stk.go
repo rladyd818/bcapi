@@ -1,8 +1,9 @@
 package stk
 
 import (
-	"github.com/shopspring/decimal"
 	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 // Klaytn스테이킹요청 요청
@@ -28,6 +29,21 @@ type StkMainInfoInqReply struct {
 	TotRwrdTknQnt  string `json:"tot_reward_token_quantity"`   //총보상토큰수량
 	TodyRwrdTknQnt string `json:"today_reward_token_quantity"` //오늘보상토큰수량
 	StkCoinCnt     string `json:"stakg_coin_count"`            //스테이킹코인수
+}
+
+// 스테이킹메인정보조회_v2 요청
+type StkMainInfoInq_v2 struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 스테이킹메인정보조회_v2 응답
+type StkMainInfoInqReply_v2 struct {
+	TotRwrdTknQnt  string          `json:"tot_reward_token_quantity"`   //총보상토큰수량
+	TodyRwrdTknQnt string          `json:"today_reward_token_quantity"` //오늘보상토큰수량
+	StkCoinCnt     string          `json:"stakg_coin_count"`            //스테이킹코인수
+	StkNftCrdList  []StkNftCrdList `json:"stakg_nft_card_list"`         //스테이킹NFT카드목록
 }
 
 // 스테이킹NFT목록조회 - 스테이킹NFT카드목록
@@ -102,4 +118,23 @@ type RwrdWitdrPtclList struct {
 // 스테이킹보상인출내역회신
 type StkRwrdWitdrPtclReply struct {
 	RwrdWitdrPtclList []RwrdWitdrPtclList `json:"reward_wthdwl_particulars_list"` //보상인출내역목록
+}
+
+// 스테이킹이력목록조회 요청
+type StkHistListInq_v2 struct {
+	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
+	NftCrdNo   string `json:"nft_card_number" gorm:"column:nft_crd_no"` //NFT카드번호
+	PageNo     int64  `json:"page_number" binding:"required"`           //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+}
+
+// 스테이킹이력목록조회 응답
+type StkHistListInqReply_v2 struct {
+	NftCrdNm          string              `json:"nft_card_name"`                       //NFT카드명
+	NftCrdDestn       string              `json:"nft_card_desctn"`                     //NFT카드설명
+	NftCrdImgUrl      string              `json:"nft_card_img_url"`                    //NFT카드이미지URL
+	NftCrdDvCd        string              `json:"nft_card_div_code"`                   //NFT카드구분코드
+	NftCrdGrdCd       string              `json:"nft_card_grade_code"`                 //NFT카드등급코드
+	NftCrdAfltCd      string              `json:"nft_card_affiliate_code"`             //NFT카드계열코드
+	StkNftCrdRwrdList []StkNftCrdRwrdList `json:"stakg_nft_card_reward_list" gorm:"-"` //스테이킹NFT카드보상목록
 }

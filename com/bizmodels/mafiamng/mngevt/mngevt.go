@@ -1,6 +1,8 @@
 package mngevt
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // EvntListInqReq W-MNG-EVT-01-001	이벤트 목록 조회
 type EvntListInqReq struct {
@@ -15,7 +17,7 @@ type EvntListInqReq struct {
 }
 type EvntListInqReply struct {
 	EvntList []EvntListForEvntListInqReply `json:"event_list"` //이벤트목록
-	PageInfo *utility.SimplyPageInfo       `json:"page_info"`  //페이지정보
+	PageInfo *page.SimplyPageInfo          `json:"page_info"`  //페이지정보
 }
 type EvntListForEvntListInqReply struct {
 	EvntNo    string `json:"event_number"`     //이벤트번호
@@ -185,7 +187,7 @@ type EvntAirdpListInqReq struct {
 }
 type EvntAirdpListInqReply struct {
 	AirdpList []AirdpListForEvntAirdpListInqReply `json:"airdrp_list"` //에어드롭목록
-	PageInfo  *utility.SimplyPageInfo             `json:"page_info"`   //페이지정보
+	PageInfo  *page.SimplyPageInfo                `json:"page_info"`   //페이지정보
 }
 type AirdpListForEvntAirdpListInqReply struct {
 	AirdpNo    string `json:"airdrp_number"`       //에어드롭번호

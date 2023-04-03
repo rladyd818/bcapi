@@ -357,6 +357,13 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo st
 							, mnci.coment_notc_yn
 							, mnci.vist_tcnt
 							, mnci.nrst_vistdt
+							, cmg.cart_mmb_dv_cd
+							, cmg.cart_mmb_grd_no
+							, cmg.cart_mmb_grd_nm
+							, cmg.use_yn
+							, cmg.base_auth_yn
+							, cmg.auth_seq
+							, cmg.nft_hold_qnt
 							, cbai.reg
 							, cbai.inq
 							, cbai.chg
@@ -372,8 +379,9 @@ func getCartNBrdNEntry_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo st
 							, mncai.cart_noti_mttr_reg_yn
 							, mncai.cart_brd_cre_yn
 							, mncai.cart_mmb_grd_mgnt_yn
+							, mi.mmb_no
 							, mi.mmb_st_cd
-							, mi.wtddt MmbWtddt
+							, mi.wtddt						MmbWtddt
 							`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
@@ -730,6 +738,7 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 							, c.cncrn_sphr_cd
 							, c.cart_lvl_cd
 							, c.ntry_apv_yn
+							, c.nft_crd_reg_id
 							, mnci.mmb_reg_id
 							, mnci.cart_mmb_grd_reg_id
 							, mnci.cart_ntry_st_cd
@@ -743,13 +752,14 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 							, mnci.noti_notc_yn
 							, mnci.coment_notc_yn
 							, mnci.vist_tcnt
-							 , cmg.cart_mmb_dv_cd
-							 , cmg.cart_mmb_grd_no
-							 , cmg.cart_mmb_grd_nm
-							 , cmg.use_yn
-							 , cmg.base_auth_yn
-							 , cmg.auth_seq
-							 , cmg.nft_hold_qnt
+							, mnci.nrst_vistdt
+							, cmg.cart_mmb_dv_cd
+							, cmg.cart_mmb_grd_no
+							, cmg.cart_mmb_grd_nm
+							, cmg.use_yn
+							, cmg.base_auth_yn
+							, cmg.auth_seq
+							, cmg.nft_hold_qnt
 							, mncai.admin_appott_st_cd
 							, mncai.admin_auth_regdt
 							, mncai.admin_auth_dtdissl
@@ -761,7 +771,7 @@ func getCartNEntry_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string
 							, mncai.cart_mmb_grd_mgnt_yn
 							, mi.mmb_no
 							, mi.mmb_st_cd
-							, mi.wtddt MmbWtddt
+							, mi.wtddt						MmbWtddt
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
 		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
@@ -4050,6 +4060,7 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		cartBrdAuthInfo  dbmlmafiacart.CartBrdAuthInfo
 		err              error
 		enc              *utility.ErrNCode
+		crdValid         *gorm.DB
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
@@ -4060,9 +4071,11 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdAuthPlcyInq --> cartNBrdNEnty_v2", cartNBrdNEnty_v2)
 
-	err = db.Select(`cmg.cart_mmb_grd_no CartMmbGrdNo
+	crdValid = db.Select(`cmg.cart_mmb_dv_cd CartMmbDvCd
+						, cmg.cart_mmb_grd_no CartMmbGrdNo
 						, cmg.cart_mmb_grd_nm 	CartMmbGrdNm
-						, if(cmg.auth_seq = 3, (select max(auth_seq) from cart_mmb_grd where cart_reg_id = ?), cmg.auth_seq) auth_seq
+						, cmg.base_auth_yn 		BaseAuthYn
+						, if(cmg.auth_seq = 3, (select max(auth_seq) + 1 from cart_mmb_grd where cart_reg_id = ?), cmg.auth_seq) auth_seq
 						, cbai.reg 				RegYn
 						, cbai.inq 				InqYn
 						, cbai.chg 				ChgYn
@@ -4073,8 +4086,24 @@ func BrdAuthPlcyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		Table(`(select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg`, cartNBrdNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where cart_brd_reg_id = ?) cbai
 						on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, cartNBrdNEnty_v2.CartBrdRegId).
-		Order(`cmg.auth_seq asc`).
-		Find(&brdAuths).Error
+		// 등급 순번 정렬 - 등급 3은 최하위 등급으로 강제 설정
+		Order(`auth_seq asc`)
+
+	// 강제설정으로 인하여 3번이 빠진 1, 2, 4, 5.... 로 반환되는 것을 3이 포함된 순차번호로 반환하기 위해 번호를 다시 부여
+	crdValid = db.Select(`a.CartMmbDvCd
+							, a.CartMmbGrdNo
+							, a.CartMmbGrdNm
+							, a.BaseAuthYn
+							, row_number() over (order by a.auth_seq) 	RowNum
+							, a.RegYn
+							, a.InqYn
+							, a.ChgYn
+							, a.DelYn
+							, a.MvgYn
+							, a.AdmnAuthYn
+							`).
+		Table(`(?) a`, crdValid)
+	err = crdValid.Find(&brdAuths).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdAuthPlcyInq --> Scan(&brdAuths)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -4117,7 +4146,7 @@ func BrdListIdxChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> cartNEnty_v2", cartNEnty_v2)
 
 	// 요청자가 게시판의 권한자인지 확인
-	if strings.Compare(cartNEnty_v2.AdmnAuthYn, bcnmafiacart.FlagN) == 0 {
+	if strings.Compare(cartNEnty_v2.CartBrdCreYn, bcnmafiacart.FlagN) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Compare()", bcnmafiacommon.E001201025, bcnmafiacommon.E001201025Caus, bcnmafiacommon.E001201025Msg, errors.New("게시판 관리 권한이 없음"))
 		return reply, false, enc.Code(), enc.Msg()
 	}

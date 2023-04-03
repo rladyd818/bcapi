@@ -1,7 +1,7 @@
 package mngnot
 
 import (
-	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 )
 
 // NotiMttrListReq : 공지사항목록요청
@@ -23,8 +23,8 @@ type NotiMttrList struct {
 
 // NotiMttrListReply : 공지사항목록회신
 type NotiMttrListReply struct {
-	NotiMttrList []NotiMttrList          `json:"notice_mttrs_list"` //공지사항목록
-	PageInfo     *utility.SimplyPageInfo `json:"page_info"`         //페이지정보
+	NotiMttrList []NotiMttrList       `json:"notice_mttrs_list"` //공지사항목록
+	PageInfo     *page.SimplyPageInfo `json:"page_info"`         //페이지정보
 }
 
 // NotiMttrDtlsInfoReq : 공지사항상세정보조회요청
