@@ -11,6 +11,7 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
+	"fmt"
 	"strings"
 
 	"gorm.io/gorm"
@@ -784,7 +785,8 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 	var (
 		resp          bmlmafiamngcart.CartRegReply
-		cartOpenRegId string // 개설자등록 ID
+		cartOpenRegId string   // 개설자등록 ID
+		cartImgUrl    []string // 카르텔이미지url
 	)
 
 	// 카르텔 개설자 대상 ID
@@ -844,7 +846,15 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
 		}
 
-		//rsut, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700002/"+newCartNoInfo.NewCartNo+"")
+		//cartImgUrl = strings.Split(pRequest.CartImgUrl, "/")
+		//fmt.Println(cartImgUrl)
+		//fmt.Println(cartImgUrl[:1])
+		cartImgUrl = strings.Split(pRequest.CartImgUrl, "/")
+		fmt.Println(cartImgUrl[len(cartImgUrl)-1])
+		//fmt.Println(cartImgUrl[:1])
+
+		// S3업로드경로-->조회경로 복사 및 삭제
+		//rsut, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, "https://"+useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]+".s3.ap-northeast-2.amazonaws.com/"+bcnmafiamem.FileUploadCartImg+"/"+newCartNoInfo.NewCartNo+"/"+cartImgUrl[0])
 
 		// 카르텔 이미지 정보 생성
 		cartImg := dbmlmafiacart.CartImg{
