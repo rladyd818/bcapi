@@ -494,7 +494,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 		// 마지막으로 지갑에 있던 토큰 수량
 		var mmbWlt dbmlmafiawlt.MmbWlt
 
-		d3 = tx.Select("hold_coin_qnt, wlt_reg_seq, blkchn_dv_cd, coin_tkn_cd, wlt_addr").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ? AND wlt_st_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknKlay, bcnmafiacommon.CoinTknKlayMafi, bcnmafiacommon.WltStatusUse)
+		d3 := tx.Select("hold_coin_qnt, wlt_reg_seq, blkchn_dv_cd, coin_tkn_cd, wlt_addr").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ? AND wlt_st_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlayMafi, bcnmafiacommon.WltStatusUse)
 		if err = d3.Take(&mmbWlt).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->baseTknQnt-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000018, err.Error())
