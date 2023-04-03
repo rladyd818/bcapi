@@ -149,5 +149,8 @@ const (
 	NftTxStAbrogation          = "NF00700009" //	폐기 : NFT 버닝
 
 	// 파일업로드코드
-	FileUploadOtp = "CM00700007" //	OTP이미지
+	FileUploadNftCrd   = "CM00700001" // NFT카드이미지
+	FileUploadCartImg  = "CM00700002" // 카르텔이미지
+	FileUploadPostFile = "CM00700003" // 게시물파일
+	FileUploadOtp      = "CM00700007" //	OTP이미지
 )
