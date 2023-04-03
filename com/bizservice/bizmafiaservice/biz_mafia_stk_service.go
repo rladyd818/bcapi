@@ -485,6 +485,31 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
 		}
 
+		// 마지막으로 지갑에 있던 토큰 수량
+		var baseTknQnt decimal.Decimal
+
+		d3 = tx.Select("hold_coin_qnt").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+		if err = d3.Find(&baseTknQnt).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->baseTknQnt-->Find", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000018, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+		}
+
+		// 지갑에 있던 토큰갯수에 인출한 수량을 더함
+		d4 = tx.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "BC00100001", "BC00200003")
+		err = d4.Updates(map[string]interface{}{
+			"hold_coin_qnt": baseTknQnt.Add(witdrReqCoinTknQnt),
+			"moddt":         srvrTime,          // 수정일
+			"modifr":        pMmbInfo.MmbRegId, // 수정자
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->mmbWltTokenQnt-->Updates", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000019, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+		}
+
 		// 트랜잭션 COMMIT or 오류시 Rollback
 		txErr := tx.Commit().Error
 		if txErr != nil {
@@ -509,7 +534,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrPtclReply) {
 	var resp bmlmafiastk.StkRwrdWitdrPtclReply
 
-	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq ASC"))
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "rwrd_witdr_seq DESC"))
 	d1 = d1.Select("witdr_reqdt, witdr_cpldt, witdr_coin_tkn_qnt")
 	d1 = d1.Table("mmb_stk_rwrd_witdr")
 	d1 = d1.Where("mmb_reg_id = ? AND stk_rwrd_witdr_st_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, "NF02100004", "BC00100001", "BC00200003")

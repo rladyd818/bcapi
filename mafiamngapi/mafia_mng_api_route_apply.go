@@ -3,9 +3,10 @@ package mafiamngapi
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/gin-contrib/requestid"
 	"io/ioutil"
 	"strings"
+
+	"github.com/gin-contrib/requestid"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -229,6 +230,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	//{
 	//	rgUninCrdAutoStk.POST("/manualstk", UninCrdAutoStkReq) // 유니온카드 자동 스테이킹 작업
 	//}
+
+	rgMngApiStk := r.Group("/stk").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiStk.POST("/unincrdstkrwrdwitdrlistinq", UninCrdStkRwrdWitdrListInqReq) // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
+		rgMngApiStk.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)                 // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
+		rgMngApiStk.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq)               // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
+	}
 }
 
 // GetMngMemInfo : 관리자 정보 조회

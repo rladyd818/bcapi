@@ -12,6 +12,7 @@ import (
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -90,7 +91,7 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		crdValid, subQ *gorm.DB
 		testDB         *gorm.DB
 
-		sp  *utility.SimplyPageInfo
+		sp  *page.SimplyPageInfo
 		enc *utility.ErrNCode
 		err error
 
@@ -403,6 +404,8 @@ func MmbMgntMmbDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 				reply.MmbStNm = v.MmbStNm
 				reply.MmbGrdCd = v.MmbGrdCd
 				reply.MmbGrdNm = v.MmbGrdNm
+				reply.MmbEml = v.MmbEml
+				reply.MmbCphoneNo = v.MmbCphoneNo
 				reply.Ntrydt = v.Ntrydt
 				reply.Wtddt = v.Wtddt
 				reply.Inactdt = v.Inactdt
@@ -668,7 +671,7 @@ func MmbMgntMafCrdTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		mmbInfo dbmlmafiamem.MmbInfo
 		nftCrd  dbmlmafianft.NftCrd
 
-		sp             *utility.SimplyPageInfo
+		sp             *page.SimplyPageInfo
 		enc            *utility.ErrNCode
 		crdValid, subQ *gorm.DB
 		err            error
@@ -791,7 +794,7 @@ func MmbMgntCrdGftTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -905,7 +908,7 @@ func MmbMgntCrdStkHistListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 		stCds    []string
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -1074,7 +1077,7 @@ func MmbMgntCrdStkRwrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
 
 		//srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		subQry   *gorm.DB
@@ -1249,17 +1252,8 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 								, date_format(mnc.stop_enddt, '%Y-%m-%d') 			StopEnddt
 								, date_format(mnc.stop_reledt, '%Y-%m-%d') 			StopReledt
 								, mnc.vist_tcnt 									VistTcnt
-								, mnc.undbos_appott_st_cd
-								, cciundst.com_cd_nm 								UndbosAppottStNm
-								, date_format(mnc.undbos_auth_regdt, '%Y-%m-%d') 	UndbosAppottdt
-								, mnc.undbos_auth_dtdissl 							UndbosDtdissl
-								, if(mnc.undbos_nft_crd_reg_id is not null and mnc.undbos_nft_crd_reg_id != '', 'Y', 'N') AppottMafCrd
 								, mnc.noti_notc_yn 									NotiNotcYn
 								, mnc.coment_notc_yn 								ComentNotcYn
-								, cai.undbos_mgnt_yn 								UndbosMgntYn
-								, cai.mmb_mgnt_yn 									MmbMgntYn
-								, cai.noti_mttr_reg_yn 								NotiMttrRegYn
-								, cai.brd_cre_yn 									BrdCreYn
 								, date_format(mnc.moddt, '%Y-%m-%d') 				Moddt
 								`).
 		Table(`mmb_info mi`).
@@ -1273,8 +1267,6 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 					on ccist.com_cd = mnc.cart_ntry_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
 					on ccigrd.com_cd = mnc.cart_mmb_grd_cd`).
-		Joins(`left join com_cd_info cciundst
-					on cciundst.com_cd = mnc.undbos_appott_st_cd`).
 		Joins(`left join cart_auth_info cai
 					on c.cart_reg_id = cai.cart_reg_id
 					and mi.mmb_reg_id = cai.mmb_reg_id`)
@@ -1296,18 +1288,8 @@ func MmbMgntCartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	reply.StopEnddt = cartNUndbosAuthInfo.StopEnddt
 	reply.StopReledt = cartNUndbosAuthInfo.StopReledt
 	reply.VistTcnt = cartNUndbosAuthInfo.VistTcnt
-	reply.UndbosAppottStNm = cartNUndbosAuthInfo.UndbosAppottStNm
-	reply.UndbosAppottdt = cartNUndbosAuthInfo.UndbosAppottdt
-	reply.UndbosDtdissl = cartNUndbosAuthInfo.UndbosDtdissl
-	reply.AppottMafCrd = cartNUndbosAuthInfo.AppottMafCrd
 	reply.NotiNotcYn = cartNUndbosAuthInfo.NotiNotcYn
 	reply.ComentNotcYn = cartNUndbosAuthInfo.ComentNotcYn
-	reply.BosUndbosAuthInfo = bmlmafiamngmem.BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq{
-		UndbosMgntYn:  cartNUndbosAuthInfo.UndbosMgntYn,
-		MmbMgntYn:     cartNUndbosAuthInfo.MmbMgntYn,
-		NotiMttrRegYn: cartNUndbosAuthInfo.NotiMttrRegYn,
-		BrdCreYn:      cartNUndbosAuthInfo.BrdCreYn,
-	}
 	reply.Moddt = cartNUndbosAuthInfo.Moddt
 
 	return reply, true, "", ""
@@ -1325,7 +1307,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1696,7 +1678,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -1867,7 +1849,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		totScorInt int64
 		srvrTime   time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error
@@ -2087,7 +2069,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		cds      []string
 		srvrTime time.Time
 
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
 		err      error

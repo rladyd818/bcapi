@@ -1,7 +1,7 @@
 package mngmem
 
 import (
-	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 )
 
 // MmbMgntListInqReq : W-MNG-MEM-01-001	회원 관리 목록 조회
@@ -19,7 +19,7 @@ type MmbMgntListInqReq struct {
 }
 type MmbMgntListInqReply struct {
 	MmbList  []MmbListForMmbMgntListInq `json:"member_list"` //회원목록
-	PageInfo *utility.SimplyPageInfo    `json:"page_info"`   //페이지정보
+	PageInfo *page.SimplyPageInfo       `json:"page_info"`   //페이지정보
 }
 type MmbListForMmbMgntListInq struct {
 	MmbNo    string `json:"member_number"`     //회원번호
@@ -90,6 +90,8 @@ type MmbInfoNCncrnNSocForMmbMgntMmbDtlsInfoInq struct {
 	MmbStNm        string `json:"member_state_name"`          //회원상태명
 	MmbGrdCd       string `json:"member_grade_code"`          //회원등급코드
 	MmbGrdNm       string `json:"member_grade_name"`          //회원등급명
+	MmbEml         string `json:"member_email"`               //회원이메일
+	MmbCphoneNo    string `json:"member_mphone_number"`       //회원휴대폰번호
 	Ntrydt         string `json:"entrydate"`                  //가입일
 	Wtddt          string `json:"withddt"`                    //탈퇴일
 	Inactdt        string `json:"inatvtdt"`                   //휴면일
@@ -140,7 +142,7 @@ type MmbMgntUninCrdTrscListInqReq struct {
 }
 type MmbMgntUninMafCrdTrscListInqReply struct {
 	MmbMafCrdTrscList []MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
-	PageInfo          *utility.SimplyPageInfo                            `json:"page_info"`                         //페이지정보
+	PageInfo          *page.SimplyPageInfo                               `json:"page_info"`                         //페이지정보
 }
 type MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq struct {
 	Trddy           string `json:"trdigday"`                         //거래일
@@ -167,7 +169,7 @@ type MmbUninCrdGftTrscListInqReq struct {
 }
 type MmbUninCrdGftTrscListInqReply struct {
 	MmbMafCrdGftTrscList []MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
-	PageInfo             *utility.SimplyPageInfo                           `json:"page_info"`                              //페이지정보
+	PageInfo             *page.SimplyPageInfo                              `json:"page_info"`                              //페이지정보
 }
 type MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq struct {
 	GftTrddy    string `json:"gift_trdigday"`               //선물거래일
@@ -191,7 +193,7 @@ type MmbUninCrdStkHistListInqReq struct {
 }
 type MmbUninCrdStkHistListInqReply struct {
 	MmbMafCrdStkHistList []MmbMafCrdStkHistListForMmbUninCrdStkHistListInq `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
-	PageInfo             *utility.SimplyPageInfo                           `json:"page_info"`                           //페이지정보
+	PageInfo             *page.SimplyPageInfo                              `json:"page_info"`                           //페이지정보
 }
 type MmbMafCrdStkHistListForMmbUninCrdStkHistListInq struct {
 	Regdt   string `json:"registdate"`       //등록일
@@ -211,7 +213,7 @@ type MmbUninCrdStkRwrdListInqReq struct {
 }
 type MmbUninCrdStkRwrdListInqReply struct {
 	StkRwrdHistList []StkRwrdHistListForMmbUninCrdStkRwrdListInq `json:"stakg_reward_history_list"` //스테이킹보상이력목록
-	PageInfo        *utility.SimplyPageInfo                      `json:"page_info"`                 //페이지정보
+	PageInfo        *page.SimplyPageInfo                         `json:"page_info"`                 //페이지정보
 }
 type StkRwrdHistListForMmbUninCrdStkRwrdListInq struct {
 	StkRwrddt string `json:"stakg_rewarddate"` //스테이킹보상일
@@ -247,26 +249,21 @@ type MmbMgntCartDtlsInfoInqReq struct {
 	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
 }
 type MmbMgntCartDtlsInfoInqReply struct {
-	CartNm            string                                     `json:"cartl_name"`                  //카르텔명
-	NtryStNm          string                                     `json:"entry_state_name"`            //가입상태명
-	CartMmbGrdNm      string                                     `json:"cartl_member_grade_name"`     //카르텔회원등급명
-	AcqsScor          int64                                      `json:"acquisition_score"`           //취득점수
-	NtryReqdt         string                                     `json:"entry_requestdate"`           //가입요청일
-	NtryAprdt         string                                     `json:"entry_aprvdate"`              //가입승인일
-	Wtddt             string                                     `json:"withddt"`                     //탈퇴일
-	NrstVistdt        string                                     `json:"nrt_visitdate"`               //최근방문일
-	StopStrdt         string                                     `json:"stop_startdt"`                //정지시작일
-	StopEnddt         string                                     `json:"stop_enddate"`                //정지종료일
-	StopReledt        string                                     `json:"stop_relesdate"`              //정지해제일
-	VistTcnt          int64                                      `json:"visit_times_count"`           //방문횟수
-	UndbosAppottStNm  string                                     `json:"undrbos_appoitm_state_name"`  //언더보스임명상태명
-	UndbosAppottdt    string                                     `json:"undrbos_appoitmdate"`         //언더보스임명일
-	UndbosDtdissl     string                                     `json:"undrbos_datedismsal"`         //언더보스해임일
-	AppottMafCrd      string                                     `json:"appoitm_mafi_card"`           //임명마피아카드
-	NotiNotcYn        string                                     `json:"notice_note_fg"`              //공지글알림여부
-	ComentNotcYn      string                                     `json:"comment_note_fg"`             //댓글알림여부
-	BosUndbosAuthInfo BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq `json:"boss_undrbos_authority_info"` //보스언더보스권한정보
-	Moddt             string                                     `json:"moddate"`                     //수정일
+	CartNm       string `json:"cartl_name"`              //카르텔명
+	NtryStNm     string `json:"entry_state_name"`        //가입상태명
+	CartMmbGrdNm string `json:"cartl_member_grade_name"` //카르텔회원등급명
+	AcqsScor     int64  `json:"acquisition_score"`       //취득점수
+	NtryReqdt    string `json:"entry_requestdate"`       //가입요청일
+	NtryAprdt    string `json:"entry_aprvdate"`          //가입승인일
+	Wtddt        string `json:"withddt"`                 //탈퇴일
+	NrstVistdt   string `json:"nrt_visitdate"`           //최근방문일
+	StopStrdt    string `json:"stop_startdt"`            //정지시작일
+	StopEnddt    string `json:"stop_enddate"`            //정지종료일
+	StopReledt   string `json:"stop_relesdate"`          //정지해제일
+	VistTcnt     int64  `json:"visit_times_count"`       //방문횟수
+	NotiNotcYn   string `json:"notice_note_fg"`          //공지글알림여부
+	ComentNotcYn string `json:"comment_note_fg"`         //댓글알림여부
+	Moddt        string `json:"moddate"`                 //수정일
 }
 
 // BosUndbosAuthInfoForMmbMgntCartDtlsInfoInq 보스언더보스권한정보
@@ -318,7 +315,7 @@ type MmbMgntBltnatclListInqReq struct {
 }
 type MmbMgntBltnatclListInqReply struct {
 	BltnList []BltnForMmbMgntBltnatclListInq `json:"bulletin_list"` //게시목록
-	PageInfo *utility.SimplyPageInfo         `json:"page_info"`     //페이지정보
+	PageInfo *page.SimplyPageInfo            `json:"page_info"`     //페이지정보
 }
 
 // BltnForMmbMgntBltnatclListInq 게시목록
@@ -428,7 +425,7 @@ type MmbMgntBltnatclComentListInqReq struct {
 }
 type MmbMgntBltnatclComentListInqReply struct {
 	ComentList []ComentForMmbMgntBltnatclComentListInq `json:"comment_list"` //댓글목록
-	PageInfo   *utility.SimplyPageInfo                 `json:"page_info"`    //페이지정보
+	PageInfo   *page.SimplyPageInfo                    `json:"page_info"`    //페이지정보
 }
 
 // ComentForMmbMgntBltnatclComentListInq 댓글목록
@@ -499,7 +496,7 @@ type MmbMgntCartBltnatclScorHistReq struct {
 type MmbMgntCartBltnatclScorHistReply struct {
 	TotAcqsScor      string                                       `json:"tot_acquisition_score"`          //총취득점수
 	ScorAcqsHistList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_history_list"` //점수취득이력목록
-	PageInfo         *utility.SimplyPageInfo                      `json:"page_info"`                      //페이지정보
+	PageInfo         *page.SimplyPageInfo                         `json:"page_info"`                      //페이지정보
 }
 
 // ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
@@ -573,7 +570,7 @@ type MmbMgntWltTrscListInqReq struct {
 }
 type MmbMgntWltTrscListInqReply struct {
 	WltTrscList []WltTrscForMmbMgntWltTrscListInq `json:"wallet_transaction_list"` //지갑거래목록
-	PageInfo    *utility.SimplyPageInfo           `json:"page_info"`               //페이지정보
+	PageInfo    *page.SimplyPageInfo              `json:"page_info"`               //페이지정보
 }
 
 // WltTrscForMmbMgntWltTrscListInq 지갑거래목록
