@@ -169,3 +169,20 @@ func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctr
 
 	return true, "", "", ret
 }
+
+// CartListInqReqInfo : 카르텔 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq
+// @Return bool, string, string, bmlmafiamngcommon.CartListInqReply
+func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq) (bool, string, string, bmlmafiamngcommon.CartListInqReply) {
+	var ret bmlmafiamngcommon.CartListInqReply
+
+	dbCartInfo := db.Select("cart_no, cart_nm").Table("cart").Scan(&ret.CartList)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartListInqReqInfo-->dbCartInfo.Scan", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.CartListInqReply{}
+	}
+
+	return true, "", "", ret
+}
