@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
@@ -12,6 +13,8 @@ import (
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"fmt"
+	"net/url"
+	"path"
 	"strings"
 
 	"gorm.io/gorm"
@@ -785,8 +788,8 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 	var (
 		resp          bmlmafiamngcart.CartRegReply
-		cartOpenRegId string   // 개설자등록 ID
-		cartImgUrl    []string // 카르텔이미지url
+		cartOpenRegId string // 개설자등록 ID
+		cartImgURL    = ""
 	)
 
 	// 카르텔 개설자 대상 ID
@@ -846,22 +849,37 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
 		}
 
-		//cartImgUrl = strings.Split(pRequest.CartImgUrl, "/")
-		//fmt.Println(cartImgUrl)
-		//fmt.Println(cartImgUrl[:1])
-		cartImgUrl = strings.Split(pRequest.CartImgUrl, "/")
-		fmt.Println(cartImgUrl[len(cartImgUrl)-1])
-		//fmt.Println(cartImgUrl[:1])
-
 		// S3업로드경로-->조회경로 복사 및 삭제
-		//rsut, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, "https://"+useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]+".s3.ap-northeast-2.amazonaws.com/"+bcnmafiamem.FileUploadCartImg+"/"+newCartNoInfo.NewCartNo+"/"+cartImgUrl[0])
 
 		// 카르텔 이미지 정보 생성
+		if len(pRequest.CartImgUrl) > 0 {
+			ext := path.Ext(pRequest.CartImgUrl)
+			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, newCartNoInfo.NewCartNo+ext)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, pTgtUrl)
+			if !rslt {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngcart.CartRegReply{}
+			}
+
+			u, err := url.Parse(pRequest.CartImgUrl)
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->Parse")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008)
+				return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, bmlmafiamngcart.CartRegReply{}
+			}
+
+			cartImgURL = strings.Replace(pRequest.CartImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+			fmt.Println(cartImgURL)
+		}
+
 		cartImg := dbmlmafiacart.CartImg{
 			CartRegId:    cartRegId,           //카르텔등록ID
 			ImgResolCd:   "CM00300001",        //이미지해상도코드
 			ImgPhycPath:  "",                  //이미지물리경로
-			ImgLogicPath: pRequest.CartImgUrl, //이미지논리경로
+			ImgLogicPath: cartImgURL,          //이미지논리경로
 			Regdt:        srvrTime,            //등록일
 			Regr:         pAdmnInfo.AdmnRegId, //등록자
 		}
@@ -873,7 +891,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		// 카르텔 회원 등급 생성(구분) - 등급번호는 수정이 필요함
-		err := tx.Exec(`
+		err = tx.Exec(`
 				INSERT INTO cnft.cart_mmb_grd (
 					cart_mmb_grd_reg_id,
 					cart_reg_id,
