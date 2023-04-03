@@ -30,7 +30,7 @@ const (
 
 const (
 	// 블록체인구분
-	ChainKlacytn  = "BC00100001" // Klaytn
+	ChainKlaytn   = "BC00100001" // Klaytn
 	ChainEthereum = "BC00100002" // Ethereum
 
 	// 카드구분
