@@ -327,6 +327,9 @@ type CartNftDtlsInfoInqReply struct {
 	OwnrNm          string        `json:"owner_name"`                    //소유자명
 	CartNftDestn    string        `json:"cartl_nft_desctn"`              //카르텔NFT설명
 	CartNftImgUrl   string        `json:"cartl_nft_img_url"`             //카르텔NFT이미지URL
+	NftKindNo       string        `json:"nft_kind_number"`               //NFT종류번호
+	NftCtgrNo       string        `json:"nft_catgy_number"`              //NFT카테고리번호
+	CartNftStCd     string        `json:"cartl_nft_state_code"`          //카르텔NFT상태코드
 	BlkchnDvCd      string        `json:"blockchain_div_code"`           //블록체인구분코드
 	BlkchnDvNm      string        `json:"blockchain_div_name"`           //블록체인구분명
 	SmctrtAddr      string        `json:"smartcontract_address"`         //스마트컨트랙트주소
