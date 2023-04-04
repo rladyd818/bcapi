@@ -297,3 +297,45 @@ type CartNftMainInfoInqReply struct {
 	CartNftList []CartNftList        `json:"cartl_nft_list"` //카르텔NFT목록
 	PageInfo    *page.SimplyPageInfo `json:"page_info"`      //페이지정보
 }
+
+// 카르텔NFT상세정보조회 요청
+type CartNftDtlsInfoInq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`     //관리자번호
+	CartNftNo string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+}
+
+type CartNftCtgr struct {
+	NftCtgrNo string `json:"nft_catgy_number"` //NFT카테고리번호
+	NftCtgrNm string `json:"nft_catgy_name"`   //NFT카테고리명
+}
+
+type CartNftKind struct {
+	NftKindNo string `json:"nft_kind_number"` //NFT종류번호
+	NftKindNm string `json:"nft_kind_name"`   //NFT종류명
+}
+
+type CartNftSt struct {
+	CartNftStCd string `json:"cartl_nft_state_code"` //카르텔NFT상태코드
+	CartNftStNm string `json:"cartl_nft_state_name"` //카르텔NFT상태명
+}
+
+// 카르텔NFT상세정보조회 회신
+type CartNftDtlsInfoInqReply struct {
+	CartNftNo       string        `json:"cartl_nft_number"`              //카르텔NFT번호
+	CartNm          string        `json:"cartl_name"`                    //카르텔명
+	CartNftNm       string        `json:"cartl_nft_name"`                //카르텔NFT명
+	OwnrNm          string        `json:"owner_name"`                    //소유자명
+	CartNftDestn    string        `json:"cartl_nft_desctn"`              //카르텔NFT설명
+	CartNftImgUrl   string        `json:"cartl_nft_img_url"`             //카르텔NFT이미지URL
+	BlkchnDvCd      string        `json:"blockchain_div_code"`           //블록체인구분코드
+	BlkchnDvNm      string        `json:"blockchain_div_name"`           //블록체인구분명
+	SmctrtAddr      string        `json:"smartcontract_address"`         //스마트컨트랙트주소
+	BizWltAddr      string        `json:"biz_wallet_address"`            //업무지갑주소
+	TrsnId          string        `json:"transaction_id"`                //트랜잭션ID
+	NftTknId        string        `json:"nft_token_id"`                  //NFT토큰ID
+	Regdt           string        `json:"registdate"`                    //등록일
+	Moddt           string        `json:"moddate"`                       //수정일
+	CartNftCtgrList []CartNftCtgr `json:"cartl_nft_catgy_list" gorm:"-"` //카르텔NFT카테고리목록
+	CartNftKindList []CartNftKind `json:"cartl_nft_kind_list" gorm:"-"`  //카르텔NFT종류목록
+	CartNftStList   []CartNftSt   `json:"cartl_nft_state_list" gorm:"-"` //카르텔NFT상태목록
+}
