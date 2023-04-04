@@ -342,3 +342,13 @@ type CartNftDtlsInfoInqReply struct {
 	CartNftKindList []CartNftKind `json:"cartl_nft_kind_list" gorm:"-"`  //카르텔NFT종류목록
 	CartNftStList   []CartNftSt   `json:"cartl_nft_state_list" gorm:"-"` //카르텔NFT상태목록
 }
+
+// 카르텔NFT정보저장 요청
+type CartNftInfoSave struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
+	CartNftNo    string `json:"cartl_nft_number" binding:"required"`      //카르텔NFT번호
+	NftKindNo    string `json:"nft_kind_number" binding:"omitempty"`      //NFT종류번호
+	NftCtgrNo    string `json:"nft_catgy_number" binding:"omitempty"`     //NFT카테고리번호
+	CartNftStCd  string `json:"cartl_nft_state_code" binding:"omitempty"` //카르텔NFT상태코드
+	CartNftDestn string `json:"cartl_nft_desctn" binding:"omitempty"`     //카르텔NFT설명
+}
