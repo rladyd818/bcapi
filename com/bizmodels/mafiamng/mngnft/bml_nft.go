@@ -259,3 +259,41 @@ type Nft1155Json struct {
 type Nft1155JsonProperty struct {
 	Property string `json:"property"`
 }
+
+// 카르텔NFT메인정보조회 요청
+type CartNftMainInfoInq struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                  //관리자번호
+	CartNftNm        string `json:"cartl_nft_name" binding:"omitempty"`               //카르텔NFT명
+	CartNftStCd      string `json:"cartl_nft_state_code" binding:"omitempty"`         //카르텔NFT상태코드
+	CartNftNo        string `json:"cartl_nft_number" binding:"omitempty"`             //카르텔NFT번호
+	CartNftSrcdyDvCd string `json:"cartl_nft_searchday_div_code" binding:"omitempty"` //카르텔NFT검색일구분코드
+	CartNftSrchStrdt string `json:"cartl_nft_search_startdt" binding:"omitempty"`     //카르텔NFT검색시작일
+	CartNftSrchEnddt string `json:"cartl_nft_search_enddate" binding:"omitempty"`     //카르텔NFT검색종료일
+	CartNm           string `json:"cartl_name" binding:"omitempty"`                   //카르텔명
+	NftKindNo        string `json:"nft_kind_number" binding:"omitempty"`              //NFT종류번호
+	NftCtgrNo        string `json:"nft_catgy_number" binding:"omitempty"`             //NFT카테고리번호
+	Nick             string `json:"nickname" binding:"omitempty"`                     //닉네임
+	MmbNo            string `json:"member_number" binding:"omitempty"`                //회원번호
+	Eml              string `json:"email" binding:"omitempty"`                        //이메일
+	CphoneNo         string `json:"mphone_number" binding:"omitempty"`                //휴대폰번호
+	PageNo           int64  `json:"page_number" binding:"required"`                   //페이지번호
+	Pagerecnum       int64  `json:"pagerecnum" binding:"required"`                    //페이지당출력레코드수
+}
+
+type CartNftList struct {
+	CartNm        string `json:"cartl_name"`           //카르텔명
+	BlkchnDvCd    string `json:"blockchain_div_code"`  //블록체인구분코드
+	BlkchnDvNm    string `json:"blockchain_div_name"`  //블록체인구분명
+	CartNftNo     string `json:"cartl_nft_number"`     //카르텔NFT번호
+	CartNftNm     string `json:"cartl_nft_name"`       //카르텔NFT명
+	CartNftKindNm string `json:"cartl_nft_kind_name"`  //카르텔NFT종류명
+	CartNftCtgrNm string `json:"cartl_nft_catgy_name"` //카르텔NFT카테고리명
+	OwnrNm        string `json:"owner_name"`           //소유자명
+	CartNftStNm   string `json:"cartl_nft_state_name"` //카르텔NFT상태명
+}
+
+// 카르텔NFT메인정보조회 회신
+type CartNftMainInfoInqReply struct {
+	CartNftList []CartNftList        `json:"cartl_nft_list"` //카르텔NFT목록
+	PageInfo    *page.SimplyPageInfo `json:"page_info"`      //페이지정보
+}

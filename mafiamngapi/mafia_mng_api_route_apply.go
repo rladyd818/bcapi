@@ -136,6 +136,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
 		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
 
+		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftMainInfoInqReq) // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
 	}
 
 	// WLT
