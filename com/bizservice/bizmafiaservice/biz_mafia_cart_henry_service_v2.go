@@ -5752,7 +5752,7 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 		err, txErr error
 		enc        *utility.ErrNCode
-		//s3Info     utility.S3Info
+		s3Info     utility.S3Info
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
 		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
@@ -5847,20 +5847,20 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 	crdValid = nil
 
-	//// s3 정보
-	//s3Info = utility.S3Info{
-	//	AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-	//	AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-	//	AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
-	//	BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
-	//}
-	//
-	//// s3 설정
-	//err = s3Info.SetConfigByKey()
-	//if err != nil {
-	//	enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.SetConfigByKey", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// s3 정보
+	s3Info = utility.S3Info{
+		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+	}
+
+	// s3 설정
+	err = s3Info.SetConfigByKey()
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.SetConfigByKey", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
@@ -5878,14 +5878,14 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 
-			//// upload file
-			//postFile.FileLogicPath, err = s3Info.MvgApndFile(s3Info.GetBucketDomainUri()+"CM00700003/CA01000001/"+pRequest.MmbNo+"/random/스크린샷 2022-12-12 오전 11.06.03.png", "CM00700003", cartPost.BltnNo)
-			//if err != nil {
-			//	enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
-			//	return reply, false, enc.Code(), enc.Msg()
-			//}
+			// upload file
+			postFile.FileLogicPath, err = s3Info.MvgApndFile(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
+			if err != nil {
+				enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.MvgApndFile", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
 
-			postFile.FileLogicPath = v.PostFileUrl
+			//postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록

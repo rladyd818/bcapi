@@ -247,7 +247,7 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 func (s *S3Info) CopyToFolder(pTargetUrl string, pDestUrl string) (*s3.CopyObjectOutput, error) {
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
-		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, pTargetUrl)),
+		CopySource: aws.String(fmt.Sprintf("%v%v", s.GetBucketDomainUri(), pTargetUrl)),
 		Key:        aws.String(pDestUrl),
 	})
 }
@@ -283,23 +283,27 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 //     백엔드 : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 //
 // @Param pTargetFileUrl string, pDestDirs ...string
-// 		pTargetFileUrl : bucketname + path + filename
-// 		pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
-//				댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
+//
+//	pOrgUrl : bucketname + path + filename
+//	pTgtUrl : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
+//			댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
+//
+// postFile.FileLogicPath, err = s3Info.MvgApndFile(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
 // @Return targetUrl string, err error
 func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
 		targetUrlSlice     []string
 		lenTargetUrlSlice  int
+		targetUrl          string
 		targetUrlPath      string
 		targetFileName     string
 		targetFileNameRune []rune
 		filesInTarget      []string
 	)
 
-	// 도메인을 제거한 경로
-	targetUrlPath = strings.ReplaceAll(pTargetFileUrl, s.GetBucketDomainUri(), "")
-	targetUrlSlice = strings.Split(targetUrlPath, "/")
+	// pTmpFileUrl의 도메인을 제거한 경로
+	targetUrl = strings.ReplaceAll(pTargetFileUrl, s.GetBucketDomainUri(), "")
+	targetUrlSlice = strings.Split(targetUrl, "/")
 	lenTargetUrlSlice = len(targetUrlSlice)
 	// pTmpFileUrl의 경로만 추출
 	targetUrlPath = strings.Join(targetUrlSlice[:(lenTargetUrlSlice-1)], "/")
@@ -337,27 +341,60 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 	destFileUrl = destFileUrl + "/" + targetFileName
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	_, err = s.CopyToFolder(targetUrlPath+"/"+targetFileName, destFileUrl)
+	// TODO 한글 파일명인 경우 복사 대상(원본)을 읽어들이지 못하는 문제가 있음.
+	_, err = s.CopyToFolder(targetUrl, destFileUrl)
 	if err != nil {
 		destFileUrl = ""
 		return destFileUrl, err
 	}
 
 	// 임시파일 삭제
-	_, err = s.DeleteObject(pTargetFileUrl)
+	_, err = s.DeleteObject(targetUrl)
 	if err != nil {
 		destFileUrl = ""
 		return destFileUrl, err
 	}
 
 	// 임시디렉토리 삭제
+	// TODO 디렉토리 삭제되지 않음
 	_, err = s.DeleteObject(targetUrlPath)
 	if err != nil {
 		destFileUrl = ""
 		return destFileUrl, err
 	}
 
+	destFileUrl = s.GetBucketDomainUri() + destFileUrl
+
 	return destFileUrl, err
+}
+
+// postFile.FileLogicPath, err = s3Info.MvgApndFile(v.PostFileUrl, path.Join("CM00700003", cartPost.BltnNo, "filename.png"))
+func (s *S3Info) MvgApndFile1(pOrgUrl string, pTgtUrl string) (destUrl string, err error) {
+	var bckDmn string
+	bckDmn = "https://" + s.BucketName + ".s3." + s.AwsS3Region + ".amazonaws.com/"
+	pOrgUrl = strings.ReplaceAll(pOrgUrl, bckDmn, "")
+
+	imageS3Client := AwsS3Client()
+	_, err = imageS3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+		Bucket:     aws.String(s.BucketName),
+		CopySource: aws.String(bckDmn + pOrgUrl),
+		Key:        aws.String(pTgtUrl),
+	})
+	if err != nil {
+		return "", err
+	}
+
+	_, err = imageS3Client.DeleteObject(context.TODO(), &s3.DeleteObjectInput{
+		Bucket: aws.String(s.BucketName),
+		Key:    aws.String(pOrgUrl),
+	})
+	if err != nil {
+		return "", err
+	}
+
+	destUrl = bckDmn + pTgtUrl
+
+	return destUrl, err
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
