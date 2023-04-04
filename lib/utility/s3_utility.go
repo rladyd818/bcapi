@@ -3,6 +3,7 @@ package utility
 // reference https://github.com/tae2089/goAws/blob/main/s3/s3.go
 
 import (
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"bytes"
 	"context"
 	"errors"
@@ -14,7 +15,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"io"
-	"io/ioutil"
 	"log"
 	"os"
 	"path/filepath"
@@ -126,7 +126,7 @@ func AwsS3CopyDeleteFile(pBckNm string, pOrgUrl string, pTgtUrl string) (rslt bo
 
 // UploadFileByFileName 파일이름을 통해 파일을 불러와 서버에 업로드
 func (s *S3Info) UploadFileByFileName(originalFilename, fileName, preFix string) (*manager.UploadOutput, error) {
-	file, err := ioutil.ReadFile(originalFilename)
+	file, err := os.ReadFile(originalFilename)
 	if err != nil {
 		return nil, err
 		//panic(err)
@@ -144,6 +144,7 @@ func (s *S3Info) DownloadFile(targetDirectory, key string) error {
 	// Create the directories in the path
 	splitKeyArr := strings.Split(key, "/")
 	file := filepath.Join(targetDirectory, splitKeyArr[len(splitKeyArr)-1])
+
 	if err := os.MkdirAll(filepath.Dir(file), 0775); err != nil {
 		return err
 	}
@@ -170,6 +171,7 @@ func (s *S3Info) DownloadFile2(targetDirectory, key string) error {
 	// Create the directories in the path
 	splitKeyArr := strings.Split(key, "/")
 	file := filepath.Join(targetDirectory, splitKeyArr[len(splitKeyArr)-1])
+
 	// Set up the local file
 	fd, err := os.Create(file)
 	if err != nil {
@@ -187,8 +189,8 @@ func (s *S3Info) DownloadFile2(targetDirectory, key string) error {
 	return err
 }
 
-// GetItems 버킷안에 있는 Objects 확인할때 사용
-func (s *S3Info) GetItems(prefix string) {
+// GetItems File List 불러오기. 버킷안에 있는 Objects 확인할때 사용
+func (s *S3Info) GetItems(prefix string) (files []string, err error) {
 	paginator := s3.NewListObjectsV2Paginator(s.S3Client, &s3.ListObjectsV2Input{
 		Bucket: &s.BucketName,
 		Prefix: aws.String(prefix),
@@ -196,24 +198,25 @@ func (s *S3Info) GetItems(prefix string) {
 	for paginator.HasMorePages() {
 		page, err := paginator.NextPage(context.TODO())
 		if err != nil {
-			log.Fatalln("error:", err)
+			return files, err
 		}
 		for _, obj := range page.Contents {
-
-			fmt.Println(aws.ToString(obj.Key))
+			files = append(files, aws.ToString(obj.Key))
 		}
 	}
+	return files, err
 }
 
 // GetBucketList 버킷 리스트 확인
-func (s *S3Info) GetBucketList() {
+func (s *S3Info) GetBucketList() (buckets []types.Bucket, err error) {
 	output, err := s.S3Client.ListBuckets(context.TODO(), &s3.ListBucketsInput{})
 	if err != nil {
-		//panic(err)
+		return buckets, err
 	}
-	for _, bucket := range output.Buckets {
-		fmt.Println(*bucket.Name)
-	}
+	//for _, bucket := range output.Buckets {
+	//	fmt.Println(*bucket.Name)
+	//}
+	return output.Buckets, err
 }
 
 // CreateBucket 버킷 생성하기
@@ -229,6 +232,119 @@ func (s *S3Info) CreateBucket(bucketName string, region types.BucketLocationCons
 		//panic(err)
 	}
 	fmt.Println(output.Location)
+}
+
+// CopyToFolder copies an object in a bucket to a subfolder in the same bucket.
+func (s *S3Info) CopyToFolder(objectKey string, folderName string) error {
+	_, err := s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+		Bucket:     aws.String(s.BucketName),
+		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, objectKey)),
+		Key:        aws.String(fmt.Sprintf("%v/%v", folderName, objectKey)),
+	})
+	if err != nil {
+		log.Printf("Couldn't copy object from %v:%v to %v:%v/%v. Here's why: %v\n",
+			s.BucketName, objectKey, s.BucketName, folderName, objectKey, err)
+	}
+	return err
+}
+
+// DeleteBucket deletes a bucket. The bucket must be empty or an error is returned.
+func (s *S3Info) DeleteBucket() error {
+	_, err := s.S3Client.DeleteBucket(context.TODO(), &s3.DeleteBucketInput{
+		Bucket: aws.String(s.BucketName)})
+	if err != nil {
+		log.Printf("Couldn't delete bucket %v. Here's why: %v\n", s.BucketName, err)
+	}
+	return err
+}
+
+// DeleteObjects deletes a list of objects from a bucket.
+func (s *S3Info) DeleteObjects(objectKeys []string) error {
+	var objectIds []types.ObjectIdentifier
+	for _, key := range objectKeys {
+		objectIds = append(objectIds, types.ObjectIdentifier{Key: aws.String(key)})
+	}
+	_, err := s.S3Client.DeleteObjects(context.TODO(), &s3.DeleteObjectsInput{
+		Bucket: aws.String(s.BucketName),
+		Delete: &types.Delete{Objects: objectIds},
+	})
+	if err != nil {
+		log.Printf("Couldn't delete objects from bucket %v. Here's why: %v\n", s.BucketName, err)
+	}
+	return err
+}
+
+// MvgApndFile : pTargetFileUrl 을  pDestDirs 디렉토리로 이동 후 pTargetFileUrl 파일을 삭제, pTargetFileUrl 디렉토리를 삭제
+// @Summary : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
+// @Description
+// 첨부파일 저장 프로세스
+//  1. 프론트 -> 백엔드 : 'COM-05-003	첨부 파일 등록 URL 요청' 으로 파일을 저장할 임시디렉토리 경로를 프론트에 반환
+//  2. 프론트 -> 백엔드 : 'COM-05-004	첨부 파일 등록 (multipart/form-data)' 으로 프론트에서 파일을 업로드
+//     백엔드 : 해당 임시디렉토리에 파일을 저장
+//  3. 프론트 : 각 파일을 저장하는 API 들을 호출
+//     백엔드 : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
+//
+// @Param pTmpFileUrl string, pTargetDirs ...string
+// @Return targetUrl string, err error
+func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
+	var (
+		targetUrlSlice    []string
+		lenTargetUrlSlice int
+		targetUrlPath     string
+		targetFileName    string
+		filesInTarget     []string
+	)
+
+	targetUrlSlice = strings.Split(pTargetFileUrl, "/")
+	lenTargetUrlSlice = len(targetUrlSlice)
+	// pTmpFileUrl의 경로만 추출
+	targetUrlPath = strings.Join(targetUrlSlice[:(lenTargetUrlSlice-2)], "")
+	// pTmpFileUrl의 파일명만 추출
+	targetFileName = targetUrlSlice[lenTargetUrlSlice-1]
+
+	// 파일목록 가져오기
+	filesInTarget, err = s.GetItems(targetUrlPath)
+	// 해당 파일명 존재 유무 확인
+	if !ContainsStringInSlice(filesInTarget, targetFileName) {
+		// 파일이 존재하지 않음
+		return destFileUrl, errors.New("not exists file")
+	}
+
+	destFileUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/"
+
+	// 명명규칙에 따른 디렉토리 url 생성을 위해 요청된 파라미터로 디렉토리 생성
+	for _, v := range pDestDirs {
+		if len(v) > 0 {
+			destFileUrl = destFileUrl + "/" + v
+		}
+	}
+	destFileUrl = destFileUrl + "/" + targetFileName
+
+	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
+	err = s.CopyToFolder(targetFileName, destFileUrl)
+	if err != nil {
+		destFileUrl = ""
+		return destFileUrl, err
+	}
+
+	// 임시디렉토리 파일 삭제
+	s.BucketName = targetUrlPath
+	fmt.Sprintln("DeleteObjects")
+	fmt.Sprintln(targetUrlSlice[lenTargetUrlSlice-2:])
+	err = s.DeleteObjects(targetUrlSlice[lenTargetUrlSlice-2:])
+	if err != nil {
+		destFileUrl = ""
+		return destFileUrl, err
+	}
+
+	// 임시디렉토리 삭제
+	err = s.DeleteBucket()
+	if err != nil {
+		destFileUrl = ""
+		return destFileUrl, err
+	}
+
+	return destFileUrl, err
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동

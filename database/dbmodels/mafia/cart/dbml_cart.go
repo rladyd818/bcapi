@@ -975,3 +975,25 @@ type CartChatImg struct {
 func (CartChatImg) TableName() string {
 	return "cart_chat_img"
 }
+
+// CartSmctrtInfo : 카르텔스마트컨트랙트정보
+type CartSmctrtInfo struct {
+	CartRegId    string       `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`           //카르텔등록ID
+	SmctrtRegId  string       `json:"smartcontract_reg_id" gorm:"primary_key; column:smctrt_reg_id"` //스마트컨트랙트등록ID
+	SmctrtNo     string       `json:"smartcontract_number" gorm:"column:smctrt_no"`                  //스마트컨트랙트번호
+	CartSmctrtCd string       `json:"cartl_smartcontract_code" gorm:"column:cart_smctrt_cd"`         //카르텔스마트컨트랙트코드
+	SmctrtNm     string       `json:"smartcontract_name" gorm:"column:smctrt_nm"`                    //스마트컨트랙트명
+	SmctrtStCd   string       `json:"smartcontract_state_code" gorm:"column:smctrt_st_cd"`           //스마트컨트랙트상태코드
+	TrsnId       string       `json:"transaction_id" gorm:"column:trsn_id"`                          //트랜잭션ID
+	SmctrtAddr   string       `json:"smartcontract_address" gorm:"column:smctrt_addr"`               //스마트컨트랙트주소
+	ApiFilePath  string       `json:"api_file_path" gorm:"column:api_file_path"`                     //API파일경로
+	Regdt        time.Time    `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr         string       `json:"regusr" gorm:"column:regr"`                                     //등록자
+	Moddt        sql.NullTime `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr       string       `json:"modusr" gorm:"column:modifr"`                                   //수정자
+}
+
+// TableName : cart_smctrt_info
+func (CartSmctrtInfo) TableName() string {
+	return "cart_smctrt_info"
+}
