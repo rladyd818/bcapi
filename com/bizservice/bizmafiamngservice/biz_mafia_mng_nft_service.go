@@ -1775,7 +1775,7 @@ func CartNftMainInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	return true, "", "", ret
 }
 
-// CartNftDtlsInfoInqReqJob : 카르텔 NFT 메인 정보 조회 요청 작업
+// CartNftDtlsInfoInqReqJob : 카르텔 NFT 상세 정보 조회 요청 작업
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftDtlsInfoInq *bmlmafiamngnft.CartNftDtlsInfoInq
@@ -1790,6 +1790,9 @@ func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cn.cur_ownr_mmb_reg_id) as ownr_nm,
 		cn.cart_nft_destn,
 		IFNULL(cni.file_logic_path, "") as cart_nft_img_url,
+		cnk.nft_kind_no,
+		(SELECT nft_ctgr_no FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as nft_ctgr_no,
+		cn.cart_nft_st_cd,
 		cn.blkchn_dv_cd,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cn.blkchn_dv_cd) as blkchn_dv_nm,
 		si.smctrt_addr,
