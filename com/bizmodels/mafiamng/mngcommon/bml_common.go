@@ -104,9 +104,21 @@ type CartListInq struct {
 	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
 }
 
+type CartNftCtgrList struct {
+	NftCtgrNo string `json:"nft_catgy_number"` //NFT카테고리번호
+	NftCtgrNm string `json:"nft_catgy_name"`   //NFT카테고리명
+}
+
+type CartNftKindList struct {
+	NftKindNo string `json:"nft_kind_number"` //NFT종류번호
+	NftKindNm string `json:"nft_kind_name"`   //NFT종류명
+}
+
 type CartList struct {
-	CartNo string `json:"cartl_number"` //카르텔번호
-	CartNm string `json:"cartl_name"`   //카르텔명
+	CartNo          string            `json:"cartl_number"`                  //카르텔번호
+	CartNm          string            `json:"cartl_name"`                    //카르텔명
+	CartNftCtgrList []CartNftCtgrList `json:"cartl_nft_catgy_list" gorm:"-"` //카르텔NFT카테고리목록
+	CartNftKindList []CartNftKindList `json:"cartl_nft_kind_list" gorm:"-"`  //카르텔NFT종류목록
 }
 
 // 카르텔목록조회 회신
