@@ -604,7 +604,7 @@ func ApndFileReg(c *gin.Context) {
 			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
 
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd + "/" + "회원번호" + "/" + "랜덤문숫자"
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
