@@ -149,8 +149,19 @@ const (
 	NftTxStAbrogation          = "NF00700009" //	폐기 : NFT 버닝
 
 	// 파일업로드코드
-	FileUploadNftCrd   = "CM00700001" // NFT카드이미지
-	FileUploadCartImg  = "CM00700002" // 카르텔이미지
-	FileUploadPostFile = "CM00700003" // 게시물파일
-	FileUploadOtp      = "CM00700007" //	OTP이미지
+	FileUploadNftCrd          = "CM00700001" // NFT카드이미지
+	FileUploadCartImg         = "CM00700002" // 카르텔이미지
+	FileUploadPostFile        = "CM00700003" // 게시물파일
+	FileUploadVotImg          = "CM00700004" // 투표이미지
+	FileUploadFileUpload      = "CM00700005" // 댓글이미지
+	FileUpload                = "CM00700006" // 감동이미지
+	FileUploadOtp             = "CM00700007" //	OTP이미지
+	FileUploadSaleNftCrdImg   = "CM00700008" // 판매NFT카드이미지
+	FileUploadSysImg          = "CM00700009" // 시스템이미지
+	FileUploadEvntImg         = "CM00700010" // 이벤트이미지
+	FileUploadCartNftKindImg  = "CM00700011" // 카르텔NFT종류이미지
+	FileUploadCartNftCtgrImg  = "CM00700012" // 카르텔NFT카테고리이미지
+	FileUploadCartChatRoomImg = "CM00700013" // 카르텔채팅방이미지
+	FileUploadMmbProfImg      = "CM00700014" // 회원프로필이미지
+	FileUploadUpldFile        = "CM00700015" // 임시업로드파일
 )

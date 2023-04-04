@@ -459,6 +459,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 			}
 		}()
 
+		srvrTime2, _ := utility.GetSrvrTime(db)
 		// 회원 스테이킹 보상 인출 정보 생성
 		d1 := dbmlmafiastk.MmbStkRwrdWitdr{
 			MmbRegId:         pMmbInfo.MmbRegId,
@@ -468,6 +469,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 			CoinTknCd:        "BC00200003",
 			WitdrCoinTknQnt:  witdrReqCoinTknQnt,
 			WitdrReqdt:       srvrTime,
+			WitdrCpldt:       srvrTime2,
 		}
 
 		if err := tx.Create(&d1).Error; err != nil {

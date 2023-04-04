@@ -95,10 +95,11 @@ type MmbGrdCd struct {
 
 // ApndFileRegUrlReqInfo : 첨부파일등록URL요청정보
 type ApndFileRegUrlReqInfo struct {
-	MmbNo        string `json:"member_number" binding:"required"`          //회원번호
-	FileUpldCd   string `json:"file_upload_code" binding:"required"`       //파일업로드코드
-	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"` //첨부파일구분코드
-	ApndFileNm   string `json:"appendix_file_name" binding:"required"`     //첨부파일명
+	MmbNo        string `json:"member_number" binding:"required"`            //회원번호
+	FileUpldCd   string `json:"file_upload_code" binding:"required"`         //파일업로드코드
+	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"`   //첨부파일구분코드
+	RandChrNum   string `json:"random_character_numeral" binding:"required"` //무작위문자숫자10
+	ApndFileNm   string `json:"appendix_file_name" binding:"required"`       //첨부파일명
 }
 
 // ApndFileRegUrlReplyInfo : 첨부파일등록URL회신정보
