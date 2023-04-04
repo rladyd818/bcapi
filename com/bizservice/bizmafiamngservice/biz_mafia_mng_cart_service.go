@@ -12,7 +12,6 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
-	"fmt"
 	"net/url"
 	"path"
 	"strings"
@@ -872,7 +871,6 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			}
 
 			cartImgURL = strings.Replace(pRequest.CartImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-			fmt.Println(cartImgURL)
 		}
 
 		cartImg := dbmlmafiacart.CartImg{

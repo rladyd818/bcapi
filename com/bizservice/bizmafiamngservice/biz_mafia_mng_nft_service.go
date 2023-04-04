@@ -5,6 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
@@ -1854,4 +1855,138 @@ func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	}
 
 	return true, "", "", ret
+}
+
+// CartNftInfoSaveReqJob : 카르텔 NFT 정보 저장 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftInfoSave *bmlmafiamngnft.CartNftInfoSave
+// @Return bool, string, string
+func CartNftInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftInfoSave *bmlmafiamngnft.CartNftInfoSave) (bool, string, string) {
+
+	type cartNftSaveInfo struct {
+		CartNftRegId     string //카르텔NFT등록아이디
+		CartNftNo        string //카르텔NFT번호
+		NftKindNo        string //NFT종류번호
+		CartNftCtgrRegId string //카르텔NFT카테고리등록아이디
+		NftCtgrNo        string //NFT카테고리번호
+		CartNftStCd      string //카르텔NFT상태코드
+		CartNftDestn     string //카르텔NFT설명
+	}
+
+	// 기존 카르텔 NFT 정보 조회
+	var nowCartNftInfo cartNftSaveInfo
+	dbCartNftInfo := db.Select(`
+		cn.cart_nft_reg_id,
+		cn.cart_nft_no,
+		cnk.nft_kind_no,
+		(SELECT cart_nft_ctgr_reg_id FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as cart_nft_ctgr_reg_id,
+		(SELECT nft_ctgr_no FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as nft_ctgr_no,
+		cn.cart_nft_st_cd,
+		cn.cart_nft_destn
+	`)
+	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ?", pCartNftInfoSave.CartNftNo)
+	dbCartNftInfo = dbCartNftInfo.Take(&nowCartNftInfo)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->dbCartNftInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+	}
+
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	cartNftInfo := dbmlmafiacart.CartNft{
+		CartNftDestn: pCartNftInfoSave.CartNftDestn,
+		Moddt:        sql.NullTime{Valid: true, Time: srvrTime},
+	}
+
+	// 카르텔 NFT 종류 변경일 때
+	if strings.Compare(nowCartNftInfo.NftKindNo, pCartNftInfoSave.NftKindNo) != 0 {
+		dbKindCheck := db.Select("cart_nft_kind_reg_id")
+		dbKindCheck = dbKindCheck.Table("cart_nft_kind")
+		dbKindCheck = dbKindCheck.Where("nft_kind_no = ?", pCartNftInfoSave.NftKindNo)
+		dbKindCheck = dbKindCheck.Take(&cartNftInfo.CartNftKindRegId)
+		if err := dbKindCheck.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->dbKindCheck.Take")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+		}
+	}
+
+	// 카르텔 NFT 상태 변경일 때
+	if strings.Compare(nowCartNftInfo.CartNftStCd, pCartNftInfoSave.CartNftStCd) != 0 {
+		dbCartNftStCheck := db.Select("com_cd")
+		dbCartNftStCheck = dbCartNftStCheck.Table("com_cd_info")
+		dbCartNftStCheck = dbCartNftStCheck.Where("com_cd = ? AND com_cd_grp_id = 'NF003' AND use_yn = 'Y'", pCartNftInfoSave.CartNftStCd)
+		dbCartNftStCheck = dbCartNftStCheck.Take(&cartNftInfo.CartNftStCd)
+		if err := dbCartNftStCheck.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->dbKindCheck.Take")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+		}
+	}
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 카르텔 NFT 카테고리 변경일 때
+	if strings.Compare(nowCartNftInfo.NftCtgrNo, pCartNftInfoSave.NftCtgrNo) != 0 {
+		cartNftCtgrMapp := dbmlmafiacart.CartNftCtgrMapp{
+			CartNftRegId: nowCartNftInfo.CartNftRegId,
+			Regdt:        srvrTime,
+		}
+
+		dbCtgrCheck := db.Select("cart_nft_ctgr_reg_id")
+		dbCtgrCheck = dbCtgrCheck.Table("cart_nft_ctgr")
+		dbCtgrCheck = dbCtgrCheck.Where("nft_ctgr_no = ?", pCartNftInfoSave.NftCtgrNo)
+		dbCtgrCheck = dbCtgrCheck.Take(&cartNftCtgrMapp.CartNftCtgrRegId)
+		if err := dbCtgrCheck.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->dbKindCheck.Take")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+		}
+
+		// 기존 카테고리 맵핑데이터 삭제
+		dbCtgrDelete := tx.Table("cart_nft_ctgr_mapp").Where("cart_nft_reg_id = ? AND cart_nft_ctgr_reg_id = ?", nowCartNftInfo.CartNftRegId, nowCartNftInfo.CartNftCtgrRegId).Delete(&dbmlmafiacart.CartNftCtgrMapp{})
+		if err := dbCtgrDelete.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->dbCtgrDelete.Delete")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+		}
+
+		// 새로운 맵핑데이터 생성
+		if err := tx.Create(&cartNftCtgrMapp).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->dbCtgrDelete.Delete")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+			return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+		}
+	}
+
+	if err := tx.Table("cart_nft").Where("cart_nft_reg_id = ?", nowCartNftInfo.CartNftRegId).Updates(&cartNftInfo).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->tx.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftInfoSaveReqJob-->tx.Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
+	}
+
+	return true, "", ""
 }
