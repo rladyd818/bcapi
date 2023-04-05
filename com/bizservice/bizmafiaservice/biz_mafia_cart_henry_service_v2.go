@@ -4,6 +4,7 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -22,6 +23,32 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
+
+var s3Info utility.S3Info
+
+func init() {
+	initS3()
+}
+
+func initS3() {
+	var enc *utility.ErrNCode
+	// s3 정보
+	s3Info = utility.S3Info{
+		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+	}
+
+	// s3 설정
+
+	if err := s3Info.SetConfigByKey(); err != nil {
+		enc = enc.NewTxSuccess(nil, "initS3", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
+		if err := s3Info.SetConfigByDefault(); err != nil {
+			fmt.Println("Failed initialize s3Info")
+		}
+	}
+}
 
 // 주1.
 // 게시판 권한의 종류
@@ -5752,7 +5779,6 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 		err, txErr error
 		enc        *utility.ErrNCode
-		s3Info     utility.S3Info
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
 		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
@@ -5846,21 +5872,6 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
-
-	// s3 정보
-	s3Info = utility.S3Info{
-		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
-		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
-	}
-
-	// s3 설정
-	err = s3Info.SetConfigByKey()
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.SetConfigByKey", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
