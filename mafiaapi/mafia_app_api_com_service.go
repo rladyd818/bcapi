@@ -629,7 +629,7 @@ func ApndFileReg(c *gin.Context) {
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
 				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl + "/" + encodeFileName),
+				Key:    aws.String(bucketUrl + "/" + encodeFileName + FileExtension),
 				Body:   upldFile,
 			})
 			if err != nil {
