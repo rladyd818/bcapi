@@ -244,8 +244,8 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 		Bucket: aws.String(s.BucketName)})
 }
 
-// CopyToFolder copies an object in a bucket to a subfolder in the same bucket.
-func (s *S3Info) CopyToFolder(pTargetUrl string, pDestUrl string) (*s3.CopyObjectOutput, error) {
+// CopyObject copies an object in a bucket to a subfolder in the same bucket.
+func (s *S3Info) CopyObject(pTargetUrl string, pDestUrl string) (*s3.CopyObjectOutput, error) {
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
 		CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, pTargetUrl))),
@@ -273,7 +273,7 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 	})
 }
 
-// MvgApndFile : pTargetFileUrl 을  pDestDirs 디렉토리로 이동 후 pTargetFileUrl 파일을 삭제, pTargetFileUrl 디렉토리를 삭제
+// MoveObject : pTargetFileUrl 을  pDestDirs 디렉토리로 이동 후 pTargetFileUrl 파일을 삭제, pTargetFileUrl 디렉토리를 삭제
 // @Summary : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 // @Description
 // 첨부파일 저장 프로세스
@@ -303,10 +303,10 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 // enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.SetConfigByKey", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
 // return reply, false, enc.Code(), enc.Msg()
 // }
-// postFile.FileLogicPath, err = s3Info.MvgApndFile(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
+// postFile.FileLogicPath, err = s3Info.MoveObject(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
 //
 // @Return targetUrl string, err error
-func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
+func (s *S3Info) MoveObject(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
 		targetUrlSlice    []string
 		lenTargetUrlSlice int
@@ -329,6 +329,10 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 
 	// targetUrlPath 내의 파일목록 가져오기
 	filesInTarget, err = s.GetItems(targetUrlPath + "/")
+	if err != nil {
+		destFileUrl = ""
+		return destFileUrl, errors.New("not exists file")
+	}
 	// 해당 파일명 존재 유무 확인
 	if !ContainsStringInSlice(filesInTarget, targetUrlPath+"/"+targetFileName) {
 		// 파일이 존재하지 않음
@@ -340,7 +344,7 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetFileName
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	_, err = s.CopyToFolder(targetUrl, destFileUrl)
+	_, err = s.CopyObject(targetUrl, destFileUrl)
 	if err != nil {
 		destFileUrl = ""
 		return destFileUrl, err
@@ -357,6 +361,38 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 	destFileUrl = path.Join(s.GetBucketDomainUri(), destFileUrl)
 
 	return destFileUrl, err
+}
+
+// MoveObjects copies objects in a bucket to a subfolder in the same bucket.
+func (s *S3Info) MoveObjects(pTargetPath string, pDestPath string) (err error) {
+	var (
+		targetUrl     string
+		filesInTarget []string
+		delObjs       []string
+	)
+
+	// pTargetPath 내의 파일목록 가져오기
+	filesInTarget, err = s.GetItems(pTargetPath + "/")
+
+	// 모두 복제
+	for _, v := range filesInTarget {
+		// pTmpFileUrl의 도메인만을 제거한 경로
+		targetUrl = strings.ReplaceAll(v, s.GetBucketDomainUri()+"/", "")
+		_, err = s.CopyObject(targetUrl, pDestPath)
+		if err != nil {
+			return err
+		}
+		delObjs = append(delObjs, targetUrl)
+	}
+
+	// 복제된 파일 모두 삭제
+	if len(delObjs) > 0 {
+		_, err = s.DeleteObjects(delObjs)
+		if err != nil {
+			return err
+		}
+	}
+	return err
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
