@@ -31,6 +31,7 @@ type DptwdlList struct {
 	Trmsdt         string `json:"tranmsndt" gorm:"column:trmsdt"`              //전송일
 	TrsnId         string `json:"transaction_id" gorm:"column:trsn_id"`        //트랜잭션ID
 	TrmsStNm       string `json:"tranmsn_state_name" gorm:"column:trms_st_nm"` //전송상태명
+	TrmsDvNm       string `json:"tranmsn_div_name"`                            //전송구분명
 	WdrwMmbNick    string `json:"withdrawal_member_nickname"`                  //출금회원닉네임
 	WdrwWltAddr    string `json:"withdrawal_wallet_address"`                   //출금지갑주소
 	RcvMmbNick     string `json:"receive_member_nickname"`                     //입금회원닉네임
