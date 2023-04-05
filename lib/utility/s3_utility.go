@@ -15,10 +15,11 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"io"
 	"log"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
-	"unicode/utf8"
 )
 
 type S3Info struct {
@@ -31,7 +32,7 @@ type S3Info struct {
 }
 
 func (s *S3Info) GetBucketDomainUri() string {
-	return "https://" + s.BucketName + ".s3." + s.AwsS3Region + ".amazonaws.com/"
+	return "https://" + s.BucketName + ".s3." + s.AwsS3Region + ".amazonaws.com"
 	//return "https://s3." + s.AwsS3Region + ".amazonaws.com/"
 }
 
@@ -207,7 +208,7 @@ func (s *S3Info) GetItems(prefix string) (files []string, err error) {
 			return files, err
 		}
 		for _, obj := range page.Contents {
-			if strings.Compare(prefix+"/", aws.ToString(obj.Key)) != 0 {
+			if strings.Compare(prefix, aws.ToString(obj.Key)) != 0 {
 				files = append(files, aws.ToString(obj.Key))
 			}
 		}
@@ -247,7 +248,7 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 func (s *S3Info) CopyToFolder(pTargetUrl string, pDestUrl string) (*s3.CopyObjectOutput, error) {
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
-		CopySource: aws.String(fmt.Sprintf("%v%v", s.GetBucketDomainUri(), pTargetUrl)),
+		CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, pTargetUrl))),
 		Key:        aws.String(pDestUrl),
 	})
 }
@@ -292,17 +293,16 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 // @Return targetUrl string, err error
 func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
-		targetUrlSlice     []string
-		lenTargetUrlSlice  int
-		targetUrl          string
-		targetUrlPath      string
-		targetFileName     string
-		targetFileNameRune []rune
-		filesInTarget      []string
+		targetUrlSlice    []string
+		lenTargetUrlSlice int
+		targetUrl         string
+		targetUrlPath     string
+		targetFileName    string
+		filesInTarget     []string
 	)
 
 	// pTmpFileUrl의 도메인을 제거한 경로
-	targetUrl = strings.ReplaceAll(pTargetFileUrl, s.GetBucketDomainUri(), "")
+	targetUrl = strings.ReplaceAll(pTargetFileUrl, s.GetBucketDomainUri()+"/", "")
 	targetUrlSlice = strings.Split(targetUrl, "/")
 	lenTargetUrlSlice = len(targetUrlSlice)
 	// pTmpFileUrl의 경로만 추출
@@ -310,18 +310,9 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 
 	// pTmpFileUrl의 파일명만 추출
 	targetFileName = targetUrlSlice[lenTargetUrlSlice-1]
-	// 고랭은 기본적으로 utf8이지만, 혹시 utf8이 아닌 경우 디코딩
-	if !utf8.ValidString(targetFileName) {
-		// utf8 디코딩
-		targetFileNameRune = []rune(targetFileName)
-		targetFileName = ""
-		for _, v := range targetFileNameRune {
-			targetFileName = targetFileName + string(v)
-		}
-	}
 
 	// targetUrlPath 내의 파일목록 가져오기
-	filesInTarget, err = s.GetItems(targetUrlPath)
+	filesInTarget, err = s.GetItems(targetUrlPath + "/")
 	// 해당 파일명 존재 유무 확인
 	if !ContainsStringInSlice(filesInTarget, targetUrlPath+"/"+targetFileName) {
 		// 파일이 존재하지 않음
@@ -341,7 +332,6 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 	destFileUrl = destFileUrl + "/" + targetFileName
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	// TODO 한글 파일명인 경우 복사 대상(원본)을 읽어들이지 못하는 문제가 있음.
 	_, err = s.CopyToFolder(targetUrl, destFileUrl)
 	if err != nil {
 		destFileUrl = ""
@@ -363,7 +353,7 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 		return destFileUrl, err
 	}
 
-	destFileUrl = s.GetBucketDomainUri() + destFileUrl
+	destFileUrl = path.Join(s.GetBucketDomainUri(), destFileUrl)
 
 	return destFileUrl, err
 }
