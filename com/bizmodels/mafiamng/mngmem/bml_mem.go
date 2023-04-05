@@ -194,3 +194,23 @@ type LegtPmtMetdListInqReply struct {
 	LegtPmtMetdList []LegtPmtMetd        `json:"leglter_payment_mthd_list"` //법정화폐결제수단목록
 	PageInfo        *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
 }
+
+// 법정화폐결제수단상세정보조회 요청
+type LegtPmtMetdDtlsInfoInq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
+	PmtMetdNo string `json:"payment_mthd_number" binding:"required"` //결제수단번호
+}
+
+// 법정화폐결제수단상세정보조회 회신
+type LegtPmtMetdDtlsInfoInqReply struct {
+	PmtMetdNo    string `json:"payment_mthd_number"`            //결제수단번호
+	PmtMetdDvNm  string `json:"payment_mthd_div_name"`          //결제수단구분명
+	PmtMetdNm    string `json:"payment_mthd_name"`              //결제수단명
+	PmtMetdStCd  string `json:"payment_mthd_state_code"`        //결제수단상태코드
+	PmtMetdStNm  string `json:"payment_mthd_state_name"`        //결제수단상태명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`        //결제수단등록번호
+	RpsPmtMetdYn string `json:"representation_payment_mthd_fg"` //대표결제수단여부
+	SrtSeq       int64  `json:"sort_seqen"`                     //정렬순서
+	Regdt        string `json:"registdate"`                     //등록일
+	Moddt        string `json:"moddate"`                        //수정일
+}

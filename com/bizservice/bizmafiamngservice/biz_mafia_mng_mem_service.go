@@ -359,3 +359,35 @@ func LegtPmtMetdListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, 
 
 	return true, "", "", ret
 }
+
+// LegtPmtMetdDtlsInfoInqReqInfo : 법정화폐 결제 수단 상세 정보 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func LegtPmtMetdDtlsInfoInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
