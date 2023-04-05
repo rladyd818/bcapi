@@ -277,10 +277,9 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 // @Summary : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 // @Description
 // 첨부파일 저장 프로세스
-//  1. 프론트 -> 백엔드 : 'COM-05-003	첨부 파일 등록 URL 요청' 으로 파일을 저장할 임시디렉토리 경로를 프론트에 반환
-//  2. 프론트 -> 백엔드 : 'COM-05-004	첨부 파일 등록 (multipart/form-data)' 으로 프론트에서 파일을 업로드
-//     백엔드 : 해당 임시디렉토리에 파일을 저장
-//  3. 프론트 : 각 파일을 저장하는 API 들을 호출
+//  1. 프론트 -> 백엔드 : 'COM-05-004	첨부 파일 등록 (multipart/form-data)' 으로 프론트에서 파일을 업로드
+//     백엔드 : 해당 임시디렉토리에 파일을 저장 후 해당 파일경로 반환
+//  2. 프론트 : 각 파일을 저장하는 API 들을 호출
 //     백엔드 : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 //
 // @Param pTargetFileUrl string, pDestDirs ...string
@@ -372,35 +371,6 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 	destFileUrl = path.Join(s.GetBucketDomainUri(), destFileUrl)
 
 	return destFileUrl, err
-}
-
-// postFile.FileLogicPath, err = s3Info.MvgApndFile(v.PostFileUrl, path.Join("CM00700003", cartPost.BltnNo, "filename.png"))
-func (s *S3Info) MvgApndFile1(pOrgUrl string, pTgtUrl string) (destUrl string, err error) {
-	var bckDmn string
-	bckDmn = "https://" + s.BucketName + ".s3." + s.AwsS3Region + ".amazonaws.com/"
-	pOrgUrl = strings.ReplaceAll(pOrgUrl, bckDmn, "")
-
-	imageS3Client := AwsS3Client()
-	_, err = imageS3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
-		Bucket:     aws.String(s.BucketName),
-		CopySource: aws.String(bckDmn + pOrgUrl),
-		Key:        aws.String(pTgtUrl),
-	})
-	if err != nil {
-		return "", err
-	}
-
-	_, err = imageS3Client.DeleteObject(context.TODO(), &s3.DeleteObjectInput{
-		Bucket: aws.String(s.BucketName),
-		Key:    aws.String(pOrgUrl),
-	})
-	if err != nil {
-		return "", err
-	}
-
-	destUrl = bckDmn + pTgtUrl
-
-	return destUrl, err
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
