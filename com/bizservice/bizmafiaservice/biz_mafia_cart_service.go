@@ -1704,12 +1704,11 @@ func ApvWatgMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbL
 			return false, bcnmafiacommon.E001205001, bcnmafiacommon.E001205001Msg, apvWatgMmbListReply
 		}
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnci.ntry_reqdt ASC"))
-		dbApvWatgMmbList = dbApvWatgMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick")
+		dbApvWatgMmbList = dbApvWatgMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick")
 		dbApvWatgMmbList = dbApvWatgMmbList.Table("(?) as mi", subQuery)
-		dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300001'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Where("c.cart_no = ? AND mi.nick LIKE ?", pApvWatgMmbListReq.CartNo, "%"+strings.TrimSpace(pApvWatgMmbListReq.Srchw)+"%")
@@ -1763,12 +1762,11 @@ func CartMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq
 			return false, bcnmafiacommon.E001205003, bcnmafiacommon.E001205003Msg, cartMmbListReply
 		}
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.MblePaginate(int(pCartMmbListReq.PageNo), int(pCartMmbListReq.Pagerecnum), "cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC"))
-		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_nm")
+		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_nm")
 		dbCartMmbList = dbCartMmbList.Table("(?) as mi", subQuery)
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ?", pCartMmbListReq.CartNo, "%"+strings.TrimSpace(pCartMmbListReq.Srchw)+"%")
@@ -2104,12 +2102,11 @@ func CartStopMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMm
 			return false, bcnmafiacommon.E001205009, bcnmafiacommon.E001205009Msg, bmlmafiacart.CartStopMmbListReply{}
 		}
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbStopMmbList := db.Scopes(utility.MblePaginate(int(pCartStopMmbListReq.PageNo), int(pCartStopMmbListReq.Pagerecnum), "d_day ASC"))
-		dbStopMmbList = dbStopMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_grd_nm, DATEDIFF(mnci.stop_enddt, NOW()) AS d_day")
+		dbStopMmbList = dbStopMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_grd_nm, DATEDIFF(mnci.stop_enddt, NOW()) AS d_day")
 		dbStopMmbList = dbStopMmbList.Table("(?) as mi", subQuery)
-		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300005'")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
@@ -2773,12 +2770,11 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 
 	if strings.Compare(cartActSt, "CA00300004") == 0 {
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.MblePaginate(int(pCartAllMmbSrchInfoReq.PageNo), int(pCartAllMmbSrchInfoReq.Pagerecnum), ""))
-		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IF(mi.mmb_no = ?, 'ME', cmg.cart_mmb_grd_nm) as cart_mmb_grd_nm", pMmbInfo.MmbNo)
+		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IF(mi.mmb_no = ?, 'ME', cmg.cart_mmb_grd_nm) as cart_mmb_grd_nm", pMmbInfo.MmbNo)
 		dbCartMmbList = dbCartMmbList.Table("(?) as mi", subQuery)
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+strings.TrimSpace(pCartAllMmbSrchInfoReq.Srchw)+"%", pMmbInfo.MmbNo)

@@ -260,8 +260,8 @@ type Nft1155JsonProperty struct {
 	Property string `json:"property"`
 }
 
-// 카르텔NFT메인정보조회 요청
-type CartNftMainInfoInq struct {
+// 카르텔NFT목록조회 요청
+type CartNftListInq struct {
 	AdmnNo           string `json:"admin_number" binding:"required"`                  //관리자번호
 	CartNftNm        string `json:"cartl_nft_name" binding:"omitempty"`               //카르텔NFT명
 	CartNftStCd      string `json:"cartl_nft_state_code" binding:"omitempty"`         //카르텔NFT상태코드
@@ -292,8 +292,8 @@ type CartNftList struct {
 	CartNftStNm   string `json:"cartl_nft_state_name"` //카르텔NFT상태명
 }
 
-// 카르텔NFT메인정보조회 회신
-type CartNftMainInfoInqReply struct {
+// 카르텔NFT목록조회 회신
+type CartNftListInqReply struct {
 	CartNftList []CartNftList        `json:"cartl_nft_list"` //카르텔NFT목록
 	PageInfo    *page.SimplyPageInfo `json:"page_info"`      //페이지정보
 }
@@ -341,4 +341,38 @@ type CartNftDtlsInfoInqReply struct {
 	CartNftCtgrList []CartNftCtgr `json:"cartl_nft_catgy_list" gorm:"-"` //카르텔NFT카테고리목록
 	CartNftKindList []CartNftKind `json:"cartl_nft_kind_list" gorm:"-"`  //카르텔NFT종류목록
 	CartNftStList   []CartNftSt   `json:"cartl_nft_state_list" gorm:"-"` //카르텔NFT상태목록
+}
+
+// 카르텔NFT정보저장 요청
+type CartNftInfoSave struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
+	CartNftNo    string `json:"cartl_nft_number" binding:"required"`      //카르텔NFT번호
+	NftKindNo    string `json:"nft_kind_number" binding:"omitempty"`      //NFT종류번호
+	NftCtgrNo    string `json:"nft_catgy_number" binding:"omitempty"`     //NFT카테고리번호
+	CartNftStCd  string `json:"cartl_nft_state_code" binding:"omitempty"` //카르텔NFT상태코드
+	CartNftDestn string `json:"cartl_nft_desctn" binding:"omitempty"`     //카르텔NFT설명
+}
+
+// 카르텔NFT선물목록조회 요청
+type CartNftGftListInq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                  //관리자번호
+	CartNftNo       string `json:"cartl_nft_number" binding:"required"`              //카르텔NFT번호
+	GftTrscTrmStrdt string `json:"gift_transaction_term_startdt" binding:"required"` //선물거래기간시작일
+	GftTrscTrmEnddt string `json:"gift_transaction_term_enddate" binding:"required"` //선물거래기간종료일
+	PageNo          int64  `json:"page_number" binding:"required"`                   //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                    //페이지당출력레코드수
+}
+
+type CartNftGft struct {
+	Trddy  string `json:"trdigday"`           //거래일
+	TrscNo string `json:"transaction_number"` //거래번호
+	StNm   string `json:"state_name"`         //상태명
+	TnsfNm string `json:"transfer_name"`      //양도명
+	UdtkNm string `json:"undertake_name"`     //양수명
+}
+
+// 카르텔NFT선물목록조회 회신
+type CartNftGftListInqReply struct {
+	CartNftGftList []CartNftGft         `json:"cartl_nft_gift_list"` //카르텔NFT선물목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`           //페이지정보
 }
