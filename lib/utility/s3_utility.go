@@ -273,7 +273,7 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 	})
 }
 
-// MoveObject : pTargetFileUrl 을  pDestDirs 디렉토리로 이동 후 pTargetFileUrl 파일을 삭제, pTargetFileUrl 디렉토리를 삭제
+// MoveObject : pTargetObjectUrl 을  pDestDirs 디렉토리로 이동 후 pTargetObjectUrl 파일을 삭제, pTargetObjectUrl 디렉토리를 삭제
 // @Summary : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 // @Description
 // 첨부파일 저장 프로세스
@@ -282,13 +282,13 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 //  2. 프론트 : 각 파일을 저장하는 API 들을 호출
 //     백엔드 : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 //
-// @Param pTargetFileUrl string, pDestDirs ...string
+// @Param pTargetObjectUrl string, pDestDirs ...string
 // 예시)
-//	pTargetFileUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
-//	pTgtUrl : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
+//	pTargetObjectUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
+//	pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
 //			댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
 //
-// example)
+// sample)
 // s3 정보
 // s3Info = utility.S3Info{
 // AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
@@ -306,61 +306,90 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 // postFile.FileLogicPath, err = s3Info.MoveObject(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
 //
 // @Return targetUrl string, err error
-func (s *S3Info) MoveObject(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
+func (s *S3Info) MoveObject(pTargetObjectUrl string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
-		targetUrlSlice    []string
-		lenTargetUrlSlice int
-		targetUrl         string
-		targetUrlPath     string
-		targetFileName    string
-		filesInTarget     []string
-		delObjs           []string
+		delObjs                                     []string
+		targetPath, targetUrlPath, targetObjectName string
+		exists                                      bool
 	)
 
-	// pTmpFileUrl의 도메인만을 제거한 경로
-	targetUrl = strings.ReplaceAll(pTargetFileUrl, s.GetBucketDomainUri()+"/", "")
-	targetUrlSlice = strings.Split(targetUrl, "/")
-	lenTargetUrlSlice = len(targetUrlSlice)
-	// pTmpFileUrl의 도메인 및 파일명을 제외한 경로만 추출
-	targetUrlPath = strings.Join(targetUrlSlice[:(lenTargetUrlSlice-1)], "/")
-
-	// pTmpFileUrl의 파일명만 추출
-	targetFileName = targetUrlSlice[lenTargetUrlSlice-1]
-
-	// targetUrlPath 내의 파일목록 가져오기
-	filesInTarget, err = s.GetItems(targetUrlPath + "/")
+	// 해당 파일 존재 유무 확인
+	targetPath, targetUrlPath, targetObjectName, exists, err = s.ExistsObject(pTargetObjectUrl)
 	if err != nil {
 		destFileUrl = ""
-		return destFileUrl, errors.New("not exists file")
+		return
 	}
-	// 해당 파일명 존재 유무 확인
-	if !ContainsStringInSlice(filesInTarget, targetUrlPath+"/"+targetFileName) {
-		// 파일이 존재하지 않음
+	if !exists {
 		destFileUrl = ""
-		return destFileUrl, errors.New("not exists file")
+		errors.New("not exists file")
+		return
 	}
 
 	// 파일 복제 최종 위치
-	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetFileName
+	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetObjectName
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	_, err = s.CopyObject(targetUrl, destFileUrl)
+	_, err = s.CopyObject(targetPath, destFileUrl)
 	if err != nil {
 		destFileUrl = ""
-		return destFileUrl, err
+		return
 	}
 
 	// 임시파일 및 디렉토리 삭제
-	delObjs = []string{targetUrl, targetUrlPath + "/"}
+	delObjs = []string{targetPath, targetUrlPath + "/"}
 	_, err = s.DeleteObjects(delObjs)
 	if err != nil {
 		destFileUrl = ""
-		return destFileUrl, err
+		return
 	}
 
-	destFileUrl = path.Join(s.GetBucketDomainUri(), destFileUrl)
+	destFileUrl, err = url.PathUnescape(path.Join(s.GetBucketDomainUri(), destFileUrl))
 
-	return destFileUrl, err
+	return
+}
+
+// MoveObjectName : MoveObject 과 동일하지만, 목적파일의 이름을 pDestName로 사용자화할 수 있음
+func (s *S3Info) MoveObjectName(pTargetObjectUrl string, pDestName string, pDestDirs ...string) (destFileUrl string, err error) {
+	var (
+		delObjs                                     []string
+		targetPath, targetUrlPath, targetObjectName string
+		exists                                      bool
+	)
+
+	// 해당 파일 존재 유무 확인
+	targetPath, targetUrlPath, targetObjectName, exists, err = s.ExistsObject(pTargetObjectUrl)
+	if err != nil {
+		destFileUrl = ""
+		return
+	}
+	if !exists {
+		destFileUrl = ""
+		errors.New("not exists file")
+		return
+	}
+
+	// 파일 복제 최종 위치
+	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetObjectName
+
+	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
+	_, err = s.CopyObject(targetPath, destFileUrl)
+	if err != nil {
+		destFileUrl = ""
+		return
+	}
+
+	// 임시파일 및 디렉토리 삭제
+	delObjs = []string{targetPath, targetUrlPath + "/"}
+	_, err = s.DeleteObjects(delObjs)
+	if err != nil {
+		destFileUrl = ""
+		return
+	}
+
+	pDestName = strings.Join(pDestDirs, "/") + "/" + pDestName
+	destFileUrl, err = url.PathUnescape(path.Join(s.GetBucketDomainUri(), pDestName))
+
+	return
 }
 
 // MoveObjects copies objects in a bucket to a subfolder in the same bucket.
@@ -393,6 +422,48 @@ func (s *S3Info) MoveObjects(pTargetPath string, pDestPath string) (err error) {
 		}
 	}
 	return err
+}
+
+// ExistsObject :
+// @Summary : 해당 경로에 오브젝트 존재여부 확인
+// @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류
+// @Param
+// targetUrlPath string - 도메인을 제외한 순수 path
+// targetObjectName string - 확인하고자 하는 오브젝트의 path + name
+// @Return targetPath, targetUrlPath, targetObjectName string, err error
+// targetPath - 요청파라미터의 도메인을 제외한 경로(오브젝트명 포함)
+// targetUrlPath - 요청파라미터의 도메인, 오브젝트명을 제외한 순수 경로
+// targetObjectName - 파라미터의 도메인, 경로를 제외한 순수 오브젝트명
+func (s *S3Info) ExistsObject(pTargetObjectUrl string) (targetPath, targetUrlPath, targetObjectName string, exists bool, err error) {
+	var (
+		targetPathSlice    []string
+		lenTargetPathSlice int
+		filesInTarget      []string
+	)
+
+	// pTmpFileUrl의 도메인만을 제거한 경로
+	targetPath = strings.ReplaceAll(pTargetObjectUrl, s.GetBucketDomainUri()+"/", "")
+	targetPathSlice = strings.Split(targetPath, "/")
+	lenTargetPathSlice = len(targetPathSlice)
+	// pTmpFileUrl의 도메인 및 파일명을 제외한 경로만 추출
+	targetUrlPath = strings.Join(targetPathSlice[:(lenTargetPathSlice-1)], "/")
+
+	// pTmpFileUrl의 파일명만 추출
+	targetObjectName = targetPathSlice[lenTargetPathSlice-1]
+
+	filesInTarget, err = s.GetItems(targetUrlPath + "/")
+	if err != nil {
+		return
+	}
+	// 해당 파일명 존재 유무 확인
+	if !ContainsStringInSlice(filesInTarget, path.Join(targetUrlPath, targetObjectName)) {
+		// 파일이 존재하지 않음
+		err = errors.New("not exists object")
+		return
+	}
+
+	exists = true
+	return
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
