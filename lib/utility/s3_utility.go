@@ -284,12 +284,28 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 //     백엔드 : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
 //
 // @Param pTargetFileUrl string, pDestDirs ...string
-//
-//	pOrgUrl : bucketname + path + filename
+// 예시)
+//	pTargetFileUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
 //	pTgtUrl : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
 //			댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
 //
+// example)
+// s3 정보
+// s3Info = utility.S3Info{
+// AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+// AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+// AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+// BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+// }
+//
+// // s3 설정
+// err = s3Info.SetConfigByKey()
+// if err != nil {
+// enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.SetConfigByKey", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
+// return reply, false, enc.Code(), enc.Msg()
+// }
 // postFile.FileLogicPath, err = s3Info.MvgApndFile(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
+//
 // @Return targetUrl string, err error
 func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
