@@ -111,6 +111,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 약관동의
 		rgMngApiMem.POST("/membermangementstipagreelistinquiry", MmbMgntStplAgrmListInqReq) // W-MNG-MEM-09-001 회원 관리 약관 동의 목록 조회 요청
+
+		// 법정화폐 결제수단
+		rgMngApiMem.POST("/legtpmtmetdlistinq", LegtPmtMetdListInqReq) // W-MNG-MEM-10-001	법정화폐 결제 수단 목록 조회
 	}
 
 	// NFT

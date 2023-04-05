@@ -7,8 +7,9 @@ import (
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
-	"gorm.io/gorm"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -317,4 +318,44 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	resp.PageInfo = sp
 
 	return true, "", "", resp
+}
+
+// LegtPmtMetdListInqReqInfo : 법정화폐 결제 수단 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.LegtPmtMetdListInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdListInqReply
+func LegtPmtMetdListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdListInq *bmlmafiamngmem.LegtPmtMetdListInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdListInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdListInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		mlpmi.pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mlpmi.pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		mlpmi.pmt_metd_nm,
+		mlpmi.pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mlpmi.pmt_metd_st_cd) as pmt_metd_st_nm,
+		mlpmi.pmt_metd_reg_no,
+		mlpmi.rps_pmt_metd_yn,
+		DATE_FORMAT(mlpmi.regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(mlpmi.moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info mlpmi")
+	dbLegtPmtInfo = dbLegtPmtInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mlpmi.mmb_reg_id")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("mi.mmb_no = ?", pLegtPmtMetdListInq.MmbNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Order("mlpmi.regdt DESC")
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbLegtPmtInfo, pLegtPmtMetdListInq.PageNo, pLegtPmtMetdListInq.Pagerecnum, &ret.LegtPmtMetdList)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.LegtPmtMetdList == nil {
+		ret.LegtPmtMetdList = make([]bmlmafiamngmem.LegtPmtMetd, 0)
+	}
+
+	return true, "", "", ret
 }
