@@ -343,21 +343,19 @@ func (s *S3Info) MoveObject(pTargetObjectUrl string, pDestDirs ...string) (destF
 		return
 	}
 
-	destFileUrl, err = url.PathUnescape(path.Join(s.GetBucketDomainUri(), destFileUrl))
-
-	return
+	return url.PathUnescape(path.Join(s.GetBucketDomainUri(), destFileUrl))
 }
 
 // MoveObjectName : MoveObject 과 동일하지만, 목적파일의 이름을 pDestName로 사용자화할 수 있음
 func (s *S3Info) MoveObjectName(pTargetObjectUrl string, pDestName string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
-		delObjs                                     []string
-		targetPath, targetUrlPath, targetObjectName string
-		exists                                      bool
+		delObjs                   []string
+		targetPath, targetUrlPath string
+		exists                    bool
 	)
 
 	// 해당 파일 존재 유무 확인
-	targetPath, targetUrlPath, targetObjectName, exists, err = s.ExistsObject(pTargetObjectUrl)
+	targetPath, targetUrlPath, _, exists, err = s.ExistsObject(pTargetObjectUrl)
 	if err != nil {
 		destFileUrl = ""
 		return
@@ -368,8 +366,10 @@ func (s *S3Info) MoveObjectName(pTargetObjectUrl string, pDestName string, pDest
 		return
 	}
 
+	// targetPath의 확장자만 추출
+	targetPathSlice := strings.Split(pTargetObjectUrl, ".")
 	// 파일 복제 최종 위치
-	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetObjectName
+	destFileUrl = strings.Join(pDestDirs, "/") + "/" + pDestName + "." + targetPathSlice[len(targetPathSlice)-1]
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
 	_, err = s.CopyObject(targetPath, destFileUrl)
@@ -386,10 +386,7 @@ func (s *S3Info) MoveObjectName(pTargetObjectUrl string, pDestName string, pDest
 		return
 	}
 
-	pDestName = strings.Join(pDestDirs, "/") + "/" + pDestName
-	destFileUrl, err = url.PathUnescape(path.Join(s.GetBucketDomainUri(), pDestName))
-
-	return
+	return url.PathUnescape(path.Join(s.GetBucketDomainUri(), destFileUrl))
 }
 
 // MoveObjects copies objects in a bucket to a subfolder in the same bucket.
