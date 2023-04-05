@@ -1673,13 +1673,13 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	return true, "", "", ret
 }
 
-// CartNftMainInfoInqReqJob : 카르텔 NFT 메인 정보 조회 요청 작업
+// CartNftListInqReqJob : 카르텔 NFT 목록 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMainInfoInq *bmlmafiamngnft.CartNftMainInfoInq
-// @Return bool, string, string, bmlmafiamngnft.CartNftMainInfoInqReply
-func CartNftMainInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMainInfoInq *bmlmafiamngnft.CartNftMainInfoInq) (bool, string, string, bmlmafiamngnft.CartNftMainInfoInqReply) {
-	var ret bmlmafiamngnft.CartNftMainInfoInqReply
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftListInq *bmlmafiamngnft.CartNftListInq
+// @Return bool, string, string, bmlmafiamngnft.CartNftListInqReply
+func CartNftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftListInq *bmlmafiamngnft.CartNftListInq) (bool, string, string, bmlmafiamngnft.CartNftListInqReply) {
+	var ret bmlmafiamngnft.CartNftListInqReply
 
 	dbCartNftInfo := db.Select(`
 		c.cart_nm,
@@ -1698,72 +1698,72 @@ func CartNftMainInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
 
 	// 카르텔 NFT 명 확인
-	if strings.Compare(pCartNftMainInfoInq.CartNftNm, "") != 0 {
-		dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_nm LIKE ?", "%"+pCartNftMainInfoInq.CartNftNm+"%")
+	if strings.Compare(pCartNftListInq.CartNftNm, "") != 0 {
+		dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_nm LIKE ?", "%"+pCartNftListInq.CartNftNm+"%")
 	}
 
 	// 카르텔 NFT 상태 코드 확인
-	if strings.Compare(pCartNftMainInfoInq.CartNftStCd, "") != 0 {
-		dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_st_cd = ?", pCartNftMainInfoInq.CartNftStCd)
+	if strings.Compare(pCartNftListInq.CartNftStCd, "") != 0 {
+		dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_st_cd = ?", pCartNftListInq.CartNftStCd)
 	}
 
 	// 카르텔 NFT 번호
-	if strings.Compare(pCartNftMainInfoInq.CartNftNo, "") != 0 {
-		dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ?", pCartNftMainInfoInq.CartNftNo)
+	if strings.Compare(pCartNftListInq.CartNftNo, "") != 0 {
+		dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ?", pCartNftListInq.CartNftNo)
 	}
 
 	// 카드 검색일 구분 코드에 따른 분기처리
-	switch pCartNftMainInfoInq.CartNftSrcdyDvCd {
+	switch pCartNftListInq.CartNftSrcdyDvCd {
 	case "NF01100001":
-		dbCartNftInfo = dbCartNftInfo.Where("cn.regdt BETWEEN ? AND ?", pCartNftMainInfoInq.CartNftSrchStrdt, pCartNftMainInfoInq.CartNftSrchEnddt).Order("cn.regdt DESC")
+		dbCartNftInfo = dbCartNftInfo.Where("cn.regdt BETWEEN ? AND ?", pCartNftListInq.CartNftSrchStrdt, pCartNftListInq.CartNftSrchEnddt).Order("cn.regdt DESC")
 	case "NF01100002":
-		dbCartNftInfo = dbCartNftInfo.Where("cn.moddt BETWEEN ? AND ?", pCartNftMainInfoInq.CartNftSrchStrdt, pCartNftMainInfoInq.CartNftSrchEnddt).Order("cn.moddt DESC")
+		dbCartNftInfo = dbCartNftInfo.Where("cn.moddt BETWEEN ? AND ?", pCartNftListInq.CartNftSrchStrdt, pCartNftListInq.CartNftSrchEnddt).Order("cn.moddt DESC")
 	}
 
 	// 카르텔명 확인
-	if strings.Compare(pCartNftMainInfoInq.CartNm, "") != 0 {
-		dbCartNftInfo = dbCartNftInfo.Where("c.cart_nm = ?", pCartNftMainInfoInq.CartNm)
+	if strings.Compare(pCartNftListInq.CartNm, "") != 0 {
+		dbCartNftInfo = dbCartNftInfo.Where("c.cart_nm = ?", pCartNftListInq.CartNm)
 	}
 
 	// NFT 종류 종류 확인
-	if strings.Compare(pCartNftMainInfoInq.NftKindNo, "") != 0 {
-		dbCartNftInfo = dbCartNftInfo.Where("cnk.nft_kind_no = ?", pCartNftMainInfoInq.NftKindNo)
+	if strings.Compare(pCartNftListInq.NftKindNo, "") != 0 {
+		dbCartNftInfo = dbCartNftInfo.Where("cnk.nft_kind_no = ?", pCartNftListInq.NftKindNo)
 	}
 
 	// NFT 카테고리 번호 확인
-	if strings.Compare(pCartNftMainInfoInq.NftCtgrNo, "") != 0 {
-		dbCartNftInfo = dbCartNftInfo.Where("cncm.cart_nft_ctgr_reg_id = (SELECT cart_nft_ctgr_reg_id FROM cart_nft_ctgr WHERE nft_ctgr_no = ?)", pCartNftMainInfoInq.NftCtgrNo)
+	if strings.Compare(pCartNftListInq.NftCtgrNo, "") != 0 {
+		dbCartNftInfo = dbCartNftInfo.Where("cncm.cart_nft_ctgr_reg_id = (SELECT cart_nft_ctgr_reg_id FROM cart_nft_ctgr WHERE nft_ctgr_no = ?)", pCartNftListInq.NftCtgrNo)
 	}
 
-	if strings.Compare(pCartNftMainInfoInq.MmbNo, "") != 0 || strings.Compare(pCartNftMainInfoInq.Eml, "") != 0 || strings.Compare(pCartNftMainInfoInq.CphoneNo, "") != 0 || strings.Compare(pCartNftMainInfoInq.Nick, "") != 0 {
+	if strings.Compare(pCartNftListInq.MmbNo, "") != 0 || strings.Compare(pCartNftListInq.Eml, "") != 0 || strings.Compare(pCartNftListInq.CphoneNo, "") != 0 || strings.Compare(pCartNftListInq.Nick, "") != 0 {
 		dbCartNftInfo = dbCartNftInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id")
 
 		// 회원 번호 확인
-		if strings.Compare(pCartNftMainInfoInq.MmbNo, "") != 0 {
-			dbCartNftInfo = dbCartNftInfo.Where("mi.mmb_no LIKE ?", "%"+pCartNftMainInfoInq.MmbNo+"%")
+		if strings.Compare(pCartNftListInq.MmbNo, "") != 0 {
+			dbCartNftInfo = dbCartNftInfo.Where("mi.mmb_no LIKE ?", "%"+pCartNftListInq.MmbNo+"%")
 		}
 
 		// 이메일 확인
-		if strings.Compare(pCartNftMainInfoInq.Eml, "") != 0 {
-			dbCartNftInfo = dbCartNftInfo.Where("mi.eml LIKE ?", "%"+pCartNftMainInfoInq.Eml+"%")
+		if strings.Compare(pCartNftListInq.Eml, "") != 0 {
+			dbCartNftInfo = dbCartNftInfo.Where("mi.eml LIKE ?", "%"+pCartNftListInq.Eml+"%")
 		}
 
 		// 휴대폰 번호 확인
-		if strings.Compare(pCartNftMainInfoInq.CphoneNo, "") != 0 {
-			dbCartNftInfo = dbCartNftInfo.Where("mi.cphone_no LIKE ?", "%"+pCartNftMainInfoInq.CphoneNo+"%")
+		if strings.Compare(pCartNftListInq.CphoneNo, "") != 0 {
+			dbCartNftInfo = dbCartNftInfo.Where("mi.cphone_no LIKE ?", "%"+pCartNftListInq.CphoneNo+"%")
 		}
 
 		// 닉네임 확인
-		if strings.Compare(pCartNftMainInfoInq.Nick, "") != 0 {
-			dbCartNftInfo = dbCartNftInfo.Where("mi.nick LIKE ?", "%"+pCartNftMainInfoInq.Nick+"%")
+		if strings.Compare(pCartNftListInq.Nick, "") != 0 {
+			dbCartNftInfo = dbCartNftInfo.Where("mi.nick LIKE ?", "%"+pCartNftListInq.Nick+"%")
 		}
 	}
 
-	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftInfo, pCartNftMainInfoInq.PageNo, pCartNftMainInfoInq.Pagerecnum, &ret.CartNftList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftInfo, pCartNftListInq.PageNo, pCartNftListInq.Pagerecnum, &ret.CartNftList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftListInqReqJob-->SimplyPagination")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
-		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.CartNftMainInfoInqReply{}
+		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.CartNftListInqReply{}
 	}
 
 	ret.PageInfo = sp
@@ -1989,4 +1989,40 @@ func CartNftInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCart
 	}
 
 	return true, "", ""
+}
+
+// CartNftGftListInqReqJob : 카르텔 NFT 선물 목록 조회 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftGftListInq *bmlmafiamngnft.CartNftGftListInq
+// @Return bool, string, string, ret
+func CartNftGftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftGftListInq *bmlmafiamngnft.CartNftGftListInq) (bool, string, string, bmlmafiamngnft.CartNftGftListInqReply) {
+	var ret bmlmafiamngnft.CartNftGftListInqReply
+
+	dbGftTrscInfo := db.Select(`
+		DATE_FORMAT(cngti.gft_trddy, '%Y-%m-%d %H:%i') as trddy,
+		cngti.cart_nft_gft_trsc_no as trsc_no,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cngti.gft_trsc_st_cd), "") as st_nm,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cngti.tnsf_mmb_reg_id) as tnsf_nm,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cngti.udtk_mmb_reg_id) as udtk_nm
+	`)
+	dbGftTrscInfo = dbGftTrscInfo.Table("cart_nft_gft_trsc_info cngti")
+	dbGftTrscInfo = dbGftTrscInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cngti.cart_nft_reg_id")
+	dbGftTrscInfo = dbGftTrscInfo.Where("cn.cart_nft_no = ? AND cngti.gft_trddy BETWEEN ? AND ?", pCartNftGftListInq.CartNftNo, pCartNftGftListInq.GftTrscTrmStrdt, pCartNftGftListInq.GftTrscTrmEnddt)
+	dbGftTrscInfo = dbGftTrscInfo.Order("cngti.gft_trddy DESC")
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pCartNftGftListInq.PageNo, pCartNftGftListInq.Pagerecnum, &ret.CartNftGftList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftGftListInqReqJob-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
+		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.CartNftGftListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.CartNftGftList == nil {
+		ret.CartNftGftList = make([]bmlmafiamngnft.CartNftGft, 0)
+	}
+
+	return true, "", "", ret
 }
