@@ -23,7 +23,7 @@ const ethExtNftSyncPeriod = 24 * time.Second
 const ethExtNftSyncPeriodFast = 2 * time.Second
 const ethExtNftSyncPeriodError = 3 * time.Second
 const ethExtNftSyncBlockNum2Process = 8
-const ethExtNftSyncDelay = 5 // 60 secs
+const ethExtNftSyncDelay = 10 // 120 secs
 const ethExtNftSyncRtnMax = 8
 
 var ethTopics2Search [][]common.Hash

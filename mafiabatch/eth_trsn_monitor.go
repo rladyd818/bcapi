@@ -70,7 +70,7 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 		if len(trackingKeys) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "setWork4EthTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
 
-			firstTm := time.Now().Add(ethRetryTime1)
+			firstTm := time.Now().Add(5 * time.Second) // 재시작 경우 초기 병목현상을 줄이기 위하여 5초 시간 지연
 			for _, trackingKey := range trackingKeys {
 				newTrsn := trsnMoniItem{
 					key:    trackingKey[bachTrackingRedisKeyPrefixLen:],
@@ -158,8 +158,10 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 					utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
+				firstTm := now.Add(2 * time.Minute) // 이더 블록 re-org 상황을 대비한 초기 지연 추가
+
 				for _, key := range keys {
-					newTrsn := trsnMoniItem{step: moniStateTrack, nextTm: now}
+					newTrsn := trsnMoniItem{step: moniStateTrack, nextTm: firstTm}
 					if rErr = rClient.GetKey(key, &newTrsn.value); rErr == nil {
 						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
 							newTrsn.key = key
