@@ -314,13 +314,14 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 		targetUrlPath     string
 		targetFileName    string
 		filesInTarget     []string
+		delObjs           []string
 	)
 
-	// pTmpFileUrl의 도메인을 제거한 경로
+	// pTmpFileUrl의 도메인만을 제거한 경로
 	targetUrl = strings.ReplaceAll(pTargetFileUrl, s.GetBucketDomainUri()+"/", "")
 	targetUrlSlice = strings.Split(targetUrl, "/")
 	lenTargetUrlSlice = len(targetUrlSlice)
-	// pTmpFileUrl의 경로만 추출
+	// pTmpFileUrl의 도메인 및 파일명을 제외한 경로만 추출
 	targetUrlPath = strings.Join(targetUrlSlice[:(lenTargetUrlSlice-1)], "/")
 
 	// pTmpFileUrl의 파일명만 추출
@@ -334,17 +335,9 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 		destFileUrl = ""
 		return destFileUrl, errors.New("not exists file")
 	}
-	// 명명규칙에 따른 디렉토리 url 생성을 위해 요청된 파라미터로 디렉토리 생성
-	for _, w := range pDestDirs {
-		if len(w) > 0 {
-			if destFileUrl == "" {
-				destFileUrl = w
-			} else {
-				destFileUrl = destFileUrl + "/" + w
-			}
-		}
-	}
-	destFileUrl = destFileUrl + "/" + targetFileName
+
+	// 파일 복제 최종 위치
+	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetFileName
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
 	_, err = s.CopyToFolder(targetUrl, destFileUrl)
@@ -353,16 +346,9 @@ func (s *S3Info) MvgApndFile(pTargetFileUrl string, pDestDirs ...string) (destFi
 		return destFileUrl, err
 	}
 
-	// 임시파일 삭제
-	_, err = s.DeleteObject(targetUrl)
-	if err != nil {
-		destFileUrl = ""
-		return destFileUrl, err
-	}
-
-	// 임시디렉토리 삭제
-	// TODO 디렉토리 삭제되지 않음
-	_, err = s.DeleteObject(targetUrlPath)
+	// 임시파일 및 디렉토리 삭제
+	delObjs = []string{targetUrl, targetUrlPath + "/"}
+	_, err = s.DeleteObjects(delObjs)
 	if err != nil {
 		destFileUrl = ""
 		return destFileUrl, err
