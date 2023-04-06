@@ -1001,3 +1001,25 @@ type CartSmctrtInfo struct {
 func (CartSmctrtInfo) TableName() string {
 	return "cart_smctrt_info"
 }
+
+// CartOpenReq : 카르텔개설요청
+type CartOpenReq struct {
+	CartOpenReqRegId string       `json:"cartl_open_request_reg_id" gorm:"primary_key; column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	CartNm           string       `json:"cartl_name" gorm:"column:cart_nm"`                                          //카르텔명
+	CartOpenReqStCd  string       `json:"cartl_open_request_state_code" gorm:"column:cart_open_req_st_cd"`           //카르텔개설요청상태코드
+	CartOpenReqdt    string       `json:"cartl_open_requestdate" gorm:"column:cart_open_reqdt"`                      //카르텔개설요청일
+	CartDestn        string       `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
+	CncrnSphrCd      string       `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
+	NtryApvYn        string       `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부
+	OpenReqReply     string       `json:"open_request_reply" gorm:"column:open_req_reply"`                           //개설요청회신
+	MmbRegId         string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                                            // 등록일
+	Regr             string       `json:"regusr" gorm:"column:regr"`                                                 // 등록자
+	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                                               // 수정일
+	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                               // 수정자
+}
+
+// TableName : cart_open_req
+func (CartOpenReq) TableName() string {
+	return "cart_open_req"
+}
