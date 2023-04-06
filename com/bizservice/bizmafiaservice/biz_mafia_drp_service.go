@@ -1182,7 +1182,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 					cartNftTrscInfo.NftTrscStCd = "NF00700014" // 구매취소
 					cartNftTrscInfo.Cancldt = sql.NullTime{Valid: true, Time: canclDt}
 					cartNftTrscInfo.LegtCanTrsnNo = *payCancelRes.Content.TranSeq
-					cartNftTrscInfo.PrtsCartNftTrscRegId = cartNftTrscInfo.CartNftRegId
+					cartNftTrscInfo.PrtsCartNftTrscRegId = cartNftTrscInfo.CartNftTrscRegId
 
 					if err := db.Create(&cartNftTrscInfo).Error; err != nil {
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Cancel Trsc Create", "cartNftTrscRegId", cartNftTrscInfo.CartNftTrscRegId)
