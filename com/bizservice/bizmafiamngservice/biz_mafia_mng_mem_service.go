@@ -391,3 +391,92 @@ func LegtPmtMetdDtlsInfoInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnIn
 
 	return true, "", "", ret
 }
+
+// LegtPmtPtclListInqReqInfo : 법정화폐 결제 내역 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtPtclListInq *bmlmafiamngmem.LegtPmtPtclListInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtPtclListInqReply
+func LegtPmtPtclListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtPtclListInq *bmlmafiamngmem.LegtPmtPtclListInq) (bool, string, string, bmlmafiamngmem.LegtPmtPtclListInqReply) {
+	var ret bmlmafiamngmem.LegtPmtPtclListInqReply
+
+	// PchCancldt   string `json:"purchase_canceldate"`             //구매취소일
+	// 구매취소일 현재 없음
+	dbCartNftTrscInfo := db.Select(`
+		DATE_FORMAT(cnti.trddy, '%Y-%m-%d %T') as pmtdt,
+		c.cart_nm,
+		cn.cart_nft_no,
+		cn.cart_nft_nm,
+		cnti.nft_tkn_id,
+		cnti.nft_trsc_no,
+		cnti.trsc_amt,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.nft_trsc_st_cd) as nft_trsc_st_nm,
+		cnti.legt_pmt_apv_no,
+		cnti.itlm_mms_cnt,
+		cnti.legt_trsn_no,
+		cnti.pg_trsc_no,
+		cnti.pg_ordr_no
+	`)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Table("cart_nft_trsc_info cnti")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnti.cart_nft_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = cnti.pmt_metd_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("mlpmi.pmt_metd_no = ? AND cnti.trddy BETWEEN ? AND ?", pLegtPmtPtclListInq.PmtMetdNo, pLegtPmtPtclListInq.PmtTrmStrDay, pLegtPmtPtclListInq.PmtTrmEndDay)
+
+	// 카르텔 명 확인
+	if strings.Compare(pLegtPmtPtclListInq.CartNm, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("c.cart_nm LIKE ?", "%"+pLegtPmtPtclListInq.CartNm+"%")
+	}
+
+	// 카르텔 NFT 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.CartNftNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cn.cart_nft_no LIKE ?", "%"+pLegtPmtPtclListInq.CartNftNo+"%")
+	}
+
+	// 카르텔 NFT 명
+	if strings.Compare(pLegtPmtPtclListInq.CartNftNm, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cn.cart_nft_nm LIKE ?", "%"+pLegtPmtPtclListInq.CartNftNm+"%")
+	}
+
+	// NFT 토큰 ID 확인
+	if strings.Compare(pLegtPmtPtclListInq.NftTknId, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_tkn_id LIKE ?", "%"+pLegtPmtPtclListInq.NftTknId+"%")
+	}
+
+	// NFT 거래 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.NftTrscNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_no LIKE ?", "%"+pLegtPmtPtclListInq.NftTrscNo+"%")
+	}
+
+	// PG 주문 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.PgOrdrNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.pg_ordr_no LIKE ?", "%"+pLegtPmtPtclListInq.PgOrdrNo+"%")
+	}
+
+	// 법정화폐 트랜잭션 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.LegtTrsnNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.legt_trsn_no LIKE ?", "%"+pLegtPmtPtclListInq.LegtTrsnNo+"%")
+	}
+
+	// NFT 거래 상태 코드 확인
+	if strings.Compare(pLegtPmtPtclListInq.NftTrscStCd, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_st_cd = ?", pLegtPmtPtclListInq.NftTrscStCd)
+	}
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Order("cnti.trddy DESC")
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftTrscInfo, pLegtPmtPtclListInq.PageNo, pLegtPmtPtclListInq.Pagerecnum, &ret.LegtPmtPtclList)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtPtclListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302002, err.Error())
+		return false, bcnmafiamngcommon.ME000302002, bcnmafiamngcommon.ME000302002Msg, bmlmafiamngmem.LegtPmtPtclListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.LegtPmtPtclList == nil {
+		ret.LegtPmtPtclList = make([]bmlmafiamngmem.LegtPmtPtcl, 0)
+	}
+
+	return true, "", "", ret
+}
