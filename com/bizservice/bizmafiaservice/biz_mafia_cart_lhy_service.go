@@ -1294,15 +1294,14 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		// 현재 운영자 조회
 		d1 := db.Select(`
 		mi.mmb_no as admin_mmb_no,
-		nci.img_logic_path as admin_prof_nft_crd_img_url,
+		mpi.img_logic_path as admin_prof_nft_crd_img_url,
 		mi.nick as admin_nick
 	`)
 		d1 = d1.Table("mmb_info mi")
 		d1 = d1.Joins("inner join mmb_ntry_cart_info mnci on mnci.mmb_reg_id = mi.mmb_reg_id and mnci.cart_ntry_st_cd = 'CA00300004' and mi.mmb_st_cd = 'MB00500005'")
 		d1 = d1.Joins("inner join cart crt on crt.cart_reg_id = mnci.cart_reg_id and crt.cart_no = ?", pRequest.CartNo)
 		d1 = d1.Joins("inner join cart_mmb_grd cmg on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id and cmg.cart_mmb_dv_cd = 'CA02500002'")
-		d1 = d1.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		d1 = d1.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'").Order("cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, mnci.ntry_aprdt DESC")
+		d1 = d1.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'").Order("cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, mnci.ntry_aprdt DESC")
 
 		// 정보 검색
 		if err := d1.Scan(&curAdminList).Error; err != nil {
@@ -1314,7 +1313,7 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		// 현재 카르텔에 가입된 회원 중 개설자, 운영자를 제외한 회원
 		d2 := db.Select(`
 		mi.mmb_no,
-		nci.img_logic_path as prof_nft_crd_img_url,
+		mpi.img_logic_path as prof_nft_crd_img_url,
 		mi.nick,
 		cmg.cart_mmb_grd_nm
 	`)
@@ -1322,8 +1321,7 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		d2 = d2.Joins("inner join mmb_ntry_cart_info mnci on mnci.mmb_reg_id = mi.mmb_reg_id and mi.mmb_st_cd = 'MB00500005' and mnci.cart_ntry_st_cd = 'CA00300004'")
 		d2 = d2.Joins("inner join cart crt on crt.cart_reg_id = mnci.cart_reg_id and crt.cart_no = ?", pRequest.CartNo)
 		d2 = d2.Joins("inner join cart_mmb_grd cmg on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id and cmg.cart_mmb_dv_cd = 'CA02500003'")
-		d2 = d2.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		d2 = d2.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		d2 = d2.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 
 		// 닉네임 검색
 		if len(strings.TrimSpace(pRequest.Srchw)) > 0 {

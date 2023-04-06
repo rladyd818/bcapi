@@ -5,6 +5,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"net/http"
+	"net/url"
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -594,17 +595,17 @@ func ApndFileReg(c *gin.Context) {
 		var apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
 		var bucketUrl string
 
-		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
 		apndFileRegUrlReqInfo.FileUpldCd = c.PostForm("file_upload_code")
 		apndFileRegUrlReqInfo.ApndFileDvCd = c.PostForm("appendix_file_div_code")
+		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
+		apndFileRegUrlReqInfo.RandChrNum = utility.RandomString(2, 10)
 		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
 		if err == nil {
 			PhyFileName := filepath.Base(upldFileHeadr.Filename)
 			FileExtension := filepath.Ext(upldFileHeadr.Filename)
-			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
 
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd + "/" + apndFileRegUrlReqInfo.MmbNo + "/" + apndFileRegUrlReqInfo.RandChrNum // + "/" + upldFileHeadr.Filename
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
@@ -615,11 +616,10 @@ func ApndFileReg(c *gin.Context) {
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
-
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
 				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
+				Key:    aws.String(bucketUrl + "/" + PhyFileName),
 				Body:   upldFile,
 			})
 			if err != nil {
@@ -633,7 +633,8 @@ func ApndFileReg(c *gin.Context) {
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
-			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+			urlStr, err := url.PathUnescape(uploadOutput.Location)
+			apndFileRegUrlReplyInfo.FileUrl = urlStr
 
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{

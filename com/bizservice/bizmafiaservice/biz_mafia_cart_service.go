@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	"database/sql"
+	"fmt"
 	"gorm.io/gorm/clause"
 	"sort"
 	"strings"
@@ -1440,187 +1441,193 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
 	}
 
+	fmt.Println(res)
+
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급저장
-	if (strings.Compare(res.CartAllAuthYn, "Y") != 0) || (strings.Compare(res.CartMmbDvCd, "CA00500001") != 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") != 0) {
-		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, resp
-	}
+	if (strings.Compare(res.CartMmbDvCd, "CA02500001") == 0 && strings.Compare(res.CartAllAuthYn, "Y") == 0) || (strings.Compare(res.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
 
-	// 현재등급목록 조회
-	d3 := db.Select(`cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_no, cmg.cart_mmb_grd_nm, cmg.use_yn, cmg.base_auth_yn, cmg.nft_hold_qnt, cmg.scor`)
-	d3 = d3.Table(`cart_mmb_grd cmg`).Where(`cmg.cart_reg_id = ? and cmg.use_yn = "Y"`, res.CartRegId)
-	if err = d3.Scan(&curAddGrdList).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->mmbGrdList-->Scan", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
-		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
-	}
-
-	// 요청추가등급목록
-	for _, reqAddGrd := range pRequest.CartMmbGrdSaveList {
-		reqAddGrdList = append(reqAddGrdList, reqAddGrd)
-	}
-
-	// 회원구분코드로 정렬
-	sort.Slice(reqAddGrdList, func(i, j int) bool {
-		return reqAddGrdList[i].CartMmbDvCd < reqAddGrdList[j].CartMmbDvCd
-	})
-	// 카드갯수가 같을경우 획득점수 내림차수 -> 카드 갯수 낮은수부터 내림차수
-	sort.Slice(reqAddGrdList, func(i, j int) bool {
-		if reqAddGrdList[i].NftHoldQnt == reqAddGrdList[j].NftHoldQnt {
-			return reqAddGrdList[i].Scor < reqAddGrdList[j].Scor
+		// 현재등급목록 조회
+		d3 := db.Select(`cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_no, cmg.cart_mmb_grd_nm, cmg.use_yn, cmg.base_auth_yn, cmg.nft_hold_qnt, cmg.scor`)
+		d3 = d3.Table(`cart_mmb_grd cmg`).Where(`cmg.cart_reg_id = ? and cmg.use_yn = "Y"`, res.CartRegId)
+		if err = d3.Scan(&curAddGrdList).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->mmbGrdList-->Scan", err.Error())
+			//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
+			return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
 		}
-		return reqAddGrdList[i].NftHoldQnt < reqAddGrdList[j].NftHoldQnt
-	})
 
-	var valid = true
-	for i := 3; i < len(reqAddGrdList)-1; i++ {
-		// 3번까지는 기본등급으로 정렬됐으니 4번째부터 비교
-		// 정렬된 순서중 앞과 뒤의 카드갯수와, 획득점수가 같으면 false
-		if (reqAddGrdList[i].NftHoldQnt == reqAddGrdList[i+1].NftHoldQnt) && (reqAddGrdList[i].Scor == reqAddGrdList[i+1].Scor) {
-			valid = false
-			break
+		// 요청추가등급목록
+		for _, reqAddGrd := range pRequest.CartMmbGrdSaveList {
+			reqAddGrdList = append(reqAddGrdList, reqAddGrd)
 		}
-		// 정렬된 순서중 앞의 카드갯수가 뒤에보다 많으나 획득점수가 높으면 false
-		if (reqAddGrdList[i].NftHoldQnt < reqAddGrdList[i+1].NftHoldQnt) && (reqAddGrdList[i].Scor > reqAddGrdList[i+1].Scor) {
-			valid = false
-			break
-		}
-	}
 
-	if !valid {
-		return false, bcnmafiacommon.E001205041, bcnmafiacommon.E001205041Msg, resp
-	}
+		// 회원구분코드로 정렬
+		sort.Slice(reqAddGrdList, func(i, j int) bool {
+			return reqAddGrdList[i].CartMmbDvCd < reqAddGrdList[j].CartMmbDvCd
+		})
+		// 카드갯수가 같을경우 획득점수 내림차수 -> 카드 갯수 낮은수부터 내림차수
+		sort.Slice(reqAddGrdList, func(i, j int) bool {
+			if reqAddGrdList[i].NftHoldQnt == reqAddGrdList[j].NftHoldQnt {
+				return reqAddGrdList[i].Scor < reqAddGrdList[j].Scor
+			}
+			return reqAddGrdList[i].NftHoldQnt < reqAddGrdList[j].NftHoldQnt
+		})
 
-	// 요청등급과 현재등급비교해서 업데이트와 생성구분
-	for _, reqAddGrdInfo := range reqAddGrdList {
-		var isUpdate bool
-
-		if reqAddGrdInfo.BaseAuthYn == "Y" {
-			finalAddGrdList = append(finalAddGrdList, reqAddGrdInfo)
-			continue
-		}
-		for _, curAddGrdInfo := range curAddGrdList {
-			if reqAddGrdInfo.CartMmbGrdNo == curAddGrdInfo.CartMmbGrdNo {
-				isUpdate = true
-
-				curAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
-				curAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
-				curAddGrdInfo.Scor = reqAddGrdInfo.Scor
-				finalAddGrdList = append(finalAddGrdList, curAddGrdInfo)
+		var valid = true
+		for i := 3; i < len(reqAddGrdList)-1; i++ {
+			// 3번까지는 기본등급으로 정렬됐으니 4번째부터 비교
+			// 정렬된 순서중 앞과 뒤의 카드갯수와, 획득점수가 같으면 false
+			if (reqAddGrdList[i].NftHoldQnt == reqAddGrdList[i+1].NftHoldQnt) && (reqAddGrdList[i].Scor == reqAddGrdList[i+1].Scor) {
+				valid = false
+				break
+			}
+			// 정렬된 순서중 앞의 카드갯수가 뒤에보다 많으나 획득점수가 높으면 false
+			if (reqAddGrdList[i].NftHoldQnt < reqAddGrdList[i+1].NftHoldQnt) && (reqAddGrdList[i].Scor > reqAddGrdList[i+1].Scor) {
+				valid = false
 				break
 			}
 		}
-		if !isUpdate {
-			var newAddGrdInfo bmlmafiacart.CartMmbGrdSaveList // 추가할새로운등급정보
 
-			newAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
-			newAddGrdInfo.BaseAuthYn = reqAddGrdInfo.BaseAuthYn
-			newAddGrdInfo.UseYn = reqAddGrdInfo.UseYn
-			newAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
-			newAddGrdInfo.Scor = reqAddGrdInfo.Scor
-			finalAddGrdList = append(finalAddGrdList, newAddGrdInfo)
-		}
-	}
-
-	// 요청정보가있을때
-	if len(pRequest.CartMmbGrdSaveList) > 0 {
-
-		var (
-			cartMmbGrdList  []dbmlmafiacart.CartMmbGrd      //카르텔회원등급목록
-			cartBrdAuthInfo []dbmlmafiacart.CartBrdAuthInfo //카르텔게시판권한정보
-			cartBrdRegId    []string                        //카르텔게시판등록ID
-		)
-
-		// 카르텔 게시판 전체 조회
-		d1 := db.Select(`cart_brd_reg_id`).Table(`cart_brd`).Where(`cart_reg_id = ?`, res.CartRegId)
-		err = d1.Scan(&cartBrdRegId).Error
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
-			return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+		if !valid {
+			return false, bcnmafiacommon.E001205041, bcnmafiacommon.E001205041Msg, resp
 		}
 
-		// 트랜잭션 Start
-		tx := db.Begin()
-		defer func() {
-			if r := recover(); r != nil {
-				tx.Rollback()
+		// 요청등급과 현재등급비교해서 업데이트와 생성구분
+		for _, reqAddGrdInfo := range reqAddGrdList {
+			var isUpdate bool
+
+			if reqAddGrdInfo.BaseAuthYn == "Y" {
+				finalAddGrdList = append(finalAddGrdList, reqAddGrdInfo)
+				continue
 			}
-		}()
+			for _, curAddGrdInfo := range curAddGrdList {
+				if reqAddGrdInfo.CartMmbGrdNo == curAddGrdInfo.CartMmbGrdNo {
+					isUpdate = true
 
-		for i, value := range finalAddGrdList {
-			cartMmbGrd := dbmlmafiacart.CartMmbGrd{}
-
-			// upsert 등급생성
-			if len(value.CartMmbGrdNo) == 0 {
-				cartMmbGrd.CartMmbGrdRegId = utility.MakeBizID("CG", 6)
-				cartMmbGrd.CartRegId = res.CartRegId
-				cartMmbGrd.CartMmbDvCd = "CA02500003"
-				cartMmbGrd.CartMmbGrdNo = utility.MakeBizNumber("CG", 18)
-				cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
-				cartMmbGrd.UseYn = value.UseYn
-				cartMmbGrd.BaseAuthYn = value.BaseAuthYn
-				cartMmbGrd.AuthSeq = 1 + int64(i)
-				cartMmbGrd.NftHoldQnt = value.NftHoldQnt
-				cartMmbGrd.Scor = value.Scor
-				cartMmbGrd.Regdt = srvrTime
-				cartMmbGrd.Regr = pMmbInfo.MmbRegId
-
-				// 각 게시판 별 회원등급에 따른 권한 create
-				cartBrdAuthInfo = make([]dbmlmafiacart.CartBrdAuthInfo, len(cartBrdRegId))
-				for idx, value := range cartBrdRegId {
-					cartBrdAuthInfo[idx].CartBrdRegId = value
-					cartBrdAuthInfo[idx].CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
-					cartBrdAuthInfo[idx].Reg = "Y"
-					cartBrdAuthInfo[idx].Inq = "Y"
-					cartBrdAuthInfo[idx].Chg = "Y"
-					cartBrdAuthInfo[idx].Del = "Y"
-					cartBrdAuthInfo[idx].Mvg = "N"
-					cartBrdAuthInfo[idx].AdmnAuthYn = "N"
-					cartBrdAuthInfo[idx].Regdt = srvrTime
-					cartBrdAuthInfo[idx].Regr = pMmbInfo.MmbRegId
-					cartBrdAuthInfo[idx].Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-					cartBrdAuthInfo[idx].Modifr = pMmbInfo.MmbRegId
+					curAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
+					curAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
+					curAddGrdInfo.Scor = reqAddGrdInfo.Scor
+					finalAddGrdList = append(finalAddGrdList, curAddGrdInfo)
+					break
 				}
+			}
+			if !isUpdate {
+				var newAddGrdInfo bmlmafiacart.CartMmbGrdSaveList // 추가할새로운등급정보
 
-				if err = tx.Create(&cartBrdAuthInfo).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+				newAddGrdInfo.CartMmbGrdNm = reqAddGrdInfo.CartMmbGrdNm
+				newAddGrdInfo.BaseAuthYn = reqAddGrdInfo.BaseAuthYn
+				newAddGrdInfo.UseYn = reqAddGrdInfo.UseYn
+				newAddGrdInfo.NftHoldQnt = reqAddGrdInfo.NftHoldQnt
+				newAddGrdInfo.Scor = reqAddGrdInfo.Scor
+				finalAddGrdList = append(finalAddGrdList, newAddGrdInfo)
+			}
+		}
+
+		// 요청정보가있을때
+		if len(pRequest.CartMmbGrdSaveList) > 0 {
+
+			var (
+				cartMmbGrdList  []dbmlmafiacart.CartMmbGrd      //카르텔회원등급목록
+				cartBrdAuthInfo []dbmlmafiacart.CartBrdAuthInfo //카르텔게시판권한정보
+				cartBrdRegId    []string                        //카르텔게시판등록ID
+			)
+
+			// 카르텔 게시판 전체 조회
+			d1 := db.Select(`cart_brd_reg_id`).Table(`cart_brd`).Where(`cart_reg_id = ?`, res.CartRegId)
+			err = d1.Scan(&cartBrdRegId).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
+				return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+			}
+
+			// 트랜잭션 Start
+			tx := db.Begin()
+			defer func() {
+				if r := recover(); r != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-					return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg, resp
 				}
+			}()
 
-				// upsert - 등급수정
-			} else {
-				cartMmbGrd.CartMmbGrdNo = value.CartMmbGrdNo
-				db.Find(&cartMmbGrd, &cartMmbGrd)
-				cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
-				cartMmbGrd.AuthSeq = 1 + int64(i)
-				cartMmbGrd.NftHoldQnt = value.NftHoldQnt
-				cartMmbGrd.Scor = value.Scor
-				cartMmbGrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-				cartMmbGrd.Modifr = pMmbInfo.MmbRegId
+			for i, value := range finalAddGrdList {
+				cartMmbGrd := dbmlmafiacart.CartMmbGrd{}
+
+				// upsert 등급생성
+				if len(value.CartMmbGrdNo) == 0 {
+					cartMmbGrd.CartMmbGrdRegId = utility.MakeBizID("CG", 6)
+					cartMmbGrd.CartRegId = res.CartRegId
+					cartMmbGrd.CartMmbDvCd = "CA02500003"
+					cartMmbGrd.CartMmbGrdNo = utility.MakeBizNumber("CG", 18)
+					cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
+					cartMmbGrd.UseYn = value.UseYn
+					cartMmbGrd.BaseAuthYn = value.BaseAuthYn
+					cartMmbGrd.AuthSeq = 1 + int64(i)
+					cartMmbGrd.NftHoldQnt = value.NftHoldQnt
+					cartMmbGrd.Scor = value.Scor
+					cartMmbGrd.Regdt = srvrTime
+					cartMmbGrd.Regr = pMmbInfo.MmbRegId
+
+					// 각 게시판 별 회원등급에 따른 권한 create
+					cartBrdAuthInfo = make([]dbmlmafiacart.CartBrdAuthInfo, len(cartBrdRegId))
+					for idx, value := range cartBrdRegId {
+						cartBrdAuthInfo[idx].CartBrdRegId = value
+						cartBrdAuthInfo[idx].CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
+						cartBrdAuthInfo[idx].Reg = "Y"
+						cartBrdAuthInfo[idx].Inq = "Y"
+						cartBrdAuthInfo[idx].Chg = "Y"
+						cartBrdAuthInfo[idx].Del = "Y"
+						cartBrdAuthInfo[idx].Mvg = "N"
+						cartBrdAuthInfo[idx].AdmnAuthYn = "N"
+						cartBrdAuthInfo[idx].Regdt = srvrTime
+						cartBrdAuthInfo[idx].Regr = pMmbInfo.MmbRegId
+						cartBrdAuthInfo[idx].Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+						cartBrdAuthInfo[idx].Modifr = pMmbInfo.MmbRegId
+					}
+
+					if err = tx.Create(&cartBrdAuthInfo).Error; err != nil {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+						tx.Rollback()
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+						return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg, resp
+					}
+
+					// upsert - 등급수정
+				} else {
+					cartMmbGrd.CartMmbGrdNo = value.CartMmbGrdNo
+					db.Find(&cartMmbGrd, &cartMmbGrd)
+					cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
+					cartMmbGrd.AuthSeq = 1 + int64(i)
+					cartMmbGrd.NftHoldQnt = value.NftHoldQnt
+					cartMmbGrd.Scor = value.Scor
+					cartMmbGrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+					cartMmbGrd.Modifr = pMmbInfo.MmbRegId
+				}
+				cartMmbGrdList = append(cartMmbGrdList, cartMmbGrd)
 			}
-			cartMmbGrdList = append(cartMmbGrdList, cartMmbGrd)
-		}
 
-		cartMmbGrdUpSert := tx.Clauses(clause.OnConflict{
-			Columns:   []clause.Column{{Name: "cart_mmb_grd_no"}},
-			UpdateAll: true,
-		}).Create(&cartMmbGrdList)
+			cartMmbGrdUpSert := tx.Clauses(clause.OnConflict{
+				Columns:   []clause.Column{{Name: "cart_mmb_grd_no"}},
+				UpdateAll: true,
+			}).Create(&cartMmbGrdList)
 
-		if cartMmbGrdUpSert.Error != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", cartMmbGrdUpSert.Error.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, cartMmbGrdUpSert.Error.Error())
-			return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
-		}
+			if cartMmbGrdUpSert.Error != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", cartMmbGrdUpSert.Error.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, cartMmbGrdUpSert.Error.Error())
+				return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
+			}
 
-		// 트랜잭션 COMMIT and 오류시 Rollback
-		txErr := tx.Commit().Error
-		if txErr != nil {
-			tx.Rollback()
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave->Commit Error", txErr.Error())
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg, resp
+			// 트랜잭션 COMMIT and 오류시 Rollback
+			txErr := tx.Commit().Error
+			if txErr != nil {
+				tx.Rollback()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave->Commit Error", txErr.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg, resp
+			}
 		}
+		// 권한없는 경우
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAuthInfo")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205000)
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, resp
 	}
 
 	return true, "", "", resp
@@ -1697,12 +1704,11 @@ func ApvWatgMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbL
 			return false, bcnmafiacommon.E001205001, bcnmafiacommon.E001205001Msg, apvWatgMmbListReply
 		}
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnci.ntry_reqdt ASC"))
-		dbApvWatgMmbList = dbApvWatgMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick")
+		dbApvWatgMmbList = dbApvWatgMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick")
 		dbApvWatgMmbList = dbApvWatgMmbList.Table("(?) as mi", subQuery)
-		dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbApvWatgMmbList = dbApvWatgMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300001'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Where("c.cart_no = ? AND mi.nick LIKE ?", pApvWatgMmbListReq.CartNo, "%"+strings.TrimSpace(pApvWatgMmbListReq.Srchw)+"%")
@@ -1756,12 +1762,11 @@ func CartMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq
 			return false, bcnmafiacommon.E001205003, bcnmafiacommon.E001205003Msg, cartMmbListReply
 		}
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.MblePaginate(int(pCartMmbListReq.PageNo), int(pCartMmbListReq.Pagerecnum), "cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC"))
-		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_nm")
+		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_nm")
 		dbCartMmbList = dbCartMmbList.Table("(?) as mi", subQuery)
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ?", pCartMmbListReq.CartNo, "%"+strings.TrimSpace(pCartMmbListReq.Srchw)+"%")
@@ -2097,12 +2102,11 @@ func CartStopMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMm
 			return false, bcnmafiacommon.E001205009, bcnmafiacommon.E001205009Msg, bmlmafiacart.CartStopMmbListReply{}
 		}
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbStopMmbList := db.Scopes(utility.MblePaginate(int(pCartStopMmbListReq.PageNo), int(pCartStopMmbListReq.Pagerecnum), "d_day ASC"))
-		dbStopMmbList = dbStopMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_grd_nm, DATEDIFF(mnci.stop_enddt, NOW()) AS d_day")
+		dbStopMmbList = dbStopMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_grd_nm, DATEDIFF(mnci.stop_enddt, NOW()) AS d_day")
 		dbStopMmbList = dbStopMmbList.Table("(?) as mi", subQuery)
-		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbStopMmbList = dbStopMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300005'")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbStopMmbList = dbStopMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
@@ -2766,12 +2770,11 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 
 	if strings.Compare(cartActSt, "CA00300004") == 0 {
 
-		subQuery := db.Select("mmb_reg_id, mmb_no, nick, prof_nft_crd_reg_id").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
+		subQuery := db.Select("mmb_reg_id, mmb_no, nick").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 		dbCartMmbList := db.Scopes(utility.MblePaginate(int(pCartAllMmbSrchInfoReq.PageNo), int(pCartAllMmbSrchInfoReq.Pagerecnum), ""))
-		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IF(mi.mmb_no = ?, 'ME', cmg.cart_mmb_grd_nm) as cart_mmb_grd_nm", pMmbInfo.MmbNo)
+		dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IF(mi.mmb_no = ?, 'ME', cmg.cart_mmb_grd_nm) as cart_mmb_grd_nm", pMmbInfo.MmbNo)
 		dbCartMmbList = dbCartMmbList.Table("(?) as mi", subQuery)
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005') AND nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id")
-		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN nft_crd_img nci ON nc.nft_crd_reg_id = nci.nft_crd_reg_id AND nci.img_resol_cd = 'CM00300001'")
+		dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+strings.TrimSpace(pCartAllMmbSrchInfoReq.Srchw)+"%", pMmbInfo.MmbNo)

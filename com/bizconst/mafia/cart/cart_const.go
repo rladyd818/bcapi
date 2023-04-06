@@ -90,6 +90,12 @@ const (
 	CartMmbDvAdmin  = "CA02500002" // 운영자
 	CartMmbDvCommon = "CA02500003" // 회원
 
+	// 첨부파일구분코드
+	PostApndFileImg    = "CA01000001" // 사진
+	PostApndFileVideo  = "CA01000002" // 동영상
+	PostApndFileSondsc = "CA01000003" // 사운드
+	PostApndFile       = "CA01000004" // 파일
+
 	// 카르텔 채팅방 상태 코드
 	CartChatReg       = "CA02600001" // 등록
 	CartChatUsing     = "CA02600002" // 사용중
