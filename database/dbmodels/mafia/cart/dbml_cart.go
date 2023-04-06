@@ -777,7 +777,7 @@ type CartNftTrscInfo struct {
 	PgTrscNo             string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                               // PG거래번호
 	PgOrdrNo             string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                     // PG주문번호
 	PlfrmTrmsComm        decimal.Decimal `json:"platform_tranmsn_commis" gorm:"column:plfrm_trms_comm"`                        // 플랫폼전송수수료
-	Cancldt              string          `json:"canceldate" gorm:"column:cancldt"`                                             //취소일
+	Cancldt              sql.NullTime    `json:"canceldate" gorm:"column:cancldt"`                                             //취소일
 	LegtCanTrsnNo        string          `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`                //법정화폐취소트랜잭션번호
 	PrtsCartNftTrscRegId string          `json:"parents_cartl_nft_transaction_reg_id" gorm:"column:prts_cart_nft_trsc_reg_id"` //부모카르텔NFT거래등록ID
 }
