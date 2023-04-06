@@ -840,7 +840,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 	}
 
 	// VAT포함 총 가격
-	vat := totalPrice.Mul(decimal.NewFromInt(10).Div(decimal.NewFromInt(100)))
+	vat := totalPrice.Mul(decimal.NewFromInt(10).Div(decimal.NewFromInt(100))).Ceil()
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "MafNftCrdSaleInfoInqReqJob-->totalPrice", "VAT", vat.String())
 
 	withVatPrice := totalPrice.Add(vat)
