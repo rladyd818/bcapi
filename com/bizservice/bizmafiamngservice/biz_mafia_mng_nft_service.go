@@ -2038,6 +2038,7 @@ func CartNftTrscListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	dbCartNftTrscInfo := db.Select(`
 		DATE_FORMAT(cnti.trddy, '%Y-%m-%d %H:%i') as trddy,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.trsc_dv_cd) as trsc_dv_nm,
+		cnti.nft_trsc_st_cd,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.nft_trsc_st_cd) as nft_trsc_st_nm,
 		cnti.nft_trsc_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cnti.tnsf_mmb_reg_id) as tnsf_mmb_nick,

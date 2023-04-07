@@ -371,6 +371,7 @@ type CartNftTrscListInq struct {
 type CartNftTrsc struct {
 	Trddy       string `json:"trdigday"`                   //거래일
 	TrscDvNm    string `json:"transaction_div_name"`       //거래구분명
+	NftTrscStCd string `json:"nft_transaction_state_code"` //NFT거래상태코드
 	NftTrscStNm string `json:"nft_transaction_state_name"` //NFT거래상태명
 	NftTrscNo   string `json:"nft_transaction_number"`     //NFT거래번호
 	TnsfMmbNick string `json:"transfer_member_nickname"`   //양도회원닉네임
