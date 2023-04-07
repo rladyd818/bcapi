@@ -940,18 +940,20 @@ func (CartNftGftTrscInfo) TableName() string {
 
 // CartChat : 카르텔채팅
 type CartChat struct {
-	CartChatRoomRegId string       `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"` // 카르텔채팅방등록ID
-	CartRegId         string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                   // 카르텔등록ID
-	CartChatRoomNo    string       `json:"cartl_chttg_room_number" gorm:"column:cart_chat_room_no"`                  // 카르텔채팅방번호
-	CartChatRoomNm    string       `json:"cartl_chttg_room_name" gorm:"column:cart_chat_room_nm"`                    // 카르텔채팅방명
-	CartChatRoomStCd  string       `json:"cartl_chttg_room_state_code" gorm:"column:cart_chat_room_st_cd"`           // 카르텔채팅방상태코드
-	CartChatRoomDestn string       `json:"cartl_chttg_room_desctn" gorm:"column:cart_chat_room_destn"`               // 카르텔채팅방설명
-	RtimeStrmYn       string       `json:"retime_stremg_fg" gorm:"column:rtime_strm_yn"`                             // 실시간스트리밍여부
-	SrtSeq            string       `json:"sort_seqen" gorm:"column:srt_seq"`                                         // 정렬순서
-	Regdt             time.Time    `json:"registdate" gorm:"column:regdt"`                                           // 등록일
-	Regr              string       `json:"regusr" gorm:"column:regr"`                                                // 등록자
-	Moddt             sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              // 수정일
-	Modifr            string       `json:"modusr" gorm:"column:modifr"`                                              // 수정자
+	CartChatRoomRegId    string         `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"`  // 카르텔채팅방등록ID
+	CartRegId            string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                    // 카르텔등록ID
+	CartChatRoomNo       string         `json:"cartl_chttg_room_number" gorm:"column:cart_chat_room_no"`                   // 카르텔채팅방번호
+	CartChatRoomNm       string         `json:"cartl_chttg_room_name" gorm:"column:cart_chat_room_nm"`                     // 카르텔채팅방명
+	CartChatRoomStCd     string         `json:"cartl_chttg_room_state_code" gorm:"column:cart_chat_room_st_cd"`            // 카르텔채팅방상태코드
+	CartChatRoomDestn    string         `json:"cartl_chttg_room_desctn" gorm:"column:cart_chat_room_destn"`                // 카르텔채팅방설명
+	CartChatRoomRcgnId   string         `json:"cartl_chttg_room_recognition_id" gorm:"column:cart_chat_room_rcgn_id"`      // 카르텔채팅방식별ID
+	ChatRoomPrgrMmbRegId string         `json:"chttg_room_progress_member_reg_id" gorm:"column:chat_room_prgr_mmb_reg_id"` // 채팅방진행회원등록ID
+	RtimeStrmYn          string         `json:"retime_stremg_fg" gorm:"column:rtime_strm_yn"`                              // 실시간스트리밍여부
+	SrtSeq               int64          `json:"sort_seqen" gorm:"column:srt_seq"`                                          // 정렬순서
+	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                            // 등록일
+	Regr                 string         `json:"regusr" gorm:"column:regr"`                                                 // 등록자
+	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                               // 수정일
+	Modifr               sql.NullString `json:"modusr" gorm:"column:modifr"`                                               // 수정자
 }
 
 // TableName : cart_chat
@@ -961,14 +963,14 @@ func (CartChat) TableName() string {
 
 // CartChatImg : 카르텔채팅이미지
 type CartChatImg struct {
-	CartChatRoomRegId string       `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"` //카르텔채팅방등록ID
-	ImgResolCd        string       `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"`                  //이미지해상도코드
-	ImgPhycPath       string       `json:"img_physl_path" gorm:"column:img_phyc_path"`                               //이미지물리경로
-	ImgLogicPath      string       `json:"img_logic_path" gorm:"column:img_logic_path"`                              //이미지논리경로
-	Regdt             time.Time    `json:"registdate" gorm:"column:regdt"`                                           //등록일
-	Regr              string       `json:"regusr" gorm:"column:regr"`                                                //등록자
-	Moddt             sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              //수정일
-	Modifr            string       `json:"modusr" gorm:"column:modifr"`                                              //수정자
+	CartChatRoomRegId string         `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"` // 카르텔채팅방등록ID
+	ImgResolCd        string         `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"`                  // 이미지해상도코드
+	ImgPhycPath       string         `json:"img_physl_path" gorm:"column:img_phyc_path"`                               // 이미지물리경로
+	ImgLogicPath      string         `json:"img_logic_path" gorm:"column:img_logic_path"`                              // 이미지논리경로
+	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                           // 등록일
+	Regr              string         `json:"regusr" gorm:"column:regr"`                                                // 등록자
+	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                              // 수정일
+	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                              // 수정자
 }
 
 // TableName : cart_chat_img

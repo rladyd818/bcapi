@@ -72,15 +72,14 @@ func Close(krw *kfkbmlcommon.KafkaReadWriter) {
 	}
 }
 
-func ProduceOnce(topic string, msg string) error {
+func ProduceOnce(topic string, msg []byte) error {
 	w := &kafka.Writer{
-		Addr:     kafka.TCP(useConfig.KafkaNodes...),
-		Topic:    topic,
-		Balancer: &kafka.LeastBytes{},
+		Addr:  kafka.TCP(useConfig.KafkaNodes...),
+		Topic: topic,
 	}
 
 	kMsg := kafka.Message{
-		Value: []byte(msg),
+		Value: msg,
 	}
 
 	err := w.WriteMessages(context.Background(), kMsg)
@@ -88,6 +87,7 @@ func ProduceOnce(topic string, msg string) error {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ProduceOnce()", "err:", err)
 		return err
 	}
+	w.Close()
 
 	return nil
 }
