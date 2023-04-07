@@ -145,6 +145,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/cartnftlistinq", CartNftListInqReq)         // W-MNG-NFT-02-001	카르텔 NFT 목록 조회
 		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq) // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
 		rgAppApiNft.POST("/cartnftinfosave", CartNftInfoSaveReq)       // W-MNG-NFT-02-003	카르텔 NFT 정보 저장
+		rgAppApiNft.POST("/cartnfttrsclistinq", CartNftTrscListInqReq) // W-MNG-NFT-02-004	카르텔 NFT 거래 목록 조회
 		rgAppApiNft.POST("/cartnftgftlistinq", CartNftGftListInqReq)   // W-MNG-NFT-02-005	카르텔 NFT 선물 목록 조회
 
 		rgAppApiNft.POST("/cartlsmartcontractlistinquiry", CartSmctrtListInqReq)          // W-MNG-NFT-07-001 카르텔 스마트컨트랙트 목록 조회

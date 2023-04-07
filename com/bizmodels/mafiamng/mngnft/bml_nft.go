@@ -353,6 +353,38 @@ type CartNftInfoSave struct {
 	CartNftDestn string `json:"cartl_nft_desctn" binding:"omitempty"`     // 카르텔NFT설명
 }
 
+// 카르텔NFT거래목록조회 요청
+type CartNftTrscListInq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                 //관리자번호
+	CartNftNo       string `json:"cartl_nft_number" binding:"required"`             //카르텔NFT번호
+	TrscDvCd        string `json:"transaction_div_code" binding:"omitempty"`        //거래구분코드
+	NftTrscStCd     string `json:"nft_transaction_state_code" binding:"omitempty"`  //NFT거래상태코드
+	NftTrscNo       string `json:"nft_transaction_number" binding:"omitempty"`      //NFT거래번호
+	NftTrscTrmStrdt string `json:"nft_transaction_term_startdt" binding:"required"` //NFT거래기간시작일
+	NftTrscTrmEnddt string `json:"nft_transaction_term_enddate" binding:"required"` //NFT거래기간종료일
+	MmbNm           string `json:"member_name" binding:"omitempty"`                 //회원명
+	WltAddr         string `json:"wallet_address" binding:"omitempty"`              //지갑주소
+	PageNo          int64  `json:"page_number" binding:"required"`                  //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수
+}
+
+type CartNftTrsc struct {
+	Trddy       string `json:"trdigday"`                   //거래일
+	TrscDvNm    string `json:"transaction_div_name"`       //거래구분명
+	NftTrscStNm string `json:"nft_transaction_state_name"` //NFT거래상태명
+	NftTrscNo   string `json:"nft_transaction_number"`     //NFT거래번호
+	TnsfMmbNick string `json:"transfer_member_nickname"`   //양도회원닉네임
+	UdtkMmbNick string `json:"undertake_member_nickname"`  //양수회원닉네임
+	TrscCoinQnt string `json:"transaction_coin_quantity"`  //거래코인수량
+	LegtTrscAmt string `json:"leglter_transaction_amount"` //법정화폐거래금액
+}
+
+// 카르텔NFT거래목록조회 회신
+type CartNftTrscListInqReply struct {
+	CartNftTrscList []CartNftTrsc        `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                  // 페이지정보
+}
+
 // 카르텔NFT선물목록조회 요청
 type CartNftGftListInq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                  // 관리자번호
