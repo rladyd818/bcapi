@@ -221,7 +221,6 @@ type SaleNftCrd struct {
 	SaleLegtDvCd        string         `json:"sl_leglter_div_code" gorm:"column:sale_legt_dv_cd"`                             //판매법정화폐구분코드
 	SaleLegtPrice       int64          `json:"sl_leglter_price" gorm:"column:sale_legt_price"`                                //판매법정화폐가격
 	SaleImgUrl          string         `json:"sl_img_url" gorm:"column:sale_img_url"`                                         //판매이미지URL
-	SrtSeq              int64          `json:"sort_seqen" gorm:"column:srt_seq"`                                              //정렬순서
 	Regdt               time.Time      `json:"registdate" gorm:"column:regdt"`                                                //등록일
 	Regr                string         `json:"regusr" gorm:"column:regr"`                                                     //등록자
 	Moddt               sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                   //수정일
