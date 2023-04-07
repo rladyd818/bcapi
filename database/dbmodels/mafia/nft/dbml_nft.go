@@ -203,6 +203,7 @@ type SaleNftCrd struct {
 	SaleEnddt           sql.NullTime   `json:"sl_enddate" gorm:"primary_key; column:sale_enddt"`                              //판매종료일
 	PatSaleYn           string         `json:"partial_sl_fg" gorm:"column:pat_sale_yn"`                                       //분할판매여부
 	DcSaleYn            string         `json:"dc_sl_fg" gorm:"column:dc_sale_yn"`                                             //할인판매여부
+	MmbSaleRsvYn        string         `json:"member_sl_reserve_fg" gorm:"column:mmb_sale_rsv_yn"`                            //회원판매예약여부
 	SaleQnt             int64          `json:"sl_quantity" gorm:"column:sale_qnt"`                                            //판매수량
 	SaleCpltQnt         int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                                 //판매완료수량
 	CaovQnt             int64          `json:"carovr_quantity" gorm:"column:caov_qnt"`                                        //이월수량
@@ -220,6 +221,7 @@ type SaleNftCrd struct {
 	SaleLegtDvCd        string         `json:"sl_leglter_div_code" gorm:"column:sale_legt_dv_cd"`                             //판매법정화폐구분코드
 	SaleLegtPrice       int64          `json:"sl_leglter_price" gorm:"column:sale_legt_price"`                                //판매법정화폐가격
 	SaleImgUrl          string         `json:"sl_img_url" gorm:"column:sale_img_url"`                                         //판매이미지URL
+	SrtSeq              int64          `json:"sort_seqen" gorm:"column:srt_seq"`                                              //정렬순서
 	Regdt               time.Time      `json:"registdate" gorm:"column:regdt"`                                                //등록일
 	Regr                string         `json:"regusr" gorm:"column:regr"`                                                     //등록자
 	Moddt               sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                   //수정일
@@ -417,10 +419,22 @@ type SaleLegtPriceDcInfo struct {
 	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                    //등록일
 	Regr            string    `json:"regusr" gorm:"column:regr"`                                         //등록자
 	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                       //수정일
-	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자                                    //수정자
+	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자
 }
 
 // TableName : sale_legt_price_dc_info
 func (SaleLegtPriceDcInfo) TableName() string {
 	return "sale_legt_price_dc_info"
+}
+
+// SaleRsvMmb : 판매예약회원
+type SaleRsvMmb struct {
+	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	MmbRegId        string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`               //회원등록ID
+	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                       //등록일
+}
+
+// TableName : sale_rsv_mmb
+func (SaleRsvMmb) TableName() string {
+	return "sale_rsv_mmb"
 }
