@@ -814,7 +814,7 @@ func ContainsString(s string, str rune) bool {
 // ContainsStringInSlice checks if a string is present in a slice
 func ContainsStringInSlice(s []string, str string) bool {
 	for _, v := range s {
-		if v == str {
+		if strings.Compare(v, str) == 0 {
 			return true
 		}
 	}
