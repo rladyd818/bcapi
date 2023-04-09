@@ -21,9 +21,18 @@ type SimplyPageInfo struct {
 	//MaxPage    int64 `json:"max_page_no"`               // 최대 페이지 번호 - request에서 1부터 요청하고, 쿼리 요청전에 데이터를 만들 때 1을 빼서 적용하기 때문에 필요 없음
 }
 
-func (sp *SimplyPageInfo) NewSp(page int64, size int64) {
-	sp.SetPage(page)
-	sp.SetSize(size)
+func NewSimplyPageByDefault() *SimplyPageInfo {
+	return &SimplyPageInfo{
+		Page: 0,
+		Size: 10,
+	}
+}
+
+func NewSimplyPageBySize(page int64, size int64) *SimplyPageInfo {
+	return &SimplyPageInfo{
+		Page: page - 1,
+		Size: size,
+	}
 }
 
 func (sp *SimplyPageInfo) GetPage() int64 {
@@ -40,20 +49,18 @@ func (sp *SimplyPageInfo) SetSize(size int64) {
 	sp.Size = size
 }
 
-func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
+func (sp *SimplyPageInfo) SetPageNSize(page int64, size int64) {
+	sp.Page = page
+	sp.Size = size
+}
+
+func (sp *SimplyPageInfo) SimplyMustNewPagination(db *gorm.DB, res interface{}) (error, *SimplyPageInfo) {
 	var (
 		err         error
 		data, query string
 		pageResult  paginate.Page
 		req         *http.Request
 	)
-
-	if sp == nil {
-		sp = new(SimplyPageInfo)
-	}
-
-	sp.SetPage(pageNo - 1)
-	sp.SetSize(pageRecNum)
 
 	data = `
 		{
@@ -98,5 +105,18 @@ func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum
 	sp.First = pageResult.First
 	sp.Visible = pageResult.Visible
 	//sp.MaxPage = pageResult.MaxPage + 1
+
 	return err, sp
+}
+
+func (sp *SimplyPageInfo) SimplyPagination(db *gorm.DB, pageNo int64, pageRecNum int64, res interface{}) (error, *SimplyPageInfo) {
+
+	if sp == nil {
+		sp = NewSimplyPageBySize(pageNo, pageRecNum)
+	}
+
+	sp.SetPage(pageNo - 1)
+	sp.SetSize(pageRecNum)
+
+	return sp.SimplyMustNewPagination(db, res)
 }
