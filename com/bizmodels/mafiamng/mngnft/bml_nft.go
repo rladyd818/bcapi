@@ -447,6 +447,35 @@ type CartNftGftListInqReply struct {
 	PageInfo       *page.SimplyPageInfo `json:"page_info"`           // 페이지정보
 }
 
+// 카르텔판매상품목록조회 요청
+type CartSalePrdListInq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	CartNm     string `json:"cartl_name" binding:"omitempty"`  //카르텔명
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
+}
+
+type CartSalePrd struct {
+	NftSaleNo      string `json:"nft_sl_number"`                //NFT판매번호
+	CartNm         string `json:"cartl_name"`                   //카르텔명
+	SaleNm         string `json:"sl_name"`                      //판매명
+	SaleStrdt      string `json:"sl_startdt"`                   //판매시작일
+	SaleEnddt      string `json:"sl_enddate"`                   //판매종료일
+	SaleRsvYn      string `json:"sl_reserve_fg"`                //판매예약여부
+	SaleQnt        int64  `json:"sl_quantity"`                  //판매수량
+	SaleCpltQnt    int64  `json:"sl_compl_quantity"`            //판매완료수량
+	CaovQnt        int64  `json:"carovr_quantity"`              //이월수량
+	BefCaovQnt     int64  `json:"before_carovr_quantity"`       //전이월수량
+	BefCaovCpltQnt int64  `json:"before_carovr_compl_quantity"` //전이월완료수량
+	TotSaleQnt     int64  `json:"tot_sl_quantity"`              //총판매수량
+}
+
+// 카르텔판매상품목록조회 회신
+type CartSalePrdListInqReply struct {
+	CartSalePrdList []CartSalePrd        `json:"cartl_sl_prod_list"` //카르텔판매상품목록             //총판매수량
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`          // 페이지정보
+}
+
 // 카르텔스마트컨트랙트목록조회 요청
 type CartSmctrtListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`             // 관리자번호
