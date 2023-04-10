@@ -123,11 +123,11 @@ func MafCrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 	// 카드 검색일 구분 코드에 따른 분기처리
 	switch pMafCrdListInq.NftCrdSrcdyDvCd {
 	case "NF01100001":
-		dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("regdt DESC")
+		dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("regdt DESC")
 	case "NF01100002":
-		dbNftCrdInfo = dbNftCrdInfo.Where("moddt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("moddt DESC")
+		dbNftCrdInfo = dbNftCrdInfo.Where("moddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("moddt DESC")
 	case "NF01100003":
-		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN ? AND ?", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("utlty_crd_istdt DESC")
+		dbNftCrdInfo = dbNftCrdInfo.Where("utlty_crd_istdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdListInq.NftCrdSrchStrdt, pMafCrdListInq.NftCrdSrchEnddt).Order("utlty_crd_istdt DESC")
 	}
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMafCrdListInq.PageNo, pMafCrdListInq.Pagerecnum, &ret.MafCrdList)
@@ -1535,7 +1535,7 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		`)
 	dbCrdTrscInfo = dbCrdTrscInfo.Table("nft_crd_trsc_info ncti")
 	dbCrdTrscInfo = dbCrdTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncti.nft_crd_reg_id")
-	dbCrdTrscInfo = dbCrdTrscInfo.Where("nc.nft_crd_no = ? AND ncti.trddy BETWEEN ? AND ?", pMafCrdTrscListInq.NftCrdNo, pMafCrdTrscListInq.TrscTrmStrdt, pMafCrdTrscListInq.TrscTrmEnddt)
+	dbCrdTrscInfo = dbCrdTrscInfo.Where("nc.nft_crd_no = ? AND ncti.trddy BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdTrscListInq.NftCrdNo, pMafCrdTrscListInq.TrscTrmStrdt, pMafCrdTrscListInq.TrscTrmEnddt)
 	dbCrdTrscInfo = dbCrdTrscInfo.Order("regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCrdTrscInfo, pMafCrdTrscListInq.PageNo, pMafCrdTrscListInq.Pagerecnum, &ret.MafCrdTrscList)
 	if err != nil {
@@ -1571,7 +1571,7 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 		`)
 	dbGftTrscInfo = dbGftTrscInfo.Table("nft_crd_gft_trsc_info ncgti")
 	dbGftTrscInfo = dbGftTrscInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = ncgti.nft_crd_reg_id")
-	dbGftTrscInfo = dbGftTrscInfo.Where("nc.nft_crd_no = ? AND ncgti.gft_trddy BETWEEN ? AND ?", pMafCrdGftListInq.NftCrdNo, pMafCrdGftListInq.GftTrscTrmStrdt, pMafCrdGftListInq.GftTrscTrmEnddt)
+	dbGftTrscInfo = dbGftTrscInfo.Where("nc.nft_crd_no = ? AND ncgti.gft_trddy BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdGftListInq.NftCrdNo, pMafCrdGftListInq.GftTrscTrmStrdt, pMafCrdGftListInq.GftTrscTrmEnddt)
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pMafCrdGftListInq.PageNo, pMafCrdGftListInq.Pagerecnum, &ret.MafCrdGftList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdGftListInqReqInfo-->SimplyPagination")
@@ -1611,9 +1611,9 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 
 	switch pMafCrdStkListInq.StkHistTrmSrchDvCd {
 	case "NF01000001":
-		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_regdt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_regdt DESC")
+		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_regdt DESC")
 	case "NF01000002":
-		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN ? AND ?", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_reledt DESC")
+		dbStkHistInfo = dbStkHistInfo.Where("mncsh.stk_reledt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdStkListInq.StkHistSrchTrmStrdt, pMafCrdStkListInq.StkHistSrchTrmEnddt).Order("mncsh.stk_reledt DESC")
 	default:
 		// 스테이킹이력기간검색구분코드 에러
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkListInqReqInfo-->StkHistTrmSrchDvCd error", pMafCrdStkListInq.StkHistTrmSrchDvCd)
@@ -1654,7 +1654,7 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		`)
 	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkRwrdInfo = dbStkRwrdInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
-	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.paym_cpldt BETWEEN ? AND ?", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
+	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.paym_cpldt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
 	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.paym_cpldt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
 	if err != nil {
@@ -1715,9 +1715,9 @@ func CartNftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartN
 	// 카드 검색일 구분 코드에 따른 분기처리
 	switch pCartNftListInq.CartNftSrcdyDvCd {
 	case "NF01100001":
-		dbCartNftInfo = dbCartNftInfo.Where("cn.regdt BETWEEN ? AND ?", pCartNftListInq.CartNftSrchStrdt, pCartNftListInq.CartNftSrchEnddt).Order("cn.regdt DESC")
+		dbCartNftInfo = dbCartNftInfo.Where("cn.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pCartNftListInq.CartNftSrchStrdt, pCartNftListInq.CartNftSrchEnddt).Order("cn.regdt DESC")
 	case "NF01100002":
-		dbCartNftInfo = dbCartNftInfo.Where("cn.moddt BETWEEN ? AND ?", pCartNftListInq.CartNftSrchStrdt, pCartNftListInq.CartNftSrchEnddt).Order("cn.moddt DESC")
+		dbCartNftInfo = dbCartNftInfo.Where("cn.moddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pCartNftListInq.CartNftSrchStrdt, pCartNftListInq.CartNftSrchEnddt).Order("cn.moddt DESC")
 	}
 
 	// 카르텔명 확인
@@ -1991,6 +1991,122 @@ func CartNftInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCart
 	return true, "", ""
 }
 
+// CartNftTrscListInqReqJob : 카르텔 NFT 거래 목록 조회 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscListInq *bmlmafiamngnft.CartNftTrscListInq
+// @Return bool, string, string, bmlmafiamngnft.CartNftTrscListInqReply
+func CartNftTrscListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscListInq *bmlmafiamngnft.CartNftTrscListInq) (bool, string, string, bmlmafiamngnft.CartNftTrscListInqReply) {
+	var ret bmlmafiamngnft.CartNftTrscListInqReply
+
+	dbCartNftTrscInfo := db.Select(`
+		DATE_FORMAT(cnti.trddy, '%Y-%m-%d %H:%i') as trddy,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.trsc_dv_cd) as trsc_dv_nm,
+		cnti.nft_trsc_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.nft_trsc_st_cd) as nft_trsc_st_nm,
+		cnti.nft_trsc_no,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cnti.tnsf_mmb_reg_id) as tnsf_mmb_nick,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cnti.udtk_mmb_reg_id) as udtk_mmb_nick,
+		cnti.trsc_coin_qnt,
+		FORMAT(cnti.trsc_amt, 0) as legt_trsc_amt
+	`)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Table("cart_nft_trsc_info cnti")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnti.cart_nft_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cn.cart_nft_no = ? AND cnti.trddy BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pCartNftTrscListInq.CartNftNo, pCartNftTrscListInq.NftTrscTrmStrdt, pCartNftTrscListInq.NftTrscTrmEnddt)
+
+	// 거래 구분 코드 확인
+	if strings.Compare(pCartNftTrscListInq.TrscDvCd, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.trsc_dv_cd = ?", pCartNftTrscListInq.TrscDvCd)
+	}
+
+	// NFT 거래 상태 코드 확인
+	if strings.Compare(pCartNftTrscListInq.NftTrscStCd, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_st_cd = ?", pCartNftTrscListInq.NftTrscStCd)
+	}
+
+	// NFT 거래 번호 확인
+	if strings.Compare(pCartNftTrscListInq.NftTrscNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_no = ?", pCartNftTrscListInq.NftTrscNo)
+	}
+
+	// 회원명 확인
+	if strings.Compare(pCartNftTrscListInq.MmbNm, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cnti.tnsf_mmb_reg_id OR mi.mmb_reg_id = cnti.udtk_mmb_reg_id")
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("mi.mmb_reg_id LIKE ?", "%"+pCartNftTrscListInq.MmbNm+"%")
+	}
+
+	// 지갑 주소 확인
+	if strings.Compare(pCartNftTrscListInq.WltAddr, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = cnti.tnsf_wlt_addr OR mw.wlt_addr = cnti.udtk_wlt_addr")
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("mw.wlt_addr LIKE ?", "%"+pCartNftTrscListInq.WltAddr+"%")
+	}
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftTrscInfo, pCartNftTrscListInq.PageNo, pCartNftTrscListInq.Pagerecnum, &ret.CartNftTrscList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftTrscListInqReqJob-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004001001, err.Error())
+		return false, bcnmafiamngcommon.ME004001001, bcnmafiamngcommon.ME004001001Msg, bmlmafiamngnft.CartNftTrscListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.CartNftTrscList == nil {
+		ret.CartNftTrscList = make([]bmlmafiamngnft.CartNftTrsc, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// CartNftTrscDtlsInfoInqReqJob : 카르텔 NFT 거래 상세 정보 조회 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscDtlsInfoInq *bmlmafiamngnft.CartNftTrscDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngnft.CartNftTrscDtlsInfoInqReply
+func CartNftTrscDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscDtlsInfoInq *bmlmafiamngnft.CartNftTrscDtlsInfoInq) (bool, string, string, bmlmafiamngnft.CartNftTrscDtlsInfoInqReply) {
+	var ret bmlmafiamngnft.CartNftTrscDtlsInfoInqReply
+
+	dbCartNftTrscInfo := db.Select(`
+		DATE_FORMAT(cnti.trddy, '%Y-%m-%d %H:%i') as trddy,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.trsc_dv_cd) as trsc_dv_nm,
+		cnti.nft_trsc_no,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cnti.tnsf_mmb_reg_id) as tnsf_mmb_nick,
+		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cnti.udtk_mmb_reg_id) as udtk_mmb_nick,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.nft_pmt_typ_cd) as nft_pmt_typ_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.trsc_blkchn_dv_cd) as trsc_blkchn_dv_nm,
+		cnti.trsc_coin_qnt,
+		cnti.trsc_comm_coin_qnt,
+		cnti.pch_trsn_id,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mlpmi.pmt_metd_dv_cd) as legt_pmt_metd_dv_nm,
+		mlpmi.pmt_metd_nm as legt_pmt_metd_nm,
+		cnti.trsc_amt as legt_trsc_amt,
+		cnti.legt_pmt_apv_no,
+		cnti.pg_trsc_no,
+		DATE_FORMAT(cnti.trsc_cpldt, '%Y-%m-%d %H:%i') as trsc_cpldt,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.nft_trsc_st_cd) as nft_trsc_st_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.inout_dv_cd) as inout_dv_nm,
+		cnti.tnsf_wlt_addr,
+		cnti.udtk_wlt_addr,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.trsc_coin_tkn_cd) as trsc_coin_tkn_nm,
+		cnti.plfrm_trms_comm,
+		mlpmi.pmt_metd_reg_no,
+		cnti.itlm_mms_cnt as legt_itlm_mms_cnt,
+		cnti.legt_trsn_no,
+		cnti.pg_ordr_no
+	`)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Table("cart_nft_trsc_info cnti")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("LEFT OUTER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = cnti.pmt_metd_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_no = ? AND cnti.nft_trsc_st_cd = ?", pCartNftTrscDtlsInfoInq.NftTrscNo, pCartNftTrscDtlsInfoInq.NftTrscStCd)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Take(&ret)
+	if err := dbCartNftTrscInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftTrscDtlsInfoInqReqJob-->dbCartNftTrscInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004001001, err.Error())
+		return false, bcnmafiamngcommon.ME004001001, bcnmafiamngcommon.ME004001001Msg, bmlmafiamngnft.CartNftTrscDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
 // CartNftGftListInqReqJob : 카르텔 NFT 선물 목록 조회 요청 작업
 // @Summary :
 // @Description :
@@ -2008,7 +2124,7 @@ func CartNftGftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCa
 	`)
 	dbGftTrscInfo = dbGftTrscInfo.Table("cart_nft_gft_trsc_info cngti")
 	dbGftTrscInfo = dbGftTrscInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cngti.cart_nft_reg_id")
-	dbGftTrscInfo = dbGftTrscInfo.Where("cn.cart_nft_no = ? AND cngti.gft_trddy BETWEEN ? AND ?", pCartNftGftListInq.CartNftNo, pCartNftGftListInq.GftTrscTrmStrdt, pCartNftGftListInq.GftTrscTrmEnddt)
+	dbGftTrscInfo = dbGftTrscInfo.Where("cn.cart_nft_no = ? AND cngti.gft_trddy BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pCartNftGftListInq.CartNftNo, pCartNftGftListInq.GftTrscTrmStrdt, pCartNftGftListInq.GftTrscTrmEnddt)
 	dbGftTrscInfo = dbGftTrscInfo.Order("cngti.gft_trddy DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbGftTrscInfo, pCartNftGftListInq.PageNo, pCartNftGftListInq.Pagerecnum, &ret.CartNftGftList)
 	if err != nil {

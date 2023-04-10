@@ -116,6 +116,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// 법정화폐 결제수단
 		rgMngApiMem.POST("/legtpmtmetdlistinq", LegtPmtMetdListInqReq)         // W-MNG-MEM-10-001	법정화폐 결제 수단 목록 조회
 		rgMngApiMem.POST("/legtpmtmetddtlsinfoinq", LegtPmtMetdDtlsInfoInqReq) // W-MNG-MEM-10-002	법정화폐 결제 수단 상세 정보 조회
+		rgMngApiMem.POST("/legtpmtptcllistinq", LegtPmtPtclListInqReq)         // W-MNG-MEM-10-003	법정화폐 결제 내역 목록 조회
 	}
 
 	// NFT
@@ -141,10 +142,12 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
 		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
 
-		rgAppApiNft.POST("/cartnftlistinq", CartNftListInqReq)         // W-MNG-NFT-02-001	카르텔 NFT 목록 조회
-		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq) // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
-		rgAppApiNft.POST("/cartnftinfosave", CartNftInfoSaveReq)       // W-MNG-NFT-02-003	카르텔 NFT 정보 저장
-		rgAppApiNft.POST("/cartnftgftlistinq", CartNftGftListInqReq)   // W-MNG-NFT-02-005	카르텔 NFT 선물 목록 조회
+		rgAppApiNft.POST("/cartnftlistinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 목록 조회
+		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)         // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
+		rgAppApiNft.POST("/cartnftinfosave", CartNftInfoSaveReq)               // W-MNG-NFT-02-003	카르텔 NFT 정보 저장
+		rgAppApiNft.POST("/cartnfttrsclistinq", CartNftTrscListInqReq)         // W-MNG-NFT-02-004	카르텔 NFT 거래 목록 조회
+		rgAppApiNft.POST("/cartnfttrscdtlsinfoinq", CartNftTrscDtlsInfoInqReq) // W-MNG-NFT-02-005	카르텔 NFT 거래 상세 정보 조회
+		rgAppApiNft.POST("/cartnftgftlistinq", CartNftGftListInqReq)           // W-MNG-NFT-02-006	카르텔 NFT 선물 목록 조회
 
 		rgAppApiNft.POST("/cartlsmartcontractlistinquiry", CartSmctrtListInqReq)          // W-MNG-NFT-07-001 카르텔 스마트컨트랙트 목록 조회
 		rgAppApiNft.POST("/cartlsmartcontractdetilinfoinquiry", CartSmctrtDtlsInfoInqReq) // W-MNG-NFT-07-002 카르텔 스마트컨트랙트 상세 정보 조회

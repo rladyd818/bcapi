@@ -471,6 +471,16 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
 	}
 
+	nftCrdInfoUpdate := tx.Table("nft_crd").Where("nft_crd_reg_id = ?", nftCrd.NftCrdRegId).
+		Updates(map[string]interface{}{
+			"nft_crd_st_cd": "NF00300005",
+		})
+	nftCrdInfoUpdateValidErr := nftCrdInfoUpdate.Error
+	if nftCrdInfoUpdateValidErr != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->Updates nft_crd nft_crd_st_cd", nftCrdInfoUpdateValidErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
@@ -486,8 +496,8 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 		})
 	coopcoNftCrdIssuReqHistUpdateValidErr := coopcoNftCrdIssuReqHistUpdateValid.Error
 	if coopcoNftCrdIssuReqHistUpdateValidErr != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->Updates coopco_nft_crd_issu_req_hist nft_crd_reg_id", coopcoNftCrdIssuReqHistUpdateValidErr.Error())
-		utility.PrintLog(nil, bcncommon.SystemLogError, "EvntProc-->Updates coopco_nft_crd_issu_req_hist nft_crd_reg_id:reqNo", reqNo)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->Updates coopco_nft_crd_issu_req_hist nft_crd_reg_id", coopcoNftCrdIssuReqHistUpdateValidErr.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->Updates coopco_nft_crd_issu_req_hist nft_crd_reg_id:reqNo", reqNo)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
